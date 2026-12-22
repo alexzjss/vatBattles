@@ -1,7 +1,7 @@
 // Pattern cutter: turns a recipe (forge/fighters/*.js) into garments, hair and props around the reshaped base body.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
-import { BI } from '../../src/characters/rig.js';
+import { BI, BONES as BN_ } from '../../src/characters/rig.js';
 import { el as EL } from './sdf.js';
 import { base, shaper, jointsFor, bodyMesh, faceMesh } from './base.js';
 import { M, prof, total } from './meshkit.js';
@@ -40,7 +40,9 @@ export const keepSide = m => { for (let i = 0; i < m.n; i++) if (m.P[i * 3 + 1] 
 export const waist = (A, y0, y1, d) => A.body.clip((x, y) => min(y - y0, y1 - y, .3 - abs(x))).push(() => d);
 export const sole = (b, A, { h = .024, color, out = .006, heel = 0 }) => { const m = A.shoes.clip((x, y) => h + .012 - y).push((x, y, z, i, nx, ny, nz) => [0, 0, [nx * out, ny < -.5 ? 0 : 0, nz * out]]); b.mesh(m, { color, mat: 5 }); };
 export function rolled(b, bone, x0, x1, J, s, prof_, color, n = 26) { // lathe around a T-pose arm; prof_: [t, r][]
-  const y = J.y, z = J.z, rows = []; const pos = [], idx = [], K = prof_.length; for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; for (const [t, r] of prof_) { const q = r * (1 + .05 * Math.sin(a * 3 + t * 5) + .03 * Math.sin(a * 7)); pos.push(s * (lerp(x0, x1, t) + .006 * Math.sin(a * 2 + t * 3)), y + Math.sin(a) * q, z + Math.cos(a) * q); } } for (let i = 0; i < n; i++) for (let k = 0; k < K - 1; k++) { const p = i * K + k, q = p + K; s > 0 ? idx.push(p, q, p + 1, p + 1, q, q + 1) : idx.push(p, p + 1, q, p + 1, q + 1, q); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.geo(g, bone, color, 0); }
+  const y = J.y, z = J.z, rows = []; const pos = [], idx = [], K = prof_.length; for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; for (const [t, r] of prof_) { const q = r * (1 + .012 * Math.sin(a * 2 + t * 4)); pos.push(s * lerp(x0, x1, t), y + Math.sin(a) * q, z + Math.cos(a) * q); } } for (let i = 0; i < n; i++) for (let k = 0; k < K - 1; k++) { const p = i * K + k, q = p + K; s > 0 ? idx.push(p, q, p + 1, p + 1, q, q + 1) : idx.push(p, p + 1, q, p + 1, q + 1, q); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); b.geo(g, b.on ? near4(b.on, y, z) : bone, color, 0); }
+/** skin weights of the arm right under a point: a cuff bends and twists with it instead of riding on one bone */
+export const near4 = (m, cy, cz) => (x, y, z) => { let l = Math.hypot(y - cy, z - cz) || 1, py = cy + (y - cy) / l * .045, pz = cz + (z - cz) / l * .045; const best = []; for (let i = 0; i < m.n; i++) { const X = m.P[i * 3]; if (abs(X - x) > .04) continue; const d = (X - x) ** 2 + (m.P[i * 3 + 1] - py) ** 2 + (m.P[i * 3 + 2] - pz) ** 2; if (best.length < 5 || d < best[4][0]) { best.push([d, i]); best.sort((a, c) => a[0] - c[0]); best.length = min(best.length, 5); } } const w = {}; for (const [d, i] of best) m.W[i].forEach((v, k) => { if (v > .01) w[BN_[k]] = (w[BN_[k]] || 0) + v / (d + 1e-4); }); return w; };
 /** curved stand / popped collar from a profile function: f(a in -1..1) -> [[inner xyz],[outer xyz]] */
 export const collar = (b, bone, color, f, n = 26, th = .006, mat = 0) => b.strip(Array.from({ length: n + 1 }, (_, i) => f(i / n * 2 - 1)), bone, color, mat, th);
 
@@ -56,8 +58,8 @@ export function bangs(b, R, color, tip, list, zf = .15) { for (const [az, e, tx,
 export function donorHair(b, A, color, o = {}) { const D = base(), m = D.hairB, jb = D.jointsB.head, jh = { y: 1.5617, z: .0071 }, k = 1.13 * (o.k || 1.02), W = new Float32Array(BN); W[BI.head] = 1; const P = [], Ws = []; for (let i = 0; i < m.n; i++) { P.push((m.P[i * 3] - jb[0]) * k * (o.kx || 1), jh.y + (m.P[i * 3 + 1] - jb[1]) * k + (o.dy || 0), jh.z + (m.P[i * 3 + 2] - jb[2]) * k + (o.dz || 0)); Ws.push(W); } const q = new M(); q.P = P; q.W = Ws; q.I = Array.from(m.G.hair); const N = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) { const n = V(m.N[i * 3], m.N[i * 3 + 1], m.N[i * 3 + 2]).normalize(), s = V(P[i * 3] - HC[0], P[i * 3 + 1] - HC[1], P[i * 3 + 2] - HC[2]).normalize(); n.lerp(s, .45).normalize(); N.set([n.x, n.y, n.z], i * 3); } const o0 = b.a.mat.length; b.mesh(q, { color, mat: 3, N, colorFn: o.colorFn }); for (let i = 0; i < m.n; i++) { b.a.fo[(o0 + i) * 4] = m.T[i * 2] * 3; b.a.fo[(o0 + i) * 4 + 1] = clamp((1.80 - P[i * 3 + 1]) / .2); } }
 const BN = Object.keys(BI).length;
 /** skull and neck that remain visible; everything under clothes is removed */
-export const skinPart = (A, f) => A.body.clip(f); export const neckF = A => (x, y) => min(y - (A.ny - .03), .12 - abs(x)); export const armF = (x0) => (x, y) => min(abs(x) - x0, y - 1.2);
-export const hk = A => A.fm.k / 1.13; export const skull = (b, A, hair, skin) => b.mesh(A.body.clip(neckF(A)), { color: skin, mat: 1, colorFn: (x, y, z, c) => (y - 1.461) / hk(A) > .199 - max(0, -z - .02) * .55 && z < .06 ? c.set(hair) : c });
+export const skinPart = (A, f) => A.body.clip(f); export const neckF = (A, w = .12) => (x, y) => min(y - (A.ny - .03), (y < A.ny + .035 ? w : .12) - abs(x)); export const armF = (x0) => (x, y) => min(abs(x) - x0, y - 1.2);
+export const hk = A => A.fm.k / 1.13; export const skull = (b, A, hair, skin, w) => b.mesh(A.body.clip(neckF(A, w)), { color: skin, mat: 1, colorFn: (x, y, z, c) => (y - 1.461) / hk(A) > .199 - max(0, -z - .02) * .55 && z < .06 ? c.set(hair) : c });
 
 /** 1 at a height, fading to 0 over w: used to pin waistbands and cuffs */
 export const near = (y, at, w) => clamp(1 - abs(y - at) / w);

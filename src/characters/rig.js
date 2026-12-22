@@ -35,8 +35,9 @@ export class Rig {
   }
   eul(r, q) { return q.setFromEuler(_e.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, 'YXZ')); }
   limb(rootP, target, pole, a, b, c, inv0, l1, l2) {
-    const d = V().subVectors(target, rootP); let L = d.length(); const mx = (l1 + l2) * .999, mn = Math.abs(l1 - l2) + .02; if (L > mx) { d.multiplyScalar(mx / L); L = mx; } if (L < mn) { d.setLength(mn); L = mn; }
-    const n = d.clone().normalize(), pl = pole.clone().addScaledVector(n, -pole.dot(n)); if (pl.lengthSq() < 1e-5) pl.set(0, -1, .01); pl.normalize();
+    const d = V().subVectors(target, rootP); let L = d.length(); const all = l1 + l2, sf = all * (a >= BI.upL && /^up/.test(BONES[a]) ? .035 : .012), da = all - sf; if (L > da) { const q = da + sf * (1 - Math.exp(-(L - da) / sf)); d.multiplyScalar(q / L); L = q; } // the joint eases into full reach instead of snapping straight
+    const mx = all * .9995, mn = Math.abs(l1 - l2) + .02; if (L > mx) { d.multiplyScalar(mx / L); L = mx; } if (L < mn) { d.setLength(mn); L = mn; }
+    const n = d.clone().normalize(), pl = pole.clone().addScaledVector(n, -pole.dot(n)); const was = (this.pl ||= {})[a]; if (pl.lengthSq() < 1e-5) pl.copy(was || V(0, -1, .01)); pl.normalize(); if (was && this.dt > 0) { pl.lerp(was, Math.exp(-(pl.dot(was) < .2 ? 14 : 30) * this.dt)); pl.addScaledVector(n, -pl.dot(n)); if (pl.lengthSq() < 1e-4) pl.crossVectors(n, Y); pl.normalize(); } this.pl[a] = pl.clone();
     const ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1), sa = Math.sqrt(1 - ca * ca);
     const mid = rootP.clone().addScaledVector(n, l1 * ca).addScaledVector(pl, l1 * sa), end = rootP.clone().add(d);
     this.p[a].copy(rootP); this.p[b].copy(mid); this.p[c].copy(end); const u = mid.clone().sub(rootP), f = end.clone().sub(mid);

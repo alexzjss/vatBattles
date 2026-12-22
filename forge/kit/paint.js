@@ -14,7 +14,7 @@ export async function paintFace(src, o) {
   const ref = [249, 229, 208]; recolor(g, T.Face, (r, gg, b) => { if (r - b > 46 && r > 150) { gg = lerp(gg, r * .92, .5); b = lerp(b, r * .835, .5); } const k = Math.min(1.04, gg / ref[1]), t = clamp((r - b - 40) / 90); return [sk[0] * Math.min(1, r / ref[0]) * (1 - t * .1), (sk[1] * (1 - t * .22)) * k, (sk[2] * (1 - t * .25)) * Math.min(1, b / ref[2] + t * .2)]; });
   const ln = hex(o.lash || '#17131c'), br = hex(o.brow || '#1d1a22'); recolor(g, T.FaceEyeline, (r, gg, b, u, v) => { return [...ln]; }); recolor(g, T.FaceEyelash, () => ln); recolor(g, T.FaceBrow, () => br); const wh = hex(o.sclera || '#f7f3f5'), ws = hex(o.scleraShade || '#a9a3bd'); recolor(g, T.EyeWhite, (r, q, b, u, v) => v < .42 ? ws : wh); recolor(g, T.EyeHighlight, () => [255, 255, 255]);
   g.clearRect(...T.EyeIris); for (const x of [1662, 1922]) iris(g, x, 126, 59 * (o.iris || 1), 68 * (o.iris || 1), o.eye);
-  features(g, o);
+  if (o.bold) bold(g, o, T); else features(g, o);
   if (o.grin) grin(g); return cv.encode('webp', 88);
 }
 const ln = (g, c, w, p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...p[0]); if (p.length === 3) g.quadraticCurveTo(...p[1], ...p[2]); else for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
@@ -30,4 +30,20 @@ function features(g, o) {
 }
 function grin(g) { // permanent fanged smile drawn over the lip line
   const y = 776, x = 512; g.save(); g.beginPath(); g.moveTo(x - 118, y - 46); g.quadraticCurveTo(x, y + 8, x + 118, y - 46); g.quadraticCurveTo(x + 62, y + 62, x, y + 62); g.quadraticCurveTo(x - 62, y + 62, x - 118, y - 46); g.closePath(); g.fillStyle = '#fbf8f0'; g.fill(); g.clip(); g.strokeStyle = '#54303c'; g.lineWidth = 4; for (const dx of [-84, -58, -31, 0, 31, 58, 84]) { g.beginPath(); g.moveTo(x + dx, y - 50); g.lineTo(x + dx * .9, y + 70); g.stroke(); } g.beginPath(); g.moveTo(x - 118, y - 30); g.quadraticCurveTo(x, y + 58, x + 118, y - 30); g.stroke(); g.restore(); g.strokeStyle = '#3a1624'; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 126, y - 52); g.quadraticCurveTo(x, y + 8, x + 126, y - 52); g.quadraticCurveTo(x + 62, y + 64, x, y + 64); g.quadraticCurveTo(x - 62, y + 64, x - 126, y - 52); g.stroke();
+}
+
+/** Game-anime face: heavy lids, tall white eyes, a small ring iris, drawn shadow planes instead of soft shading. */
+function bold(g, o, T) {
+  const thick = (r, d) => { const c = createCanvas(r[2], r[3]), q = c.getContext('2d'); q.drawImage(g.canvas, ...r, 0, 0, r[2], r[3]); g.save(); g.beginPath(); g.rect(...r); g.clip(); for (const [x, y] of d) g.drawImage(c, r[0] + x, r[1] + y); g.restore(); };
+  thick(T.FaceBrow, [[0, -5], [0, 5], [0, -9], [0, 9], [4, 2], [-4, 2]]); thick(T.FaceEyeline, [[0, -7], [0, 5]]);
+  g.clearRect(...T.EyeHighlight); g.save(); g.lineCap = g.lineJoin = 'round'; const ink = '#3a1a18', sh = o.shade || '#a8683f', fill = (c, a, p) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? q.length > 2 ? g.quadraticCurveTo(...q) : g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); };
+  g.clearRect(...T.EyeIris); for (const x of [1662, 1922]) { const e = (r, c) => { g.globalAlpha = 1; g.fillStyle = c; g.beginPath(); g.ellipse(x, 126, r * .94, r, 0, 0, 7); g.fill(); }; const k = o.iris || .7; e(62 * k, '#120e18'); e(53 * k, o.eye.dark); e(47 * k, o.eye.col); fill(o.eye.light, .8, [[x - 34 * k, 138], [x, 188 * .9, x + 34 * k, 138], [x, 150, x - 34 * k, 138]]); e(21 * k, '#0b0910'); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 17 * k, 126 - 22 * k, 8 * k, 0, 7); g.fill(); }
+  for (const s of [1, -1]) { const X = x => 512 + s * x; // socket shadow under the brow, lid crease, lower lid, cheek plane
+    fill(sh, .62, [[X(58), 500], [X(150), 418, X(262), 478], [X(236), 470], [X(150), 462, X(84), 522]]); g.globalAlpha = .95; ln(g, ink, 6, [[X(74), 520], [X(150), 446], [X(244), 492]]); ln(g, ink, 6, [[X(104), 606], [X(166), 632], [X(226), 600]]); g.globalAlpha = .7; ln(g, ink, 4, [[X(92), 624], [X(150), 662], [X(206), 648]]); for (let i = 0; i < 3; i++) ln(g, ink, 3.4, [[X(198 + i * 15), 634 - i * 9], [X(208 + i * 15), 654 - i * 10]]); g.globalAlpha = .85; ln(g, ink, 4.5, [[X(40), 470], [X(52), 498], [X(44), 528]]); }
+  fill(sh, .85, [[500, 560], [512, 610], [496, 676], [548, 700], [556, 688], [522, 610]]); g.globalAlpha = 1; ln(g, ink, 6, [[492, 690], [512, 706], [534, 694]]); g.globalAlpha = .9; ln(g, ink, 5, [[516, 560], [524, 610], [548, 676]]);
+  g.globalAlpha = 1; if (o.smirk) { fill('#fbf7f2', 1, [[410, 770], [512, 806, 628, 742], [600, 806, 520, 814], [450, 812, 410, 770]]); ln(g, ink, 8, [[398, 762], [512, 808], [638, 734]]); ln(g, ink, 6, [[410, 772], [520, 856], [628, 746]]); ln(g, ink, 4, [[640, 722], [652, 734], [646, 752]]); } else { ln(g, ink, 9, [[440, 790], [512, 772], [588, 784]]); }
+  g.globalAlpha = .6; ln(g, ink, 5, [[486, 836], [512, 844], [540, 834]]);
+  { let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const scar = (p, w) => { const n = 20, A = [], B = []; for (let i = 0; i <= n; i++) { const t = i / n, f = t * (p.length - 1), k = Math.min(p.length - 2, Math.floor(f)), x = lerp(p[k][0], p[k + 1][0], f - k), y = lerp(p[k][1], p[k + 1][1], f - k), h = w * Math.sin(t * 3.1415) ** .6; A.push([x, y - h * (.5 + r() * 1.1)]); B.unshift([x, y + h * (.5 + r() * 1.1)]); } g.globalAlpha = 1; g.beginPath(); [...A, ...B].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fillStyle = '#b86a4c'; g.fill(); g.strokeStyle = '#5a241c'; g.lineWidth = 5; g.stroke(); };
+    if (o.scars) { scar([[250, 410], [360, 372], [480, 398]], 15); scar([[330, 330], [440, 312], [570, 346]], 13); scar([[590, 380], [690, 366], [790, 414]], 14); scar([[240, 672], [370, 648], [512, 656], [650, 640], [760, 660]], 17); scar([[280, 716], [370, 704]], 8); } }
+  g.restore();
 }

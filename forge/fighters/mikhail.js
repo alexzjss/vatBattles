@@ -1,7 +1,7 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, HERO, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
 import { traced, fringe, strandlock } from '../kit/hair.js';
 export default () => {
-  const A = avatar({ ...HERO, headK: .94, wide: .036, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.18, 1.36] }), { J, body, sx, ex, ny } = A, b = new Builder(), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
+  const A = avatar({ ...HERO, headK: .94, wide: .036, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
   skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .12)), { color: skin, mat: 1 });
   b.mesh(body.clip((x, y) => min(y - .95, sx + .03 - abs(x), ny + .012 - y)).push(() => .013), { color: green, th: .005, sim: { grow: (x, y) => .06 * smooth(1.4, 1.2, y), pin: (x, y, z) => max(smooth(1.38, 1.46, y), near(y, .96, .03), z > 0 && abs(x - .01) < .02 ? .9 : 0) } });
   b.mesh(body.clip((x, y, z) => min(.0035 - abs(x - .022), z, y - .98, ny - y)).push(() => .0195), { color: '#0e2019', mat: 5, th: .003 }); for (let i = 0; i < 5; i++) { const y = 1.41 - i * .078, z = [.117, .139, .141, .133, .128][i]; b.geo(new THREE.SphereGeometry(.0125, 14, 10), 'chest', '#d9d4dc', 4, T(-.002, y, z, 0, 0, 0, [1, 1, .55])); b.geo(new THREE.TorusGeometry(.0125, .0026, 5, 14), 'chest', '#8b8894', 4, T(-.002, y, z)); }

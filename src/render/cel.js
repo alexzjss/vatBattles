@@ -5,6 +5,7 @@ import * as THREE from 'three';
 export const G = {
   uTime: { value: 0 },
   uSunDir: { value: new THREE.Vector3(-.62, .66, .42).normalize() },
+  uKey: { value: new THREE.Vector3(-.5, .6, .6).normalize() },   // the fighters' own light: always up and to one side of the camera, so the shadow edge is always in view
   uSunCol: { value: new THREE.Color(1.04, .9, .73) },
   uShade: { value: new THREE.Color(.42, .37, .5) },
   uDeep: { value: new THREE.Color(.2, .17, .3) },
@@ -46,11 +47,7 @@ varying vec2 vUv;
 #ifdef FACE
 uniform vec4 uHead;
 #endif
-#ifdef CHAR
-attribute vec2 aArm;
-uniform vec3 uSmear,uSmearL,uSmearR;
-#endif
-uniform float uTime,uOut; uniform vec3 uSunDir;
+uniform float uTime,uOut; uniform vec3 uSunDir,uKey;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
 void main(){
   vec3 p=position,n=normal,sn=aSN; vR=position; vRN=normal;
@@ -81,14 +78,10 @@ void main(){
     m=modelMatrix*instanceMatrix; vInst=fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*7.31+instanceMatrix[3].y*1.7);
   #endif
   vec4 w=m*vec4(p,1.); vN=normalize(mat3(m)*n); vec3 wsn=normalize(mat3(m)*sn);
-  #ifdef CHAR
-    vec3 sm=uSmear+uSmearL*aArm.x+uSmearR*aArm.y; float sl=length(sm);
-    if(sl>.002){ float f=max(0.,dot(wsn,-sm/sl)); float st=fract(sin(floor(dot(position,vec3(31.,47.,29.)))*12.9)*4375.5); w.xyz-=sm*f*(.3+.7*st); }
-  #endif
   #ifdef OUTLINE
     float d=length(cameraPosition-w.xyz); float lw=1.;
     #ifdef CHAR
-      lw=mix(1.25,.55,smoothstep(-.5,.75,dot(wsn,uSunDir))); lw*=.82+.36*sin(position.y*19.+position.x*11.)*sin(position.z*17.+2.); if(aMat>2.5&&aMat<3.5)lw*=.62; // brush line: heavy in shadow, thin towards the light
+      lw=mix(1.45,.8,smoothstep(-.5,.75,dot(wsn,uKey))); lw*=.92+.16*sin(position.y*19.+position.x*11.); if(aMat>2.5&&aMat<3.5)lw*=.8; // brush line: heavy in shadow, thin towards the light
     #endif
     w.xyz+=wsn*uOut*lw*(.35+clamp(d,1.5,16.)*.17);
   #endif
@@ -98,10 +91,10 @@ void main(){
 const FRAG = /* glsl */`
 precision highp float;
 uniform float uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; uniform float uSho,uInkBody; uniform sampler2D uFolds;
+varying vec4 vFo; uniform float uSho,uInkBody,uHairY; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -171,7 +164,7 @@ vec2 anatomy(){
   return f; }
 #endif
 void main(){
-  vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,hatchAmt=0.,line_=0.; vec3 emc=vec3(0.);
+  vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,hatchAmt=0.,line_=0.,ring_=0.; vec3 emc=vec3(0.);
   if(uDissolve>0.){ float n=fbm(vR.xy*14.+vR.z*9.)*.75+ (vR.y*.18); float e=n-uDissolve*1.35+.2; if(e<0.)discard; if(e<.06){emi=1.;emc=mix(vec3(6.,.6,1.2),vec3(3.,1.6,.7),e*16.);} }
   #ifdef MAP
     vec4 mt_=texture2D(uMap,vUv); if(mt_.a<.5)discard; base*=mt_.rgb;
@@ -199,13 +192,13 @@ void main(){
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
-      float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.60,n1)*.20*(.07+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
+      float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); hatchAmt=.0; // a few thin strand lines, no shine
     } else if(mt==4.){ // metal
-      float s=dot(reflect(-Vd,Ns),uSunDir); spec=step(.6,s)*.55+step(.0,s)*.1; 
+      float s=dot(reflect(-Vd,Ns),uKey); spec=step(.55,s)*.6+step(-.05,s)*.12; 
     } else if(mt==6.){ // wraps / bandage
       float s=vR.y*46.+vR.x*9.+sin(vR.z*20.)*.8; line_=line(fract(s)-.5,.12)*.75; hatchAmt=.4;
     } else if(mt==7.){ emi=1.; emc=base*3.; }
-    if(mt<9.5)ndlBias+=mt==3.?.30+vFo.z*2.1:vFo.z*.8; // baked contact shadow
+    if(mt<9.5||mt==14.)ndlBias+=mt==3.?.12+vFo.z*1.9:vFo.z*.8; // baked contact shadow
   #else
     float wet=0.;
     if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
@@ -237,24 +230,33 @@ void main(){
     } else if(mt==7.){ emi=1.; emc=base*3.; }
   #endif
   // --- lighting: two hard bands + deep band ---
+  #ifdef CHAR
+  // Fighters are lit like a drawing: their own key light, two flat tones and one deep tone. The world's shadows never land on them.
+  float nd=dot(Ns,uKey)+ndlBias*.55,sh=1.;
+  #else
   float nd=dot(Ns,uSunDir)+ndlBias*.55;
   float sh=shade1(uShS,uShSm,vW+N*.06,.0012,2048.);
   sh=min(sh,shade1(uShD,uShDm,vW+N*.025,.0011,1536.)); sh=smoothstep(.35,.65,sh);
-  float aa=fwidth(nd)*.8+.012; float lit=smoothstep(.10-aa,.10+aa,nd)*sh; float deep=smoothstep(-.42-aa,-.42+aa,nd); lit*=1.-drawn;
+  #endif
+  float aa=fwidth(nd)*.8+.006;
+  #ifdef CHAR
+    aa+=.03;
+  #endif
+  float lit=smoothstep(.10-aa,.10+aa,nd)*sh; if(mt==15.)lit=1.; // painted by hand, keeps its own shadows
+  float deep=smoothstep(-.42-aa,-.42+aa,nd); lit*=1.-drawn;
+  vec3 sun=uSunCol,shd=base*mix(uDeep,uShade,deep);
   #ifdef CHAR
     #ifdef FACE
-      float s2=smoothstep(-.12,-.08,dot(Ns*vec3(1.,.35,1.),uSunDir)); lit=s2*sh; deep=1.; if(mt==8.)lit=max(lit,.55); if(mt==9.){lit=1.;} hatchAmt=0.;
+      float hs=vR.y-uHairY-.012*abs(fract(vR.x*26.+.25)-.5)*2.; float s2=smoothstep(-.02,.02,dot(Ns*vec3(1.,.3,1.),uKey)+.10); lit=s2*(1.-smoothstep(-.0008,.0008,hs)); deep=1.;
+      if(mt==8.)lit=max(lit,.6); if(mt==9.)lit=1.; hatchAmt=0.;
       if(mt==8.&&dot(uAura,vec3(1.))>0.&&ft.r>.75&&ft.g>.4&&ft.b<.35){emi=.8;emc=ft.rgb*2.2;}
     #endif
+    float lum=dot(base,vec3(.3,.55,.15)); base=max(mix(vec3(lum),base,.94),0.); sun=mix(vec3(1.02),uSunCol,.28);
+    deep=1.; vec3 tint=mix(vec3(.60,.60,.68),vec3(.74,.73,.80),smoothstep(.03,.5,lum)); // one quiet shadow tone, the way the PS2/PS3 anime fighters do it
+    if(mt==1.||mt==2.||mt==8.)tint=vec3(.88,.72,.68);                                       // skin turns red in shadow
+    if(mt==3.)tint=mix(vec3(.62,.60,.70),vec3(.74,.72,.84),smoothstep(.05,.6,lum));
+    shd=base*tint*mix(.74,1.,deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35);
   #endif
-  vec3 sun=uSunCol;
-  #ifdef CHAR
-    base=mix(vec3(dot(base,vec3(.3,.55,.15))),base,.82); sun=mix(vec3(.90),uSunCol,.45)*.88;
-  #endif
-  vec3 shd=base*mix(uDeep,uShade,deep);
-  #ifdef CHAR
-    float lum=dot(base,vec3(.3,.55,.15)); shd=base*mix(vec3(.30,.29,.34),vec3(.40,.375,.42),smoothstep(.02,.45,lum))*mix(.62,1.,deep)*(1.-.35*drawn*(1.-smoothstep(.1,.5,lum))); // painter's shadow: pale cloth goes grey, dark cloth goes almost black
-  #endif 
   // manga hatching just past the terminator
   float hz=(vR.x+vR.y*1.3+vR.z*.7); 
   #ifndef CHAR
@@ -263,12 +265,15 @@ void main(){
   float hd=smoothstep(.10,-.06,nd)*smoothstep(-.36,-.05,nd)*hatchAmt*sh; float hw=fwidth(hz*95.); float hl=(1.-smoothstep(.16,.16+hw,abs(fract(hz*95.)-.5)))*(1.-smoothstep(.25,.7,hw));
   shd*=1.-hl*hd*.5;
   vec3 col=mix(shd,base*sun,lit); col=mix(col,col*.16,line_);
+  #ifdef CHAR
+    col=mix(col,min(base*1.9+vec3(.10,.11,.15),vec3(1.25)),ring_*(.35+.65*lit)); // angel ring
+  #endif
   col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   // rim: hard-edged, biased to the light side and to the top
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
-    vec3 rdir=normalize(cross(vec3(0.,1.,0.),Vd)*sign(dot(cross(vec3(0.,1.,0.),Vd),uSunDir)+1e-3)*.8+vec3(0.,.55,0.));
-    float rm=smoothstep(.70,.73,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.25:mt>9.5?.35:.8)*(1.-.8*clamp(dot(base,vec3(.3,.55,.15)),0.,1.));
+    vec3 bk=normalize(vec3(-uKey.x,.25,-uKey.z)); float re=mt<.5?.80:.70; float rm=smoothstep(re,re+.04,fr*(.55+.6*max(dot(Ns,bk),0.))); // thin cut of light on the side away from the key
+    col+=rm*mix(vec3(1.),uRimCol,.6)*(base*.55+.12)*uRimAmt*(mt==3.?.0:mt==12.&&abs(vR.x)<.03?0.:1.);
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
     col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
@@ -286,11 +291,11 @@ void main(){
 }`;
 
 const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
-void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float b=step(.35,fract(vW.y*14.-uTime*4.)); gl_FragColor=vec4(uFlashCol*(.25+f*1.6)*uGhost*(.6+.4*b),uGhost); }`;
+void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float b=step(.35,fract(vW.y*14.-uTime*4.)); gl_FragColor=vec4(uFlashCol*(.06+f*f*1.1)*uGhost*(.6+.4*b),uGhost); }`;
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: 1 }, uAura: { value: new THREE.Color(0, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0056 } };
+    uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, MAP: 1 } : { CHAR: 1 }, side }); }
 export function outlineChar(u, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, OUTLINE: 1, MAP: 1 } : { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
@@ -306,6 +311,10 @@ export function prep(g, color, mat = 0) {
   if (!g.attributes.normal) g.computeVertexNormals();
   g.setAttribute('aSN', g.attributes.normal.clone()); g.deleteAttribute('uv'); return g;
 }
+
+const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _b = new THREE.Vector3(); let side = -1;
+/** Aim the fighters' key light from the camera; it leans to whichever side the sun is on and slides over when that changes. */
+export function aimKey(cam, dt = 1) { cam.matrixWorld.extractBasis(_r, _u, _b); const want = _r.dot(G.uSunDir.value) < -.08 ? -1 : _r.dot(G.uSunDir.value) > .08 ? 1 : Math.sign(side) || 1; side += (want - side) * Math.min(1, dt * 3); G.uKey.value.copy(_b).setY(0).normalize().multiplyScalar(.52).addScaledVector(_r, side * .66).addScaledVector(_u.set(0, 1, 0), .60).normalize(); }
 
 /** Four pooled "toon" lights used for impacts, projectiles and charge-ups. */
 export const lights = {

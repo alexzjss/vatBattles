@@ -103,7 +103,7 @@ export class Player {
 
   render(dt) {
     const an = this.an, y = this.yaw, c = Math.cos(y), s = Math.sin(y); const lx = this.vel.x * c - this.vel.z * s, lz = this.vel.x * s + this.vel.z * c; const pose = an.update(dt, lx, lz, TUNE.player.run); this.rig.pos.copy(this.pos); if (this.shakeT > 0) { this.shakeT -= this.g.rdt; this.rig.pos.x += rand(-.05, .05); this.rig.pos.z += rand(-.05, .05); } this.rig.yaw = y; const B = this.g.boss; if (B && this.st === 'move') { const a = clamp(wrap(Math.atan2(B.pos.x - this.pos.x, B.pos.z - this.pos.z) - y), -1.1, 1.1); this.rig.look = (this._q ||= new THREE.Quaternion()).setFromAxisAngle(V(0, 1, 0), a); } else this.rig.look = null;
-    const tr = an.clip?.trail, on = tr && an.t >= tr[0] && an.t <= tr[1]; this.fig.u.uSmear.value.copy(this.vel).multiplyScalar(this.st === 'dodge' ? .05 : this.vel.length() > 12 ? .035 : 0); this.fig.update(dt, pose); if (this.st !== 'hurt' && this.st !== 'fall' && this.st !== 'dead') this.fig.u.uFace.value = ['attack', 'heavy', 'riposte', 'exec', 'skill'].includes(this.st) ? 1 : 0;
+    const tr = an.clip?.trail, on = tr && an.t >= tr[0] && an.t <= tr[1]; this.fig.update(dt, pose); if (this.st !== 'hurt' && this.st !== 'fall' && this.st !== 'dead') this.fig.u.uFace.value = ['attack', 'heavy', 'riposte', 'exec', 'skill'].includes(this.st) ? 1 : 0;
     const w = this.fig.w; this.trail.update(dt, on, V(0, w.y0 + (this.mv === 'spear' ? .1 : 0), 0).applyMatrix4(this.rig.weapon.m), this.tip()); this.hpGhost = this.hpGhost > this.hp ? Math.max(this.hp, this.hpGhost - dt * 26) : this.hp; if (this.st !== 'move' || this.trail.h.length) { if (on && Math.random() < .8) this.g.fx.sparks(this.tip(), this.pal.a, 1, 3, { life: .3, s: .045 }); }
   }
 }

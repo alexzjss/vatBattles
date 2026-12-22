@@ -14,16 +14,26 @@ export function mix(a, b, t, out = {}) {
   for (const k of KEYS) { const x = a[k], y = b[k]; if (x === y) { out[k] = x; continue; } if (typeof x === 'number') out[k] = lerp(x, y, t); else if (SH[k]) out[k] = arc(x, y, t, SH[k]); else if (DIR.has(k)) out[k] = arc(x, y, t, [0, 0, 0]); else { const n = Math.max(x.length, y.length), r = new Array(n); for (let i = 0; i < n; i++) r[i] = lerp(x[i] || 0, y[i] || 0, t); out[k] = r; } }
   return out;
 }
+const PASS = KEYS.filter(k => !DIR.has(k) && Array.isArray(NEUTRAL[k])), slope = (a, b, c, ta, tb) => { const p = (b - a) / ta, q = (c - b) / tb; return p * q <= 0 ? 0 : 2 * p * q / (p + q); };
+/** Keys joined by soft eases are passed through at speed (monotone cubic), so a wind-up never stops dead between drawings. */
+function flow(K, i, u, out) {
+  const a = K[i - 1], b = K[i], z = K[i - 2], y = K[i + 1], T = b.t - a.t, io = EASE.io, s0 = z && a.f === io && z.t < a.t, s1 = y && y.f === io && y.t > b.t; if (!s0 && !s1) return out; const u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = 3 * u2 - 2 * u3, h3 = u3 - u2;
+  for (const k of PASS) { const A = a.p[k], B = b.p[k]; if (A === B && (!s0 || z.p[k] === A) && (!s1 || y.p[k] === B)) continue; const n = Math.max(A.length, B.length), r = new Array(n); for (let q = 0; q < n; q++) { const x = A[q] || 0, w = B[q] || 0, m0 = s0 ? slope(z.p[k][q] || 0, x, w, a.t - z.t, T) : 0, m1 = s1 ? slope(x, w, y.p[k][q] || 0, T, y.t - b.t) : 0; r[q] = h0 * x + h1 * T * m0 + h2 * w + h3 * T * m1; }
+    const c = SH[k]; if (c) { const e = v => Math.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]), l = e(r) || 1, L = lerp(e(A), e(B), h2) / l; if (l > .15) for (let q = 0; q < 3; q++) r[q] = c[q] + (r[q] - c[q]) * L; } out[k] = r; }
+  return out;
+}
 /** A clip is [{t, e:ease, ...partial pose}], partial keys inherit from the previous key, first key from `base`. */
 export function clip(base, keys, o = {}) { let prev = base; const K = keys.map(({ t, ease = 'io', ...p }) => { prev = { ...prev, ...p }; return { t, f: EASE[ease], p: prev }; }); return { K, dur: o.dur ?? K[K.length - 1].t, blend: o.blend ?? .07, loop: !!o.loop, ...o }; }
 export function sample(c, t, out = {}) {
-  const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i]; return mix(a.p, b.p, b.f(clamp((t - a.t) / (b.t - a.t || 1e-6))), out); } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
+  const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i], u = clamp((t - a.t) / (b.t - a.t || 1e-6)); mix(a.p, b.p, b.f(u), out); return b.f === EASE.io && u > 0 && u < 1 ? flow(K, i, u, out) : out; } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
 }
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
-  play(c, { rate = 1, blend, t = 0 } = {}) { this.from = clone(this.cur); this.k = 0; this.kd = blend ?? c.blend ?? .08; this.clip = c; this.t = t; this.rate = rate; }
-  stop(blend = .16) { if (!this.clip) return; this.from = clone(this.cur); this.k = 0; this.kd = blend; this.clip = null; }
+  /** what is on screen keeps moving while the next action takes over */
+  carry() { this.from = clone(this.cur); this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
+  play(c, { rate = 1, blend, t = 0 } = {}) { this.carry(); this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
+  stop(blend = .16) { if (!this.clip) return; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
@@ -37,8 +47,11 @@ export class Animator {
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
     let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
-    if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); P = mix(this.from, P, EASE.out(this.k)); }
-    this.cur = P; let out = P; // springy hit reaction layered on top
+    if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
+    this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
+    { // overlap: chest, then head, then the free hand arrive a beat after the hips
+      const a = P.hr[1], b = P.hr[0], l = this.lag ||= [a, b, a]; l[0] = lerp(l[0], a, 1 - Math.exp(-20 * dt)); l[1] = lerp(l[1], b, 1 - Math.exp(-16 * dt)); l[2] = lerp(l[2], a, 1 - Math.exp(-11 * dt)); const c = (x, m) => clamp(x, -m, m), d0 = c(a - l[0], 40), d1 = c(b - l[1], 30), d2 = c(a - l[2], 50);
+      if (Math.abs(d0) + Math.abs(d1) + Math.abs(d2) > .1) out = P = { ...P, s: [P.s[0] - d1 * .4, P.s[1] - d0 * .38, P.s[2] + d0 * .06], hd: [P.hd[0] - d1 * .3, P.hd[1] - d2 * .16, P.hd[2]], L: P.two > .5 ? P.L : [P.L[0] - d2 * .0022, P.L[1] - Math.abs(d1) * .001, P.L[2]] }; } // springy hit reaction layered on top
     for (let i = 0; i < 3; i++) { this.kv[i] += (-this.kick[i] * 420 - this.kv[i] * 22) * dt; this.kick[i] += this.kv[i] * dt; } if (Math.abs(this.kick[0]) + Math.abs(this.kick[1]) + Math.abs(this.kick[2]) > .05) out = { ...P, s: [P.s[0] + this.kick[0], P.s[1] + this.kick[1], P.s[2] + this.kick[2]], hd: [P.hd[0] + this.kick[0] * .8, P.hd[1] + this.kick[1] * .6, P.hd[2]] };
     return out;
   }

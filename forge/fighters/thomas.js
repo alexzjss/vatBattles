@@ -1,7 +1,7 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, HERO, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
 import { traced, fringe, strandlock } from '../kit/hair.js';
 export default () => {
-  const A = avatar({ ...HERO, headK: .92, jaw: [.009, .92], browS: .32, browY: -.004, slant: .11, eye: [1.14, 1.1] }), { J, body, sx, ex, wx, ny } = A, b = new Builder(), R = rng(11), olive = '#4d5950', gold = '#cfa95c', dark = '#262129', skin = '#f7d5bf', hair = '#d9d5e4';
+  const A = avatar({ ...HERO, headK: .92, jaw: [.009, .92], browS: .32, browY: -.004, slant: .11, eye: [1.20, 1.21] }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(11), olive = '#4d5950', gold = '#cfa95c', dark = '#262129', skin = '#f7d5bf', hair = '#d9d5e4';
   skull(b, A, '#b9b4ca', skin); b.mesh(skinPart(A, armF(wx - .02)), { color: skin, mat: 1 });
   b.mesh(body.clip((x, y) => min(abs(x) - (ex + .12), wx + .045 - abs(x), y - 1.2)).push(() => .006), { color: '#e9dfd8', mat: 6, th: .004 });
   b.mesh(keepSide(A.pants.clip((x, y) => min(1.0 - y, y - .3)).push(() => .004)), { color: '#2b252c', th: .004, sim: { grow: (x, y) => .05 + .1 * smooth(.62, .46, y), pin: (x, y) => max(smooth(.95, .98, y), smooth(.36, .32, y)) } });
