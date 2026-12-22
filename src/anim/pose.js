@@ -1,5 +1,5 @@
 // Pose format + keyframe sampling. Hands travel on arcs around the shoulder, not straight lines.
-import { EASE, clamp, lerp, TAU } from '../core/math.js';
+import { EASE, clamp, lerp, TAU } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
 export const NEUTRAL = {
   h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, tilt: [0, 0],
   R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
@@ -19,10 +19,16 @@ export function clip(base, keys, o = {}) { let prev = base; const K = keys.map((
 export function sample(c, t, out = {}) {
   const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i]; return mix(a.p, b.p, b.f(clamp((t - a.t) / (b.t - a.t || 1e-6))), out); } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
 }
+/** Anime timing: linger on the wind-up, snap through the swing, linger on the contact pose. Time is bent only around each hit
+ *  and is unchanged AT the hit, so parry timing and damage frames do not move. */
+export function snapTime(t, hits, w) {
+  for (let i = 0; i < hits.length; i++) { const h = hits[i], a = Math.min(w, (h - (i ? hits[i - 1] : 0)) * .45), b = i + 1 < hits.length ? Math.min(w, (hits[i + 1] - h) * .45) : w; if (t > h - a && t <= h) return h - a * ((h - t) / a) ** .62; if (t > h && t < h + b) return h + b * ((t - h) / b) ** 1.9; }
+  return t;
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
-  play(c, { rate = 1, blend, t = 0 } = {}) { this.from = clone(this.cur); this.k = 0; this.kd = blend ?? c.blend ?? .08; this.clip = c; this.t = t; this.rate = rate; }
+  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { this.hits = hits; this.from = clone(this.cur); this.k = 0; this.kd = blend ?? c.blend ?? .08; this.clip = c; this.t = t; this.rate = rate; }
   stop(blend = .16) { if (!this.clip) return; this.from = clone(this.cur); this.k = 0; this.kd = blend; this.clip = null; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
@@ -36,7 +42,7 @@ export class Animator {
     return P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
-    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); P = mix(this.from, P, EASE.out(this.k)); }
     this.cur = P; let out = P; // springy hit reaction layered on top
     for (let i = 0; i < 3; i++) { this.kv[i] += (-this.kick[i] * 420 - this.kv[i] * 22) * dt; this.kick[i] += this.kv[i] * dt; } if (Math.abs(this.kick[0]) + Math.abs(this.kick[1]) + Math.abs(this.kick[2]) > .05) out = { ...P, s: [P.s[0] + this.kick[0], P.s[1] + this.kick[1], P.s[2] + this.kick[2]], hd: [P.hd[0] + this.kick[0] * .8, P.hd[1] + this.kick[1] * .6, P.hd[2]] };

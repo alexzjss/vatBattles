@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { celEnv, prep, G, NOISE, lights } from '../render/cel.js';
 import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js';
 export const ARENA_R = 15;
-const STONE = '#7d7068', DARK = '#5b5150', PALE = '#968779';
+const STONE = '#a08f80', DARK = '#756a70', PALE = '#c4b197';
 export const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
 export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(new THREE.BoxGeometry(w, h, d).toNonIndexed().applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
 /** pointed (equilateral) arch outline as path */
@@ -31,13 +31,13 @@ function bay(W = 5.2, H = 6.4) { const g = [], s = new THREE.Shape(); s.moveTo(-
   { const t = archPath(new THREE.Shape(), 3.1, 2.7, .9); for (const x of [-.78, .78]) t.holes.push(archPath(new THREE.Path(), 1.32, 2.35, 1.05, x)); const r = new THREE.Path(); r.absarc(0, 3.92, .5, 0, TAU); t.holes.push(r); g.push(ex(t, .22, DARK, M4(0, 0, -.1))); }
   g.push(box(W, .35, 1.4, 0, H + .1, 0, PALE), box(W, .7, .9, 0, H + .6, 0, STONE), box(W, .22, 1.25, 0, H + 1.05, 0, PALE), box(W, .5, 1.5, 0, .25, 0, DARK), box(.9, H + .9, 1.0, -W / 2, H / 2 + .45, .55, DARK), box(1.1, 1.8, 1.6, -W / 2, .9, .75, STONE));
   g.push(prep(new THREE.ConeGeometry(.62, 1.6, 4).toNonIndexed().applyMatrix4(M4(-W / 2, H + 1.7, .55, Math.PI / 4)), PALE, 0)); return mergeGeometries(g); }
-export const rock = seed => { const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#7f7269', 1); };
+export const rock = seed => { const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#a29183', 1); };
 
 export class Arena {
   constructor(scene) { this.scene = scene; this.build(scene); }
   build(scene) {
     const mat = this.mat = celEnv(), R = rng(77); const add = (m, sh = true) => { m.frustumCulled = m.isInstancedMesh ? false : true; if (sh) m.layers.enable(1); scene.add(m); return m; };
-    const floor = new THREE.Mesh(prep(new THREE.CircleGeometry(90, 48).toNonIndexed().rotateX(-Math.PI / 2), '#8a7d74', 8), mat); add(floor);
+    const floor = new THREE.Mesh(prep(new THREE.CircleGeometry(90, 48).toNonIndexed().rotateX(-Math.PI / 2), '#a8978a', 8), mat); add(floor);
     this.gate = add(new THREE.Mesh(mergeGeometries(gate()), mat));
     // cloister: bays on west, east and flanking the gate; some lie in ruins
     const B = bay(), list = []; const bays = []; const line = (x0, z0, x1, z1, n, ry, skip = []) => { for (let i = 0; i < n; i++) { if (skip.includes(i)) continue; const t = (i + .5) / n; bays.push([lerp(x0, x1, t), lerp(z0, z1, t), ry]); } };
@@ -45,7 +45,7 @@ export class Arena {
     const ib = new THREE.InstancedMesh(B, mat, bays.length); bays.forEach(([x, z, r], i) => ib.setMatrixAt(i, M4(x, 0, z, r, 0, 0, 1, .94 + R() * .12, 1))); add(ib);
     // round tower: real masonry blocks so it can really blow apart
     this.tw = []; const TX = 25.5, TZ = -21, TR = 8.6, cols = 30, rows = 26, bh = 1.12; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = (i + (j % 2) * .5) / cols * TAU; const face = Math.atan2(-TX, -TZ - 0), da = Math.abs(((a - face + Math.PI * 3) % TAU) - Math.PI); const y = j * bh; const hole = Math.hypot(da * TR * .9 - 1.2, y - 15.5) < 2.6 + R() * 1.3 || Math.hypot((((a - face + Math.PI * 3) % TAU) - Math.PI) * TR + 5, y - 9) < 1.4 + R(); if (hole || y > 22 + Math.sin(a * 3) * 3 + R() * 3) continue; this.tw.push({ p: V(TX + Math.sin(a) * TR, y + bh / 2, TZ + Math.cos(a) * TR), ry: a, s: 1 + R() * .06, v: null, da, y }); }
-    const bw = TAU * TR / cols; this.tower = add(new THREE.InstancedMesh(prep(new THREE.BoxGeometry(bw * 1.02, bh * 1.01, 1.3).toNonIndexed(), '#75685f', 1), mat, this.tw.length)); this.tw.forEach((b, i) => this.tower.setMatrixAt(i, M4(b.p.x, b.p.y, b.p.z, b.ry, 0, 0, b.s, 1, b.s))); add(new THREE.Mesh(prep(new THREE.CylinderGeometry(TR - 1.2, TR - 1.2, 19, 20, 1).toNonIndexed().translate(TX, 9.5, TZ), '#1d171c', 2), mat));
+    const bw = TAU * TR / cols; this.tower = add(new THREE.InstancedMesh(prep(new THREE.BoxGeometry(bw * 1.02, bh * 1.01, 1.3).toNonIndexed(), '#978678', 1), mat, this.tw.length)); this.tw.forEach((b, i) => this.tower.setMatrixAt(i, M4(b.p.x, b.p.y, b.p.z, b.ry, 0, 0, b.s, 1, b.s))); add(new THREE.Mesh(prep(new THREE.CylinderGeometry(TR - 1.2, TR - 1.2, 19, 20, 1).toNonIndexed().translate(TX, 9.5, TZ), '#1d171c', 2), mat));
     // rubble banks
     const rocks = [rock(1), rock(2), rock(3)], sets = [[], [], []]; const put = (x, y, z, s) => sets[R() * 3 | 0].push({ x, y, z, s, e: [R() * 6, R() * 6, R() * 6], sx: .8 + R() * .7, r: Math.hypot(x, z) });
     for (let i = 0; i < 560; i++) { const a = R() * TAU, d = 16.4 + Math.pow(R(), .8) * 9; const gap = Math.abs(Math.sin(a) * d) < 3.4 && Math.cos(a) < 0; if (gap && R() < .75) continue; const mound = (.4 + .6 * Math.sin(a * 5 + 1) ** 2) * smooth(16, 22, d) * (1 - smooth(23, 26, d) * .5); put(Math.sin(a) * d, R() * mound * 2.0 + .1, Math.cos(a) * d, .35 + R() * R() * 1.5 * smooth(15.5, 20, d) + .1); }
@@ -55,7 +55,7 @@ export class Arena {
     // toppled column drums + broken beams for silhouettes
     { const g = []; for (const [x, z, r, l, ry, rz] of [[8.6, -18.2, .75, 6.5, .5, 1.25], [-17.5, -9, .7, 5, 1.2, 1.5], [18.2, 9, .7, 4.4, 2.1, 1.45], [-14, 14.5, .6, 4, .7, 1.5]]) { g.push(prep(new THREE.CylinderGeometry(r, r, l, 10).toNonIndexed().applyMatrix4(M4(x, r + .4, z, ry, 0, rz)), PALE, 0)); } for (let i = 0; i < 22; i++) { const a = R() * TAU, d = 19 + R() * 5; g.push(box(.22, 3 + R() * 3, .25, Math.sin(a) * d, 1.6 + R(), Math.cos(a) * d, '#3a2b27', 2, R() * 3, .5 + R() * .7)); } add(new THREE.Mesh(mergeGeometries(g), mat)); }
     // distant broken skyline
-    { const g = []; for (let i = 0; i < 16; i++) { const a = -2.6 + i * .34 + R() * .1, d = 62 + R() * 16; const h = 10 + R() * 22, w = 6 + R() * 8, x = Math.sin(a + Math.PI) * d, z = -Math.abs(Math.cos(a)) * d * .9 - 12; g.push(box(w, h, 6, x, h / 2, z, '#6b5a50', 2, a)); g.push(box(w * .4, h * .5, 5, x + w * .2, h * 1.15, z, '#6b5a50', 2, a, .1)); g.push(prep(new THREE.ConeGeometry(w * .3, h * .5, 4).toNonIndexed().translate(x - w * .2, h * 1.2, z), '#6b5a50', 2)); } const m = add(new THREE.Mesh(mergeGeometries(g), mat), false); }
+    { const g = []; for (let i = 0; i < 16; i++) { const a = -2.6 + i * .34 + R() * .1, d = 62 + R() * 16; const h = 10 + R() * 22, w = 6 + R() * 8, x = Math.sin(a + Math.PI) * d, z = -Math.abs(Math.cos(a)) * d * .9 - 12; g.push(box(w, h, 6, x, h / 2, z, '#8a8296', 2, a)); g.push(box(w * .4, h * .5, 5, x + w * .2, h * 1.15, z, '#8a8296', 2, a, .1)); g.push(prep(new THREE.ConeGeometry(w * .3, h * .5, 4).toNonIndexed().translate(x - w * .2, h * 1.2, z), '#8a8296', 2)); } const m = add(new THREE.Mesh(mergeGeometries(g), mat), false); }
     this.sky(); this.glow(); this.smoke(); this.embers(); this.meteors(); this.phase = 0; this.debris = []; this.floatK = 0; this.t = 0; this.busy = 0;
   }
   sky() {
@@ -63,7 +63,7 @@ export class Arena {
       fragmentShader: `varying vec3 d;uniform float uTime,uPhase,uFlashS;${NOISE}
       void main(){ vec3 n=normalize(d); float y=n.y; vec2 q=n.xz/(max(y,0.)+.32); float c=fbm(q*1.6+vec2(uTime*.012,uTime*.005)); float c2=fbm(q*3.4-vec2(uTime*.02,0.)+c*2.); float m=c*.65+c2*.35;
         float band=smoothstep(.40,.425,m)*.5+smoothstep(.52,.54,m)*.5; float hz=exp(-max(y,0.)*3.2); float sun=pow(max(dot(n,normalize(vec3(-.45,.28,-.85))),0.),6.);
-        vec3 a0=mix(vec3(.30,.23,.23),vec3(.98,.66,.36),hz*.75+sun*.6), b0=mix(vec3(.15,.12,.14),vec3(.58,.38,.27),hz*.8);
+        vec3 a0=mix(vec3(.10,.27,.66),vec3(.86,.66,.52),hz*.85+sun*.5), b0=mix(vec3(.66,.50,.56),vec3(1.0,.72,.50),hz*.7+sun*.5); // painted late afternoon: open blue, lit clouds
         vec3 a1=mix(vec3(.28,.07,.12),vec3(1.25,.34,.18),hz*.8+sun*.4), b1=mix(vec3(.09,.03,.07),vec3(.5,.10,.12),hz*.8);
         vec3 a2=mix(vec3(.10,.07,.26),vec3(.85,.20,.55),hz*.8), b2=mix(vec3(.03,.02,.09),vec3(.24,.05,.26),hz*.8);
         float p1=clamp(uPhase,0.,1.),p2=clamp(uPhase-1.,0.,1.); vec3 A=mix(mix(a0,a1,p1),a2,p2),B=mix(mix(b0,b1,p1),b2,p2); vec3 col=mix(A,B,band); col+=smoothstep(.02,.0,abs(m-.41))*A*.35;
@@ -97,8 +97,8 @@ export class Arena {
   update(dt) {
     this.t += dt; const P = this.target ?? 0, k = G.uPhase.value = damp(G.uPhase.value, P, 1.3, dt); G.uCrack.value = damp(G.uCrack.value, [0, .55, 1][P], 1.2, dt); const p1 = clamp(k), p2 = clamp(k - 1);
     const L = (u, a, b, c) => u.value.setRGB(...[0, 1, 2].map(i => lerp(lerp(a[i], b[i], p1), c[i], p2)));
-    L(G.uSunCol, [1.06, .90, .72], [1.12, .76, .60], [.92, .78, 1.08]); L(G.uShade, [.44, .37, .46], [.44, .25, .33], [.34, .25, .50]); L(G.uDeep, [.23, .18, .27], [.22, .10, .18], [.15, .10, .28]); L(G.uRimCol, [1.5, 1.05, .62], [1.8, .62, .38], [1.6, .6, 1.5]); G.uCrackA.value.setRGB(3.2, .35, .9); G.uCrackB.value.setRGB(5, 2.2, .9); L(G.uFogCol, [.56, .40, .29], [.50, .15, .13], [.24, .10, .30]);
-    this.gl.uniforms.uCol.value.setRGB(lerp(lerp(1.0, 1.4, p1), 1.1, p2), lerp(lerp(.64, .4, p1), .3, p2), lerp(lerp(.36, .22, p1), .9, p2)); this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 9, dt); if (P === 2 && Math.random() < dt * .16) this.skyM.uniforms.uFlashS.value = .55;
+    L(G.uSunCol, [1.10, .98, .80], [1.12, .76, .60], [.92, .78, 1.08]); L(G.uShade, [.36, .37, .56], [.44, .25, .33], [.34, .25, .50]); L(G.uDeep, [.20, .20, .36], [.22, .10, .18], [.15, .10, .28]); L(G.uRimCol, [1.5, 1.05, .62], [1.8, .62, .38], [1.6, .6, 1.5]); G.uCrackA.value.setRGB(3.2, .35, .9); G.uCrackB.value.setRGB(5, 2.2, .9); L(G.uFogCol, [.50, .50, .62], [.50, .15, .13], [.24, .10, .30]);
+    this.gl.uniforms.uCol.value.setRGB(lerp(lerp(.72, 1.2, p1), 1.0, p2), lerp(lerp(.50, .36, p1), .28, p2), lerp(lerp(.30, .2, p1), .85, p2)); this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 9, dt); if (P === 2 && Math.random() < dt * .16) this.skyM.uniforms.uFlashS.value = .55;
     if (this.debris.length) { const e = new THREE.Quaternion(), s = V(1, 1, 1); let live = 0; for (const [b, i] of this.debris) { if (!b.v || b.rest) continue; live++; if ((b.delay -= dt) > 0) continue; b.v.y -= 20 * dt; b.pp.addScaledVector(b.v, dt); const r = Math.hypot(b.pp.x, b.pp.z); if (r < 17.5) { const q = 17.5 / r; b.pp.x *= q; b.pp.z *= q; } b.q.premultiply(e.set(b.w.x * dt * .5, b.w.y * dt * .5, b.w.z * dt * .5, 1).normalize()); if (b.pp.y < .5) { b.pp.y = .5; b.v.multiplyScalar(.45); b.v.y = Math.abs(b.v.y) * .4; b.w.multiplyScalar(.5); this.onLand?.(b.pp); if (b.v.length() < 1) b.rest = true; } this.tower.setMatrixAt(i, new THREE.Matrix4().compose(b.pp, b.q, s)); } this.tower.instanceMatrix.needsUpdate = live > 0; if (!live) { this.debris.length = 0; this.shadowDirty = true; } }
     this.float(dt, P);
   }

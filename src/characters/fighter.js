@@ -36,10 +36,14 @@ export class Fighter {
     this.caps = [['hips', 'chest', .19], ['thL', 'shL', .118], ['thR', 'shR', .118], ['shL', 'ftL', .088], ['shR', 'ftR', .088], ['upL', 'foL', .068], ['upR', 'foR', .068]].map(([a, b, r]) => ({ an: a, bn: b, a: V(), b: V(), r: r * (x.capScale || 1), l2: 1 })); this.flashK = 8;
   }
   ghost(col, life = .3) { const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
+  /** pen strokes over the body for a moment, along the blow */
+  geki(dir, a = 1) { this.u.uGekiDir.value.copy(dir); this.u.uGeki.value = Math.max(this.u.uGeki.value, a); }
+  /** painted blur: how far each hand travelled since the last drawing */
+  streak(dt, h) { const S = this.sw ||= { L: [V(), V()], R: [V(), V()], n: 0 }, u = this.u; for (const k of ['L', 'R']) { const [p, q] = S[k], v = u['uSmear' + k].value; this.rig.world('ha' + k, q).sub(this.rig.pos); const d = q.distanceTo(p); if (S.n && this.act && dt > 0 && d > .16 && d < 2.2) { v.copy(q).sub(p).multiplyScalar(TUNE.anim.smear); if (v.length() > .42) v.setLength(.42); } else v.set(0, 0, 0); p.copy(q); } S.n = 1; }
   flash(col, a = 1, k = 9) { this.u.uFlashCol.value.set(col); this.u.uFlash.value = a; this.flashK = k; }
   update(dt, pose) {
-    if (pose) { const h = this.hold; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); } if (this.wm) { this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; }
-    this.face?.update(dt);
+    if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); if (drew && dt > .004) this.streak(dt); } if (this.wm) { this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; }
+    this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }
     if (this.cloths.length) { for (const c of this.caps) { this.rig.world(c.an, c.a); this.rig.world(c.bn, c.b); c.l2 = c.a.distanceToSquared(c.b) || 1e-6; } for (const c of this.cloths) c.update(dt, this.caps); }

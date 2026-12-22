@@ -16,7 +16,13 @@ export const TUNE = {
   boss: { phaseHp: [1900, 2300, 2700], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.5, tell: .44 },
   // Omega: one bar instead of three. The duel is won when it drops to winAt (0.3 = 30%). steps: bar levels where he changes phase.
   omega: { hp: 8200, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 } },
-  anim: { hold: 1 / 24 },   // poses are held like drawn frames (0 = fully smooth); movement across the ground stays smooth
+  // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
+  // snap: how long, in seconds, the wind-up and the contact pose linger around each blow. The blow itself lands on the same instant.
+  // smear: metres of painted blur per metre a hand travels between two drawings.
+  anim: { hold: 1 / 30, snap: .13, smear: .42 },
+  // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
+  // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
+  look: { gloss: .85, rim: 1, shadow: 1, line: .9, saturation: 1.16 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. */
