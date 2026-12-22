@@ -43,7 +43,7 @@ O contorno é um pouco mais grosso na sombra. A cor é a versão mais escura do 
 
 ## Animação
 
-- `TUNE.anim.hold` segura cada pose de golpe por 1/30 s. Andar e respirar são sempre suaves.
+- `TUNE.anim.hold` segura cada pose de golpe como um quadro desenhado (0, o padrão, deixa tudo fluido). `snap` demora um pouco mais na preparação e no contato do golpe, sem mudar o instante do acerto.
 - `TUNE.anim.snap` prolonga a preparação e a pose de contato e acelera o meio do golpe (`snapTime()` em `pose.js`). O instante do impacto não muda, então o parry continua igual.
 - `TUNE.anim.smear` é o tamanho do borrão da mão entre dois desenhos.
 

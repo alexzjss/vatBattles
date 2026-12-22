@@ -5,7 +5,7 @@
    - `ADULT` (Cronos, Omega, White Thunder): grown fighter, about 7.5 heads tall, broad shoulders and chest.
    Override only what makes the character different. `lift` sets leg length, `scale` sets height.
 2. Hair is one mass, never a pile of thin strands: `mane` (big wedges in rows, all flowing one way) and `forelock` (tufts that arch forward clear of the forehead and drop in a point). Leave the brow bare by skipping `forelock`. `lay` makes hair that lies on the skull: use it alone for cropped or slicked-back hair, or for the sides and nape under a `mane` crown. `lower(b, k)` brings down only how high the points reach.
-   Skin-tight suits: `printer` in `kit/suit.js` prints stripes on the body mesh. Skirts and capes: `legScale` in the recipe keeps them off thick boots.
+   Skin-tight suits: `printer` in `kit/suit.js` prints stripes on the body mesh; with `ends: 1` the mark tapers at both ends (scars). Skirts and capes: `legScale` in the recipe keeps them off thick boots.
 3. `npm run forge -- <id>`, then `node forge/measure.mjs` and compare with the table.
 
 | Measure (share of height) | YOUNG | ADULT |
