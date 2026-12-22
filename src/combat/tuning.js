@@ -21,7 +21,8 @@ export const TUNE = {
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
   // snap: how long, in seconds, the wind-up and the contact pose linger around each blow. The blow itself lands on the same instant.
   // smear: metres of painted blur per metre a hand travels in a thirtieth of a second.
-  anim: { hold: 0, snap: .13, smear: .42 },
+  // drag: the most, in metres, a dash may pull the figure's back edge.
+  anim: { hold: 0, snap: .13, smear: .42, drag: .16 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
   look: { gloss: .35, rim: 1, shadow: 1, line: 1, saturation: 1.16 },

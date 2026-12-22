@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { V, clamp } from '../core/math.js';
 import { BONES } from './rig.js';
 import { celChar, outlineChar } from '../render/cel.js';
-const _v = V(), _w = V();
+const _v = V(), _w = V(), _c0 = V(0, 1.3, 0), _c1 = V(0, 1.3, .3);
 export class Cloth {
   /** fine: draped rest grid (nu x nv) from the forge. The solver runs on a coarse cols x rows cage; the drape rides on it, pleats and all. */
   constructor(rig, u, { cols, rows, nu, nv, fine, bone, colorOut, colorIn, trim, trimSide = 0, th = .006, stiff = 1, drag = .985, grav = 7, wind = 1, pinRows = 1, body = 1, shape = .0, drawn = 0, skin }) {
@@ -38,7 +38,13 @@ export class Cloth {
   spread(p, s) {
     const { ci, cw, off, Fr, fp } = this, N = this.N_; for (let i = 0; i < N; i++) { const k = i * 16, o = i * 3; let x = 0, y = 0, z = 0; for (let q = 0; q < 16; q++) { const w = cw[k + q]; if (!w) continue; const c = ci[k + q] * 3; x += p[c] * w; y += p[c + 1] * w; z += p[c + 2] * w; } if (s) for (let q = 5; q < 11; q++) { if (q === 7 || q === 8) continue; const w = cw[k + q] * s, f = ci[k + q] * 9; if (!w) continue; const a = off[o] * w, b = off[o + 1] * w, c = off[o + 2] * w; x += Fr[f] * a + Fr[f + 3] * b + Fr[f + 6] * c; y += Fr[f + 1] * a + Fr[f + 4] * b + Fr[f + 7] * c; z += Fr[f + 2] * a + Fr[f + 5] * b + Fr[f + 8] * c; } fp[o] = x; fp[o + 1] = y; fp[o + 2] = z; }
   }
-  reset() { for (let i = 0; i < this.n; i++) { this.at(i, _v); this.p.set([_v.x, _v.y, _v.z], i * 3); this.o.set([_v.x, _v.y, _v.z], i * 3); } this.ready = true; }
+  reset() { this.fx = undefined; for (let i = 0; i < this.n; i++) { this.at(i, _v); this.p.set([_v.x, _v.y, _v.z], i * 3); this.o.set([_v.x, _v.y, _v.z], i * 3); } this.ready = true; }
+  /** where the carrying bone is and which way it faces, on the ground plane */
+  facing() { const a = this.rig.carry(this.bone[0], _c0, this.fo ||= V()), b = this.rig.carry(this.bone[0], _c1, _v); let x = b.x - a.x, z = b.z - a.z; const l = Math.hypot(x, z) || 1; this.fx = x / l; this.fz = z / l; }
+  /** turn with the body: cloth left behind by a quick spin would end up on the wrong side of it */
+  turn() { const w = this.fx, z = this.fz; this.facing(); if (this.last && w !== undefined) { const s0 = Math.atan2(this.fx, this.fz) - Math.atan2(w, z), d = Math.atan2(Math.sin(s0), Math.cos(s0)) * .85; if (Math.abs(d) > 1e-4) { const c = Math.cos(d), s = Math.sin(d), X = this.fo.x, Z = this.fo.z; for (const a of [this.p, this.o]) for (let k = 0; k < a.length; k += 3) { const x = a[k] - X, y = a[k + 2] - Z; a[k] = X + x * c + y * s; a[k + 2] = Z - x * s + y * c; } } } }
+  /** a cape swings freely behind the shoulders but never wraps round to the chest */
+  behind() { const { p, o, rest, fx, fz, fo } = this, S = this.rig.scale; for (let i = this.cols * this.pinRows; i < this.n; i++) { const k = i * 3, x = p[k] - fo.x, z = p[k + 2] - fo.z, f = x * fx + z * fz - rest[i].z * S - .07, r = x * fz - z * fx - rest[i].x * S, e = r - clamp(r, -.24, .24), g = f > 0 ? f * .35 : 0, q = e * .35; if (!g && !q) continue; const dx = g * fx + q * fz, dz = g * fz - q * fx; p[k] -= dx; p[k + 2] -= dz; o[k] -= dx * .8; o[k + 2] -= dz * .8; } }
   step(h, caps) {
     const { p, o, n, cols, c } = this, dr = this.drag, wx = Math.sin(this.t * .7) * .5 + .9, S = this.rig.scale; this.t += h;
     for (let i = 0; i < n; i++) {
@@ -48,6 +54,7 @@ export class Cloth {
       if (this.shape > 0) { this.at(i, _v); const s = this.shape; p[k] += (_v.x - p[k]) * s; p[k + 1] += (_v.y - p[k + 1]) * s; p[k + 2] += (_v.z - p[k + 2]) * s; }
     }
     const pin = cols * this.pinRows; this.at(Math.floor(cols / 2), _v); const top = _v.y - .02; // nothing hanging from the shoulders may fly above them
+    if (this.bone[0] === 'chest') this.behind();
     for (let it = 0; it < 5; it++) {
       for (let q = 0; q < c.length; q++) { const [a, b, L, s] = c[q], i = a * 3, j = b * 3; const dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], dz = p[j + 2] - p[i + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6; let f = (d - L) / d * s; const wa = a < pin ? 0 : 1, wb = b < pin ? 0 : 1, w = wa + wb; if (!w) continue; f /= w; if (wa) { p[i] += dx * f; p[i + 1] += dy * f; p[i + 2] += dz * f; } if (wb) { p[j] -= dx * f; p[j + 1] -= dy * f; p[j + 2] -= dz * f; } }
       if (it % 2 === 0) for (let i = pin; i < n; i++) { const k = i * 3; if (p[k + 1] > top) { p[k + 1] += (top - p[k + 1]) * .6; o[k + 1] += (p[k + 1] - o[k + 1]) * .5; } if (p[k + 1] < .025) { p[k + 1] = .025; o[k] += (p[k] - o[k]) * .5; o[k + 2] += (p[k + 2] - o[k + 2]) * .5; }
@@ -56,7 +63,7 @@ export class Cloth {
   }
   update(dt, caps) {
     if (!this.ready) this.reset(); _w.copy(this.rig.pos); if (this.last) { const d = _w.clone().sub(this.last), k = d.length() > 1.2 ? 1 : .72; for (let i = 0; i < this.n; i++) { const e = i * 3; for (let q = 0; q < 3; q++) { const m = d.getComponent(q) * k; this.p[e + q] += m; this.o[e + q] += m; } } } // the cloth travels with the body; only the rest is left to drag
-    this.last = _w.clone();
+    this.turn(); this.last = _w.clone();
     this.acc = Math.min(this.acc + dt, .05); const h = 1 / 60; while (this.acc >= h) { this.step(h, caps); this.acc -= h; }
     // even when no step ran, keep pins glued
     for (let i = 0; i < this.cols * this.pinRows; i++) { this.at(i, _v); this.p.set([_v.x, _v.y, _v.z], i * 3); }
