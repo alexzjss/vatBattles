@@ -1,0 +1,18 @@
+# How to make a fighter
+
+1. Copy the closest recipe in `forge/fighters/` and pick a body mould from `forge/kit/tailor.js`:
+   - `YOUNG` (Mikhail, Shinkai, Thomas): trained teenager, about 7 heads tall, slim waist and arms.
+   - `ADULT` (Cronos, Omega): grown fighter, about 7.5 heads tall, broad shoulders and chest.
+   Override only what makes the character different. `lift` sets leg length, `scale` sets height.
+2. Hair is one mass, never a pile of thin strands: `mane` (big wedges in rows, all flowing one way) and `forelock` (tufts that arch forward clear of the forehead and drop in a point). Leave the brow bare by skipping `forelock`.
+3. `npm run forge -- <id>`, then `node forge/measure.mjs` and compare with the table.
+
+| Measure (share of height) | YOUNG | ADULT |
+|---|---|---|
+| Heads tall | 6.9-7.1 | 7.3-7.5 |
+| Arm span | 1.00 | 1.06 |
+| Shoulder joints | .21 | .27 |
+| Waist width | .14 | .16 |
+| Crotch height | .50-.51 | .51-.52 |
+
+Look: flat colour, one quiet shadow tone, thin outline, few folds, no shine on hair (`src/render/cel.js`).

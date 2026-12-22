@@ -1,7 +1,7 @@
-import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, HERO, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { traced, fringe, strandlock } from '../kit/hair.js';
+import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
+import { mane, forelock, strandlock } from '../kit/hair.js';
 export default () => {
-  const A = avatar({ ...HERO, headK: .94, wide: .036, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
+  const A = avatar({ ...YOUNG, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
   skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .12)), { color: skin, mat: 1 });
   b.mesh(body.clip((x, y) => min(y - .95, sx + .03 - abs(x), ny + .012 - y)).push(() => .013), { color: green, th: .005, sim: { grow: (x, y) => .06 * smooth(1.4, 1.2, y), pin: (x, y, z) => max(smooth(1.38, 1.46, y), near(y, .96, .03), z > 0 && abs(x - .01) < .02 ? .9 : 0) } });
   b.mesh(body.clip((x, y, z) => min(.0035 - abs(x - .022), z, y - .98, ny - y)).push(() => .0195), { color: '#0e2019', mat: 5, th: .003 }); for (let i = 0; i < 5; i++) { const y = 1.41 - i * .078, z = [.117, .139, .141, .133, .128][i]; b.geo(new THREE.SphereGeometry(.0125, 14, 10), 'chest', '#d9d4dc', 4, T(-.002, y, z, 0, 0, 0, [1, 1, .55])); b.geo(new THREE.TorusGeometry(.0125, .0026, 5, 14), 'chest', '#8b8894', 4, T(-.002, y, z)); }
@@ -14,8 +14,9 @@ export default () => {
   const open = prof([.88, .15], [.95, .135], [1.2, .102], [1.38, .078], [1.5, .072]), slv = prof([sx - .02, .022], [sx + .06, .036], [ex - .03, .07], [ex + .05, .088]);
   b.mesh(body.clip((x, y, z) => min(y - .945, ex + .035 - abs(x), ny + .014 - y, z > 0 && abs(x) < .22 ? abs(x) - open(y) : 1))._relax(10).push((x, y, z, i, nx, ny_) => { const ax = abs(x); return ax > sx + .02 ? [slv(ax), 0, [0, ny_ < 0 ? -.05 * smooth(sx + .03, ex, ax) : 0, 0]] : ax > sx - .02 ? slv(ax) : [.024 + .05 * smooth(1.35, .95, y) + (z < 0 ? .045 * smooth(1.12, .98, y) : 0), 0, [x * .25 * smooth(1.1, .95, y), -.075 * smooth(1.12, .95, y), 0]]; }), { color: wh, th: .008, inner: '#a8a0aa', sim: { grow: (x, y) => abs(x) > sx + .05 ? .06 : .01, pin: (x, y) => abs(x) > sx + .03 ? .35 : .9, frames: 26, len: .013 } });
   hairFit(b, A.fm.k, () => {
-    cap(b, hair, 1.745); traced(b, R, hair, tip, { size: [1024, 1536], at: [47.5, 14.7], k: .0009, w: .052, left: [[38.6, 17.6, .8], [35.5, 15.6, .9], [32.6, 12.4], [32, 8.8], [34, 6.4], [35.6, 3.8], [40, 1.2], [44.5, .3]], right: [[59, 18, .8], [62.6, 15, .9], [65, 11.8], [64.8, 7.3], [64, 5], [61.6, 2.8], [57, 1.2], [51.5, .2]] });
-    fringe(b, hair, [[-70, 26, -.124, 1.60, .022, .035], [-54, 40, -.118, 1.655, .03, .06], [-34, 56, -.092, 1.69, .034, .085], [-14, 64, -.03, 1.612, .036, .085, -.02], [-2, 66, -.004, 1.578, .032, .08, -.02], [18, 62, .062, 1.68, .034, .085, .01], [36, 54, .098, 1.63, .034, .07, .02], [54, 40, .12, 1.65, .03, .055], [70, 26, .124, 1.60, .022, .035]]);
+    cap(b, hair, 1.75);
+    mane(b, hair, tip, [[-24, [112, 140, 168], .07, .05, .3, -1, .1], [4, [88, 116, 146, 180], .10, .06, .45, -.3, .8], [30, [76, 108, 140, 180], .11, .064, .5, .3, .8], [54, [64, 104, 150], .11, .066, .6, .7, .6], [68, [[-14], [22], 54], .085, .060, .75, .7, .35]], { seed: 7 });
+    forelock(b, hair, tip, [[-78, -.128, 1.612, .034, .02], [-52, -.112, 1.665, .044, .05], [-24, -.052, 1.648, .050, .07, -.012], [2, .014, 1.606, .050, .085, .014], [30, .072, 1.662, .048, .07, .012], [54, .118, 1.65, .044, .05], [78, .130, 1.606, .034, .02]]);
   });
-  return { id: 'mikhail', A, b, scale: .945, lift: .125, sho: sx + .01, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .92, scars: 1 }, cloth: [] };
+  return { id: 'mikhail', A, b, scale: 0.962, lift: .055, sho: sx + .01, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .92, scars: 1 }, cloth: [] };
 };

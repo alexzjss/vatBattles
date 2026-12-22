@@ -57,3 +57,11 @@ export function mane(b, color, tip, rows, { seed = 5, k = 1.13 } = {}) {
     b.lock({ path: [p0, p1, p2, p3], w: w * (.9 + g() * .25), color, tip, c: HC, th: .26, thTip: .45, seg: 22, belly: .5, root: .8, sharp: .92, puff: 1, ridge: .25, st: r * 3 + g() * 9 });
   } });
 }
+/** Front volume: big tufts that rise off the hairline, arch forward clear of the forehead and drop in a point. list: [root azimuth, tip x, tip y, half-width, arch, sway] */
+export function forelock(b, color, tip, list, { z = .172 } = {}) {
+  for (const [az, tx, ty, w, arch = .06, sw = 0] of list) {
+    const a = az * DEG, d = (e, r) => onSkull(V(Math.sin(a) * Math.cos(e * DEG), Math.sin(e * DEG), Math.cos(a) * Math.cos(e * DEG)), r);
+    const e = V(tx, ty, z - tx * tx * 5), p0 = d(82, 1.0), p1 = d(62, 1.12 + arch * 4), p2 = V(lerp(p1.x, tx, .55) + sw, lerp(p1.y, ty, .42), Math.max(p1.z, e.z) + arch * .55);
+    b.lock({ path: [p0, p1, p2, e], w, color, tip, c: HC, th: .42, thTip: .5, seg: 24, belly: .5, root: .7, sharp: .9, puff: .55, ridge: .5, st: az });
+  }
+}
