@@ -11,8 +11,11 @@ const _m = M(), _a = V(), _b = V(), _c = V(), _e = new THREE.Euler();
 /** quaternion whose local axes (x,y,z) map to an orthonormal frame built from a primary dir (y) and a hint (z) */
 function frame(dir, hint, out) { _b.copy(dir).normalize(); _a.crossVectors(_b, hint); if (_a.lengthSq() < 1e-6) _a.crossVectors(_b, Math.abs(_b.y) < .9 ? Y : X); _a.normalize(); _c.crossVectors(_a, _b); _m.makeBasis(_a, _b, _c); return out.setFromRotationMatrix(_m); }
 export { frame };
+/** longer legs: stretch everything below the hip joint, raise everything above it */
+export const liftY = (y, l) => y < .92 ? y * (.92 + l) / .92 : y + l;
 export class Rig {
-  constructor(J, scale = 1) {
+  constructor(J, scale = 1, lift = 0) {
+    this.lift = lift; if (lift) { const o = J; J = {}; for (const k in o) J[k] = o[k].clone().setY(liftY(o[k].y, lift)); }
     this.J = J; this.scale = scale; this.pos = V(); this.yaw = 0; this.root = M();
     this.bones = BONES.map(n => { const b = new THREE.Bone(); b.name = n; b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; b.updateMatrixWorld = () => { }; return b; });
     this.p = BONES.map(n => J[n].clone()); this.q = BONES.map(Q);
@@ -39,7 +42,7 @@ export class Rig {
   solve(P) {
     const { J, p, q } = this, B = BI, qa = Q(), t = V();
     const at = (child, parent) => p[B[child]].copy(J[child]).sub(J[parent]).applyQuaternion(q[B[parent]]).add(p[B[parent]]);
-    p[B.hips].set(P.h[0], P.h[1], P.h[2]); this.eul(P.hr, q[B.hips]);
+    const lf = this.lift; p[B.hips].set(P.h[0], P.h[1] + lf * clamp(P.h[1] / .8), P.h[2]); this.eul(P.hr, q[B.hips]);
     const part = P.s.map(v => v / 3);
     at('spine', 'hips'); q[B.spine].copy(q[B.hips]).multiply(this.eul(part, qa)); at('mid', 'spine'); q[B.mid].copy(q[B.spine]).multiply(this.eul(part, qa)); at('chest', 'mid'); q[B.chest].copy(q[B.mid]).multiply(this.eul(part, qa));
     at('neck', 'chest');
@@ -47,8 +50,8 @@ export class Rig {
     const hq = this.eul(P.hd, Q()); if (this.look) hq.premultiply(this.look); q[B.head].copy(q[B.chest]).slerp(hq, .85); q[B.neck].copy(q[B.chest]).slerp(q[B.head], .5); at('head', 'neck');
     for (const s of ['L', 'R']) {
       const sg = s === 'L' ? 1 : -1; q[B['clav' + s]].copy(q[B.chest]); at('clav' + s, 'chest'); at('up' + s, 'chest');
-      const T = t.set(...P[s]); const sh = p[B['up' + s]]; const reach = T.clone().sub(sh); const over = Math.max(0, reach.length() - (this.L['up' + s] + this.L['fo' + s]) * .9); sh.addScaledVector(reach.normalize(), Math.min(over, .07)); if (T.y > sh.y + .1) sh.y += Math.min(.05, (T.y - sh.y) * .1);
-      if (s === 'L' && P.two > .01) { t.lerp(V(...P.R).addScaledVector(this._wdir(P), P.grip), P.two); }
+      const T = t.set(...P[s]); T.y += lf * clamp(P.h[1] / .8); const sh = p[B['up' + s]]; const reach = T.clone().sub(sh); const over = Math.max(0, reach.length() - (this.L['up' + s] + this.L['fo' + s]) * .9); sh.addScaledVector(reach.normalize(), Math.min(over, .07)); if (T.y > sh.y + .1) sh.y += Math.min(.05, (T.y - sh.y) * .1);
+      if (s === 'L' && P.two > .01) { t.lerp(V(...P.R).setY(P.R[1] + lf * clamp(P.h[1] / .8)).addScaledVector(this._wdir(P), P.grip), P.two); }
       const f = this.limb(sh.clone(), t.clone(), V(...P[s + 'p']), B['up' + s], B['fo' + s], B['ha' + s], this['arm0' + s], this.L['up' + s], this.L['fo' + s]);
       const w = this._wdir(P), g = V(...P[s + 'g']); const useW = s === 'R' ? P.arm : P.two; if (useW > .01) g.lerp(w, useW);
       // hand: y along forearm (bent toward perpendicular of the grip), z along grip axis

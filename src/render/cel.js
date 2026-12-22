@@ -37,7 +37,7 @@ const VERT = /* glsl */`
 #include <skinning_pars_vertex>
 attribute vec3 aColor; attribute vec3 aSN; attribute float aMat;
 #ifdef CHAR
-attribute vec4 aFold; varying vec4 vFo;
+attribute vec4 aFold; varying vec4 vFo; uniform float uLift;
 #endif
 #ifdef FACE
 varying vec2 vUv; uniform vec4 uHead;
@@ -49,7 +49,11 @@ uniform vec3 uSmear,uSmearL,uSmearR;
 uniform float uTime,uOut;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
 void main(){
-  vec3 p=position,n=normal,sn=aSN; vR=position; vRN=normal; vC=aColor; vMat=aMat; vInst=0.;
+  vec3 p=position,n=normal,sn=aSN; vR=position; vRN=normal;
+  #ifdef CHAR
+    if(uLift>0.)vR.y=vR.y<.92+uLift?vR.y*.92/(.92+uLift):vR.y-uLift; // back to the un-stretched pattern space
+  #endif
+  vC=aColor; vMat=aMat; vInst=0.;
   #ifdef CHAR
     vFo=aFold;
   #endif
@@ -95,7 +99,8 @@ varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
 ${NOISE}
 float shade1(highp sampler2D t,mat4 m,vec3 p,float bias,float px){
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
-  float s=0.; for(int i=0;i<5;i++){vec2 o=i==0?vec2(0):vec2(i<3?(i==1?1.:-1.):0.,i<3?0.:(i==3?1.:-1.)); s+=step(c.z-bias,texture2D(t,c.xy+o*px).r);} return s*.2; }
+  // 3x3 bilinear-weighted compare: a continuous ramp, which the caller sharpens into a clean cel edge
+  vec2 u=c.xy*px-.5,f=fract(u); u=(floor(u)+.5)/px; float s=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x<0?1.-f.x:x>0?f.x:1.)*(y<0?1.-f.y:y>0?f.y:1.); s+=w*step(c.z-bias,texture2D(t,u+vec2(x,y)/px).r); } return s*.25; }
 vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*.45*exp(-max(vW.y,0.)*.22)); return mix(c,uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)),f*uFog.z); }
 float line(float x,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(x)*1.2+1e-4,abs(x));}
 #ifdef CHAR
@@ -103,30 +108,29 @@ float line(float x,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(x)*1.2+1e-4,ab
 float tattoo(vec3 p){
   float s=sign(p.x),x=abs(p.x),m=0.; vec3 q=vec3(x,p.y,p.z);
   if(p.y>1.545){ // face: nose bar + concentric arcs round each eye
-    vec2 e=vec2(x-.052,p.y-1.655); float r=length(e*vec2(1.,.92));
-    float fr=step(0.,p.z);
-    m=max(m,step(x,.0125)*step(1.612,p.y)*fr);
-    float ar=abs(fract((r-.049)/.0225)-.5); m=max(m,step(.26,ar)*step(.047,r)*step(r,.115)*step(.018,x)*fr*step(1.585,p.y));
+    float fr=step(.0,p.z),ey=p.y-1.627; m=max(m,step(x,.0135-.006*smoothstep(1.66,1.60,p.y))*step(1.605,p.y)*fr);
+    vec2 e=vec2(x-.047,ey>0.?ey*.72:ey*.95); float r=length(e); float ar=fract((r-.030)/.0185); m=max(m,step(.52,ar)*step(.031,r)*step(r,.115)*step(.0195,x)*step(1.572,p.y)*step(-.045,p.z));
     return m; }
-  if(x>.255&&p.y>1.2){ // arms (T-pose rest): stepped bands that wrap round each segment
-    float t=x-.255,up=step(1.42,p.y),z=step(0.,p.z)*.03+up*.024; float tt=t+z;
+  if(x>.292&&p.y>1.2){ // arms (T-pose rest): stepped bands that wrap round each segment
+    float t=x-.292,up=step(1.42,p.y),z=step(0.,p.z)*.03+up*.024; float tt=t+z;
     m=max(m,step(.10,tt)*step(tt,.126)); m=max(m,step(.158,tt)*step(tt,.184)); m=max(m,step(abs(p.y-1.436),.011)*step(.03,t)*step(t,.128)*step(0.,p.z));
     m=max(m,step(.265,t)*step(t,.29)); m=max(m,step(.345,t+z*.5)*step(t+z*.5,.37)); m=max(m,step(.40,t)*step(t,.418)); return m; }
   // torso: centre line, chest brackets, rib and waist stripes
   if(p.y>1.485){ m=step(.42,fract((p.y-1.48)*36.)); return m; }
   m=max(m,step(x,.016-.010*step(p.y,1.17))*step(1.10,p.y));
-  float c=p.y+x*.10; 
-  m=max(m,step(1.335,p.y+x*.25)*step(p.y+x*.25,1.362)*step(.075,x));
-  m=max(m,step(abs(x-.095-.05*step(p.y,1.39)),.011)*step(1.30,p.y)*step(p.y,1.43));
-  m=max(m,step(1.285,c)*step(c,1.308)*step(.09,x));
-  m=max(m,step(1.205,c)*step(c,1.228)*step(.085,x)); m=max(m,step(1.13,c)*step(c,1.155)*step(.075,x)); m=max(m,step(1.055,c)*step(c,1.08)*step(.085,x));
+  float c=p.y+x*.10,ch=step(.0,p.z);
+  m=max(m,ch*step(abs(x-.058),.0085)*step(1.335,p.y)*step(p.y,1.425)); m=max(m,ch*step(abs(p.y-1.418),.0085)*step(.05,x)*step(x,.125));
+  m=max(m,step(abs(p.y+x*.12-1.392),.0085)*step(.058,x)*step(x,.17)); m=max(m,step(abs(p.y+x*.10-1.358),.0085)*step(.058,x)*step(x,.2));
+  m=max(m,step(abs(p.y-x*.16-1.285),.0085)*step(.09,x));
+  m=max(m,step(1.205,c)*step(c,1.224)*step(.092,x)); m=max(m,step(1.135,c)*step(c,1.155)*step(.082,x)); m=max(m,step(1.065,c)*step(c,1.085)*step(.09,x));
   if(p.z<0.){ m=max(m,step(abs(x-.06),.012)*step(1.0,p.y)); }
   return m; }
+float tattooAA(vec3 p){ vec3 a=dFdx(p)*.33,b=dFdy(p)*.33; return .25*(tattoo(p+a*.4+b)+tattoo(p-a*.4-b)+tattoo(p+a-b*.4)+tattoo(p-a+b*.4)); }
 float ell(vec2 p,vec2 c,vec2 r,float w){ return 1.-smoothstep(w*.5,w*.5+.0012,abs(length((p-c)/r)-1.)*min(r.x,r.y)); }
 // inked anatomy for the bare torso
 float muscle(vec3 p){
   float x=abs(p.x),m=0.; if(p.z<.0||x>.24)return 0.; vec2 q=vec2(x,p.y);
-  m=max(m,ell(q,vec2(.088,1.345),vec2(.088,.062),.0042)*step(q.y,1.335)*step(.018,x));
+  m=max(m,ell(q,vec2(.104,1.345),vec2(.104,.07),.0046)*step(q.y,1.335)*step(.018,x));
   m=max(m,(1.-smoothstep(.0012,.0028,x))*step(p.y,1.30)*step(1.0,p.y));
   for(int i=0;i<3;i++){ float y=1.225-float(i)*.062; m=max(m,(1.-smoothstep(.001,.0026,abs(q.y-y-.10*abs(x-.034))))*step(.008,x)*step(x,.062)); }
   m=max(m,(1.-smoothstep(.001,.0028,abs(x-.074-.03*smoothstep(1.1,1.25,p.y))))*step(1.06,p.y)*step(p.y,1.27));
@@ -159,7 +163,7 @@ void main(){
       vec4 ft=texture2D(uFaceTex,vUv); if(ft.a<.45)discard; base=ft.rgb;
     #endif
     if(mt==1.||mt==2.){
-      if(mt==2.)base=mix(base,vec3(.075,.13,.33),tattoo(vR));
+      if(mt==2.)base=mix(base,vec3(.035,.07,.22),tattooAA(vR));
       #ifndef FACE
       if(uInkBody>0.)line_=max(line_,muscle(vR)*uInkBody);
       #endif
@@ -168,7 +172,7 @@ void main(){
       if(vFo.z>1.5&&vFo.w<.026)base=vec3(.55,.36,.11); vec3 fo=drapery(); float k=mt==5.?.55:1.; ndlBias=fo.x*k; line_=max(line_,fo.y*k*.85); hatchAmt=1.;
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.34-vFo.y*.10; // strands
-      float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.42,n1)*.42*(.09+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
+      float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.52,n1)*.30*(.07+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
     } else if(mt==4.){ // metal
       float s=dot(reflect(-Vd,Ns),uSunDir); spec=step(.6,s)*.55+step(.0,s)*.1; 
     } else if(mt==6.){ // wraps / bandage
@@ -207,8 +211,8 @@ void main(){
   #endif
   // --- lighting: two hard bands + deep band ---
   float nd=dot(Ns,uSunDir)+ndlBias*.55;
-  float sh=shade1(uShS,uShSm,vW+N*.06,.0012,.0005);
-  sh=min(sh,shade1(uShD,uShDm,vW+N*.025,.0011,.0006)); sh=smoothstep(.35,.65,sh);
+  float sh=shade1(uShS,uShSm,vW+N*.06,.0012,2048.);
+  sh=min(sh,shade1(uShD,uShDm,vW+N*.025,.0011,1536.)); sh=smoothstep(.35,.65,sh);
   float aa=fwidth(nd)*.8+.012; float lit=smoothstep(.10-aa,.10+aa,nd)*sh; float deep=smoothstep(-.42-aa,-.42+aa,nd);
   #ifdef CHAR
     #ifdef FACE
@@ -234,7 +238,7 @@ void main(){
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
     vec3 rdir=normalize(cross(vec3(0.,1.,0.),Vd)*sign(dot(cross(vec3(0.,1.,0.),Vd),uSunDir)+1e-3)*.8+vec3(0.,.55,0.));
-    float rm=smoothstep(.62,.66,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh);
+    float rm=smoothstep(.62,.66,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.3:1.);
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
     col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
@@ -250,7 +254,7 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: 1 }, uAura: { value: new THREE.Color(0, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0075 } };
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0075 } };
 }
 export function celChar(u, side = THREE.FrontSide) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, side }); }
 export function outlineChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
