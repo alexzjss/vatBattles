@@ -1,0 +1,27 @@
+import './style.css';
+import { LABELS } from '../core/input.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js';
+import shinkai from '../../assets/shinkai.webp'; import thomas from '../../assets/thomas.webp'; import mikhail from '../../assets/mikhail.webp'; import cronos from '../../assets/cronos.webp';
+export const ART = { shinkai, thomas, mikhail, cronos }; const $ = s => document.querySelector(s);
+export class Hud {
+  constructor(g) { this.g = g; this.dev = 'kb'; $('#vsc').src = cronos; this.el = Object.fromEntries(Object.entries({ bh: '#boss .hp i', bg: '#boss .hp u', bp: '#boss .po i', ph: '#me .hp i', pg: '#me .hp u', pe: '#me .en i', en: '#me .en', me: '#me', boss: '#boss' }).map(([k, s]) => [k, $(s)])); this.menuI = 0; }
+  screen(id) { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === id)); $('#hud').classList.toggle('on', !id || id === 'pause'); }
+  device(d) { this.dev = d; const L = LABELS[d]; document.querySelectorAll('[data-k]').forEach(e => e.textContent = L[e.dataset.k]); $('#keys').innerHTML = [['light', 'Light'], ['heavy', 'Heavy'], ['parry', 'Parry'], ['dodge', 'Dodge'], ['skill', 'Skill'], ['lock', 'Lock-on']].map(([k, n]) => `<div><kbd>${L[k]}</kbd>${n}</div>`).join(''); this.pk = null; }
+  hero(id) { document.documentElement.style.setProperty('--me', PAL[id].a); $('#por').src = ART[id]; $('#pn').textContent = HEROES[id].name; }
+  select(id, diff) {
+    const H = HEROES[id]; this.hero(id); $('#sn').textContent = H.name; $('#sw').textContent = `${H.weapon}, ${H.element.toLowerCase()}`; $('#sl').textContent = H.line; $('#sk').innerHTML = `<dt>Skill</dt><dd>${H.skill}</dd><dt>Trait</dt><dd>${H.passive}</dd>`; $('#ss').innerHTML = ['Speed', 'Reach', 'Power'].map((n, i) => `<div>${n}<i style="--v:${H.stats[i] * 20}%"></i></div>`).join('');
+    if (!$('#cards').children.length) { $('#cards').innerHTML = Object.keys(HEROES).map(k => `<button class="card" data-id="${k}" style="--c:${PAL[k].b}"><img src="${ART[k]}" alt=""><b>${HEROES[k].name}</b></button>`).join(''); $('#cards').onclick = e => { const b = e.target.closest('.card'); if (b) this.g.choose(b.dataset.id); }; $('#diff').innerHTML = Object.keys(DIFF).map(k => `<button data-d="${k}" title="${DIFF[k].desc}">${k}</button>`).join(''); $('#diff').onclick = e => { const b = e.target.closest('button'); if (b) this.g.setDiff(b.dataset.d); }; }
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('s', c.dataset.id === id)); document.querySelectorAll('#diff button').forEach(c => c.classList.toggle('s', c.dataset.d === diff));
+  }
+  vs(id) { $('#vs .p img').src = ART[id]; $('#vs .p b').textContent = HEROES[id].name; const v = $('#vs'); v.classList.remove('go'); void v.offsetWidth; v.classList.add('go'); }
+  re(e, c) { e.classList.remove('go'); void e.offsetWidth; e.className = c; }
+  call(t, col = '#fff', sm) { const e = $('#call'); e.textContent = t; e.style.color = col; this.re(e, 'go' + (sm ? ' sm' : '')); } phaseCard(a, b) { const e = $('#phase'); e.children[0].textContent = a; e.children[1].textContent = b; this.re(e, 'go'); }
+  hurt() { this.re(this.el.me, ''); void this.el.me.offsetWidth; this.el.me.classList.add('jolt'); } deny() { this.call('Not enough energy', '#d9cfc4', 1); } warn() { }
+  update() {
+    const { player: p, boss: b, input } = this.g; if (!p) return; const s = (e, v) => { v = Math.max(0, v).toFixed(4); if (e._v !== v) { e._v = v; e.style.transform = `scaleX(${v})`; } }, E = this.el; s(E.ph, p.hp / 100); s(E.pg, p.hpGhost / 100); s(E.pe, p.energy / 100); E.en.classList.toggle('full', p.energy >= 50); s(E.bh, b.hp / b.maxHp); s(E.bg, b.hpGhost / b.maxHp); s(E.bp, b.posture / 100); E.me.classList.toggle('low', p.hp < 30); E.boss.classList.toggle('crit', b.execReady); if (this.phv !== b.phase) { this.phv = b.phase; [...$('#pips').children].forEach((e, i) => e.classList.toggle('x', i > 2 - b.phase)); }
+    const L = LABELS[this.dev]; let k = ''; if (this.g.state === 'fight' && !this.g.over) { if (b.execReady && p.st !== 'exec') k = b.st === 'kneel' ? L.heavy + '|End it' : L.heavy + '|Execute'; else if (p.riposteT > 0) k = L.light + '|Riposte'; } if (k !== this.pk) { this.pk = k; const e = $('#prompt'); e.classList.toggle('on', !!k); if (k) { const [a, t] = k.split('|'); e.children[0].textContent = a; e.children[1].textContent = t; } }
+  }
+  menu(el, items) { this.mi = 0; this.items = items; this.mel = $(el); const draw = () => { this.mel.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${i === this.mi ? 'f' : ''}">${it.label}${it.value ? `<span>${it.value()}</span>` : ''}</button>`).join(''); }; draw(); this.draw = draw; this.mel.onclick = e => { const b = e.target.closest('button'); if (!b) return; this.mi = +b.dataset.i; this.act(1, true); }; }
+  act(d, ok) { const it = this.items?.[this.mi]; if (!it) return; if (it.change) { it.change(d); this.draw(); } else if (ok) it.go(); this.g.audio.ui(ok ? 1 : 0); }
+  nav(a) { if (!this.items) return; if (a === 'up' || a === 'down') { this.mi = (this.mi + (a === 'up' ? -1 : 1) + this.items.length) % this.items.length; this.draw(); this.g.audio.ui(0); } else if (a === 'left') this.act(-1); else if (a === 'right') this.act(1); else if (a === 'confirm') this.act(1, true); }
+  end(win, d) { $('#et').textContent = win ? 'Hour ended' : 'Time ran out'; $('#es').textContent = win ? 'Cronos falls. The courtyard is quiet.' : d.line; $('#ed').innerHTML = d.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); }
+}

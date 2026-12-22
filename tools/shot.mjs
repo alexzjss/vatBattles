@@ -1,0 +1,4 @@
+// usage: node tools/shot.mjs <url> <out.png> [w] [h]
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [, , url, out, w = 1100, h = 620] = process.argv; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: +w, height: +h } }); p.on('console', m => ['error', 'warning'].includes(m.type()) && console.log(m.text().slice(0, 1500))); p.on('pageerror', async e => { console.log('ERR', e.stack.slice(0, 900)); await b.close(); process.exit(1); });
+await p.goto(url); await p.waitForFunction('window.ready', null, { timeout: 45000 }).catch(e => console.log('timeout')); console.log(await p.evaluate('JSON.stringify([window.loadMs,window.info])')); await p.screenshot({ path: out }); await b.close();

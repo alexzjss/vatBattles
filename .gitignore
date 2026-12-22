@@ -1,0 +1,4 @@
+node_modules
+dist
+*.vrm
+.DS_Store

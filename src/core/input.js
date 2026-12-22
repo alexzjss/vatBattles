@@ -1,0 +1,37 @@
+// Gamepad-first input with buffering. Keyboard/mouse is a full fallback.
+import { TUNE } from '../combat/tuning.js';
+import { clamp } from './math.js';
+const PAD = { 0: 'dodge', 1: 'parry', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'skill', 6: 'parry', 7: 'heavy', 9: 'pause', 11: 'lock', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const KEY = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'parry', KeyI: 'skill', KeyF: 'parry', KeyE: 'heavy', KeyQ: 'skill', Space: 'dodge', ShiftLeft: 'dodge', Tab: 'lock', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+export const LABELS = {
+  xbox: { light: 'X', heavy: 'Y', dodge: 'A', parry: 'B', skill: 'RB', lock: 'R3', pause: 'Menu', move: 'LS', look: 'RS', confirm: 'A', back: 'B' },
+  ps: { light: '□', heavy: '△', dodge: '✕', parry: '○', skill: 'R1', lock: 'R3', pause: 'Options', move: 'LS', look: 'RS', confirm: '✕', back: '○' },
+  kb: { light: 'LMB', heavy: 'E', dodge: 'Space', parry: 'RMB', skill: 'Q', lock: 'Tab', pause: 'Esc', move: 'WASD', look: 'Mouse', confirm: 'Enter', back: 'Esc' },
+};
+export class Input {
+  constructor(el) {
+    this.t = 0; this.press = {}; this.held = {}; this.move = { x: 0, y: 0 }; this.look = { x: 0, y: 0 }; this.device = 'kb'; this.keys = new Set(); this.prev = []; this.navPrev = {}; this.listeners = []; this.pad = null; this.mdx = this.mdy = 0; this.blocked = false; this.virtual = null;
+    addEventListener('keydown', e => { if (e.target.closest?.('input')) return; const a = KEY[e.code]; if (a || e.code.startsWith('Arrow')) e.preventDefault(); if (e.repeat) return; this.keys.add(e.code); this.setDevice('kb'); if (a) this.fire(a); if (e.code === 'KeyA') this.fire('left', 1); if (e.code === 'KeyD') this.fire('right', 1); if (e.code === 'KeyW') this.fire('up', 1); if (e.code === 'KeyS') this.fire('down', 1); if (e.code === 'Space') this.fire('confirm'); if (e.code === 'Escape') this.fire('back'); });
+    addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.onBlur?.(); });
+    el.addEventListener('mousedown', e => { this.setDevice('kb'); this.fire(e.button === 2 ? 'parry' : e.button === 1 ? 'heavy' : 'light'); if (this.wantLock && !document.pointerLockElement) try { el.requestPointerLock?.()?.catch?.(() => { }); } catch { } }); addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('mousemove', e => { if (document.pointerLockElement) { this.mdx += e.movementX; this.mdy += e.movementY; } });
+    addEventListener('gamepadconnected', e => { this.setDevice(this.kind(e.gamepad)); this.onPad?.(true, e.gamepad.id); }); addEventListener('gamepaddisconnected', () => { this.setDevice('kb'); this.onPad?.(false); });
+  }
+  kind(p) { return /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id) ? 'ps' : 'xbox'; }
+  setDevice(d) { if (d !== this.device) { this.device = d; this.onDevice?.(d); } }
+  fire(a) { this.press[a] = this.t; for (const f of this.listeners) f(a); }
+  buffered(a, w = TUNE.input.buffer) { return this.press[a] !== undefined && this.t - this.press[a] <= w; }
+  consume(a) { delete this.press[a]; } flush() { this.press = {}; }
+  update(dt) {
+    this.t += dt; const k = c => this.keys.has(c) ? 1 : 0; let x = k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft'), y = k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } let lx = this.mdx * .0045 / Math.max(dt, .004) * .12, ly = this.mdy * .0045 / Math.max(dt, .004) * .12; this.mdx = this.mdy = 0;
+    let gp = null; try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected && p.buttons.length >= 10) { gp = p; break; } } catch { } this.pad = gp;
+    if (gp) {
+      const dz = (a, b) => { const m = Math.hypot(a, b), { stickDeadzone: i, stickOuter: o } = TUNE.input; if (m < i) return [0, 0]; const s = clamp((m - i) / (o - i)) / m; return [a * s, b * s]; }; // radial deadzone, rescaled
+      const [ax, ay] = dz(gp.axes[0] || 0, gp.axes[1] || 0), [rx, ry] = dz(gp.axes[2] || 0, gp.axes[3] || 0); if (ax || ay || rx || ry) this.setDevice(this.kind(gp)); if (ax || ay) { x = ax; y = -ay; } if (rx || ry) { lx = rx * Math.abs(rx); ly = ry * Math.abs(ry); }
+      gp.buttons.forEach((b, i) => { const on = b.pressed || b.value > TUNE.input.triggerThreshold; if (on && !this.prev[i]) { this.setDevice(this.kind(gp)); if (PAD[i]) this.fire(PAD[i]); if (i === 0) this.fire('confirm'); if (i === 1) this.fire('back'); } this.prev[i] = on; });
+      const n = { left: ax < -.6, right: ax > .6, up: ay < -.6, down: ay > .6 }; for (const q in n) { if (n[q] && !this.navPrev[q]) this.fire(q); this.navPrev[q] = n[q]; }
+    }
+    if (this.virtual) { x = this.virtual.x; y = this.virtual.y; } this.move.x = x; this.move.y = y; this.look.x = lx; this.look.y = ly;
+  }
+  rumble(strong, weak, ms) { if (this.noRumble) return; try { this.pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong), weakMagnitude: clamp(weak) })?.catch?.(() => { }); } catch { } }
+}

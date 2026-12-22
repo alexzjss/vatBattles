@@ -1,0 +1,46 @@
+// Pose format + keyframe sampling. Hands travel on arcs around the shoulder, not straight lines.
+import { EASE, clamp, lerp, TAU } from '../core/math.js';
+export const NEUTRAL = {
+  h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, tilt: [0, 0],
+  R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
+  RF: [-.17, 0, -.12, -25, 0], LF: [.17, 0, .14, 8, 0], w: [0, 1, .2], e: [0, -.2, 1], two: 0, arm: 0, grip: -.13, fR: 1, fL: 1,
+};
+const KEYS = Object.keys(NEUTRAL), SH = { R: [-.19, 1.4, 0], L: [.19, 1.4, 0] }, DIR = new Set(['w', 'e', 'Rg', 'Lg', 'Rp', 'Lp']);
+export const clone = p => { const o = {}; for (const k of KEYS) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
+function arc(a, b, t, c) { // polar interpolation about c
+  const p = [a[0] - c[0], a[1] - c[1], a[2] - c[2]], q = [b[0] - c[0], b[1] - c[1], b[2] - c[2]], lp = Math.hypot(...p) || 1e-6, lq = Math.hypot(...q) || 1e-6; let d = [0, 1, 2].map(i => lerp(p[i] / lp, q[i] / lq, t)); const l = Math.hypot(...d); if (l < .15) return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; const L = lerp(lp, lq, t) / l; return d.map((x, i) => c[i] + x * L); }
+export function mix(a, b, t, out = {}) {
+  if (t <= 0) { for (const k of KEYS) out[k] = a[k]; return out; } if (t >= 1) { for (const k of KEYS) out[k] = b[k]; return out; }
+  for (const k of KEYS) { const x = a[k], y = b[k]; if (x === y) { out[k] = x; continue; } if (typeof x === 'number') out[k] = lerp(x, y, t); else if (SH[k]) out[k] = arc(x, y, t, SH[k]); else if (DIR.has(k)) out[k] = arc(x, y, t, [0, 0, 0]); else { const n = Math.max(x.length, y.length), r = new Array(n); for (let i = 0; i < n; i++) r[i] = lerp(x[i] || 0, y[i] || 0, t); out[k] = r; } }
+  return out;
+}
+/** A clip is [{t, e:ease, ...partial pose}], partial keys inherit from the previous key, first key from `base`. */
+export function clip(base, keys, o = {}) { let prev = base; const K = keys.map(({ t, ease = 'io', ...p }) => { prev = { ...prev, ...p }; return { t, f: EASE[ease], p: prev }; }); return { K, dur: o.dur ?? K[K.length - 1].t, blend: o.blend ?? .07, loop: !!o.loop, ...o }; }
+export function sample(c, t, out = {}) {
+  const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i]; return mix(a.p, b.p, b.f(clamp((t - a.t) / (b.t - a.t || 1e-6))), out); } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
+}
+/** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
+export class Animator {
+  constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
+  play(c, { rate = 1, blend, t = 0 } = {}) { this.from = clone(this.cur); this.k = 0; this.kd = blend ?? c.blend ?? .08; this.clip = c; this.t = t; this.rate = rate; }
+  stop(blend = .16) { if (!this.clip) return; this.from = clone(this.cur); this.k = 0; this.kd = blend; this.clip = null; }
+  impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
+  loco(dt, vx, vz, maxV) { // velocity in local space
+    const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
+    P.h = [S.h[0], S.h[1] + br * .006 - k * .03, S.h[2]]; P.s = [S.s[0] + br * 1.2, S.s[1], S.s[2]]; P.R = [S.R[0], S.R[1] + br * .010, S.R[2]]; P.L = [S.L[0], S.L[1] + br * .012, S.L[2]];
+    if (k > .02) {
+      this.phase += dt * (st.freq || 1.75) * (.55 + .45 * k) * TAU; const dx = vx / sp, dz = vz / sp, stride = (st.stride || .36) * Math.min(1, k * 1.3); const foot = (ph, side) => { const c = Math.cos(ph), s = Math.sin(ph); const lift = Math.max(0, s) * .2 * k; const f = -c * stride * (s > 0 ? 1 : 1); return [side * (.115 - .03 * k) + dx * f, lift, dz * f, lerp(side > 0 ? S.LF[3] : S.RF[3], clamp(Math.atan2(dx, Math.abs(dz) + .4) * 57 * Math.sign(dz || 1), -50, 50), k), Math.max(0, s) * 32 * k * Math.sign(dz + .2) + (s < 0 && c < 0 ? 14 * k : 0)]; };
+      const a = foot(this.phase, 1), b = foot(this.phase + Math.PI, -1), m = Math.min(1, k * 3), L = (x, y) => x.map((q, i) => lerp(q, y[i] || 0, m)); P.LF = L([...S.LF, 0].slice(0, 5), a); P.RF = L([...S.RF, 0].slice(0, 5), b);
+      const bob = Math.abs(Math.sin(this.phase)); P.h = [P.h[0] + dx * .04, P.h[1] - .02 + bob * .05 * k, dz * .07 * k]; P.hr = [S.hr[0] + dz * (st.lean || 14) * k, lerp(S.hr[1], Math.sin(this.phase) * 8, k * .8), -dx * 9 * k]; P.s = [P.s[0] + dz * 6 * k, lerp(S.s[1], -Math.sin(this.phase) * 12, k * .7), S.s[2]]; const sw = Math.sin(this.phase) * .06 * k; P.R = [P.R[0], P.R[1] + bob * .02, P.R[2] + sw]; P.L = [P.L[0], P.L[1] + bob * .02, P.L[2] - sw];
+    }
+    return P;
+  }
+  update(dt, vx = 0, vz = 0, maxV = 5) {
+    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); P = mix(this.from, P, EASE.out(this.k)); }
+    this.cur = P; let out = P; // springy hit reaction layered on top
+    for (let i = 0; i < 3; i++) { this.kv[i] += (-this.kick[i] * 420 - this.kv[i] * 22) * dt; this.kick[i] += this.kv[i] * dt; } if (Math.abs(this.kick[0]) + Math.abs(this.kick[1]) + Math.abs(this.kick[2]) > .05) out = { ...P, s: [P.s[0] + this.kick[0], P.s[1] + this.kick[1], P.s[2] + this.kick[2]], hd: [P.hd[0] + this.kick[0] * .8, P.hd[1] + this.kick[1] * .6, P.hd[2]] };
+    return out;
+  }
+  get done() { return !this.clip || (!this.clip.loop && this.t >= this.clip.dur); }
+}
