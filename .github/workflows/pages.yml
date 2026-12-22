@@ -2,10 +2,6 @@ name: Publicar no GitHub Pages
 on:
   push:
     branches: [main]
-  # Se o Pages estiver em "Deploy from a branch", o deploy automatico publica o codigo-fonte cru; este publica o jogo por cima.
-  workflow_run:
-    workflows: ['pages build and deployment']
-    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read

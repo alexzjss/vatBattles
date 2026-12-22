@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cronos: The Last Hour</title>
+<meta name="claude:search" content="A playable 3D boss duel in the browser. Pick a katana, spear or sword fighter and face Cronos, a hand-to-hand demon, in a ruined gothic courtyard. Cel-shaded anime look with ink outlines; built around perfect parries, i-frame dodges and ripostes. Controller first, keyboard and mouse supported. In the vein of Furi.">
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<div id="ui">
+  <section id="load" class="scr on"><h1>Cronos</h1><p id="loadt">Sculpting fighters</p><div class="bar"><i id="loadb"></i></div></section>
+  <section id="title" class="scr"><h1>Cronos</h1><h2>The Last Hour</h2><button id="go" class="pri"><kbd data-k="confirm"></kbd> Enter the courtyard</button><p class="hint" id="padmsg">Best with a controller. Press any button to wake it.</p></section>
+  <section id="select" class="scr"><div class="info"><h1 id="sn"></h1><p id="sw"></p><p id="sl"></p><dl id="sk"></dl><div id="ss"></div></div><div class="cards" id="cards"></div><div class="row"><div class="seg" id="diff"></div><button id="fight" class="pri"><kbd data-k="confirm"></kbd> Begin the duel</button></div></section>
+  <div id="hud"><div id="boss"><div class="nm"><b>Cronos</b><span id="pips"><i></i><i></i><i></i></span></div><div class="b hp"><u></u><i></i></div><div class="b po"><i></i></div></div>
+    <div id="me"><img id="por" alt=""><div><div class="nm"><b id="pn"></b></div><div class="b hp"><u></u><i></i></div><div class="b en"><i></i><s></s></div></div></div>
+    <div id="keys"></div><div id="call"></div><div id="prompt"><kbd></kbd><span></span></div><div id="phase"><small></small><b></b></div></div>
+  <section id="vs"><div class="p"><img alt=""><b></b></div><div class="c"><img id="vsc" alt=""><b>Cronos</b></div></section>
+  <section id="pause" class="scr veil"><h1>Paused</h1><div class="menu" id="pm"></div></section>
+  <section id="end" class="scr veil"><h1 id="et"></h1><p id="es"></p><dl id="ed"></dl><div class="menu" id="em"></div></section>
+</div>
+<script type="module" src="/src/main.js"></script></body></html>

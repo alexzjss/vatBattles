@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que o Vite mostrar. É preciso WebGL 2. `npm run build` gera um único arquivo, `dist/index.html`, com tudo embutido.
+A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build` gera o jogo em um único arquivo, em `dist/index.html`, e copia para `index.html` na raiz, que é o que o GitHub Pages publica. Não edite `index.html` à mão.
 
 ## Controles
 

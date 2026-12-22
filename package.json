@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Cel-shaded 3D boss duel for the browser",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --open /play.html",
+    "build": "vite build && node -e \"const f=require('fs');f.renameSync('dist/play.html','dist/index.html');f.copyFileSync('dist/index.html','index.html')\"",
     "preview": "vite preview",
     "test:duel": "node tools/play.mjs tools/bot.mjs"
   },
