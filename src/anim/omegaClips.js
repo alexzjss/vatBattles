@@ -5,12 +5,14 @@ export const OS = { ...NEUTRAL, arm: 1, two: 0, h: [0, .89, 0], hr: [0, -20, 0],
 const P = playerClips('katana'), HIT = { l1: .15, l2: .14, l3: .152, l4: .195, heavy: .4, skill: .32, riposte: .13 };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) }), c = (k, o = {}) => clip(OS, k, { blend: .09, ...o });
 /** cuts: [name, hit time, wind-up length]; rest: seconds from the last hit back to the stance */
-export function cuts(list, rest = .75) {
-  const S = clip(OS, [K(0, {}), K(1, {})]).K[0], out = [{ ...S, t: 0 }]; let end = 0;
+export function cuts(list, rest = .75, base = OS) {
+  const S = clip(base, [K(0, {}), K(1, {})]).K[0], out = [{ ...S, t: 0 }]; let end = 0;
   for (const [n, T, wind = .34] of list) { const h = HIT[n], src = P[n].K, a = src.filter(k => k.t < h - .035), b = src.filter(k => k.t >= h - .035 && k.t < h + .2); const s = Math.max(end + .015, T - wind); a.forEach((k, i) => out.push({ ...k, t: a.length < 2 ? s : s + (T - .075 - s) * i / (a.length - 1) })); b.forEach(k => { const t = T + k.t - h; if (t > out[out.length - 1].t) out.push({ ...k, t }); }); end = out[out.length - 1].t; }
   const T = list[list.length - 1][1]; out.push({ ...out[out.length - 1], t: Math.max(end + .02, T + rest * .5) }, { ...S, t: T + rest }); return { K: out, dur: T + rest, blend: .09, loop: false };
 }
-const draw = sample(P.skill, .26), armed = n => ({ ...bossClips[n], K: bossClips[n].K.map(k => ({ ...k, p: { ...k.p, arm: 1, w: [-.45, -.25, .85], e: [0, -1, .1] } })) });
+/** a bare-handed pose with the blade held low */
+export const armedPose = p => ({ ...p, arm: 1, w: [-.45, -.25, .85], e: [0, -1, .1] });
+const draw = sample(P.skill, .26), armed = n => ({ ...bossClips[n], K: bossClips[n].K.map(k => ({ ...k, p: armedPose(k.p) })) });
 const iai = { ...draw, h: [0, .66, -.08], L: [.2, .92, .16] }, calm = { ...draw, h: [0, .86, 0], hr: [4, 20, 0], s: [6, 16, 0], hd: [12, 0, 0], R: [.12, 1.0, .26], w: [.55, -.1, -.83], L: [.24, .96, .14], LF: [.1, 0, .12, 6, 0], RF: [-.1, 0, -.1, -20, 0] };
 export const omegaClips = {
   combo: cuts([['l1', .5], ['l2', .86], ['l3', 1.2], ['l4', 1.86, .5]], .85),

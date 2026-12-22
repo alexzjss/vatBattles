@@ -1,5 +1,5 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { mane, forelock, strandlock } from '../kit/hair.js';
+import { mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
   skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .12)), { color: skin, mat: 1 });
@@ -17,6 +17,7 @@ export default () => {
     cap(b, hair, 1.75);
     mane(b, hair, tip, [[-24, [112, 140, 168], .07, .05, .3, -1, .1], [4, [88, 116, 146, 180], .10, .06, .45, -.3, .8], [30, [76, 108, 140, 180], .11, .064, .5, .3, .8], [54, [64, 104, 150], .11, .066, .6, .7, .6], [68, [[-14], [22], 54], .085, .060, .75, .7, .35]], { seed: 7 });
     forelock(b, hair, tip, [[-78, -.128, 1.612, .034, .02], [-52, -.112, 1.665, .044, .05], [-24, -.052, 1.648, .050, .07, -.012], [2, .014, 1.606, .050, .085, .014], [30, .072, 1.662, .048, .07, .012], [54, .118, 1.65, .044, .05], [78, .130, 1.606, .034, .02]]);
+    lower(b, 0.7);
   });
   return { id: 'mikhail', A, b, scale: 0.962, lift: .055, sho: sx + .01, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .92, scars: 1 }, cloth: [] };
 };

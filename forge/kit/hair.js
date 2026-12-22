@@ -65,3 +65,25 @@ export function forelock(b, color, tip, list, { z = .172 } = {}) {
     b.lock({ path: [p0, p1, p2, e], w, color, tip, c: HC, th: .42, thTip: .5, seg: 24, belly: .5, root: .7, sharp: .9, puff: .55, ridge: .5, st: az });
   }
 }
+/** Hair that lies on the head: locks leave one pole and run over the skull like roof tiles, only their points lift off.
+ *  Pole at the crown (tilt ~25) gives a natural mop; pole at the hairline (tilt ~-60) gives hair combed straight back.
+ *  rows: [start angle from the pole, count, run in degrees, half-width, lift of the point, flick up(+)/down(-)]. brow: lowest front height a lock may reach. */
+export function lay(b, color, tip, rows, { seed = 5, tilt = 25, swirl = 18, k = 1.09, brow = .42, side = -.12, nape = -.72, sharp = 1.05 } = {}) {
+  const g = rng(seed), j = () => g() * 2 - 1, t0 = tilt * DEG, P = V(0, Math.cos(t0), -Math.sin(t0)), F = V(0, Math.sin(t0), Math.cos(t0)), dir = (f, a) => P.clone().multiplyScalar(Math.cos(f)).addScaledVector(F, Math.sin(f) * Math.cos(a)).add(V(Math.sin(f) * Math.sin(a), 0, 0));
+  const bad = n => n.z > .3 ? n.y < brow + Math.abs(n.x) * -.25 : n.z > -.25 ? n.y < side : n.y < nape;
+  { const s = new THREE.SphereGeometry(1, 28, 20), Q = s.attributes.position, I = s.index.array, keep = []; for (let i = 0; i < I.length; i += 3) { let ok = 1; for (let q = 0; q < 3; q++) { const n = V(Q.getX(I[i + q]), Q.getY(I[i + q]), Q.getZ(I[i + q])); if (n.z > .3 ? n.y < brow + .06 : n.z > -.25 ? n.y < side + .1 : n.y < nape + .1) ok = 0; } if (ok) keep.push(I[i], I[i + 1], I[i + 2]); } s.setIndex(keep); s.scale(HR[0] * k * .99, HR[1] * k * .99, HR[2] * k * .99); s.translate(...HC); b.geo(s, 'head', color, 3); }
+  rows.forEach(([f0, n, run, w, lift, flick], r) => { for (let i = 0; i < n; i++) {
+    const a = ((i + .5 * (r % 2)) / n * 360 + j() * 90 / n) * DEG, s0 = (f0 + j() * 4) * DEG; let L = run * (1 + j() * .18) * DEG; const sw = swirl * DEG * (.7 + g() * .6), at = t => dir(s0 + L * t, a + sw * t);
+    let q = 0; while (bad(at(1)) && q++ < 14) L *= .9; if (bad(at(1)) || L < 14 * DEG) continue; const m = L / (run * DEG), path = []; for (let e = 0; e <= 5; e++) { const t = e / 5, z = Math.pow(t, 2.2); path.push(onSkull(at(t), k * (.97 + .09 * Math.sin(Math.PI * Math.min(1, t * 1.15))) + lift * m * z).add(V(0, flick * m * z * t, 0))); }
+    b.lock({ path, w: w * (.88 + g() * .28), color, tip, c: HC, th: .24, thTip: .4, seg: 18, belly: .5, root: .6, sharp, puff: .9, ridge: .3, st: r * 3 + g() * 9 });
+  } });
+}
+/** Fringe that lies on the forehead with a small gap: [root azimuth, tip x, tip y, half-width, arch, sway] */
+export function fall(b, color, tip, list, { z = .152, k = 1.09 } = {}) {
+  for (const [az, tx, ty, w, arch = .012, sw = 0, up = 74] of list) {
+    const a = az * DEG, d = (e, r) => onSkull(V(Math.sin(a) * Math.cos(e * DEG), Math.sin(e * DEG), Math.cos(a) * Math.cos(e * DEG)), r), e = V(tx, ty, z - tx * tx * 4.6), p0 = d(up, k * .98), p1 = d(up - 24, k * 1.08 + arch * 3), p2 = V(lerp(p1.x, tx, .55) + sw, lerp(p1.y, ty, .5), Math.max(p1.z, e.z) * .5 + e.z * .5 + arch);
+    b.lock({ path: [p0, p1, p2, e], w, color, tip, c: HC, th: .3, thTip: .4, seg: 22, belly: .5, root: .7, sharp: .85, puff: .6, ridge: .4, st: az });
+  }
+}
+/** Keep the hair and its volume, only bring down how high the points reach: everything above y0 is pressed by k (1 = untouched). Call it after the locks. */
+export function lower(b, k, y0 = 1.77) { const { pos, mat } = b.a; for (let i = 0; i < mat.length; i++) if (mat[i] === 3 && pos[i * 3 + 1] > y0) pos[i * 3 + 1] = y0 + (pos[i * 3 + 1] - y0) * k; }

@@ -1,5 +1,5 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { mane } from '../kit/hair.js';
+import { lay } from '../kit/hair.js';
 export default () => {
   const blob = [[.325, 1.43, 0, .062, .055, .065, .03], [.39, 1.43, .035, .07, .035, .03, .016], [.40, 1.385, -.03, .08, .035, .03, .013], [.56, 1.42, .02, .06, .04, .04, .013], [.105, 1.345, .13, .085, .055, .055, .026], [.18, 1.29, -.05, .06, .1, .07, .03], [.11, 1.455, -.04, .08, .035, .06, .03], [.11, 1.08, .06, .035, .08, .06, .006], ...[0, 1, 2].map(i => [.036, 1.255 - i * .062, .12, .026, .023, .04, .009]), [.12, .3, -.06, .05, .09, .05, .01]];
   const A = avatar({ ...ADULT, jaw: [.008, 1.02], neckK: 1.34, hand: 1.12, armL: 1.1, wide: .04, arm: prof([0, 1.62], [.28, 1.64], [.47, 1.3], [.62, 1.58], [1, 1.16]), X: prof([1.0, 1.08], [1.15, 1.17], [1.3, 1.4], [1.42, 1.32], [1.5, 1.2]), browS: .5, browH: 2.6, slant: .16, eye: [1.24, 1.56], muscle: (x, y, z) => { let d = 0; for (const [cx, cy, cz, rx, ry, rz, a] of blob) d += a * Math.exp(-(((abs(x) - cx) / rx) ** 2) - ((y - cy) / ry) ** 2 - ((z - cz) / rz) ** 2); return d; } }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(3), sk = '#d9d8c6', pk = '#d8466c', pk2 = '#ee6f90', ves = '#7f2d4a', navy = '#1d2d5c', teal = '#1f9f8d';
@@ -12,7 +12,7 @@ export default () => {
   both((s, n) => { const a = J['ft' + n]; for (let i = 0; i < 14; i++) { const q = i / 14 * 6.283; b.geo(new THREE.SphereGeometry(.0165, 12, 9), 'ft' + n, i % 2 ? '#c93b52' : '#ee7a60', 5, T(a.x + Math.sin(q) * .068, .15, a.z + .004 + Math.cos(q) * .068)); } });
   hairFit(b, A.fm.k, () => {
     cap(b, pk, 1.752); // short and thick, brushed up and forward off a bare brow
-    mane(b, pk, pk2, [[-18, [104, 130, 158, 180], .035, .046, .3, -.8, .2], [6, [88, 112, 138, 164], .055, .052, .45, -.2, .5], [30, [74, 102, 130, 158], .06, .054, .6, .3, .4], [40, [[-12], [16], 42, 64], .05, .046, .5, .9, .1], [58, [22, 56, 92, 128, 166], .055, .054, .45, .5, .5], [78, [40, 110, 170], .045, .054, .4, .3, .5]], { seed: 3 });
+    lay(b, pk, pk2, [[96, 14, 42, .027, .34, .008], [78, 15, 48, .030, .48, .020], [58, 14, 50, .033, .54, .030], [36, 12, 48, .035, .50, .036], [14, 8, 46, .035, .40, .036], [2, 4, 40, .033, .26, .028]], { seed: 3, k: 1.11, brow: .52, side: -.3 });
   });
   const tas = (n, x, k, z = .19) => ({ name: 'tassel' + n, cols: 4, rows: 9, colorOut: pk, colorIn: '#a52c50', grav: 8, wind: .8, body: 1.12, th: .006, bone: 'hips', flat: 1, rest: (u, v) => V(x + (u - .5) * (.018 + .03 * v) + k * v * .12, .965 - .3 * v, z + .07 * v) });
   return { id: 'cronos', A, b, scale: 1.153, lift: .06, sho: sx + .01, inkBody: .85, capScale: 1.2, weapon: null, face: { skin: sk, tattoo: 1, grin: 1, eye: { clock: 1, col: '#ffc21f', dark: '#e07a10', light: '#ffd436', line: '#a3160c' }, sclera: '#6fb4ea', scleraShade: '#2f6fae', brow: pk, lash: '#c02a55' },

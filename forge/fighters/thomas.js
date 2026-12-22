@@ -1,5 +1,5 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { mane, forelock, strandlock } from '../kit/hair.js';
+import { mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, headK: .98, jaw: [.009, .92], browS: .32, browY: -.004, slant: .11, eye: [1.20, 1.21] }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(11), olive = '#4d5950', gold = '#cfa95c', dark = '#262129', skin = '#f7d5bf', hair = '#d9d5e4';
   skull(b, A, '#b9b4ca', skin); b.mesh(skinPart(A, armF(wx - .02)), { color: skin, mat: 1 });
@@ -24,6 +24,7 @@ export default () => {
     cap(b, hair, 1.75);
     mane(b, hair, '#efecf6', [[-20, [108, 136, 168], .05, .050, .25, -1, 0], [6, [86, 114, 146, 180], .07, .060, .35, -.8, .3], [32, [74, 106, 140, 180], .07, .064, .35, -.4, .4], [56, [60, 104, 150], .07, .066, .45, .1, .4], [70, [20], .06, .056, .5, .4, 0]], { seed: 13 });
     forelock(b, hair, '#efecf6', [[-78, -.126, 1.608, .034, .02], [-52, -.102, 1.640, .042, .045], [-26, -.056, 1.626, .046, .06], [0, -.010, 1.612, .046, .07, .012], [26, .046, 1.640, .046, .06], [52, .098, 1.632, .042, .045], [78, .126, 1.602, .034, .02]]);
+    lower(b, 0.78);
     strandlock(b, hair, '#f4f2fb', [[.0, 1.80, .0], [-.035, 1.90, .02], [.05, 1.95, .03], [.12, 1.88, .045]], .022, { th: .4 });
   });
   const panel = sg => ({ name: 'tail' + (sg > 0 ? 'L' : 'R'), cols: 8, rows: 10, colorOut: olive, colorIn: '#2e3831', trim: gold, trimSide: sg, grav: 8, wind: .5, body: 1.08, bone: 'hips', pleat: 2.5, amp: .012, rest: (u, v) => { const q = sg > 0 ? u : 1 - u, a = lerp(12, 138, q) * DEG * sg; return V(Math.sin(a) * (.168 + .1 * v), .99 - (.56 - .05 * q) * v, Math.cos(a) * (.14 + .1 * v) + .004); } });

@@ -6,7 +6,9 @@ Output: forge/.work/<id>/folds.webp   R shadow, G ink.   Strips, top to bottom: 
 import sys, os, json, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import map_coordinates, gaussian_filter, grey_opening
-H = os.path.dirname(os.path.abspath(__file__)); who = sys.argv[1]; T = json.load(open(f'{H}/fighters/{who}.trace.json')); ART = os.environ.get('ART', H + '/art')
+H = os.path.dirname(os.path.abspath(__file__)); who = sys.argv[1]
+if not os.path.exists(f'{H}/fighters/{who}.trace.json'): print('no drawn folds for', who); sys.exit()
+T = json.load(open(f'{H}/fighters/{who}.trace.json')); ART = os.environ.get('ART', H + '/art')
 W, R = 1024, 512; rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float); views = {}
 def thin(m, h): m = m.astype(float); k = max(3, int(h * .0065)) | 1; return np.clip(m - gaussian_filter(grey_opening(m, k), 1.5) * 2, 0, 1) # keep lines, drop solid black
 for k, v in T['views'].items():

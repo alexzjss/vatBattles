@@ -1,5 +1,5 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { mane, forelock, strandlock } from '../kit/hair.js';
+import { mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .93], browS: .42, browY: -.004, browH: 2.3, slant: .13, eye: [1.26, 1.39] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(5), skin = '#f2c3a4', white = '#ece6ee', tee = '#2c2a34', navy = '#2d2e40', SH = '#383a44', SH2 = '#454854';
   skull(b, A, SH, skin); b.mesh(skinPart(A, armF(ex - .05)), { color: skin, mat: 1 });
@@ -19,6 +19,7 @@ export default () => {
     cap(b, SH, 1.75);
     mane(b, SH, SH2, [[-24, [110, 138, 168], .08, .052, .4, -1, .1], [4, [86, 114, 146, 180], .11, .060, .55, -.4, .7], [30, [74, 106, 140, 180], .11, .064, .6, .2, .7], [54, [60, 104, 150], .10, .066, .7, .7, .5], [68, [14, 48], .09, .058, .9, .9, .1]], { seed: 11 });
     forelock(b, SH, SH2, [[-80, -.130, 1.600, .036, .02], [-56, -.108, 1.634, .044, .05], [-32, -.066, 1.622, .046, .065], [-8, -.020, 1.640, .048, .08], [14, .022, 1.604, .046, .08, .01], [38, .072, 1.630, .046, .065], [60, .112, 1.632, .044, .05], [80, .130, 1.596, .036, .02]]);
+    lower(b, 0.7);
   });
   return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
     cloth: [{ name: 'cape', cols: 17, rows: 15, pinRows: 3, colorOut: navy, colorIn: '#191922', drag: .982, grav: 6.4, body: 1.2, wind: 1.1, bone: 'chest', pleat: 9, amp: .022, rest: (u, v) => { const a = lerp(146, -146, u) * DEG, e = abs(u - .5) * 2, S = Math.sin(a), C = -Math.cos(a), s = .2, k = min(1, v / s), d = max(0, v - s) / (1 - s), out = lerp(.088, sx + .1, k), L = 1.02 + .17 * smooth(.5, .9, e) - .22 * smooth(.88, 1, e); return V(S * (out + .34 * d), ny + .02 - .02 * k - L * d, C * (lerp(.082, .175, k) + .24 * d) - .004); } }] };

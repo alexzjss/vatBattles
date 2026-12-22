@@ -1,5 +1,5 @@
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, skull, skinPart, armF, boots, hairFit, cap, keepSide, near, scalp, HC } from '../kit/tailor.js';
-import { mane } from '../kit/hair.js';
+import { lay, fall, strandlock } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...ADULT, armL: 1.15, headK: .91, jaw: [.014, .9], browS: .4, browY: -.006, browH: 1.7, slant: .12, eye: [1.16, 0.97] }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(23);
   const coat = '#232c3a', lining = '#1d2f4d', vest = '#2c5286', dark = '#1b1e27', ice = '#a9e2ff', gold = '#c9a65a', steel = '#aab6c4', skin = '#f3d8ca', hair = '#ccd6e6', hairHi = '#f1f6ff';
@@ -35,8 +35,8 @@ export default () => {
   // sheath on the left hip with its cord
   { const m = T(.232, .955, -.09, -1.12, 0, .1), g = (q, c, k, y, o = [1, 1, 1.5]) => b.geo(q, 'hips', c, k, m.clone().multiply(T(0, y, 0, 0, 0, 0, o))); g(new THREE.CylinderGeometry(.021, .019, .96, 14), '#20222b', 5, -.3); g(new THREE.CylinderGeometry(.0235, .0235, .03, 14), gold, 4, .17); g(new THREE.CylinderGeometry(.0215, .0205, .045, 14), gold, 4, -.77); g(new THREE.TorusGeometry(.024, .007, 6, 14).rotateX(Math.PI / 2), vest, 0, .06); g(new THREE.TorusGeometry(.024, .007, 6, 14).rotateX(Math.PI / 2), vest, 0, .035); for (const d of [0, 1]) b.lock({ path: [[.245, 1.0, .0], [.262, .93, .05 + d * .02], [.255, .82 - d * .05, .045 + d * .04], [.262, .7 - d * .08, .03 + d * .05]], w: .011, th: .35, color: '#33609c', mat: 0, bone: 'hips', c: [0, .9, 0], belly: .7, root: .8, puff: 0, seg: 12 }); }
   hairFit(b, A.fm.k, () => {
-    cap(b, hair, 1.742); // swept straight back off a bare forehead
-    mane(b, hair, hairHi, [[-20, [108, 134, 160, 180], .05, .046, .25, -.7, .5], [6, [90, 114, 140, 166], .09, .050, .35, .05, 1], [28, [72, 100, 130, 160], .10, .052, .4, .3, 1], [46, [[-4], 24, 50, 84, 120], .09, .048, .35, .6, 1.1], [66, [[-10], [16], 46, 100, 150], .10, .052, .35, .3, 1.1]], { seed: 9 });
+    cap(b, hair, 1.742); // combed straight back from the hairline, tight at the sides, short at the nape
+    lay(b, hair, hairHi, [[0, 9, 74, .020, .30, .034], [14, 16, 80, .021, .42, .034], [34, 18, 80, .023, .50, .024], [58, 18, 74, .024, .52, .010], [82, 17, 62, .024, .46, 0], [106, 15, 46, .024, .34, -.006], [126, 12, 32, .024, .22, -.008]], { seed: 9, tilt: -48, swirl: 0, k: 1.10, brow: .56, side: -.34, nape: -.8, sharp: 1.2 });
   });
   const panel = sg => ({ name: 'tail' + (sg > 0 ? 'L' : 'R'), cols: 9, rows: 12, colorOut: coat, colorIn: lining, trim: '#5f8fb0', trimSide: sg, grav: 7, wind: .9, body: 1.12, bone: 'hips', pleat: 3, amp: .014, rest: (u, v) => { const q = sg > 0 ? u : 1 - u, a = lerp(30, 177, q) * DEG * sg; return V(Math.sin(a) * (.178 + .13 * v), .97 - (.66 + .06 * Math.sin(q * 9)) * v, Math.cos(a) * (.152 + (Math.cos(a) < 0 ? .24 : .14) * v) + .002); } });
   return { id: 'omega', A, b, scale: 1.054, lift: .085, sho: sx + .01, weapon: 'odachi', face: { skin, blush: '#dba894', lash: '#20232d', brow: '#8c97a8', eye: { col: '#5fb4e6', dark: '#1d3d66', light: '#d9f5ff' }, iris: .76, hatch: 1, bags: 1 }, cloth: [panel(1), panel(-1)] };

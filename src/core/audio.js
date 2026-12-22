@@ -21,7 +21,10 @@ export class Audio {
   punch() { this.noise(.13, .3, 400, 1900, { Q: 1, a: .04 }); this.tone(90, 45, .2, .4); }
   boom(big = 1) { this.tone(95, 24, .9 * big, .95); this.noise(.9 * big, .6, 700, 60, { type: 'lowpass', wet: .6 }); this.noise(.12, .35, 2600, 800, { Q: .6 }); }
   wave() { this.tone(260, 90, .35, .3, 'sawtooth'); this.noise(.35, .3, 900, 260, { Q: 1.2 }); }
-  glass(v = 1) { this.noise(.05, .55 * v, 8200, 4200, { Q: .6 }); this.noise(.5 * v, .22 * v, 9500, 5200, { Q: 2.5, at: .02, wet: .5 }); for (let i = 0; i < 9; i++) { const f = rand(2100, 6400); this.tone(f, f * .985, rand(.12, .5), .055 * v, 'sine', { at: rand(0, .22), wet: .6 }); } }
+  /** set by the boss: lightning instead of glass */
+  storm = false;
+  thunder(v = 1) { this.noise(.07, .6 * v, 5200, 1500, { Q: .5 }); this.noise(.9, .34 * v, 420, 90, { Q: .8, at: .03, wet: .6 }); this.tone(70, 38, .5, .22 * v, 'sawtooth', { at: .02, wet: .4 }); }
+  glass(v = 1) { if (this.storm) return this.thunder(v * .7); this.noise(.05, .55 * v, 8200, 4200, { Q: .6 }); this.noise(.5 * v, .22 * v, 9500, 5200, { Q: 2.5, at: .02, wet: .5 }); for (let i = 0; i < 9; i++) { const f = rand(2100, 6400); this.tone(f, f * .985, rand(.12, .5), .055 * v, 'sine', { at: rand(0, .22), wet: .6 }); } }
   vanish() { this.noise(.3, .3, 5200, 400, { Q: 3 }); this.tone(1200, 160, .28, .16, 'triangle', { wet: .6 }); }
   roar() { for (let i = 0; i < 4; i++) this.tone(78 + i * 21, 48 + i * 9, 1.5, .2, 'sawtooth', { a: .12, wet: .5 }); this.noise(1.6, .35, 480, 160, { Q: 1.3, a: .15, wet: .8 }); this.boom(1.6); }
   break_() { this.noise(.5, .6, 6000, 900, { Q: .5, wet: .7 }); for (let i = 0; i < 9; i++) this.tone(rand(1800, 5200), rand(1200, 3000), rand(.1, .4), .07, 'triangle', { at: i * .022, wet: .5 }); this.boom(.8); }
