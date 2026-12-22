@@ -136,19 +136,38 @@ float muscle(vec3 p){
   m=max(m,(1.-smoothstep(.001,.0028,abs(x-.074-.03*smoothstep(1.1,1.25,p.y))))*step(1.06,p.y)*step(p.y,1.27));
   m=max(m,(1.-smoothstep(.001,.0028,abs(q.y-1.425-.12*(x-.04))))*step(.03,x)*step(x,.15));
   return m; }
+// One brush stroke from A to B (metres on the surface): x = shadow shape on one side, y = tapering ink line.
+vec2 stk(vec2 p,vec2 A,vec2 B,float bow,float w,float aa){
+  vec2 d=B-A; float L=length(d); d/=L; vec2 q=p-A; float t=dot(q,d)/L; if(t<0.||t>1.)return vec2(0.);
+  float n=d.x*q.y-d.y*q.x-bow*4.*t*(1.-t),s=sign(bow); n*=s; float th=w*smoothstep(0.,.10,t)*(1.-.88*t); float sw=w*4.2*smoothstep(0.,.25,t)*(1.-t);
+  return vec2(smoothstep(-aa,aa,n)*(1.-smoothstep(sw-aa,sw+aa,n))*step(.0008,sw),(1.-smoothstep(th*.5,th*.5+aa,abs(n)))*smoothstep(1.,.93,t)); }
+#define K(ax,ay,bx,by,bw,w) f=max(f,stk(p,vec2(ax,ay),vec2(bx,by),bw,w,aa));
+// drawn anatomy of arms and neck, all fighters
+vec2 anatomy(){
+  float x=abs(vR.x); vec2 f=vec2(0.);
+  if(x>uSho-.06&&vR.y>1.2){ float b=abs(atan(vR.z,-(vR.y-1.405)))*.065; vec2 p=vec2(x-uSho,b); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    K(-.02,.03,.105,.125,.016,.0042) K(.105,.125,.045,.185,.010,.0036) K(.105,.066,.205,.082,.010,.0040) K(.115,.150,.195,.140,-.008,.0032)
+    K(.235,.050,.385,.085,-.012,.0040) K(.225,.140,.345,.112,.012,.0036) K(.205,.082,.232,.118,.006,.0036) }
+  else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ vec2 p=vec2(x,vR.y); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; K(.058,1.560,.014,1.478,-.004,.0040) }
+  return f; }
 // one jittered layer of wedge folds. returns (shadow, stroke)
 vec2 wedge(vec2 p,float cols,float seed,float slant){
   p.x+=p.y*slant; vec2 id=floor(p),f=fract(p); id.x=mod(id.x,cols); float r1=h21(id+seed),r2=h21(id*1.7+seed+3.1),r3=h21(id+seed*2.+7.7); if(r3<.42)return vec2(0.);
   float x0=.25+.45*r1,len_=.55+.4*r2,a=(f.y-.03)/len_; if(r1<.5)a=1.-a; float cx=x0+(r2-.5)*.35*a+.05*sin(a*5.+r1*6.); float w=.26*(1.-a)*smoothstep(0.,.12,a)*(.6+.6*r2);
   float d=f.x-cx,in_=step(0.,a)*step(a,1.); float aa=fwidth(p.x)*.8+.004; float sh=smoothstep(-aa,aa,d)*(1.-smoothstep(w-aa,w+aa,d))*in_; float lw=.022*(1.-a*.7); float ln=(1.-smoothstep(lw,lw+aa*1.3,abs(d)))*in_*smoothstep(1.,.85,a)*smoothstep(0.,.05,a); return vec2(sh,ln); }
 vec3 drapery(){
-  vec2 q; float cols=7.,sl=.25; float x=abs(vR.x);
-  if(vFo.z>.5){ q=vFo.xy; cols=64.; sl=.0; }
-  else if(x>uSho&&vR.y>1.2){ q=vec2((atan(vR.y-1.405,vR.z)/6.28318+.5)*4.,(x-uSho)*7.5+step(vR.x,0.)*9.); cols=4.; sl=1.; }
-  else if(vR.y<.86){ float s=sign(vR.x); q=vec2((atan(vR.z,x-.085)/6.28318+.5)*5.,vR.y*5.2+s*20.); cols=5.; sl=1.; }
-  else { q=vec2((atan(vR.x,vR.z)/6.28318+.5)*8.,vR.y*4.6); cols=8.; sl=1.; }
-  vec2 a=wedge(q,cols,1.3,sl),b=wedge(q*vec2(2.,1.7)+vec2(0.,.37),cols*2.,8.9,-sl);
-  float k=vFo.z>.5?1.:.9; return vec3((-.95*a.x-.3*b.x*(1.-a.x)+.12)*k,max(a.y,b.y*.0)*k,0.); }
+  if(vFo.z>.5){ vec2 q=vFo.xy; vec2 a=wedge(q,64.,1.3,0.); return vec3(-.95*a.x+.05,a.y,0.); }
+  float x=abs(vR.x); vec2 f=vec2(0.),p; float aa;
+  if(x>uSho&&vR.y>1.2){ p=vec2(x-uSho+.006*sign(vR.z),abs(atan(vR.z,-(vR.y-1.405)))*.065+.005*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    K(-.03,.030,.085,.120,.014,.0062) K(-.02,.085,.065,.170,.010,.0052) K(-.02,.002,.120,.062,.013,.0058) K(.155,.020,.215,.105,-.014,.0060) K(.255,.015,.180,.095,-.012,.0052) K(.185,.165,.265,.095,.011,.0050) }
+  else if(vR.y<.93){ float a=atan(vR.z,x-.085); p=vec2(abs(a)*.1+.004*sign(vR.x),vR.y+.012*sign(a)+.008*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    K(.055,.91,.098,.70,.008,.0062) K(.115,.92,.138,.67,.012,.0072) K(.205,.91,.170,.75,-.010,.0060) K(.312,.83,.190,.765,.014,.0066) K(.312,.79,.145,.645,.018,.0076) K(.312,.73,.215,.60,.012,.0060)
+    K(.005,.605,.150,.530,-.022,.0076) K(.305,.590,.162,.522,.020,.0070) K(-.005,.505,.140,.425,-.026,.0080) K(.314,.495,.172,.415,.024,.0074) K(.030,.415,.168,.340,-.020,.0070) K(.300,.405,.150,.330,.018,.0064)
+    K(.050,.285,.072,.372,.006,.0056) K(.122,.285,.112,.350,-.005,.0052) K(.200,.285,.218,.356,.006,.0056) K(.268,.285,.256,.368,-.005,.0052) }
+  else { p=vec2(abs(atan(vR.x,vR.z))*.15,vR.y+.012*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    K(.225,1.350,.090,1.310,-.013,.0062) K(.238,1.310,.100,1.232,-.016,.0070) K(.242,1.245,.130,1.165,-.012,.0058) K(.205,1.000,.100,1.095,.011,.0064) K(.112,.985,.044,1.085,.009,.0056) K(.252,1.000,.192,1.130,.011,.0062)
+    K(.270,1.365,.400,1.245,.020,.0072) K(.262,1.285,.415,1.150,.020,.0070) K(.300,1.000,.385,1.125,-.012,.0062) K(.455,1.425,.425,1.220,.010,.0062) K(.360,1.000,.440,1.090,-.010,.0052) }
+  return vec3(-1.6*f.x,f.y,0.); }
 #endif
 void main(){
   vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,hatchAmt=0.,line_=0.; vec3 emc=vec3(0.);
@@ -167,12 +186,14 @@ void main(){
       #ifndef FACE
       if(uInkBody>0.)line_=max(line_,muscle(vR)*uInkBody);
       #endif
-      hatchAmt=.35;
+      #ifndef FACE
+      vec2 an_=anatomy(); ndlBias=-1.1*an_.x; line_=max(line_,an_.y*.8);
+      #endif
     } else if(mt==0.||mt==5.){ // cloth: drawn wedge folds, shadow shape plus a tapering ink stroke on one edge
-      if(vFo.z>1.5&&vFo.w<.026)base=vec3(.55,.36,.11); vec3 fo=drapery(); float k=mt==5.?.55:1.; ndlBias=fo.x*k; line_=max(line_,fo.y*k*.85); hatchAmt=1.;
+      if(vFo.z>1.5&&vFo.w<.026)base=vec3(.55,.36,.11); vec3 fo=drapery(); float k=mt==5.?0.:1.; ndlBias=fo.x*k; line_=max(line_,fo.y*k*.85); 
     } else if(mt==3.){ // hair: anisotropic band
-      float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.34-vFo.y*.10; // strands
-      float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.52,n1)*.30*(.07+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
+      float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
+      float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.60,n1)*.20*(.07+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
     } else if(mt==4.){ // metal
       float s=dot(reflect(-Vd,Ns),uSunDir); spec=step(.6,s)*.55+step(.0,s)*.1; 
     } else if(mt==6.){ // wraps / bandage
@@ -222,7 +243,7 @@ void main(){
   #endif
   vec3 sun=uSunCol;
   #ifdef CHAR
-    base=mix(vec3(dot(base,vec3(.3,.55,.15))),base,.82); sun=mix(vec3(.93),uSunCol,.55);
+    base=mix(vec3(dot(base,vec3(.3,.55,.15))),base,.82); sun=mix(vec3(.90),uSunCol,.45)*.88;
   #endif
   vec3 shd=base*mix(uDeep,uShade,deep); 
   // manga hatching just past the terminator
@@ -238,13 +259,19 @@ void main(){
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
     vec3 rdir=normalize(cross(vec3(0.,1.,0.),Vd)*sign(dot(cross(vec3(0.,1.,0.),Vd),uSunDir)+1e-3)*.8+vec3(0.,.55,0.));
-    float rm=smoothstep(.62,.66,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.3:1.);
+    float rm=smoothstep(.70,.73,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.3:1.)*(1.-.8*clamp(dot(base,vec3(.3,.55,.15)),0.,1.));
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
     col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
   #endif
-  for(int i=0;i<4;i++){ vec3 L=uPLp[i].xyz-vW; float d=length(L); float at=max(0.,1.-d/uPLp[i].w); float q=at*at*(.45+.55*smoothstep(-.05,.05,dot(Ns,L/max(d,.01)))); q=q*.6+.4*floor(q*4.+.5)/4.; col+=uPLc[i]*q*(base*.85+.05); }
-  col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.55+col*.6+fr*.9),min(uFlash*.62,.6));
+  for(int i=0;i<4;i++){ vec3 L=uPLp[i].xyz-vW; float d=length(L); float at=max(0.,1.-d/uPLp[i].w); float q=at*at*(.45+.55*smoothstep(-.05,.05,dot(Ns,L/max(d,.01)))); q=q*.6+.4*floor(q*4.+.5)/4.; 
+    #ifdef CHAR
+      col+=min(uPLc[i]*q,vec3(.55))*(base*.7+.02);
+    #else
+      col+=uPLc[i]*q*(base*.85+.05);
+    #endif
+  }
+  col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.55+col*.6+fr*.9),min(uFlash*.4,.26));
   gl_FragColor=vec4(fogIt(col),1.);
   #endif
 }`;
@@ -254,7 +281,7 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: 1 }, uAura: { value: new THREE.Color(0, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0075 } };
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0056 } };
 }
 export function celChar(u, side = THREE.FrontSide) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, side }); }
 export function outlineChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }

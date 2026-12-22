@@ -25,9 +25,10 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 
 | Valor | Padrão | Efeito |
 |---|---|---|
-| `camera.dist` | 3,9 | Distância mínima |
+| `camera.dist` | 3,55 | Distância mínima |
 | `camera.distPerMetre` | 0,13 | Recuo por metro entre os lutadores |
-| `camera.shoulder` | 0,9 | Deslocamento lateral, para o jogador não cobrir o chefe |
+| `camera.angle` | -0,5 | Ângulo de repouso, em radianos, para ver o chefe ao lado do jogador e não atrás dele |
+| `camera.shoulder` | -0,7 | Deslocamento lateral; mantenha o mesmo sinal de `angle` |
 | `camera.lookBias` | 0,46 | 0 enquadra o jogador, 1 enquadra o chefe |
 | `camera.yawStiff`, `posStiff` | 5,2 e 11 | Rapidez com que a câmera acompanha |
 
