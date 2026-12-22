@@ -294,7 +294,7 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float b=step(.35,fract(vW.y*14.-uTime*4.)); gl_FragColor=vec4(uFlashCol*(.06+f*f*1.1)*uGhost*(.6+.4*b),uGhost); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: 1 }, uAura: { value: new THREE.Color(0, 0, 0) },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) },
     uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, MAP: 1 } : { CHAR: 1 }, side }); }

@@ -1,5 +1,5 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { mane, forelock, strandlock, lower } from '../kit/hair.js';
+import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .93], browS: .42, browY: -.004, browH: 2.3, slant: .13, eye: [1.26, 1.39] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(5), skin = '#f2c3a4', white = '#ece6ee', tee = '#2c2a34', navy = '#2d2e40', SH = '#383a44', SH2 = '#454854';
   skull(b, A, SH, skin); b.mesh(skinPart(A, armF(ex - .05)), { color: skin, mat: 1 });
@@ -14,13 +14,14 @@ export default () => {
     collar(b, 'chest', '#f5f0f6', t => { const u = (t + 1) / 2, a = lerp(178, 38, u) * DEG, S = Math.sin(a) * s, C = Math.cos(a), h = .05 + .012 * smooth(.55, 1, u); return [[S * .072, ny - .005 - .05 * smooth(.5, 1, u), C * .066 + .012 + .02 * smooth(.6, 1, u)], [S * (.079 + .02 * u) + s * .03 * smooth(.6, 1, u), ny - .005 + h - .075 * smooth(.5, 1, u), C * .078 + .008 + .034 * smooth(.6, 1, u)]]; }, 14, .004, 5); });
   boots(b, A, { color: '#ebe4ea', sole: '#1c1a22', top: .175, off: .006, strap: '#26232d' });
   b.mesh(body.clip((x, y, z) => min(y - 1.3, sx + .095 - abs(x), ny + .012 - y + abs(x) * .1, z > -.01 ? abs(x) - .092 : 1)).push(x => .058 + .02 * smooth(sx - .02, sx + .06, abs(x))), { color: navy, th: .006, inner: '#191922', mat: 10 });
-  collar(b, 'chest', navy, t => { const a = (180 - 146 * t) * DEG, f = abs(t), S = Math.sin(a), C = Math.cos(a), pt = smooth(.55, .92, f) * (1 - .55 * smooth(.92, 1, f)); return [[S * .092, ny + .012 - .055 * f, C * .084 + .006], [S * (.15 + .11 * pt), ny + .105 + .035 * pt - .05 * smooth(.9, 1, f), C * .13 + .012 + .02 * pt]]; }, 40, .007, 5);
+  collar(b, 'chest', navy, t => { const a = (180 - 146 * t) * DEG, f = abs(t), S = Math.sin(a), C = Math.cos(a), pt = smooth(.55, .92, f) * (1 - .55 * smooth(.92, 1, f)); return [[S * .092, ny + .012 - .055 * f, C * .084 + .006], [S * (.15 + .11 * pt), ny + .098 - .050 * smooth(.25, .6, f) + .045 * pt - .05 * smooth(.9, 1, f), C * .13 + .012 + .02 * pt]]; }, 40, .007, 5);
   hairFit(b, A.fm.k, () => {
     cap(b, SH, 1.75);
-    mane(b, SH, SH2, [[-24, [110, 138, 168], .08, .052, .4, -1, .1], [4, [86, 114, 146, 180], .11, .060, .55, -.4, .7], [30, [74, 106, 140, 180], .11, .064, .6, .2, .7], [54, [60, 104, 150], .10, .066, .7, .7, .5], [68, [14, 48], .09, .058, .9, .9, .1]], { seed: 11 });
+    lay(b, SH, SH2, [[96, 12, 52, .041, .70, .014], [74, 12, 60, .046, .92, .026], [50, 11, 62, .048, .95, .038]], { seed: 11, k: 1.16, swirl: 22, tilt: 18 }); // sides and nape fall, only the crown stands
+    mane(b, SH, SH2, [[34, [100, 132, 166], .105, .052, .6, .1, .5], [52, [80, 114, 150, 180], .10, .052, .65, .5, .4], [68, [14, 40, 80, 130], .09, .047, .8, .75, .15]], { seed: 11 });
     forelock(b, SH, SH2, [[-80, -.130, 1.600, .036, .02], [-56, -.108, 1.634, .044, .05], [-32, -.066, 1.622, .046, .065], [-8, -.020, 1.640, .048, .08], [14, .022, 1.604, .046, .08, .01], [38, .072, 1.630, .046, .065], [60, .112, 1.632, .044, .05], [80, .130, 1.596, .036, .02]]);
-    lower(b, 0.7);
+    lower(b, 0.72);
   });
-  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
-    cloth: [{ name: 'cape', cols: 17, rows: 15, pinRows: 3, colorOut: navy, colorIn: '#191922', drag: .982, grav: 6.4, body: 1.2, wind: 1.1, bone: 'chest', pleat: 9, amp: .022, rest: (u, v) => { const a = lerp(146, -146, u) * DEG, e = abs(u - .5) * 2, S = Math.sin(a), C = -Math.cos(a), s = .2, k = min(1, v / s), d = max(0, v - s) / (1 - s), out = lerp(.088, sx + .1, k), L = 1.02 + .17 * smooth(.5, .9, e) - .22 * smooth(.88, 1, e); return V(S * (out + .34 * d), ny + .02 - .02 * k - L * d, C * (lerp(.082, .175, k) + .24 * d) - .004); } }] };
+  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, legScale: 1.1, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
+    cloth: [{ name: 'cape', cols: 17, rows: 15, pinRows: 3, colorOut: navy, colorIn: '#191922', drag: .982, grav: 6.4, body: 1.05, wind: 1.1, bone: 'chest', pleat: 9, amp: .022, rest: (u, v) => { const a = lerp(146, -146, u) * DEG, e = abs(u - .5) * 2, S = Math.sin(a), C = -Math.cos(a), s = .2, k = min(1, v / s), d = max(0, v - s) / (1 - s), out = lerp(.088, sx + .1, k), L = 1.02 + .17 * smooth(.5, .9, e) - .22 * smooth(.88, 1, e); return V(S * (out + .34 * d), ny + .02 - .02 * k - L * d, C * (lerp(.082, .150, k) + .24 * d) - .004); } }] };
 };

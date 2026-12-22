@@ -35,6 +35,7 @@ Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivad
 |---|---|---|
 | Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
 
 O oponente é escolhido na tela de seleção, com Q ou RB/R1. O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 

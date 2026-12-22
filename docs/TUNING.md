@@ -48,3 +48,7 @@ Em `TUNE.omega`:
 | `tell` | 0.38 s | Antecedência do brilho dourado (Cronos: 0.44) |
 | `rift` | raio 2.3, atraso 0.72 s, dano 17 | Vidro sob os pés |
 | `lane` | largura 1.5, atraso 0.82 s, dano 16 | Cortes que cruzam a sala |
+
+## White Thunder
+
+Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

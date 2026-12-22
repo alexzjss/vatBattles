@@ -22,12 +22,12 @@ export default () => {
   both(s => b.lock({ path: [[s * .018, 1.4, .176], [s * .05, 1.42, .171], [s * .1, 1.455, .126]], w: .006, th: .8, color: gold, mat: 4, bone: 'chest', c: FC, puff: 0, belly: .8, root: 1 }));
   hairFit(b, A.fm.k, () => {
     cap(b, hair, 1.75);
-    mane(b, hair, '#efecf6', [[-20, [108, 136, 168], .05, .050, .25, -1, 0], [6, [86, 114, 146, 180], .07, .060, .35, -.8, .3], [32, [74, 106, 140, 180], .07, .064, .35, -.4, .4], [56, [60, 104, 150], .07, .066, .45, .1, .4], [70, [20], .06, .056, .5, .4, 0]], { seed: 13 });
-    forelock(b, hair, '#efecf6', [[-78, -.126, 1.608, .034, .02], [-52, -.102, 1.640, .042, .045], [-26, -.056, 1.626, .046, .06], [0, -.010, 1.612, .046, .07, .012], [26, .046, 1.640, .046, .06], [52, .098, 1.632, .042, .045], [78, .126, 1.602, .034, .02]]);
-    lower(b, 0.78);
+    mane(b, hair, '#efecf6', [[-20, [108, 136, 168], .05, .046, .25, -1, 0], [6, [82, 102, 126, 152, 180], .065, .047, .35, -.8, .25], [30, [64, 88, 114, 140, 168], .07, .048, .38, -.45, .3], [52, [50, 80, 112, 146, 178], .07, .048, .42, -.05, .3], [70, [18, 60, 120], .06, .046, .5, .3, .05]], { seed: 13 });
+    forelock(b, hair, '#efecf6', [[-78, -.126, 1.608, .034, .02], [-52, -.102, 1.640, .042, .045], [-26, -.060, 1.646, .046, .06], [0, -.008, 1.630, .042, .07, .012], [26, .050, 1.654, .046, .06], [52, .098, 1.632, .042, .045], [78, .126, 1.602, .034, .02]]);
+    lower(b, 0.8);
     strandlock(b, hair, '#f4f2fb', [[.0, 1.80, .0], [-.035, 1.90, .02], [.05, 1.95, .03], [.12, 1.88, .045]], .022, { th: .4 });
   });
   const panel = sg => ({ name: 'tail' + (sg > 0 ? 'L' : 'R'), cols: 8, rows: 10, colorOut: olive, colorIn: '#2e3831', trim: gold, trimSide: sg, grav: 8, wind: .5, body: 1.08, bone: 'hips', pleat: 2.5, amp: .012, rest: (u, v) => { const q = sg > 0 ? u : 1 - u, a = lerp(12, 138, q) * DEG * sg; return V(Math.sin(a) * (.168 + .1 * v), .99 - (.56 - .05 * q) * v, Math.cos(a) * (.14 + .1 * v) + .004); } });
-  return { id: 'thomas', A, b, scale: 0.976, lift: .075, sho: sx + .01, weapon: 'spear', face: { skin, blush: '#e8b09a', lash: '#3a3440', brow: '#9a94a8', eye: { col: '#b59b46', dark: '#54421e', light: '#f0e29a' }, iris: .9 },
-    cloth: [{ name: 'cape', cols: 17, rows: 13, colorOut: '#5f4c4d', colorIn: '#2c263e', grav: 7.5, wind: .8, bone: 'chest', pleat: 13, amp: .03, rest: (u, v) => { const a = lerp(120, -120, u) * DEG, S = Math.sin(a), C = -Math.cos(a); return V(S * (sx + .07 + .28 * v), 1.395 - .03 * abs(S) - 1.08 * v, C * (.16 + .28 * v) - .012); } }, panel(1), panel(-1)] };
+  return { id: 'thomas', A, b, scale: 0.976, lift: .075, sho: sx + .01, legScale: 1.32, weapon: 'spear', face: { skin, blush: '#e8b09a', lash: '#3a3440', brow: '#9a94a8', eye: { col: '#b59b46', dark: '#54421e', light: '#f0e29a' }, iris: .9 },
+    cloth: [{ name: 'cape', body: 1.16, cols: 17, rows: 13, colorOut: '#5f4c4d', colorIn: '#2c263e', grav: 7.5, wind: .8, bone: 'chest', pleat: 13, amp: .03, rest: (u, v) => { const a = lerp(104, -104, u) * DEG, S = Math.sin(a), C = -Math.cos(a); return V(S * (sx + .07 + .28 * v), 1.395 - .03 * abs(S) - 1.08 * v, C * (.16 + .28 * v) - .012); } }, panel(1), panel(-1)] };
 };

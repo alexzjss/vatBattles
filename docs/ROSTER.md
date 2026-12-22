@@ -32,4 +32,6 @@ O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear
 2. Clipes: `src/anim/omegaClips.js`. `cuts([['l1', .5], ...])` recorta os golpes de katana e encaixa cada corte no tempo do dano.
 3. Registro em `src/combat/bosses.js`, cor em `PAL` (`src/vfx/vfx.js`) e id em `bosses`, em `fighters/roster.json`.
 
-Com `hp` e `winAt` no ajuste, o chefe usa uma barra só e a luta termina naquele nível. Sem eles, usa `phaseHp`, uma barra por fase.
+Com `hp` e `winAt` no ajuste, o chefe usa uma barra só e a luta termina naquele nível. Sem eles, usa `phaseHp`, uma barra por fase. O número de fases é o de entradas em `phases`; `w`, `rate`, `gap` e `opener` precisam de um valor para cada uma. Com `spared: 1` o chefe se rende em vez de morrer.
+
+Montaria: `beast` liga o dragão (`src/characters/dragon.js`) e `rideFrom` diz em que fase ele chega. Golpes com `foot: 1` tiram o chefe da sela enquanto o dragão ataca do alto. Veja `src/combat/trovao.js`.
