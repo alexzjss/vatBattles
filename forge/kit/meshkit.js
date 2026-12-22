@@ -1,6 +1,6 @@
 // Small modelling kit: welded meshes with dense skin weights, Loop subdivision, exact clipping, garment shells.
-import { BONES, BI } from './rig.js';
-import { clamp, lerp, smooth } from '../core/math.js';
+import { BONES, BI } from '../../src/characters/rig.js';
+import { clamp, lerp, smooth } from '../../src/core/math.js';
 export const NB = BONES.length;
 export class M {
   constructor() { this.P = []; this.W = []; this.I = []; this.K = null; } // P: flat xyz, W: Float32Array(NB) per vertex, I: indices, K: crease per vertex
@@ -29,6 +29,8 @@ export class M {
   /** move along normals: fn(x,y,z,i,nx,ny,nz) -> distance or [d, crease] */
   push(fn) { const N = this.normals(), o = this.clone(); o.K = new Array(this.n).fill(0); for (let i = 0; i < this.n; i++) { const p = this.v(i), a = i * 3; let d = fn(...p, i, N[a], N[a + 1], N[a + 2]); if (Array.isArray(d)) { o.K[i] = d[1]; if (d[2]) for (let q = 0; q < 3; q++) o.P[a + q] += d[2][q]; d = d[0]; } for (let q = 0; q < 3; q++) o.P[a + q] += N[a + q] * d; } return o; }
   smooth(it = 1, k = .5) { const nb = Array.from({ length: this.n }, () => new Set()), bd = this.bset(); for (let t = 0; t < this.I.length; t += 3) for (let e = 0; e < 3; e++) { const a = this.I[t + e], b = this.I[t + (e + 1) % 3]; nb[a].add(b); nb[b].add(a); } for (let r = 0; r < it; r++) { const Q = this.P.slice(); for (let i = 0; i < this.n; i++) { if (bd.has(i)) continue; const s = [0, 0, 0]; for (const j of nb[i]) for (let q = 0; q < 3; q++) s[q] += this.P[j * 3 + q]; const c = nb[i].size || 1; for (let q = 0; q < 3; q++) Q[i * 3 + q] = lerp(this.P[i * 3 + q], s[q] / c, k); } this.P = Q; } return this; }
+  /** smoothing by neighbours, chainable */
+  _relax(it) { return this.smooth(it, .5); }
   bedges() { const E = new Map(); for (let t = 0; t < this.I.length; t += 3) for (let e = 0; e < 3; e++) { const a = this.I[t + e], b = this.I[t + (e + 1) % 3]; const r = b * 1e6 + a; if (E.has(r)) E.delete(r); else E.set(a * 1e6 + b, [a, b]); } return [...E.values()]; }
   bset() { const s = new Set(); for (const [a, b] of this.bedges()) { s.add(a); s.add(b); } return s; }
   loops() { const nx = new Map(this.bedges()), L = []; while (nx.size) { const [s] = nx.keys(); let c = s; const l = []; while (nx.has(c)) { l.push(c); const d = nx.get(c); nx.delete(c); c = d; } L.push({ v: l, closed: c === s }); } return L; }

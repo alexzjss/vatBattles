@@ -5,8 +5,8 @@ import { celEnv, prep, G, NOISE, lights } from '../render/cel.js';
 import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js';
 export const ARENA_R = 15;
 const STONE = '#7d7068', DARK = '#5b5150', PALE = '#968779';
-const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
-const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(new THREE.BoxGeometry(w, h, d).toNonIndexed().applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
+export const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
+export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(new THREE.BoxGeometry(w, h, d).toNonIndexed().applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
 /** pointed (equilateral) arch outline as path */
 function archPath(P, w, spring, base = 0, cx = 0) { const h = w / 2; P.moveTo(cx - h, base); P.lineTo(cx - h, spring); P.absarc(cx + h * .55, spring, w * .775, Math.PI, Math.PI - Math.acos(.55 / 1.55), true); P.absarc(cx - h * .55, spring, w * .775, Math.acos(.55 / 1.55), 0, true); P.lineTo(cx + h, base); P.closePath(); return P; }
 const ex = (shape, d, c, m, mat = 0, o = {}) => { let g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10, ...o }); g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m); g.computeVertexNormals(); return prep(g, c, mat); };
@@ -31,11 +31,12 @@ function bay(W = 5.2, H = 6.4) { const g = [], s = new THREE.Shape(); s.moveTo(-
   { const t = archPath(new THREE.Shape(), 3.1, 2.7, .9); for (const x of [-.78, .78]) t.holes.push(archPath(new THREE.Path(), 1.32, 2.35, 1.05, x)); const r = new THREE.Path(); r.absarc(0, 3.92, .5, 0, TAU); t.holes.push(r); g.push(ex(t, .22, DARK, M4(0, 0, -.1))); }
   g.push(box(W, .35, 1.4, 0, H + .1, 0, PALE), box(W, .7, .9, 0, H + .6, 0, STONE), box(W, .22, 1.25, 0, H + 1.05, 0, PALE), box(W, .5, 1.5, 0, .25, 0, DARK), box(.9, H + .9, 1.0, -W / 2, H / 2 + .45, .55, DARK), box(1.1, 1.8, 1.6, -W / 2, .9, .75, STONE));
   g.push(prep(new THREE.ConeGeometry(.62, 1.6, 4).toNonIndexed().applyMatrix4(M4(-W / 2, H + 1.7, .55, Math.PI / 4)), PALE, 0)); return mergeGeometries(g); }
-const rock = seed => { const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#7f7269', 1); };
+export const rock = seed => { const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#7f7269', 1); };
 
 export class Arena {
-  constructor(scene) {
-    this.scene = scene; const mat = this.mat = celEnv(), R = rng(77); const add = (m, sh = true) => { m.frustumCulled = m.isInstancedMesh ? false : true; if (sh) m.layers.enable(1); scene.add(m); return m; };
+  constructor(scene) { this.scene = scene; this.build(scene); }
+  build(scene) {
+    const mat = this.mat = celEnv(), R = rng(77); const add = (m, sh = true) => { m.frustumCulled = m.isInstancedMesh ? false : true; if (sh) m.layers.enable(1); scene.add(m); return m; };
     const floor = new THREE.Mesh(prep(new THREE.CircleGeometry(90, 48).toNonIndexed().rotateX(-Math.PI / 2), '#8a7d74', 8), mat); add(floor);
     this.gate = add(new THREE.Mesh(mergeGeometries(gate()), mat));
     // cloister: bays on west, east and flanking the gate; some lie in ruins
@@ -89,12 +90,16 @@ export class Arena {
     const hit = n === 1 ? b => b.y > 9 && b.da < 1.9 : b => !b.v && b.y > 4 && b.da < 2.6 && Math.random() < .55; const c = V(21, 13, -15); this.tw.forEach((b, i) => { if (b.v || !hit(b)) return; if (Math.random() < .25) return; const d = b.p.clone().sub(V(25.5, 11, -21)); d.x -= 5; d.z += 4; d.normalize(); b.v = d.multiplyScalar(6 + Math.random() * 12).add(V(-2, 5 + Math.random() * 6, 2)); b.w = V(Math.random() * 6 - 3, Math.random() * 6 - 3, Math.random() * 6 - 3); b.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, b.ry, 0)); b.pp = b.p.clone(); b.delay = Math.random() * .5; this.debris.push([b, i]); }); lights.flash(c, '#ff7a3a', 40, 1.1, 2);
   }
   resetTower() { this.debris.length = 0; this.tw.forEach((b, i) => { b.v = null; this.tower.setMatrixAt(i, M4(b.p.x, b.p.y, b.p.z, b.ry, 0, 0, b.s, 1, b.s)); }); this.tower.instanceMatrix.needsUpdate = true; this.rubDirty = true; }
+  /** last phase: part of the rubble drifts up */
+  float(dt, P) {
+    const fk = this.floatK = damp(this.floatK, P > 1 ? 1 : 0, .7, dt); if (fk > .01 || this.rubDirty) { const m = new THREE.Matrix4(); for (const im of this.rub) { im.userData.s.forEach((o, i) => { if (i % 5 && !this.rubDirty) return; const h = i % 5 ? 0 : fk * (2.5 + (i * 7 % 11) * .55 + Math.sin(this.t * .7 + i) * .5), w = i % 5 ? 0 : fk * this.t * .2; im.setMatrixAt(i, m.copy(M4(o.x, o.y + h, o.z, o.e[0] + w, o.e[1] + w, o.e[2], o.s * o.sx, o.s, o.s))); }); im.instanceMatrix.needsUpdate = true; } this.rubDirty = false; }
+  }
   update(dt) {
     this.t += dt; const P = this.target ?? 0, k = G.uPhase.value = damp(G.uPhase.value, P, 1.3, dt); G.uCrack.value = damp(G.uCrack.value, [0, .55, 1][P], 1.2, dt); const p1 = clamp(k), p2 = clamp(k - 1);
     const L = (u, a, b, c) => u.value.setRGB(...[0, 1, 2].map(i => lerp(lerp(a[i], b[i], p1), c[i], p2)));
-    L(G.uSunCol, [1.06, .90, .72], [1.12, .76, .60], [.92, .78, 1.08]); L(G.uShade, [.44, .37, .46], [.44, .25, .33], [.34, .25, .50]); L(G.uDeep, [.23, .18, .27], [.22, .10, .18], [.15, .10, .28]); L(G.uRimCol, [1.5, 1.05, .62], [1.8, .62, .38], [1.6, .6, 1.5]); L(G.uFogCol, [.56, .40, .29], [.50, .15, .13], [.24, .10, .30]);
-    this.gl.uniforms.uCol.value.setRGB(lerp(lerp(1.5, 1.9, p1), 1.5, p2), lerp(lerp(1.0, .55, p1), .4, p2), lerp(lerp(.58, .3, p1), 1.2, p2)); this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 9, dt); if (P === 2 && Math.random() < dt * .16) this.skyM.uniforms.uFlashS.value = .55;
+    L(G.uSunCol, [1.06, .90, .72], [1.12, .76, .60], [.92, .78, 1.08]); L(G.uShade, [.44, .37, .46], [.44, .25, .33], [.34, .25, .50]); L(G.uDeep, [.23, .18, .27], [.22, .10, .18], [.15, .10, .28]); L(G.uRimCol, [1.5, 1.05, .62], [1.8, .62, .38], [1.6, .6, 1.5]); G.uCrackA.value.setRGB(3.2, .35, .9); G.uCrackB.value.setRGB(5, 2.2, .9); L(G.uFogCol, [.56, .40, .29], [.50, .15, .13], [.24, .10, .30]);
+    this.gl.uniforms.uCol.value.setRGB(lerp(lerp(1.0, 1.4, p1), 1.1, p2), lerp(lerp(.64, .4, p1), .3, p2), lerp(lerp(.36, .22, p1), .9, p2)); this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 9, dt); if (P === 2 && Math.random() < dt * .16) this.skyM.uniforms.uFlashS.value = .55;
     if (this.debris.length) { const e = new THREE.Quaternion(), s = V(1, 1, 1); let live = 0; for (const [b, i] of this.debris) { if (!b.v || b.rest) continue; live++; if ((b.delay -= dt) > 0) continue; b.v.y -= 20 * dt; b.pp.addScaledVector(b.v, dt); const r = Math.hypot(b.pp.x, b.pp.z); if (r < 17.5) { const q = 17.5 / r; b.pp.x *= q; b.pp.z *= q; } b.q.premultiply(e.set(b.w.x * dt * .5, b.w.y * dt * .5, b.w.z * dt * .5, 1).normalize()); if (b.pp.y < .5) { b.pp.y = .5; b.v.multiplyScalar(.45); b.v.y = Math.abs(b.v.y) * .4; b.w.multiplyScalar(.5); this.onLand?.(b.pp); if (b.v.length() < 1) b.rest = true; } this.tower.setMatrixAt(i, new THREE.Matrix4().compose(b.pp, b.q, s)); } this.tower.instanceMatrix.needsUpdate = live > 0; if (!live) { this.debris.length = 0; this.shadowDirty = true; } }
-    const fk = this.floatK = damp(this.floatK, P > 1 ? 1 : 0, .7, dt); if (fk > .01 || this.rubDirty) { const m = new THREE.Matrix4(); for (const im of this.rub) { im.userData.s.forEach((o, i) => { if (i % 5 && !this.rubDirty) return; const h = i % 5 ? 0 : fk * (2.5 + (i * 7 % 11) * .55 + Math.sin(this.t * .7 + i) * .5), w = i % 5 ? 0 : fk * this.t * .2; im.setMatrixAt(i, m.copy(M4(o.x, o.y + h, o.z, o.e[0] + w, o.e[1] + w, o.e[2], o.s * o.sx, o.s, o.s))); }); im.instanceMatrix.needsUpdate = true; } this.rubDirty = false; }
+    this.float(dt, P);
   }
 }

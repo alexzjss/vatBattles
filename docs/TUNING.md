@@ -33,3 +33,18 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 | `camera.yawStiff`, `posStiff` | 5,2 e 11 | Rapidez com que a câmera acompanha |
 
 Se os braços do chefe saírem da tela, aumente `dist` antes de `fov`.
+
+## Ômega
+
+Em `TUNE.omega`:
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp` | 8200 | Vida total, em uma barra só |
+| `winAt` | 0.3 | A luta é vencida quando a vida chega a esta fração |
+| `steps` | 0.78, 0.54 | Vida em que ele muda de fase |
+| `rate` | 1.06, 1.14, 1.22 | Velocidade dos golpes por fase |
+| `gap` | 0.5 a 0.85 s, caindo para 0.16 a 0.4 s | Pausa entre golpes |
+| `tell` | 0.38 s | Antecedência do brilho dourado (Cronos: 0.44) |
+| `rift` | raio 2.3, atraso 0.72 s, dano 17 | Vidro sob os pés |
+| `lane` | largura 1.5, atraso 0.82 s, dano 16 | Cortes que cruzam a sala |

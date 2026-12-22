@@ -1,0 +1,12 @@
+// One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TUNE } from './tuning.js';
+export const BOSSES = {
+  cronos: {
+    attacks: ATTACKS, clips: bossClips, stance: BS, style: { freq: 1.35, stride: .4, lean: 10 }, tune: {}, opener: [[], ['leap', 'flurry'], ['dial', 'vanish']], special: 'dial', fallback: 'lunge', aura: [1.5, .18, .75], warm: '#ffb08a', eye: 1.75, arena: 'courtyard',
+    title: 'The Last Hour', enter: 'Enter the courtyard', vs: '#7a1f45', phases: [['First hour', 'The Fist'], ['Second hour', 'The Shockwave'], ['Last hour', 'The Dial']], win: ['Hour ended', 'Cronos falls. The courtyard is quiet.'], lose: ['Time ran out', ['Watch his shoulder: gold glints can be parried, red circles must be dodged.', 'Dodge through the shockwave, not away from it.', 'Step past the clock hands with a dodge as they reach you.']],
+  },
+  omega: {
+    attacks: OMEGA_ATTACKS, clips: omegaClips, stance: OS, style: { freq: 1.25, stride: .36, lean: 7 }, tune: TUNE.omega, opener: [[], ['pyre', 'step'], ['mirror', 'flurry']], special: 'mirror', fallback: 'dash', counter: ['step', 'rifts', 'pyre'], aura: [.12, .55, 1.6], warm: '#bfe8ff', eye: 1.6, arena: 'bunker', blade: 1,
+    title: 'The Open Door', enter: 'Enter the bunker', vs: '#10235e', phases: [['The door was left open', 'Omega'], ['Black fire', 'The Blue Flame'], ['Nothing left to hold', 'Broken Glass']], win: ['Bunker held', 'Omega sheathes the blade and leaves through the cracks. He is not dead. You are not either.'], lose: ['The bunker falls', ['Gold glints can be parried. His last cut of a chain leaves him open.', 'Glass on the floor breaks a moment after it appears. Dodge as it bursts.', 'When he kneels in the centre, watch the floor lines and dodge across them.']],
+  },
+};

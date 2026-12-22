@@ -17,6 +17,7 @@ export const G = {
   uShSm: { value: new THREE.Matrix4() }, uShDm: { value: new THREE.Matrix4() },
   uPhase: { value: 0 },      // 0..2, continuous: drives arena transformation
   uCrack: { value: 0 },      // glowing ground cracks
+  uCrackA: { value: new THREE.Color(3.2, .35, .9) }, uCrackB: { value: new THREE.Color(5, 2.2, .9) },   // edge and core of the glow
   uDial: { value: 0 },       // clock dial on the floor
   uDialRot: { value: 0 },
   uDialPos: { value: new THREE.Vector2() },
@@ -39,14 +40,17 @@ attribute vec3 aColor; attribute vec3 aSN; attribute float aMat;
 #ifdef CHAR
 attribute vec4 aFold; varying vec4 vFo; uniform float uLift;
 #endif
+#if defined(FACE)||defined(MAP)
+varying vec2 vUv;
+#endif
 #ifdef FACE
-varying vec2 vUv; uniform vec4 uHead;
+uniform vec4 uHead;
 #endif
 #ifdef CHAR
 attribute vec2 aArm;
 uniform vec3 uSmear,uSmearL,uSmearR;
 #endif
-uniform float uTime,uOut;
+uniform float uTime,uOut; uniform vec3 uSunDir;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
 void main(){
   vec3 p=position,n=normal,sn=aSN; vR=position; vRN=normal;
@@ -55,7 +59,10 @@ void main(){
   #endif
   vC=aColor; vMat=aMat; vInst=0.;
   #ifdef CHAR
-    vFo=aFold;
+    vFo=vec4(aFold.x*16.,aFold.yzw);
+  #endif
+  #ifdef MAP
+    vUv=uv;
   #endif
   #ifdef FACE
     vUv=uv; n=normalize(mix(n,normalize((p-uHead.xyz)*vec3(1.,.45,1.1)),.75));
@@ -79,7 +86,11 @@ void main(){
     if(sl>.002){ float f=max(0.,dot(wsn,-sm/sl)); float st=fract(sin(floor(dot(position,vec3(31.,47.,29.)))*12.9)*4375.5); w.xyz-=sm*f*(.3+.7*st); }
   #endif
   #ifdef OUTLINE
-    float d=length(cameraPosition-w.xyz); w.xyz+=wsn*uOut*(.35+clamp(d,1.5,16.)*.17);
+    float d=length(cameraPosition-w.xyz); float lw=1.;
+    #ifdef CHAR
+      lw=mix(1.25,.55,smoothstep(-.5,.75,dot(wsn,uSunDir))); lw*=.82+.36*sin(position.y*19.+position.x*11.)*sin(position.z*17.+2.); if(aMat>2.5&&aMat<3.5)lw*=.62; // brush line: heavy in shadow, thin towards the light
+    #endif
+    w.xyz+=wsn*uOut*lw*(.35+clamp(d,1.5,16.)*.17);
   #endif
   vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
 }`;
@@ -87,12 +98,12 @@ void main(){
 const FRAG = /* glsl */`
 precision highp float;
 uniform float uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uSunDir,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; uniform float uSho,uInkBody;
-#ifdef FACE
-varying vec2 vUv; uniform sampler2D uFaceTex;
+varying vec4 vFo; uniform float uSho,uInkBody; uniform sampler2D uFolds;
+#if defined(FACE)||defined(MAP)
+varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
 #endif
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
@@ -104,6 +115,14 @@ float shade1(highp sampler2D t,mat4 m,vec3 p,float bias,float px){
 vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*.45*exp(-max(vW.y,0.)*.22)); return mix(c,uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)),f*uFog.z); }
 float line(float x,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(x)*1.2+1e-4,abs(x));}
 #ifdef CHAR
+// The artist's own folds, unrolled round torso / legs / sleeves by forge/trace.py. x = shadow shape, y = ink.
+vec2 strip(float row,float u,float v){ if(v<.004||v>.996)return vec2(0.); return textureLod(uFolds,vec2(u,(row+v)/5.),0.).xy; }
+vec2 folds(float mt){ float T=6.2831853;
+  if(mt==13.)return strip(3.,vFo.x,vFo.y);
+  float x=vR.x,s=x<0.?-1.:1.;
+  if(mt==12.){ float t=clamp((.92-vR.y)/.805,0.,1.); return strip(s<0.?1.:2.,atan(x-s*mix(.094,.055,t),vR.z-mix(.006,-.032,t))/T+.5,(1.-vR.y)/.92); }
+  if(abs(x)>uSho+.005)return strip(4.,atan(vR.z,1.405-vR.y)/T+.5,(abs(x)-uSho)/.34);
+  return strip(0.,atan(x,vR.z)/T+.5,(1.52-vR.y)/.66); }
 // Cronos body markings, evaluated in rest-pose space so they stay razor sharp at any resolution.
 float tattoo(vec3 p){
   float s=sign(p.x),x=abs(p.x),m=0.; vec3 q=vec3(x,p.y,p.z);
@@ -150,32 +169,17 @@ vec2 anatomy(){
     K(.235,.050,.385,.085,-.012,.0040) K(.225,.140,.345,.112,.012,.0036) K(.205,.082,.232,.118,.006,.0036) }
   else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ vec2 p=vec2(x,vR.y); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; K(.058,1.560,.014,1.478,-.004,.0040) }
   return f; }
-// one jittered layer of wedge folds. returns (shadow, stroke)
-vec2 wedge(vec2 p,float cols,float seed,float slant){
-  p.x+=p.y*slant; vec2 id=floor(p),f=fract(p); id.x=mod(id.x,cols); float r1=h21(id+seed),r2=h21(id*1.7+seed+3.1),r3=h21(id+seed*2.+7.7); if(r3<.42)return vec2(0.);
-  float x0=.25+.45*r1,len_=.55+.4*r2,a=(f.y-.03)/len_; if(r1<.5)a=1.-a; float cx=x0+(r2-.5)*.35*a+.05*sin(a*5.+r1*6.); float w=.26*(1.-a)*smoothstep(0.,.12,a)*(.6+.6*r2);
-  float d=f.x-cx,in_=step(0.,a)*step(a,1.); float aa=fwidth(p.x)*.8+.004; float sh=smoothstep(-aa,aa,d)*(1.-smoothstep(w-aa,w+aa,d))*in_; float lw=.022*(1.-a*.7); float ln=(1.-smoothstep(lw,lw+aa*1.3,abs(d)))*in_*smoothstep(1.,.85,a)*smoothstep(0.,.05,a); return vec2(sh,ln); }
-vec3 drapery(){
-  if(vFo.z>.5){ vec2 q=vFo.xy; vec2 a=wedge(q,64.,1.3,0.); return vec3(-.95*a.x+.05,a.y,0.); }
-  float x=abs(vR.x); vec2 f=vec2(0.),p; float aa;
-  if(x>uSho&&vR.y>1.2){ p=vec2(x-uSho+.006*sign(vR.z),abs(atan(vR.z,-(vR.y-1.405)))*.065+.005*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
-    K(-.03,.030,.085,.120,.014,.0062) K(-.02,.085,.065,.170,.010,.0052) K(-.02,.002,.120,.062,.013,.0058) K(.155,.020,.215,.105,-.014,.0060) K(.255,.015,.180,.095,-.012,.0052) K(.185,.165,.265,.095,.011,.0050) }
-  else if(vR.y<.93){ float a=atan(vR.z,x-.085); p=vec2(abs(a)*.1+.004*sign(vR.x),vR.y+.012*sign(a)+.008*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
-    K(.055,.91,.098,.70,.008,.0062) K(.115,.92,.138,.67,.012,.0072) K(.205,.91,.170,.75,-.010,.0060) K(.312,.83,.190,.765,.014,.0066) K(.312,.79,.145,.645,.018,.0076) K(.312,.73,.215,.60,.012,.0060)
-    K(.005,.605,.150,.530,-.022,.0076) K(.305,.590,.162,.522,.020,.0070) K(-.005,.505,.140,.425,-.026,.0080) K(.314,.495,.172,.415,.024,.0074) K(.030,.415,.168,.340,-.020,.0070) K(.300,.405,.150,.330,.018,.0064)
-    K(.050,.285,.072,.372,.006,.0056) K(.122,.285,.112,.350,-.005,.0052) K(.200,.285,.218,.356,.006,.0056) K(.268,.285,.256,.368,-.005,.0052) }
-  else { p=vec2(abs(atan(vR.x,vR.z))*.15,vR.y+.012*sign(vR.x)); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
-    K(.225,1.350,.090,1.310,-.013,.0062) K(.238,1.310,.100,1.232,-.016,.0070) K(.242,1.245,.130,1.165,-.012,.0058) K(.205,1.000,.100,1.095,.011,.0064) K(.112,.985,.044,1.085,.009,.0056) K(.252,1.000,.192,1.130,.011,.0062)
-    K(.270,1.365,.400,1.245,.020,.0072) K(.262,1.285,.415,1.150,.020,.0070) K(.300,1.000,.385,1.125,-.012,.0062) K(.455,1.425,.425,1.220,.010,.0062) K(.360,1.000,.440,1.090,-.010,.0052) }
-  return vec3(-1.6*f.x,f.y,0.); }
 #endif
 void main(){
   vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,hatchAmt=0.,line_=0.; vec3 emc=vec3(0.);
   if(uDissolve>0.){ float n=fbm(vR.xy*14.+vR.z*9.)*.75+ (vR.y*.18); float e=n-uDissolve*1.35+.2; if(e<0.)discard; if(e<.06){emi=1.;emc=mix(vec3(6.,.6,1.2),vec3(3.,1.6,.7),e*16.);} }
+  #ifdef MAP
+    vec4 mt_=texture2D(uMap,vUv); if(mt_.a<.5)discard; base*=mt_.rgb;
+  #endif
   #ifdef OUTLINE
     vec3 oc=mix(base*.10,uInk,.55); oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),1.); return;
   #else
-  float mt=floor(vMat+.5); float ndlBias=0.; vec3 Ns=N;
+  float mt=floor(vMat+.5),drawn=0.; float ndlBias=0.; vec3 Ns=N;
   #ifdef CHAR
     if(!gl_FrontFacing)Ns=-N;
     #ifdef FACE
@@ -189,8 +193,10 @@ void main(){
       #ifndef FACE
       vec2 an_=anatomy(); ndlBias=-1.1*an_.x; line_=max(line_,an_.y*.8);
       #endif
-    } else if(mt==0.||mt==5.){ // cloth: drawn wedge folds, shadow shape plus a tapering ink stroke on one edge
-      if(vFo.z>1.5&&vFo.w<.026)base=vec3(.55,.36,.11); vec3 fo=drapery(); float k=mt==5.?0.:1.; ndlBias=fo.x*k; line_=max(line_,fo.y*k*.85); 
+    } else if(mt>10.5){ // traced folds: a few chosen shapes, the light only decides the big planes
+      vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
+    } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
+      ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
       float hl2=1.-smoothstep(.0,.05+.05*n1,abs(vFo.y-.36-.10*n1)); spec=hl2*step(.60,n1)*.20*(.07+base.g)*step(.0,dot(Ns,uSunDir)+.35); line_=max(line_,(1.-smoothstep(.0,.05,abs(fract(st*3.)-.5)))*.0); hatchAmt=.0;
@@ -199,7 +205,7 @@ void main(){
     } else if(mt==6.){ // wraps / bandage
       float s=vR.y*46.+vR.x*9.+sin(vR.z*20.)*.8; line_=line(fract(s)-.5,.12)*.75; hatchAmt=.4;
     } else if(mt==7.){ emi=1.; emc=base*3.; }
-    line_=max(line_,smoothstep(.5,.8,vFo.w));
+    if(mt<9.5)ndlBias+=mt==3.?.30+vFo.z*2.1:vFo.z*.8; // baked contact shadow
   #else
     float wet=0.;
     if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
@@ -222,7 +228,7 @@ void main(){
       spec=(gate*(.25+fr)*mix(.18,.75,wet)+smoothstep(.9,.96,dot(R,uSunDir))*.5*wet)*(1.-line_); hatchAmt=.5;
       // glowing fissures (phase shifts)
       if(uCrack>0.){ vec2 cq=q*.28; vec2 ic=floor(cq),fc=fract(cq); float d1=9.,d2=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y); vec2 pp=o+h22(ic+o)*.9-fc; float dd=dot(pp,pp); if(dd<d1){d2=d1;d1=dd;}else d2=min(d2,dd);} float e=sqrt(d2)-sqrt(d1)+(n2-.5)*.10;
-        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=smoothstep(w,w*.4,e); emi=max(emi,g); emc=mix(vec3(3.2,.35,.9),vec3(5.,2.2,.9),smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
+        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=smoothstep(w,w*.4,e); emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
       // Cronos's clock dial
       if(uDial>0.){ vec2 k=q-uDialPos; float dr=length(k),an=atan(k.x,k.y)+uDialRot; float a12=abs(fract(an/6.28318*12.+.5)-.5)/12.*6.28318*dr,a60=abs(fract(an/6.28318*60.+.5)-.5)/60.*6.28318*dr;
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);
@@ -234,7 +240,7 @@ void main(){
   float nd=dot(Ns,uSunDir)+ndlBias*.55;
   float sh=shade1(uShS,uShSm,vW+N*.06,.0012,2048.);
   sh=min(sh,shade1(uShD,uShDm,vW+N*.025,.0011,1536.)); sh=smoothstep(.35,.65,sh);
-  float aa=fwidth(nd)*.8+.012; float lit=smoothstep(.10-aa,.10+aa,nd)*sh; float deep=smoothstep(-.42-aa,-.42+aa,nd);
+  float aa=fwidth(nd)*.8+.012; float lit=smoothstep(.10-aa,.10+aa,nd)*sh; float deep=smoothstep(-.42-aa,-.42+aa,nd); lit*=1.-drawn;
   #ifdef CHAR
     #ifdef FACE
       float s2=smoothstep(-.12,-.08,dot(Ns*vec3(1.,.35,1.),uSunDir)); lit=s2*sh; deep=1.; if(mt==8.)lit=max(lit,.55); if(mt==9.){lit=1.;} hatchAmt=0.;
@@ -245,7 +251,10 @@ void main(){
   #ifdef CHAR
     base=mix(vec3(dot(base,vec3(.3,.55,.15))),base,.82); sun=mix(vec3(.90),uSunCol,.45)*.88;
   #endif
-  vec3 shd=base*mix(uDeep,uShade,deep); 
+  vec3 shd=base*mix(uDeep,uShade,deep);
+  #ifdef CHAR
+    float lum=dot(base,vec3(.3,.55,.15)); shd=base*mix(vec3(.30,.29,.34),vec3(.40,.375,.42),smoothstep(.02,.45,lum))*mix(.62,1.,deep)*(1.-.35*drawn*(1.-smoothstep(.1,.5,lum))); // painter's shadow: pale cloth goes grey, dark cloth goes almost black
+  #endif 
   // manga hatching just past the terminator
   float hz=(vR.x+vR.y*1.3+vR.z*.7); 
   #ifndef CHAR
@@ -259,7 +268,7 @@ void main(){
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
     vec3 rdir=normalize(cross(vec3(0.,1.,0.),Vd)*sign(dot(cross(vec3(0.,1.,0.),Vd),uSunDir)+1e-3)*.8+vec3(0.,.55,0.));
-    float rm=smoothstep(.70,.73,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.3:1.)*(1.-.8*clamp(dot(base,vec3(.3,.55,.15)),0.,1.));
+    float rm=smoothstep(.70,.73,fr*(.62+.55*max(dot(Ns,rdir),0.))); col+=rm*uRimCol*(base*.65+.16)*uRimAmt*mix(.55,1.,sh)*(mt==3.?.25:mt>9.5?.35:.8)*(1.-.8*clamp(dot(base,vec3(.3,.55,.15)),0.,1.));
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
     col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
@@ -281,10 +290,10 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: 1 }, uAura: { value: new THREE.Color(0, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0056 } };
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0056 } };
 }
-export function celChar(u, side = THREE.FrontSide) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, side }); }
-export function outlineChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
+export function celChar(u, side = THREE.FrontSide, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, MAP: 1 } : { CHAR: 1 }, side }); }
+export function outlineChar(u, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, OUTLINE: 1, MAP: 1 } : { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
 export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
 export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }

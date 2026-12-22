@@ -1,5 +1,5 @@
 """Pack the CC0 VRoid sample avatars into a compact binary: body, face (+morphs), hair.
-usage: python3 -I tools/pack_base.py HairSample_Male.vrm Sakurada_Fumiriya.vrm assets/base"""
+usage: python3 -I forge/pack_base.py HairSample_Male.vrm Sakurada_Fumiriya.vrm forge/base"""
 import sys, json, struct, io
 import numpy as np
 from PIL import Image

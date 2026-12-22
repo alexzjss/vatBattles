@@ -1,5 +1,5 @@
 // Signed-distance sculpting -> surface nets mesh, with skin weights derived from the primitives themselves.
-import { clamp, lerp } from '../core/math.js';
+import { clamp, lerp } from '../../src/core/math.js';
 const len = Math.hypot;
 /** round cone / capsule from a to b */
 export const rc = (bone, a, b, ra, rb = ra, k = .03) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1e-9; const r = Math.max(ra, rb);

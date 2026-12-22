@@ -1,6 +1,6 @@
-# Vat Battles: Cronos, The Last Hour
+# Vat Battles
 
-Duelo 3D contra um único chefe, no navegador, com visual de anime (cel shading e contorno de nanquim). O combate é baseado em tempo: leia o golpe, apare no instante certo e devolva.
+Duelos 3D contra chefes, no navegador, com visual de anime (cel shading e contorno de nanquim). O combate é baseado em tempo: leia o golpe, apare no instante certo e devolva.
 
 ## Rodar
 
@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build` gera o jogo em um único arquivo, em `dist/index.html`, e copia para `index.html` na raiz, que é o que o GitHub Pages publica. Não edite `index.html` à mão.
+A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build` gera `dist/index.html` e copia para `index.html` na raiz, que é o que o GitHub Pages publica. Não edite `index.html` à mão. Os modelos ficam em `fighters/` e são baixados pela página, então o jogo precisa de um servidor: abrir o arquivo com dois cliques não funciona.
 
 ## Controles
 
@@ -29,6 +29,15 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
 
+## Chefes
+
+| Chefe | Cenário | Como vence |
+|---|---|---|
+| Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
+| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
+
+O oponente é escolhido na tela de seleção, com Q ou RB/R1. O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -36,26 +45,25 @@ Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivad
 | `src/game.js` | Estados do jogo, câmera, hitstop, perigos da arena |
 | `src/combat/` | Jogador, chefe, lista de ataques e `tuning.js` com todos os números |
 | `src/anim/` | Poses por alvo de mão e pé, clipes e mistura |
-| `src/characters/base.js` | Carrega e deforma o corpo base para as proporções de cada um |
-| `src/characters/meshkit.js` | Subdivisão, recorte e cascas de roupa |
-| `src/characters/rig.js` | Esqueleto de 56 ossos com IK, torção de braço e dedos |
-| `src/characters/face.js` | Rosto, olhos, piscadas e expressões |
-| `src/characters/cast.js` | Os quatro personagens |
+| `src/combat/bosses.js` | Um registro por chefe: golpes, clipes, fases, textos, cenário |
+| `src/characters/` | Elenco (`roster.js`), esqueleto de 56 ossos com IK, tecido e rosto |
+| `fighters/` | Um diretório por personagem: `fighter.json`, `model.glb`, `folds.webp`, `portrait.webp` |
+| `forge/` | A oficina que fabrica os modelos. Não vai para o jogo |
 | `src/render/` | Cel shader, sombras e pós-processamento |
 | `src/vfx/`, `src/world/`, `src/ui/`, `src/core/` | Efeitos, arena, interface, entrada e áudio |
 
 `lab.html` mostra modelos e poses: `lab.html?items=shinkai:idle:0:20,cronos:A:0:0&d=5`.
 
-Leia também [docs/SHADERS.md](docs/SHADERS.md) e [docs/TUNING.md](docs/TUNING.md).
+Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/SHADERS.md](docs/SHADERS.md) e [docs/TUNING.md](docs/TUNING.md).
 
 ## Teste automático
 
 `tools/bot.mjs` joga o duelo inteiro sem tela. Precisa do servidor na porta 5199 (`npx vite --port 5199`) e do Playwright.
 
 ```bash
-HERO=thomas SKILL=.04 npm run test:duel
+FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
 ## Créditos
 
-A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `assets/base` é gerado por `tools/pack_base.py`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
+A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).

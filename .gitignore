@@ -2,3 +2,5 @@ node_modules
 dist
 *.vrm
 .DS_Store
+forge/.work
+forge/art

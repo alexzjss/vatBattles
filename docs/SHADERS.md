@@ -17,3 +17,17 @@
 **Impacto.** `post.fx` controla borrão radial, linhas de velocidade, aberração cromática e o quadro de impacto em alto contraste. O quadro de impacto respeita a opção "Impact flashes".
 
 **Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro).
+
+## Dobras desenhadas
+
+Roupas costuradas usam os materiais 11 (tronco e mangas), 12 (pernas) e 13 (capa). O shader desenrola a peça em uma faixa (ângulo em volta do membro por altura) e lê `folds.webp`: vermelho é sombra, verde é traço de nanquim. A cor continua sendo a da peça. A sombra desses materiais é de pintor: pano claro fica cinza, pano escuro fica quase preto.
+
+O contorno muda de espessura como um pincel: grosso na sombra, fino na luz.
+
+`TUNE.anim.hold` segura cada pose por 1/24 s, como quadros desenhados. A posição no chão e o tempo dos golpes seguem a 120 passos por segundo.
+
+## Vidro
+
+- `fx.pane`: ar que trinca do meio para fora e cai caco a caco (células de Voronoi).
+- Estilo 4 em `styl`: o arco da lâmina feito de cacos.
+- `post.fx.glass`: trinca a tela inteira, deslocando a imagem dentro de cada célula. Com "Impact flashes" em "Reduced", o efeito cai para 35%.

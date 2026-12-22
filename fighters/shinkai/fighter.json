@@ -1,0 +1,20 @@
+{
+  "name": "Shinkai",
+  "moves": "katana",
+  "weapon": "Katana",
+  "element": "Lightning",
+  "line": "Fast chains and a blink that cuts through the target.",
+  "passive": "Perfect parries call down a bolt",
+  "skill": "Thunder Step",
+  "stats": [
+    5,
+    2,
+    3
+  ],
+  "palette": {
+    "a": "#7fc4ff",
+    "b": "#2f6bff",
+    "hot": "#e8f6ff",
+    "style": 0
+  }
+}

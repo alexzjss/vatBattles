@@ -1,11 +1,13 @@
 // Accumulates sculpted parts, spikes and hard-surface pieces into one skinned mesh + outline hull.
 import * as THREE from 'three';
-import { BI } from './rig.js';
+import { BI } from '../../src/characters/rig.js';
 import { sculpt } from './sdf.js';
-import { BONES } from './rig.js';
-import { V, lerp, clamp } from '../core/math.js';
+import { BONES } from '../../src/characters/rig.js';
+import { V, lerp, clamp } from '../../src/core/math.js';
 const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test(b) ? .55 : 0; return b.endsWith('L') ? [k, 0] : b.endsWith('R') ? [0, k] : [0, 0]; });
 export class Builder {
+  /** cloth pieces that the sewing step simulates before they join the rest */
+  sew = [];
   constructor() { this.a = { pos: [], nor: [], sn: [], col: [], mat: [], si: [], sw: [], arm: [], fo: [], idx: [] }; }
   vert(p, n, sn, c, mat, w) {
     const a = this.a; a.pos.push(...p); a.nor.push(...n); a.sn.push(...sn); a.col.push(c.r, c.g, c.b); a.mat.push(mat);
@@ -15,7 +17,8 @@ export class Builder {
   }
   part(p) { const m = sculpt(p), c = new THREE.Color(p.color), o = this.a.mat.length; const cf = p.colorFn; for (let i = 0; i < m.W.length; i++) { const q = m.pos.slice(i * 3, i * 3 + 3), n = m.nor.slice(i * 3, i * 3 + 3); this.vert(q, n, n, cf ? cf(...q, c) : c, p.mat || 0, m.W[i]); } for (const i of m.idx) this.a.idx.push(i + o); return this; }
   /** dense-weighted mesh from meshkit. th>0 gives the sheet real thickness and an inner lining. */
-  mesh(m, { color, mat = 0, th = 0, inner, colorFn, N }) {
+  mesh(m, { color, mat = 0, th = 0, inner, colorFn, N, sim }) {
+    if (sim) { this.sew.push({ m, color, inner: inner || color, th, colorFn, sim }); return this; }
     const a = this.a, o = a.mat.length, c = new THREE.Color(color), ci = new THREE.Color(inner || color); N = N || m.snormals(mat === 0 ? 14 : mat === 1 || mat === 2 ? 4 : 2); const n = m.n, t = c.clone();
     const put = (i, sg, col) => { const k = i * 3, w = m.W[i]; a.pos.push(m.P[k] - (sg < 0 ? N[k] * th : 0), m.P[k + 1] - (sg < 0 ? N[k + 1] * th : 0), m.P[k + 2] - (sg < 0 ? N[k + 2] * th : 0)); a.nor.push(N[k] * sg, N[k + 1] * sg, N[k + 2] * sg); a.sn.push(N[k] * sg, N[k + 1] * sg, N[k + 2] * sg); if (colorFn && sg > 0) col = colorFn(m.P[k], m.P[k + 1], m.P[k + 2], t.copy(c)); a.col.push(col.r, col.g, col.b); a.mat.push(mat); const b = [0, 0, 0, 0], v = [0, 0, 0, 0]; for (let q = 0; q < w.length; q++) { const x = w[q]; if (x > v[3]) { let j = 3; while (j && x > v[j - 1]) { v[j] = v[j - 1]; b[j] = b[j - 1]; j--; } v[j] = x; b[j] = q; } } const s = v[0] + v[1] + v[2] + v[3] || 1; a.si.push(...b); a.sw.push(...v.map(x => x / s)); let L = 0, R = 0; for (let j = 0; j < 4; j++) { const [l, r] = SMEAR[b[j]]; L += l * v[j]; R += r * v[j]; } a.arm.push(L, R); a.fo.push(0, 0, 0, sg > 0 && m.K ? m.K[i] : 0); };
     for (let i = 0; i < n; i++) put(i, 1, c); for (const i of m.I) a.idx.push(i + o);
@@ -30,10 +33,10 @@ export class Builder {
     const I = g.index; if (I) for (let i = 0; i < I.count; i++) this.a.idx.push(I.getX(i) + o); else for (let i = 0; i < P.count; i++) this.a.idx.push(i + o); return this;
   }
   /** Hair / fur clump: lens section swept along a cubic, shaded as part of one big rounded mass around `c`. */
-  lock({ path, w, th = .42, color, tip, c = [0, 1.68, 0], bone = 'head', mat = 3, seg = 9, belly = .28, puff = .55, root = .75, up, twist = 0, st = Math.random() * 9, lift = 0, sharp = .9 }) {
+  lock({ path, w, th = .42, color, tip, c = [0, 1.68, 0], bone = 'head', mat = 3, seg = 9, belly = .28, puff = .55, root = .75, up, twist = 0, st = Math.random() * 9, lift = 0, sharp = .9, side, thTip }) {
     const P = path.map(q => q.isVector3 ? q : V(...q)), curve = P.length === 4 ? new THREE.CubicBezierCurve3(...P) : P.length === 3 ? new THREE.QuadraticBezierCurve3(...P) : new THREE.CatmullRomCurve3(P), C = V(...c), c0 = new THREE.Color(color), c1 = new THREE.Color(tip || color), cc = new THREE.Color(), K = 8, o = this.a.mat.length, bw = typeof bone === 'string' ? { [bone]: 1 } : bone;
-    for (let i = 0; i <= seg; i++) { const t = i / seg, q = curve.getPoint(t), T = curve.getTangent(Math.min(t, .999)), U = up ? V(...up) : q.clone().sub(C).normalize(); const S = V().crossVectors(T, U).normalize(), O = V().crossVectors(S, T).normalize(); if (twist) { S.applyAxisAngle(T, twist * t); O.applyAxisAngle(T, twist * t); } const r = w * (t < belly ? lerp(root, 1, Math.sin(t / belly * 1.5708)) : Math.pow(Math.max(0, 1 - (t - belly) / (1 - belly)), sharp)), sph = q.clone().sub(C).normalize(); cc.copy(c0).lerp(c1, t * t);
-      for (let k = 0; k < K; k++) { const a = k / K * 6.28318, x = Math.cos(a), y = Math.sin(a), y2 = Math.sign(y) * Math.pow(Math.abs(y), 1.35); const off = S.clone().multiplyScalar(x * r).addScaledVector(O, y2 * r * th + lift * r * (1 - x * x) * .5); const n = S.clone().multiplyScalar(x * .8).addScaledVector(O, y).normalize(), sn = S.clone().multiplyScalar(x).addScaledVector(O, y).addScaledVector(T, i === seg ? 1.2 : 0).normalize(); n.lerp(sph, puff * Math.max(0, y * .5 + .6)).normalize(); this.vert(q.clone().add(off).toArray(), n.toArray(), sn.toArray(), cc, mat, bw); const F = this.a.fo; F[F.length - 4] = st + x * .5 * w * 22; F[F.length - 3] = t; } }
+    for (let i = 0; i <= seg; i++) { const t = i / seg, q = curve.getPoint(t), T = curve.getTangent(Math.min(t, .999)), U = up ? V(...up) : q.clone().sub(C).normalize(); const S = side ? V(...side).addScaledVector(T, -V(...side).dot(T)).normalize() : V().crossVectors(T, U).normalize(), O = V().crossVectors(S, T).normalize(), tk = thTip === undefined ? th : lerp(th, thTip, clamp((t - belly * .75) / .3)); if (twist) { S.applyAxisAngle(T, twist * t); O.applyAxisAngle(T, twist * t); } const r = w * (t < belly ? lerp(root, 1, Math.sin(t / belly * 1.5708)) : Math.pow(Math.max(0, 1 - (t - belly) / (1 - belly)), sharp)), sph = q.clone().sub(C).normalize(); cc.copy(c0).lerp(c1, t * t);
+      for (let k = 0; k < K; k++) { const a = k / K * 6.28318, x = Math.cos(a), y = Math.sin(a), y2 = Math.sign(y) * Math.pow(Math.abs(y), 1.35); const off = S.clone().multiplyScalar(x * r).addScaledVector(O, y2 * r * tk + lift * r * (1 - x * x) * .5); const n = S.clone().multiplyScalar(x * .8).addScaledVector(O, y).normalize(), sn = S.clone().multiplyScalar(x).addScaledVector(O, y).addScaledVector(T, i === seg ? 1.2 : 0).normalize(); n.lerp(sph, puff * Math.max(0, y * .5 + .6)).normalize(); this.vert(q.clone().add(off).toArray(), n.toArray(), sn.toArray(), cc, mat, bw); const F = this.a.fo; F[F.length - 4] = st + x * .5 * w * 22; F[F.length - 3] = t; } }
     for (let i = 0; i < seg; i++) for (let k = 0; k < K; k++) { const a = o + i * K + k, b = o + i * K + (k + 1) % K; this.a.idx.push(a, a + K, b, b, a + K, b + K); } return this;
   }
   /** Tapered, curved, diamond-section blade: hair locks, fur tufts. */

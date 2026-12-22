@@ -6,6 +6,9 @@ const X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
 const side = s => ['clav', 'up', 'ut', 'fo', 'fw', 'ha', 'th', 'sh', 'ft', 'to'].map(b => b + s).concat([0, 1, 2, 3, 4].flatMap(f => [0, 1, 2].map(j => `f${f}${j}${s}`)));
 /** 56 joints: spine chain, clavicles, limbs with twist bones, toes and all fifteen finger joints per hand. */
 export const BONES = ['hips', 'spine', 'mid', 'chest', 'neck', 'head', ...side('L'), ...side('R')];
+/** joint hierarchy; twist bones and fingers hang off the limb they follow */
+export const PARENT = { hips: null, spine: 'hips', mid: 'spine', chest: 'mid', neck: 'chest', head: 'neck' };
+for (const s of ['L', 'R']) { Object.assign(PARENT, { ['clav' + s]: 'chest', ['up' + s]: 'clav' + s, ['ut' + s]: 'up' + s, ['fo' + s]: 'up' + s, ['fw' + s]: 'fo' + s, ['ha' + s]: 'fo' + s, ['th' + s]: 'hips', ['sh' + s]: 'th' + s, ['ft' + s]: 'sh' + s, ['to' + s]: 'ft' + s }); for (let f = 0; f < 5; f++) for (let j = 0; j < 3; j++) PARENT[`f${f}${j}${s}`] = j ? `f${f}${j - 1}${s}` : 'ha' + s; }
 export const BI = Object.fromEntries(BONES.map((b, i) => [b, i]));
 const _m = M(), _a = V(), _b = V(), _c = V(), _e = new THREE.Euler();
 /** quaternion whose local axes (x,y,z) map to an orthonormal frame built from a primary dir (y) and a hint (z) */
@@ -14,8 +17,9 @@ export { frame };
 /** longer legs: stretch everything below the hip joint, raise everything above it */
 export const liftY = (y, l) => y < .92 ? y * (.92 + l) / .92 : y + l;
 export class Rig {
+  /** J: rest joints (T-pose). lift: how much longer the legs are than the reference the clips were authored on. */
   constructor(J, scale = 1, lift = 0) {
-    this.lift = lift; if (lift) { const o = J; J = {}; for (const k in o) J[k] = o[k].clone().setY(liftY(o[k].y, lift)); }
+    this.lift = lift;
     this.J = J; this.scale = scale; this.pos = V(); this.yaw = 0; this.root = M();
     this.bones = BONES.map(n => { const b = new THREE.Bone(); b.name = n; b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; b.updateMatrixWorld = () => { }; return b; });
     this.p = BONES.map(n => J[n].clone()); this.q = BONES.map(Q);

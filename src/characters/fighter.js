@@ -1,0 +1,47 @@
+// Loads a finished fighter (fighters/<id>/model.glb, built by the forge) and drives it: skeleton, cel material, ink hull, face, cloth, weapon, after-images.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Rig, BONES, BI } from './rig.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js';
+import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
+const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+/** arms and hands stretch along their motion: how much each bone takes part */
+const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test(b) ? .55 : 0; return b.endsWith('L') ? [k, 0] : b.endsWith('R') ? [0, k] : [0, 0]; });
+const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', normal: 'normal', uv: 'uv' };
+/** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
+function unpack(o) {
+  const g = o.geometry, out = new THREE.BufferGeometry(), m = new THREE.Matrix4(), p = g.attributes.position, n = p.count, P = new Float32Array(n * 3), v = V(); o.updateWorldMatrix(true, true); let k = 1;
+  if (o.isSkinnedMesh) m.multiplyMatrices(o.skeleton.bones[0].matrixWorld, o.skeleton.boneInverses[0]); else m.copy(o.matrixWorld); k = m.getMaxScaleOnAxis(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3)); for (const [a, b] of Object.entries(NAMES)) if (g.attributes[a]) out.setAttribute(b, g.attributes[a]); out.setIndex(g.index); const fill = (name, w, x) => { if (!out.attributes[name]) out.setAttribute(name, new THREE.BufferAttribute(new Float32Array(n * w).fill(x), w)); }; if (!out.attributes.normal) out.computeVertexNormals(); if (!out.attributes.aSN) out.setAttribute('aSN', out.attributes.normal); fill('aColor', 3, 1); fill('aMat', 1, 5); fill('aFold', 4, 0);
+  const arm = new Float32Array(n * 2); if (g.attributes.skinIndex) { const s = g.attributes.skinIndex, w = g.attributes.skinWeight, map = o.skeleton.bones.map(b => BI[b.name] ?? 0), S = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let q = 0; q < 4; q++) { const b = map[s.getComponent(i, q)], x = w.getComponent(i, q); S[i * 4 + q] = b; arm[i * 2] += SMEAR[b][0] * x; arm[i * 2 + 1] += SMEAR[b][1] * x; } out.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(S, 4)); out.setAttribute('skinWeight', w); } out.setAttribute('aArm', new THREE.BufferAttribute(arm, 2));
+  const mo = {}; g.morphAttributes.position?.forEach((a, q) => { const i = [], d = []; for (let e = 0; e < n; e++) { const x = a.getX(e) * k, y = a.getY(e) * k, z = a.getZ(e) * k; if (Math.abs(x) + Math.abs(y) + Math.abs(z) > 2e-5) { i.push(e); d.push(x, y, z); } } mo[o.userData.targetNames[q]] = { i: Uint32Array.from(i), d: Float32Array.from(d) }; });
+  return { geo: out, map: o.material.map, morphs: mo, x: o.userData };
+}
+const cache = new Map();
+/** Fetch and unpack once per fighter; the returned data can back any number of instances. */
+export function loadFighter(id, url = `fighters/${id}/model.glb`) {
+  if (!cache.has(id)) cache.set(id, loader.loadAsync(url).then(async gltf => { const root = gltf.scene, x = root.userData, parts = {}, J = {}, cloth = []; root.updateMatrixWorld(true); root.traverse(o => { if (o.isBone && o.name in BI) J[o.name] = V().setFromMatrixPosition(o.matrixWorld); if (o.isMesh) { const p = unpack(o); if (/^cloth_/.test(o.name)) cloth.push(p); else parts[o.name] = p; } }); const folds = x.folds ? await tex.loadAsync(url.replace(/[^/]*$/, 'folds.webp')) : null; if (folds) { folds.flipY = false; folds.wrapS = THREE.RepeatWrapping; folds.generateMipmaps = false; folds.minFilter = THREE.LinearFilter; folds.colorSpace = THREE.NoColorSpace; } return { id, x, J, parts, cloth, folds }; }).catch(e => { cache.delete(id); throw e; }));
+  return cache.get(id);
+}
+const copyPose = (o, p) => { for (const k in o) if (!(k in p)) delete o[k]; for (const k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
+export class Fighter {
+  hold = TUNE.anim.hold;
+  constructor(D) {
+    const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
+    const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
+    this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }
+    if (parts.weapon) { this.w = x.weapon; const g = parts.weapon.geo; this.wm = new THREE.Mesh(g, celChar(u)); this.wh = new THREE.Mesh(g, outlineChar({ ...u, uOut: { value: .0055 } })); for (const m of [this.wm, this.wh]) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.wm.layers.enable(2); }
+    this.cloths = D.cloth.map(c => new Cloth(this.rig, u, { ...c.x, drawn: D.folds && c.x.bone === 'chest', fine: c.geo.attributes.position.array })); for (const c of this.cloths) this.group.add(c.mesh, c.hull);
+    this.ghosts = [0, 1, 2, 3].map(() => { const gu = charUniforms(); const sk = this.rig.skeleton.clone(); sk.update = () => { }; sk.computeBoneTexture(); const s = new THREE.SkinnedMesh(geo, ghostChar(gu)); s.bind(sk, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; this.group.add(s); return { s, sk, gu, life: 0 }; }); this.gi = 0;
+    this.caps = [['hips', 'chest', .19], ['thL', 'shL', .118], ['thR', 'shR', .118], ['shL', 'ftL', .088], ['shR', 'ftR', .088], ['upL', 'foL', .068], ['upR', 'foR', .068]].map(([a, b, r]) => ({ an: a, bn: b, a: V(), b: V(), r: r * (x.capScale || 1), l2: 1 })); this.flashK = 8;
+  }
+  ghost(col, life = .3) { const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
+  flash(col, a = 1, k = 9) { this.u.uFlashCol.value.set(col); this.u.uFlash.value = a; this.flashK = k; }
+  update(dt, pose) {
+    if (pose) { const h = this.hold; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); } if (this.wm) { this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; }
+    this.face?.update(dt);
+    this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
+    for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }
+    if (this.cloths.length) { for (const c of this.caps) { this.rig.world(c.an, c.a); this.rig.world(c.bn, c.b); c.l2 = c.a.distanceToSquared(c.b) || 1e-6; } for (const c of this.cloths) c.update(dt, this.caps); }
+  }
+}

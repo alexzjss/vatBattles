@@ -1,0 +1,20 @@
+{
+  "name": "Thomas",
+  "moves": "spear",
+  "weapon": "Spear",
+  "element": "Corrosion",
+  "line": "Long reach. Acid lingers and eats through his guard.",
+  "passive": "Heavies leave acid that burns his posture",
+  "skill": "Caustic Bloom",
+  "stats": [
+    2,
+    5,
+    4
+  ],
+  "palette": {
+    "a": "#9dff4a",
+    "b": "#2f9a2a",
+    "hot": "#f0ffc8",
+    "style": 1
+  }
+}

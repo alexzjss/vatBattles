@@ -1,12 +1,12 @@
-// Loads the CC0 VRoid base avatar (tools/pack_base.py) and reshapes it into each fighter's proportions.
+// Loads the CC0 VRoid base avatar (forge/pack_base.py) and reshapes it into each fighter's proportions.
 import * as THREE from 'three';
-import binUrl from '../../assets/base/base.bin?inline'; import faceUrl from '../../assets/base/face.webp';
-import { BONES, BI } from './rig.js'; import { M, NB, prof } from './meshkit.js'; import { V, clamp, lerp, smooth } from '../core/math.js';
-let D = null, atlasImg = null;
-export async function loadBase() {
-  if (D) return D; const s = atob(binUrl.slice(binUrl.indexOf(',') + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const n = new DataView(u.buffer).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), o0 = 4 + n; const T = { float32: Float32Array, int8: Int8Array, uint8: Uint8Array, uint16: Uint16Array, int16: Int16Array };
+import { BONES, BI } from '../../src/characters/rig.js'; import { M, NB, prof } from './meshkit.js'; import { V, clamp, lerp, smooth } from '../../src/core/math.js';
+let D = null;
+/** u: bytes of forge/base/base.bin */
+export function initBase(u) {
+  const n = new DataView(u.buffer, u.byteOffset).getUint32(0, true); u = Uint8Array.from(u); const H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), o0 = 4 + n; const T = { float32: Float32Array, int8: Int8Array, uint8: Uint8Array, uint16: Uint16Array, int16: Int16Array };
   const get = a => a && new T[a[2]](u.buffer.slice(o0 + a[0], o0 + a[0] + a[1] * T[a[2]].BYTES_PER_ELEMENT)); D = { H, get, joints: H.joints, jointsB: H.jointsB }; for (const [k, m] of Object.entries(H.meshes)) D[k] = { n: m.n, P: get(m.P), N: get(m.N), T: get(m.T), J: get(m.J), W: get(m.W), G: Object.fromEntries(Object.entries(m.G).map(([g, a]) => [g, get(a)])), Mo: m.M && Object.fromEntries(Object.entries(m.M).map(([g, [i, d, sc]]) => [g, { i: get(i), d: get(d), sc }])) };
-  atlasImg = new Image(); atlasImg.src = faceUrl; await atlasImg.decode(); D.atlas = atlasImg; return D;
+  return D;
 }
 export const base = () => D;
 const F = ['Thumb', 'Index', 'Middle', 'Ring', 'Little'], S3 = ['Proximal', 'Intermediate', 'Distal'];

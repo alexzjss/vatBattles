@@ -1,0 +1,35 @@
+# Novo personagem
+
+Tudo é feito à mão e de graça: uma receita em código, uma simulação de tecido no Blender e as dobras copiadas do seu próprio desenho. Nenhum serviço externo recebe a arte.
+
+## Modelo
+
+1. **Receita**, `forge/fighters/<id>.js`. Parte do corpo base e corta as roupas como moldes. Copie o personagem mais parecido.
+   - `avatar({...})` define proporções, queixo, olhos e sobrancelhas.
+   - `b.mesh(body.clip(...).push(...), { color, sim })` corta uma peça. Com `sim`, a peça é costurada e cai com a gravidade.
+   - `traced(...)` monta o cabelo a partir das pontas medidas no desenho, em % da imagem. Para um penteado próprio, use `b.lock` mecha por mecha, como em `omega.js`.
+   - `cloth` lista o que balança durante o jogo: capa, abas do casaco.
+2. **Dobras**, `forge/fighters/<id>.trace.json`. Diz onde ficam tronco, pernas e capa no desenho de frente e de costas, e quais cores são luz, sombra e nanquim. Sem um desenho limpo, deixe `views` vazio e pinte as dobras em `brush`, como em `omega.trace.json`.
+3. **Forjar**:
+
+```bash
+ART=/pasta/dos/desenhos PY=/venv/bin/python npm run forge -- <id>
+```
+
+Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `libopengl0`. A primeira vez leva perto de um minuto. Depois, só as peças alteradas são simuladas de novo.
+
+4. Ponha `portrait.webp` com fundo transparente em `fighters/<id>/` e confira em `lab.html?items=<id>:idle:0:20,<id>:A:0:180`.
+
+## Herói
+
+`fighters/<id>/fighter.json` traz nome, textos, `palette`, `stats` e `moves`: `katana`, `spear` ou `sword`. O campo `tune` troca qualquer número do estilo. Acrescente o id em `heroes`, em `fighters/roster.json`.
+
+O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear` é ácido e `sword` é vento. Um elemento novo exige código em `src/combat/player.js`.
+
+## Chefe
+
+1. Lista de golpes: `src/combat/omega.js` é o exemplo comentado. `kind: 'p'` pode ser aparado, `'r'` só esquivado.
+2. Clipes: `src/anim/omegaClips.js`. `cuts([['l1', .5], ...])` recorta os golpes de katana e encaixa cada corte no tempo do dano.
+3. Registro em `src/combat/bosses.js`, cor em `PAL` (`src/vfx/vfx.js`) e id em `bosses`, em `fighters/roster.json`.
+
+Com `hp` e `winAt` no ajuste, o chefe usa uma barra só e a luta termina naquele nível. Sem eles, usa `phaseHp`, uma barra por fase.
