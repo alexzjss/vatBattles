@@ -1,5 +1,5 @@
 // Pose format + keyframe sampling. Hands travel on arcs around the shoulder, not straight lines.
-import { EASE, clamp, lerp, TAU } from '../core/math.js';
+import { EASE, clamp, lerp, TAU } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
 export const NEUTRAL = {
   h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, tilt: [0, 0],
   R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
@@ -27,12 +27,18 @@ export function clip(base, keys, o = {}) { let prev = base; const K = keys.map((
 export function sample(c, t, out = {}) {
   const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i], u = clamp((t - a.t) / (b.t - a.t || 1e-6)); mix(a.p, b.p, b.f(u), out); return b.f === EASE.io && u > 0 && u < 1 ? flow(K, i, u, out) : out; } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
 }
+/** Anime timing: linger on the wind-up, snap through the swing, linger on the contact pose. Time is bent only around each hit
+ *  and is unchanged AT the hit, so parry timing and damage frames do not move. */
+export function snapTime(t, hits, w) {
+  for (let i = 0; i < hits.length; i++) { const h = hits[i], a = Math.min(w, (h - (i ? hits[i - 1] : 0)) * .45), b = i + 1 < hits.length ? Math.min(w, (hits[i + 1] - h) * .45) : w; if (t > h - a && t <= h) return h - a * ((h - t) / a) ** .62; if (t > h && t < h + b) return h + b * ((t - h) / b) ** 1.9; }
+  return t;
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
   /** what is on screen keeps moving while the next action takes over */
   carry() { this.from = clone(this.cur); this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
-  play(c, { rate = 1, blend, t = 0 } = {}) { this.carry(); this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
+  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
   stop(blend = .16) { if (!this.clip) return; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
@@ -46,7 +52,7 @@ export class Animator {
     return P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
-    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
     { // overlap: chest, then head, then the free hand arrive a beat after the hips

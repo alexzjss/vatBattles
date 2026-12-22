@@ -1,5 +1,6 @@
 // Cel shader shared by every opaque surface in the game. See docs/SHADERS.md.
 import * as THREE from 'three';
+import { TUNE } from '../combat/tuning.js';
 
 /** Uniforms shared by reference across all cel materials: change once, everything follows. */
 export const G = {
@@ -23,6 +24,8 @@ export const G = {
   uDialRot: { value: 0 },
   uDialPos: { value: new THREE.Vector2() },
   uInk: { value: new THREE.Color(.035, .025, .05) },
+  // the look of the fighters, from TUNE.look
+  uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line },
 };
 
 const NOISE = /* glsl */`
@@ -47,7 +50,11 @@ varying vec2 vUv;
 #ifdef FACE
 uniform vec4 uHead;
 #endif
-uniform float uTime,uOut; uniform vec3 uSunDir,uKey;
+#ifdef CHAR
+attribute vec2 aArm;
+uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm;
+#endif
+uniform float uTime,uOut,uLineK; uniform vec3 uSunDir,uKey;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
 void main(){
   vec3 p=position,n=normal,sn=aSN; vR=position; vRN=normal;
@@ -78,10 +85,14 @@ void main(){
     m=modelMatrix*instanceMatrix; vInst=fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*7.31+instanceMatrix[3].y*1.7);
   #endif
   vec4 w=m*vec4(p,1.); vN=normalize(mat3(m)*n); vec3 wsn=normalize(mat3(m)*sn);
+  #ifdef CHAR
+    vec3 sl_=uSmearL*aArm.x+uSmearR*aArm.y,sm=uSmear+sl_; float sl=length(sm); vSm=vec2(length(sl_),length(uSmear));
+    if(sl>.002){ float f=max(0.,dot(wsn,-sm/sl)); float st=fract(sin(floor(dot(position,vec3(31.,47.,29.)))*12.9)*4375.5); w.xyz-=sm*f*(.3+.7*st); }
+  #endif
   #ifdef OUTLINE
     float d=length(cameraPosition-w.xyz); float lw=1.;
     #ifdef CHAR
-      lw=mix(1.45,.8,smoothstep(-.5,.75,dot(wsn,uKey))); lw*=.92+.16*sin(position.y*19.+position.x*11.); if(aMat>2.5&&aMat<3.5)lw*=.8; // brush line: heavy in shadow, thin towards the light
+      lw=mix(1.45,.8,smoothstep(-.5,.75,dot(wsn,uKey)))*uLineK; lw*=.92+.16*sin(position.y*19.+position.x*11.); if(aMat>2.5&&aMat<3.5)lw*=.8; // brush line: heavy in shadow, thin towards the light
     #endif
     w.xyz+=wsn*uOut*lw*(.35+clamp(d,1.5,16.)*.17);
   #endif
@@ -94,7 +105,7 @@ uniform float uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,u
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; uniform float uSho,uInkBody,uHairY; uniform sampler2D uFolds;
+varying vec4 vFo; varying vec2 vSm; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -164,13 +175,17 @@ vec2 anatomy(){
   return f; }
 #endif
 void main(){
-  vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,hatchAmt=0.,line_=0.,ring_=0.; vec3 emc=vec3(0.);
+  vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,line_=0.; vec3 emc=vec3(0.);
   if(uDissolve>0.){ float n=fbm(vR.xy*14.+vR.z*9.)*.75+ (vR.y*.18); float e=n-uDissolve*1.35+.2; if(e<0.)discard; if(e<.06){emi=1.;emc=mix(vec3(6.,.6,1.2),vec3(3.,1.6,.7),e*16.);} }
   #ifdef MAP
     vec4 mt_=texture2D(uMap,vUv); if(mt_.a<.5)discard; base*=mt_.rgb;
   #endif
   #ifdef OUTLINE
-    vec3 oc=mix(base*.10,uInk,.55); oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),1.); return;
+    vec3 oc=mix(base*.10,uInk,.55);
+    #ifdef CHAR
+      oc=mix(base*base*.16+base*.03,uInk,.38); if(mod(floor(vMat+.5),10.)<2.5&&vMat<2.5&&vMat>.5)oc=mix(vec3(.12,.022,.012),uInk,vMat>1.5?.7:.25); // skin is drawn in red-brown, the rest in its own darkest colour
+    #endif
+    oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),1.); return;
   #else
   float mt=floor(vMat+.5),drawn=0.; float ndlBias=0.; vec3 Ns=N;
   #ifdef CHAR
@@ -192,11 +207,12 @@ void main(){
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
-      float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); hatchAmt=.0; // a few thin strand lines, no shine
+      float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); // a few thin strand lines
+      if(uGloss>0.){ float tooth=abs(fract(st*2.5)-.5)*2.,lo=.30+.13*tooth,hi=.44-.07*tooth,e=fwidth(vFo.y)+.006; spec=smoothstep(lo-e,lo+e,vFo.y)*(1.-smoothstep(hi-e,hi+e,vFo.y))*smoothstep(.70,.76,dot(Ns,normalize(uKey+Vd+vec3(0.,.5,0.)))); } // one toothed shine per lock
     } else if(mt==4.){ // metal
       float s=dot(reflect(-Vd,Ns),uKey); spec=step(.55,s)*.6+step(-.05,s)*.12; 
     } else if(mt==6.){ // wraps / bandage
-      float s=vR.y*46.+vR.x*9.+sin(vR.z*20.)*.8; line_=line(fract(s)-.5,.12)*.75; hatchAmt=.4;
+      float s=vR.y*46.+vR.x*9.+sin(vR.z*20.)*.8; line_=line(fract(s)-.5,.12)*.75;
     } else if(mt==7.){ emi=1.; emc=base*3.; }
     if(mt<9.5||mt==14.)ndlBias+=mt==3.?.12+vFo.z*1.9:vFo.z*.8; // baked contact shadow
   #else
@@ -207,7 +223,8 @@ void main(){
       float g=min(min(f.x,1.-f.x)/.85,min(f.y,1.-f.y)/1.75); float n=fbm(q*1.6);
       float fade=1.-smoothstep(25.,70.,length(vW-cameraPosition)); 
       if(mt==0.){ line_=(1.-smoothstep(.022,.022+fwidth(b.y)*1.3+.012,g+ (n-.5)*.035))*.8*fade*step(.32,r+n*.5); base*=.72+.42*r; }
-      base*=.62+.75*n; base=mix(base,base*vec3(.6,.62,.7),smoothstep(3.,0.,vW.y)*.5); ndlBias=(n-.5)*.5+(r-.5)*.25; hatchAmt=.8;
+      base*=.62+.75*n; base=mix(base,base*vec3(.6,.62,.7),smoothstep(3.,0.,vW.y)*.5); ndlBias=(n-.5)*.5+(r-.5)*.25;
+      base*=1.+.16*(smoothstep(.50,.53,vn(q*vec2(1.1,3.7)+n*2.))-.5); // dry brush
       if(mt==1.)base*=.75+.5*vInst;
     } else if(mt==8.){ // courtyard floor
       vec2 q=vW.xz; float rr=length(q); vec2 b=q*vec2(1.15,.8); float row=floor(b.y); b.x+=.5*mod(row,2.)+.3*h11(row); vec2 id=floor(b),f=fract(b)-.5; float r=h21(id),fw=length(fwidth(q));
@@ -218,7 +235,7 @@ void main(){
       wet=smoothstep(.42,.62,fbm(q*.33+9.)); base*=1.-.38*wet;
       vec3 R=reflect(-Vd,Ns); float fr=pow(1.-max(dot(Vd,Ns),0.),3.);
       float gate=smoothstep(.80,.985,dot(normalize(R.xz+1e-4),normalize(vec2(0.,-27.)-q)))*smoothstep(.7,.05,R.y);
-      spec=(gate*(.25+fr)*mix(.18,.75,wet)+smoothstep(.9,.96,dot(R,uSunDir))*.5*wet)*(1.-line_); hatchAmt=.5;
+      spec=(gate*(.25+fr)*mix(.18,.75,wet)+smoothstep(.9,.96,dot(R,uSunDir))*.5*wet)*(1.-line_); base*=1.+.14*(smoothstep(.50,.53,vn(q*vec2(.8,2.6)+n*3.))-.5);
       // glowing fissures (phase shifts)
       if(uCrack>0.){ vec2 cq=q*.28; vec2 ic=floor(cq),fc=fract(cq); float d1=9.,d2=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y); vec2 pp=o+h22(ic+o)*.9-fc; float dd=dot(pp,pp); if(dd<d1){d2=d1;d1=dd;}else d2=min(d2,dd);} float e=sqrt(d2)-sqrt(d1)+(n2-.5)*.10;
         float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=smoothstep(w,w*.4,e); emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
@@ -248,54 +265,61 @@ void main(){
   #ifdef CHAR
     #ifdef FACE
       float hs=vR.y-uHairY-.012*abs(fract(vR.x*26.+.25)-.5)*2.; float s2=smoothstep(-.02,.02,dot(Ns*vec3(1.,.3,1.),uKey)+.10); lit=s2*(1.-smoothstep(-.0008,.0008,hs)); deep=1.;
-      if(mt==8.)lit=max(lit,.6); if(mt==9.)lit=1.; hatchAmt=0.;
+      if(mt==8.)lit=max(lit,.6); if(mt==9.)lit=1.;
       if(mt==8.&&dot(uAura,vec3(1.))>0.&&ft.r>.75&&ft.g>.4&&ft.b<.35){emi=.8;emc=ft.rgb*2.2;}
     #endif
     float lum=dot(base,vec3(.3,.55,.15)); base=max(mix(vec3(lum),base,.94),0.); sun=mix(vec3(1.02),uSunCol,.28);
     deep=1.; vec3 tint=mix(vec3(.60,.60,.68),vec3(.74,.73,.80),smoothstep(.03,.5,lum)); // one quiet shadow tone, the way the PS2/PS3 anime fighters do it
     if(mt==1.||mt==2.||mt==8.)tint=vec3(.88,.72,.68);                                       // skin turns red in shadow
     if(mt==3.)tint=mix(vec3(.62,.60,.70),vec3(.74,.72,.84),smoothstep(.05,.6,lum));
-    shd=base*tint*mix(.74,1.,deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35);
+    shd=base*tint*mix(.74,1.,deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35); shd=mix(base,shd,uShadowK);
   #endif
-  // manga hatching just past the terminator
-  float hz=(vR.x+vR.y*1.3+vR.z*.7); 
-  #ifndef CHAR
-    hz=(vW.x+vW.y*1.3+vW.z*.6)*.16;
-  #endif
-  float hd=smoothstep(.10,-.06,nd)*smoothstep(-.36,-.05,nd)*hatchAmt*sh; float hw=fwidth(hz*95.); float hl=(1.-smoothstep(.16,.16+hw,abs(fract(hz*95.)-.5)))*(1.-smoothstep(.25,.7,hw));
-  shd*=1.-hl*hd*.5;
-  vec3 col=mix(shd,base*sun,lit); col=mix(col,col*.16,line_);
+  vec3 col=mix(shd,base*sun,lit);
   #ifdef CHAR
-    col=mix(col,min(base*1.9+vec3(.10,.11,.15),vec3(1.25)),ring_*(.35+.65*lit)); // angel ring
+    bool skin=mt==1.||mt==2.||mt==8.; vec3 H=normalize(uKey+Vd); float nh=dot(Ns,H),gw=fwidth(nh)+.004;
+    #ifndef FACE
+    if(skin)col+=smoothstep(.955-gw,.955+gw,nh)*lit*uGloss*(mt==2.?vec3(.22):vec3(.42,.36,.30)); // polish on muscle
+    #endif
+    col=mix(col,mt==1.?base*vec3(.20,.05,.035):col*.16,line_); // skin is inked in red-brown
+    if(mt==3.)col=mix(col,base*1.7+vec3(.07,.08,.12),spec*uGloss*(.45+.55*lit)); else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
+  #else
+    col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif
-  col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   // rim: hard-edged, biased to the light side and to the top
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
     vec3 bk=normalize(vec3(-uKey.x,.25,-uKey.z)); float re=mt<.5?.80:.70; float rm=smoothstep(re,re+.04,fr*(.55+.6*max(dot(Ns,bk),0.))); // thin cut of light on the side away from the key
-    col+=rm*mix(vec3(1.),uRimCol,.6)*(base*.55+.12)*uRimAmt*(mt==3.?.0:mt==12.&&abs(vR.x)<.03?0.:1.);
+    col+=rm*mix(vec3(1.),uRimCol,.6)*(base*.55+.12)*uRimAmt*uRimK*(mt==3.?.0:mt==12.&&abs(vR.x)<.03?0.:1.);
+    #ifndef FACE
+      if(vSm.x+vSm.y>.03){ // painted motion blur: the limb becomes strokes of its own colours
+        float sa=clamp(vSm.x*3.2,0.,1.),sb=clamp(vSm.y*2.2,0.,1.); float k1=h11(floor(atan(vR.z,vR.y-1.405)*7.)+3.),k2=h11(floor(vR.y*70.)); float k=sa>sb?k1:k2;
+        col=mix(col,k>.68?base*sun*1.25+.03:k<.30?shd*.8:base*sun*.92,max(sa,sb*.5)*step(.2,abs(k-.5)*2.)*.75); }
+    #endif
+    if(uGeki>.01){ // rough pen strokes thrown over the figure, along the direction of the blow
+      vec3 gp=normalize(cross(uGekiDir,Vd)+1e-4); float gt=dot(vW,gp)*64.,ga=dot(vW,uGekiDir),gs=floor(uTime*18.); float id=floor(gt),gr=h11(id+gs*7.),gw=(.06+.26*gr)*smoothstep(0.,.25,uGeki); float brk=vn(vec2(ga*5.+gr*40.,id+gs)); 
+      float gl=(1.-smoothstep(gw-.05,gw+.05,abs(fract(gt)-.5)))*step(.55,gr)*smoothstep(.40,.50,brk+uGeki*.12); col=mix(col,mix(uInk,shd*.12,.4),gl*mix(.90,.30,lit)*min(1.,uGeki*2.)); }
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
     col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
   #endif
   for(int i=0;i<4;i++){ vec3 L=uPLp[i].xyz-vW; float d=length(L); float at=max(0.,1.-d/uPLp[i].w); float q=at*at*(.45+.55*smoothstep(-.05,.05,dot(Ns,L/max(d,.01)))); q=q*.6+.4*floor(q*4.+.5)/4.; 
     #ifdef CHAR
-      col+=min(uPLc[i]*q,vec3(.55))*(base*.7+.02);
+      col+=min(uPLc[i]*q,vec3(.42))*(base*.7+.02);
     #else
       col+=uPLc[i]*q*(base*.85+.05);
     #endif
   }
-  col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.55+col*.6+fr*.9),min(uFlash*.4,.26));
+  col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.35+col*.8+smoothstep(.45,.6,fr)*.9),min(uFlash*.4,.24));
   gl_FragColor=vec4(fogIt(col),1.);
   #endif
 }`;
 
 const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
-void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float b=step(.35,fract(vW.y*14.-uTime*4.)); gl_FragColor=vec4(uFlashCol*(.06+f*f*1.1)*uGhost*(.6+.4*b),uGhost); }`;
+void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) },
-    uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) },
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, MAP: 1 } : { CHAR: 1 }, side }); }
 export function outlineChar(u, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, OUTLINE: 1, MAP: 1 } : { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
