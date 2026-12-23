@@ -35,7 +35,7 @@ export const Techniques = {
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
     if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge * (this.swift?.tire || 1)) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
     const free = !busy || st === 'attack' || st === 'parry';
-    if (B.execReady && dist < (g.task?.exec ? TUNE.guardian.pull.reach : 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
+    if (B.execReady && dist < (g.task?.reach ?? 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }
     const mod = I.held('charge');
     if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }

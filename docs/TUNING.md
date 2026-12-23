@@ -144,6 +144,20 @@ Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada co
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
 
+### Slash
+
+Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `more` | 1050, 1.25 | Dano que derruba o dragão na primeira vez, e quanto cresce a cada queda (no máximo o dobro) |
+| `share` | 0.5 | Parte de um golpe que ainda chega ao cavaleiro montado |
+| `down` | 5,5 s, 1.4 | Tempo caído, e dano no chefe enquanto isso |
+| `back` | 0.55 | Parte da barra com que ele levanta se ninguém subir |
+| `size`, `high` | 4.6, 58 | Quanto ele cresce, e quantos metros a torre desce |
+| `ride` | 24 s, raio 5.2, dano 1.25 | O duelo nas costas dele |
+| `ride.gust`, `turn`, `pull` | 5 a 8 s, 1.5 s, 3.4 m/s | De quanto em quanto tempo ele faz uma curva, quanto dura e com que força arrasta |
+
 ## Stamina and dodge
 
 `RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time.
