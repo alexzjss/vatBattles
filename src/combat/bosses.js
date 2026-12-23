@@ -1,5 +1,5 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
-import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { ONE_ATTACKS, Reign } from './one.js'; import { oneClips, OS1 } from '../anim/oneClips.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { azazelClips, AS } from '../anim/azazelClips.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { ONE_ATTACKS, Reign } from './one.js'; import { oneClips, OS1 } from '../anim/oneClips.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { Approach } from './kansas.js'; import { azazelClips, AS } from '../anim/azazelClips.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -39,6 +39,13 @@ Object.assign(BOSSES, {
   one: {
     battle: 1, name: 'The One', task: Reign, attacks: ONE_ATTACKS, clips: oneClips, stance: OS1, style: { freq: 1.2, stride: .38, lean: 6 }, tune: TUNE.one, opener: [[], [], ['nova']], special: 'nova', fallback: 'lunge', counter: ['nova', 'grab', 'hammer'], aura: [1.4, .10, .12], warm: '#ffc0b0', eye: 1.75, arena: 'city',
     title: 'The One', vs: '#143a8a', phases: [['The city has one voice', 'The One'], ['His eyes turn red', 'Above the law'], ['He does not know how to lose', 'Red Sky']], win: ['', ''], lose: ['The city kneels', ['Gold can be parried: his last blow of a string leaves him open. When the ring closes on you, dodge.', 'Parry the beam and it goes back to him. Or stand so that his dive ends in the statue or the tower: the lane turns gold.', 'Red energy means distance. Dodge out of the circle, then through the wave.']],
+  },
+});
+// The House in Kansas. Its first part has no boss either: the entry only lends a name and a figure that is never seen. cold: no VS screen.
+Object.assign(BOSSES, {
+  kansas: {
+    battle: 1, cold: 1, name: 'The House', fig: 'azazel', task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
+    title: 'The House in Kansas', vs: '#1c2a44', phases: [['Kansas, long past midnight', 'The House']], win: ['', ''], lose: ['The house keeps its secret', ['']],
   },
 });
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */

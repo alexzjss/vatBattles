@@ -272,6 +272,9 @@ void main(){
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);
         vec2 o=vec2(sin(floor(an/6.28318*12.+.5)/12.*6.28318),cos(floor(an/6.28318*12.+.5)/12.*6.28318)); float ca=an; vec2 lp=vec2(sin(ca),cos(ca))*dr-o*10.9; g+=line(length(lp)-.32,.05);
         g=clamp(g,0.,1.)*smoothstep(uDial*14.,uDial*14.-1.,dr); emi=max(emi,g*uDial*.9); emc=mix(emc,vec3(2.6,.55,1.5),g); }
+    } else if(mt==9.){ // bare earth: broad painted patches and dry leaves
+      vec2 q=vW.xz; float n=fbm(q*.5),n2=fbm(q*2.1+7.),far_=1.-smoothstep(10.,34.,length(vW-cameraPosition)); base*=.66+.24*smoothstep(.44,.46,n)+.22*smoothstep(.50,.52,n2*.6+n*.4); ndlBias=(n2-.5)*.5;
+      vec2 c=q*2.3,i=floor(c),d=fract(c)-.5-(h22(i)-.5)*.5; float a=h21(i)*6.28,k=h21(i+9.); d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; base=mix(base,base*vec3(1.75,1.45,1.15),step(length(d*vec2(1.,2.4)),.11+.10*k)*step(.45,k)*far_);
     } else if(mt==7.){ emi=1.; emc=base*3.; }
     base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
   #endif

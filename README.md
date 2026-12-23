@@ -58,6 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| The House in Kansas (em construção) | até 3 | Floresta, dezoito estacas e a casa. Por enquanto termina quando a porta bate |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
@@ -185,6 +186,10 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 
 Quem perde recomeça da parte em que caiu.
 
+### The House in Kansas
+
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele. As partes 2 (Azazel na sala da mesa longa) e 3 (Sombra do Mal) ainda não existem; o capítulo da campanha só abre quando elas estiverem prontas.
+
 ## Chefes
 
 | Chefe | Cenário | Como vence |
@@ -254,7 +259,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

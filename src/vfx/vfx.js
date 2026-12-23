@@ -114,5 +114,6 @@ float e=1.-smoothstep(.018,.026,d),m=1.-smoothstep(.085,.095,d);vec3 c=mix(b*.16
   speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
 PAL.ritual = PAL.omega; // the same man
+PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 };
 export { lights };

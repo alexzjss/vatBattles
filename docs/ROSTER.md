@@ -75,6 +75,8 @@ Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem m
 
 O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.
 
+Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
 ## Vários inimigos
