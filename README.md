@@ -342,6 +342,8 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | Cronos jovem | The Avenue | A avenida em ruínas, com a fenda abrindo no céu |
 | The One | The Streets With Eyes | Becos vigiados, alto-falantes e janelas que se apagam quando você chega |
 | Trent | The Mountain Trail | A subida da montanha na neve, um acampamento abandonado, a cidade lá embaixo e o dragão negro passando |
+| A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
+| A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
