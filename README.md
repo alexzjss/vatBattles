@@ -67,6 +67,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
 | Campaign | Castle Machiavelli | até 3 | Guardas e a Turnkey nas masmorras, soldados e Bruce no salão do domo, Alkor na cripta, Príncipe Agouro com Alice, e a fuga do castelo que cai |
+| Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
@@ -468,6 +469,19 @@ O supremo dos três heróis tem uma cena própria contra ela.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
 
+### Breach of the Eclipse
+
+São três partes seguidas. Em Duel, The Icebound e The Hooded One também aparecem sozinhos.
+
+- **A mina, The Icebound:** lento, com uma porta de mina no braço. De frente ela segura quase tudo. Ela baixa quando você apara o último golpe de uma sequência, bate nas costas, faz a investida dele acabar na rocha ou acerta quatro golpes fortes.
+- **O acampamento:** aguente até o Sol sumir. A barra Eclipse e a Lua no céu andam juntas; com o campo vazio, o céu anda mais depressa. Alguns soldados largam você para cortar a torre do telescópio ou apagar as fogueiras, e qualquer golpe os interrompe. Se a torre cair, a batalha acaba.
+- **Mordida Gélida:** o frio enche a barra Cold. Cheia, ela deixa o herói lento e tira vida aos poucos, sem matar. Perto de uma fogueira acesa a barra esvazia. Fogueira apagada: fique um segundo e meio ao lado dela.
+- **The Hooded One:** quando os relógios andam, ele vai usar o tempo. Conte três batidas: ou ele está nas suas costas (apare), ou lâminas de gelo param no ar em volta de você (saia do círculo).
+- **As cópias:** só o verdadeiro tem brilho dourado e som. Aparado, ele perde boa parte da postura.
+- **O refém:** não ataque, não defenda e não chegue perto. Ele solta a pessoa e aparece atrás de você depois de três batidas; aparar esse golpe quebra a guarda dele.
+- **A brecha aberta:** na última fase ela puxa tudo; corra para longe. Uma faixa dourada mostra de qual fenda ele sai.
+- **O último golpe** é um anel, e pode ser repetido até acertar.
+
 ### The Frontier
 
 Três partes: a ponte, o portão e a sala do trono. Antes da primeira, a caminhada The Pilgrims' Path.
@@ -588,7 +602,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=castle` o Castle Machiavelli (`FROM=claw`, `muster`, `bruce`, `alkor`, `agouro` ou `flight`), `FOE=rhadamanthus` The Frontier (`FROM=royal` no portão, `FROM=sirius` no trono), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos. `HUNT=mine node tools/play.mjs tools/hunts.mjs` abre uma etapa das Caçadas.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=castle` o Castle Machiavelli (`FROM=claw`, `muster`, `bruce`, `alkor`, `agouro` ou `flight`), `FOE=eclipse` a Breach of the Eclipse (`FROM=camp` ou `hooded`), `FOE=rhadamanthus` The Frontier (`FROM=royal` no portão, `FROM=sirius` no trono), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos. `HUNT=mine node tools/play.mjs tools/hunts.mjs` abre uma etapa das Caçadas.
 
 ## Créditos
 

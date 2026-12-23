@@ -276,6 +276,16 @@ Os números ficam em `tuning.js`, um bloco por parte: `castle` (guardas), `claw`
 
 `flight`: `pace` multiplica a corrida do herói, `chase` é a velocidade do desabamento e `lead` a distância a partir da qual ele acelera. `column.see` é a distância em que a coluna começa a tombar e `column.delay` quanto ela demora. Buracos e colunas ficam em `GAPS` e `PILLARS`, em `src/world/gallery.js`.
 
+## Breach of the Eclipse
+
+São três blocos em `tuning.js`: `rimeguard` (a mina), `camp` (o acampamento) e `hooded`.
+
+`rimeguard`: `block` é a parte de um golpe de frente que passa pela porta, `dents` quantos golpes fortes a derrubam, `low` os segundos que ela fica baixa e `turn` a velocidade com que ele se vira. `run.aim` é o tempo em que ele escolhe a linha da investida.
+
+`camp`: `waves` são os soldados de cada onda, `at` quantos ao mesmo tempo, `span` a duração em segundos e `fast` quanto o céu acelera com o campo vazio. `gang` é quantos podem largar o herói e `calm` o intervalo entre eles. `tower.blow` é a parte da torre que um golpe tira. `zone` e `air` são o frio de um círculo e do ar; `bite` é a barra cheia (`pace` velocidade, `drain` vida por segundo, `least` o mínimo de vida); `fire` é a fogueira (`warm` alcance, `melt` quanto esvazia, `light` segundos para reacender, `stamp` para apagar).
+
+`hooded`: `still` são as lâminas paradas no ar, `many` as cópias (`spin` segundos girando, `gap` entre duas), `slit` as fendas, `hostage` o refém (`every` intervalo, `time` quanto a guarda fica baixa, `grace` tempo para largar um golpe já começado, `near` distância mínima, `price` vida perdida) e `pull` a força da brecha.
+
 ## Caminhadas
 
 Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale para ela também.

@@ -136,3 +136,6 @@ body.touch #clue b{font-size:22px}
 body.touch #clue p,body.touch #clue em{font-size:15px;margin:6px 0 8px;padding-top:6px}
 body.touch #walk{right:auto;bottom:auto;left:calc(env(safe-area-inset-left,0px) + 14px);top:12px;gap:4px;flex-direction:column;align-items:flex-start;font-size:14px}
 .stroll>:not(#phase):not(#call):not(#prompt){opacity:0}
+.gauge{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;line-height:1;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}.gauge[hidden]{display:none}.gauge .b{flex:1;height:9px;box-shadow:0 0 0 2px var(--ink)}.gauge.boss{margin-top:8px}.gauge.boss b{min-width:92px}.gauge.boss i{background:#e0a45a}.gauge.boss.hurt i{background:#ff3a4a}.gauge.boss span{width:150px}#boss.solo>.gauge{display:flex}
+.gauge.me{margin-top:8px;position:relative;width:74%}.gauge.me b{display:none}.gauge.me span{position:absolute;left:calc(100% + 12px);font-size:13px}.gauge.me i{background:#8fe6ff}.gauge.me.bitten i{background:#fff}.gauge.me.bitten b,.gauge.me.bitten span{color:#9fe9ff}.gauge.me.warm i{background:#ffb05a}.gauge.me span{white-space:nowrap}
+@media(max-width:700px),(max-height:500px){.gauge{font-size:13px;gap:8px}.gauge .b{height:7px}.gauge.boss{margin-top:6px}.gauge.boss b{min-width:0}.gauge.boss span{width:112px}.gauge.me{margin-top:5px}}
