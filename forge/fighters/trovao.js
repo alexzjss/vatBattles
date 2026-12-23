@@ -4,7 +4,7 @@ export default () => {
   const A = avatar({ ...ADULT, headK: .95, wide: .046, neckK: 1.1, hand: 1.04 }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), white = '#e9e8ee', black = '#1b1b21', gold = '#d9a441', silver = '#c3c6d2';
   { const P = body.P; for (let i = 0; i < body.n; i++) { const x = abs(P[i * 3]), y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x > .085 || y > .99 || y < .80 || z < 0) continue; const lim = lerp(.056, .108, smooth(.855, .985, y)) + max(0, x - .04) * .9; if (z > lim) P[i * 3 + 2] = lim; } } // a smooth front under the belt
   // suit: white trunk and legs, black sleeves, white gloves
-  b.mesh(body.clip((x, y) => min(ny + .012 - y, sx + .035 - abs(x))).push(() => .003), { color: white, mat: 5 }); b.mesh(body.clip((x, y) => min(y - 1.15, min(abs(x) - sx - .03, wx - .035 - abs(x)))).push(() => .004), { color: black, mat: 5 }); b.mesh(body.clip((x, y) => min(y - 1.15, abs(x) - wx + .04)).push(() => .005), { color: white, mat: 5 });
+  b.mesh(body.clip((x, y) => min(ny + .012 - y, sx + .035 - abs(x))).push(() => .003), { color: white, mat: 16 }); b.mesh(body.clip((x, y) => min(y - 1.15, min(abs(x) - sx - .03, wx - .035 - abs(x)))).push(() => .004), { color: black, mat: 16 }); b.mesh(body.clip((x, y) => min(y - 1.15, abs(x) - wx + .04)).push(() => .005), { color: white, mat: 5 });
   b.mesh(body.clip((x, y) => min(y - ny + .02, .09 - abs(x))).push(() => .004), { color: black, mat: 5 });
   boots(b, A, { color: white, sole: black, top: .44, off: .014, cuff: black });
   const P = printer(b, body, J), K = P.claw;

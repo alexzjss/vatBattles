@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { Rig, BONES, BI } from './rig.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js';
+import { Rig, BONES, BI } from './rig.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
 import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', normal: 'normal', uv: 'uv' };
+const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
 function unpack(o) {
   const g = o.geometry, out = new THREE.BufferGeometry(), m = new THREE.Matrix4(), p = g.attributes.position, n = p.count, P = new Float32Array(n * 3), v = V(); o.updateWorldMatrix(true, true); let k = 1;
@@ -29,7 +29,8 @@ export class Fighter {
   constructor(D) {
     const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
     const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
-    this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }
+    if (x.soft && geo.attributes.aSoftI) { this.soft = new Soft(this.rig, x.soft); u.uSoft.value = this.soft.tex; } const live = !!this.soft;
+    this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map, live)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map, live)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }
     if (parts.weapon) { this.w = x.weapon; const g = parts.weapon.geo; this.wm = new THREE.Mesh(g, celChar(u)); this.wh = new THREE.Mesh(g, outlineChar({ ...u, uOut: { value: .0055 } })); for (const m of [this.wm, this.wh]) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.wm.layers.enable(2); }
     this.cloths = D.cloth.map(c => new Cloth(this.rig, u, { ...c.x, drawn: D.folds && c.x.bone === 'chest', fine: c.geo.attributes.position.array, skin: geo })); for (const c of this.cloths) this.group.add(c.mesh, c.hull);
     this.ghosts = [0, 1, 2, 3].map(() => { const gu = charUniforms(); const sk = this.rig.skeleton.clone(); sk.update = () => { }; sk.computeBoneTexture(); const s = new THREE.SkinnedMesh(geo, ghostChar(gu)); s.bind(sk, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; this.group.add(s); return { s, sk, gu, life: 0 }; }); this.gi = 0;
@@ -46,6 +47,7 @@ export class Fighter {
     this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }
+    if (this.soft && pose) this.soft.update(dt);
     if (this.cloths.length) { for (const c of this.caps) { this.rig.world(c.an, c.a); this.rig.world(c.bn, c.b); c.l2 = c.a.distanceToSquared(c.b) || 1e-6; } for (const c of this.cloths) c.update(dt, this.caps); }
   }
 }

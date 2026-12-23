@@ -23,6 +23,8 @@ export const TUNE = {
   // smear: metres of painted blur per metre a hand travels in a thirtieth of a second.
   // drag: the most, in metres, a dash may pull the figure's back edge.
   anim: { hold: 0, snap: .13, smear: .42, drag: .16 },
+  // clothes. weight: how hard loose cloth falls. hold: pull back to the tailored shape, 0..1 per step. drag: speed kept. reach: farthest a loose edge may stray, in metres. follow: how much it travels with the body.
+  cloth: { weight: 9, hold: .022, drag: .955, reach: .26, follow: .80, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
   look: { gloss: .35, rim: 1, shadow: 1, line: 1, saturation: 1.16 },

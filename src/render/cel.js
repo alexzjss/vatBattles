@@ -41,6 +41,9 @@ const VERT = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
 attribute vec3 aColor; attribute vec3 aSN; attribute float aMat;
+#ifdef SOFT
+attribute vec4 aSoftI,aSoftW; uniform highp sampler2D uSoft;
+#endif
 #ifdef CHAR
 attribute vec4 aFold; varying vec4 vFo; uniform float uLift;
 #endif
@@ -85,6 +88,9 @@ void main(){
     m=modelMatrix*instanceMatrix; vInst=fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*7.31+instanceMatrix[3].y*1.7);
   #endif
   vec4 w=m*vec4(p,1.); vN=normalize(mat3(m)*n); vec3 wsn=normalize(mat3(m)*sn);
+  #ifdef SOFT
+    if(aSoftW.x>0.){ vec3 so=vec3(0.),sr=vec3(0.); for(int i=0;i<4;i++){ int k=int(aSoftI[i]+.5); so+=texelFetch(uSoft,ivec2(k,0),0).xyz*aSoftW[i]; sr+=texelFetch(uSoft,ivec2(k,1),0).xyz*aSoftW[i]; } w.xyz+=so; vN=normalize(vN+cross(sr,vN)); wsn=normalize(wsn+cross(sr,wsn)); }
+  #endif
   #ifdef CHAR
     vec3 sl_=uSmearL*aArm.x+uSmearR*aArm.y,sm=uSmear+sl_; float sl=length(sm); vSm=vec2(length(sl_),length(uSmear));
     if(sl>.002){ float f=max(0.,dot(wsn,-sm/sl)); float st=fract(sin(floor(dot(position,vec3(31.,47.,29.)))*12.9)*4375.5); w.xyz-=sm*f*(.3+.7*st); }
@@ -201,7 +207,9 @@ void main(){
       #ifndef FACE
       vec2 an_=anatomy(); ndlBias=-1.1*an_.x; line_=max(line_,an_.y*.8);
       #endif
-    } else if(mt>10.5){ // traced folds: a few chosen shapes, the light only decides the big planes
+    } else if(mt==16.){ // skin-tight cloth: the muscles underneath are drawn on it
+      line_=max(line_,muscle(vR)*.7); vec2 an_=anatomy(); ndlBias=-.8*an_.x; line_=max(line_,an_.y*.55);
+    } else if(mt>10.5&&mt<14.){ // traced folds: a few chosen shapes, the light only decides the big planes
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
@@ -214,7 +222,7 @@ void main(){
     } else if(mt==6.){ // wraps / bandage
       float s=vR.y*46.+vR.x*9.+sin(vR.z*20.)*.8; line_=line(fract(s)-.5,.12)*.75;
     } else if(mt==7.){ emi=1.; emc=base*3.; }
-    if(mt<9.5||mt==14.)ndlBias+=mt==3.?.12+vFo.z*1.9:vFo.z*.8; // baked contact shadow
+    if(mt<9.5||mt==14.||mt==16.)ndlBias+=mt==3.?.12+vFo.z*1.9:vFo.z*.8; // baked contact shadow
   #else
     float wet=0.;
     if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
@@ -319,10 +327,10 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
-export function celChar(u, side = THREE.FrontSide, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, MAP: 1 } : { CHAR: 1 }, side }); }
-export function outlineChar(u, map = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: map ? { CHAR: 1, OUTLINE: 1, MAP: 1 } : { CHAR: 1, OUTLINE: 1 }, side: THREE.BackSide }); }
+export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
+export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
 export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
 export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }

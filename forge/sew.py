@@ -73,25 +73,29 @@ bodyT = cKDTree(bodyP); bodyN = normals(bodyP, bodyI); layers = []; log('body', 
 out = []; prev = [] # (P, N) of the pieces already sewn, in rest space
 CA = os.path.join(os.path.dirname(W), 'cache'); os.makedirs(CA, exist_ok=True); SRC = open(os.path.abspath(__file__)).read().split('# ---- normals and drawn')[0]
 chain = hashlib.sha1(SRC.encode() + bodyP.tobytes()).hexdigest()
-def finish(R, I, si, sw, col, p, q):
-    c = obj(f'col{q}', R, I, si, sw); collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(P=R, I=I, si=si, sw=sw, C=col, inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
+def finish(R, I, si, sw, col, p, q, z0):
+    c = obj(f'col{q}', R, I, si, sw); p['mat'] or collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(L=np.clip(avg(adj(len(R), I), xfer(arr(p['P']), z0)(arr(p['soft'])), 3), 0, 1), P=R, I=I, si=si, sw=sw, C=col, mat=p['mat'], inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
 for q, p in enumerate(D['sew']):
     chain = hashlib.sha1((chain + json.dumps([p[k] for k in ('stiff', 'frames', 'len', 'drop')])).encode() + b''.join(arr(p[k]).tobytes() for k in ('P', 'I', 'si', 'sw', 'grow', 'pin'))).hexdigest(); hit = f'{CA}/{chain}.npz'; t0 = xfer
-    if os.path.exists(hit): z = np.load(hit); finish(z['R'], z['I'], z['si'], z['sw'], xfer(arr(p['P']), z['P'])(arr(p['C'])), p, q); log('cached', q); continue
+    if os.path.exists(hit): z = np.load(hit); finish(z['R'], z['I'], z['si'], z['sw'], xfer(arr(p['P']), z['P'])(arr(p['C'])), p, q, z['P']); log('cached', q); continue
     P0, I0 = arr(p['P']), arr(p['I']); L = p['len'] or .0115; P, I = remesh(P0, I0, L); t = xfer(P0, P); A = adj(len(P), I); w = dense(arr(p['si']), arr(p['sw'])); w = avg(A, t(w), 5); si, sw = top4(w); grow, pin, col = t(arr(p['grow'])), t(arr(p['pin'])), t(arr(p['C']))
     pin[pin < .04] = 0; o = obj(f'sew{q}', P, I, si, sw); end = p['frames'] or 42; cloth(o, pin, grow, p['stiff'], end); X = run(o, end)
     M = blend(si, sw); R = np.linalg.solve(M[:, :3, :3], (X - M[:, :3, 3])[..., None])[..., 0]; R = toG(R); bad = ~np.isfinite(R).all(1) | (np.linalg.norm(R - P, axis=1) > .3); R[bad] = P[bad]
-    R = avg(A, R, 1, .35) if len(R) else R; be = np.unique(bedges(I)); R[be] = R[be]
+    R = avg(A, R, 1, .35) if len(R) else R; E_ = bedges(I); EA = csr_matrix((np.ones(len(E_) * 2), (np.r_[E_[:, 0], E_[:, 1]], np.r_[E_[:, 1], E_[:, 0]])), (len(R), len(R))); be = np.unique(E_)
+    for r in range(10): R[be] = R[be] * .4 + avg(EA, R)[be] * .6 # hems run in one clean line
+    R = R * .5 + avg(A, R) * .5 if len(R) else R; R[be] = R[be] * .4 + avg(EA, R)[be] * .6
     for (SP, SN, d) in [(bodyP, bodyN, .005)] + prev: # nothing may poke through what is underneath
         k = cKDTree(SP).query(R, k=1); h = ((R - SP[k[1]]) * SN[k[1]]).sum(1); m = (h < d) & (h > -.05) & (k[0] < .05); R[m] += SN[k[1][m]] * (d - h[m])[:, None]
     # becomes a collider for the layers above it
-    o.modifiers.clear(); bpy.data.objects.remove(o); np.savez(hit, R=R, P=P, I=I, si=si, sw=sw); finish(R, I, si, sw, col, p, q); log('sewn', q, len(P), 'moved', round(float(np.abs(R - P).max()), 3), 'bad', int(bad.sum()))
+    o.modifiers.clear(); bpy.data.objects.remove(o); np.savez(hit, R=R, P=P, I=I, si=si, sw=sw); finish(R, I, si, sw, col, p, q, P); log('sewn', q, len(P), 'moved', round(float(np.abs(R - P).max()), 3), 'bad', int(bad.sum()))
 for k, p in enumerate(D['cloth']):
     P = arr(p['P']).astype('f8'); nu, nv = p['nu'], p['nv']; hit = f"{CA}/{hashlib.sha1(chain.encode() + P.tobytes()).hexdigest()}.npy"
     if os.path.exists(hit): P = np.load(hit); log('cached', p['name'])
     elif not p.get('flat'):
         i = np.arange(nu * nv).reshape(nv, nu); a, b_, c_, d_ = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(); I = np.concatenate([np.stack([a, c_, d_], 1), np.stack([a, d_, b_], 1)]); si = np.zeros((len(P), 4), 'i4'); si[:, 0] = BONES.index(p['bone']); sw = np.zeros((len(P), 4)); sw[:, 0] = 1; o = obj('cape', P, I, si, sw); v = np.repeat(np.linspace(0, 1, nv), nu); pin = np.clip(1 - v / .035, 0, 1); end = 52
-        cloth(o, pin, None, 1.3, end, .25); X = toG(run(o, end)); X[~np.isfinite(X).all(1)] = 0; P = avg(adj(len(P), I), X, 1, .3); o.modifiers.clear(); bpy.data.objects.remove(o); sc.frame_set(1); np.save(hit, P); log('cape', p['name'], len(P))
+        cloth(o, pin, None, 1.3, end, .25); X = toG(run(o, end)); lost = ~np.isfinite(X).all(1); X[lost] = P[lost]; Ac = adj(len(P), I); far = np.linalg.norm(X - avg(Ac, X, 4), axis=1) > .05
+        for r in range(30): X[far] = avg(Ac, X)[far] # a point that flew off comes back to its neighbours
+        P = avg(adj(len(P), I), X, 1, .3); o.modifiers.clear(); bpy.data.objects.remove(o); sc.frame_set(1); np.save(hit, P); log('cape', p['name'], len(P))
     p['fine'] = P
 # ---- normals and drawn shading
 def shade(P, I, A, big=9, soft=4):
@@ -99,14 +103,14 @@ def shade(P, I, A, big=9, soft=4):
     c1, c2 = lap(3), lap(big); e = np.zeros(len(P)); e[np.unique(bedges(I))] = 1; e = np.clip(avg(A, e, 3) * 3, 0, 1); c1 *= 1 - e; c2 *= 1 - e
     s1, s2 = np.percentile(np.abs(c1), 92) + 1e-6, np.percentile(np.abs(c2), 92) + 1e-6
     bias = -np.clip(c2 / s2, -.6, 1.6) * .5; ink = np.clip((avg(A, c1, 1, .5) / s1 - 1.) * 1.5, 0, 1); ink = np.clip(avg(A, ink, 2, .6) * 1.5 - .12, 0, 1); return N, S, bias, ink
-G = {k: [] for k in 'P N S C M si sw F I'.split()}; n0 = 0
+G = {k: [] for k in 'P N S C M si sw F I'.split()}; n0 = 0; soft = []
 def add(P, N, S, C, M, si, sw, F, I):
     global n0
     for k, v in zip('P N S C M si sw F I'.split(), (P, N, S, C, M, si, sw, F, I + n0)): G[k].append(np.asarray(v))
     n0 += len(P)
 s = D['solid']; sF = arr(s['F']); sF[:, 3] = np.where(sF[:, 2] > .4, 0, sF[:, 3]); sF[:, 2] = 0; add(arr(s['P']), arr(s['N']), arr(s['S']), arr(s['C']), arr(s['M']), arr(s['si']), arr(s['sw']), sF, arr(s['I']).astype('i8'))
 for o in out:
-    P, I = o['P'], o['I'].astype('i8'); leg = P[:, 1].mean() < .85; mt = 12 if leg else 11; N, S, bias, ink = shade(P, I, o['A'], soft=9); n = len(P); F = np.zeros((n, 4)); F[:, 2] = bias; F[:, 3] = ink; add(P, S, N, o['C'], np.full(n, mt), o['si'], o['sw'], F, I)
+    P, I = o['P'], o['I'].astype('i8'); leg = P[:, 1].mean() < .85; mt = o['mat'] or (12 if leg else 11); N, S, bias, ink = shade(P, I, o['A'], soft=9); n = len(P); F = np.zeros((n, 4)); F[:, 2] = bias; F[:, 3] = ink; soft.append([n0, n, len(I)]); add(P, S, N, o['C'], np.full(n, mt), o['si'], o['sw'], F, I)
     F2 = F.copy(); F2[:, 2:] = [-.5, 0]; add(P - N * o['th'], -S, -N, np.tile(o['inner'], (n, 1)), np.full(n, 10), o['si'], o['sw'], F2, I[:, [0, 2, 1]]); be = bedges(I); base = n0 - 2 * n; G['I'].append(np.concatenate([np.stack([be[:, 1], be[:, 0], be[:, 0] + n], 1), np.stack([be[:, 1], be[:, 0] + n, be[:, 1] + n], 1)]) + base)
 G = {k: np.concatenate(v) for k, v in G.items()}; log('mesh', len(G['P']), 'tris', len(G['I']))
 # ---- contact shadow: ambient occlusion baked per vertex by Cycles
@@ -120,4 +124,6 @@ def put(k, a, t):
     while len(blob) % 4: blob.append(0)
 for k, t in dict(P='f4', N='f4', S='f4', C='f4', M='u1', si='u1', sw='f4', F='f4', AO='f4', I='u4').items(): put(k, G[k], t)
 for p in D['cloth']: put('cloth_' + p['name'], p['fine'], 'f4')
+for k, o in enumerate(out): put(f'soft{k}', o['L'], 'f4'); put(f'softI{k}', o['I'], 'u4')
+doc['soft'] = soft
 open(W + '/sewn.bin', 'wb').write(blob); json.dump(doc, open(W + '/sewn.json', 'w')); log('done')

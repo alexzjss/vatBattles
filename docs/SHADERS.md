@@ -41,6 +41,10 @@ Roupas costuradas usam os materiais 11 (tronco e mangas), 12 (pernas) e 13 (capa
 
 O contorno é um pouco mais grosso na sombra. A cor é a versão mais escura do material; na pele, castanho avermelhado.
 
+## Roupa viva
+
+Roupa solta se mexe no jogo: `soft.js` simula uma malha grossa de pontos, e o vertex shader (`SOFT`) soma o deslocamento de 4 pontos a cada vértice (`_SOFTI`, `_SOFTW`). Um ponto pode se afastar do corpo, mas nunca entrar nele. O ajuste fica em `TUNE.cloth`: `weight` é o peso, `hold` puxa de volta ao corte da peça, `drag` segura o balanço, `reach` é o alcance em metros e `wind` é o vento. O material 16 é roupa colada, com os músculos desenhados.
+
 ## Animação
 
 - `TUNE.anim.hold` segura cada pose de golpe como um quadro desenhado (0, o padrão, deixa tudo fluido). `snap` demora um pouco mais na preparação e no contato do golpe, sem mudar o instante do acerto.

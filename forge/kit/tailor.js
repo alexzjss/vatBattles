@@ -4,7 +4,7 @@ import { Builder } from './builder.js';
 import { BI, BONES as BN_ } from '../../src/characters/rig.js';
 import { el as EL } from './sdf.js';
 import { base, shaper, jointsFor, bodyMesh, faceMesh } from './base.js';
-import { M, prof, total } from './meshkit.js';
+import { M, prof, total } from './meshkit.js'; import { muscles } from './muscle.js';
 import { V, rng, lerp, DEG, smooth, clamp } from '../../src/core/math.js';
 export { THREE, Builder, BI, M, prof, total, V, rng, lerp, DEG, smooth, clamp };
 
@@ -32,12 +32,12 @@ export function avatar(o) {
   const br = new Set(fm.G.FaceBrow), by = [0, 0]; for (const i of br) { by[0] += fm.P[i * 3 + 1]; by[1]++; } const bm = by[0] / by[1];
   for (let i = 0; i < fm.n; i++) if (fm.P[i * 3 + 2] > .03) { const P = fm.P, s = Math.sign(P[i * 3]) || 1; if (br.has(i)) { const ax = Math.abs(P[i * 3]); P[i * 3 + 1] = bm + (P[i * 3 + 1] - bm) * (o.browH || 2) + (ax - .045) * (o.browS ?? .16) + (o.browY ?? .001); P[i * 3 + 2] += .003; continue; } const dx = Math.abs(P[i * 3]) - e[0], dy = P[i * 3 + 1] - e[1], g = Math.exp(-((dx / .055) ** 4) - ((dy / .036) ** 4)); P[i * 3] = s * (e[0] + dx * lerp(1, ey[0], g)); P[i * 3 + 1] = e[1] + dy * lerp(1, ey[1], g) + dx * (o.slant ?? .06) * g; }
   if (o.jaw) { const [len, w] = o.jaw, y1 = e[1] - .03; for (let i = 0; i < fm.n; i++) { const y = fm.P[i * 3 + 1], z = fm.P[i * 3 + 2]; if (y < y1 && z > -.02) { const t = min((y1 - y) / .09, 1) * smooth(-.02, .05, z); fm.P[i * 3 + 1] -= len * t; fm.P[i * 3] *= lerp(1, w, t); } } }
-  let body = bodyMesh(S, J).loop(); if (o.muscle) body = body.push(o.muscle); const pants = bodyMesh(S, J, 'pants').loop(), shoes = bodyMesh(S, J, 'shoes').loop(); return { S, J, fm, body, pants, shoes, sx: J.upL.x, ex: J.foL.x, wx: J.haL.x, ny: J.neck.y };
+  const grow = muscles(J, o.build ?? 1); let body = bodyMesh(S, J).loop().push(grow); if (o.muscle) body = body.push(o.muscle); const pants = bodyMesh(S, J, 'pants').loop().push(grow), shoes = bodyMesh(S, J, 'shoes').loop(); return { S, J, fm, body, pants, shoes, sx: J.upL.x, ex: J.foL.x, wx: J.haL.x, ny: J.neck.y };
 }
 export const HERO = { headK: 1, neckK: 1.08, arm: prof([0, 1.3], [.22, 1.34], [.46, 1.06], [.62, 1.26], [.85, 1.0], [1, .96]), leg: prof([0, 1.2], [.3, 1.16], [.5, 1.0], [.66, 1.16], [1, .98]), hand: 1.04, footK: 1.02, armL: 1.1, X: prof([1.0, 1.06], [1.16, 1.03], [1.34, 1.26], [1.5, 1.14]), Z: () => 1.1, wide: .042 };
 /** The two body moulds. YOUNG: a trained teenager, about 7 heads tall, slim waist and arms. ADULT: a grown fighter, 7.5 heads, broad shoulders and chest. Recipes only change what makes the character different. */
-export const YOUNG = { ...HERO, headK: 1.0, neckK: 1.0, wide: .022, armL: 1.16, hand: 1.0, footK: 1.0, arm: prof([0, 1.16], [.22, 1.2], [.46, .98], [.62, 1.12], [.85, .94], [1, .92]), leg: prof([0, 1.12], [.3, 1.08], [.5, .96], [.66, 1.08], [1, .96]), X: prof([1.0, 1.0], [1.14, 1.08], [1.32, 1.18], [1.5, 1.08]), Z: prof([1.0, 1.04], [1.15, .98], [1.32, 1.08], [1.5, 1.04]) };
-export const ADULT = { ...HERO, headK: .93, neckK: 1.2, wide: .052, armL: 1.13, hand: 1.06, footK: 1.06, arm: prof([0, 1.46], [.24, 1.5], [.47, 1.2], [.62, 1.42], [.85, 1.1], [1, 1.04]), leg: prof([0, 1.22], [.3, 1.18], [.5, 1.02], [.68, 1.2], [1, 1.0]), X: prof([1.0, 1.08], [1.15, 1.16], [1.32, 1.36], [1.5, 1.18]), Z: prof([1.0, 1.1], [1.15, 1.06], [1.32, 1.22], [1.5, 1.1]) };
+export const YOUNG = { ...HERO, build: 1.12, headK: 1.0, neckK: 1.12, wide: .032, armL: 1.16, hand: 1.03, footK: 1.0, arm: prof([0, 1.36], [.22, 1.40], [.46, 1.09], [.62, 1.32], [.85, 1.02], [1, .95]), leg: prof([0, 1.18], [.3, 1.15], [.5, 1.0], [.66, 1.14], [1, .97]), X: prof([1.0, 1.0], [1.14, 1.08], [1.32, 1.26], [1.5, 1.12]), Z: prof([1.0, 1.04], [1.15, .98], [1.32, 1.14], [1.5, 1.06]) };
+export const ADULT = { ...HERO, build: 1.15, headK: .93, neckK: 1.3, wide: .058, armL: 1.13, hand: 1.06, footK: 1.06, arm: prof([0, 1.56], [.24, 1.6], [.47, 1.24], [.62, 1.5], [.85, 1.12], [1, 1.05]), leg: prof([0, 1.28], [.3, 1.25], [.5, 1.02], [.68, 1.2], [1, 1.0]), X: prof([1.0, 1.08], [1.15, 1.16], [1.32, 1.36], [1.5, 1.18]), Z: prof([1.0, 1.1], [1.15, 1.06], [1.32, 1.22], [1.5, 1.1]) };
 export const min = Math.min, max = Math.max, abs = Math.abs;
 /** wrinkles that ring a limb: u along the limb, a around it */
 export const ring = (u, a, f, amp, seed = 0) => { const n = Math.floor(u * f + Math.sin(a + seed) * .35), k = .5 + .5 * Math.sin(a + n * 2.4 + seed), p = u * f + Math.sin(a + seed) * .35, q = p - Math.floor(p), h = q < .35 ? q / .35 : 1 - (q - .35) / .65; return [amp * (h * h * (3 - 2 * h)) * (.45 + .55 * k), 0]; };
