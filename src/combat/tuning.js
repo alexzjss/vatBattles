@@ -69,6 +69,9 @@ export const TUNE = {
   // The hall. all: soldiers sent in, first: how many wait inside, at: how many at once (all others stay outside as a crowd). The rest as in castle.
   muster: { phaseHp: [240], all: 6, first: 2, at: 3, gapIn: 1.5, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1.04], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
   // Bruce. from: metres at which he comes out of the smoke. knife: speed and damage of one. volley: three spears across the floor (w: width, delay: warning in seconds, gap: between two).
+  // alkor.skull: idle, drink = share of the bar per second with all four lights burning. take = what one light gives back, dark = seconds it stays out, starved = after all four. blast: r = radius, delay = time to run
+  alkor: { hp: 5000, winAt: .03, steps: [.55], postureDecay: 2.0, strikePosture: .5, rate: [1.0, 1.08], gap: [[.6, 1.0], [.4, .75]], brokenFor: 3.8, tell: .42, star: { v: 17, dmg: 8 }, moon: { time: 1.9, dmg: 13 }, bolt: { v: 15, turn: .9, dmg: 9 }, sigil: { r: 1.5, delay: .95, gap: .24, dmg: 13 },
+    skull: { first: 9, every: [15, 21], idle: .022, drink: .16, take: .15, dark: 13, starved: 11, energy: 7, back: 30, posture: 34 }, blast: { r: 9.4, delay: 2.7, dmg: 34 } },
   bruce: { hp: 4300, winAt: .03, steps: [.54], postureDecay: 2.2, strikePosture: .5, rate: [1.02, 1.1], gap: [[.5, .9], [.35, .65]], brokenFor: 3.6, tell: .40, from: 5.4, knife: { v: 19, dmg: 9 }, volley: { w: 1.3, delay: 1.0, gap: .42, dmg: 14 } },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
