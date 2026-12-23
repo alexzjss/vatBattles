@@ -381,7 +381,11 @@ void main(){
     if(uGeki>.01){ // rough pen strokes thrown over the figure, along the direction of the blow
       vec3 gp=normalize(cross(uGekiDir,Vd)+1e-4); float gt=dot(vW,gp)*64.,ga=dot(vW,uGekiDir),gs=floor(uTime*18.); float id=floor(gt),gr=h11(id+gs*7.),gw=(.06+.26*gr)*smoothstep(0.,.25,uGeki); float brk=vn(vec2(ga*5.+gr*40.,id+gs)); 
       float gl=(1.-smoothstep(gw-.05,gw+.05,abs(fract(gt)-.5)))*step(.55,gr)*smoothstep(.40,.50,brk+uGeki*.12); col=mix(col,mix(uInk,shd*.12,.4),gl*mix(.90,.30,lit)*min(1.,uGeki*2.)); }
-    if(uAwake>.01&&mt==3.)col=mix(col,mix(uAwakeCol*.55,vec3(1.15),smoothstep(.12,.55,lum+lit*.22)*.7)*(.7+.5*lit),uAwake*.82); // awakened hair burns in his colour
+    bool inked=false;
+    #ifdef FACE
+      inked=vUv.x<.5&&vUv.y<.34&&ft.b>ft.r&&max(ft.r,max(ft.g,ft.b))<.12; // a hairline painted on the forehead is hair too
+    #endif
+    if(uAwake>.01&&(mt==3.||inked))col=mix(col,mix(uAwakeCol*.55,vec3(1.15),smoothstep(.12,.55,lum+lit*.22)*.7)*(.7+.5*lit),uAwake*.82); // awakened hair burns in his colour
     if(uEnK>.01){ // his own energy lights him from below and from the far side, in two flat steps that flicker like the flames do
       vec3 sr=normalize(cross(Vd,vec3(0.,1.,0.))+1e-4),le=normalize(sr*(dot(sr,uKey)>0.?-.85:.85)+Vd*.12+vec3(0.,-.32,0.)); float ne=dot(Ns,le)+(vn(vec2(vR.x*7.+vR.z*7.,vR.y*6.-floor(uTime*14.)*.35))-.5)*.34,ew=fwidth(ne)+.01;
       float e1=smoothstep(.22-ew,.22+ew,ne),e2=smoothstep(.62-ew,.62+ew,ne); vec3 pc=uEn*(.30+base*1.15); col=mix(col,pc,(e1*.38+e2*.34)*uEnK*(1.-line_*.7)); }
