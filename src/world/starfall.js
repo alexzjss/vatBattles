@@ -61,6 +61,7 @@ export class Starfall extends Styx {
   }
   resetTower() { this.swell = this.quake = 0; this.tear = this.tearTo = 0; this.skyM.uniforms.uEyes.value = 0; this.eyes = 0; }
   light() { }
+  props() { return []; }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { G.uPhase.value = n; G.uCrack.value = [0, .12, .34][n]; this.rubDirty = true; this.shadowDirty = true; this.floatK = n > 1 ? 1 : 0; } else { lights.flash(V(0, 6, -6), '#ff3020', 40, 1.2, 1.8); this.quake = 1; } }
   update(dt) {
     this.t += dt; const P = this.target ?? 0, k = G.uPhase.value = damp(G.uPhase.value, P, 1.0, dt), p1 = clamp(k), p2 = clamp(k - 1), Lp = (u, a, b, c) => u.value.setRGB(...[0, 1, 2].map(i => lerp(lerp(a[i], b[i], p1), c[i], p2)));

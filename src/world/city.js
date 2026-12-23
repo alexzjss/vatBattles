@@ -110,6 +110,7 @@ export class City extends Arena {
   /** what stands at the end of a line that leaves the square at this angle */
   monument(a) { return MONUMENTS.find(m => Math.abs(wrap(a - m.a)) < m.w); }
   /** somebody went through it: the raised arm of the statue, or the roof of the bell tower, comes down */
+  props() { return Object.values(this.parts); }
   topple(id) { const m = this.parts[id]; if (!m || this.falls.some(f => f.m === m)) return false; this.falls.push({ m, t: 0, v: V(id === 'tower' ? -2.4 : 1.2, 2, 3.2), w: id === 'tower' ? V(.5, .1, .55) : V(1.6, .4, -.9), low: id === 'tower' ? 2.4 : .9, d: id === 'tower' ? .5 : .1 }); return true; }
   /** the great master leaves his plinth, face first */
   fell() { this.topple('statue'); this.tip ||= { a: 0, w: .10 }; }
