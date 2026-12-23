@@ -2,13 +2,12 @@
 import { V, clamp, yawDir, rand } from '../core/math.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { StormBlade } from '../vfx/stormblade.js';
-import { SKILLS, FORMS, ILL, SICK } from './skillset.js';
-import { loadout, split } from './loadout.js';
+import { SKILLS, FORMS, ILL, SICK } from './skillset.js'; import { HEROES } from './tuning.js';
 export { SKILLS, FORMS, ILL };
 const TRACE = { a: '#ff4a5a', b: '#5a0018', hot: '#ffd0d0', style: 3 };
 export const Skills = {
-  resetSkills() { this.slots = loadout(this.H, this.g.setup.gear[this.id]?.skills); this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.asked = null; this.curT = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
-  has(id) { return !!this.H.skills?.includes(id); },
+  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.curT = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
+  has(id) { return !!this.kit?.skills.includes(id); },
   on(id) { return this.buff?.[id] > 0; },
   /** the form he is in, if any */
   get form() { return this.awake > 0 && this.H.form ? FORMS[this.H.form] : null; },
@@ -18,30 +17,21 @@ export const Skills = {
   /** what the running skills do to one of his blows */
   boost(B) { return (this.on('incons') ? SKILLS.incons.dmg : 1) * (this.on('clareza') && B.st === 'attack' ? SKILLS.clareza.gap : 1) * (this.surge && (this.st === 'skill' || this.st === 'art' && this.art.special) ? 1 + this.surge : 1); },
   /** his colours now: those of the blow, of the form, or his own */
-  tint() { const p = this.st === 'art' && this.art?.pal || this.form?.pal || PAL[this.id]; if (p !== this.pal) { this.pal = p; this.trail.tint(p); } },
+  tint() { const p = this.st === 'art' && this.art?.pal || this.form?.pal || PAL[this.id]; if (p !== this.pal) { this.pal = p; } },
   unhide() { if (this.hidden) { this.hidden = false; this.fig.group.visible = true; } },
   dropProp() { this.prop?.end(); this.prop = null; },
   /** puts the real weapon back in his hand */
   steel() { this.blade?.show(0); if (this.fig.wm) this.fig.wm.visible = this.fig.wh.visible = true; },
 
-  /** can it be used at all now? The HUD hides the ones that cannot */
-  offered(id) { const S = SKILLS[id]; if (!this.slots[id]) return false; if (S.form) return this.awake > 0 && this.H.form === S.form; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return false; return !(this.awake > 0 && this.H.skills.some(k => k !== id && SKILLS[k].form === this.H.form && this.slots[k] === this.slots[id])); },
-  /** a skill button on a touch screen */
-  ask(id) { this.asked = id; this.askT = this.time + .25; },
-  /** which skill Charge + key means at this moment */
-  pickSkill(key, I) {
-    if (this.asked && this.time < this.askT) { if (this.slots[this.asked]?.split('_')[0] === key) return this.asked; } if (!I.held('charge') || !I.buffered(key)) return null;
-    const L = (this.H.skills || []).filter(k => this.offered(k) && split(this.slots[k]).key === key), back = k => split(this.slots[k]).back; return L.find(k => back(k) && this.lean() === 'back') || L.find(k => !back(k)) || null;
-  },
-  /** @returns true when the press was used up, even if only to say no */
-  trySkill(key, I) {
-    const id = this.pickSkill(key, I); if (!id || !this.has(id)) return false; const S = SKILLS[id], tap = this.asked === id, g = this.g; this.asked = null; const no = t => { I.consume(key); g.hud.call(t, '#d9cfc4', 1); g.audio.ui(2); return true; };
-    if (S.dist) { if (!this.spend(S.cost)) { if (tap) I.fire('dodge'); return false; } I.consume(key); this.fall_ill(S); this.startStep(id); return true; } // too little energy: an ordinary dodge still saves him
-    if (key === 'parry') { if (tap) I.fire('parry'); if (id === 'absorve') { if (this.coolA <= 0) { this.absorbT = S.window; this.coolA = S.cool; } } else if (!this.on(id) && this.spend(S.cost)) { this.buff[id] = S.time; this['cast_' + id](); } return false; } // the parry itself goes on as usual
-    if (!this.offered(id)) return no('Not now'); if (this.on(id)) return no(S.name + ' is already active'); if (S.with && (g.duel.p || !g.figs[S.with.find(k => k !== this.id)])) return no('His partner is busy');
-    I.consume(key); if (!this.spend(S.cost)) { g.hud.deny(); g.audio.ui(2); return true; } this.fall_ill(S);
-    if (S.art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; this.startArt(id, { name: S.name, ...S.art }); return true; }
-    this.set('cast', S.clip); this.casting = id; g.hud.call(S.name, this.pal.a); g.audio.tone(180, 820, .35, .2, 'sawtooth'); g.fx.ring(this.pal.a, this.pos, 2.2, .3, .3); return true;
+  /** what slot i does now: a form may lend it another skill */
+  slot(i) { return this.form?.slots?.[i] || this.kit?.skills[i] || null; },
+  /** why this skill cannot start now, or nothing */
+  refuse(id) { const S = SKILLS[id], D = this.g.duel; if (!S) return ''; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
+  /** already paid for: see kitKeys in kit.js */
+  castSkill(id) {
+    const S = SKILLS[id], g = this.g; this.fall_ill(S); if (S.dist) return this.startStep(id); if (id === 'absorve') { this.absorbT = S.window; this.coolA = S.cool; return this.startParry(); }
+    if (S.art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; return this.startArt(id, { name: S.name, ...S.art }); }
+    this.set('cast', S.clip); this.casting = id; g.hud.call(S.name, this.pal.a); g.audio.tone(180, 820, .35, .2, 'sawtooth'); g.fx.ring(this.pal.a, this.pos, 2.2, .3, .3);
   },
   fall_ill(S) { if (!S.sick) return; this.sick = Math.min(ILL.max, this.sick + S.sick); this.sickT = ILL.heal; this.g.fx.puff(this.chest(), '#7a1a3a', 4, .3, 1.8, 1, .5); },
 
@@ -91,7 +81,7 @@ export const Skills = {
 
   /** what the running skills look like, once per drawn frame */
   skillRender(dt) {
-    const f = this.g.fx, live = dt > 0 && this.fig.group.visible, B = this.on('indra') ? this.blade ||= new StormBlade(this.fig) : this.blade; if (B) { B.show(clamp(B.k + (this.on('indra') ? 6 : -7) * dt, 0, 1), this.g.time); const real = B.k < .05; this.fig.wm.visible = this.fig.wh.visible = real; }
+    const f = this.g.fx, live = dt > 0 && this.fig.group.visible, B = this.on('indra') ? this.blade ||= new StormBlade(this.fig) : this.blade; if (B) { const gun = this.st === 'aim'; B.show(gun ? 0 : clamp(B.k + (this.on('indra') ? 6 : -7) * dt, 0, 1), this.g.time); const real = B.k < .05; this.fig.wm.visible = this.fig.wh.visible = real; }
     const foe = this.g.boss; if (this.has('incons')) f.aura('trace', TRACE, foe.rig.pos, this.on('incons') && !foe.dead && this.g.state === 'fight' ? 1 : 0, 1.4);
     if (!live || (this.fx2 -= dt) > 0) return; this.fx2 = .09;
     if (this.on('indra')) { const m = this.rig.weapon.m, y = rand(.2, .8), a = V(0, y, 0).applyMatrix4(m), b = V(0, y + rand(.2, .45), 0).applyMatrix4(m); f.bolt(a, b.add(V(rand(-.12, .12), rand(-.12, .12), rand(-.12, .12))), PAL[this.id].a, .016, .12, .16); if (Math.random() < .3) lights.flash(a, PAL[this.id].a, 2.5, .16, .5); }

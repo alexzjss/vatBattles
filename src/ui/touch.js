@@ -1,19 +1,21 @@
 // On-screen controls for phones and tablets: floating stick on the left, action buttons on the right, drag anywhere else to turn the camera.
-import { clamp } from '../core/math.js';
-const BTN = [['light', 'Light'], ['heavy', 'Heavy'], ['dodge', 'Dodge'], ['parry', 'Parry'], ['skill', 'Special'], ['charge', 'Charge'], ['grab', 'Grab'], ['ult', 'Ultimate'], ['awaken', 'Awaken'], ['assist0', 'Partner 1'], ['assist1', 'Partner 2'], ['lock', 'Lock'], ['pause', 'Pause']];
+import { clamp } from '../core/math.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js';
+const BTN = [['light', 'Light'], ['heavy', 'Heavy'], ['dodge', 'Dodge'], ['parry', 'Parry'], ['skill', 'Special'], ['slot0', ''], ['slot1', ''], ['slot2', ''], ['aim', ''], ['charge', 'Charge'], ['grab', 'Grab'], ['ult', 'Ultimate'], ['awaken', 'Awaken'], ['assist0', 'Partner 1'], ['assist1', 'Partner 2'], ['lock', 'Lock'], ['pause', 'Pause']];
 const R = 56, DEAD = .16, LOOK = 2.2;
 export class Touch {
   constructor(input, root) {
     this.input = input; this.on = false; this.ids = new Map();   // pointerId -> what that finger is doing
     const el = this.el = document.createElement('div'); el.id = 'touch';
     el.innerHTML = `<div class="stick"><i></i></div>` + BTN.map(([a, n]) => `<button type="button" tabindex="-1" data-a="${a}">${n}</button>`).join('');
-    root.prepend(el); this.base = el.querySelector('.stick'); this.knob = this.base.firstChild;
+    root.prepend(el); this.kit(null); this.base = el.querySelector('.stick'); this.knob = this.base.firstChild;
     el.addEventListener('pointerdown', e => this.down(e)); el.addEventListener('pointermove', e => this.drag(e));
     for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, e => this.up(e.pointerId));
   }
+  /** equipped skills and gun take the place of the special button; the finger that holds the sight also moves it */
+  kit(L) { const q = a => this.el.querySelector(`[data-a=${a}]`); q('skill').hidden = !!L; ['slot0', 'slot1', 'slot2', 'aim'].forEach((a, i) => { const b = q(a), k = L?.[i]; b.hidden = !k; if (k) { b.dataset.s = k; b.innerHTML = icon(ITEMS[k].icon); b.setAttribute('aria-label', ITEMS[k].name); } else delete b.dataset.s; }); }
   down(e) {
     e.preventDefault(); const I = this.input; I.setDevice('touch'); try { this.el.setPointerCapture(e.pointerId); } catch { }
-    const b = e.target.closest('button'); if (b) { const a = b.dataset.a; this.ids.set(e.pointerId, { a, b }); I.tdown.add(a); b.classList.add('d'); I.fire(a); return; }
+    const b = e.target.closest('button'); if (b) { const a = b.dataset.a; this.ids.set(e.pointerId, { a, b, look: a === 'aim', x: e.clientX, y: e.clientY }); I.tdown.add(a); b.classList.add('d'); I.fire(a); return; }
     if (e.clientX < innerWidth * .45 && !this.stickId()) { this.ids.set(e.pointerId, { stick: true, x: e.clientX, y: e.clientY }); const s = this.base.style; s.left = e.clientX + 'px'; s.top = e.clientY + 'px'; this.base.classList.add('d'); return; }
     this.ids.set(e.pointerId, { look: true, x: e.clientX, y: e.clientY });
   }

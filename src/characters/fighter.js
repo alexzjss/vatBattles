@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
+import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -42,14 +42,27 @@ export class Fighter {
     this.caps = [['hips', 'chest', .19], ['thL', 'shL', .118], ['thR', 'shR', .118], ['shL', 'ftL', .088], ['shR', 'ftR', .088], ['upL', 'foL', .068], ['upR', 'foR', .068]].map(([a, b, r]) => ({ an: a, bn: b, a: V(), b: V(), r: r * (x.capScale || 1) * (a[0] === 't' ? 1 : a[1] === 'h' && a[0] === 's' ? x.legScale || 1 : 1), g: a[0] === 't' ? (x.legScale || 1) - 1 : 0, l2: 1 })); for (const s of ['L', 'R']) this.caps.push({ an: 'fo' + s, bn: 'ha' + s, a: V(), b: V(), r: .052, g: 0, l2: 1 }); if (this.rig.sheath) this.caps.push({ sh: this.rig.sheath, a: V(), b: V(), r: .032, g: 0, l2: 1 }); this.flashK = 8;
   }
   ghost(col, life = .3) { const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
+  /** Equipment built in code (props.js) in place of the weapon that came with the model, or that one when `main` is empty. The first is in the hand, the second hangs across the back; wield(1) swaps them. */
+  arm(main, off) {
+    this.own ||= { geo: this.wm.geometry, w: this.w, hold: this.rig.body.weapon }; this.kit = [main ? prop(main) : this.own, off ? prop(off) : null]; this.uW ||= { ...this.u, uAura: { value: new THREE.Color(0, 0, 0) } }; this.wm.material.dispose(); this.wh.material.dispose(); this.wm.material = celChar(this.uW); this.wh.material = outlineChar({ ...this.uW, uOut: { value: .0045 } });
+    if (!this.bm) { this.bm = [new THREE.Mesh(this.kit[0].geo, celChar(this.u)), new THREE.Mesh(this.kit[0].geo, outlineChar({ ...this.u, uOut: { value: .0045 } }))]; for (const m of this.bm) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.bm[0].layers.enable(2); } this.wielding = -1; this.wield(0);
+  }
+  wield(i) {
+    if (!this.kit || i === this.wielding || !this.kit[i]) return; this.wielding = i; const a = this.kit[i], b = this.kit[1 - i]; this.w = a.w; this.wm.geometry = this.wh.geometry = a.geo; this.rig.body = { ...this.rig.body, weapon: a.hold }; for (const m of this.bm) { m.visible = !!b; if (b) m.geometry = b.geo; }
+    // across the back, butt over the right hip and muzzle over the left shoulder; a sword hangs hilt up
+    const c = this.rig.body.caps.find(q => q.name === 'chest'), J = this.rig.J.chest, rifle = i === 0, mid = b ? (b.hold.lo + b.hold.hi) / 2 : 0, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rifle ? -.62 : Math.PI - .62)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), rifle ? Math.PI : Math.PI / 2)); const at = V(0, c.a.y - .06, c.a.z - c.r - (rifle ? .088 : .062)).sub(J).addScaledVector(V(0, 1, 0).applyQuaternion(q), -mid);
+    this.back = new THREE.Matrix4().compose(at, q, V(1, 1, 1));
+  }
+  /** a gun turns in the palm until its sights are on top; where it points is left alone */
+  upright(m) { const X = V(), Y = V(), Z = V(); m.extractBasis(X, Y, Z); const k = Z.length(); Y.normalize(); Z.set(0, -1, 0).addScaledVector(Y, Y.y).normalize(); X.crossVectors(Y, Z); const e = m.elements, l = V().setFromMatrixColumn(m, 1).length(); X.multiplyScalar(k); Y.multiplyScalar(l); Z.multiplyScalar(k); for (const [i, v] of [X, Y, Z].entries()) { e[i * 4] = v.x; e[i * 4 + 1] = v.y; e[i * 4 + 2] = v.z; } }
   /** pen strokes over the body for a moment, along the blow */
   geki(dir, a = 1) { this.u.uGekiDir.value.copy(dir); this.u.uGeki.value = Math.max(this.u.uGeki.value, a); }
   /** painted blur: how far each hand travelled since the last drawing */
   streak(dt) { const S = this.sw ||= { L: [V(), V()], R: [V(), V()], n: 0 }, u = this.u; for (const k of ['L', 'R']) { const [p, q] = S[k], v = u['uSmear' + k].value; this.rig.world('ha' + k, q).sub(this.rig.pos); const r = 1 / (30 * Math.max(dt, .004)), d = q.distanceTo(p) * r; /* travel per thirtieth of a second, at any frame rate */ if (S.n && this.act && dt > 0 && d > .16 && d < 2.2) { v.copy(q).sub(p).multiplyScalar(TUNE.anim.smear * r); v.clampLength(0, .15); } else v.set(0, 0, 0); p.copy(q); } S.n = 1; }
   flash(col, a = 1, k = 9) { this.u.uFlashCol.value.set(col); this.u.uFlash.value = a; this.flashK = k; }
   update(dt, pose) {
-    this.rig.dt = dt; if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; }
-    if (this.sm) for (const m of this.sm) m.matrixWorldNeedsUpdate = true;
+    this.rig.dt = dt; if (this.wielding === 1 && this.rig.tw?.R > 0) this.rig.tw.R = -1.2; /* the trigger hand turns inwards, whatever sword grip it comes from */ if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { if (this.wielding === 1) this.upright(this.rig.weapon.m); this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; }
+    if (this.sm) for (const m of this.sm) m.matrixWorldNeedsUpdate = true; if (this.bm && this.bm[0].visible) for (const m of this.bm) { m.matrix.multiplyMatrices(this.rig.bones[BI.chest].matrixWorld, this.back); m.matrixWorldNeedsUpdate = true; }
     this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }

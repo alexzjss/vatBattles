@@ -23,7 +23,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
-| Especial (40 de energia) + direção | RB | R1 | Q ou I |
+| Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
+| Mirar com o rifle (segure ou toque); golpe leve atira | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
 | Supremo (energia cheia) | Direcional ▼ | ▼ | V |
@@ -42,11 +43,11 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 |---|---|
 | Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
-| Light, Heavy, Parry, Dodge, Special | Ações de combate; segure Heavy para carregar |
+| Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
 | Charge (segure), Grab | Carregar energia e agarrar |
+| Ícones de skill e rifle | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
 | Lock, Pause | Travar mira e pausar |
-| Skills no topo da tela | Usa a skill própria do herói, sem segurar Charge |
 
 ## Modos
 
@@ -69,57 +70,61 @@ O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 tr
 | Leve x3, pesado | Arremessa. Esquiva quando o anel aparecer persegue e rebate, até 3 vezes |
 | Leve x3, trás + pesado | Tempestade de cortes |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
-| Especial parado, para frente, lado ou trás | Quatro especiais por herói |
 
-### Skills próprias
+### Skills e equipamentos
 
-Segure **carregar energia** (R / LT / L2) e aperte o botão da skill. Onde diz "para trás", puxe também o direcional para trás. No toque, cada skill tem o próprio botão. Supremo e despertar continuam nos botões deles (V e T, ou ▼ e ▲).
+Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. O Rifle de Caça mira com Z ou LB/L1. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
-Na tela **Equipment**, antes da luta, escolha uma skill para mudar o botão dela ou deixá-la de fora. Se o botão já tiver dona, as duas trocam de lugar; se a outra não couber, sai do kit. Passo Trovejante e Esquiva Doentia só ficam na esquiva, e Absorver Carga só no parry. As tabelas abaixo mostram os botões padrão.
+**Shinkai** (começa com as três primeiras)
 
-**Shinkai**
+| Skill | Energia | Efeito |
+|---|---|---|
+| Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance |
+| Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata |
+| Passo Trovejante | 14 | Some e reaparece na direção escolhida, intocável |
+| Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo |
+| Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial |
+| Soco da Dualidade | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
+| Thunder Step, Raijin Circle, Raijin Lance | 40 | Os especiais do estilo dele |
 
-| Skill | Botão | Energia | Efeito |
-|---|---|---|---|
-| Lâmina de Indra | Golpe leve | 40 | Por 16 s, uma lâmina de raio substitui a katana: +25% de dano, +20% de postura e mais alcance |
-| Cintilação | Golpe forte | 25 | Por 12 s, a esquiva fica invencível por 60% mais tempo |
-| Manto da Tempestade | Agarrão | 35 | Por 14 s, corre 30% e ataca 12% mais rápido, a esquiva custa 40% menos e a estamina volta mais rápido |
-| Passo Trovejante | Esquiva | 14 | Some e reaparece a cerca de 5,6 m na direção do direcional, atravessando o chefe. Sem energia, vira esquiva comum |
-| Absorver Carga | Parry | 0 | Um parry perfeito guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com raio, absorve até golpe que não se apara |
-| Soco da Dualidade | Especial | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
-| Forma Dourada | Despertar | | Golpes leves acertam duas vezes e uma corrente queima quem está a até 3 m |
-| Caça-Relâmpago | Golpe leve | 35 | Só na Forma Dourada: raio disparado por uma mão, até 16 m |
-| Azrael | Golpe forte | 55 | Só na Forma Dourada: seis explosões à queima-roupa |
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55).
 
-**Thomas**
+**Thomas** (começa com as três primeiras)
 
-| Skill | Botão | Energia | Efeito |
-|---|---|---|---|
-| Chute Doentio | Golpe leve | 20 | Chute que lança longe. +1 estágio de Doença |
-| Inconsciência | Golpe forte | 45 | Por 12 s, +40% de dano; o mundo perde a cor e a aura do inimigo fica visível |
-| Suplex | Agarrão | 15 | Agarra e crava no chão atrás dele. +1 estágio de Doença |
-| Esquiva Doentia | Esquiva | 6 | Salto invencível de cerca de 6,4 m. +1 estágio de Doença |
-| Clareza | Parry | 30 | Por 12 s, janela de parry 50% maior, +35% de dano enquanto o chefe ataca, e desvia sozinho do primeiro golpe |
-| Soco da Dualidade | Especial | 50 | O mesmo do Shinkai |
+| Skill | Energia | Efeito |
+|---|---|---|
+| Chute Doentio | 20 | Chute brutal. Soma 1 de Doença |
+| Inconsciência | 45 | 12 s de golpes bem mais fortes |
+| Esquiva Doentia | 6 | Salto muito rápido. Soma 1 de Doença |
+| Suplex | 15 | Agarra e crava no chão. Soma 1 de Doença |
+| Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
+| Soco da Dualidade | 50 | O mesmo do Shinkai |
+| Caustic Bloom, Ivy Charge, Rain of Lances | 40 | Os especiais do estilo dele |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
-**Mikhail**
+**Mikhail** (começa com as três primeiras)
 
-| Skill | Botão | Energia | Efeito |
-|---|---|---|---|
-| Corrente de Vento | Golpe leve | 20 | Empurrão de até 8 m |
-| Tentáculo de Vento | Para trás + golpe leve | 25 | Três chicotadas de até 4 m |
-| Wakaze | Golpe forte | 35 | Avança com uma esfera de vento que explode no contato |
-| Wakaze: Estilo Criogênico | Para trás + golpe forte | 45 | A esfera se estilhaça e congela |
-| Canhão de Aura | Especial | 35 | Esfera de energia disparada de longe |
-| Canhão de Aura Gélido | Para trás + especial | 60 | Raio longo que congela |
-| Dente-de-leão | Agarrão | 40 | Campo de 5,5 m por 12 s: inimigo dentro causa 25% menos dano, sempre sobe quando lançado, e sobe o dobro |
-| Forma Prateada | Despertar | | Esquiva mais longa e barata, corre 20% mais rápido, e o chefe que erra demora a atacar de novo |
+| Skill | Energia | Efeito |
+|---|---|---|
+| Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
+| Dente-de-Leão | 40 | Vento na lâmina por 12 s: mais rápido e mais forte |
+| Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
+| Corrente de Vento | 20 | Rajada que empurra para longe |
+| Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |
+| Wakaze: Estilo Criogênico | 45 | Esfera que congela e estilhaça |
+| Canhão de Aura | 35 | Esfera de energia disparada de longe |
+| Canhão de Aura Gélido | 60 | Raio longo que congela |
+| Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
+| Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+
+Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Pesados, finalizações e habilidades têm o efeito completo.
+
+Os itens e seus números estão em `src/combat/gear.js`, e o que cada um faz em `src/combat/kit.js`.
 
 Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
 

@@ -1,6 +1,6 @@
 // Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art } from '../characters/roster.js'; import { panel, shut } from './equip.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art } from '../characters/roster.js'; import { panel, inward } from './equip.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order. */
 export const MODES = {
@@ -10,7 +10,7 @@ export const MODES = {
   training: { name: 'Training', text: 'Nobody falls and energy refills. Choose whether the opponent fights back.', art: 'shinkai', foe: 'omega' },
 };
 const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel' };
-const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['skill', 'Special, add a direction'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
+const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
     this.g = g; this.at = 'load'; this.last = {}; const ui = $('#ui');
@@ -34,10 +34,10 @@ export class Front {
   }
   /** button hints at the bottom of every screen */
   tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], options: [['back', 'Back']], controls: [['back', 'Back']], chars: [['confirm', 'Choose'], ['skill', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.g.setup.team.length > 1 ? [['skill', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}"><kbd>${L[k]}</kbd>${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
-  device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.drawControls(); }
+  device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.drawControls(); if (this.at === 'equip') this.drawEquip(); }
 
   // ---- focus: every visible button of the screen, reached by direction ----
-  focus(b, quiet) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.pick && !quiet) this.look(d.pick); }
+  focus(b, quiet) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.pick && !quiet) this.look(d.pick); }
   move(dir) {
     const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;
@@ -51,7 +51,7 @@ export class Front {
   }
   cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && shut()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'training' ? 'menu' : 'mode'); } else this.go('menu');
   }
   press(b) {

@@ -5,7 +5,7 @@ import { RULES as R, ULTS, ARTS } from './arts.js';
 import { Animator } from '../anim/pose.js';
 import { playerClips, STANCES, STYLE } from '../anim/playerClips.js';
 import { PAL, lights } from '../vfx/vfx.js';
-import { fighter } from '../characters/roster.js';
+import { fighter } from '../characters/roster.js'; import { ITEMS } from './gear.js';
 const GRADES = [[900, 'Timeless'], [620, 'Legendary'], [400, 'Savage'], [240, 'Fierce'], [120, 'Clean']], flat = v => v.setY(0).normalize();
 export class Combo {
   constructor(g) { this.g = g; this.reset(); this.best = 0; }
@@ -89,9 +89,17 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss; if (P.energy < R.ult.cost) { g.hud.call('The bar must be full', '#d9cfc4', 1); g.audio.ui(2); return false; } if (this.u || this.c || this.r || g.cine || B.dead || B.inv || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst'].includes(B.st) || P.pos.distanceTo(B.pos) > R.ult.range) { g.hud.call('Too far', '#d9cfc4', 1); return false; }
-    P.energy -= R.ult.cost; g.clearHazards(); B.seize('scene', 'held'); B.floor = true; this.shut(); const r = Math.hypot(B.pos.x, B.pos.z); if (r > 8) B.pos.multiplyScalar(8 / r); const d = P.toBoss(); P.pos.copy(B.pos).addScaledVector(d, -4.2); P.alt = 0; P.vel.set(0, 0, 0); P.yaw = Math.atan2(d.x, d.z); B.yaw = P.yaw + Math.PI; P.pending = null; g.cine = true; P.set('ult'); P.riposteT = 0; g.input.flush();
-    this.u = { t: 0, i: 0, d, side: V(d.z, 0, -d.x), S: SCENES[P.mv](this, g, P, B, d) }; g.hud.cutin(P.id, ULTS[P.mv]); g.audio.bell(); g.impact(.6, P.pal.hot); return true;
+    const g = this.g, P = g.player, B = g.boss; if (!this.canUlt(R.ult.range)) return false; P.energy -= R.ult.cost; return this.scene(SCENES[P.mv], ULTS[P.mv], 4.2); }
+  /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
+  wakaze() { return this.scene(SCENES.wakaze, ITEMS.wakaze.name, this.g.boss.mounted ? 3.3 : 1.28); }
+  /** paid: the bar was already checked, stay silent */
+  canUlt(range, paid) {
+    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('The bar must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Too far', '#d9cfc4', 1); return false; } return true;
+  }
+  scene(make, name, gap) {
+    const g = this.g, P = g.player, B = g.boss; g.clearHazards(); B.seize('scene', 'held'); B.floor = true; this.shut(); const r = Math.hypot(B.pos.x, B.pos.z); if (r > 8) B.pos.multiplyScalar(8 / r); const d = P.toBoss(); P.pos.copy(B.pos).addScaledVector(d, -gap); P.alt = 0; P.vel.set(0, 0, 0); P.yaw = Math.atan2(d.x, d.z); B.yaw = P.yaw + Math.PI; P.pending = null; g.cine = true; P.set('ult'); P.riposteT = 0; g.input.flush();
+    this.u = { t: 0, i: 0, d, side: V(d.z, 0, -d.x), S: make(this, g, P, B, d) }; g.hud.cutin(P.id, name); g.audio.bell(); g.impact(.6, P.pal.hot); return true;
   }
   ultStep(dt) { const u = this.u, S = u.S, g = this.g; u.t += dt; S.tick?.(u.t, dt); while (u.i < S.ev.length && u.t >= S.ev[u.i][0]) { S.ev[u.i++][1](); if (!this.u) return; } if (u.t >= S.dur) this.ultEnd(); }
   /** share: fraction of the total damage */
@@ -103,6 +111,7 @@ export class Duel {
   cam() {
     const g = this.g, P = g.player, B = g.boss; if (this.u) { const q = this.u.S.cam(this.u.t, this.u); return q; }
     if (this.c) { const C = this.c, s = V(C.d.z, 0, -C.d.x); return { pos: C.m.clone().addScaledVector(s, 7.4 - Math.min(1.4, C.t * .5)).addScaledVector(C.d, -.8).setY(1.5), look: C.m.clone().setY(1.35), fov: 52, kp: 7 }; }
+    if (P.st === 'aim' && P.aimAt) return P.aimCam();
     if (this.r) { const m = this.r.m, d = B.pos.clone().sub(P.pos).setY(0).normalize(), s = V(d.z, 0, -d.x); return { pos: m.clone().addScaledVector(s, 4.6).setY(1.3 + P.alt * .8), look: m.clone().setY(1.15 + P.alt), fov: 48, kp: 26 }; }
     if (P.st === 'air' || P.st === 'chase' || B.st === 'air' && P.canAir > 0) { const d = B.pos.clone().sub(P.pos).setY(0).normalize(), s = V(d.z, 0, -d.x), m = P.pos.clone().lerp(B.pos, .5); return { pos: m.clone().addScaledVector(s, 4.9).addScaledVector(d, -1.5).setY(1.0 + B.alt * .75), look: m.clone().setY(1.1 + (P.alt + B.alt) * .5), fov: 52, kp: 9 }; } return null;
   }
@@ -112,7 +121,7 @@ class Partner {
   constructor(g, id, fig, done, twin) {
     this.g = g; this.id = id; this.fig = fig; this.done = done; this.mv = HEROES[id].moves; this.pal = PAL[id]; this.clips = playerClips(this.mv); this.an = new Animator(STANCES[this.mv], STYLE[this.mv]); g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
-    this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, pos: { value: this.pos }, H: { value: HEROES[id] }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, alt: { get: () => this.alt } });
+    this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, pos: { value: this.pos }, H: { value: HEROES[id] }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, kit: { value: null }, wind: { value: 0 }, alt: { get: () => this.alt } });
     if (twin) { this.twin = 1; this.follow(); this.an.play(this.clips.dualPunch, { hits: [.5] }); this.puff(); g.audio.vanish(); return; }
     if (this.mv === 'katana') { this.pos.copy(B.pos).addScaledVector(s, 5); this.hit = .34; this.an.play(this.clips.skill); } else if (this.mv === 'spear') { this.pos.copy(B.pos).addScaledVector(d, -1.7); this.alt = 6; this.hit = .42; this.an.play(this.clips.airSlam, { rate: .62 }); } else { this.pos.copy(B.pos).addScaledVector(d, -1.9).addScaledVector(s, .5); this.hit = .4; this.an.play(this.clips.area); } this.face(); this.puff(); g.audio.vanish();
   }
@@ -141,16 +150,24 @@ const SCENES = {
       [4.0, () => { for (let i = 0; i < 12; i++) f.arc(P.pal, C.clone().setY(rand(.6, 1.9)), rand(6), rand(-1.5, 1.5), 3.2, .5, pick([1, -1])); for (let i = 0; i < 9; i++) f.bolt(C.clone().setY(14).add(V(rand(-3, 3), 0, rand(-3, 3))), C.clone().add(V(rand(-1, 1), .1, rand(-1, 1))), i % 3 ? P.pal.a : '#ffffff', .16, .5, 1.2); f.crack(C, 5, 6, P.pal.a); f.burst(C.clone().setY(1.2), P.pal, 2.6); f.ring(P.pal.a, C, .5, 11, .6, { w: .2 }); f.chunks(C, 26, 12); g.audio.boom(1.4); g.audio.thunder(1); g.shake(1); g.impact(1, P.pal.hot); D.ultFinal(.64); }]];
     return { ev, dur: 5, cam: t => { const w = P.pos.clone(); if (t < 1.02) return { pos: w.addScaledVector(d, 1.5 - t * .25).addScaledVector(s, .95).setY(1.15), look: P.pos.clone().addScaledVector(s, -.05).setY(1.28), fov: 34, kp: 40 }; if (t < 2.78) { const a = 1.2 + t * 1.1; return { pos: C.clone().add(V(Math.sin(a) * 5.6, 1.5, Math.cos(a) * 5.6)), look: C.clone().setY(1.3), fov: 50, kp: 30 }; } if (t < 3.98) return { pos: P.pos.clone().addScaledVector(d, 2.5).addScaledVector(s, .9 - (t - 2.8) * .15).setY(1.2), look: P.pos.clone().setY(1.25).addScaledVector(d, -1), fov: 38, kp: 60 }; return { pos: C.clone().addScaledVector(s, 9).addScaledVector(d, 3).setY(2), look: C.clone().addScaledVector(d, 1.5).setY(1.7), fov: 54, kp: 60 }; } };
   },
-  // the wind takes him up, and the blade brings the sky down
-  sword(D, g, P, B, d) {
-    const f = g.fx, s = V(d.z, 0, -d.x), C = B.pos.clone(), H = 5; let lift = 0;
-    const ev = [[0, () => { P.an.play(P.clips.charge); g.audio.noise(1, .3, 200, 1200, { Q: 1, a: .7 }); }], ...rows(3, .3, .22, i => { f.ring(P.pal.a, P.pos, 3.4, .4, .4, { w: .12 }); f.dustRing(P.pos, 2 + i); }),
-      [.95, () => { P.an.play(P.clips.launch, { t: .1 }); }], [1.1, () => { lift = 1; P.pos.copy(C).addScaledVector(d, -1.7); B.an.play(B.C.clips.air, { blend: .1 }); f.tornado(P.pal, C, 3, 9, 2.2); f.arc(P.pal, P.at(1.1), P.yaw, -1.4, 3.6, .4, -1); f.crack(C, 3, 5, P.pal.a); f.chunks(C, 20, 11); g.audio.boom(.8); g.shake(.5); g.impact(.7, P.pal.hot); D.ultHit(.06, .08); }],
-      ...rows(8, 1.6, .17, i => { const a = i * 2.2, q = yawDir(a); P.pos.copy(C).addScaledVector(q, 1.7); P.alt = B.alt + rand(-.3, .5); P.yaw = a + Math.PI; P.an.play(P.clips['air' + (i % 3 + 1)], { t: .08, blend: .02 }); P.fig.ghost(P.pal.a, .3); f.arc(P.pal, C.clone().setY(B.alt + 1.1), a, rand(-1.2, 1.2), 2.7, .32, i % 2 ? 1 : -1); f.ring(P.pal.a, C.clone().setY(B.alt + 1.1), .2, 2.6, .22, { up: true, face: q, w: .1 }); B.an.impulse(rand(-120, 120), rand(-120, 120)); D.ultHit(.035); g.shake(.15); }),
-      [3.0, () => { P.pos.copy(C).addScaledVector(d, -1.2); P.alt = H + 3.4; P.yaw = Math.atan2(d.x, d.z); P.an.play(P.clips.airSlam, { t: .12, rate: .1, blend: .06 }); for (let i = 0; i < 4; i++) f.arc(P.pal, P.at(1), i * 1.6, 1.4, 2 + i * .8, .8); g.audio.noise(.8, .35, 300, 3000, { Q: 1, a: .6 }); g.slow(.55, .4); }],
-      [3.62, () => { P.an.play(P.clips.airSlam, { t: .2, blend: .02 }); lift = 2; g.audio.swing(1); f.speedLines(P.chest(), V(0, 1, 0), P.pal.a, 24); }],
-      [3.78, () => { B.alt = 0; P.alt = 0; for (let i = 0; i < 6; i++) f.arc(P.pal, C.clone().setY(.6 + i * .5), P.yaw, 1.5, 4 + i * .6, .6, 1, -.2); f.crack(C, 6, 7, P.pal.a); f.burst(C.clone().setY(1), P.pal, 2.8); f.ring(P.pal.a, C, .5, 13, .7, { w: .22 }); f.ring('#ffffff', C, .5, 8, .5, { w: .1 }); f.chunks(C, 34, 14); f.puff(C, '#d2c6bc', 20, 2, 8, .6, 1.2); f.tornado(P.pal, C, 4, 7, .8); g.audio.boom(1.5); g.shake(1); g.impact(1, P.pal.hot); g.fov(12); D.ultFinal(.66); }]];
-    return { ev, dur: 4.7, tick: (t, dt) => { if (lift === 1) B.alt = damp(B.alt, H, 3.4, dt); if (lift === 2 && t < 3.78) { B.alt = Math.max(0, B.alt - 40 * dt); P.alt = Math.max(0, P.alt - 58 * dt); } }, cam: t => { if (t < .95) return { pos: P.pos.clone().addScaledVector(d, 2.3 - t * .5).addScaledVector(s, -1).setY(.75), look: P.pos.clone().setY(1.3), fov: 40, kp: 40 }; if (t < 3) { const a = .4 + t * .9; return { pos: C.clone().add(V(Math.sin(a) * 6.4, .8 + B.alt * .8, Math.cos(a) * 6.4)), look: C.clone().setY(B.alt + 1), fov: 54, kp: 14 }; } if (t < 3.62) return { pos: C.clone().addScaledVector(d, 2.2).addScaledVector(s, 1.4).setY(H + 1.2), look: P.at(1.2), fov: 50, kp: 60 }; return { pos: C.clone().addScaledVector(s, 9.5).addScaledVector(d, -2).setY(1.6), look: C.clone().setY(2), fov: 58, kp: 60 }; } };
+  // Wakaze: the palm lands, the sphere grinds, and the gale carries him off
+  wakaze(D, g, P, B, d) {
+    const f = g.fx, s = V(d.z, 0, -d.x), C = B.pos.clone(), ride = B.mounted, O = P.orb || f.rasen(P.pal), home = V(); P.orb = O; let r = .3, want = .5, fly = 0, spin = 0, out = 0, hold = V();
+    const heart = () => B.rig.world('chest'), ev = [
+      [0, () => P.an.play(P.clips.waHit)], [.07, () => { g.audio.boom(.6); g.audio.zap(.6); g.shake(.4); f.star(P.palmL(), P.pal.a, 2.6, .16, 3); D.ultHit(.06, .1); }],
+      ...rows(13, .22, .115, i => { const p = P.palmL().addScaledVector(d, r * .6), a = i * 1.9; want = .42 + i * .022; for (let k = 0; k < 3; k++) { const q = a + k * 2.09, o = s.clone().multiplyScalar(Math.cos(q)).add(V(0, Math.sin(q), 0)); f.sparks(p.clone().addScaledVector(o, r), P.pal.a, 5, 12, { dir: o.applyAxisAngle(d, 1.4), spread: .35, life: .35 }); } f.ring(i % 2 ? '#ffffff' : P.pal.a, p, r, r + 1.5, .24, { up: true, face: d, w: .1 }); B.an.impulse(rand(-90, 90), rand(-60, 60)); if (i % 2) f.puff(P.pos, '#d9cbbd', 2, .4, 3, .3); g.audio.noise(.16, .2, 1200 + i * 160, 3000 + i * 200, { Q: 2 }); g.shake(.1); D.ultHit(.018); }),
+      [1.78, () => { want = .26; g.slow(.45, .32); g.audio.noise(.6, .4, 300, 4200, { Q: 1, a: .4 }); f.speedLines(P.chest(), d, P.pal.a, 20); }],
+      [2.12, () => { fly = ride ? 0 : 1; out = 1; want = 1.15; hold.copy(B.pos); P.an.play(P.clips.waHit, { t: .02 }); if (!ride) B.an.play(B.C.clips.blown || B.C.clips.air, { blend: .06 }); f.crack(P.pos, 3, 5, P.pal.a); f.dustRing(P.pos, 4); f.chunks(P.pos, 16, 9); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : P.pal.a, P.palmL().addScaledVector(d, i * .9), .3, 2.2 + i * .5, .35 + i * .07, { up: true, face: d, w: .16 }); g.audio.boom(.9); g.audio.dodge(1); g.shake(.6); g.impact(.8, P.pal.hot); g.fov(9); D.ultHit(.1, .1); }],
+      [2.92, () => { const p = heart(), q = p.clone().setY(0); fly = 0; want = 3.6; f.burst(p, P.pal, 2.8); f.crack(q, 6, 7, P.pal.a); f.tornado(P.pal, q, 4.4, 8, 1.1); f.ring(P.pal.a, q, .5, 13, .7, { w: .22 }); f.ring('#ffffff', q, .5, 8, .5, { w: .1 }); for (let i = 0; i < 9; i++) f.arc(P.pal, p, rand(6.28), rand(-1.5, 1.5), 3 + i * .28, .55, pick([1, -1]), rand(-.5, .5)); for (let i = 0; i < 24; i++) P.seed(p, 6); f.chunks(q, 34, 14); f.puff(q, '#d2c6bc', 18, 2, 8, .6, 1.2); lights.flash(p, P.pal.a, 24, .8, 2); g.audio.boom(1.5); g.audio.noise(1.4, .5, 300, 2600, { Q: .8, wet: .6 }); g.shake(1); g.impact(1, P.pal.hot, p); g.fov(12); B.alt = 0; B.valt = 0; D.ultFinal(.606); }],
+      [3.2, () => P.endOrb()]];
+    return { ev, dur: 4.0, end: () => P.endOrb(), tick: (t, dt) => {
+      r = damp(r, want, out && want > 3 ? 11 : 6, dt); if (ride && !out) P.alt = damp(P.alt, Math.max(0, heart().y - 1.35), 12, dt); if (ride && out) P.alt = Math.max(0, P.alt - 9 * dt); if (fly) { hold.addScaledVector(d, 9 * dt); const l = Math.hypot(hold.x, hold.z), m = g.arenaR - 1; if (l > m) hold.multiplyScalar(m / l); B.pos.x = hold.x; B.pos.z = hold.z; B.alt = damp(B.alt, .7, 7, dt); B.yaw += 15 * dt; if ((spin += dt) > .05) { spin = 0; f.ring(P.pal.a, heart(), .4, 2.4, .32, { up: true, face: d, w: .12 }); f.puff(B.pos, '#d9cbbd', 2, 1.1, 3, .4); f.speedLines(heart(), d, P.pal.a, 5); } }
+      if (P.orb) { if (t < 2.92) home.copy(out ? heart() : P.palmL().addScaledVector(d, r * .75)); P.orb.set(home, r * (1 + .05 * Math.sin(t * 60)), t < 2.92 ? 1 : Math.max(0, 1 - (t - 2.92) / .28)); lights.flash(home, P.pal.a, 2.5 + r, .1, .8); }
+    }, cam: t => { const m = P.pos.clone().addScaledVector(d, ride ? 1.6 : .7), up = P.alt * .8;
+      if (t < 1.78) return { pos: m.clone().addScaledVector(s, t * .35 - 3.4).addScaledVector(d, -.9 + t * .3).setY(1.15 + up), look: m.clone().setY(1.25 + up), fov: 44, kp: 40 };
+      if (t < 2.12) return { pos: P.pos.clone().addScaledVector(d, .9).addScaledVector(s, -2.2).setY(1.5 + up), look: P.pos.clone().addScaledVector(d, .5).setY(1.36 + up), fov: 42, kp: 60 };
+      if (t < 2.92) return { pos: P.pos.clone().addScaledVector(d, -2.7).addScaledVector(s, 1.7).setY(1.55), look: heart().lerp(P.pos.clone().setY(1.2), .25), fov: 54, kp: 18 };
+      const q = home.clone().setY(0); return { pos: C.clone().lerp(q, .6).addScaledVector(s, 9.2).addScaledVector(d, -3.4).setY(2.1), look: q.addScaledVector(d, -.6).setY(1.9), fov: 58, kp: 60 }; } };
   },
   // he raises the spear and the sun answers in green
   spear(D, g, P, B, d) {

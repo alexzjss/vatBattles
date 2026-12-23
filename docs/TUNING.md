@@ -21,6 +21,10 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 
 `boss.phaseHp` define a vida por fase, `boss.strikePosture` quanto os golpes comuns quebram a postura e `boss.gap` a pausa entre ataques.
 
+## Recuo dos chefes
+
+Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s sem interromper. `POISE` (4 s) é o intervalo mínimo entre dois desequilíbrios causados pelo fim de uma sequência leve, e `brace` (0,6 s) o tempo em que ele não anda para trás depois de um golpe.
+
 ## Câmera
 
 | Valor | Padrão | Efeito |
