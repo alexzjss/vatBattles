@@ -19,7 +19,7 @@ export class Combo {
 export class Duel {
   constructor(g) { this.g = g; this.cool = {}; this.reset(); }
   reset() { this.window = null; this.c?.end?.(); this.c = null; this.r = null; if (this.u) { this.u.end?.(); this.g.cine = false; } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, a0: 0, a1: 0 }; }
-  get partners() { return Object.keys(HEROES).filter(k => k !== this.g.player.id); }
+  get partners() { return this.g.reserve; }
   // ---- chase ----
   open(n) { if (n < 3) this.window = { n, t: 0, max: R.chase.window[n] }; } shut() { this.window = null; }
 
