@@ -59,6 +59,15 @@ export const THEMES = {
   reaper: theme([92, 108, 132], [45, 46, 45, 51, 45, 46, 44, 45], [3, 4, 3, 3, 3, 4, 3, 3], { drums: 'heart', tune: 'lull', lead: 'box', pad: 'choir' }),
   azazel: theme([120, 132, 148], [43, 49, 43, 44, 43, 49, 51, 44], [3, 3, 3, 4, 3, 3, 3, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', chant: 1 }),
   shade: theme([134, 146, 158], [47, 48, 47, 45, 47, 48, 50, 48], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', echo: 1 }),
+  // The Hunts: a quiet camp, then one theme for each creature
+  hunts: theme([80, 80, 80], [45, 53, 48, 43, 45, 53, 50, 52], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'heart', tune: 'lull', lead: 'harp', calm: 1 }),
+  wendigo: theme([128, 138, 150], [43, 44, 43, 41, 43, 44, 46, 44], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', chant: 1 }),
+  serpent: theme([120, 132, 146], [45, 46, 50, 48, 45, 46, 43, 44], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'tribal', tune: 'snake', lead: 'harp', arp: 1 }),
+  thunder: theme([140, 150, 162], [50, 46, 53, 48, 50, 46, 43, 45], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'gallop', tune: 'proud', crash: 2 }),
+  frogman: theme([126, 138, 150], [41, 42, 41, 46, 41, 42, 39, 40], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'heavy', tune: 'snake', pad: 'low' }),
+  piasa: theme([142, 152, 164], [47, 43, 50, 45, 47, 43, 40, 42], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'gallop', tune: 'fanfare', crash: 2 }),
+  primordial: theme([116, 128, 142], [40, 41, 40, 38, 40, 41, 43, 41], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'march', tune: 'chant', pad: 'low', toll: 1 }),
+  raven: theme([146, 156, 170], [46, 47, 46, 42, 46, 47, 49, 47], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', crash: 2 }),
 };
 const of = id => THEMES[id] || BASE;
 export const bpm = (l, id) => l < 1 || l > 3 ? 72 : of(id).bpm[l - 1];

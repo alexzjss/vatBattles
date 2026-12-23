@@ -127,6 +127,26 @@ export const TUNE = {
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
   look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
+  // The Frontier, first part: Rhadamanthus in the mountain. far: share of the damage that arrives when nothing of him is within reach. open: seconds each part stays on the stone. echo: a spirit's blow (lead = seconds to see it coming). fall: health lost going over the edge.
+  judge: { hp: 8200, winAt: .02, steps: [.66, .34], postureDecay: 1.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.7, 1.1], [.5, .85], [.35, .65]], brokenFor: 6, brokenDmg: 1.35, tell: .5, far: .5, headDmg: 1.25, open: { hand: 2.6, parry: 3 }, slam: { r: 2.5, dmg: 18 }, claw: { r: 3.6 }, sentence: { r: 1.5, delay: .95, dmg: 13 }, quake: { back: 5 }, echo: { lead: 1.25, reach: 3.4, hit: 16, self: 18, bolt: 13, dmg: 260, posture: 22 }, bird: { lead: 1.5, w: 2.4, dmg: 17, dmgBack: 420 }, fall: 14, cam: { dist: 6.4, near: 5.0, height: 3.3, look: 3.7, fov: 60 } },
+  // The Frontier, the gate: the Royal Guard and the Executioner (squad.js), one bar each. parried: health a parry takes. beside: share of a blow that reaches the other one.
+  court: { phaseHp: [2100], block: .12, beside: .7, parried: 70, postureDecay: 9, rate: [1.05], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
+  headsman: { phaseHp: [2900], block: .12, beside: .7, parried: 80, postureDecay: 9, rate: [.95], gap: [[.35, .75]], tell: .5, brokenFor: 1 },
+  // The Frontier, the throne room: Sirius. beam: aimed shots of his eyes, back = damage of one sent back. sweep: the line dragged across the floor, arc = radians to each side. cross: lines burnt across the room. throw: out of the window; slip and laser: health lost on the wall.
+  sirius: { hp: 10400, winAt: .02, steps: [.66, .34], postureDecay: 2.4, strikePosture: .42, rate: [1.04, 1.12, 1.2], gap: [[.5, .85], [.32, .6], [.2, .45]], brokenFor: 3.8, tell: .42, beam: { v: 24, dmg: 12, back: 260 }, sweep: { wind: .85, run: 1.0, arc: 1.25, dmg: 17 }, cross: { n: 5, gap: .34, w: 1.3, delay: .9, dmg: 15 }, throw: { dmg: 14, slip: 6, laser: 12 } },
+  // The Hunts. hp: each creature's single bar. brood: the young of the Wendigo (every: seconds between calls, most: alive at once). horse: seconds between rides of the Horseman, what his cut does.
+  hunts: { gap: [[.55, .95]], tell: .46, posture: .46,
+    wendigo: { hp: 5200, brood: { every: 13, most: 2, hp: 34, dmg: 7, speed: 4.6 }, tree: 2.6 }, serpent: { hp: 6200, horse: { first: 7, every: 15, dmg: 260, post: 34 }, regen: 9 },
+    // sorrow, calm: how fast the tears fill and leave; sleep: seconds on the floor
+    mine: { bird: 5600, sorrow: .34, calm: .14, sleep: 2.4 },
+    // frog: his bar; shock: what the water does; wade: share of the walking speed in it; young: the tadpoles; cocoon: blows to open one
+    swamp: { frog: 6000, shock: 18, wade: .72, every: 14, cocoon: 3, young: { hp: 24, dmg: 6, speed: 5.0 } },
+    // piasa: its bar; scales, soft: what a blow keeps on its hide and once it is down; stand: seconds a rod stays lit; shot: what the long shot takes; down: seconds it stays on the ground
+    piasa: { bird: 5000, scales: .55, soft: 1.25, stand: 13, shot: 700, down: 7 },
+    // snow: hp of the old one; hide, chest: what a blow keeps before and under the cold; frost: seconds a stone holds; regrow: until a stone can be taken again. rider, herd: seconds of warning, speed, width, damage (boss: what the herd takes from it)
+    snow: { hp: 6400, hide: .35, chest: 1.9, frost: 9, regrow: 12, first: 14, troopEvery: 26, herdEvery: 30, rider: { warn: 1.1, v: 19, w: 1.3, gap: 1.7, dmg: 15 }, herd: { warn: 2.0, v: 15, dmg: 24, boss: 320 } },
+    // storm: hp of the black bird; half: share of the bar at which the golden one comes; hide, eye: what a blow keeps with the eye shut and open. sky: speed and room of the flight, seconds between bolts, len: seconds of a dive, window: share of it from which a press counts, zap: the golden bird's own shot
+    storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
 export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };

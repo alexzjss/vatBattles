@@ -1,0 +1,22 @@
+// Minnesota, snow out of season: an abandoned cabin with a totem of bones at its door, blue stones that are cold to the bone, three great boulders, and the plain the troop and the herd come across.
+import { Wild, piece, cyl, ball, cone, bar, box, THREE, V, rng, TAU, ADD } from './wild.js';
+export const ORES = [V(-8.6, 0, 3.4), V(8.8, 0, 4.6), V(2.4, 0, -9.6)], BOULDERS = [[-4.6, -3.4, 1.35], [5.4, -1.2, 1.35], [-1.4, 6.2, 1.25]], CABIN = V(-15.2, 0, -12), TOTEM = V(-13.6, 0, -5.2);
+export class Snow extends Wild {
+  make(scene) {
+    this.R = 14.5; this.camR = 16; this.dust = '#e4ecf6'; const R = rng(61), put = (...g) => this.put(...g), WOOD = '#4e3a2c', SNOW = '#e6edf6';
+    this.floor('#cdd8e6', 2); for (let i = 0; i < 110; i++) { const a = R() * TAU, d = R() * 22; this.patch(R() < .5 ? '#e2eaf4' : '#b8c6da', Math.sin(a) * d, Math.cos(a) * d, .4 + R() * 1.6, .3 + R(), 2, .005 + i * 1e-5, R() * 6, 9); }
+    for (let i = 0; i < 120; i++) { const a = R() * TAU, d = 19 + R() * 24, x = Math.sin(a) * d, z = Math.cos(a) * d, h = 6 + R() * 8; if (Math.abs(z) < 5) continue; put(cyl('#3a2a22', h * .04, h * .03, h * .3, x, 0, z, 0, 7)); for (let k = 0; k < 4; k++) { put(cone('#2c4444', h * (.24 - k * .045), h * .3, x, h * (.18 + k * .2), z, 0, 8), cone(SNOW, h * (.15 - k * .03), h * .13, x, h * (.36 + k * .2), z, 2, 8)); } }
+    // the three boulders
+    for (const [x, z, r] of BOULDERS) { this.rocks(R, 1, '#6e7488', () => [x, r * .55, z, r * 1.7, 1.2]); this.rocks(R, 4, '#5c6276', () => { const a = R() * TAU; return [x + Math.sin(a) * r * .7, .3, z + Math.cos(a) * r * .7, r * .7]; }); put(ball(SNOW, r * .7, x, r * 1.25, z, 2, 1.1, .4, 1.1)); }
+    // the cabin, its door hanging
+    { const { x, z } = CABIN, a = .75, c = Math.cos(a), s = Math.sin(a), at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c]; const b = (w, h, d, dx, y, dz, col, m = 0, rz = 0, rx = 0) => { const [px, pz] = at(dx, dz); put(box(w, h, d, px, y, pz, col, m, a, rz, rx)); }; for (let i = 0; i < 9; i++) { const y = .18 + i * .34; b(5.6, .3, .3, 0, y, 1.7, i % 2 ? WOOD : '#5c4634'); b(5.6, .3, .3, 0, y, -1.7, WOOD); b(.3, .3, 3.6, -2.8, y, 0, WOOD); b(.3, .3, 3.6, 2.8, y, 0, WOOD); } b(3.4, .16, 4.6, -1.45, 3.75, 0, SNOW, 2, .5); b(3.4, .16, 4.6, 1.45, 3.75, 0, SNOW, 2, -.5); b(1.3, 2.1, .1, .5, 1.05, 1.95, '#140e0a', 2); b(1.15, 2.0, .12, -.4, 1.0, 2.05, '#6e5238', 0, .16); b(.9, .8, .08, -1.8, 1.7, 1.9, '#0c0e16', 2); b(.7, 4.6, .7, 2.0, 2.3, -1.2, '#6e6a72', 1); }
+    // the totem of bones
+    { const { x, z } = TOTEM; put(cyl(WOOD, .2, .14, 3.4, x, 0, z, 0, 8)); for (let i = 0; i < 4; i++) { const y = .7 + i * .7; put(ball('#e0d8c4', .2 - i * .015, x, y + .2, z + .14, 2, 1, .9, 1.15), ball('#10141c', .05, x + .07, y + .23, z + .34), ball('#10141c', .05, x - .07, y + .23, z + .34)); for (const s of [-1, 1]) put(bar('#e0d8c4', [x, y, z], [x + s * (.8 - i * .1), y + .3, z], .05, .02, 2, 5), bar('#e0d8c4', [x + s * (.45 - i * .05), y + .16, z], [x + s * (.5 - i * .05), y - .25, z + .1], .035, .015, 2, 5)); } for (const s of [-1, 1]) put(bar('#d8ccb0', [x + s * .1, 3.4, z], [x + s * .7, 3.9, z], .07, .04, 2, 5), bar('#d8ccb0', [x + s * .7, 3.9, z], [x + s * .8, 4.6, z + .2], .04, .01, 2, 5)); }
+    this.flush();
+    // the blue stones
+    this.ores = ORES.map(p => { const g = this.grouped(() => { this.rocks(R, 5, '#6e7a94', () => [p.x + R() - .5, .1, p.z + R() - .5, .5 + R() * .4]); for (let i = 0; i < 7; i++) this.put(piece(new THREE.OctahedronGeometry(.14 + R() * .2), i % 3 ? '#7fe0ff' : '#3a8ad8', 7, p.x + (R() - .5) * .9, .3 + R() * .4, p.z + (R() - .5) * .9, R() * 6, R() - .5, R() - .5, .7, 1.7, .7)); }); return g; });
+    this.snow = this.fall(1100, [.86, .92, 1.0], 2.2, .05, .035, [.35, .1]); this.clock = 0;
+    this.sky([{ sun: [.86, .90, 1.06], shade: [.46, .54, .76], deep: [.30, .36, .58], rim: [1.2, 1.3, 1.5], fog: [.62, .68, .80], far: [16, 70, .82], top: [.34, .42, .58], low: [.74, .80, .90], cloud: [.82, .86, .94], cover: .62 }, { sun: [.62, .72, 1.0], shade: [.30, .34, .62], deep: [.18, .20, .44], rim: [.9, 1.5, 1.8], fog: [.24, .30, .46], far: [12, 56, .86], top: [.10, .13, .26], low: [.34, .42, .60], cloud: [.40, .46, .66], cover: .7 }]);
+  }
+  fit(P) { for (const [x, z, r] of BOULDERS) { const dx = P.pos.x - x, dz = P.pos.z - z, d = Math.hypot(dx, dz), m = r * .9 + .35; if (d < m && P.alt < .5) { const k = m / (d || 1); P.pos.x = x + dx * k; P.pos.z = z + dz * k; } } }
+}
