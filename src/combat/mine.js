@@ -89,7 +89,7 @@ export class Pit {
     const g = this.g, P = g.player; if (this.st === 'in') { const t = this.t; if (t < 1.8) return { pos: V(lerp(-3.0, -2.2, t / 1.8), 1.5, lerp(8.6, 5.2, t / 1.8)), look: P.pos.clone().setY(1.2), fov: 50, kp: 4 }; if (t < 3.4) { const u = smooth(1.8, 3.4, t); return { pos: V(lerp(2.4, 1.6, u), .9, lerp(1.6, -.6, u)), look: HOME.clone().setY(.9), fov: 46, kp: 5 }; } const u = smooth(3.4, 6, t); return { pos: V(lerp(2.2, -2.8, u), lerp(.7, 1.0, u), lerp(.2, 1.0, u)), look: HOME.clone().setY(1.9), fov: 54, kp: 5 }; }
     const t = this.et; if (t < 3.2) return { pos: V(1.0, 1.0, 2.9), look: g.boss.pos.clone().setY(.9), fov: 50, kp: 5 }; if (t < 4.6) return { pos: V(2.4, 1.8, -5.4), look: V(0, 1.5, -WALL), fov: 50, kp: 6 }; return { pos: V(1.7, 1.6, Math.max(P.pos.z + 4.2, -8)), look: V(0, 1.4, HOIST.z - 2), fov: 52, kp: 4 };
   }
-  next() { return this.duel ? null : { boss: 'camp', arena: 'camp', retry: 'Try again from the camp' }; }
+  next() { return this.duel ? null : { boss: 'camp', arena: 'warcamp', retry: 'Try again from the camp' }; }
   card() { return { title: 'The mine is quiet', line: 'Inside the plate there was only ice, in the shape of a man.', rows: [['Times his guard was opened', this.opened]], rank: 1 }; }
   dispose() { this.g.player.passing = 0; if (this.g.boss.door) this.g.boss.door.visible = false; }
 }

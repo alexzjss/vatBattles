@@ -102,7 +102,7 @@ export class Camp {
     const g = this.g; if (this.fell) return { pos: V(-1, 2.0, -1.5), look: TOWER.clone().setY(3.2), fov: 60, kp: 4 }; if (this.st === 'in') { const t = this.t, u = smooth(0, 2.2, t), v = smooth(2.0, 3.4, t); return { pos: V(lerp(lerp(4.6, 3.0, u), 2.4, v), lerp(lerp(1.5, 1.9, u), 2.2, v), lerp(lerp(9.5, 8.4, u), -3.6, v)), look: V(lerp(-.6, -.6, u), lerp(3.4, 1.3, v), lerp(-6, 8, v)), fov: 56, kp: 4 }; }
     const t = this.et, u = smooth(2.6, 3.6, t); return { pos: V(lerp(1.4, 2.4, u), lerp(1.0, 1.7, u), lerp(5.5, 2.2, u)), look: V(lerp(-.7, BREACH.x * .8, u), lerp(4.0, 2.9, u), lerp(-6, BREACH.z, u)), fov: lerp(52, 60, u), kp: 4 };
   }
-  next() { return this.g.setup.mode === 'duel' ? null : { boss: 'hooded', arena: 'camp', retry: 'Try again from the Hooded One', tower: this.tower }; }
+  next() { return this.g.setup.mode === 'duel' ? null : { boss: 'hooded', arena: 'warcamp', retry: 'Try again from the Hooded One', tower: this.tower }; }
   card() { return { title: 'The Sun is gone', line: 'The tower still stands.', rows: [['Soldiers beaten', this.downs], ['Tower left', Math.round(this.tower * 100) + '%']], rank: 1 }; }
   render(dt) { const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt); for (const c of this.folk) c.render(dt); }
   dispose() { this.frost.end(); gauges.clear(); if (!this.built) return; this.sq.dispose(); for (const B of this.sq.all) { B.alt = 0; B.job = null; } for (const c of this.folk) c.fig.group.visible = false; this.built = false; }
