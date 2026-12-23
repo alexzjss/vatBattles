@@ -13,6 +13,7 @@ export const MODES = {
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
   kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
+  dragons: { name: 'Battle of the Dragons', text: 'Trent holds an old bridge in the snow. After it, the sky, and the ruins where he fell.', art: 'thomas', foe: 'trent', team: 3, foes: ['trent'] },
   prison: { name: 'The Buried Prison', text: 'Seven turns of stair under an old temple, and something chained at the bottom that walked beside you all the way.', art: 'thomas', foe: 'prison', team: 3, foes: ['prison'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
 };
@@ -44,7 +45,7 @@ export class Front {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = MENU.map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join('');
     if (at === 'story') this.drawStory(); if (at === 'stage') this.drawStages();
-    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'hades', 'theone', 'kansas', 'prison'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
+    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'hades', 'theone', 'dragons', 'kansas', 'prison'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }

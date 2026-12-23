@@ -1,6 +1,6 @@
-// White Thunder. Phase 1: alone, with the White Dragon dagger. Phase 2: on the back of Slash. Format as in omega.js, plus:
-//   at: which part of the dragon strikes   dives: [times] Slash crosses the arena along a marked line   bolts: {t, n, gap} beams of lightning breathed at you
-//   foot: he leaves the saddle for this one and Slash fights from the air. rifts here are thunderbolts that fall where you stand, see C.storm in game.js
+// White Thunder. Phase 1: alone, with the White Dragon dagger. Phase 2: on the back of Charlie. Format as in omega.js, plus:
+//   at: which part of the dragon strikes   dives: [times] Charlie crosses the arena along a marked line   bolts: {t, n, gap} beams of lightning breathed at you
+//   foot: he leaves the saddle for this one and Charlie fights from the air. rifts here are thunderbolts that fall where you stand, see C.storm in game.js
 const arc = (r = 3.1, a = 80) => ({ type: 'arc', r, a }), h = (n, t, dmg, o = {}) => ({ t, n, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = { fin: 1, heavy: 1, s: arc(3.4, 95) }, d = (at, t, dmg, o = {}) => ({ t, at, kind: 'p', dmg, hand: at === 'clawL' ? 'L' : 'R', s: arc(4.3, 70), ...o });
 const near = (a, stop = 1.85, v = 12) => a.map(([x, y]) => [x, y, stop, v]);
 export const TROVAO_ATTACKS = {

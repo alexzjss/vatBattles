@@ -6,7 +6,7 @@ export const CHAPTERS = [
   { id: 'echo', foe: null, name: 'The Second Thunder', text: 'A cave built from the memories of others.' },
   { id: 'hades', foe: 'guardian', name: 'Claws of Hades', text: 'Down the river Styx, to the City of the Falling Star.' },
   { id: 'one', foe: 'square', art: 'fighters/one/splash.webp', name: 'The One', text: 'A city under one ruler, and the hero in a blue cape who guards him.' },
-  { id: 'dragons', foe: null, name: 'Battle of the Dragons', text: 'Snow, ruins, and two dragons above the city.' },
+  { id: 'dragons', foe: 'trent', name: 'Battle of the Dragons', text: 'Snow, ruins, and two dragons above the city.' },
   { id: 'kansas', foe: 'kansas', name: 'The House in Kansas', text: 'Three floors, covered windows, salt on the floor.' },
   { id: 'prison', foe: 'prison', name: 'The Buried Prison', text: 'Seven turns down, under an old temple.', art: 'campaign/prison.webp' },
   { id: 'beast', foe: null, name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.' },
