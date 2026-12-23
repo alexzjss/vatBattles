@@ -4,12 +4,12 @@
 import { V, rand, yawDir } from '../core/math.js';
 import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
 export const RULES = {
-  cost: { special: 40, cancel: 15 }, charge: { rate: 34, wind: .18, extraDamage: 1.25 },
+  cost: { special: 40, cancel: 15 }, charge: { rate: 17, wind: .3, extraDamage: 1.35 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
-  // stamina: what a dodge and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
-  stamina: { max: 100, dodge: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
-  awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2, energy: 4 }, grab: { range: 2.5, cool: 5 }, assist: { cool: 16 },
-  combo: { keep: 1.7, scaleFrom: 8, scaleBy: .025, least: .5 },
+  // stamina: what a dodge, a leap where one only runs, and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
+  stamina: { max: 100, dodge: 40, leap: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
+  awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2 }, grab: { range: 2.5, cool: 7 }, assist: { cool: 16 },
+  combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
   clash: { cool: 11, press: .062, push: .27, perPhase: .05, time: 6, win: 190, lose: 20 }, rush: { cool: 24, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },
   ult: { cost: 100, range: 11, dmg: 560 },
@@ -26,11 +26,12 @@ export const SHAPE = {
   rapier: from({ l1: poke(1), l2: poke(1), l3: poke(1.7), l4: cut(.95), heavy: poke(2.4), brk: fist(1.3), blast: poke(2.4), riposte: [poke(2.2), cut(.95, 1, { life: .3 })], exec: [poke(1.4), poke(1.4), cut(1, 1, { life: .5 })] }),
   drill: from({ l1: poke(1.5), l2: poke(1.5), l3: cut(.08), l4: DOWN, heavy: poke(2.8), brk: fist(1.7), blast: poke(2.8), run: poke(1.8), retreat: poke(1.3), riposte: [poke(2.4), DOWN], exec: [cut(.08), poke(1.8), cut(1.5, 1, { life: .5 })] }),
   hatchet: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.25), l4: DOWN, heavy: cut(.12, 1, { life: .34 }), brk: fist(1.6), blast: kick(.2, 1, 2.2), run: cut(.95), riposte: [cut(.25), cut(.95, 1, { life: .3 })], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .5 })] }),
+  maul: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.08), l4: DOWN, heavy: cut(1.5, 1, { life: .38, pitch: -.3 }), brk: fist(1.8), blast: cut(.08, 1, { life: .34 }), riposte: [cut(.08), DOWN], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .55 })] }),
   karate: from({ l1: fist(.8), l2: fist(1), l3: fist(1.4), l4: kick(.15, 1, 1.3), heavy: kick(.1, 1, 2, { life: .32 }), brk: fist(1.5), launch: kick(-1.45, -1, 1.4), sweep: BOOT, blast: fist(2.4), riposte: [fist(1.8), kick(.15, 1, 1.6)], exec: [fist(1.4), kick(.15, 1, 1.5), fist(2.6)] }),
   brawl: from({ l1: fist(1), l2: fist(1.2), l3: fist(1.4), l4: fist(1.8), heavy: fist(2.4), brk: fist(1.7), launch: fist(1.7), sweep: BOOT, blast: fist(2.6), riposte: [fist(1.8), fist(2)], exec: [fist(1.5), fist(1.6), fist(2.8)] }),
   sambo: from({ l1: fist(.8), l2: fist(1.1), l3: fist(1.1), l4: fist(1.7), heavy: kick(.12, 1, 2, { life: .32 }), brk: fist(1.5), launch: fist(1.6), sweep: BOOT, blast: fist(2.4), run: fist(1.3), riposte: [fist(1.8), fist(1.6)], exec: [fist(1.5), fist(1.5), fist(2.6)] }),
 };
-const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, karate: .92, brawl: 1.05, sambo: 1 };
+const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
 /** moves everyone has, in the shape of his weapon */
 const shared = (k, S) => ({
   // --- finishers: light, light, heavy and so on
@@ -45,6 +46,21 @@ const shared = (k, S) => ({
   retreat: { hits: [{ t: .18, dmg: 24 * k, post: 4, react: 'poke', ...S.retreat }], cancel: .4, reach: 1.2, back: 7.5, next: 1 },
   chase: { hits: [], cancel: 9 }, airSlam: { hits: [], cancel: 9 },
 });
+/** four light blows and a heavy one: each hero ends his string his own way, whatever he carries */
+const FINALE = {
+  shinkai: (k, S) => ({ ki: 1, clip: 'finale', name: 'Afterimage', reach: 3.2, cancel: 1.22, inv: [.40, .62], hits: [{ t: .46, dmg: 34 * k, post: 6, react: 'break', heavy: 1, hs: .10, ...S.l3 }, { t: 1.02, dmg: 54 * k, post: 8, react: 'blast', heavy: 1, hs: .15, range: 9 }], ev: [
+    [.10, (P, g, B, f) => { f.glint(P.tip(), P.pal.hot, 1.3); g.audio.tone(1800, 2300, .3, .10, 'sine', { wet: .8 }); }],
+    [.455, (P, g, B, f) => { const d = P.toBoss(), a = P.chest(); for (let i = 0; i < 4; i++) P.fig.ghost(i % 2 ? P.pal.b : P.pal.a, .3 + i * .08); P.far = near(P, B) > 5; }],
+    [.48, (P, g, B, f) => { if (P.far) return; const d = P.toBoss(), a = P.chest(), L = near(P, B); P.pos.addScaledVector(d, L + 2.3); const r = Math.hypot(P.pos.x, P.pos.z), lim = g.arenaR - .7; if (r > lim) { P.pos.x *= lim / r; P.pos.z *= lim / r; } const b = P.pos.clone().setY(1.2); for (let i = 0; i < 4; i++) f.bolt(a, b, i ? P.pal.a : '#ffffff', i ? .05 : .13, .28 + i * .04, .5); f.scar('cut', B.pos, 2.6, P.pal, P.yaw); f.speedLines(a, d, P.pal.a, 14); g.audio.zap(1); P.trail.clear(); }],
+    [1.0, (P, g, B, f) => { const c = B.pos.clone(); for (let i = 0; i < 5; i++) f.bolt(c.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), c.clone().add(V(rand(-.6, .6), .05, rand(-.6, .6))), i % 2 ? P.pal.a : '#ffffff', .13, .32, 1.1); f.burst(B.rig.world('chest'), P.pal, 1.7); f.crack(c, 2.6, 4, P.pal.a); g.audio.thunder?.(.7); g.shake(.4); }]] }),
+  mikhail: (k, S) => ({ ki: 1, clip: 'finale', name: 'Rising gale', reach: 3, cancel: 1.12, hits: [{ t: .32, dmg: 18 * k, post: 3, react: 'light', ...S.l1 }, { t: .50, dmg: 18 * k, post: 3, react: 'light', ...S.l2 }, { t: .82, dmg: 52 * k, post: 9, react: 'blast', heavy: 1, hs: .14, ...S.l4 }], ev: [
+    [.30, (P, g, B, f) => f.arc(P.pal, P.at(.7), P.yaw, .3, 2.6, .34)], [.48, (P, g, B, f) => f.arc(P.pal, P.at(1.2), P.yaw, -.3, 3.0, .34, -1)],
+    [.80, (P, g, B, f) => { const c = B.pos.clone(), d = P.toBoss(); f.tornado(P.pal, c, 2.6, 6, .9); for (let i = 0; i < 6; i++) f.arc(P.pal, c.clone().setY(.4 + i * .42), i * 1.2, rand(-.3, .3), 1.8 + i * .28, .42, i % 2 ? 1 : -1); f.burst(B.rig.world('chest'), P.pal, 1.6); f.dustRing(c, 3.2); f.scar('cut', c.addScaledVector(d, .6), 2.2, P.pal, P.yaw); g.audio.noise(.7, .35, 300, 2800, { Q: 1, wet: .5 }); g.shake(.35); }]] }),
+  thomas: (k, S) => ({ ki: 1, clip: 'finale', name: 'Rotten ground', reach: 3, cancel: 1.10, hits: [{ t: .60, dmg: 50 * k, post: 11, react: 'break', heavy: 1, hs: .15, ...S.l4 }, { t: .82, dmg: 40 * k, post: 6, react: 'blast', heavy: 1, hs: .08, range: 5 }], ev: [
+    [.20, (P, g, B, f) => { f.ring(P.pal.a, P.pos, 3, .3, .34, { w: .12 }); f.puff(P.pos, P.pal.b, 4, .9, 1.2, 1.6); }],
+    [.59, (P, g, B, f) => { const c = B.pos.clone(); f.crack(c, 4, 6, P.pal.a); f.dustRing(c, 3.6); f.chunks(c, 18, 9); g.audio.boom(1); g.shake(.5); }],
+    [.80, (P, g, B, f) => { const c = B.pos.clone(); f.burst(c.clone().setY(1), P.pal, 1.8); f.pillar(c, P.pal, 1.1, 8, .6); for (let i = 0; i < 26; i++) f.nrm.emit({ p: c.clone().setY(.1), v: V(rand(-3.4, 3.4), rand(6, 14), rand(-3.4, 3.4)), life: rand(.6, 1.1), s: rand(.10, .26), s1: .04, g: 19, d: .4, c: i % 3 ? P.pal.a : P.pal.b, t: 1, floor: true }); g.addPool(c, 2.2, 4.5); g.audio.noise(.7, .35, 1800, 300, { Q: 1 }); }]] }),
+};
 const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead = (P, d) => P.pos.clone().addScaledVector(yawDir(P.yaw), d);
 /** moves that belong to the hero, whatever he carries: names and costs in gear.js. Shinkai's Thunder Step is older than this table and lives in player.js (skillStep) */
 const OWN = {
@@ -60,5 +76,5 @@ const OWN = {
     windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
 /** every art of hero id with style mv */
-export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...OWN[id] });
+export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...(FINALE[id] ? { finale: FINALE[id](K[mv], SHAPE[mv]) } : {}), ...OWN[id] });
 export { near, ahead };

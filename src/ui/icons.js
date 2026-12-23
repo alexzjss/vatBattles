@@ -5,6 +5,12 @@ const P = {
   blade: '<path d="M6 41C30 38 42 26 43 5c-6 14-16 22-31 25 5 0 9-1 13-3-5 6-11 10-19 14z"/><path d="M4 26c9-1 16-5 20-13-6 5-12 8-20 9z" opacity=".7"/>',
   orb: '<circle cx="24" cy="24" r="8"/><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M24 5a19 19 0 0 1 18 13M43 27a19 19 0 0 1-13 15M22 43A19 19 0 0 1 6 31M5 21A19 19 0 0 1 17 6"/><path d="M36 17a14 14 0 0 1 0 14M12 31a14 14 0 0 1 0-14" stroke-width="2.4"/></g>',
   sword: '<path d="M43 4 40 17 20 36l-8-8L31 8z"/><path d="m7 25 16 16-3 3-6-5-7 6-4-4 6-7-5-6z"/>',
+  maul: '<path d="m27 17-22 22 4 4 22-22z"/><path d="m24 8 8-5 13 13-5 8-4-2-2 3-11-11 3-2z"/>',
+  hook: '<path d="M30 6a7 7 0 1 1-1 13l1 12a11 11 0 0 1-21 4l-3-10 9 7-4 1a6 6 0 0 0 12-2l-1-13a7 7 0 0 1 8-12zm1 4a3 3 0 1 0 .1 0z"/><path d="M33 8c10 4 12 20 7 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  pick: '<path d="m24 18-19 23 4 3 19-23z"/><path d="M6 10c12-9 28-5 38 14l-8-5-6 6-10-9 5-6c-6-2-13-2-19 0z"/>',
+  cloudblade: '<path d="M44 4C32 8 20 20 12 32l5 5C28 27 39 16 44 4z"/><path d="m7 33 9 9M11 38l-6 7" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><path d="M22 14c-4-5-12-2-9 3 2 3 6 1 4-1M36 28c6 1 7 9 1 9-4 0-4-5-1-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  saber: '<path d="M44 3 41 14 21 34l-3-3-2-6 5 1L34 9z"/><path d="m10 28 11 11-3 3-3-3-6 6-5-5 6-6-3-3z"/><path d="M45 20l-6 6M30 4l-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  buckler: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 0 .1 0zm0 6a15 15 0 1 1-.1 0z"/><circle cx="24" cy="24" r="7"/>',
   rifle: '<path d="M46 12 24 24l-2 6-5 1-3 5-9 6-3-6 9-9 6-8L45 9z"/><path d="m22 13 13-6 2 3-13 7z"/>',
   bolt: '<path d="M29 3 9 27h12l-4 18 22-27H26z"/>',
   indra: '<path d="M43 4 38 19 21 33l-7-7L28 9z"/><path d="m9 27 12 12-3 3-5-4-5 5-4-4 5-6-3-4z"/><path d="M33 24l6 4-7 4 8 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -31,6 +37,8 @@ const P = {
   drill: '<path d="M46 2 31 27l-9-9z"/><path d="m20 20 9 9-3 4-10-10z"/><path d="m14 22 12 12c-2 7-9 8-13 4s-4-12 1-16z"/><path d="M12 37 4 45" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m29 13 7 7M34 9l5 5" stroke="var(--ink)" stroke-width="2"/>',
   rapier: '<path d="M44 3 20 30l-2-2z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 25c9-3 17 5 14 14M10 33c4-2 7 1 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m18 30-9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="41" r="4"/>',
   hatchet: '<path d="m33 9-26 32 4 3 26-32z"/><path d="M27 8c5-6 10-6 13-5l-1 5c5 3 7 9 5 18-3-4-7-6-12-5l-3-4 3-4z"/><path d="m27 12-9-3 5 8z"/>',
+  alice: '<path d="M24 14c4 0 6 3 6 7l-1 8 4 13h-5l-4-9-4 9h-5l4-13-1-8c0-4 2-7 6-7z"/><circle cx="24" cy="8" r="4.4"/><path d="M13 12A19 19 0 0 0 8 34M35 36a19 19 0 0 0 5-22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="m18 8-8 1 5 7zM30 40l8-1-5-7z"/>',
+  cyclone: '<path d="M3 19h10l5 3v8l-5 4H3z"/><path d="M22 19c3 4 3 10 0 14M29 14c5 7 5 17 0 24M37 8c7 10 7 26 0 36" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path d="M23 26h20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 5"/>',
   none: '<path d="M14 23h20v2H14z" opacity=".6"/>',
 };
 export const icon = k => `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${P[k] || P.none}</svg>`;

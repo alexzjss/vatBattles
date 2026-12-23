@@ -45,9 +45,9 @@ Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com 
 - **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
 - **Passo**: tem `dist`, `gone`, `safe` e `next`.
 
-`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença.
+`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença. `cool` é a espera, em segundos, até usar de novo; `once: 1` limita a um uso por combate.
 
-`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`). Sem `form`, o herói não se transforma. A cena usa a animação `forma` dele, em `src/anim/heroPoses.js`.
 
 ## Chefe
 
@@ -71,7 +71,7 @@ Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(â
 
 Uma batalha pode continuar em outro lugar, com outro chefe: `next()` da `task` devolve `{ boss, arena, drop }` e `Game.shift()` faz a troca, mantendo vida, energia e tempo. Os outros chefes da batalha vão em `then`, para carregarem junto. O exemplo é `src/combat/azazel.js`.
 
-A batalha dos dragões fica inteira em `src/combat/trent.js` (golpes, `task` e registro), com o cenário em `src/world/bridge.js`. `breath: [de, até]`, num golpe, é o tempo em que ele enche os pulmões; `volley()` põe flechas no ar e as solta uma a uma. `src/characters/wyrm.js` é o Dragão Negro provisório: o corpo do Charlie em outra cor.
+A batalha dos dragões tem três arquivos: `src/combat/trent.js` (a ponte, e os golpes de Trent), `src/combat/sky.js` (no ar) e `src/combat/keep.js` (as ruínas, com Cronos). Os cenários são `src/world/bridge.js`, `heights.js` e `keep.js`. `fighters/trentface` é o Trent sem o elmo, da mesma receita, e só aparece no fim. Uma `task` com `ult()` recebe o botão do supremo antes do herói; é assim que os quatro são chamados. `entering` diz se a entrada ainda corre, para quem dirige a câmera a luta toda. `breath: [de, até]`, num golpe, é o tempo em que ele enche os pulmões; `volley()` põe flechas no ar e as solta uma a uma. `src/characters/wyrm.js` é o Dragão Negro provisório: o corpo do Charlie em outra cor.
 
 Herói montado: `saddle(P, dragão, passo)`, em `src/combat/mount.js`, prende um `Player` à sela, troca o passo dele pelo da `task` e deixa os clipes tocarem só da cintura para cima; `unseat(P)` desfaz. A luta aérea inteira está em `src/combat/sky.js`, com os números em `TUNE.sky`, e o cenário em `src/world/heights.js`. `keys`, na `task`, troca a lista de botões da tela.
 
@@ -88,6 +88,12 @@ Chefe gigante: `big` (tamanho dos sinais na mão; ele não pode ser lançado, ag
 Distorção da imagem: `g.fx.lens.add(ponto, raio, força, duração)` (`src/vfx/lens.js`) entorta o que está na tela em volta de um ponto do mundo. `Limb` (`src/characters/limb.js`) mostra só um braço de um lutador em outro lugar. Palavras novas entram em `WRIT`, em `src/world/seals.js`, como contornos SVG. Os três são usados em `src/combat/crono.js`.
 
 Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao osso `fwR` em `forge/fighters/mamon.js`, sem `weapon`. O rastro e o brilho dele saem de `edgeAt()`, em `src/combat/mamon.js`. `marks`, em `face`, desenha marcas no rosto por cima da pintura.
+
+Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
+
+Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
+
+A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a mais de uma batalha. Com o sabre: `shadeClips` e a guarda `SH` (`src/anim/shadeClips.js`). Sem ele: `fig.steel(false)` e a guarda `SHB`. `seal(id)` na `task` recusa uma skill (devolve o motivo) e `fizzle(id)` mostra a recusa; `dark: 1` no registro troca fogo e faíscas por fuligem. Fogo de cenário: `tongues()`, em `src/world/parlor.js`.
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 

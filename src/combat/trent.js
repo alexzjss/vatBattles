@@ -1,6 +1,6 @@
 // Battle of the Dragons, first part: Trent on the bridge. He is White Thunder in a black helmet, and he breathes through it: the breath is the clock of the fight.
 // TRENT_ATTACKS: format of attacks.js with cues, plus breath: [from, to] he fills his lungs for the heavy cut that follows; a heavy blow in that time chokes it.
-// Crossing: the task (names in ritual.js). Its bar is his breath. When his health reaches winAt he calls the Black Dragon, and for now the battle stops there.
+// Crossing: the task (names in ritual.js). Its bar is his breath. When his health reaches winAt he calls the Black Dragon, and the battle goes on in the air (sky.js) and in the ruins (keep.js).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, lerp, rand, smooth, yawDir, wrap, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { charlieOf, wyrmOf, saddle, unseat } from './mount.js';
 import { trentClips, TR } from '../anim/trentClips.js';
@@ -116,6 +116,6 @@ export class Crossing {
   dispose() { this.g.hud.dark(false); if (this.wy) this.wy.group.visible = false; if (this.sl) this.sl.group.visible = false; unseat(this.g.player); for (const d of [...this.darts]) d.end(); this.g.arena.red = 0; }
 }
 export const TRENT = {
-  battle: 1, then: ['wyrm', 'fallen', 'cronos', 'trentface', 'kaiser', 'shinkai', 'thomas', 'mikhail'], task: Crossing, attacks: TRENT_ATTACKS, clips: trentClips, stance: TR, style: { freq: 1.1, stride: .40, lean: 5 }, tune: TUNE.trent, opener: [[], ['step', 'held'], ['hail', 'step']], special: 'hail', fallback: 'lunge', counter: ['surge', 'step', 'exhale'], aura: [1.4, .10, .14], glow: .05, warm: '#ffb8a8', eye: 1.75, arena: 'bridge', blade: 1, storm: 1,
+  battle: 1, legs: ['heights', 'keep'], then: ['wyrm', 'fallen', 'cronos', 'trentface', 'kaiser', 'shinkai', 'thomas', 'mikhail'], task: Crossing, attacks: TRENT_ATTACKS, clips: trentClips, stance: TR, style: { freq: 1.1, stride: .40, lean: 5 }, tune: TUNE.trent, opener: [[], ['step', 'held'], ['hail', 'step']], special: 'hail', fallback: 'lunge', counter: ['surge', 'step', 'exhale'], aura: [1.4, .10, .14], glow: .05, warm: '#ffb8a8', eye: 1.75, arena: 'bridge', blade: 1, storm: 1,
   title: 'Battle of the Dragons', vs: '#4a0a14', phases: [['On the bridge, in the snow', 'Trent'], ['His breath quickens', 'Red Thunder'], ['Something circles above', 'The Black Shadow']], win: ['', ''], lose: ['The bridge is his', ['Listen to the helmet. A long breath means the heavy cut comes next: strike him hard while he draws it, or parry the cut.', 'Arrows glint gold before they leave. A parry sends them back to him.', 'When arrows surround you, stay calm: they leave one at a time, and each can be parried.']],
 };

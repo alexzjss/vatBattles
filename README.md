@@ -24,14 +24,16 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
-| Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
+| Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
-| Carregar energia (segure) | LT | L2 | R |
-| Supremo (energia cheia) | Direcional ▼ | ▼ | V |
-| Despertar (vida baixa ou energia cheia) | Direcional ▲ | ▲ | T |
+| Carregar aura (segure) | LT | L2 | R |
+| Supremo (aura cheia) | Direcional ▼ | ▼ | V |
+| Transformação de Shinkai e Mikhail (vida baixa ou aura cheia) | Direcional ▲ | ▲ | T |
 | Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
+
+Estes são os padrões. Em **Controls**, no menu principal ou na pausa, dá para trocar qualquer botão do teclado, do mouse e do controle. Se o botão já tinha dono, os dois trocam de lugar e a tela avisa. A escolha fica salva no navegador, os nomes mudam também durante a luta, e **Restore defaults** desfaz tudo. Esc sempre pausa.
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
 
@@ -44,9 +46,9 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
-| Charge (segure), Grab | Carregar energia e agarrar |
+| Charge (segure), Grab | Carregar aura e agarrar |
 | Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
-| Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
+| Ultimate, Transform, Partner 1 e 2 | Supremo, transformação (Shinkai e Mikhail) e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
 ## Modos
@@ -54,18 +56,19 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Menu | Modo | Heróis | Chefes |
 |---|---|---|---|
 | Campaign | Capítulos, na ordem | até 3 | o do capítulo |
-| Duel | Duel | 1 | 1 |
+| Duel | Duel | 1 | 1, qualquer um do jogo (inclusive os das batalhas), no cenário que escolher |
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
-| Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
-| The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite. e depois no céu, sobre os dragões. Falta a última parte |
-| Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
+| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
+| Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
+| Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
-O caminho é título, menu, capítulo ou modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+O caminho é título, menu, capítulo ou modo, personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Arte
 
@@ -80,9 +83,40 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 | Leve, leve, lado + pesado | Rasteira |
 | Leve x3, pesado | Arremessa. Esquiva quando o anel aparecer persegue e rebate, até 3 vezes |
 | Leve x3, trás + pesado | Tempestade de cortes |
+| Leve x4, pesado | Final próprio do herói: Shinkai atravessa o chefe e o raio cai depois, Mikhail corta três vezes e solta um tornado, Thomas racha o chão e abre um gêiser de ácido |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 
+### Um chefe que aprende
+
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Charlie, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
+
+### O último fôlego
+
+Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última frase e dá tudo em um ataque só dele, uma vez por luta. Durante o ataque ele não pode ser ferido: dourado se apara, vermelho se esquiva. Quem sobrevive o encontra de guarda aberta, e o próximo golpe encerra. Sair sem levar nada dá a mesma aura de uma aparada perfeita. Se um parceiro assume no meio, o ataque recomeça para ele.
+
+| Chefe | Golpe | O que fazer |
+| --- | --- | --- |
+| Cronos | The Twelfth Stroke | Os ponteiros varrem o pátio cada vez mais rápido; a última badalada é um soco, apare |
+| Omega | Black Sun | O sol negro empurra para fora; chegue perto dele antes que caia |
+| White Thunder | Judgement of Babel | Não pare de andar, depois fique entre as linhas |
+| Omega, no ritual | The Serpent Closes | Os anéis fecham de fora para dentro; esquive através deles |
+| Azazel | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
+| Azazel, em Kansas | Nobody Leaves the Table | Fileira por fileira, ache a abertura; depois a luz apaga e ele vem por trás |
+| The One | Red Sky | Corra do olhar, saia de baixo quando ele cair |
+| Shadow of Evil | Six Shadows | Seis cortes, um de cada lado; apare |
+| The Guardian | Every Chain at Once | Uma onda de cada poste, depois os dois punhos |
+| Cronos, em Hades | No Distance | Apare os punhos dourados, saia do chão vermelho |
+| Mamon | With Both Hands | Fique entre as linhas; apare o corte final |
+
+### Recomeçar da fase
+
+Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a abertura e com a vida cheia. Vale para todos os chefes, inclusive no meio de uma sequência de oponentes.
+
 ### Skills e equipamentos
+
+**Transformação.** Shinkai vira Forma Dourada e Mikhail, Forma Prateada, cada um com sua cena: olhos, energia juntando, estouro e pose. O chefe espera, e um botão de ataque pula direto para o estouro. Thomas não tem transformação.
+
+Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
@@ -94,62 +128,98 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
+| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
+| Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
+| Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
+O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+
+| Acessório | Efeito |
+|---|---|
+| Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
+| Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
+| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+
+O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
 
 **Shinkai** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
 | Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance |
 | Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata |
-| Passo Trovejante | 14 | Some e reaparece na direção escolhida, intocável |
+| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável |
 | Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo |
 | Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial |
-| Soco da Dualidade | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
-| Thunder Step, Raijin Circle, Raijin Lance | 40 | Os especiais do estilo dele |
+| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
+| Thunder Step, Raijin Circle, Raijin Lance | 35 | Os especiais do estilo dele |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de energia dourada em seis cortes rápidos.
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de aura dourada em seis cortes rápidos.
 
 **Thomas** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
-| Chute Doentio | 20 | Chute brutal. Soma 1 de Doença |
+| Chute Doentio | 32 | Chute brutal. Soma 1 de Doença |
 | Inconsciência | 45 | 12 s de golpes bem mais fortes |
-| Esquiva Doentia | 6 | Salto muito rápido. Soma 1 de Doença |
-| Suplex | 15 | Agarra e crava no chão. Soma 1 de Doença |
+| Esquiva Doentia | 12 | Salto muito rápido. Soma 1 de Doença |
+| Suplex | 28 | Agarra e crava no chão. Soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
-| Soco da Dualidade | 50 | O mesmo do Shinkai |
+| Soco da Dualidade | 55 | O mesmo do Shinkai |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
 **Mikhail** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
 | Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
 | Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
-| Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 20 | Um giro que solta um redemoinho e o carrega |
-| Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |
+| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe |
+| Corrente de Vento | 28 | Um giro que solta um redemoinho e o carrega |
+| Tentáculo de Vento | 30 | Três chicotadas de vento a até 4 m |
 | Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
-| Canhão de Aura | 35 | Esfera de energia disparada de longe |
+| Canhão de Aura | 35 | Esfera de aura disparada de longe |
 | Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
-| Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
+| Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
+
+Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
+
+- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
+- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere de novo no caminho. Volta em 6 s.
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
-A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+A barra de **aura** paga skills, supremo e despertar. A luta começa com 20 de 100, e ela só volta de quatro jeitos: segurando o botão de carregar (17 por segundo, parado e levando 35% mais dano), acertando golpes comuns (1 no leve, 3 no pesado), com tiros do rifle (3) ou com um parry perfeito (8). Skills, supremos, esquivas e o despertar não devolvem nada.
 
-Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Pesados, finalizações e habilidades têm o efeito completo.
+A barra amarela é a **estamina**: a esquiva gasta 40 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,14 s da esquiva são invencíveis (um pouco mais no Easy, um pouco menos no Hard), e a câmera lenta só vem se o golpe chegar nos primeiros 0,08 s. Esquivas seguidas protegem 25% menos e gastam 25% mais cada uma, até você ficar 1 s sem esquivar ou desviar de um golpe de verdade.
+
+Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Um pesado sem carga também só o desequilibra de tempos em tempos (3,2 s); carregado, tem o efeito completo.
 
 Os itens e seus números estão em `src/combat/gear.js`, e o que cada um faz em `src/combat/kit.js`.
 
-Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de aura. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão, e por 3 s quase nada o desequilibra. Quem se levanta encostado na parede sai para o meio da arena e contra-ataca, e um segundo arremesso na parede em menos de 8 s não o atordoa. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+
+## Como os chefes pensam
+
+Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas, golpes que perseguem, e golpes segurados por um instante ou fintas para pegar a esquiva cedo demais. O brilho do aviso nunca mente: ele só aparece quando o golpe vem mesmo. A dificuldade muda a frequência e a rapidez dessas respostas.
+
+| Chefe | Estratégia |
+|---|---|
+| Cronos | Cola em você e contra-ataca |
+| Ômega | Espera fora do seu alcance e entra quando você erra |
+| Trovão Branco | Nunca larga; montado, ataca e passa |
+| Azazel | Segura você na distância do chicote e fecha o chão |
+| Guardião | Preso, pune quem fica parado |
+| Cronos jovem | Foge de perto e escreve de longe |
+| Mamon | Provoca, espera o golpe e aparece atrás |
+| The One | Anda para cima e agarra |
+| Sombra do Mal | Alcance e emboscada |
+
+Tudo isso está em `src/combat/mind.js` (`MINDS`).
 
 ## Estilos de luta dos chefes
 
@@ -174,10 +244,11 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 - De tempos em tempos um guarda vai atrás de um civil, e a barra Civilians fica vermelha. Qualquer golpe nele salva o civil.
 - Cada guarda derrubado solta um civil, que corre para o restaurante. Cada perda baixa a nota; perder todos é derrota.
 
-**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há duas formas de derrubá-lo:
+**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há três formas de derrubá-lo:
 
 - **Apare o raio dos olhos**, que volta nele. Se ele mirar um civil, fique ao lado dele para receber o raio no lugar.
 - **Guie o mergulho para um monumento.** A faixa no chão segue você e fica dourada quando termina na estátua ou na torre do sino. Esquive, e ele bate sozinho, com a guarda quebrada.
+- **Agarre a capa.** Aperte agarrar quando ele passar no mergulho. Ele sobe com o herói pendurado, e os dois trocam golpes no céu: aperte o botão certo quando cada anel fechar. Três acertos em quatro, contando o último, e ele é jogado na praça; com menos, a capa escapa da mão.
 
 **O Caçador** chega no primeiro voo. O botão do segundo parceiro passa a ser dele até o fim da batalha, a cada 20 s: no ar, ele laça o The One e o puxa para o chão; no chão, abre a guarda com a armadura e injeta uma seringa que o deixa lento e o impede de voar por 10 s.
 
@@ -216,15 +287,47 @@ A 30% de vida ele invoca o Dragão Negro, e o herói chama Charlie, o Dragão Br
 
 No fim da barra, acerte o golpe pesado quando o anel fechar. Errar devolve um pouco de vida a ele. Quem perde no céu recomeça do céu.
 
-A volta às ruínas ainda não existe: a batalha termina aí, com um aviso na tela. O capítulo da campanha segue como "Coming soon".
+**De volta às ruínas.** Trent luta com uma defesa emprestada por Cronos, que ajuda do alto de uma torre e não pode ser atingido.
+
+- **Defesa**: enquanto a barra `Defence` está de pé, ele quase não sente os golpes e nada o derruba. Golpes, parries e a respiração quebrada a desgastam.
+- **Os quatro juntos**: com a barra no fim, o botão do supremo chama os outros três heróis. É um anel para cada um, com o botão dele: Kaiser pesado, Mikhail leve, Thomas esquiva, Shinkai parry. Acertando os quatro, a defesa quebra e Trent fica aberto por 15 s. Errando um, a barra volta a 45%.
+- **Rachaduras**: linhas vermelhas correm pelo chão e depois se abrem.
+- **Vultos** (segunda fase em diante): saem da neve e agarram. Um golpe desfaz cada um, e o parry também. Preso, aperte sem parar antes do corte de Trent.
+- **Onda de luz** (terceira fase): sai da torre. Passe por ela com a esquiva, ou a tela fica branca por um instante.
+
+No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrota. Quem perde pode recomeçar da última parte ou da fase em que caiu.
+
+### The House in Kansas
+
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+
+**Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
+
+- **A mesa** separa os dois. Uma esquiva passa por cima dela. A 76% de vida ela se parte, e a 48% não sobra nada no meio da sala.
+- **O sal** segura o sangue: dentro de um dos quatro círculos, os tentáculos e o estrangulamento não pegam. Cada círculo aguenta três vezes.
+- **As cadeiras** que ele atira podem ser aparadas e voltam nele.
+- **A casa também é sua.** O botão de agarrar joga a cadeira mais próxima ou um dos quatro lampiões do chão, que deixa óleo queimando embaixo dele. Enquanto ele escuta, perto da mesa, o mesmo botão a vira de lado: nenhum tentáculo passa por ela, até ceder depois de cinco pancadas.
+- **O som** guia as fileiras de tentáculos e o cerco: quando ele escuta, fique parado.
+- **O lampião se apaga** de tempos em tempos. Os passos dele aparecem como anéis no chão, e ele golpeia onde ouviu você por último. Dê alguns passos e pare, para ele errar, ou apare quando os olhos se abrirem. Andar demais faz uma tábua ranger.
+- **O braço.** A 22% ele agarra um herói pela garganta. Thomas segura o fio de sangue, e vento, trovão e fogo atacam o braço esticado, um botão para cada. Dois acertos em três acabam a luta.
+
+**Parte 3, a Sombra do Mal.** A sombra do próprio herói se levanta, vestida de armadura.
+
+- **A barreira** anula fogo, vento e raio: skills de elemento, supremo e rifle não funcionam. Valem golpes, agarrão, contragolpe, parceiros e as skills do corpo (Chute Doentio, Suplex, Clareza, Inconsciência, Cintilação e os passos de defesa).
+- **A mancha** no chão é ela. Quando para, o sabre sobe: apare.
+- **O eco**, a partir de 72% de vida: um vulto vermelho repete o último corte pouco depois. Apare duas vezes.
+- **O teto** cai em pedaços, com um círculo de aviso, e encostar nas paredes queima.
+- **O fogo** também a queima. Leve a luta para perto de uma parede em chamas: por 9 s os cortes dela não deixam eco e ela sofre 30% mais dano.
+
+Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 ## Chefes
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
-| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Ele se rende |
+| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
 ### Ritual of Ouroboros
 
@@ -308,6 +411,10 @@ O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/SHADERS.md](docs/SHADERS.md) e [docs/TUNING.md](docs/TUNING.md).
 
+## Som
+
+Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de luta, ficam em `src/core/audio.js`, os instrumentos em `src/audio/synth.js` e a trilha orquestral em `src/audio/score.js`. Cada chefe tem um tema em `THEMES`, com a chave igual ao id dele: andamento por fase, acordes, percussão, instrumento solista e melodia. Chefe novo sem entrada toca o tema base.
+
 ## Teste automático
 
 `tools/bot.mjs` joga o duelo inteiro sem tela. Precisa do servidor na porta 5199 (`npx vite --port 5199`) e do Playwright.
@@ -316,7 +423,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

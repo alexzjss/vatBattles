@@ -137,6 +137,10 @@ export class Skies {
   }
   next() { return { boss: 'fallen', arena: 'keep', retry: 'Try again from the ruins', drop: 1 }; }
 
+  /** taken up again in phase n, with the sky as it was then */
+  get entering() { return !!this.staged_; }
+  resume(n) { const A = this.g.arena; A.red = [0, .3, 1][n]; A.speed = [1, 1.4, 1.9][n]; this.rest = 1.6; this.window = null; this.y = 0; }
+
   // ---- the clock ----
   step(dt) {
     const g = this.g; this.seat(); this.t += dt; if (g.over) { this.flyShots(dt); if (g.over !== 'exit' && !this.window) this.hang(this.t); return; }

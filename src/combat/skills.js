@@ -2,12 +2,12 @@
 import { V, clamp, yawDir, rand } from '../core/math.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { StormBlade } from '../vfx/stormblade.js';
-import { SKILLS, FORMS, ILL, SICK } from './skillset.js'; import { HEROES } from './tuning.js';
+import { SKILLS, FORMS, ILL, SICK, GALE } from './skillset.js'; import { HEROES } from './tuning.js';
 export { SKILLS, FORMS, ILL };
 const AZRAEL = { core: 'vec3(1.05,.55,.0),vec3(1.5,1.15,.12)', glow: 'vec3(.95,.34,.0)', long: 1.05, wide: 1.9, solid: 1 };
 const TRACE = { a: '#ff4a5a', b: '#5a0018', hot: '#ffd0d0', style: 3 };
 export const Skills = {
-  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.curT = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
+  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.curT = 0; this.cools = {}; this.gust = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
   has(id) { return !!this.kit?.skills.includes(id); },
   on(id) { return this.buff?.[id] > 0; },
   /** the form he is in, if any */
@@ -31,11 +31,11 @@ export const Skills = {
   /** what slot i does now: a form may lend it another skill */
   slot(i) { return this.form?.slots?.[i] || this.kit?.skills[i] || null; },
   /** why this skill cannot start now, or nothing */
-  refuse(id) { const S = SKILLS[id], D = this.g.duel; if (!S) return ''; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
+  refuse(id) { const S = SKILLS[id], D = this.g.duel; const shut = this.g.task?.seal?.(id); if (shut) return shut; if (!S) return ''; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; if (S.once && this.used?.has(id)) return S.name + ': once per fight'; if (this.cools[id] > 0) return S.name + ' is not ready'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
   /** already paid for: see kitKeys in kit.js */
   castSkill(id) {
-    const S = SKILLS[id], g = this.g; this.fall_ill(S); if (S.dist) return this.startStep(id); if (id === 'absorve') { this.absorbT = S.window; this.coolA = S.cool; return this.startParry(); }
-    if (S.art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; return this.startArt(id, { name: S.name, ...S.art }); }
+    const S = SKILLS[id], g = this.g; if (S.once) (this.used ||= new Set()).add(id); if (S.inv) this.inv = Math.max(this.inv, S.inv); this.fall_ill(S); if (S.dist) return this.startStep(id); if (id === 'absorve') { this.absorbT = S.window; this.coolA = S.cool; return this.startParry(); }
+    if (S.cool) this.cools[id] = S.cool; if (S.art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; return this.startArt(id, { name: S.name, ...S.art }); }
     this.set('cast', S.clip); this.casting = id; g.hud.call(S.name, this.pal.a); g.audio.tone(180, 820, .35, .2, 'sawtooth'); g.fx.ring(this.pal.a, this.pos, 2.2, .3, .3);
   },
   fall_ill(S) { if (!S.sick) return; this.sick = Math.min(ILL.max, this.sick + S.sick); this.sickT = ILL.heal; this.g.fx.puff(this.chest(), '#7a1a3a', 4, .3, 1.8, 1, .5); },
@@ -51,6 +51,23 @@ export const Skills = {
   cast_incons() { const g = this.g, f = g.fx; f.ring('#ffffff', this.pos, 7, .3, .5, { w: .1 }); f.burst(this.chest(), SICK, 1); f.crack(this.pos, 2.6, 5, TRACE.a); f.dustRing(this.pos, 3); g.audio.boom(.9); g.audio.bell(); g.shake(.4); g.impact(1, '#ffffff'); g.slow(.4, .3); },
   cast_clareza() { const g = this.g; this.foresee = 1; g.hud.call(SKILLS.clareza.name, this.pal.a); g.fx.glint(this.rig.world('head', V()), '#ffffff', 1.5); g.fx.ring('#ffffff', this.chest(), .2, 3.4, .5, { up: true, face: this.toBoss(), w: .06 }); g.audio.tone(900, 1800, .4, .2, 'sine', { wet: .8 }); },
   cast_dente() { const g = this.g, f = g.fx, S = SKILLS.dente, c = this.field = this.pos.clone().setY(0); f.tornado(this.pal, c, 1.5, 3.2, .5); f.ring(this.pal.a, c, .5, S.r, .5, { w: .16 }); f.dustRing(c, 4); g.audio.noise(1, .45, 250, 2400, { Q: 1, a: .2 }); g.shake(.35); },
+  /** Alice: the wind deals the turns again. The foe loses the one he was taking and comes last, partners are ready at once */
+  cast_alice() {
+    const g = this.g, f = g.fx, B = g.boss, p = this.pos.clone().setY(0), c = this.chest(), S = SKILLS.alice, d = this.toBoss(); g.clearHazards(); this.gust = 0;
+    if (B.st === 'attack' && B.movable) B.react('break', d, { force: 1 }); B.late = Math.max(B.late, S.late); if (B.st === 'idle') B.wait = Math.max(B.wait, B.t + S.late); g.duel.cool.a0 = g.duel.cool.a1 = 0;
+    f.gyre(GALE, p, V(0, 1, 0), 2.6, 5.6, 1.3); f.burst(c, GALE, .8); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, p, .4, 4.5 + i * 3, .45 + i * .13, { w: .14 }); for (let i = 0; i < 6; i++) f.arc(GALE, p.clone().setY(.35 + i * .32), i * 1.9, rand(-.25, .25), 2.2 + i * .35, .5, i % 2 ? 1 : -1); for (let i = 0; i < 30; i++) this.seed(c, 5); this.shreds(c, 26, 7); f.dustRing(p, 5); f.crack(p, 3, 5, this.pal.b); f.gyre(GALE, B.pos.clone().setY(0), V(0, 1, 0), 1.6, 3.4, .8);
+    this.fig.flash(this.pal.hot, .3, 9); lights.flash(c, GALE.a, 9, .6, 1.6); g.audio.noise(1.5, .5, 220, 3000, { Q: .9, a: .1, wet: .5 }); g.audio.bell(); g.audio.boom(.8); g.shake(.5); g.impact(.9, this.pal.hot, c); g.slow(.45, .35);
+  },
+  /** strips of blue and silver carried by the wind */
+  shreds(p, n, sp) { for (let i = 0; i < n; i++) this.g.fx.nrm.emit({ p: p.clone().add(V(rand(-.4, .4), rand(-.5, .5), rand(-.4, .4))), v: V(rand(-1, 1), rand(-.1, .9), rand(-1, 1)).multiplyScalar(sp), life: rand(.6, 1.2), s: rand(.08, .2), s1: .03, g: 1.5, d: 1.6, w: rand(-9, 9), c: ['#2f62d8', '#16308c', '#e8ecff'][i % 3], t: 2 }); },
+  /** Alice: of the blows that would land, every other one meets only wind */
+  astray() { if (!this.on('alice')) return false; const S = SKILLS.alice; if (this.gust++ % S.miss) return false; const g = this.g, f = g.fx, d = this.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(rand() < .5 ? -1 : 1), c = this.chest(); this.inv = Math.max(this.inv, .25); this.vel.addScaledVector(s, 8); this.fig.ghost('#ffffff', .4); this.fig.ghost(this.pal.b, .3); for (let i = 0; i < 3; i++) f.arc(this.pal, c.clone().setY(c.y - .3 + i * .3), this.yaw + i * 2, rand(-.3, .3), 1.8 + i * .3, .3, i % 2 ? 1 : -1); f.ring(this.pal.a, c, .2, 2.4, .28, { up: true, face: d, w: .16 }); this.shreds(c, 5, 4); g.audio.dodge(1); g.hud.call('Miss', this.pal.a, 1); return true; },
+  /** Alice: he and the partner trade places. The hero comes out of the wind behind the foe; returns where he stood, or nothing when he cannot leave */
+  changePlaces() {
+    const g = this.g, f = g.fx, B = g.boss; if (g.arena.track || !['move', 'attack', 'heavy', 'dodge', 'parry', 'charge', 'cdash', 'riposte'].includes(this.st) || this.alt > .1) return null; const was = this.pos.clone().setY(0), d = this.toBoss(), gap = B.mounted ? 4.2 : 2.2 + B.girth * 1.2, lim = Math.min(g.arenaR, g.arena.rim || 99) - 1.1;
+    const to = [0, .8, -.8, 1.6, -1.6].map(a => B.pos.clone().setY(0).addScaledVector(d.clone().applyAxisAngle(V(0, 1, 0), a), gap)).find(q => Math.hypot(q.x, q.z) < lim); if (!to) return null;
+    const leave = q => { f.gyre(GALE, q, V(0, 1, 0), 1.2, 2.8, .5); f.ring(this.pal.a, q, .3, 2.6, .3, { w: .2 }); this.shreds(q.clone().setY(1.1), 9, 5); }; this.fig.ghost(this.pal.a, .5); this.fig.ghost('#ffffff', .3); leave(was); f.speedLines(was.clone().setY(1.2), d, this.pal.a, 14); this.toMove(); this.pending = null; this.pos.copy(to); this.vel.set(0, 0, 0); const n = this.toBoss(); this.yaw = Math.atan2(n.x, n.z); this.trail.clear(); for (const c of this.fig.cloths) c.ready = false; this.inv = Math.max(this.inv, .5); leave(to); g.audio.vanish(); g.audio.noise(.4, .3, 500, 3000, { Q: 1 }); return was;
+  },
   /** Clareza: the first blow that would land is not there any more */
   slipFirst() { if (!this.on('clareza') || !this.foresee) return false; this.foresee = 0; this.inv = Math.max(this.inv, .45); this.perfectDodge(); this.vel.addScaledVector(yawDir(this.yaw + 1.57), rand() < .5 ? -9 : 9); return true; },
   /** Absorver Carga: the blow goes into the arm and waits for the next special */
@@ -70,13 +87,13 @@ export const Skills = {
   suplexStep(dt, t) {
     const g = this.g, B = g.boss, f = g.fx, hit = .58, d = yawDir(this.yaw); this.vel.set(0, 0, 0);
     if (!this.fired) { if (B.st !== 'held') return this.toMove(); const k = clamp((t - .2) / (hit - .2)), a = k * k * (3 - 2 * k) * Math.PI; B.pos.copy(this.pos).addScaledVector(d, Math.cos(a) * .95); B.alt = Math.sin(a) * 1.15; B.vel.set(0, 0, 0); B.yaw = this.yaw + Math.PI; if (t > .22 && !this.up) { this.up = 1; B.an.play(B.C.clips.blown, { blend: .12 }); g.audio.swing(1); f.dustRing(this.pos, 1.8); }
-      if (t >= hit) { this.fired = 1; this.up = 0; const w = d.clone().negate(); B.pos.copy(this.pos).addScaledVector(w, 1.3); this.strike(120, 14, { heavy: 1, range: 5, hs: .16 }); if (B.st === 'held') { B.st = 'idle'; B.alt = .12; B.react('spike', w, { force: 1, dmg: 60 }); } f.burst(B.pos.clone().setY(.6), SICK, 1.6); f.crack(B.pos, 4, 6, SICK.a); f.chunks(B.pos, 20, 10); g.impact(.8, SICK.hot); g.shake(.6); g.fov(6); } }
+      if (t >= hit) { this.fired = 1; this.up = 0; const w = d.clone().negate(); B.pos.copy(this.pos).addScaledVector(w, 1.3); this.strike(110, 14, { heavy: 1, range: 5, hs: .16 }); if (B.st === 'held') { B.st = 'idle'; B.alt = .12; B.react('spike', w, { force: 1, dmg: 60 }); } f.burst(B.pos.clone().setY(.6), SICK, 1.6); f.crack(B.pos, 4, 6, SICK.a); f.chunks(B.pos, 20, 10); g.impact(.8, SICK.hot); g.shake(.6); g.fov(6); } }
     if (t > 1) this.toMove();
   },
 
   // ---- every step of the clock ----
   skillTimers(dt) {
-    const g = this.g, B = g.boss, f = g.fx; if (this.hidden && this.st !== 'passo') this.unhide(); if (this.lifted && !(this.st === 'art' && this.art.lift)) { this.alt = Math.max(0, this.alt - 9 * dt); if (!this.alt) this.lifted = 0; } if (this.prop && this.st !== 'art') this.dropProp(); this.tint(); this.absorbT = Math.max(0, this.absorbT - dt); this.coolA = Math.max(0, this.coolA - dt); if (g.cine || g.over) return;
+    const g = this.g, B = g.boss, f = g.fx; if (this.hidden && this.st !== 'passo') this.unhide(); if (this.lifted && !(this.st === 'art' && this.art.lift)) { this.alt = Math.max(0, this.alt - 9 * dt); if (!this.alt) this.lifted = 0; } if (this.prop && this.st !== 'art') this.dropProp(); this.tint(); this.absorbT = Math.max(0, this.absorbT - dt); this.coolA = Math.max(0, this.coolA - dt); for (const k in this.cools) this.cools[k] = Math.max(0, this.cools[k] - dt); if (g.cine || g.over) return;
     for (const id in this.buff) if (this.buff[id] > 0 && (this.buff[id] -= dt) <= 0) { this.buff[id] = 0; if (this.st === 'dead' || this.st === 'exec') continue; g.hud.call(SKILLS[id].name + ' fades', '#d9cfc4', 1); f.sparks(id === 'indra' ? this.tip() : this.chest(), this.pal.a, 12, 5); }
     if (this.sick) { if (this.hp > ILL.floor) this.hp = Math.max(ILL.floor, this.hp - ILL.drain * this.sick * dt); if ((this.sickT -= dt) <= 0) { this.sick--; this.sickT = ILL.heal; } }
     const C = this.form?.current; if (C && (this.curT -= dt) <= 0) { this.curT = C.every; if (B.hittable && this.pos.distanceTo(B.pos) < C.r) { B.damage(C.dmg, .6, { quiet: 1 }); f.bolt(this.chest(), B.hitPoint(this.pos), this.pal.a, .035, .16, .4); } }
@@ -100,6 +117,7 @@ export const Skills = {
     if (this.on('cintila') && Math.random() < .5) limb(['haL', 'foL', 'upL'], .012); if (this.form?.twice) limb(['shL', 'shR', 'foL', 'foR', 'chest', 'head'], .024);
     if (this.form?.reflex && this.vel.length() > 3) this.fig.ghost(this.pal.b, .22); if (this.stored && Math.random() < .3 * this.stored) limb(['haL', 'foL'], .02);
     if (this.sick && Math.random() < .12 * this.sick) f.puff(this.chest(), '#7a1a3a', 1, .4, .6, 1, .8);
+    if (this.on('alice')) { const q = rand(6.28), r = rand(.8, 1.5), p = this.pos.clone().add(V(Math.sin(q) * r, this.alt + rand(.1, 1.9), Math.cos(q) * r)); f.add.emit({ p, v: V(Math.cos(q) * 5, rand(.4, 1.6), -Math.sin(q) * 5), life: .7, s: .07, s1: .02, c: Math.random() < .5 ? '#ffffff' : this.pal.a, pow: 1.6, d: .6 }); if (Math.random() < .4) f.arc({ ...this.pal, hot: this.pal.b }, this.pos.clone().setY(this.alt + rand(.15, 1.5)), q, rand(-.2, .2), rand(1.1, 1.7), .4, Math.random() < .5 ? 1 : -1); if (Math.random() < .3) this.shreds(p, 1, 1.6); if (Math.random() < .12) this.fig.ghost(this.pal.b, .18); }
     if (this.on('dente')) { const R = SKILLS.dente.r, a = rand(6.28), q = R * Math.sqrt(Math.random()), p = this.field.clone().add(V(Math.sin(a) * q, rand(.1, 1.8), Math.cos(a) * q)); f.add.emit({ p, v: V(Math.cos(a) * 3.4, rand(.3, 1.2), -Math.sin(a) * 3.4), life: 1, s: .07, s1: .03, c: this.pal.a, pow: 1.5, d: .4 }); if (Math.random() < .12) f.arc({ ...this.pal, hot: this.pal.b }, this.field.clone().setY(rand(.08, .3)), a, 0, R * rand(.75, 1), .5); if (Math.random() < .3) f.ring(this.pal.a, this.field, R, R * .97, .7, { w: .1, pow: 3 }); }
   },
 };

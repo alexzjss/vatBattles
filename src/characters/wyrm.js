@@ -1,4 +1,4 @@
-// The Black Dragon. For now it borrows the body of Charlie (dragon.js) in black, larger, without a saddle: enough to be seen in the sky and to answer a call. Its own shape and its fight come with the second part of the battle.
+// The Black Dragon. For now it borrows the body of Charlie (dragon.js) in black, larger, without a saddle: enough until it has a shape of its own.
 import * as THREE from 'three'; import { Dragon, REST } from './dragon.js'; import { V, damp, dampAngle, lerp } from '../core/math.js';
 const PAINT = { '#efedf2': '#1d1a26', '#d5d1dc': '#14121b', '#262329': '#4a0f1a', '#3a353d': '#2c0a12', '#d19a3a': '#6f7488', '#a8752a': '#4d5164', '#8f8894': '#5a1220', '#c4bfcb': '#3a0c17', '#ff4a2a': '#d8101e' };
 const D2R = Math.PI / 180;
