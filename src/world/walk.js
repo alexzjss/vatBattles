@@ -1,7 +1,7 @@
 // The way into a battle: a stretch of road with nobody to fight, a few corners off it, and things worth a look. One road per place in roads/, all of them built on what is here.
 // walk(Base) keeps the light, the sky and the colours of an arena and puts a road under them instead of its floor. A road gives trail (its shape), finds (what can be examined), lay (its geometry), and pass (what happens as somebody goes by).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { box, pools } from './kit.js'; import { celEnv, prep, G } from '../render/cel.js'; import { V, rng, clamp, damp, smooth } from '../core/math.js';
+import { box, bit, tube, pools } from './kit.js'; import { celEnv, prep, G } from '../render/cel.js'; import { V, rng, clamp, damp, smooth } from '../core/math.js';
 /** where every road begins and ends; it runs along -z */
 export const START = 56, END = -48;
 /** Keeps a walker on the road. mid(z), half(z): its middle and half its width. nooks: [z, side, depth, length], a corner to one side. solids: [x, z, r]. rise(z): height of the road, never under 0
@@ -47,3 +47,18 @@ export const walk = Base => class extends Base {
 };
 /** something that eases from one value to another and can be started over */
 export class Ease { constructor(v = 0, r = 4) { this.v0 = v; this.r = r; this.reset(); } reset() { this.v = this.to = this.v0; } step(dt) { return this.v = damp(this.v, this.to, this.r, dt); } }
+
+/** a dragon that goes over a road: its shadow on the ground (A.fly) and the beast itself above (A.beast). top, under, body: its colours. s: its size */
+export function dragon(A, add, top, under, body, s = 1.9) {
+  const w = [[0, 2.6], [.30, 1.7], [.42, .9], [1.6, 1.5], [3.6, 1.9], [5.4, .9], [4.4, .7], [3.6, -.1], [2.6, .2], [1.7, -.6], [.5, -.3], [.26, -1.6], [.10, -3.6], [0, -4.4]], o = new THREE.Shape(); [...w, ...w.slice(1, -1).reverse().map(([x, y]) => [-x, y])].forEach(([x, y], i) => o[i ? 'lineTo' : 'moveTo'](x, y));
+  const m = A.fly = new THREE.Mesh(new THREE.ShapeGeometry(o).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;void main(){gl_FragColor=vec4(.12,.09,.18,.46*k);}' })); m.renderOrder = 1; m.visible = false; A.scene.add(m);
+  const b = A.beast = add(new THREE.Mesh(mergeGeometries([bit(new THREE.ShapeGeometry(o).rotateX(-Math.PI / 2), top, 2), bit(new THREE.ShapeGeometry(o).rotateX(Math.PI / 2), under, 2, 0, -.05, 0, Math.PI), tube([V(0, 0, 4), V(0, 0, 1), V(0, 0, -2), V(0, .2, -3.6)], t => .1 + .5 * Math.sin(Math.min(1, t * 1.2) * Math.PI * .8), body, 2, 14, 7)]), A.mat), false); b.visible = false; b.scale.setScalar(s); A.size = s;
+}
+/** nobody over the road yet */
+export function calm(A) { A.over_ = 0; A.at = -1; A.felt = 0; if (A.fly) A.fly.visible = A.beast.visible = false; }
+/** every time the walker goes past one of the gates (z), it goes over: first the shadow, then the wind */
+export function overhead(A, P, g, dt, gates, dust) {
+  const z = P.pos.z, s = A.size; if (A.over_ < gates.length && z < gates[A.over_]) { A.over_++; A.at = 0; A.from = z; A.felt = 0; g.audio.roar?.(); }
+  if (A.at < 0) return; const t = A.at += dt, u = t / 2.6; if (u > 1) { A.at = -1; A.fly.visible = A.beast.visible = false; return; } const Z = A.from + 24 - u * 62, X = A.track.mid(Z) + Math.sin(u * 3) * 1.5 - 1, y = A.track.rise(clamp(Z, END, START)); A.fly.visible = A.beast.visible = true; A.fly.position.set(X, y + .12, Z); A.fly.scale.setScalar(s * .7); A.fly.material.uniforms.k.value = smooth(0, .15, u) * smooth(1, .8, u); A.beast.position.set(X - 3, y + 15 + Math.sin(u * 5), Z - 5); A.beast.scale.set(s * (.8 + .2 * Math.cos(t * 9)), s, s);
+  if (Math.abs(Z - z) < 5 && !A.felt) { A.felt = 1; g.shake(.45); g.audio.noise(.9, .3, 500, 160, { Q: .7, a: .2, wet: .4 }); g.fx.puff(P.pos.clone().setY(.1), dust, 6, .5, 4, .6); }
+}

@@ -90,3 +90,26 @@ export function twister(x, z, h = 62, fire = 0) {
   const n = 40, k = 30, P = [], U = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const t = i / n, a = j / k * TAU, r = 1.5 + Math.pow(t, 2.1) * h * .44 + t * 3; P.push(Math.sin(a) * r, t * h, Math.cos(a) * r); U.push(j / k, t); if (i < n && j < k) { const q = i * (k + 1) + j; I.push(q, q + 1, q + k + 1, q + 1, q + k + 2, q + k + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { uTime: G.uTime, f: { value: fire } }, vertexShader: 'varying vec2 v;uniform float uTime;void main(){v=uv;vec3 p=position;p.x+=sin(uv.y*4.-uTime*.8)*3.4*uv.y+sin(uTime*.23)*4.*(1.-uv.y);p.z+=cos(uv.y*3.-uTime*.6)*2.*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: `varying vec2 v;uniform float uTime,f;${NOISE}void main(){float a=v.x*6.2832-uTime*(2.2-v.y)-v.y*7.;vec2 q=vec2(sin(a),cos(a));float n=fbm(q*1.6+vec2(0.,v.y*7.-uTime*.4)),s=smoothstep(.45,.47,n)*.5+smoothstep(.57,.59,n)*.5;vec3 c=mix(mix(vec3(.045,.060,.115),vec3(.16,.030,.018),f),mix(vec3(.170,.215,.330),vec3(1.0,.33,.08),f),s);float e=smoothstep(.36,.44,n+.32*(1.-v.y))*smoothstep(1.,.72,v.y);if(e<.02)discard;gl_FragColor=vec4(c,e*.94);}` })); m.position.set(x, -2, z); m.frustumCulled = false; m.renderOrder = -2; return m;
 }
+
+/** Battle of the Dragons: the citadel that the stronghold was only the gate of, on a crag behind the mountain. Centred on 0, its rock from y -46, its highest point about y 78 */
+export function citadel() {
+  const g = [], R = rng(31), WALL = '#465173', PALE = '#66739a', DEEP = '#2c3452', ROOF = '#232a44', SNOW = '#aab9da', RED = '#c2101e', IRON = '#191d30';
+  const crag = (x, y, z, r, h) => { const c = new THREE.ConeGeometry(r, h, 11, 5).toNonIndexed(), p = c.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(1)).join(), t = .5 - p.getY(i) / h; m[k] ||= [(R() - .5) * r * .5 * t, (R() - .5) * h * .1 * (t > .02 && t < .98), (R() - .5) * r * .5 * t]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } c.translate(x, y + h / 2, z); c.computeVertexNormals(); g.push(prep(c, '#353e60', 2)); };
+  // a tower: shaft, two ledges, buttresses, windows awake or not, and a spire or a broken head
+  const tower = (x, y, z, w, h, spire) => {
+    g.push(box(w, h, w * .8, x, y + h / 2, z, WALL, 2)); for (const k of [.55, .93]) g.push(box(w * 1.18, h * .025 + .4, w, x, y + h * k, z, PALE, 2));
+    for (const s of [-1, 1]) g.push(box(w * .2, h * .9, w * .2, x + s * w * .5, y + h * .45, z + w * .36, DEEP, 2));
+    for (let i = 0; i < Math.round(h / 7); i++) for (let k = -1; k <= 1; k += 2) { const lit = R() < .42; g.push(box(w * .10, 1.7 + R(), .3, x + k * w * .18, y + 6 + i * 6.4 + R(), z + w * .41, lit ? RED : IRON, lit ? 7 : 2)); }
+    if (spire) g.push(bit(new THREE.ConeGeometry(w * .78, h * .42, 4).rotateY(Math.PI / 4), ROOF, 2, x, y + h * 1.21, z), bit(new THREE.ConeGeometry(w * .36, h * .18, 4).rotateY(Math.PI / 4), SNOW, 2, x, y + h * 1.345, z), bar(V(x, y + h * 1.4, z), V(x, y + h * 1.56, z), .25, .06, PALE, 2, 5));
+    else { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, q = 1 + R() * R() * w * .9; g.push(box(w * .3, q, w * .24, x + Math.sin(a) * w * .36, y + h + q / 2 - .1, z + Math.cos(a) * w * .3, i % 2 ? WALL : DEEP, 2)); } g.push(box(w * .8, .7, w * .6, x, y + h + .3, z, SNOW, 2)); }
+  };
+  const wall = (x0, x1, y, z, h) => { g.push(box(x1 - x0, h, 4, (x0 + x1) / 2, y + h / 2, z, DEEP, 2), box(x1 - x0, .9, 4.8, (x0 + x1) / 2, y + h, z, SNOW, 2)); for (let x = x0 + 1; x < x1; x += 3.2) if (R() < .75) g.push(box(1.6, 1.6, 4.2, x, y + h + 1.2, z, WALL, 2)); for (let x = x0 + 4; x < x1 - 2; x += 8) g.push(box(1.3, h * .7, 1, x, y + h * .35, z + 2.4, WALL, 2)); };
+  for (const [x, y, z, r, h] of [[0, -46, -4, 40, 62], [-30, -46, 4, 24, 50], [32, -46, 0, 26, 54], [-52, -46, 2, 18, 46], [54, -46, -6, 20, 40], [8, -46, 12, 22, 40]]) crag(x, y, z, r, h);
+  wall(-34, 36, 6, 8, 12); wall(-24, 24, 17, 0, 11);
+  tower(0, 14, -6, 15, 44, false); tower(-13, 14, -2, 7, 33, true); tower(12, 14, -4, 8, 40, true); tower(-27, 6, 6, 8, 25, false); tower(27, 6, 5, 7, 31, true); tower(-36, 4, 9, 6, 18, true); tower(38, 4, 8, 7, 17, false); tower(2, 24, -12, 6, 48, true);
+  g.push(arch(7, 9, 3, 0, 6, 9.4, 0, PALE, 2, 2), bit(new THREE.PlaneGeometry(7, 12), RED, 7, 0, 11.5, 10.2));
+  // one tower stands alone on its own rock, tied to the rest by a stair of arches and two chains
+  crag(-58, -46, 6, 13, 56); tower(-58, 8, 6, 8, 30, true); for (let x = -50; x < -36; x += 6.6) g.push(arch(5, 7, 3, x, 2, 5, 0, WALL, 2, .9)); g.push(box(22, 1.1, 3.6, -46.5, 14, 6.6, PALE, 2));
+  for (const [a, b] of [[V(-55, 33, 8), V(-14, 42, 2)], [V(29, 33, 8), V(56, 6, 8)], [V(-12, 44, 3), V(-33, 20, 10)]]) for (let i = 0; i < 26; i++) { const p = i / 26, q = (i + 1) / 26, at = t => a.clone().lerp(b, t).setY(lerp(a.y, b.y, t) - Math.sin(t * Math.PI) * 6); g.push(bar(at(p), at(p + (q - p) * .8), .38, .38, IRON, 2, 5)); }
+  return g;
+}
