@@ -11,3 +11,15 @@ export class Horse extends Creature {
   }
   animate() { const t = this.t * 13.5, g = this.gallop; this.legs.forEach(({ L, K }, i) => { const front = i < 2, a = t + (front ? 0 : 2.6) + (i % 2) * .7; L.rotation.x = Math.sin(a) * .85 * g; K.rotation.x = Math.max(0, front ? Math.sin(a + 1.9) : -Math.sin(a + 1.2)) * (front ? 1.4 : -1.2) * g; }); this.tor.position.y = 1.18 + Math.abs(Math.sin(t * .5 + .6)) * .14 * g; this.tor.rotation.x = Math.sin(t + 1) * .07 * g; this.head.rotation.x = Math.sin(t) * .12 * g; this.tail.rotation.x = .2 + Math.sin(t) * .18 * g; }
 }
+
+/** the Squonk: warts, skin two sizes too big and eyes that never stop. It wants to be left alone */
+export class Squonk extends Creature {
+  constructor() {
+    super({ out: .010 }); this.body.scale.setScalar(1.3); const c = '#8d8a78', d = '#6a6458', p = '#a9a08a'; const B = this.tor = this.joint(this.body, 0, .5, 0);
+    this.part([S.ball(c, .46, 0, 0, 0, 1.05, .85, 1.15, 1), S.ball(p, .34, 0, -.12, .2, 1, .8, 1, 1), ...[0, 1, 2, 3].map(i => S.ball(i % 2 ? d : c, .30 - i * .02, 0, .12 - i * .13, -.12 - i * .1, 1.7 - i * .12, .26, 1.3, 1)), ...Array.from({ length: 22 }, (_, i) => S.ball(i % 3 ? d : '#59523f', .03 + (i % 4) * .012, Math.sin(i * 2.4) * .4 * (.6 + (i % 5) * .1), Math.cos(i * 1.7) * .3 + .05, -Math.abs(Math.cos(i * 2.4)) * .42 - .05, 1, 1, 1, 1, 6))], B);
+    const H = this.head = this.joint(B, 0, .2, .42); this.part([S.ball(c, .25, 0, 0, 0, 1.15, .9, .95, 1), S.ball(d, .12, 0, -.08, .2, 1.2, .8, .9, 1), ...[-1, 1].flatMap(s => [S.ball('#e8f2ff', .085, s * .11, .05, .19, 1, 1.15, .8, 8), S.ball('#24384c', .05, s * .11, .03, .25, 1, 1.2, .5, 7), S.ball(d, .1, s * .11, .13, .19, 1.15, .42, .9, 1), S.ball(p, .09, s * .25, -.02, -.02, .35, 1.5, 1, 1), S.ball('#8fd0ff', .02, s * .12, -.09, .25, 1, 2.6, 1, 7)])], H);
+    this.legs = [[.24, .2], [-.24, .2], [.24, -.24], [-.24, -.24]].map(([x, z]) => { const L = this.joint(this.body, x, .26, z); this.part([S.rod(d, [0, 0, 0], [0, -.2, .02], .09, .06, 1), S.ball(d, .08, 0, -.22, .05, 1, .5, 1.4, 1)], L); return L; });
+    this.point('head', H); this.point('chest', B); this.walk = 0;
+  }
+  animate() { const t = this.t, w = this.walk; this.tor.position.y = .5 + Math.sin(t * 3.2) * .02 + Math.abs(Math.sin(t * 11)) * .09 * w; this.tor.scale.y = 1 + Math.sin(t * 3.2) * .03; this.head.rotation.x = .25 + Math.sin(t * 1.6) * .08 - w * .2; this.legs.forEach((L, i) => L.rotation.x = Math.sin(t * 13 + (i % 3 ? 3.14 : 0)) * .7 * w); }
+}

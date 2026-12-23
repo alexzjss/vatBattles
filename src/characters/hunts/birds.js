@@ -3,7 +3,7 @@ import { Creature, S, attacking, wind, snap } from './creature.js'; import { V, 
 export const GOLDEN = { coat: '#d9a02c', dark: '#8a5a18', breast: '#f2dc9a', wing: '#c4881e', tip: '#4a3012', beak: '#f4c63a', eye: '#dff4ff', crest: '#fff0b0' };
 export const CORRUPT = { coat: '#24202e', dark: '#121018', breast: '#3b3448', wing: '#2a2438', tip: '#56101c', beak: '#8a8494', eye: '#ff1e20', crest: '#7a1424' };
 export class Thunderbird extends Creature {
-  constructor(c = GOLDEN, size = 1) {
+  constructor(c = GOLDEN, size = .86) {
     super({ out: .016 }); this.c = c; this.size = size; this.body.scale.setScalar(size); this.lift = 0; this.pitch = 0; this.open = 0; const B = this.tor = this.joint(this.body, 0, 1.55, 0);
     this.part([S.ball(c.coat, .62, 0, 0, 0, .92, .98, 1.35), S.ball(c.breast, .5, 0, -.12, .36, .82, .9, .9), S.ball(c.dark, .42, 0, .05, -.62, .8, .66, 1.2), ...[0, 1, 2, 3, 4, 5].map(i => S.cone(i % 2 ? c.coat : c.dark, [(i - 2.5) * .15, .28 - Math.abs(i - 2.5) * .08, -.45], [(i - 2.5) * .24, .2 - Math.abs(i - 2.5) * .1, -1.35], .13))], B);
     const N = this.neck = this.joint(B, 0, .32, .62); this.part([S.rod(c.coat, [0, -.14, -.12], [0, .5, .3], .34, .2, 5, 10), S.ball(c.dark, .24, 0, .3, .1, 1, 1, 1)], N);
