@@ -123,7 +123,9 @@ export const TUNE = {
     // piasa: its bar; scales, soft: what a blow keeps on its hide and once it is down; stand: seconds a rod stays lit; shot: what the long shot takes; down: seconds it stays on the ground
     piasa: { bird: 5600, scales: .55, soft: 1.25, stand: 13, shot: 700, down: 7 },
     // snow: hp of the old one; hide, chest: what a blow keeps before and under the cold; frost: seconds a stone holds; regrow: until a stone can be taken again. rider, herd: seconds of warning, speed, width, damage (boss: what the herd takes from it)
-    snow: { hp: 6400, hide: .35, chest: 1.9, frost: 9, regrow: 12, first: 14, troopEvery: 26, herdEvery: 30, rider: { warn: 1.1, v: 19, w: 1.3, gap: 1.7, dmg: 15 }, herd: { warn: 2.0, v: 15, dmg: 24, boss: 320 } } },
+    snow: { hp: 6400, hide: .35, chest: 1.9, frost: 9, regrow: 12, first: 14, troopEvery: 26, herdEvery: 30, rider: { warn: 1.1, v: 19, w: 1.3, gap: 1.7, dmg: 15 }, herd: { warn: 2.0, v: 15, dmg: 24, boss: 320 } },
+    // storm: hp of the black bird; half: share of the bar at which the golden one comes; hide, eye: what a blow keeps with the eye shut and open. sky: speed and room of the flight, seconds between bolts, len: seconds of a dive, window: share of it from which a press counts, zap: the golden bird's own shot
+    storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
 export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
