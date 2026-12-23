@@ -202,6 +202,16 @@ No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recome
 
 Na quarta corrente os braços são arrancados e ele cai.
 
+**Cronos**, na Cidade da Estrela Cadente, é mais novo e mais fraco que o do pátio:
+
+- **Socos que dobram o espaço:** ele soca o ar e o punho sai por um buraco perto de você. Apare no brilho dourado. Aparar o último de uma sequência leva você pelo buraco até a frente dele.
+- **Punhos de vento:** voltam nele se forem aparados.
+- **Palavras no ar:** 炎 acende o chão, 縛 fecha um círculo que prende (esquive na hora, ou aperte os botões para se soltar) e 刻 deixa um círculo em que você corre devagar. Um golpe pesado enquanto ele escreve quebra a palavra.
+- **Palma:** a onda cega e arremessa. Esquive para dentro dela.
+- **Seis torres:** na última fase cada torre dispara um raio que cruza o chão.
+
+Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recomeça da cidade.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura

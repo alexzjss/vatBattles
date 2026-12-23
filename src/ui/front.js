@@ -17,7 +17,7 @@ export const MODES = {
 const rivals = training => Object.keys(BOSSES).filter(k => BOSSES[k].name && !BOSSES[k].battle && (training || !BOSSES[k].still)).sort((a, b) => !!BOSSES[b].still - !!BOSSES[a].still);
 /** main menu: screen or mode, name, what it is */
 const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['mode', 'Duel', 'One on one, teams or every boss in a row'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
-const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky', styx: 'Cavern of the river Styx' };
+const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky', styx: 'Cavern of the river Styx', starfall: 'City of the Falling Star' };
 const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {

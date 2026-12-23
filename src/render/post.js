@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { G, NOISE } from './cel.js';
-import { TUNE } from '../combat/tuning.js';
+import { TUNE } from '../combat/tuning.js'; import { LENS } from '../vfx/lens.js';
 const VS = `varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
 export class Post {
@@ -17,7 +17,7 @@ float iz(vec2 u){ float d=texture2D(tD,u).r; return (far-d*(far-near))/(near*far
 uniform float sat;
 // paint stays paint: brightness is compressed on the strongest channel only, so colours keep their hue instead of washing out like film
 vec3 tone(vec3 x){ x=max(x,0.); float m=max(x.r,max(x.g,x.b))+1e-5,k=m<.62?m:.62+.38*(1.-exp(-(m-.62)/.38)); return mix(x*(k/m),vec3(k),smoothstep(1.3,5.,m)*.85); }
-uniform float glass; void main(){ vec2 u=vUv; float gl=0.; if(glass>.01){ vec2 w=(vUv-ctr)*vec2(asp,1.); float r=length(w); vec2 p=w*(3.+5.*exp(-r*2.5))+3.7,i=floor(p),f=fract(p),id=i; float A=9.,B=9.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(h21(i+g),h21(i+g+31.))-f;float d=dot(o,o);if(d<A){B=A;A=d;id=i+g;}else if(d<B)B=d;} gl=smoothstep(.05,.0,sqrt(B)-sqrt(A))*smoothstep(0.,.25,glass); u+=(vec2(h21(id+5.),h21(id+9.))-.5)*.07*glass; u=clamp(u,.002,.998); gl+=.10*h21(id+2.)*glass; } vec2 dv=u-ctr; vec3 c;
+uniform float glass; ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ vec2 w=(vUv-ctr)*vec2(asp,1.); float r=length(w); vec2 p=w*(3.+5.*exp(-r*2.5))+3.7,i=floor(p),f=fract(p),id=i; float A=9.,B=9.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(h21(i+g),h21(i+g+31.))-f;float d=dot(o,o);if(d<A){B=A;A=d;id=i+g;}else if(d<B)B=d;} gl=smoothstep(.05,.0,sqrt(B)-sqrt(A))*smoothstep(0.,.25,glass); u+=(vec2(h21(id+5.),h21(id+9.))-.5)*.07*glass; u=clamp(u,.002,.998); gl+=.10*h21(id+2.)*glass; } vec2 dv=u-ctr; vec3 c;
   if(radial>.004||chroma>.004){ c=vec3(0.); float j=h21(gl_FragCoord.xy+uTime)*.12; for(int i=0;i<8;i++){float k=(float(i)/8.+j)*radial; vec2 q=u-dv*k; vec2 ca=dv*chroma*.03*(1.+k*4.); c+=vec3(texture2D(tC,q+ca).r,texture2D(tC,q).g,texture2D(tC,q-ca).b);} c/=8.; }
   else c=texture2D(tC,u).rgb;
   // ink: second difference of 1/z is zero on flat surfaces, large on creases and silhouettes
@@ -30,7 +30,7 @@ uniform float glass; void main(){ vec2 u=vUv; float gl=0.; if(glass>.01){ vec2 w
   float vg=smoothstep(.35,1.05,length((u-.5)*vec2(asp*.75,1.))); c*=1.-vg*(.12+vign*.6); c=mix(c,vec3(.55,.02,.08)*(.4+L),vg*red);
   if(impact>.01){ float a=step(.60+.14*vn(u*vec2(9.,60.)),L); vec3 m=mix(vec3(.015,.0,.03),mix(vec3(1.),flashCol,.12),1.-a); float inv=step(.55,impact); m=mix(mix(vec3(.02),flashCol,a),m,inv); c=mix(c,m,step(.02,impact)); }
   c=mix(c,flashCol,flash); c+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,
-      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
+      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
     this.samples = 4; this.size(w, h);
   }
   size(w, h) {
