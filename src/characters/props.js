@@ -1,5 +1,5 @@
 // Things a hero can equip, built in code in the weapon's own space: the palm is the origin, +y runs to the tip (or muzzle), +z is the edge (or the underside of a gun).
-import * as THREE from 'three'; import { prep } from '../render/cel.js';
+import * as THREE from 'three'; import { prep } from '../render/cel.js'; import { emblem } from './emblem.js';
 const T = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s));
 const cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 /** faceted blade: rows of [height, edge, back, half thickness, how far this row leans to the edge]; every face is flat, like cut stone */
@@ -24,6 +24,13 @@ const bar = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve
 const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
 /** w: glowing part for trails. hold: the solid the arms must respect (null: nothing in the hand; arm: worn on the forearm, which then points it). spin: the part that turns. bare: nothing to draw. */
 export const PROPS = {
+  // riot shield of the city guards: a curved blue plate with a slit to look through. Outer face +z, up +y
+  shield: () => { const R = .62, A = .92, H = .98, face = (r, h, a, y = 0) => new THREE.CylinderGeometry(r, r, h, 18, 1, true, -a / 2, a).translate(0, y, -R), Z = r => r - R; return { w: { y0: -H / 2, y1: H / 2 }, hold: { lo: 0, hi: 0, r: .02, handle: .02 }, geo: build([
+    [face(R, H, A), '#2f6fe0', 5], [new THREE.CylinderGeometry(R - .014, R - .014, H, 18, 1, true, -A / 2, A).scale(-1, 1, 1).translate(0, 0, -R), '#1b2f5c', 5],
+    ...[-1, 1].flatMap(s => [[new THREE.TorusGeometry(R, .013, 5, 18, A).rotateX(Math.PI / 2).rotateY(-Math.PI / 2 + A / 2).translate(0, s * H / 2, -R), '#152550', 4], [cyl(.013, .013, H, 6), '#152550', 4, T(s * Math.sin(A / 2) * R, 0, Math.cos(A / 2) * R - R)]]),
+    [face(R + .004, .12, .60, .30), '#bfe0ff', 5], [face(R + .005, .012, .64, .365), '#152550', 5], [face(R + .005, .012, .64, .235), '#152550', 5], [face(R + .004, .05, A, -.40), '#1c4bb0', 5],
+    [emblem(.150, .012), '#e0202e', 5, T(0, -.08, Z(R) - .004)], [cyl(.016, .016, .20, 6), '#15151b', 4, T(0, 0, -.06)],
+  ]) }; },
   // Espada Rubra: a hand shorter than the old long knife, wide, cut from one ruby
   rubra: () => ({ w: { y0: .15, y1: .87 }, hold: { lo: -.16, hi: .87, r: .016, handle: .0165 }, geo: build([
     [gem([[.075, .030, .026, .010], [.20, .041, .030, .0125], [.36, .035, .032, .012], [.52, .044, .029, .0115], [.68, .037, .026, .010], [.79, .026, .017, .007], [.87, .001, .001, .001]]), '#c4122f', 4],

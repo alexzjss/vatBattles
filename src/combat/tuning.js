@@ -25,6 +25,16 @@ export const TUNE = {
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
+  // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
+  square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
+  // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
+  // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.
+  one: { hp: 9200, winAt: .25, steps: [.76, .50], postureDecay: 2.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.8, tell: .42, rift: { r: 2, delay: .7, dmg: 14 }, sky: 11, height: 4.0, shelter: 2.6, beam: { aim: 1.05, folk: 3.0, v: 25, dmg: 14, back: 260 }, dive: { aim: 1.7, lock: .45, w: 2.2, v: 34, dmg: 20, crash: 320 }, stomp: { r: 3.2, delay: 1.05, dmg: 18 }, grab: { drain: 4, slam: 13, hold: 3, tap: .13, posture: 22 },
+    // half: with one eye. end = where the bar stops for the Cataclysm, miss = share of beams that go wide. beat: the rings of the scenes. from, to = the part of the ring that counts; eye, team = seconds it takes to close; burn = damage of a missed eye, again = seconds until he tries again, back = bar he gets back from a weak Cataclysm.
+    half: { end: .02, miss: .4, rate: 1.1, gap: .6 }, beat: { from: .74, to: 1.12, eye: 1.25, team: 1.05, burn: 24, again: 8, back: .14 } },
+  // The Hunter. first: seconds before his first call, cool: between calls. fall: damage of a pull from the air. ram, posture: his shoulder. dose: seconds the vial lasts. stay: how long he stands there when he introduces himself.
+  hunter: { first: 5, cool: 20, fall: 180, ram: 90, posture: 45, dose: 10, stay: 5.2 },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.

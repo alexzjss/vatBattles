@@ -68,7 +68,7 @@ export function playerClips(mv, who) {
   const base = SETS[mv](S);
   return {
     ...base, ...artClips(mv, S, base, who), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
-   
+
     dodgeF: dodge(0, 1), dodgeB: dodge(0, -1), dodgeL: dodge(1, 0), dodgeR: dodge(-1, 0),
     hurt: c([K(0, { two: 0, h: [0, .8, -.12], hr: [-18, 10, 6], s: [-20, 14, 6], hd: [-22, 10, 0], R: [-.5, 1.1, .2], L: [.5, 1.2, .25], w: [-.6, .3, .6], RF: [-.2, 0, -.38, -40, 0] }), K(.16, { hr: [-8, 6, 4], s: [2, 8, 4], h: [0, .74, -.06] }), K(.42, { ...S })], { blend: .03 }),
     fall: c([K(0, { two: 0, h: [0, .8, -.15], hr: [-26, 0, 0], s: [-24, 0, 0], hd: [-20, 0, 0], R: [-.55, 1.3, .3], L: [.55, 1.35, .3], w: [-.6, .5, .5], y: .12, LF: [.15, .2, .3, 0, -30], RF: [-.15, .24, .2, 0, -20] }), K(.26, { h: [0, .34, -.3], hr: [-62, 0, 0], y: 0, LF: [.2, 0, .5, 10, -20], RF: [-.2, 0, .4, -10, -20], R: [-.5, .2, -.3], L: [.5, .2, -.3], w: [-1, .02, .2] }, 'in'), K(.55, {}), K(.82, { h: [0, .5, -.05], hr: [16, 0, 0], s: [28, 0, 0], hd: [10, 0, 0], R: [-.3, .5, .3], w: [-.5, -.1, .85], L: [.25, .55, .3], RF: [-.18, 0, -.35, -10, 50], LF: [.16, 0, .2, 0, 0] }), K(1.05, { ...S })], { blend: .04 }),

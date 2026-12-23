@@ -58,6 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -162,6 +163,28 @@ Uma técnica é uma *form* (`src/anim/forms.js`): preparo, impacto, fim. `string
 
 Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12 volumes, mais a arma. O esqueleto resolve braços, mãos, pernas, pés e arma contra eles. A bainha de Ômega (`sheath.js`) é um corpo rígido preso à faixa. `contact.js` impede que dois lutadores ocupem o mesmo espaço, dragão incluído. `node tools/joints.mjs` audita todos os clipes.
 
+### The One
+
+**Parte 1, a praça.** Oito guardas, no máximo três ao mesmo tempo, e só um ataca por vez.
+
+- Aponte o direcional para um guarda para mirar nele. O marcador vermelho mostra o alvo, e um golpe largo também acerta quem está ao lado.
+- O escudo azul segura golpes leves. Um golpe pesado o arranca, e aparar o último golpe da sequência também.
+- De tempos em tempos um guarda vai atrás de um civil, e a barra Civilians fica vermelha. Qualquer golpe nele salva o civil.
+- Cada guarda derrubado solta um civil, que corre para o restaurante. Cada perda baixa a nota; perder todos é derrota.
+
+**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há duas formas de derrubá-lo:
+
+- **Apare o raio dos olhos**, que volta nele. Se ele mirar um civil, fique ao lado dele para receber o raio no lugar.
+- **Guie o mergulho para um monumento.** A faixa no chão segue você e fica dourada quando termina na estátua ou na torre do sino. Esquive, e ele bate sozinho, com a guarda quebrada.
+
+**O Caçador** chega no primeiro voo. O botão do segundo parceiro passa a ser dele até o fim da batalha, a cada 20 s: no ar, ele laça o The One e o puxa para o chão; no chão, abre a guarda com a armadura e injeta uma seringa que o deixa lento e o impede de voar por 10 s.
+
+**O olho.** A 25% de vida ele ergue o herói pela garganta. Aperte o golpe pesado quando o anel fechar para perfurar o olho esquerdo. Errar custa vida, e ele tenta de novo. Com um olho só, ele fica mais rápido, mas parte dos raios sai torta.
+
+**Cataclismo.** Com a vida no fim ele cai de joelhos, e o supremo chama a equipe. Thomas o prende, e Kaiser (fogo), Mikhail (vento) e Shinkai (raio) atacam em sequência, um botão para cada. Dois acertos em três acabam a luta; com menos, ele se levanta com um pouco de vida.
+
+Quem perde recomeça da parte em que caiu.
+
 ## Chefes
 
 | Chefe | Cenário | Como vence |
@@ -231,7 +254,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
