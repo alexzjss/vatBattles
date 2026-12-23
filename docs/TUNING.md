@@ -97,6 +97,49 @@ Em `TUNE.escape`. Os lugares dos buracos (`GAPS`) estão em `src/world/descent.j
 | `stone` | raio 1,5, atraso 1 s, dano 11 | Pedras |
 | `pit`, `bar` | 14, 11 | Vida perdida num buraco e nos tentáculos |
 
+## O Guardião do Styx
+
+Em `TUNE.guardian`. Fases, `rate` e `gap` têm quatro valores, um por corrente.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `steps` | 7600; 0,75, 0,5, 0,25 | Vida, e as marcas em que ele cai de joelhos e uma corrente precisa ser puxada |
+| `brokenFor` | 7 s | Tempo para segurar a corrente depois que a postura quebra |
+| `pull.tap`, `slip`, `time` | 0,105, 0,16/s, 5 s | Quanto cada aperto puxa, quanto se perde por segundo e o prazo |
+| `rest` | 14 | Vida que o herói recupera por corrente |
+| `leash` | 3,6 m | Até onde as correntes deixam ele andar |
+| `slam`, `crack`, `fissure` | dano 21, 19, 17 | Pancada, corrente de cima para baixo e rachadura no chão |
+| `bolt` | raio 1,65, atraso 0,85 s, dano 13 | Raios |
+| `tide` | 10 m/s, aviso 1,25 s, dano 18 | Onda do rio |
+| `gale.pull` | 4,6 m/s | Força do vento; o herói corre a 6,1 |
+
+## Cronos na Cidade da Estrela Cadente
+
+Em `TUNE.crono`. Vida e fases usam os mesmos campos de Ômega. O dano de cada soco está em `src/combat/crono.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 7400; 0,12; 0,70 e 0,40 | Vida, ponto em que ele foge e mudanças de fase |
+| `poise` | 40 | Dano leve somado que quebra uma palavra; um golpe pesado quebra na hora |
+| `gust` | 13 m/s, dano 9 e 14 | Punhos de vento, comum e grande |
+| `flame` | raio 1,45, atraso 0,85 s, dano 13 | 炎 |
+| `bind` | aviso 1 s, `tap` 0,16, até 2,2 s | 縛: quanto cada aperto solta e o tempo máximo preso |
+| `carve` | raio 3,4, 7 s, corrida a 0,45 | 刻 |
+| `glare` | 11 m/s, dano 10, 2,6 s | Onda da palma e duração da cegueira |
+| `ray` | largura 1,6, atraso 0,85 s, dano 13 | Raios das torres |
+
+## Mamon
+
+Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada corte está em `src/combat/mamon.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 8200; 0,35; 0,80 e 0,58 | Vida, ponto em que ele some e mudanças de fase |
+| `taunt` | 0,20 a 1,5 s | Quando um golpe na provocação é respondido |
+| `toss` | 17 m/s, dano 9 e 14 | Cortes dos dois dedos, comum e grande |
+| `net` | largura 1,3, `gap` 1,75, aviso 0,85 s, `altar` 0,80 s, dano 13 | Linhas no chão: distância da caixa até o herói e avisos |
+| `flame` | largura 2, `lock` 0,42 s, dano 20, `after` 10 | Flecha de fogo: tempo em que a linha fica parada antes de queimar e dano do fogo que sobra |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

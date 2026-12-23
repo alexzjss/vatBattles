@@ -30,7 +30,7 @@ export const Kit = {
     const g = this.g, f = g.fx, B = g.boss, IN = .08, OUT = .30; this.sinceDodge = 0;
     if (k < IN) { this.face(20 * dt); this.vel.multiplyScalar(Math.exp(-14 * dt)); return; }
     if (this.fired < 1) {
-      this.fired = 1; const d = this.toBoss(), D = this.pos.distanceTo(B.pos), lim = g.arenaR - 1.1, big = B.mounted ? 4.2 : 1.85; this.from = this.pos.clone(); let to = null;
+      this.fired = 1; const d = this.toBoss(), D = this.pos.distanceTo(B.pos), lim = g.arenaR - 1.1, big = B.mounted ? 4.2 : 1.85 + B.girth * 1.2; this.from = this.pos.clone(); let to = null;
       if (this.away) to = [0, .7, -.7, 1.4, -1.4].map(a => this.pos.clone().addScaledVector(d.clone().applyAxisAngle(UP, Math.PI + a), 6)).find(p => Math.hypot(p.x, p.z) < lim); else if (D > 10) to = this.pos.clone().addScaledVector(d, 8); else to = [0, .9, -.9, 1.7, -1.7].map(a => B.pos.clone().addScaledVector(d.clone().applyAxisAngle(UP, a), big)).find(p => Math.hypot(p.x, p.z) < lim);
       this.to = (to || this.pos.clone()).setY(0); for (let i = 0; i < 3; i++) this.fig.ghost(i % 2 ? SHADE.b : SHADE.a, .3 + i * .1); this.smoke(9); f.ring(SHADE.a, this.chest(), 1.7, .1, .2, { up: true, face: d }); g.audio.vanish(); this.fig.group.visible = false; this.gT = 0;
     }
@@ -56,7 +56,7 @@ export const Kit = {
     g.addHaz({ friendly: 1, step: dt => {
       t += dt; const B = g.boss, want = Math.atan2(B.pos.x - p.x, B.pos.z - p.z); if (Math.abs(wrap(want - yaw)) < 1.3) yaw = turnTo(yaw, want, 1.7 * dt); const d = yawDir(yaw); p.addScaledVector(d, W.speed * dt); p.y = damp(p.y, 1.2 + (B.airborne ? B.alt : 0), 6, dt); m.set(p, yaw, tilt, 2.1 * big * Math.min(1, .45 + t * 6), Math.min(1, t * 14) * clamp((.95 - t) * 8));
       if ((em += dt) > .022) { em = 0; f.speedLines(p, d, P.pal.a, 2); f.puff(p.clone().setY(.05), '#d9cbbd', 1, .7, 1.4, .3, .4); if (Math.random() < .5) P.seed(p, 1.5); }
-      if (B.hittable && Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < (B.mounted ? 2.2 : 1.25)) { const air = B.airborne, q = B.hitPoint(p); P.strike(W.dmg, W.post, { heavy: 1, range: 60, hs: .09 }); B.react(air ? 'pop' : 'light', d, { push: 6 }); f.arc(P.pal, q, yaw + .6, 1.1, 2.4, .3); f.arc(P.pal, q, yaw - .6, -1.1, 2.4, .3, -1); g.impact(.35, P.pal.hot); return false; }
+      if (B.hittable && Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < (B.mounted ? 2.2 : 1.25 + B.girth)) { const air = B.airborne, q = B.hitPoint(p); P.strike(W.dmg, W.post, { heavy: 1, range: 60, hs: .09 }); B.react(air ? 'pop' : 'light', d, { push: 6 }); f.arc(P.pal, q, yaw + .6, 1.1, 2.4, .3); f.arc(P.pal, q, yaw - .6, -1.1, 2.4, .3, -1); g.impact(.35, P.pal.hot); return false; }
       return t < .95 && Math.hypot(p.x, p.z) < g.arenaR + 2;
     }, end: () => m.end() });
   },
@@ -70,7 +70,7 @@ export const Kit = {
     if (W.ph === 0) { this.face(14 * dt); this.vel.multiplyScalar(Math.exp(-14 * dt)); W.s = lerp(.05, .24, clamp(t / A.form)); const p = this.palmL(), q = V(rand(-1, 1), rand(-.6, 1), rand(-1, 1)).normalize().multiplyScalar(rand(.7, 1.4)); if (Math.random() < .5) f.add.emit({ p: p.clone().add(q), v: q.multiplyScalar(-4.5), life: .2, s: .045, c: this.pal.a, pow: 1.8 }); g.shake(.02); if (t >= A.form) { W.ph = 1; this.t = 0; this.an.play(this.clips.waRun, { rate: 1.25 }); f.dustRing(this.pos, 2.6); f.crack(this.pos, 1.6, 3, this.pal.a); this.fig.ghost(this.pal.a, .4); g.audio.dodge(1); g.audio.noise(.9, .34, 700, 2400, { Q: 1 }); g.fov(8); } return; }
     if (W.ph === 1) {
       this.yaw = turnTo(this.yaw, Math.atan2(d.x, d.z), 9 * dt); this.vel.copy(yawDir(this.yaw)).multiplyScalar(A.speed); if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .05; this.fig.ghost(this.pal.b, .28); f.speedLines(this.chest(), d, this.pal.a, 4); f.puff(this.pos, '#c9bdb4', 2, 1, 2.4, .3); }
-      const touch = B.mounted ? 3.9 : 1.75; if (!W.near && D < touch + 2.6) { W.near = 1; if (B.st === 'idle' && !B.mounted && Math.random() < A.slip[B.stage]) { B.slip(); return this.wakazeMiss(1); } } // a boss who is free and watching may slip aside
+      const touch = B.mounted ? 3.9 : 1.75 + B.girth; if (!W.near && D < touch + 2.6) { W.near = 1; if (B.st === 'idle' && !B.huge && Math.random() < A.slip[B.stage]) { B.slip(); return this.wakazeMiss(1); } } // a boss who is free and watching may slip aside
       if (D < touch) { if (!g.duel.canUlt(99, 1)) return this.wakazeMiss(); this.energy = Math.max(0, this.energy - (A.cost - A.start)); return g.duel.wakaze(); } if (t > A.rush || g.over) this.wakazeMiss(); return;
     }
     this.vel.multiplyScalar(Math.exp(-7 * dt)); if (t > .62) this.toMove();

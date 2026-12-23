@@ -1,0 +1,5 @@
+// The flash of Cronos's wave: the picture goes white and comes back from the edges. With "Impact flashes" reduced it is a dark haze instead.
+let e = null, t = 0, T = 1;
+export function blind(s, soft) { if (!e) { e = document.createElement('div'); e.id = 'blind'; e.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;z-index:0'; const u = document.querySelector('#ui'); u.insertBefore(e, u.firstChild); } T = t = s; e.style.background = soft ? 'radial-gradient(circle,rgba(20,8,14,.86) 30%,rgba(20,8,14,.62) 100%)' : 'radial-gradient(circle,#fff 34%,rgba(255,226,232,.93) 70%,rgba(255,200,210,.8) 100%)'; }
+export function blindStep(dt) { if (!e || t <= 0 && e.style.opacity === '0') return; t = Math.max(0, t - dt); const k = t / T; e.style.opacity = t ? Math.min(1, Math.pow(k, 1.25) * 1.15).toFixed(3) : '0'; e.style.backdropFilter = t ? `blur(${(k * 10).toFixed(1)}px)` : 'none'; }
+export const unblind = () => { t = 0; if (e) { e.style.opacity = '0'; e.style.backdropFilter = 'none'; } };

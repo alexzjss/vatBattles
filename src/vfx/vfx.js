@@ -1,7 +1,7 @@
 // Pooled effects: particles, weapon trails, slash arcs, shock rings, bolts, decals, waves.
 import * as THREE from 'three';
 import { NOISE, G, lights } from '../render/cel.js';
-import { V, rand, lerp, clamp, TAU } from '../core/math.js';
+import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js';
 export const PAL = {
   hunter: { a: '#b9c6d8', b: '#4d5a70', hot: '#ffffff', style: 2 }, one: { a: '#5a9bff', b: '#1238b0', hot: '#eef5ff', style: 3 }, square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ dummy: { a: '#e0b36a', b: '#6b4522', hot: '#fff0d0', style: 0 }, cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
 };
@@ -44,7 +44,7 @@ class Particles {
 const RINGF = `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,seed;uniform int s;${NOISE}`;
 export class VFX {
   constructor(scene) {
-    this.scene = scene; this.add = new Particles(scene, 900, true); this.nrm = new Particles(scene, 500, false); this.live = []; this.pools = {};
+    this.scene = scene; this.add = new Particles(scene, 900, true); this.nrm = new Particles(scene, 500, false); this.live = []; this.pools = {}; this.lens = new Lenses();
     // arc: sector in XZ plane, u along sweep, v outward
     this.arcG = (() => { const n = 40, P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const t = i / n, a = (t - .5) * 2.6; const inn = lerp(.52, .97, Math.pow(Math.abs(t - .5) * 2, 2.2)); P.push(Math.sin(a) * inn, 0, Math.cos(a) * inn, Math.sin(a), 0, Math.cos(a)); U.push(t, 0, t, 1); if (i < n) { const q = i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; })();
     this.ringG = new THREE.RingGeometry(.0001, 1, 72, 1).rotateX(-Math.PI / 2); { const p = this.ringG.attributes.position, u = this.ringG.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (Math.atan2(p.getX(i), p.getZ(i)) / TAU + 1) % 1, Math.hypot(p.getX(i), p.getZ(i))); }
@@ -53,8 +53,8 @@ export class VFX {
   }
   mesh(kind, geo, frag, blend = add) { const pool = this.pools[kind] ||= []; let m = pool.find(x => !x.visible); if (!m) { m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ ...blend, uniforms: palU(), vertexShader: VW, fragmentShader: RINGF + STY + frag })); m.frustumCulled = false; m.renderOrder = 11; this.scene.add(m); pool.push(m); } m.visible = true; m.material.uniforms.seed.value = Math.random() * 50; m.material.uniforms.k.value = 0; m.rotation.set(0, 0, 0); m.scale.setScalar(1); return m; }
   run(m, life, fn, end) { const o = { m, t: 0, life, fn, end }; this.live.push(o); fn(0, m, m.material.uniforms); return o; }
-  update(dt) { this.add.update(dt); this.nrm.update(dt); this.live = this.live.filter(o => { o.t += dt; if (o.t >= o.life || o.dead) { o.m.visible = false; o.end?.(); return false; } o.fn(o.t / o.life, o.m, o.m.material.uniforms, o.t); return true; }); }
-  clear() { for (const o of this.live) o.m.visible = false; this.live.length = 0; for (const k in this.auras) this.auras[k].visible = false; this.snakes?.forEach(m => { m.visible = false; }); }
+  update(dt) { this.lens.update(dt); this.add.update(dt); this.nrm.update(dt); this.live = this.live.filter(o => { o.t += dt; if (o.t >= o.life || o.dead) { o.m.visible = false; o.end?.(); return false; } o.fn(o.t / o.life, o.m, o.m.material.uniforms, o.t); return true; }); }
+  clear() { this.lens.clear(); for (const o of this.live) o.m.visible = false; this.live.length = 0; for (const k in this.auras) this.auras[k].visible = false; this.snakes?.forEach(m => { m.visible = false; }); }
   // --- composed effects ---
   arc(pal, pos, yaw, tilt, r, life = .22, flip = 1, pitch = 0) { const m = this.mesh('arc', this.arcG, `void main(){float x=s>=0?v.x:0.;float h=k*1.7;float q=clamp(1.-(h-x)/.75,0.,1.)*step(x,h);gl_FragColor=styl(q,v.y,uTime+seed,s,a,b,hot)*(1.-smoothstep(.55,1.,k));}`); setPal(m.material.uniforms, pal); m.position.copy(pos); m.rotation.order = 'YXZ'; return this.run(m, life, (t, m, u) => { u.k.value = t; const s = r * (.86 + .2 * t); m.scale.set(s * flip, s, s); m.rotation.set(pitch, yaw, tilt); }); }
   ring(col, pos, r0, r1, life = .35, { w = .2, y = .06, up = false, face, pow = 2 } = {}) { const m = this.mesh('ring' + w, this.ringG, `void main(){float n=vn(vec2(v.x*40.,seed));float e=smoothstep(1.,.985,v.y)*smoothstep(1.-${w.toFixed(3)}*(1.-k)*(0.6+n*.7),1.,v.y);gl_FragColor=vec4((a*${(pow * .7).toFixed(2)}+hot*pow(e,6.)*1.1)*e*(1.-k*k),e);}`); const c = new THREE.Color(col); m.material.uniforms.a.value.copy(c); m.material.uniforms.hot.value.set('#fff'); m.position.copy(pos); if (!up) m.position.y = y; if (face) m.quaternion.setFromUnitVectors(V(0, 1, 0), face); return this.run(m, life, (t, m, u) => { u.k.value = t; m.scale.setScalar(lerp(r0, r1, 1 - (1 - t) ** 3)); }); }
@@ -116,4 +116,6 @@ float e=1.-smoothstep(.018,.026,d),m=1.-smoothstep(.085,.095,d);vec3 c=mix(b*.16
 PAL.ritual = PAL.omega; // the same man
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 }; PAL.reaper = PAL.azazel;
+PAL.crono = { ...PAL.cronos }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };
+PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
 export { lights };
