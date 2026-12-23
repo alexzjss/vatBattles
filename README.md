@@ -149,6 +149,11 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
 
+Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
+
+- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
+- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere de novo no caminho. Volta em 6 s.
+
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.

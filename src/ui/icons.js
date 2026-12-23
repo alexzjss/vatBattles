@@ -31,6 +31,8 @@ const P = {
   drill: '<path d="M46 2 31 27l-9-9z"/><path d="m20 20 9 9-3 4-10-10z"/><path d="m14 22 12 12c-2 7-9 8-13 4s-4-12 1-16z"/><path d="M12 37 4 45" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m29 13 7 7M34 9l5 5" stroke="var(--ink)" stroke-width="2"/>',
   rapier: '<path d="M44 3 20 30l-2-2z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 25c9-3 17 5 14 14M10 33c4-2 7 1 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m18 30-9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="41" r="4"/>',
   hatchet: '<path d="m33 9-26 32 4 3 26-32z"/><path d="M27 8c5-6 10-6 13-5l-1 5c5 3 7 9 5 18-3-4-7-6-12-5l-3-4 3-4z"/><path d="m27 12-9-3 5 8z"/>',
+  alice: '<path d="M24 14c4 0 6 3 6 7l-1 8 4 13h-5l-4-9-4 9h-5l4-13-1-8c0-4 2-7 6-7z"/><circle cx="24" cy="8" r="4.4"/><path d="M13 12A19 19 0 0 0 8 34M35 36a19 19 0 0 0 5-22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="m18 8-8 1 5 7zM30 40l8-1-5-7z"/>',
+  cyclone: '<path d="M3 19h10l5 3v8l-5 4H3z"/><path d="M22 19c3 4 3 10 0 14M29 14c5 7 5 17 0 24M37 8c7 10 7 26 0 36" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path d="M23 26h20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 5"/>',
   none: '<path d="M14 23h20v2H14z" opacity=".6"/>',
 };
 export const icon = k => `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${P[k] || P.none}</svg>`;
