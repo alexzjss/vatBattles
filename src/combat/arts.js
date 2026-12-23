@@ -6,8 +6,8 @@ import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
 export const RULES = {
   cost: { special: 40, cancel: 15 }, charge: { rate: 17, wind: .3, extraDamage: 1.35 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
-  // stamina: what a dodge and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
-  stamina: { max: 100, dodge: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
+  // stamina: what a dodge, a leap where one only runs, and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
+  stamina: { max: 100, dodge: 40, leap: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
   awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2 }, grab: { range: 2.5, cool: 7 }, assist: { cool: 16 },
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },

@@ -13,7 +13,7 @@
   <section id="mode" class="scr"><h1>Duel</h1><div id="modes"></div></section>
   <section id="chars" class="scr"><img class="sp l" id="sl" alt=""><img class="sp r" id="sr" alt=""><header><div><h1 id="ch"></h1><p id="cs"></p></div><div class="df"><div class="seg" id="diff"></div><p id="dd"></p></div></header><footer><div class="side"><div id="pl"></div><div class="slots" id="tl"></div></div><div class="mid"><div id="cards"></div><button id="next" class="pri" data-next="1">Continue</button></div><div class="side r"><div id="pr"></div><div class="slots" id="tr"></div></div></footer></section>
   <section id="equip" class="scr"><div class="eq"><h1>Equipment</h1><div class="seg" id="who"></div><h2 id="en"></h2><p id="el"></p><div id="gear"></div><button id="go" class="pri" data-fight="1">Fight</button></div></section>
-  <section id="controls" class="scr veil"><h1>Controls</h1><div id="cl"></div></section>
+  <section id="controls" class="scr veil"><h1>Controls</h1><div class="ct"><div class="seg" id="ctabs"></div><p id="cn" role="status"></p></div><div id="cl"></div></section>
   <section id="options" class="scr veil"><h1>Options</h1><div class="menu" id="om"></div></section>
   <div id="say" role="status"></div><div id="tips"></div>
   <div id="hud"><div id="boss"><div class="nm"><b id="bn">Cronos</b><span id="goal"></span><span id="pips"><i></i><i></i><i></i></span></div><div class="b hp"><u></u><i></i><s></s></div><div class="b po"><i></i></div><div id="task" hidden><b></b><div class="b"><i></i></div><span></span></div></div>
@@ -21,6 +21,8 @@
     <div id="slots"></div><div id="aim"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M32 4v16M32 44v16M4 32h16M44 32h16"/><circle cx="32" cy="32" r="1.5" fill="currentColor"/></svg></div><div id="keys"></div><div id="call"></div><div id="prompt"><kbd></kbd><span></span></div><div id="phase"><small></small><b></b></div></div>
   <div id="talk"><b></b><p></p></div>
   <section id="vs"><div class="p"><img alt=""><b></b></div><div class="c"><img id="vsc" alt=""><b id="vsn">Cronos</b></div></section>
+  <div id="busy" role="status"><i></i><span></span></div>
+  <section id="wait" aria-label="Loading"><div class="p"><img alt=""><b></b></div><div class="c"><img alt=""><b></b></div><div class="w"><p id="waitt" role="status"></p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="waitb"></i></div><p id="waitp"></p></div></section>
   <section id="pause" class="scr veil"><h1>Paused</h1><div class="menu" id="pm"></div></section>
   <section id="end" class="scr veil"><h1 id="et"></h1><p id="es"></p><dl id="ed"></dl><div class="menu" id="em"></div></section>
 </div>

@@ -15,10 +15,10 @@ export const BOSSES = {
     task: Flight, own: RIDER, attacks: TROVAO_ATTACKS, clips: trovaoClips, stance: TS, ride: RIDE, rideFrom: 1, spared: 1, beast: slashMoves, style: { freq: 1.5, stride: .4, lean: 11 }, tune: TUNE.trovao, opener: [[], ['charge', 'breath']], special: 'judgement', fallback: 'storm', counter: ['step', 'talon', 'storm'], aura: [1.1, .85, .4], warm: '#ffe6a8', eye: 1.95, wide: 1.75, arena: 'babel', blade: 1, storm: 1,
     title: 'The Sky Dragon', vs: '#6b4a12', phases: [['Tower of Babel', 'The White Dragon Dagger'], ['Slash answers his call', 'Rider and Dragon']], win: ['The storm breaks', 'White Thunder lowers the dagger. Slash carries him up to the Golden City.'], lose: ['The tower stands', ['Alone he stays close. Parry the gold glints of the dagger and dodge the red circle when he leaps.', 'On Slash, claws and jaws can be parried, the tail cannot. Strike the dragon until he falls, climb on, and fight White Thunder on his back.', 'When he calls the lightning from the saddle, watch the floor lines and dodge across them.']],
   },
-  // battle: fixed encounters with a mode of their own (MODES in ui/front.js), left out of the boss lists. fig: whose model, name and portrait it uses. task: goals beyond the health bar. tome: the book follows him. then: who else the battle brings, so they are loaded with it.
+  // battle: fixed encounters with a mode of their own (MODES in ui/front.js), left out of the boss lists. fig: whose model, name and portrait it uses. task: goals beyond the health bar. tome: the book follows him. legs: the other arenas it moves on to, built before it starts. then: who else the battle brings, so they are loaded with it.
   // own: methods laid over Boss for this one. big: how much larger than a man its marks are drawn; it cannot be thrown, grabbed or clashed with. girth: metres added to every distance between it and the hero.
   ritual: {
-    battle: 1, fig: 'omega', then: ['azazel'], task: Ritual, tome: 1, attacks: RITUAL_ATTACKS, clips: omegaClips, stance: OS, style: { freq: 1.25, stride: .36, lean: 7 }, tune: { ...TUNE.omega, ...TUNE.ritual }, opener: [[], ['serpents', 'step'], ['chant', 'flurry']], special: 'chant', fallback: 'dash', counter: ['step', 'rifts', 'pyre'], aura: [.12, .75, 1.2], warm: '#bfe8ff', eye: 1.6, arena: 'spire', blade: 1,
+    battle: 1, fig: 'omega', then: ['azazel'], legs: ['hall', 'descent', 'bunker'], task: Ritual, tome: 1, attacks: RITUAL_ATTACKS, clips: omegaClips, stance: OS, style: { freq: 1.25, stride: .36, lean: 7 }, tune: { ...TUNE.omega, ...TUNE.ritual }, opener: [[], ['serpents', 'step'], ['chant', 'flurry']], special: 'chant', fallback: 'dash', counter: ['step', 'rifts', 'pyre'], aura: [.12, .75, 1.2], warm: '#bfe8ff', eye: 1.6, arena: 'spire', blade: 1,
     title: 'Ritual of Ouroboros', vs: '#0b4a3a', phases: [['The circle is drawn', 'Omega'], ['The book answers', 'Emerald Serpent'], ['The serpent bites its tail', 'Ouroboros']], win: ['', ''], lose: ['The ritual goes on', ['Hitting him holds the ritual back. Leave him alone and it runs.', 'The green serpents can be parried: they fly back at him.', 'When he chants in the circle, a heavy blow breaks the chant.']],
   },
   azazel: {
@@ -31,7 +31,7 @@ export const BOSSES = {
     title: 'Practice post', vs: '#5a3d22', phases: [['Training', 'Straw and wood']], win: ['Practice over', ''], lose: ['Practice over', ['']],
   },
   guardian: {
-    battle: 1, name: 'Guardian', focus: [.46, .38], own: GUARDIAN, big: 1.7, girth: 1.1, then: ['crono', 'mamon'], task: Binding, goal: 'Pull the four chains', attacks: GUARDIAN_ATTACKS, clips: guardianClips, stance: GUS, style: { freq: .74, stride: .46, lean: 6 }, tune: TUNE.guardian, opener: [[], ['storm'], ['tide', 'swipe'], ['gale', 'whip']], special: 'wrath', fallback: 'fissure', aura: [1.0, .16, .05], glow: .16, warm: '#ff9a6a', eye: 3.3, wide: 2.8, arena: 'styx',
+    battle: 1, name: 'Guardian', focus: [.46, .38], own: GUARDIAN, big: 1.7, girth: 1.1, then: ['crono', 'mamon'], legs: ['starfall'], task: Binding, goal: 'Pull the four chains', attacks: GUARDIAN_ATTACKS, clips: guardianClips, stance: GUS, style: { freq: .74, stride: .46, lean: 6 }, tune: TUNE.guardian, opener: [[], ['storm'], ['tide', 'swipe'], ['gale', 'whip']], special: 'wrath', fallback: 'fissure', aura: [1.0, .16, .05], glow: .16, warm: '#ff9a6a', eye: 3.3, wide: 2.8, arena: 'styx',
     title: 'Bound at the Styx', vs: '#5c1010', phases: [['Four chains hold him', 'The Guardian of the Styx'], ['He learned the thunder', 'Three Chains'], ['The river answers him', 'Two Chains'], ['The wind is his', 'The Last Chain']], win: ['', ''], lose: ['The river takes you', ['Parry the gold glints. When his stance breaks, take hold of a chain and pull.', 'Lightning falls where you stand. Keep moving, and roll out of the last circle.', 'Do not run from the wave. Dodge into it as it reaches you.', 'When he breathes in, run away from him and save a dodge for the blow.']],
   },
   crono: {
@@ -57,7 +57,7 @@ Object.assign(BOSSES, {
 // The House in Kansas. Its first part has no boss either: the entry only lends a name and a figure that is never seen. cold: no VS screen.
 Object.assign(BOSSES, {
   kansas: {
-    battle: 1, cold: 1, name: 'The House', fig: 'azazel', then: ['reaper', 'shade', 'shinkai', 'thomas', 'mikhail', 'kaiser'], task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
+    battle: 1, cold: 1, name: 'The House', fig: 'azazel', then: ['reaper', 'shade', 'shinkai', 'thomas', 'mikhail', 'kaiser'], legs: ['parlor', 'blaze'], task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
     title: 'The House in Kansas', vs: '#1c2a44', phases: [['Kansas, long past midnight', 'The House']], win: ['', ''], lose: ['The house keeps its secret', ['']],
   },
   reaper: {

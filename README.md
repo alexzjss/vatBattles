@@ -33,6 +33,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
 
+Estes são os padrões. Em **Controls**, no menu principal ou na pausa, dá para trocar qualquer botão do teclado, do mouse e do controle. Se o botão já tinha dono, os dois trocam de lugar e a tela avisa. A escolha fica salva no navegador, os nomes mudam também durante a luta, e **Restore defaults** desfaz tudo. Esc sempre pausa.
+
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
 
 ### Toque (celular e tablet)
@@ -181,7 +183,7 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 
 A barra de **aura** paga skills, supremo e despertar. A luta começa com 20 de 100, e ela só volta de quatro jeitos: segurando o botão de carregar (17 por segundo, parado e levando 35% mais dano), acertando golpes comuns (1 no leve, 3 no pesado), com tiros do rifle (3) ou com um parry perfeito (8). Skills, supremos, esquivas e o despertar não devolvem nada.
 
-A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+A barra amarela é a **estamina**: a esquiva gasta 40 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,14 s da esquiva são invencíveis (um pouco mais no Acolyte, um pouco menos no Executioner), e a câmera lenta só vem se o golpe chegar nos primeiros 0,08 s. Esquivas seguidas protegem 25% menos e gastam 25% mais cada uma, até você ficar 1 s sem esquivar ou desviar de um golpe de verdade.
 
 Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Um pesado sem carga também só o desequilibra de tempos em tempos (3,2 s); carregado, tem o efeito completo.
 
@@ -191,7 +193,7 @@ Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de aura. L
 
 ## Como os chefes pensam
 
-Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas. A dificuldade muda a frequência e a rapidez dessas respostas.
+Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas, golpes que perseguem, e golpes segurados por um instante ou fintas para pegar a esquiva cedo demais. O brilho do aviso nunca mente: ele só aparece quando o golpe vem mesmo. A dificuldade muda a frequência e a rapidez dessas respostas.
 
 | Chefe | Estratégia |
 |---|---|

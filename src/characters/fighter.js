@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { slicer } from '../core/pace.js'; import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -18,7 +18,7 @@ function unpack(o) {
 const cache = new Map();
 /** Fetch and unpack once per fighter; the returned data can back any number of instances. */
 export function loadFighter(id, url = `fighters/${id}/model.glb`) {
-  if (!cache.has(id)) cache.set(id, loader.loadAsync(url).then(async gltf => { const root = gltf.scene, x = root.userData, parts = {}, J = {}, cloth = []; root.updateMatrixWorld(true); root.traverse(o => { if (o.isBone && o.name in BI) J[o.name] = V().setFromMatrixPosition(o.matrixWorld); if (o.isMesh) { const p = unpack(o); if (/^cloth_/.test(o.name)) cloth.push(p); else parts[o.name] = p; } }); const folds = x.folds ? await tex.loadAsync(url.replace(/[^/]*$/, 'folds.webp')) : null; if (folds) { folds.flipY = false; folds.wrapS = THREE.RepeatWrapping; folds.generateMipmaps = true; folds.minFilter = THREE.LinearMipmapLinearFilter; folds.anisotropy = 4; folds.colorSpace = THREE.NoColorSpace; } return { id, x, J, parts, cloth, folds }; }).catch(e => { cache.delete(id); throw e; }));
+  if (!cache.has(id)) cache.set(id, loader.loadAsync(url).then(async gltf => { const root = gltf.scene, x = root.userData, parts = {}, J = {}, cloth = []; root.updateMatrixWorld(true); const M = [], turn = slicer(); root.traverse(o => { if (o.isBone && o.name in BI) J[o.name] = V().setFromMatrixPosition(o.matrixWorld); if (o.isMesh) M.push(o); }); for (const o of M) { await turn(); const p = unpack(o); if (/^cloth_/.test(o.name)) cloth.push(p); else parts[o.name] = p; } await turn(); const folds = x.folds ? await tex.loadAsync(url.replace(/[^/]*$/, 'folds.webp')) : null; if (folds) { folds.flipY = false; folds.wrapS = THREE.RepeatWrapping; folds.generateMipmaps = true; folds.minFilter = THREE.LinearMipmapLinearFilter; folds.anisotropy = 4; folds.colorSpace = THREE.NoColorSpace; } const D = { id, x, J, parts, cloth, folds }; await turn(); D.body = solid(D); await turn(); return D; }).catch(e => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
 /** arms and hands stretch along their motion: how much each bone takes part */

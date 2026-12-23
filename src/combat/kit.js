@@ -80,7 +80,7 @@ export const Kit = {
   // ---- Rifle de Caça ----
   startAim() { const g = this.g, c = g.boss.rig.world('chest'), y = Math.atan2(c.x - this.pos.x, c.z - this.pos.z); this.set('aim', 'aim'); this.trail.clear(); this.fig.wield(1); this.aimAt = { y, p: 0, on: null, shot: 0, fresh: 1 }; this.yaw = y; g.audio.noise(.05, .3, 1800, 900, { Q: 3 }); g.audio.noise(.05, .3, 2600, 1200, { Q: 3, at: .09 }); },
   aimKeys(I) {
-    const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(R.stamina.dodge)) return false; this[go](); return true; }
+    const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
     if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-14 * dt)); if (a.shot && t > AIM.after) this.toMove(); },

@@ -5,6 +5,7 @@
 //   slips: chance of stepping out of the way of a heavy blow being charged
 //   charge: the hero is gathering aura   whiff: he struck at nothing   cast: he aims or prepares a skill   far: he keeps away   wind: he charges a heavy blow
 //   corner: what he does right after leaving a wall   wary: favourites when his guard is about to break   kill: favourites when the hero is almost down
+//   flee: he dodges again and again   (without one: far, then whiff)
 //   follow: { attack: [what he likes to do next] }   link: chance of doing it at once
 import { V, pick, rand, yawDir } from '../core/math.js';
 import { TUNE } from './tuning.js';
@@ -33,7 +34,7 @@ export const MINDS = {
   // the Shadow: reach and ambush
   shade: { keep: [2.8, 4.8], pace: 2.4, riposte: ['cleave', 'combo'], slips: .35, charge: ['lunge', 'sink', 'crescents'], whiff: ['combo', 'lunge', 'sink'], cast: ['lunge', 'sink'], far: ['crescents', 'sink', 'lunge'], wind: ['cleave', 'sink'], corner: ['sink', 'lunge', 'crescents'], wary: ['sink', 'crescents'], kill: ['flurry', 'sink', 'combo'], follow: { crescents: ['sink', 'lunge'], sink: ['cleave', 'combo'], cleave: ['flurry', 'combo'], lunge: ['cleave'] }, link: .45 },
 };
-const ODDS = { charge: .95, whiff: .6, cast: .55, far: .9, wind: .7 }, red = A => A.hits.some(h => h.kind === 'r') || !A.hits.length;
+const ODDS = { charge: .95, whiff: .6, cast: .55, far: .9, wind: .7, flee: .85 }, red = A => A.hits.some(h => h.kind === 'r') || !A.hits.length;
 export const Mind = {
   /** null while nobody should answer: guards follow their squad (squad.js), a wait this long means he was told to stand still, and so does training without a fight */
   get mind() { return this.sq || this.aloft || this.wait > 60 || this.g.setup.mode === 'training' && !this.g.opt.drill ? null : MINDS[this.id] || null; },
@@ -43,20 +44,39 @@ export const Mind = {
   answer(list) { const c = (list || []).filter(k => this.usable(k)), f = c.filter(k => k !== this.last[0]); if (!c.length) return false; this.want = pick(f.length ? f : c); this.wait = Math.min(this.wait, this.t); return true; },
   /** what the hero is doing that asks for an answer */
   threat(P) {
-    const s = P.st; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast') return 'cast';
+    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast') return 'cast';
     if ((s === 'heavy' && P.fired >= 1 || s === 'art' && P.fired > 0 && P.art.hits.length || s === 'attack' && P.fired) && P.time - P.landT > P.t) return 'whiff';
     return this.dist() > Math.max(6.5, this.mind.keep[1] + 1.5) ? 'far' : null;
   },
   /** while he waits: see it, take a moment, decide once */
   think(dt) {
     const M = this.mind, g = this.g, P = g.player, W = TUNE.mind; if (!M || g.over || g.cine || this.mounted && this.beast.mnt < 1) return; const s = this.threat(P), wit = g.diff.wit; this.thinkT = Math.max(0, this.thinkT - dt);
-    if (s !== this.see) { this.see = s; this.seeT = 0; this.go = !!s && Math.random() < ODDS[s] * wit; } if (!s) return; this.seeT += dt; if (!this.go || this.thinkT > 0 || this.seeT < (s === 'far' ? W.patience : W.react / wit)) return;
-    this.go = false; this.thinkT = W.rest / wit; if (s === 'wind' && !this.huge && this.dist() < 4.5 && Math.random() < M.slips) return this.slip(); this.answer(M[s]);
+    if (s !== this.see) { this.see = s; this.seeT = 0; this.go = !!s && Math.random() < ODDS[s] * wit; } if (!s) return; this.seeT += dt; if (!this.go || this.thinkT > 0 || this.seeT < (s === 'far' ? W.patience : s === 'flee' ? .1 : W.react / wit)) return;
+    this.go = false; this.thinkT = W.rest / wit; if (s === 'wind' && !this.huge && this.dist() < 4.5 && Math.random() < M.slips) return this.slip(); if (s === 'flee') return this.answer(M.flee) || this.answer(M.far) || this.answer(M.whiff); this.answer(M[s]);
   },
   /** where he would like to stand. Added to his circling */
   drift(d) { const M = this.mind; if (!M) return d > 5 ? 2.6 : this.brace > 0 ? 0 : d < 2 ? -1.8 : .4; const [a, b] = M.keep; return d > b ? M.pace * (d > b + 2 ? 1.25 : 1) : this.brace > 0 || this.cornered ? 0 : d < a ? -1.9 : .2; },
   /** how the hero met his last blow. He leans towards what works */
   study(res) { const H = this.tally; if (!H) return; const k = { perfect: 'parry', guard: 'parry', dodge: 'dodge', hit: 'hit' }[res]; if (!k) return; for (const q in H) H[q] *= .82; H[k] += 1; },
+  /** something he saw the hero do, without a blow of his to answer it: counts for less than study() */
+  sees(k) { if (this.tally && this.dist() < 9) this.tally[k] += .6; },
+  /** 0..1: how much the hero lives by dodging */
+  get dodgy() { const H = this.tally; return H ? H.dodge / (H.parry + H.dodge + H.hit + 1.5) : 0; },
+  /** The start of an attack: will he hold a blow back, or break it off? Decided once, and only for plain attacks, whose steps can wait. The tell itself is never touched: from the glint or the ring to the blow the time is always the same. */
+  bait() {
+    const M = this.mind, A = this.atk, W = TUNE.mind, wit = this.g.diff.wit; this.stall = this.trick = null; const was = this.tricked; this.tricked = 0;
+    if (!M || this.mounted || !A.hits.length || A.leap || A.inv || A.center || A.dial || A.listen || A.dash || this.aid === this.C.special || this.g.cine) return;
+    const near = this.dist() < 7, plain = !A.cues && !A.blink && !A.blinks && !A.rifts && !A.lanes && !A.dives && !A.bolts && !A.serpents && !A.proj && !A.fan && !A.rings;
+    if (near && plain && !was && !this.huge && A.hits[0].kind === 'p' && Math.random() < (W.feint + W.feinter * this.dodgy) * wit) { this.trick = this.tellAt(0) + this.T.tell * this.rate * .55; return; }
+    if (!near || Math.random() > (W.odds + W.dodger * this.dodgy) * wit) return; const R = this.rate, lead = this.T.tell * R, open = i => { const at = this.tellAt(i) - .02; return !A.fan && at > (i ? A.hits[i - 1].t + .075 * R : .03) && !(A.proj || []).some(p => at > p.t - lead && at < p.t + .05); }; /* never while another blow is out or already announced */ const c = A.hits.map((h, i) => i).filter(open); if (c.length) { const at = this.tellAt(pick(c)) - .02; this.stall = { at, left: rand(...W.hold) }; }
+  },
+  /** when the tell of blow i begins, in the time of the attack */
+  tellAt(i) { const A = this.atk, h = A.hits[i]; return h.kind === 'r' && A.tellAt != null ? A.tellAt : Math.max(h.t - this.T.tell * this.rate, (i ? A.hits[i - 1].t : -1) + .03, .02); },
+  /** each step of an attack: how fast its time runs, or null if he broke it off and began another */
+  timing(dt) {
+    if (this.trick != null && this.at >= this.trick) { this.trick = null; const id = this.aid, c = Object.keys(this.C.attacks).filter(k => k !== id && k !== this.C.special && this.usable(k) && !this.C.attacks[k].center && this.C.attacks[k].hits.length); if (c.length && this.g.player.st !== 'parry') { this.fig.ghost(this.pal.a, .35); this.g.audio.swing(0); this.tricked = 1; this.start(pick(c)); return null; } }
+    const H = this.stall; if (!H || this.at < H.at || H.left <= 0) return 1; H.left -= dt; if (this.g.player.st === 'dodge') H.left = Math.min(H.left, .04); /* he moved first: now it comes */ return .06;
+  },
   /** multiplies the weight of an attack: identity, situation, and the habits of the hero */
   taste(id, A) { const M = this.mind; if (!M) return 1; const H = this.tally, n = H.parry + H.dodge + H.hit + 1.5; let k = 1; if (red(A)) k *= 1 + 1.3 * H.parry / n; if (A.hits.length > 2) k *= 1 + H.dodge / n - .4 * H.parry / n; if (this.posture > 60 && M.wary.includes(id)) k *= 1.9; if (this.g.player.hp < 35 && M.kill.includes(id)) k *= 1.7; return k; },
   /** the end of an attack: his favourite way of going on */

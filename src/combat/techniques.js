@@ -18,7 +18,7 @@ export const Techniques = {
   cancel() { if (this.awake <= 0 && !this.spend(R.cost.cancel)) return false; const f = this.g.fx; f.ring('#ffffff', this.chest(), .2, 1.9, .24, { up: true, face: this.toBoss(), w: .14 }); this.fig.ghost('#ffffff', .3); this.g.audio.tone(700, 1500, .12, .16, 'triangle'); this.g.hud.call('Cancel', '#ffffff', 1); return true; },
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
-  stroll(I) { const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < R.stamina.dodge) return false; this.tire(R.stamina.dodge); this.startDodge(); return true; },
+  stroll(I) { const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -33,7 +33,7 @@ export const Techniques = {
     if (I.buffered('parry', .1) && st !== 'riposte' && (defOk || (spent && this.cancel()))) { I.consume('parry'); this.startParry(); return true; }
     const lean = this.lean(), dist = this.pos.distanceTo(B.pos);
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
-    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge * (this.swift?.tire || 1)) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
+    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); const cost = this.dodgeCost; if (this.stamina < cost * (this.swift?.tire || 1)) this.tire(cost); else if (defOk || this.cancel()) { this.tire(cost); this.startDodge(); return true; } }
     const free = !busy || st === 'attack' || st === 'parry';
     if (B.execReady && dist < (g.task?.reach ?? 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }

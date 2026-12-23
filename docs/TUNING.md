@@ -48,7 +48,7 @@ Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s 
 
 ## Inteligência dos chefes
 
-`mind` em `tuning.js`: `react` (0,26 s) é o tempo até responder ao que vê, `rest` (1,6 s) a pausa entre duas respostas, `patience` (1,5 s) quanto você pode ficar longe e `wall` (2,6 m) a distância da borda que conta como canto. `DIFF.wit` multiplica tudo por dificuldade: 0,6, 1 e 1,3. A estratégia de cada chefe está em `MINDS` (`src/combat/mind.js`), com os campos explicados no topo do arquivo.
+`mind` em `tuning.js`: `react` (0,26 s) é o tempo até responder ao que vê, `rest` (1,6 s) a pausa entre duas respostas, `patience` (1,5 s) quanto você pode ficar longe e `wall` (2,6 m) a distância da borda que conta como canto. `DIFF.wit` multiplica tudo por dificuldade: 0,6, 1 e 1,3. `hold` é por quanto tempo um golpe pode ser segurado antes do aviso, com chance `odds`, ou `dodger` contra quem só esquiva; `feint` e `feinter` são as chances de fingir. O aviso em si nunca muda. A estratégia de cada chefe está em `MINDS` (`src/combat/mind.js`), com os campos explicados no topo do arquivo.
 
 ## Câmera
 
@@ -209,7 +209,7 @@ Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 
 ## Stamina and dodge
 
-`RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time.
+`RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time. `again` is about dodging in a row: within `rest` seconds of the last one, each dodge protects `guard` times as long (never under `least`) and costs `cost` more, up to `max` times. One that really evades a blow clears the count. `DIFF.slip` multiplies the protection by difficulty.
 
 ## The One, a praça
 

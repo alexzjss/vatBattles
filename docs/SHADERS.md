@@ -11,7 +11,7 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 | Cenário pintado, sem linha preta | Idem | `line_` em `cel.js`, contorno em `post.js` |
 | Brilho na pele e no cabelo, luz de recorte, aura em chamas | Observação de Sparking, sem fonte técnica publicada | `uGloss`, `uRimK`, `aura()` |
 
-**Ajuste rápido.** `TUNE.look` em `tuning.js`: `gloss` (0 fosco, 1.3 polido), `rim`, `shadow`, `line` e `saturation`. Para testar sem editar: `lab.html?items=shinkai:idle:0:10&d=3&gloss=0`.
+**Ajuste rápido.** `TUNE.look` em `tuning.js`: `gloss` (0 fosco, 1.3 polido), `rim` (contorno do lado do sol), `rim2` (contorno frio do outro lado), `shadow`, `deep` (segundo tom de sombra), `energy` (luz dos impactos no corpo), `line` e `saturation`. Para testar sem editar: `lab.html?items=shinkai:idle:0:10&d=3&gloss=0`.
 
 **Luz em faixas** (`src/render/cel.js`). Os lutadores têm luz própria (`uKey`, apontada por `aimKey()` a cada quadro): sempre do alto e de um lado da câmera, então a divisa da sombra está sempre à vista e o rosto continua legível. São dois tons chapados: a cor e uma sombra só, discreta, com a pele puxando para o vermelho. As sombras do cenário não caem sobre eles. O cenário usa a luz do sol (`uSunDir`), com luz, sombra e sombra profunda. O rosto usa normais aproximadas por uma esfera, para a sombra cair em forma limpa.
 
@@ -27,7 +27,9 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 1. Casco invertido: a malha é desenhada de novo, só com as faces de trás, empurrada pela normal suavizada `aSN`. A espessura cresce com a distância (`uOut`), para a linha parecer constante na tela.
 2. Bordas em `post.js`: segunda diferença de 1/z. O valor é zero em qualquer plano e alto em quinas. A linha usa a cor escurecida do que está embaixo e some com a distância, para o fundo não competir com os lutadores. A fumaça zera o canal alfa, e onde ele é zero nenhuma linha é desenhada.
 
-**Luz de recorte.** Banda dura do lado do sol, por `uRimAmt` e `uRimCol`. `uAura` colore o chefe conforme a fase.
+**Luz de recorte.** Banda dura do lado do sol, por `uRimAmt` e `uRimCol`, e uma segunda, mais fria e fina, do lado oposto (`uRim2K`).
+
+**Três tons.** Luz, sombra e um tom mais fundo onde o corpo vira as costas para o sol (`uDeepK`). O rosto fica de fora do terceiro, para não sujar a expressão. Couro, tecido e cabelo ganham também um plano claro de luz, por `uGloss`. `uAura` colore o chefe conforme a fase.
 
 **Cor final.** `tone()` em `post.js` comprime só o canal mais forte, para a cor não desbotar como em filme.
 

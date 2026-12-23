@@ -25,3 +25,16 @@ A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro
 - O botão em foco recebe o evento `focused`, que sobe até o painel. `inward()` devolve `true` quando Voltar só saiu da lista de itens.
 - A escolha fica em `gear.js` (`loadout`, `equip`) e é lembrada entre visitas (`localStorage`, chave `vat-gear`).
 - A luta começa em `Game.begin()`, que cria o `Player` de `team[0]`. Os outros são criados em `tagIn()`. Os dois passam por `mkPlayer`, que veste o equipamento (`dress`).
+
+## Controles
+
+`src/core/binds.js` guarda os padrões, os nomes dos botões e a escolha do jogador (`localStorage`, chave `vat-binds`). `src/ui/binds.js` é a tela, usada no menu e por cima da pausa (`front.lend()`). Uma ação nova entra em `DEF`. Os menus usam botões fixos (`MENU_KEY`, `MENU_PAD`), assim ninguém fica preso com uma escolha ruim; neles, `tab` troca a dificuldade e `clear` esvazia um botão.
+
+## Carregamento
+
+`src/ui/loading.js` tem as duas telas. A cheia (`open`, `step`, `close`) aparece antes da luta e entre chefes; `Game.mount` a mostra, `needs` diz o que falta, `prepare` baixa e constrói, e `reveal` compila os shaders e desenha uma vez antes de abrir. Reinício com tudo pronto vai direto. A pequena (`sign`) avisa na tela de personagens, enquanto `Game.fetch` prepara o lutador e a arena antes de trocar.
+
+- Uma batalha que passa por outras arenas lista elas em `legs`, em `bosses.js`, e as construções acontecem na tela de carregamento.
+- As dicas ficam em `TIPS` e recebem os nomes dos botões atuais.
+- Trabalho longo passa por `src/core/pace.js` (`slicer`, `paint`), para a página continuar viva.
+- Com `?test` nada disso aparece.
