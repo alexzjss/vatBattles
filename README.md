@@ -85,7 +85,7 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Um chefe que aprende
 
-Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano.
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Slash, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
 
 ### O último fôlego
 
