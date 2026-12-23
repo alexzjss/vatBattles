@@ -93,6 +93,8 @@ Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` 
 
 Tochas que iluminam a pedra: `Torches` (`src/world/torch.js`). O vulto que ronda e ataca do escuro é `Haunt` (`src/combat/haunt.js`), classe base das duas partes da prisão. Investida em linha reta que o cenário pode parar: `X09` (`src/combat/x09.js`) com `snares` e `crosses()` de `src/world/den.js`.
 
+A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `shade` com `fig.steel(false)` e os clipes de `src/anim/gripClips.js`. Cair e voltar pela escada fica em `Brink.fell` e `Brink.climb`, com o cenário `src/world/abyss.js`.
+
 A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
 ## Vários inimigos

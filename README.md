@@ -63,7 +63,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão e Módulo T no fundo (partes 1 e 2 de 3) |
+| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -354,7 +354,7 @@ Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui rec
 
 ### The Buried Prison
 
-A parte 3 ainda não existe: a batalha termina num encerramento provisório depois da fuga do Módulo T.
+São três partes: a descida, o Módulo T e a Sombra do Mal.
 
 **Parte 1, a descida.** O golpe pesado faz tudo: puxa alavancas, pega objetos, acende tochas.
 
@@ -372,7 +372,17 @@ A parte 3 ainda não existe: a batalha termina num encerramento provisório depo
 
 A 10% da vida ele não morre: a energia vermelha da Besta de Kansas toma conta dele e ele foge pelo poço.
 
-Quem perde recomeça da câmara, da escuridão, do Módulo T ou da besta, conforme onde caiu.
+**Parte 3, Sombra do Mal.** O elevador desce até uma plataforma suspensa por correntes, e a ponte se recolhe. Ela luta sem o sabre e sem barreira.
+
+- **Borda aberta:** quem cai agarra a escada e sobe de volta, e perde vida. A queda nunca mata.
+- **Chute:** arremessa. Fique com o meio da plataforma nas suas costas, ou apare.
+- **Agarrão:** esquive quando o anel fechar. Se ela pegar seu pescoço, aperte o golpe leve sem parar antes que ela solte você no abismo.
+- **Hammer of Thor:** ela salta e cai com os dois punhos. Saia do círculo e bata enquanto ela está curvada.
+- **Fase 2:** o anel externo da plataforma desaba. **Fase 3:** ela ataca de três lados seguidos.
+
+No fim ela desaparece, como em Kansas.
+
+Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da plataforma, conforme onde caiu.
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
@@ -406,7 +416,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

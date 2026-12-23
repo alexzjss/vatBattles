@@ -8,7 +8,7 @@ export const CHAPTERS = [
   { id: 'one', foe: 'square', art: 'fighters/one/splash.webp', name: 'The One', text: 'A city under one ruler, and the hero in a blue cape who guards him.' },
   { id: 'dragons', foe: null, name: 'Battle of the Dragons', text: 'Snow, ruins, and two dragons above the city.' },
   { id: 'kansas', foe: 'kansas', name: 'The House in Kansas', text: 'Three floors, covered windows, salt on the floor.' },
-  { id: 'prison', foe: null, name: 'The Buried Prison', text: 'Seven turns down, under an old temple.' },
+  { id: 'prison', foe: 'prison', name: 'The Buried Prison', text: 'Seven turns down, under an old temple.', art: 'campaign/prison.webp' },
   { id: 'beast', foe: null, name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.' },
   { id: 'castle', foe: null, name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.' },
   { id: 'eclipse', foe: null, name: 'Breach of the Eclipse', text: 'Hold the camp until the sun goes out.' },
