@@ -31,7 +31,7 @@ export const Skills = {
   /** what slot i does now: a form may lend it another skill */
   slot(i) { return this.form?.slots?.[i] || this.kit?.skills[i] || null; },
   /** why this skill cannot start now, or nothing */
-  refuse(id) { const S = SKILLS[id], D = this.g.duel; if (!S) return ''; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
+  refuse(id) { const S = SKILLS[id], D = this.g.duel; const shut = this.g.task?.seal?.(id); if (shut) return shut; if (!S) return ''; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
   /** already paid for: see kitKeys in kit.js */
   castSkill(id) {
     const S = SKILLS[id], g = this.g; this.fall_ill(S); if (S.dist) return this.startStep(id); if (id === 'absorve') { this.absorbT = S.window; this.coolA = S.cool; return this.startParry(); }

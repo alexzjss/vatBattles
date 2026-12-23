@@ -18,10 +18,10 @@ export const Kit = {
     if (this.st === 'aim') return this.aimKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
       const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Empty slot', '#d9cfc4', 1); g.audio.ui(2); return false; }
-      const no = this.refuse(id); if (no) { I.consume('slot' + i); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
+      const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); if (!this.gun) return false; if (this.gunCool > 0) { g.hud.call('Reloading', '#d9cfc4', 1); g.audio.ui(2); return false; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); if (!this.gun) return false; if (g.task?.seal?.('rifle')) { g.task.fizzle('rifle'); return false; } if (this.gunCool > 0) { g.hud.call('Reloading', '#d9cfc4', 1); g.audio.ui(2); return false; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 

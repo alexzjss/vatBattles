@@ -85,6 +85,8 @@ Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`.
 
 Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
 
+A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a mais de uma batalha. Com o sabre: `shadeClips` e a guarda `SH` (`src/anim/shadeClips.js`). Sem ele: `fig.steel(false)` e a guarda `SHB`. `seal(id)` na `task` recusa uma skill (devolve o motivo) e `fizzle(id)` mostra a recusa; `dark: 1` no registro troca fogo e faíscas por fuligem. Fogo de cenário: `tongues()`, em `src/world/parlor.js`.
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
 ## Vários inimigos

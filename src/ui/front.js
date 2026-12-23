@@ -12,7 +12,7 @@ export const MODES = {
   ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
-  kansas: { name: 'The House in Kansas', text: 'A sealed house, and a host who hears every step. The last part is still to come.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
+  kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Practise on the dummy, or on a boss.' },
 };
 /** the opponents a player can meet: the dummy is for training only */

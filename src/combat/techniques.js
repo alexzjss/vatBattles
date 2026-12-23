@@ -38,6 +38,7 @@ export const Techniques = {
     if (B.execReady && dist < (g.task?.exec ? TUNE.guardian.pull.reach : 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }
     const mod = I.held('charge');
+    if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }
     if (free && (I.buffered('ult') || (mod && I.buffered('skill')))) { I.consume('ult'); I.consume('skill'); if (this.kit?.ult === 'wakaze' ? this.startWakaze() : g.duel.ult()) return true; }
     if (free && (I.buffered('awaken') || (mod && I.buffered('heavy')))) { I.consume('awaken'); I.consume('heavy'); if (this.startAwaken()) return true; }
     if (busy) return false;

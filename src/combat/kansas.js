@@ -4,6 +4,8 @@ import { V, clamp, damp, lerp, rand, smooth, yawDir, wrap } from '../core/math.j
 const T = () => TUNE.kansas, SALT = '#eef2ff';
 /** how he walks when there is nobody to fight: upright, arms down, the weapon pointing at the ground */
 const CALM = { h: [0, .90, 0], hr: [0, 0, 0], s: [4, 0, 0], hd: [0, 0, 0], R: [-.31, .84, .10], L: [.29, .84, .06], Rp: [-.6, -.2, -.75], Lp: [.6, -.2, -.75], w: [-.16, -.62, .77], e: [0, -.78, -.62], two: 0, RF: [-.12, 0, -.05, -12, 0], LF: [.12, 0, .06, 10, 0] };
+/** lets a hero lower his guard; returns how to raise it again */
+export function ease(P) { const A = P.an, { stance, style } = A, { R, w, e, ...body } = CALM; A.stance = { ...stance, ...(P.fig.worn ? body : CALM) }; A.style = { ...style, freq: 1.35, lean: 5 }; return () => { A.stance = stance; A.style = style; }; }
 /** what he thinks on the way: [how deep in, line] */
 const LINES = [[8.6, 'Eighteen stakes. Nine on each side.'], [-9.4, 'One stool. Nobody on it.'], [-18.6, 'Salt.']];
 /** white grains that jump where a foot, or a door, comes down */
@@ -14,7 +16,7 @@ export class Approach {
   say(line, s = 2.6) { this.g.hud.talk(HEROES[this.g.player.id].name, line); this.hold = s; }
   /** metal on metal; v falls with the distance */
   clang(v) { const A = this.g.audio; A.noise(.10, .5 * v, 1900, 500, { Q: .7, wet: .5 }); A.tone(88, 52, .5, .55 * v, 'sine', { wet: .4 }); for (const [f, q] of [[211, .16], [347, .12], [589, .08], [853, .05]]) A.tone(f, f * .985, 1.1, q * v, 'triangle', { wet: .7 }); }
-  place() { const g = this.g, P = g.player, B = g.boss; B.gone = true; B.inv = true; B.seize('scene'); g.lock = false; g.cine = true; g.hud.cine(true); P.pos.set(this.path.mid(START), 0, START); P.yaw = g.camYaw = this.path.yaw(START); P.vel.set(0, 0, 0); g.audio.music(-1); const A = P.an; this.guard = [A, A.stance, A.style]; const { R, w, e, ...body } = CALM; A.stance = { ...A.stance, ...(P.fig.worn ? body : CALM) }; A.style = { ...A.style, freq: 1.35, lean: 5 }; const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); }
+  place() { const g = this.g, P = g.player, B = g.boss; B.gone = true; B.inv = true; B.seize('scene'); g.lock = false; g.cine = true; g.hud.cine(true); P.pos.set(this.path.mid(START), 0, START); P.yaw = g.camYaw = this.path.yaw(START); P.vel.set(0, 0, 0); g.audio.music(-1); this.guard = ease(P); const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); }
   /** the door beats in the wind until he is there */
   wind(dt) { const g = this.g, A = g.arena; this.bang -= dt; const b = this.bang; if (b > .22) { this.open = damp(this.open, .55, 1.1, dt); } else this.open = Math.max(0, this.open - dt * 3.6); if (b < .22 && this.open <= 0 && !this.shut) { this.shut = 1; const d = Math.abs(g.player.pos.z - FRONT); this.clang(clamp(1.05 - d / 75, .22, .9)); } if (b <= 0) { this.bang = rand(2.6, 4.2); this.shut = 0; } A.swing(this.open); }
   step(dt) {
@@ -41,7 +43,7 @@ export class Approach {
     once('back', slam + .5, () => g.hud.phaseCard('The door will not open again', 'Inside the house')); once('dark', slam + 4.0, () => { A.under.visible = false; g.audio.noise(.06, .2, 2400, 800, { Q: 3, wet: .6 }); g.audio.tone(41, 38, 2.4, .3, 'sine', { a: .3, wet: .5 }); }); once('go', slam + 5.0, () => g.hud.dark(true)); once('end', slam + 5.9, () => { g.over = 'exit'; g.endT = 0; });
   }
   /** back on guard */
-  dispose() { if (this.guard) { const [A, s, y] = this.guard; A.stance = s; A.style = y; } this.g.hud.cine(false); this.g.hud.talk(); }
+  dispose() { this.guard?.(); this.g.hud.cine(false); this.g.hud.talk(); }
   won() { } hit() { } frame() { return true; } next() { return { boss: 'reaper', arena: 'parlor', retry: 'Try again from the long table' }; }
   cam() {
     const g = this.g, P = g.player, dt = g.rdt, t = this.t, I = g.input; if (this.at === undefined && t < T().look) { const u = smooth(0, T().look, t); return { pos: V(lerp(-1.6, -.5, u), lerp(3.6, 2.7, u), lerp(19, 13.5, u)), look: V(0, lerp(5.6, 5.0, u), FRONT), fov: 44, kp: 60 }; }

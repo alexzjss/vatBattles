@@ -59,7 +59,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
-| The House in Kansas (em construção) | até 3 | Floresta, dezoito estacas, a casa e Azazel à mesa. Por enquanto termina com a casa em chamas |
+| The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
@@ -200,7 +200,14 @@ Quem perde recomeça da parte em que caiu.
 - **O lampião se apaga** de tempos em tempos. Os passos dele aparecem como anéis no chão, e ele golpeia onde ouviu você por último. Dê alguns passos e pare, para ele errar, ou apare quando os olhos se abrirem. Andar demais faz uma tábua ranger.
 - **O braço.** A 22% ele agarra um herói pela garganta. Thomas segura o fio de sangue, e vento, trovão e fogo atacam o braço esticado, um botão para cada. Dois acertos em três acabam a luta.
 
-A parte 3 (Sombra do Mal) ainda não existe; o capítulo da campanha só abre quando ela estiver pronta.
+**Parte 3, a Sombra do Mal.** A sombra do próprio herói se levanta, vestida de armadura.
+
+- **A barreira** anula fogo, vento e raio: skills de elemento, supremo e rifle não funcionam. Valem golpes, agarrão, contragolpe, parceiros e as skills do corpo (Chute Doentio, Suplex, Clareza, Inconsciência, Cintilação e os passos de defesa).
+- **A mancha** no chão é ela. Quando para, o sabre sobe: apare.
+- **O eco**, a partir de 72% de vida: um vulto vermelho repete o último corte pouco depois. Apare duas vezes.
+- **O teto** cai em pedaços, com um círculo de aviso, e encostar nas paredes queima.
+
+Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 ## Chefes
 
