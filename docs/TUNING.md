@@ -59,6 +59,13 @@ Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s 
 
 Se os braços do chefe saírem da tela, aumente `dist` antes de `fov`.
 
+### Cortes, transformação e supremos
+
+- `Game.cut()` abre um corte lateral de 0,42 a 0,52 s em lançamentos, arremessos e contragolpes, com 2,2 s entre eles. `Game.threat` o cancela na hora se um ataque estiver vindo.
+- `FORMA` em `src/anim/heroPoses.js` marca a transformação: `look` fim do close, `burst` estouro, `held` pose, `end` fim.
+- Supremos começam em tempo negativo (`u.pre`, 0,95 s; Wakaze 0,62 s) com o close no rosto. `big` diz quando vem a última explosão, vista de longe.
+- `FINALE` em `src/combat/arts.js` guarda dano e efeitos do final de cada herói. Os tempos têm de bater com `finale` em `heroPoses.js`.
+
 ## Ômega
 
 Em `TUNE.omega`:
