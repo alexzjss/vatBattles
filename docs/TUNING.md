@@ -266,6 +266,16 @@ Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserCl
 
 `depths` é a Sombra do Mal na plataforma. `toss` multiplica o arremesso do chute, `crumble` é o aviso em segundos antes de o anel cair e `fall` a vida que a queda custa. Em `grasp`: `delay` é o tempo para esquivar, `tap` quanto cada aperto soma, `slip` quanto se perde por segundo, `hold` quanto ela segura antes de soltar e `drain` a vida perdida por segundo.
 
+## Castle Machiavelli
+
+Os números ficam em `tuning.js`, um bloco por parte: `castle` (guardas), `claw` (Turnkey), `muster` (soldados do salão), `bruce`, `alkor`, `agouro` e `flight`.
+
+`alkor.skull`: `idle` e `drink` são a parte da barra que enche por segundo com as quatro luzes acesas (parado e durante o golpe), `take` o que uma luz devolve, `dark` os segundos que ela fica apagada e `starved` o mesmo depois das quatro. `blast`: raio, aviso e dano da explosão.
+
+`agouro.alice`: `light` e `heavy` são quanto um golpe tira da guarda dela, `mend` quanto volta por segundo, `again` a guarda depois de um anel errado, `rush` o intervalo entre as vezes em que ele corre para protegê-la. `grip` é o estrangulamento: `first` e `every` quando acontece, `delay` o tempo para esquivar, `tap` quanto cada aperto soma, `hold` quanto ela segura e `after` a guarda dela quando o herói se solta. `steps[0]` é o mínimo de vida enquanto o fio existe.
+
+`flight`: `pace` multiplica a corrida do herói, `chase` é a velocidade do desabamento e `lead` a distância a partir da qual ele acelera. `column.see` é a distância em que a coluna começa a tombar e `column.delay` quanto ela demora. Buracos e colunas ficam em `GAPS` e `PILLARS`, em `src/world/gallery.js`.
+
 ## Caminhadas
 
 Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale para ela também.

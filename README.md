@@ -64,6 +64,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | Castle Machiavelli | até 3 | Guardas e a Turnkey nas masmorras, soldados e Bruce no salão do domo, Alkor na cripta, Príncipe Agouro com Alice, e a fuga do castelo que cai |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -478,6 +479,17 @@ Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da pla
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
+### Castle Machiavelli
+
+São seis partes seguidas. Em Duel cada chefe também aparece sozinho.
+
+- **Masmorras:** grupos de guardas com alabarda e, no fim, a Turnkey. Quando ela abre os braços, saia do círculo: ela prende a sua arma. De mãos vazias você ainda luta, e um golpe que acerte a criatura devolve a arma.
+- **Salão do domo:** o exército fica do lado de fora do vidro e alguns soldados entram por vez. Depois vem **Bruce**, rápido, com katana de perto e facas de longe. Dentro da fumaça ele some: um brilho e uma nota avisam de onde vem o golpe. Uma faca aparada volta para ele.
+- **Cripta, Alkor:** estrelas, varinha e uma katana escondida. Quando a varinha cai, apare. A barra Skull é a caveira bebendo a energia do herói: cada uma das quatro luzes apagada devolve um pouco, as quatro juntas a esvaziam. Cheia, ela explode no meio da sala: corra para a parede.
+- **Príncipe Agouro e Alice:** um fio liga os dois, e enquanto ele existir a vida de Agouro não passa de 35%. Alice não tem vida, só guarda. Quebre a guarda dela e corte os três fios quando cada anel fechar. Um erro devolve parte da guarda. Quando ela ergue as mãos, esquive no fim do anel; se pegar, aperte sem parar. A primeira vez sempre pega, e pega os três heróis juntos.
+- **O último golpe** é um anel. Alice é libertada, não morta.
+- **A fuga:** salte os buracos com a esquiva, saia dos círculos e passe pelo lado livre quando uma coluna tombar.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -510,7 +522,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=castle` o Castle Machiavelli (`FROM=claw`, `muster`, `bruce`, `alkor`, `agouro` ou `flight`), `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
