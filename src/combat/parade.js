@@ -66,7 +66,6 @@ export class Parade {
   sight(s) {
     const g = this.g, M = this.man; s.line = g.fx.ray({ a: GOLD, b: '#8a5a10', hot: '#fff2c8', style: 2 }); g.fx.ring(GOLD, s.spot, 2.5, .75, s.A, { w: .10, pow: 2.4 }); g.fx.ring(GOLD, s.spot, .75, .75, s.A, { w: .16, pow: 1.6 }); g.fx.ring(GOLD, s.spot, 0, .7, s.A, { w: .5, pow: .5 });
     const m = this.muzzle(); g.fx.glint(m, '#fff2c8', 2.6); g.audio.tone(700, 1400, s.A * .9, .06, 'sine', { a: s.A * .5, wet: .5 }); g.audio.tell(1); this.folk.forEach(c => { if (c.fear <= 0 && Math.random() < .5) c.fear = s.A + 1.2; });
-    if (s.first) { this.say('', 'A glint on the roof. Stand on the gold ring, between him and the car, and parry as it closes.', s.A + 1.5); }
   }
   muzzle(o = V()) { const F = this.man.fig; return o.set(0, F.w.y1, 0).applyMatrix4(F.rig.weapon.m); }
   shooting(dt) {
@@ -136,7 +135,7 @@ export class Parade {
     this.raids(dt); this.shooting(dt); this.finale(dt);
     this.hurtT -= dt; if (this.hurtT <= 0 && !this.prey && this.state === 'close') this.state = 'run'; this.text = this.halt ? (S.live.length ? 'The car has stopped' : 'At the town hall') : `Town hall: ${Math.max(0, Math.round(ROUTE - this.dist))} m`;
     this.regent.t -= dt; if (this.regent.t <= 0 && this.regent.an.clip === folkClips.cower && !this.prey) this.regent.an.play(wave);
-    if (this.shots.some(s => s.first && s.t > 0)) this.prompt = 'parry|On the gold ring, parry as it closes'; else if (this.prompt?.startsWith('parry')) this.prompt = null;
+    if (this.shots.some(s => s.first && s.t > 0)) this.prompt = 'parry|Stand on the gold ring. Parry as it closes'; else if (this.prompt?.startsWith('parry')) this.prompt = null;
   }
   /** the street carries along whatever stands on it and is not the car */
   carry(d) { for (const c of this.folk) { c.pos.z += d; if (c.pos.z > 13) c.pos.z -= 27.6; if (c.pos.z < HALL_Z + (ROUTE - this.dist) + 2) c.pos.z += 27.6; } }
@@ -162,7 +161,7 @@ export class Parade {
   cam(dt = this.g.rdt, cut = false) {
     const g = this.g, P = g.player, I = g.input, O = this.orb, free = Math.hypot(I.look.x, I.look.y) > .05; if (free) { O[0] = clamp(O[0] - I.look.x * 2.4 * dt, -1.1, 1.1); O[1] = clamp(O[1] + I.look.y * 1.4 * dt, -.5, .8); } else { O[0] *= Math.exp(-1.2 * dt); O[1] *= Math.exp(-1.2 * dt); }
     const yaw = Math.PI + O[0]; g.camYaw = yaw; let pos = V(P.pos.x * .72 + Math.sin(yaw) * -8.2 - 1.6, 4.3 + O[1] * 4, P.pos.z * .5 + Math.cos(yaw) * -8.2 + .6), look = V(P.pos.x * .55 + 1.7 + Math.sin(yaw) * 4, 2.6, P.pos.z * .5 + Math.cos(yaw) * 4), fov = 52, kp = 5;
-    if (this.sc && this.man) { const M = this.man; pos = V(P.pos.x + 1.5, 2.2, P.pos.z + 3.6); look = V(P.pos.x + 2.6, 3.4, P.pos.z - 5); fov = 54; kp = 8; }
+    if (this.sc && this.man) { const M = this.man; pos = V(P.pos.x + 1.5, 2.2, P.pos.z + 3.6); look = V(P.pos.x + 1.7, 3.2, P.pos.z - 5); fov = 54; kp = 8; }
     if (g.over === 'exit') { const M = this.man; if (this.et < 2.6) { pos = V(M.pos.x - 6.5, M.pos.y + .2, M.pos.z + 3.5); look = V(M.pos.x, M.pos.y + 1.2, M.pos.z); fov = 32; kp = 40; } else { pos = V(1.5, 5.5, 3); look = M.pos.clone().setY(M.pos.y + .5); fov = 42; kp = 4; } }
     if (cut) { g.camPos.copy(pos); g.camLook.copy(look); }
     return { pos, look, fov, kp };

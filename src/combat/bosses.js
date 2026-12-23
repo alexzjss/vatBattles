@@ -99,10 +99,10 @@ BOSSES.heart = {
   title: 'The Beast of Kansas', vs: '#3a0610', phases: [['It dies only from within', 'Its Heart']], win: ['', ''], lose: ['It keeps you', ['Cut the three roots, then strike the heart. Gold lashes thrown back cut deep.']],
 };
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
-// Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry. art: nobody has a portrait of them.
+// Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
   procession: {
-    battle: 1, part: 1, cold: 1, name: 'The Possessed', fig: 'thrall', art: 'guard', then: ['regent', 'marksman', 'citizen', 'citizena', 'shinkai', 'thomas', 'mikhail'], task: Parade, attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.parade, opener: [[]], special: 'slam', fallback: 'swing', aura: [.5, .2, 1.0], warm: '#ffd8b0', eye: 1.55, arena: 'kai',
+    battle: 1, part: 1, cold: 1, name: 'The Possessed', fig: 'thrall', focus: [.46, .25], then: ['regent', 'marksman', 'citizen', 'citizena', 'shinkai', 'thomas', 'mikhail'], task: Parade, attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.parade, opener: [[]], special: 'slam', fallback: 'swing', aura: [.5, .2, 1.0], warm: '#ffd8b0', eye: 1.55, arena: 'kai',
     title: 'Appel-Kai', vs: '#14565c', phases: [['Appel-Kai', 'The Parade']], win: ['', ''], lose: ['The parade ends here', ['Stand on the gold ring between the marksman and the car, and parry as it closes. A man who walks up to the car is stopped by any blow.']],
   },
 });
