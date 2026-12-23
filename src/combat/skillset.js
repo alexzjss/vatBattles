@@ -88,7 +88,7 @@ export const SKILLS = {
   // gun: the accessory it needs in his hands. He shoulders it and aims as usual; Light fires. Leaving without firing gives the aura back
   disparo: { name: 'Disparo Elétrico', icon: 'volt', cost: 40, gun: 'rifle', dmg: 150, head: 250, post: 26, note: 'Indra\'s aura fills the bullet: aim, then press Light. It pierces hard and the current keeps jumping through the foe. Needs the Rifle de Caça' },
   // a domain. free: what stands between the hero and a supernatural foe is gone while it lasts (see skills.js, player.js, ritual.js, camp.js)
-  tsukuyomi: { name: 'Mundo do Tsukuyomi', icon: 'moon', cost: 60, once: 1, time: 16, clip: 'sense', at: .42, end: .66, note: 'Once per fight. The Dark Realm for 16 s: the foe leaves a trail, his barrier falls, even red blows can be parried, the clocks stop and every tool comes back to hand' },
+  tsukuyomi: { name: 'Mundo do Tsukuyomi', icon: 'moon', cost: 60, once: 1, time: 24, clip: 'sense', at: .42, end: .66, rate: .8, hurt: 1.3, post: 1.4, note: 'Once per fight. The Dark Realm for 24 s: the foe is slower, takes 30% more damage and breaks sooner, leaves a trail, loses his barrier, even red blows can be parried, the clocks stop, the aura fills by itself and every tool comes back to hand', regen: 3 },
   // ray: a ray he aims himself. What each number means: ray.js
   caca: { name: 'Caça-Relâmpago', icon: 'beam', form: 'dourada', cost: 35, note: 'Hold to gather golden lightning in both hands, let go to fire it, and aim the ray while it burns',
     ray: { clip: 'kame', hold: .56, go: .68, keep: .9, bare: 1, lit: GOLD, charge: .9, time: [.5, .95], w: [.44, .74], drag: .38, every: .1, dmg: 19, post: 2.4, more: .5, end: { dmg: 74, post: 14, react: 'blast' } } },

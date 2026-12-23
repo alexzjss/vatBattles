@@ -136,11 +136,11 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Espada Rubra | Mikhail | Espada média, equilibrada |
 | Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
-| Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
-| Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
+| Retalhadora de Nuvens | Mikhail | Katana de vento: luta como a katana, com mais alcance |
+| Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura é do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
 
 | Acessório | Efeito |
 |---|---|
@@ -148,6 +148,7 @@ A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
 | Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
 | Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
+| Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
 O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
 
@@ -155,7 +156,7 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 
 | Carta | Quem usa | Efeito |
 |---|---|---|
-| Mundo do Tsukuyomi (skill, 60) | Os três | Uma vez por luta, 16 s no Reino das Trevas: o chefe deixa rastro, a barreira dele cai, golpes vermelhos podem ser aparados, os relógios do ritual e do eclipse param e as ferramentas voltam à mão |
+| Mundo do Tsukuyomi (skill, 60) | Os três | Uma vez por luta, 24 s no Reino das Trevas: o chefe fica 20% mais lento, leva 30% mais dano e quebra mais cedo, a aura enche sozinha, ele deixa rastro, a barreira dele cai, golpes vermelhos podem ser aparados, os relógios do ritual e do eclipse param e as ferramentas voltam à mão |
 | Ataque de Trio (supremo) | Os três | Só com a equipe completa: os três atacam de três lados e terminam juntos |
 
 Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.

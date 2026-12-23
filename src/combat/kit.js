@@ -9,16 +9,16 @@ import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/prop
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
-  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.gunCool = 0; this.hookCool = 0; this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
+  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.gunCool = 0; this.hookCool = 0; this.saltCool = 0; this.endSalt(); this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
   get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
   get tools() { return this.kit?.acc.filter(k => k && I_[k].prop) || []; },
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
-  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : this.gunCool) / I_[k].cool || 0; },
+  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.gunCool) / I_[k].cool || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
-  sealed(k) { const t = this.g.task; if (k === 'hook' || k === 'teia' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
+  sealed(k) { const t = this.g.task; if (k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
 
   // ---- slots ----
   kitKeys(I, S) {
@@ -29,7 +29,7 @@ export const Kit = {
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Reloading' : this.gun === 'picareta' ? 'Take the pickaxe back' : 'Not ready', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Reloading' : this.gun === 'picareta' ? 'Take the pickaxe back' : 'Not ready', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -97,7 +97,7 @@ export const Kit = {
   aimKeys(I) {
     if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
-    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
+    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-14 * dt)); if (a.shot && t > AIM.after) this.toMove(); },
   /** once per frame: the stick or mouse turns the sight, which drags a little when it crosses him */
@@ -155,6 +155,22 @@ export const Kit = {
   },
   endZip() { const Z = this.zip; if (!Z) return; this.zip = null; this.alt = 0; this.g.scene.remove(Z.rope); Z.rope.geometry.dispose(); Z.rope.material.dispose(); this.g.scene.remove(Z.head); },
 
+  // ---- Pedra de Sal ----
+  pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
+  cast_sal() {
+    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); this.endSalt(); this.saltCool = S.cool;
+    const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', transparent: true, opacity: .92, depthWrite: false }), flat = (a, b) => new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2);
+    for (const [a, b] of [[S.r - .14, S.r], [S.r * .62, S.r * .62 + .05]]) G.add(new THREE.Mesh(flat(a, b), mat));
+    const grain = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055), mat, 150), M = new THREE.Matrix4(); for (let i = 0; i < 150; i++) { const a = rand(6.283), r = i < 110 ? S.r + rand(-.28, .14) : rand(S.r); grain.setMatrixAt(i, M.makeTranslation(Math.sin(a) * r, .03, Math.cos(a) * r)); } G.add(grain);
+    G.position.copy(p).setY(.04); g.scene.add(G); this.salt = { p, t: S.time, arena: g.arena, m: G, mat, e: 0 };
+    g.hud.call(S.name, '#ffffff', 1); f.ring('#ffffff', p, .3, S.r, .45, { w: .16 }); f.dustRing(p, S.r); f.glass(p.clone().setY(.3), this.pal, 14, 6); lights.flash(p.clone().setY(1), '#ffffff', 8, .4, 1.4); g.audio.glass(.9); g.audio.bell(); g.shake(.2);
+  },
+  saltStep(dt) {
+    const g = this.g, C = this.salt; if (C.arena !== g.arena || (C.t -= dt) <= 0) return this.endSalt(); C.mat.opacity = .92 * Math.min(1, C.t / 2);
+    if ((C.e -= dt) < 0) { C.e = .08; const a = rand(6.283), r = I_.sal.r * (this.salted && Math.random() < .5 ? rand(.15, .4) : 1), o = this.salted && r < I_.sal.r ? g.boss.pos : C.p; g.fx.add.emit({ p: V(o.x + Math.sin(a) * r, .05, o.z + Math.cos(a) * r), v: V(0, rand(.8, 2), 0), life: .7, s: .06, c: '#ffffff', pow: 1.2 }); }
+  },
+  endSalt() { const C = this.salt; if (!C) return; this.salt = null; this.g.scene.remove(C.m); C.m.traverse(o => o.geometry?.dispose()); C.mat.dispose(); },
+
   // ---- Picareta ----
   /** a tool loose in the world, drawn with the fighter's own paint and ink. Its origin is the middle of the haft */
   thrown(id) { const G = new THREE.Group(), P = prop(id), mid = (P.hold.lo + P.hold.hi) / 2; for (const m of this.fig.bm) { const q = new THREE.Mesh(P.geo, m.material); q.frustumCulled = false; q.position.y = -mid; G.add(q); } G.children[0].layers.enable(2); G.rotation.order = 'YXZ'; this.g.scene.add(G); return G; },
@@ -183,10 +199,10 @@ export const Kit = {
     X.m.position.copy(X.p); X.m.rotation.set(X.spin, X.yaw, 0);
   },
   endAxe() { if (!this.axe) return; this.g.scene.remove(this.axe.m); this.axe = null; },
-  endTools() { this.endZip?.(); this.endAxe?.(); },
+  endTools() { this.endZip?.(); this.endAxe?.(); this.endSalt?.(); },
 
   // ---- every step, every frame ----
-  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; this.burstSeeds(); g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (!this.sighting && this.aimAt) { const a = this.aimAt; if (a.volt && !a.shot && this.st !== 'dead') this.energy = Math.min(100, this.energy + SKILLS[a.volt].cost); if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
+  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); this.saltCool = Math.max(0, this.saltCool - dt); if (this.salt && !g.cine) this.saltStep(dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; this.burstSeeds(); g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (!this.sighting && this.aimAt) { const a = this.aimAt; if (a.volt && !a.shot && this.st !== 'dead') this.energy = Math.min(100, this.energy + SKILLS[a.volt].cost); if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
   /** the rifle follows the sight up and down, and the feet keep walking under it */
   kitPose(P, dt, lx, lz) { const a = this.aimAt; if (!a || !this.sighting) return P; const q = a.p * (a.beam ? a.k : 1), c = Math.cos(q), n = Math.sin(q), Y = 1.22, tip = v => [v[0], v[1] * c + v[2] * n, v[2] * c - v[1] * n], arm = v => { const r = tip([v[0], v[1] - Y, v[2]]); return [r[0], r[1] + Y, r[2]]; }; // arms, gun and chest lean as one block, so the wrists keep their shape
     const o = { ...P, w: tip(P.w), e: P.e ? tip(P.e) : P.e, R: arm(P.R), L: arm(P.L), Rp: P.Rp ? tip(P.Rp) : P.Rp, Lp: P.Lp ? tip(P.Lp) : P.Lp, s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },

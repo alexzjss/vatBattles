@@ -15,6 +15,10 @@ export const Skills = {
   get swift() { const m = this.on('manto') ? SKILLS.manto : null, f = this.form; return m || (f?.run ? f : null); },
   get reflex() { return Math.max(this.on('cintila') ? SKILLS.cintila.reflex : 1, this.form?.reflex || 1); },
   get inField() { return this.on('dente') && this.g.boss.pos.distanceTo(this.field) < SKILLS.dente.r; },
+  /** the salt circle under the foe, if he is standing in it */
+  get salted() { const c = this.salt, B = this.g.boss; return !!c && Math.hypot(B.pos.x - c.p.x, B.pos.z - c.p.z) < ITEMS.sal.r; },
+  /** what weighs on the foe: rate, how fast he moves; hurt and post, what he takes; weak, what his blows are worth */
+  get hex() { const D = this.on('tsukuyomi') ? SKILLS.tsukuyomi : null, S = this.salted ? ITEMS.sal : null; return { rate: (D?.rate || 1) * (S?.rate || 1), hurt: (D?.hurt || 1) * (S?.hurt || 1), post: (D?.post || 1) * (S?.post || 1), weak: S?.weak || 1 }; },
   /** what the running skills do to one of his blows */
   boost(B) { return (this.on('incons') ? SKILLS.incons.dmg : 1) * (this.on('clareza') && B.st === 'attack' ? SKILLS.clareza.gap : 1) * (this.st === 'art' && this.artId === 'chute' ? 1 + SKILLS.chute.per * this.sick : 1) * (this.surge && (this.st === 'skill' || this.st === 'beam' || this.st === 'art' && this.art.special) ? 1 + this.surge : 1); },
   /** his colours now: those of the blow, of the form, or his own */
@@ -80,15 +84,15 @@ export const Skills = {
 
   // ---- buffs ----
   castStep(dt, t) {
-    const S = SKILLS[this.casting], f = this.g.fx; this.vel.multiplyScalar(Math.exp(-12 * dt)); this.face(10 * dt); if (!this.fired && Math.random() < .2) f.sparks(this.casting === 'indra' ? this.tip() : this.chest(), this.pal.a, 1, 4, { life: .25 });
-    if (!this.fired && t >= S.at) { this.fired = 1; this.buff[this.casting] = S.time; this['cast_' + this.casting](); } if (t > S.end) this.toMove();
+    const S = SKILLS[this.casting] || ITEMS[this.casting], f = this.g.fx; this.vel.multiplyScalar(Math.exp(-12 * dt)); this.face(10 * dt); if (!this.fired && Math.random() < .2) f.sparks(this.casting === 'indra' ? this.tip() : this.chest(), this.pal.a, 1, 4, { life: .25 });
+    if (!this.fired && t >= S.at) { this.fired = 1; if (SKILLS[this.casting]) this.buff[this.casting] = S.time; this['cast_' + this.casting](); } if (t > S.end) this.toMove();
   },
   cast_indra() { const g = this.g, f = g.fx, p = this.tip(), c = this.chest(); f.bolt(p.clone().setY(10), p, '#ffffff', .12, .3, .9); f.bolt(p.clone().setY(10), p, this.pal.a, .08, .36, 1.1); f.sparks(p, this.pal.a, 22, 10); f.ring(this.pal.a, c, .2, 2.4, .3, { up: true, face: yawDir(this.yaw), w: .16 }); lights.flash(p, this.pal.a, 15, .45, 1.7); g.audio.zap(1.2); g.shake(.25); g.impact(.35, this.pal.hot); },
   cast_manto() { const g = this.g, f = g.fx, p = this.pos.clone(); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; f.bolt(p.clone().add(V(Math.sin(a) * 1.7, 0, Math.cos(a) * 1.7)), this.chest(), i % 2 ? '#ffffff' : this.pal.a, .05, .28, .5); } f.ring(this.pal.a, p, .3, 3.6, .4, { w: .2 }); f.dustRing(p, 2.6); this.fig.ghost(this.pal.a, .45); lights.flash(this.chest(), this.pal.a, 13, .5, 1.6); g.audio.zap(.9); g.audio.noise(.6, .3, 300, 2600, { Q: 1 }); g.shake(.22); },
   cast_cintila() { const g = this.g, f = g.fx; for (const s of ['L', 'R']) for (const [a, b] of [['up', 'fo'], ['fo', 'ha'], ['th', 'sh'], ['sh', 'ft']]) f.bolt(this.rig.world(a + s, V()), this.rig.world(b + s, V()), '#ffffff', .03, .4, .12); f.glint(this.rig.world('head', V()), this.pal.a, 1.3); f.ring(this.pal.a, this.chest(), 1.8, .2, .3, { up: true, face: yawDir(this.yaw), w: .12 }); this.fig.flash(this.pal.hot, .7, 6); g.audio.zap(.7); },
   cast_incons() { const g = this.g, f = g.fx; f.ring('#ffffff', this.pos, 7, .3, .5, { w: .1 }); f.burst(this.chest(), SICK, 1); f.crack(this.pos, 2.6, 5, TRACE.a); f.dustRing(this.pos, 3); g.audio.boom(.9); g.audio.bell(); g.shake(.4); g.impact(1, '#ffffff'); g.slow(.4, .3); },
   /** Mundo do Tsukuyomi: the Dark Realm. What was lost is back in his hand, and nothing rests */
-  cast_tsukuyomi() { const g = this.g, f = g.fx, p = this.pos.clone().setY(0), c = this.chest(); this.cools = {}; this.gunCool = this.hookCool = 0; this.endAxe(); g.hud.call(SKILLS.tsukuyomi.name, '#ffffff'); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : SHADOW.a, p, .4, 6 + i * 4, .5 + i * .14, { w: .14 }); f.burst(c, SHADOW, 2.2); f.crack(p, 6, 6, SHADOW.a); f.glass(c, SHADOW, 24, 9); lights.flash(c, SHADOW.a, 16, .7, 2); g.audio.bell(); g.audio.boom(1.2); g.audio.noise(1.8, .4, 90, 1400, { Q: .8, a: .2, wet: .8 }); g.shake(.6); g.impact(1, '#ffffff', c); g.slow(.35, .5); },
+  cast_tsukuyomi() { const g = this.g, f = g.fx, p = this.pos.clone().setY(0), c = this.chest(); this.cools = {}; this.gunCool = this.hookCool = this.saltCool = 0; this.endAxe(); g.hud.call(SKILLS.tsukuyomi.name, '#ffffff'); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : SHADOW.a, p, .4, 6 + i * 4, .5 + i * .14, { w: .14 }); f.burst(c, SHADOW, 2.2); f.crack(p, 6, 6, SHADOW.a); f.glass(c, SHADOW, 24, 9); lights.flash(c, SHADOW.a, 16, .7, 2); g.audio.bell(); g.audio.boom(1.2); g.audio.noise(1.8, .4, 90, 1400, { Q: .8, a: .2, wet: .8 }); g.shake(.6); g.impact(1, '#ffffff', c); g.slow(.35, .5); },
   cast_clareza() { const g = this.g; this.foresee = 1; g.hud.call(SKILLS.clareza.name, this.pal.a); g.fx.glint(this.rig.world('head', V()), '#ffffff', 1.5); g.fx.ring('#ffffff', this.chest(), .2, 3.4, .5, { up: true, face: this.toBoss(), w: .06 }); g.audio.tone(900, 1800, .4, .2, 'sine', { wet: .8 }); },
   cast_dente() { const g = this.g, f = g.fx, S = SKILLS.dente, c = this.field = this.pos.clone().setY(0); f.tornado(this.pal, c, 1.5, 3.2, .5); f.ring(this.pal.a, c, .5, S.r, .5, { w: .16 }); f.dustRing(c, 4); g.audio.noise(1, .45, 250, 2400, { Q: 1, a: .2 }); g.shake(.35); },
   /** Alice: the wind deals the turns again. The foe loses the one he was taking and comes last, partners are ready at once */
@@ -137,6 +141,7 @@ export const Skills = {
   skillTimers(dt) {
     const g = this.g, B = g.boss, f = g.fx; if (this.hidden && this.st !== 'passo') this.unhide(); if (this.lifted && !(this.st === 'beam' && this.ray?.R.lift)) { this.alt = Math.max(0, this.alt - 9 * dt); if (!this.alt) this.lifted = 0; } if (this.prop && this.st !== 'art' && this.st !== 'beam') this.dropProp(); this.tint(); this.boltT = Math.max(0, this.boltT - dt); this.absorbT = Math.max(0, this.absorbT - dt); this.coolA = Math.max(0, this.coolA - dt); for (const k in this.cools) this.cools[k] = Math.max(0, this.cools[k] - dt); if (g.cine || g.over) return;
     for (const id in this.buff) if (this.buff[id] > 0 && (this.buff[id] -= dt) <= 0) { this.buff[id] = 0; if (this.st === 'dead' || this.st === 'exec') continue; g.hud.call(SKILLS[id].name + ' fades', '#d9cfc4', 1); f.sparks(id === 'indra' ? this.tip() : this.chest(), this.pal.a, 12, 5); }
+    if (this.on('tsukuyomi') && !g.cine) this.gain(SKILLS.tsukuyomi.regen * dt);
     if (this.sick) { if (this.hp > ILL.floor) this.hp = Math.max(ILL.floor, this.hp - ILL.drain * this.sick * dt); if ((this.sickT -= dt) <= 0) { this.sick--; this.sickT = ILL.heal; } }
     const C = this.form?.current; if (C && (this.curT -= dt) <= 0) { this.curT = C.every; if (B.hittable && this.pos.distanceTo(B.pos) < C.r) { B.damage(C.dmg, .6, { quiet: 1 }); f.bolt(this.chest(), B.hitPoint(this.pos), this.pal.a, .035, .16, .4); } }
   },

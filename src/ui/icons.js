@@ -21,6 +21,7 @@ const P = {
   volt: '<path d="M4 20h22v8H4zM30 6 40 6 34 20h10L28 44l5-18h-8z"/>',
   twin: '<path d="M6 6 16 7l24 26-7 7L7 16zM42 6 32 7 8 33l7 7 26-24z"/>',
   web: '<path d="M23 2h2v44h-2zM2 23h44v2H2zM8 9l1.500-1.500L40 38.500 38.500 40zM38.500 8 40 9.500 9.500 40 8 38.500z"/><path d="M24 10l10 4 4 10-4 10-10 4-10-4-4-10 4-10zm0 4-7 3-3 7 3 7 7 3 7-3 3-7-3-7z"/>',
+  salt: '<path d="M16 8h16l6 10-6 14H16l-6-14zm2 4-3 6 4 10h10l4-10-3-6z"/><circle cx="10" cy="40" r="3"/><circle cx="20" cy="42" r="3"/><circle cx="30" cy="42" r="3"/><circle cx="39" cy="39" r="3"/>',
   trio: '<path d="M24 3 31 17H17zM10 27l7 14H3zM38 27l7 14H31z"/><circle cx="24" cy="27" r="5"/>',
   fists: '<path d="M4 17h13l5 4v9l-5 4H4z"/><path d="M44 17H31l-5 4v9l5 4h13z"/><path d="M24 6v8M15 8l3 6M33 8l-3 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   beam: '<circle cx="10" cy="24" r="7"/><path d="M17 19 46 13v22l-29-6z"/><path d="m22 8 6 4-3 4M22 40l6-4-3-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
