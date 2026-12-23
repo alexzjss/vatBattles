@@ -1,0 +1,21 @@
+// The equipment screen and the buttons that follow from it, the same for every hero.  OUT=<dir>/ SHOTS=1 node tools/play.mjs tools/gear.mjs
+export default async ({ p, step, shot, S }) => {
+  const pics = process.env.SHOTS, ok = (n, v) => { console.log((v ? 'ok   ' : 'FAIL ') + n); if (!v) process.exitCode = 1; }, pic = async n => { if (pics) { await step(2, false); await shot(`${S}g_${n}.png`); } };
+  const open = async id => { await p.evaluate(async id => { const g = __game; g.toSelect(); await g.choose(id); g.setup.team = [id]; g.setup.foes = ['cronos']; g.front.who = 0; g.front.go('equip'); }, id); await step(20); };
+  const ev = f => p.evaluate(f), key = async c => { await p.keyboard.down(c); await step(3); await p.keyboard.up(c); };
+  const pickItem = (row, name) => p.evaluate(([row, name]) => { document.querySelector(`#gs [data-i="${row}"]`).click(); [...document.querySelectorAll('#gi button')].find(b => b.textContent.includes(name)).click(); }, [row, name]);
+  const rows = {}; for (const id of ['shinkai', 'thomas', 'mikhail']) {
+    await open(id); rows[id] = await ev(() => [...document.querySelectorAll('#gs button')].map(b => b.querySelector('small').textContent + [...b.querySelectorAll('kbd')].map(k => k.textContent)).join()); ok(id + ' has icons for everything', await ev(() => { const none = document.querySelector('#gs .no svg')?.innerHTML; return [...document.querySelectorAll('#gs button:not(.no) svg')].every(s => s.innerHTML !== none); }));
+    await pic(id); await ev(() => document.querySelector('#gs [data-i="0"]').click()); await pic(id + '_items');
+    ok(id + ': what the skill does is in sight', await ev(() => { const d = document.querySelector('#gd p').getBoundingClientRect(), b = document.querySelector('#go').getBoundingClientRect(); return d.height > 0 && d.bottom <= b.top; }));
+  }
+  ok('same slots and keys for all three', rows.shinkai === rows.mikhail && rows.thomas === rows.mikhail && /Skill 11.*Skill 22.*Skill 33.*UltimateV/.test(rows.mikhail));
+  await open('shinkai'); await pickItem(0, 'Cintilação'); await pickItem(1, 'Lâmina de Indra'); ok('chosen and moved', await ev(() => JSON.parse(localStorage.getItem('vat-gear')).shinkai.skills.join() === 'cintila,indra,passo')); await pic('edited');
+  await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(3);
+  const ready = () => ev(() => { const g = __game, P = g.player; g.duel.reset(); g.clearHazards(); g.boss.recover(0); g.boss.wait = 99; P.toMove(); P.resetSkills(); P.pos.set(0, 0, 3); g.boss.pos.set(0, 0, -3); P.energy = 100; P.gunCool = 0; P.awake = 0; g.input.flush(); });
+  await ready(); await key('Digit1'); await step(30); ok('1 casts the first skill', await ev(() => __game.player.on('cintila') && !__game.player.on('indra'))); await ready(); await key('Digit2'); await step(35); ok('2 casts the second', await ev(() => __game.player.on('indra'))); await pic('fight');
+  await ready(); await p.keyboard.down('KeyZ'); await step(25); ok('Z aims', await ev(() => __game.player.st === 'aim' && __game.player.fig.wielding === 1)); await pic('aim'); await p.keyboard.up('KeyZ'); await step(20);
+  await ready(); await key('KeyR'); await step(5); ok('R + nothing else is only a charge', await ev(() => !__game.player.on('indra'))); await ready(); await key('KeyV'); await step(10); ok('V is the ultimate', await ev(() => __game.player.st === 'ult')); await step(420);
+  await ready(); await p.evaluate(() => { __game.player.awake = 9; }); await step(3); ok('gold form lends two skills', await ev(() => [...document.querySelectorAll('#slots [data-s]')].map(e => e.dataset.s).join() === 'caca,azrael,passo,rifle')); await pic('gold');
+  await open('thomas'); await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(3); await ready(); await ev(() => { __game.input.vheld.add('skill'); __game.input.fire('light'); }); await step(20); ok('gamepad: RB + X is slot 1', await ev(() => __game.player.artId === 'chute')); await ev(() => __game.input.vheld.clear()); await step(60); await ready(); await p.keyboard.down('KeyZ'); await step(25); await pic('aimThomas'); await p.keyboard.up('KeyZ'); await step(20); await pic('thomasBack');
+};

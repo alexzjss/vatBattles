@@ -1,4 +1,4 @@
 {
-  "bosses": ["cronos", "omega", "trovao"],
+  "bosses": ["cronos", "omega", "trovao", "dummy"],
   "heroes": ["shinkai", "thomas", "mikhail"]
 }
