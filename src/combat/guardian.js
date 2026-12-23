@@ -110,10 +110,12 @@ export class Binding {
   get hush() { return this.g.over === 'exit'; }
   get staged() { return !!this.p || this.g.over === 'exit'; }
   get prompt() { const g = this.g, B = g.boss; if (g.over) return ''; if (this.p) return this.p.won || this.p.t < .3 ? '' : 'light|Mash to pull'; return B.execReady && B.dist() < X().pull.reach ? 'heavy|Pull the chain' : ''; }
-  hit() { } won() { }
+  /** taken up again further on: the chains before this one are already pulled */
+  resume(n) { const g = this.g; this.n = n; for (let i = 0; i < n; i++) { const c = g.boss.chains[i]; c.want = c.pullTo = 1; g.arena.light(i, 1); } }
+  hit() { } won() { } get reach() { return X().pull.reach; }
   /** the hero answers the prompt: instead of an execution he takes hold of the next chain */
   exec() {
-    const g = this.g, B = g.boss, P = g.player, i = this.n; if (this.p || B.st !== 'broken') return true; const A = B.cuff(i), post = g.arena.posts[i].at, d = V(post.x - A.x, 0, post.z - A.z).normalize(), side = V(-d.z, 0, d.x); if (side.dot(yawDir(B.yaw)) < 0) side.negate(); g.clearHazards(); B.execReady = false; B.posture = 0; B.vel.set(0, 0, 0); P.pending = null; P.vel.set(0, 0, 0); P.inv = 99; P.combo = 0; g.duel.shut(); g.input.flush(); g.cine = true;
+    const g = this.g, B = g.boss, P = g.player, i = this.n; if (this.p || B.st !== 'broken') return true; if (i === 3 && g.last.wants(B)) { B.hp = B.floorHp; B.lasted = 1; return true; } const A = B.cuff(i), post = g.arena.posts[i].at, d = V(post.x - A.x, 0, post.z - A.z).normalize(), side = V(-d.z, 0, d.x); if (side.dot(yawDir(B.yaw)) < 0) side.negate(); g.clearHazards(); B.execReady = false; B.posture = 0; B.vel.set(0, 0, 0); P.pending = null; P.vel.set(0, 0, 0); P.inv = 99; P.combo = 0; g.duel.shut(); g.input.flush(); g.cine = true;
     this.p = { i, t: 0, k: .12, d, side, A, from: P.pos.clone(), S: SEALS[i], out: 0, done: {} }; this.k = 0; P.st = 'haul'; P.t = 0; P.fired = 0; this.clips = haul(STANCES[P.mv], P.mv === 'spear'); P.fig.ghost(P.pal.a, .4); g.audio.dodge(1); g.fx.dustRing(P.pos, 1.8); B.pin = { n: i, p: V(), k: 0 }; g.hud.cine(true); return true;
   }
   step(dt) {

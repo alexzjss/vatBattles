@@ -2,7 +2,7 @@
 // A shader of its own, because it is drawn at the size of a building: the cel shader's details are measured for people. It reads the shared light of the scene (G in cel.js).
 // _MAT: 0 fur, 1 bone and claw, 2 eye, 3 inside of the mouth, 4 tail, 5 black. aFold: direction of the hair (xyz) and place along a tail or a lock (w).
 import * as THREE from 'three'; import { G, NOISE } from './cel.js';
-export const peltUniforms = () => ({ uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uRage: { value: 0 }, uPulse: { value: 0 }, uEye: { value: 1 }, uNear: { value: 7.5 }, uEdge: { value: .075 }, uHot: { value: new THREE.Color(2.3, .42, .10) }, uFlashPos: { value: new THREE.Vector4(0, 0, 0, 0) },
+export const peltUniforms = () => ({ uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uRage: { value: 0 }, uPulse: { value: 0 }, uEye: { value: 1 }, uNear: { value: 7.5 }, uEdge: { value: .075 }, uHot: { value: new THREE.Color(2.3, .36, .08) }, uFlashPos: { value: new THREE.Vector4(0, 0, 0, 0) },
   /* names the game sets on every fighter */ uFace: { value: 0 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uSmear: { value: new THREE.Vector3() }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) } });
 const VS = /* glsl */`
 #include <common>
@@ -30,7 +30,7 @@ void main(){ float mt=floor(vMat+.5); vec3 N=normalize(vN),V=normalize(cameraPos
   // whatever comes between the eye and the hero thins out into a grid of dots
   if(D<9.){ vec2 g=mod(floor(gl_FragCoord.xy),4.); float b=mod(g.x*2.+g.y*3.+floor(g.y*.5)*g.x,8.)/8.; if(b>smoothstep(uNear*.45,uNear,D))discard; }
   #ifdef EDGE
-    if(mt==2.)discard; vec3 h=uHot*(.26+.44*vJ+uRage*.45+uPulse*.6)*(.85+.15*sin(uTime*5.+vR.y)); h=mix(h,uInk,mt==1.||mt==3.?.95:mt==5.?.6:mt<.5&&vL>.01?.45*(1.-smoothstep(.3,.7,vL)):0.); h=mix(h,uFlashCol*2.,uFlash*.6); float f0=smoothstep(uFog.x,uFog.y*1.4,D)*.45; gl_FragColor=vec4(mix(h,uFogCol*1.2,f0),0.); return;
+    if(mt==2.)discard; vec3 h=uHot*(.26+.44*vJ+uRage*.35+uPulse*.35)*(.85+.15*sin(uTime*5.+vR.y)); h=mix(h,uInk,mt==1.||mt==3.?.95:mt==5.?.6:mt<.5&&vL>.01?.45*(1.-smoothstep(.3,.7,vL)):0.); h=mix(h,uFlashCol*2.,uFlash*.6); float f0=smoothstep(uFog.x,uFog.y*1.4,D)*.45; gl_FragColor=vec4(mix(h,uFogCol*1.2,f0),0.); return;
   #else
   vec3 base=vC; float px=length(fwidth(vR));
   vec3 L=normalize(uSunDir*vec3(1.,1.,1.)+vec3(0.,.25,0.)); float nd=dot(N,L)*.62+dot(N,uKey)*.38;
@@ -40,7 +40,7 @@ void main(){ float mt=floor(vMat+.5); vec3 N=normalize(vN),V=normalize(cameraPos
   vec3 sh=base*mix(vec3(.10,.055,.10),vec3(.30,.17,.24),deep),col=mix(sh,base*mix(vec3(1.),uSunCol,.35),lit); if(mt==1.)col=mix(base*vec3(.34,.27,.34),base*.95,lit); if(mt==5.)col=mix(vec3(.010,.004,.008),base*1.4,lit);
   col=mix(col,sh*.16+vec3(.012,.0,.004),clamp(ink,0.,1.)*(fur?.88:0.)); col+=base*hi*.75;
   // it is not made of flesh: something burns under the coat and moves up from the claws
-  if(fur){ float vein=abs(vn(vR.zy*vec2(.42,.30)+vec2(vR.x*.22,-uTime*.10))-.5); float g=smoothstep(.030+.012*uRage,.0,vein)*smoothstep(.38,.62,vn(vR.zy*.21+vR.x*.13+5.)); g*=mt==4.?.35:1.; float p=.55+.45*sin(uTime*2.2-vR.y*.55+vR.z*.25); col+=uHot*g*(.30+.55*p+uRage*1.1+uPulse); }
+  if(fur){ float vein=abs(vn(vR.zy*vec2(.42,.30)+vec2(vR.x*.22,-uTime*.10))-.5); float g=smoothstep(.030+.012*uRage,.0,vein)*smoothstep(.38,.62,vn(vR.zy*.21+vR.x*.13+5.)); g*=mt==4.?.35:1.; float p=.55+.45*sin(uTime*2.2-vR.y*.55+vR.z*.25); col+=uHot*g*(.30+.55*p+uRage*.8+uPulse*.6); }
   // moon on the backs, fire from below
   float fr=1.-max(dot(N,V),0.); vec3 moon=vec3(.62,.72,1.05); col=mix(col,vec3(.80,.66,.70)*mix(vec3(1.),moon,.4),smoothstep(.66,.70,fr*(.35+.85*max(dot(N,normalize(uSunDir+vec3(0.,.6,0.))),0.)))*(mt==5.?.12:.62)); col+=uHot*smoothstep(.66,.72,fr*(.55+.6*max(-N.y,0.)))*(.14+.35*uRage+.4*uPulse);
   if(mt==2.){ float e=.75+.25*sin(uTime*9.+vR.x*4.); col=mix(vec3(.35,.02,.02),vec3(2.6,1.9,1.25)*e,uEye); }

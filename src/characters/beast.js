@@ -33,7 +33,7 @@ export class BeastFig {
   /** the joint n in the world; add: metres from it, in its own rest frame */
   at(n, o = V(), add) { if (add) o.copy(add); else o.set(0, 0, 0); return o.applyMatrix4(this.bones[BI[J[n] ? n : 'chest']].matrixWorld); }
   muzzle(o = V()) { return this.at('head', o, _c.set(0, -1.1, 7.2)); }
-  ghost() { } geki(d, a = 1) { this.flash('#ffffff', a * .6, 9); } steel() { } flash(c, a = 1, k = 9) { this.u.uFlashCol.value.set(c); this.u.uFlash.value = Math.max(this.u.uFlash.value, a); this.flashK = k; }
+  power() { } ghost() { } geki(d, a = 1) { this.flash('#ffffff', a * .6, 9); } steel() { } flash(c, a = 1, k = 9) { this.u.uFlashCol.value.set(c); this.u.uFlash.value = Math.max(this.u.uFlash.value, a); this.flashK = k; }
   /** jump to the pose at once, for cuts */
   snap() { this.ready = false; }
   /** body space to world */

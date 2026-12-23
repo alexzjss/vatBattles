@@ -57,6 +57,20 @@ export function mane(b, color, tip, rows, { seed = 5, k = 1.13 } = {}) {
     b.lock({ path: [p0, p1, p2, p3], w: w * (.9 + g() * .25), color, tip, c: HC, th: .26, thTip: .45, seg: 22, belly: .5, root: .8, sharp: .92, puff: 1, ridge: .25, st: r * 3 + g() * 9 });
   } });
 }
+/** A round crown of flame-shaped locks, the same jagged outline from every side: each lock lies on its neighbours, then its end turns out and flicks up.
+ *  rows: [elevation, from azimuth, to azimuth, count, length, half-width, rise, flick, up, back]. Azimuth 0 = face, 180 = nape; to > 180 goes round the back.
+ *  rise: how far the end leaves the head (0 lies flat, 1 stands). up, back: which way the row flows. */
+export function halo(b, color, tip, rows, { seed = 5, k = 1.16 } = {}) {
+  const g = rng(seed), j = () => g() * 2 - 1, s = new THREE.SphereGeometry(1, 28, 20), P = s.attributes.position, I = s.index.array, keep = [];
+  for (let i = 0; i < I.length; i += 3) { let ok = 1; for (let q = 0; q < 3; q++) { const x = P.getX(I[i + q]), y = P.getY(I[i + q]), z = P.getZ(I[i + q]); if (z > .12 ? y < .62 : z > -.3 ? y < .12 : y < -.55) ok = 0; } if (ok) keep.push(I[i], I[i + 1], I[i + 2]); }
+  s.setIndex(keep); s.scale(HR[0] * k, HR[1] * k, HR[2] * k); s.translate(...HC); b.geo(s, 'head', color, 3);
+  rows.forEach(([el, a0, a1, n, L, w, rise, flick, uy, bk], r) => { for (let i = 0; i < n; i++) {
+    const az = (lerp(a0, a1, n < 2 ? .5 : i / (n - 1)) + j() * (a1 - a0) / n * .2) * DEG, e = (el + j() * 6) * DEG, d = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)), len = L * (1 + j() * .16) * (i % 2 ? .86 : 1.08);
+    const flow = V(d.x * .8 + j() * .18, uy + j() * .15, d.z * .3 - bk), tan = flow.addScaledVector(d, -flow.dot(d)).normalize(), at = (t, q) => onSkull(d.clone().addScaledVector(tan, t).normalize(), q);
+    const p0 = at(-.85, k * .95), p1 = at(-.2, k * 1.10), p2 = at(.32, k * 1.13).addScaledVector(d, len * rise * .22), p3 = p2.clone().addScaledVector(tan, len * (1 - rise * .4)).addScaledVector(d, len * rise).add(V(0, flick, 0));
+    b.lock({ path: [p0, p1, p2, p3], w: w * (.9 + g() * .24), color, tip, c: HC, th: .36, thTip: .55, seg: 24, belly: .5, root: .7, sharp: .95, puff: .75, ridge: .35, st: r * 3 + g() * 9 });
+  } });
+}
 /** Front volume: big tufts that rise off the hairline, arch forward clear of the forehead and drop in a point. list: [root azimuth, tip x, tip y, half-width, arch, sway] */
 export function forelock(b, color, tip, list, { z = .172 } = {}) {
   for (const [az, tx, ty, w, arch = .06, sw = 0] of list) {

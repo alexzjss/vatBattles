@@ -4,3 +4,4 @@ dist
 .DS_Store
 forge/.work
 forge/art
+dist-sound

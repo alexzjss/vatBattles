@@ -1,0 +1,13 @@
+// Red mist: soft sheets that turn, tear and thin out. What the Beast of Kansas is made of when it comes apart (combat/beast.js).
+import * as THREE from 'three'; import { G, NOISE } from '../render/cel.js'; import { V, rand, lerp } from '../core/math.js';
+export class Mist {
+  constructor(scene, n = 150) {
+    this.n = n; this.i = 0; this.p = Array.from({ length: n }, () => ({ l: 0, m: 1, p: V(), v: V(), s: 1, s1: 1, r: 0, k: 1 })); const q = new THREE.PlaneGeometry(1, 1), g = this.g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); const A = k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.usage = THREE.DynamicDrawUsage; g.setAttribute(k, a); return a; }; this.A = A('A'); this.B = A('B');
+    const m = this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: G.uTime }, vertexShader: 'attribute vec4 A,B;varying vec2 v;varying vec4 b;varying float d;void main(){v=position.xy;b=B;float c=cos(B.x),s=sin(B.x);vec4 m=viewMatrix*vec4(A.xyz,1.);d=-m.z;m.xy+=mat2(c,-s,s,c)*position.xy*A.w*vec2(1.,.8);gl_Position=projectionMatrix*m;}',
+      fragmentShader: `varying vec2 v;varying vec4 b;varying float d;uniform float uTime;${NOISE}void main(){float r=length(v)*2.;float n=fbm(v*3.2+b.z*31.+vec2(uTime*.35,-uTime*.2)),m=fbm(v*6.5-b.z*17.+n*1.6);float a=smoothstep(1.,.15,r+(.5-n)*1.15);a*=smoothstep(1.,.55,b.y)*smoothstep(0.,.12,b.y);a=smoothstep(.10,.50,a)*.80;if(a<.01)discard;vec3 c=mix(vec3(.030,.004,.010),vec3(.20,.014,.018),smoothstep(.40,.44,m));c=mix(c,vec3(.62,.045,.030),smoothstep(.56,.60,m)*b.w);c+=vec3(1.7,.22,.06)*smoothstep(.70,.74,m)*b.w*.8;gl_FragColor=vec4(c,a*smoothstep(1.5,5.,d));}` })); m.frustumCulled = false; m.renderOrder = 8; m.visible = false; scene.add(m);
+  }
+  /** s, s1: metres at birth and at the end. k: how much light runs in it */
+  emit(p, v, { life = 1.2, s = 4, s1 = 7, k = 1 } = {}) { const q = this.p[this.i = (this.i + 1) % this.n]; q.l = q.m = life; q.p.copy(p); q.v.copy(v); q.s = s; q.s1 = s1; q.r = rand(6.28); q.w = rand(-.7, .7); q.k = k; q.z = Math.random(); }
+  update(dt) { let k = 0; for (const q of this.p) { if (q.l <= 0) continue; q.l -= dt; if (q.l <= 0) continue; q.v.multiplyScalar(Math.exp(-1.6 * dt)); q.p.addScaledVector(q.v, dt); q.r += q.w * dt; const t = 1 - q.l / q.m; this.A.setXYZW(k, q.p.x, q.p.y, q.p.z, lerp(q.s, q.s1, t)); this.B.setXYZW(k, q.r, t, q.z, q.k); k++; } this.m.visible = k > 0; this.g.instanceCount = k; this.A.needsUpdate = this.B.needsUpdate = true; }
+  clear() { for (const q of this.p) q.l = 0; this.m.visible = false; }
+}

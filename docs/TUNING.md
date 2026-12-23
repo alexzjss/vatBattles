@@ -13,7 +13,7 @@ Tudo fica em `src/combat/tuning.js`. Tempos em segundos, distâncias em metros.
 | `parry.riposteWindow` | 1,0 | Tempo para a riposta |
 | `boss.tell` | 0,44 | Antecedência do brilho dourado |
 
-A dificuldade multiplica a janela: Acolyte 1,45, Duelist 1, Executioner 0,72. Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
+A dificuldade multiplica a janela: Easy 1,45, Medium 1, Hard 0,72 (no código: Acolyte, Duelist, Executioner). Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
 
 Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em `src/anim/bossClips.js`.
 
@@ -21,9 +21,34 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 
 `boss.phaseHp` define a vida por fase, `boss.strikePosture` quanto os golpes comuns quebram a postura e `boss.gap` a pausa entre ataques.
 
+## Chefe que aprende
+
+Em `TUNE.habit`; a lógica está em `src/combat/habit.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `read` | 3.5, 2.6, 2.4 | Contagem em que ele já conhece o golpe, por estágio da luta. Cada uso soma 1 |
+| `other`, `forget` | 0.45, 0.10 | O que sobra da contagem quando outro golpe é usado, e quanto ela perde por segundo |
+| `fresh` | 0.05 | Dano a mais por golpe diferente entre os quatro últimos |
+| `slip`, `answer` | 0.4, 0.18 s | Chance de desviar em vez de bloquear, e tempo até responder |
+
+## Último fôlego
+
+Em `TUNE.last`: `wake` é a duração da cena antes do golpe e `open` quantos segundos a mais ele fica de guarda aberta depois. Cada golpe está em `LAST`, em `src/combat/last.js`, com o nome, a frase, a duração (`time`) e o dano. No treino ele não acontece.
+
 ## Recuo dos chefes
 
+`boss.burst` (7) é quanto combo ele aguenta antes de escapar com a explosão: um desequilíbrio leve soma 1, qualquer outro 1,6. Quanto mais soma, mais cedo ele se levanta. Em `src/combat/reactions.js`, `IRON` (3 s) é quanto ele fica firme depois da explosão, `CRUSH` (3,5 s) o intervalo entre duas quebras de guarda ou rasteiras, e `WALL` (8 s) o intervalo entre dois atordoamentos na parede.
+
 Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s sem interromper. `POISE` (4 s) é o intervalo mínimo entre dois desequilíbrios causados pelo fim de uma sequência leve, e `brace` (0,6 s) o tempo em que ele não anda para trás depois de um golpe.
+
+## Aura
+
+`aura` em `tuning.js`: `start` é o valor inicial, `light`, `heavy` e `shot` o que cada acerto comum devolve. `parry.aura` é o ganho do parry perfeito, e `RULES.charge.rate` (`arts.js`) o que carregar rende por segundo.
+
+## Inteligência dos chefes
+
+`mind` em `tuning.js`: `react` (0,26 s) é o tempo até responder ao que vê, `rest` (1,6 s) a pausa entre duas respostas, `patience` (1,5 s) quanto você pode ficar longe e `wall` (2,6 m) a distância da borda que conta como canto. `DIFF.wit` multiplica tudo por dificuldade: 0,6, 1 e 1,3. `hold` é por quanto tempo um golpe pode ser segurado antes do aviso, com chance `odds`, ou `dodger` contra quem só esquiva; `feint` e `feinter` são as chances de fingir. O aviso em si nunca muda. A estratégia de cada chefe está em `MINDS` (`src/combat/mind.js`), com os campos explicados no topo do arquivo.
 
 ## Câmera
 
@@ -37,6 +62,13 @@ Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s 
 | `camera.yawStiff`, `posStiff` | 5,2 e 11 | Rapidez com que a câmera acompanha |
 
 Se os braços do chefe saírem da tela, aumente `dist` antes de `fov`.
+
+### Cortes, transformação e supremos
+
+- `Game.cut()` abre um corte lateral de 0,42 a 0,52 s em lançamentos, arremessos e contragolpes, com 2,2 s entre eles. `Game.threat` o cancela na hora se um ataque estiver vindo.
+- `FORMA` em `src/anim/heroPoses.js` marca a transformação: `look` fim do close, `burst` estouro, `held` pose, `end` fim.
+- Supremos começam em tempo negativo (`u.pre`, 0,95 s; Wakaze 0,62 s) com o close no rosto. `big` diz quando vem a última explosão, vista de longe.
+- `FINALE` em `src/combat/arts.js` guarda dano e efeitos do final de cada herói. Os tempos têm de bater com `finale` em `heroPoses.js`.
 
 ## Ômega
 
@@ -140,13 +172,44 @@ Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada co
 | `net` | largura 1,3, `gap` 1,75, aviso 0,85 s, `altar` 0,80 s, dano 13 | Linhas no chão: distância da caixa até o herói e avisos |
 | `flame` | largura 2, `lock` 0,42 s, dano 20, `after` 10 | Flecha de fogo: tempo em que a linha fica parada antes de queimar e dano do fogo que sobra |
 
+### O coro e os sinos
+
+Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância do centro, `rings` por quantos segundos um sino atrai o sangue, `fly` o tempo que um sino arrancado por golpe forte leva até Azazel, `dmg` o dano de cada jorro embaixo dele e `cut` quantos jorros calam o coro.
+
+## A casa em Kansas
+
+`TUNE.reaper.room` (`src/combat/room.js`): `chair` e `lamp` são o dano do que é atirado, `burn`, `fire` e `r` o óleo do lampião (dano a cada meio segundo, duração, raio) e `shield` quantas pancadas a mesa virada aguenta.
+
+`TUNE.shade.light`: a `near` metros de uma parede em chamas por `need` segundos, a Sombra perde os ecos por `time` segundos e recebe `frail` vezes o dano. `again` é a pausa até poder queimar de novo.
+
+## A volta do relógio e os espelhos
+
+`TUNE.rewind` (Cronos): `at` é a vida em que ele pode voltar o tempo, `back` quantos segundos ele volta, `least` e `most` o mínimo e o máximo de vida em jogo, `posture` o que perde se for interrompido. A lógica está em `src/combat/hour.js`.
+
+`TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
 
+### Slash
+
+Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `more` | 1050, 1.25 | Dano que derruba o dragão na primeira vez, e quanto cresce a cada queda (no máximo o dobro) |
+| `share` | 0.5 | Parte de um golpe que ainda chega ao cavaleiro montado |
+| `down` | 5,5 s, 1.4 | Tempo caído, e dano no chefe enquanto isso |
+| `back` | 0.55 | Parte da barra com que ele levanta se ninguém subir |
+| `size`, `high` | 4.6, 58 | Quanto ele cresce, e quantos metros a torre desce |
+| `ride` | 24 s, raio 5.2, dano 1.25 | O duelo nas costas dele |
+| `ride.gust`, `turn`, `pull` | 5 a 8 s, 1.5 s, 3.4 m/s | De quanto em quanto tempo ele faz uma curva, quanto dura e com que força arrasta |
+| `hang` | 0.42 s, 0.17, 2.1 e 1.5 s | Tempo empurrado contra a borda até cair, quanto cada aperto sobe, e quando vem cada pisada |
+
 ## Stamina and dodge
 
-`RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time.
+`RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time. `again` is about dodging in a row: within `rest` seconds of the last one, each dodge protects `guard` times as long (never under `least`) and costs `cost` more, up to `max` times. One that really evades a blow clears the count. `DIFF.slip` multiplies the protection by difficulty.
 
 ## The One, a praça
 
@@ -155,6 +218,8 @@ Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira 
 ## The One, o voo
 
 `one`, em `tuning.js`: `sky` são os segundos no chão entre dois voos, `beam.aim` e `beam.folk` o tempo que ele encara antes de atirar no herói ou num civil, `beam.back` o dano do raio devolvido, `shelter` a distância em que o herói protege um civil, `dive.aim` e `dive.lock` quanto a faixa segue e quanto fica parada, e `dive.crash` o dano de bater num monumento. A ordem das ações no ar está em `FLIGHTS` (`src/combat/one.js`) e os monumentos em `MONUMENTS` (`src/world/city.js`).
+
+`cape` é a luta no ar (`src/combat/cape.js`): `hold` por quantos segundos a mão fica estendida, `near` a distância, `n` quantos anéis, `need` quantos acertos valem o arremesso, `blow` e `throw` o dano, `hurt` o que cada erro custa.
 
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 
