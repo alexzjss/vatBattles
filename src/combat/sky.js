@@ -135,8 +135,7 @@ export class Skies {
     if (t > .4 && Math.random() < dt * 40) f.nrm.emit({ p: this.f.clone().add(V(rand(-2, 2), rand(-1, 1), rand(-2, 2))), v: V(0, rand(3, 7), 0), life: .9, s: .8, s1: 2.4, c: Math.random() < .4 ? '#ff6a2a' : '#1a0a10', pow: 1, t: 1 }); once('cry', .5, () => { g.audio.roar(); g.audio.tone(150, 34, 2.6, .35, 'sawtooth', { a: .1, wet: .8 }); }); once('jump', 1.5, () => { g.hud.talk('Trent', 'Not here. Down there, where it started.'); });
     once('fallen', 3.6, () => { this.W.group.visible = false; const p = this.f.clone(); f.burst(p, FIRE, 5); f.ring(FIRE.a, p, 1, 26, .9, { up: true, face: V(0, .4, 1).normalize(), w: .1 }); g.audio.boom(1.8); g.shake(.8); g.arena.thunder(1); }); once('hush', 4.2, () => g.hud.talk()); once('name', 4.3, () => g.hud.phaseCard('The Black Dragon falls', 'Over the ruins')); once('dark', 6.6, () => g.hud.dark(true)); return t > 7.4;
   }
-  next() { return null; }
-  card() { return { title: 'The Black Dragon falls', line: 'End of the second part. Trent is waiting in the ruins, and that last fight is still being built.', rank: 1 }; }
+  next() { return { boss: 'fallen', arena: 'keep', retry: 'Try again from the ruins', drop: 1 }; }
 
   // ---- the clock ----
   step(dt) {

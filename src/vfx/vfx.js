@@ -115,7 +115,7 @@ float e=1.-smoothstep(.018,.026,d),m=1.-smoothstep(.085,.095,d);vec3 c=mix(b*.16
   speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
 PAL.ritual = PAL.omega; // the same man
-PAL.trent = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; // the thunder of White Thunder, gone red
+PAL.trent = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; PAL.fallen = PAL.trent; // the thunder of White Thunder, gone red
 PAL.wyrm = { a: '#ff3a24', b: '#6a0a12', hot: '#ffd9a8', style: 1 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 };
 PAL.crono = { ...PAL.cronos }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };

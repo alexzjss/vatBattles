@@ -32,7 +32,7 @@ export class Eye extends Scene {
   cam() { const { B, d } = this, s = V(d.z, 0, -d.x), h = B.rig.world('head'), u = clamp(this.t / 2.4); if (this.out && this.t > this.out + .3) return { pos: B.pos.clone().addScaledVector(d, 2.7).addScaledVector(s, 1.1).setY(1.35), look: h, fov: 44, kp: 9 }; return { pos: h.clone().addScaledVector(d, lerp(2.6, 1.35, smooth(0, 1, u))).addScaledVector(s, lerp(2.3, 1.25, u)).setY(h.y + .05), look: h.clone().addScaledVector(d, lerp(.6, .30, u)).setY(h.y - .05), fov: 46, kp: this.t < .05 ? 60 : 7 }; }
 }
 /** a borrowed figure that only acts */
-class Actor {
+export class Actor {
   constructor(g, fig, clips, stance, style, pal) { Object.assign(this, { g, fig, clips, pal }); this.rig = fig.rig; this.an = new Animator(stance, style); this.pos = V(); this.yaw = 0; if (!fig.group.parent) g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; }
   render(dt) { this.fig.group.visible = true; this.rig.pos.copy(this.pos); this.rig.yaw = this.yaw; this.rig.look = null; this.fig.act = true; this.fig.rdt = this.g.rdt; this.fig.still = this.g.freeze > 0; this.fig.update(dt, this.an.update(dt, 0, 0, 5)); }
   hide() { this.fig.group.visible = false; }
