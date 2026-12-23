@@ -7,9 +7,9 @@ const $ = s => document.querySelector(s);
 export const MODES = {
   campaign: { name: 'Campaign', team: 3, fixed: true },
   duel: { name: 'Duel', text: 'One hero against one boss.', art: 'shinkai', foe: 'cronos' },
-  team: { name: 'Team Battle', text: 'Take up to three heroes. Partners assist you, and the next one steps in when one falls. Choose up to three opponents.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
+  team: { name: 'Team Battle', text: 'Up to three heroes against up to three bosses. Partners assist you and step in when one falls.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
   rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
-  ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends, and mind the edge.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
+  ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Practise on the dummy, or on a boss.' },
 };
