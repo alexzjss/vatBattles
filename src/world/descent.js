@@ -12,7 +12,7 @@ export const stairY = a => -clamp(a, 0, END) / TAU * STAIR.drop;
 export const GAPS = [3.1, 6.0, 8.7, 11.2, 13.4, 15.5, 17.5, 19.2].map((a, i) => [a, .25 + (i % 3) * .015]);
 const inGap = a => GAPS.some(([g, w]) => a > g && a < g + w);
 /** a block of ring: from a0 to a1, r0 to r1, its top at y */
-function wedge(a0, a1, r0, r1, y, h, c, m = 8) {
+export function wedge(a0, a1, r0, r1, y, h, c, m = 8) {
   const P = [], n = 2, p = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r], q = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < n; i++) { const u = lerp(a0, a1, i / n), v = lerp(a0, a1, (i + 1) / n); q(p(u, r0, y), p(u, r1, y), p(v, r1, y), p(v, r0, y)); q(p(u, r0, y - h), p(u, r0, y), p(v, r0, y), p(v, r0, y - h)); q(p(u, r0, y - h), p(v, r0, y - h), p(v, r1, y - h), p(u, r1, y - h)); } q(p(a0, r1, y - h), p(a0, r1, y), p(a0, r0, y), p(a0, r0, y - h)); q(p(a1, r0, y - h), p(a1, r0, y), p(a1, r1, y), p(a1, r1, y - h));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return prep(g, c, m);
 }

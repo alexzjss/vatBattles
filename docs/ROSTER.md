@@ -83,6 +83,8 @@ Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao o
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
+Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` da `task` recebe o golpe pesado antes do jogador (alavancas, tochas), e `arrive()` começa a batalha sem a tela de VS. `ROOMS` são os andares em que o herói sai da escada e anda livre. `check()` grava o ponto de retorno. No registro do chefe, `shade: 1` desenha a figura emprestada só como vulto e `art` diz a pasta das imagens dela em `fighters/`.
+
 ## Vários inimigos
 
 `src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.

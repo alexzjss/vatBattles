@@ -60,6 +60,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, sem chefe ainda (parte 1 de 3) |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -256,6 +257,17 @@ Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recome�
 
 Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui recomeça do Mamon.
 
+### The Buried Prison
+
+**Parte 1, a descida** (as partes 2 e 3 ainda não existem, e a batalha termina num encerramento provisório). O golpe pesado faz tudo: puxa alavancas, pega objetos, acende tochas.
+
+- **Três símbolos:** no fundo de três celas há um símbolo com um, dois ou três riscos. Os riscos dizem em que ordem puxar as alavancas do portão. A ordem muda a cada partida.
+- **Câmara de tortura:** cada alavanca acende ou apaga a própria lâmpada e as vizinhas. O portão abre com as três acesas. A uma delas falta o cabo, que está na dama de ferro.
+- **Escuridão:** as tochas estão apagadas. Longe do fogo a barra Darkness enche e ele ataca. Uma tocha acesa o afasta, mas dura 26 s.
+- **O vulto:** quando os olhos piscarem em dourado, apare, ou bata nele quando chegar.
+
+Quem perde recomeça da câmara ou da escuridão, conforme onde caiu.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -284,7 +296,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2). `node tools/play.mjs tools/prison.mjs` joga The Buried Prison, com os enigmas (`AT=49` começa na escuridão), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

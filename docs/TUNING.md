@@ -159,3 +159,7 @@ Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira 
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 
 Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserClips.js`.
+
+## The Buried Prison
+
+`prison`, em `tuning.js`: `lunge` é o vulto que ataca (`from` metros de distância, `aim` segundos encarando, `v` velocidade, `dmg` dano), e `dark` é a escuridão: `fill` segundos até ele atacar, `calm` até ele se afastar perto do fogo, `reach` alcance de uma tocha em metros e `burn` quanto ela dura.
