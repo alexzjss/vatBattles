@@ -23,7 +23,7 @@ const FINDS = [
 const PATH = [DEN, V(3.0, 0, 9.4), V(10.6, 0, -1.6), ADIT];
 export class MineHunt extends Hunt {
   constructor(g, leg) {
-    super(g, leg); this.label = 'Sorrow'; this.k = 0; this.text = ''; this.mode = 'look'; this.sorrow = 0; this.sleep = 0; this.pushed = 0; this.carry = false; g.arena.calm(false); this.pools = [];
+    super(g, leg); this.label = 'Sorrow'; this.k = 0; this.text = 'Find who is crying'; this.mode = 'look'; this.sorrow = 0; this.sleep = 0; this.pushed = 0; this.carry = false; g.arena.calm(false); this.pools = [];
     this.sq = g.squonk ||= new Squonk(); this.add(this.sq.group); this.sqPos = DEN.clone(); this.sqTo = DEN.clone(); this.sqYaw = -2;
     const egg = this.egg = new THREE.Mesh(prep(new THREE.SphereGeometry(.34, 18, 14).toNonIndexed().scale(1, 1.35, 1), '#f4d27a', 4), celEnv()); egg.frustumCulled = false; egg.layers.enable(2); this.add(egg); this.eggPos = DEN.clone().add(V(-.3, .4, -.4)); egg.position.copy(this.eggPos);
   }

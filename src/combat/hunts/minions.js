@@ -2,8 +2,8 @@
 // parry it or cut it down. They are things (combat/things.js), so any blow of the hero reaches them.
 import { V, clamp, rand, smooth, wrap, turnTo, yawDir } from '../../core/math.js'; import { Animator } from '../../anim/pose.js'; import { bossClips, BS } from '../../anim/bossClips.js'; import { lights } from '../../vfx/vfx.js';
 export class Brood {
-  /** o: { fig: id of the model, n: most at once, hp, dmg, speed, tone: colour of what comes off them, from(): where the next rises } */
-  constructor(g, o) { this.g = g; this.o = o; const F = g.figs[o.fig]; this.all = Array.from({ length: o.n }, (_, i) => { const fig = i ? new F.constructor(F.D) : F; g.scene.add(fig.group); fig.group.visible = false; return { fig, an: new Animator(BS, { freq: 2.4, stride: .5, lean: 16 }), pos: V(), vel: V(), yaw: 0, st: 'out', t: 0, hp: 0, thing: null }; }); this.count = 0; }
+  /** o: { fig: id of the model (or make(): a body built in code), n: most at once, hp, dmg, speed, tone: colour of what comes off them, from(): where the next rises } */
+  constructor(g, o) { this.g = g; this.o = o; const F = o.make ? null : g.figs[o.fig]; this.all = Array.from({ length: o.n }, (_, i) => { const fig = o.make ? o.make() : i ? new F.constructor(F.D) : F; g.scene.add(fig.group); fig.group.visible = false; return { fig, an: new Animator(BS, { freq: 2.4, stride: .5, lean: 16 }), pos: V(), vel: V(), yaw: 0, st: 'out', t: 0, hp: 0, thing: null }; }); this.count = 0; }
   get live() { return this.all.filter(m => m.st !== 'out' && m.st !== 'die').length; }
   send(at) {
     const m = this.all.find(x => x.st === 'out'); if (!m) return null; const g = this.g; m.st = 'rise'; m.t = 0; m.hp = this.o.hp; m.pos.copy(at || this.o.from()); m.vel.set(0, 0, 0); m.yaw = Math.atan2(g.player.pos.x - m.pos.x, g.player.pos.z - m.pos.z); m.fig.group.visible = true; m.fig.u.uDissolve.value = 0; for (const c of m.fig.cloths) c.ready = false; m.an.stop(.01); m.thing = g.things.add({ p: m.pos, r: .55, y: .9, hit: (P, dmg, heavy) => this.hit(m, dmg, heavy) }); g.fx.puff(m.pos.clone().setY(.3), this.o.tone, 9, 1, 2.4, 1, .7); g.fx.crack(m.pos, 1.2, 2); g.audio.noise(.35, .25, 300, 120, { Q: 2, wet: .3 }); this.count++; return m;
@@ -25,5 +25,5 @@ export class Brood {
     }
   }
   render(dt) { for (const m of this.all) { if (m.st === 'out') continue; const c = Math.cos(m.yaw), s = Math.sin(m.yaw), v = m.vel, pose = m.an.update(dt, v.x * c - v.z * s, v.x * s + v.z * c, 5), R = m.fig.rig; R.pos.copy(m.pos); R.pos.y = m.st === 'rise' ? -1.2 * (1 - smooth(0, .65, m.t)) : m.st === 'leap' ? Math.sin(clamp(m.t / .45) * Math.PI) * .7 : 0; R.yaw = m.yaw; m.fig.act = m.st !== 'run'; m.fig.rdt = this.g.rdt; m.fig.still = this.g.freeze > 0; m.fig.update(dt, pose); } }
-  dispose() { for (const m of this.all) { if (m.thing) this.g.things.drop(m.thing); m.st = 'out'; m.fig.group.visible = false; m.fig.u.uDissolve.value = 0; } }
+  dispose() { for (const m of this.all) { if (m.thing) this.g.things.drop(m.thing); m.st = 'out'; m.fig.group.visible = false; m.fig.u.uDissolve.value = 0; if (this.o.make) this.g.scene.remove(m.fig.group); } }
 }

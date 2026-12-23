@@ -23,3 +23,13 @@ export class Squonk extends Creature {
   }
   animate() { const t = this.t, w = this.walk; this.tor.position.y = .5 + Math.sin(t * 3.2) * .02 + Math.abs(Math.sin(t * 11)) * .09 * w; this.tor.scale.y = 1 + Math.sin(t * 3.2) * .03; this.head.rotation.x = .25 + Math.sin(t * 1.6) * .08 - w * .2; this.legs.forEach((L, i) => L.rotation.x = Math.sin(t * 13 + (i % 3 ? 3.14 : 0)) * .7 * w); }
 }
+
+/** a tadpole grown on blood: a black head with a mouth, and a tail that never stops */
+export class Tadpole extends Creature {
+  constructor() {
+    super({ out: .008 }); const c = '#20242a', B = this.tor = this.joint(this.body, 0, .42, 0); this.part([S.ball(c, .24, 0, 0, .05, 1, .92, 1.2, 1), S.ball('#6e1a20', .15, 0, -.08, .14, 1.1, .7, 1.1, 1), S.ball('#e8d84a', .055, .13, .09, .24, 1, 1, 1, 7), S.ball('#e8d84a', .055, -.13, .09, .24, 1, 1, 1, 7), S.rod(c, [.16, -.14, .02], [.3, -.42, .14], .05, .03, 1), S.rod(c, [-.16, -.14, .02], [-.3, -.42, .14], .05, .03, 1)], B);
+    this.tail = []; let par = B; for (let i = 0; i < 3; i++) { const o = this.joint(par, 0, 0, -.22); this.part([S.rod('#2a3038', [0, 0, 0], [0, 0, -.22], .09 - i * .025, .065 - i * .025, 1), S.box('#3a4650', .015, .2 - i * .04, .22, 0, 0, -.11)], o); this.tail.push(o); par = o; }
+    this.point('head', B, 0, 0, .25); this.point('chest', B);
+  }
+  animate() { const t = this.t * 13; this.tail.forEach((o, i) => o.rotation.y = Math.sin(t - i * 1.2) * .5); this.tor.position.y = .42 + Math.abs(Math.sin(t * .5)) * .1; }
+}
