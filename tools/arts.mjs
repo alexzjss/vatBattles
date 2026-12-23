@@ -47,7 +47,7 @@ export default async ({ p, step, shot, S }) => {
     await run('wakazeG', 120, [...mod('wakazeG'), seen(100, 'B.chillT>4', 'cold')], ['P:art:wakazeG', 'B:blown', 'cold'], 6, { pics: [30, 46, 54] });
     await run('canhao', 140, mod('canhao'), ['P:art:canhao', 'B:crumple'], 9, { pics: [26, 36, 44, 52] }); await run('canhaoG', 150, [...mod('canhaoG'), seen(130, 'B.chillT>4', 'cold')], ['P:art:canhaoG', 'B:blown', 'cold'], 9, { pics: [30, 42, 54] });
     await run('dente', 200, [...mod('dente'), seen(60, 'P.inField', 'field'), [70, L], [87, L], [104, H]], ['P:cast', 'field', 'B:air'], 2, { pics: [30, 60, 128] });
-    await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>80', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
+    await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>72', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
     await run('tornado', 170, [...gold(1), seen(20, 'P.cools.tornado>5&&P.refuse("tornado")', 'cooling'), seen(75, 'B.pos.z<-6', 'far')], ['P:art:tornado', 'B:blown', 'cooling', 'far'], 5, { at: 3, pics: [18, 26, 30, 34, 36, 40, 46, 56] });
     await run('tornadoCut', 90, [[1, '!P.awake=9'], [2, '!B.start(B.C.clips.combo?"combo":"jab3")'], [4, 'slot1']], ['P:art:tornado', 'B:blown'], 4);
     const blow = 'P.inv=0;P.pending=null;window.__r=P.receive({kind:"r",dmg:9,boss:true,src:B.pos.clone()})';

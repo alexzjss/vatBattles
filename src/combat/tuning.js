@@ -98,6 +98,8 @@ export const MOVES = {
   sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
   rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
   drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
+  // slow: how fast the charged blow plays (1 = as every other style)
+  maul: { ...TIME, rate: .8, range: 3.2, stop: 1.85, light: [27, 27, 33, 54], heavy: heavy(108, .66), slow: .76, post: 1.5, weight: 1.6 },
   hatchet: { ...TIME, rate: 1, range: 2.7, stop: 1.5, light: [20, 20, 24, 38], heavy: heavy(74, .62), post: 1.35, weight: 1.35 },
   karate: { ...TIME, rate: 1.3, range: 2.7, stop: 1.35, light: [12, 12, 15, 27], heavy: heavy(52) },
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },

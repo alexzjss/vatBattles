@@ -5,7 +5,7 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
@@ -48,7 +48,7 @@ export const Techniques = {
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
     if (I.buffered('heavy', st === 'attack' ? .34 : undefined)) {
       I.consume('heavy'); if (n === 1) this.startArt('brk'); else if (n === 2) this.startArt(lean === 'side' || lean === 'back' ? 'sweep' : 'launch'); else if (n === 3) this.startArt(lean === 'back' || lean === 'side' ? 'storm' : 'blast'); else if (n === 4 && this.arts.finale) this.startArt('finale');
-      else { this.set('heavy', 'heavy', { rate: 1, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2]; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
+      else { const r = this.H.slow || 1; this.set('heavy', 'heavy', { rate: r, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2] / r; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
     }
     if (I.buffered('light')) {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }
