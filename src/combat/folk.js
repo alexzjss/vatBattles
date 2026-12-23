@@ -10,7 +10,7 @@ function dyed(D, id, look) {
 export class Citizen {
   constructor(g, [id, look]) { const f = g.figs[id]; this.g = g; this.fig = new f.constructor(dyed(f.D, id, look)); g.scene.add(this.fig.group); this.rig = this.fig.rig; this.an = new Animator(CS, { freq: 2.1, stride: .38, lean: 16 }); this.pos = V(); this.vel = V(); this.k = rand(.92, 1.08); this.lag = Math.random() * .03; }
   place(p, yaw) { this.pos.copy(p); this.yaw = yaw; this.vel.set(0, 0, 0); this.path = null; this.away = false; this.lost = false; this.fig.u.uDissolve.value = 0; this.do(Math.random() < .5 ? 'cower' : 'huddle'); this.an.t = rand(1); this.fig.group.visible = true; }
-  do(st) { this.st = st; this.t = 0; folkClips[st] ? this.an.play(folkClips[st], { rate: this.k }) : this.an.stop(.18); this.fig.u.uFace.value = st === 'run' ? 1 : st === 'huddle' ? 0 : 2; }
+  do(st) { this.st = st; this.t = 0; /* stand: just there, at ease */ folkClips[st] ? this.an.play(folkClips[st], { rate: this.k }) : this.an.stop(.18); this.fig.u.uFace.value = st === 'run' ? 1 : st === 'huddle' ? 0 : 2; }
   /** held where they are: these are the ones a guard may go after */
   get held() { return this.st === 'cower' || this.st === 'huddle' || this.st === 'plead'; }
   flee(path) { if (this.lost || this.st === 'run') return; this.path = path.map(p => p.clone()); this.do('run'); }

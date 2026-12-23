@@ -30,7 +30,11 @@ export const TUNE = {
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
   // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
   // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.
-  one: { hp: 9200, winAt: .25, steps: [.76, .50], postureDecay: 2.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.8, tell: .42, rift: { r: 2, delay: .7, dmg: 14 }, sky: 11, height: 4.0, shelter: 2.6, beam: { aim: 1.05, folk: 3.0, v: 25, dmg: 14, back: 260 }, dive: { aim: 1.7, lock: .45, w: 2.2, v: 34, dmg: 20, crash: 320 }, stomp: { r: 3.2, delay: 1.05, dmg: 18 }, grab: { drain: 4, slam: 13, hold: 3, tap: .13, posture: 22 } },
+  one: { hp: 9200, winAt: .25, steps: [.76, .50], postureDecay: 2.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.8, tell: .42, rift: { r: 2, delay: .7, dmg: 14 }, sky: 11, height: 4.0, shelter: 2.6, beam: { aim: 1.05, folk: 3.0, v: 25, dmg: 14, back: 260 }, dive: { aim: 1.7, lock: .45, w: 2.2, v: 34, dmg: 20, crash: 320 }, stomp: { r: 3.2, delay: 1.05, dmg: 18 }, grab: { drain: 4, slam: 13, hold: 3, tap: .13, posture: 22 },
+    // half: with one eye. end = where the bar stops for the Cataclysm, miss = share of beams that go wide. beat: the rings of the scenes. from, to = the part of the ring that counts; eye, team = seconds it takes to close; burn = damage of a missed eye, again = seconds until he tries again, back = bar he gets back from a weak Cataclysm.
+    half: { end: .02, miss: .4, rate: 1.1, gap: .6 }, beat: { from: .74, to: 1.12, eye: 1.25, team: 1.05, burn: 24, again: 8, back: .14 } },
+  // The Hunter. first: seconds before his first call, cool: between calls. fall: damage of a pull from the air. ram, posture: his shoulder. dose: seconds the vial lasts. stay: how long he stands there when he introduces himself.
+  hunter: { first: 5, cool: 20, fall: 180, ram: 90, posture: 45, dose: 10, stay: 5.2 },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
@@ -47,11 +51,19 @@ export const TUNE = {
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. */
 export const DIFF = { Acolyte: { dmg: .6, win: 1.45, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, desc: 'Tight windows, brutal damage' } };
-/** Fighting styles. A fighter picks one with "moves" in fighters/<id>/fighter.json and may override any number under "tune". */
+/** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
+const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
+/** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
+ *  range: how far a blow reaches   stop: where he plants his feet   post: posture damage   weight: how long a blow stops the world   toss: damage of a throw */
 export const MOVES = {
-  katana: { rate: 1.14, range: 3.1, stop: 1.75, light: [15, 15, 18, 30], hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42], heavy: [56, .4, .58] },
-  spear: { rate: 1, range: 3.9, stop: 2.35, light: [17, 17, 20, 32], hits: [.12, .115, .168, .21], cancel: [.28, .27, .32, .45], heavy: [64, .392, .62] },
-  sword: { rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], hits: [.15, .14, .152, .195], cancel: [.27, .26, .29, .43], heavy: [58, .4, .58] },
+  katana: { ...TIME, rate: 1.14, range: 3.1, stop: 1.75, light: [15, 15, 18, 30], heavy: heavy(56) },
+  sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
+  rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
+  drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
+  hatchet: { ...TIME, rate: 1, range: 2.7, stop: 1.5, light: [20, 20, 24, 38], heavy: heavy(74, .62), post: 1.35, weight: 1.35 },
+  karate: { ...TIME, rate: 1.3, range: 2.7, stop: 1.35, light: [12, 12, 15, 27], heavy: heavy(52) },
+  brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
+  sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};

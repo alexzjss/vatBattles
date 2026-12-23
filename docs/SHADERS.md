@@ -72,5 +72,5 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - `rig.js` usa esses volumes nesta ordem: `clear()` tira a arma do corpo (perto da mão empurra a mão, longe dela gira a arma), `human()`/`touch()` escolhe o cotovelo que não encosta em nada, `yield_()` deixa a mão ceder, `contact()` dá a palavra final sobre o braço.
 - A arma passa por dentro da mão: `palmR/palmL` ficam no túnel da mão fechada, e `details()` dobra cada dedo até tocar no cabo. Uma mão de apoio que não alcança solta o cabo por um instante.
 - `edges()` em `pose.js` vira o fio da lâmina para onde o corte vai (hasuji). Uma chave com `e` próprio manda mais.
-- Escolas: Shinkai usa kenjutsu/iaidō, Mikhail usa Messer alemão, Thomas usa lança chinesa (tronco de perfil, haste ao lado do corpo).
+- Escolas: Shinkai usa kenjutsu/iaidō, Mikhail usa Messer alemão, Thomas usa machadinha de combate (guarda fechada, mão livre que agarra e empurra). Todos podem usar rapieira ou lutar de mãos nuas. Uma arma `arm: 1` (a Perfuradora) segue o antebraço: `gauntlet()` aponta o braço inteiro.
 - `node tools/joints.mjs -v` mostra quanto (cm) uma parte entra na outra: `armInBody`, `weaponInBody`, `armInArm`, `gripGap`… `--body` lista os volumes medidos.

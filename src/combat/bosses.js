@@ -33,7 +33,7 @@ export const BOSSES = {
 // The One. Its first part has no boss: a squad of guards (squad.js) that share this entry. shield: the prop on their left arm.
 Object.assign(BOSSES, {
   square: {
-    battle: 1, name: 'City Guard', fig: 'guard', then: ['citizen', 'citizena', 'one'], task: Square, shield: 'shield', attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.square, opener: [[]], special: 'slam', fallback: 'swing', aura: [1.2, .15, .2], warm: '#ffb0a0', eye: 1.55, arena: 'city',
+    battle: 1, name: 'City Guard', fig: 'guard', then: ['citizen', 'citizena', 'one', 'hunter', 'shinkai', 'thomas', 'mikhail'], task: Square, shield: 'shield', attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.square, opener: [[]], special: 'slam', fallback: 'swing', aura: [1.2, .15, .2], warm: '#ffb0a0', eye: 1.55, arena: 'city',
     title: 'The One', vs: '#7a1420', phases: [['Hold the square', 'City Guard']], win: ['', ''], lose: ['The square is his', ['Blue shields stop light attacks. A heavy blow tears them away, and so does parrying the last hit of a string.']],
   },
   one: {

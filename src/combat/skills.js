@@ -21,7 +21,9 @@ export const Skills = {
   unhide() { if (this.hidden) { this.hidden = false; this.fig.group.visible = true; } },
   dropProp() { this.prop?.end(); this.prop = null; },
   /** puts the real weapon back in his hand */
-  steel() { this.blade?.show(0); if (this.fig.wm) this.fig.wm.visible = this.fig.wh.visible = true; },
+  steel() { this.blade?.show(0); this.fig.steel(); },
+  /** the lightning blade, cut to the length of the weapon it covers */
+  indraBlade() { if (this.blade && this.fig.wielding !== 1 && this.blade.of !== this.fig.w) { this.blade.end(); this.blade = null; } return this.storm ? this.blade ||= new StormBlade(this.fig) : this.blade; },
 
   /** what slot i does now: a form may lend it another skill */
   slot(i) { return this.form?.slots?.[i] || this.kit?.skills[i] || null; },
@@ -79,13 +81,16 @@ export const Skills = {
   /** Forma Dourada: every light blow lands again a moment later */
   twice(dmg) { if (!this.form?.twice) return; const g = this.g; let t = 0; g.addHaz({ friendly: 1, step: dt => { t += dt; if (t < .09) return true; if (g.boss.hittable && this.pos.distanceTo(g.boss.pos) < this.H.range + 1.5) { this.strike(dmg, 2, { hs: .03, range: this.H.range + .8 }); g.fx.bolt(this.chest(), g.boss.hitPoint(this.pos), this.pal.a, .05, .18, .5); } return false; } }); },
 
+  /** lightning between two joints of n */
+  arcing(n, w) { const a = this.rig.world(n[Math.random() * n.length | 0], V()), b = this.rig.world(n[Math.random() * n.length | 0], V()), o = V(rand(-.3, .3), rand(-.1, .3), rand(-.3, .3)); this.g.fx.bolt(a.add(o), b.addScaledVector(o, -1), this.pal.a, w, .14, .3); },
   /** what the running skills look like, once per drawn frame */
   skillRender(dt) {
-    const f = this.g.fx, live = dt > 0 && this.fig.group.visible, B = this.on('indra') ? this.blade ||= new StormBlade(this.fig) : this.blade; if (B) { const gun = this.st === 'aim'; B.show(gun ? 0 : clamp(B.k + (this.on('indra') ? 6 : -7) * dt, 0, 1), this.g.time); const real = B.k < .05; this.fig.wm.visible = this.fig.wh.visible = real; }
+    const f = this.g.fx, live = dt > 0 && this.fig.group.visible, B = this.indraBlade(); if (B) { const gun = this.st === 'aim'; B.show(gun ? 0 : clamp(B.k + (this.storm ? 6 : -7) * dt, 0, 1), this.g.time); const real = B.k < .05; this.fig.steel(real); }
     const foe = this.g.boss; if (this.has('incons')) f.aura('trace', TRACE, foe.rig.pos, this.on('incons') && !foe.dead && this.g.state === 'fight' ? 1 : 0, 1.4);
     if (!live || (this.fx2 -= dt) > 0) return; this.fx2 = .09;
-    if (this.on('indra')) { const m = this.rig.weapon.m, y = rand(.2, .8), a = V(0, y, 0).applyMatrix4(m), b = V(0, y + rand(.2, .45), 0).applyMatrix4(m); f.bolt(a, b.add(V(rand(-.12, .12), rand(-.12, .12), rand(-.12, .12))), PAL[this.id].a, .016, .12, .16); if (Math.random() < .3) lights.flash(a, PAL[this.id].a, 2.5, .16, .5); }
-    const limb = (n, w) => { const a = this.rig.world(n[Math.random() * n.length | 0], V()), b = this.rig.world(n[Math.random() * n.length | 0], V()), o = V(rand(-.3, .3), rand(-.1, .3), rand(-.3, .3)); f.bolt(a.add(o), b.addScaledVector(o, -1), this.pal.a, w, .14, .3); };
+    if (this.on('indra') && this.fig.bare) this.arcing(['haL', 'haR', 'foL', 'foR'], .02);
+    else if (this.on('indra')) { const m = this.rig.weapon.m, y = rand(.2, .8), a = V(0, y, 0).applyMatrix4(m), b = V(0, y + rand(.2, .45), 0).applyMatrix4(m); f.bolt(a, b.add(V(rand(-.12, .12), rand(-.12, .12), rand(-.12, .12))), PAL[this.id].a, .016, .12, .16); if (Math.random() < .3) lights.flash(a, PAL[this.id].a, 2.5, .16, .5); }
+    const limb = (n, w) => this.arcing(n, w);
     if (this.on('manto')) { limb(['shL', 'shR', 'foL', 'foR', 'hips', 'chest'], .018); if (this.vel.length() > 4) { f.sparks(this.pos.clone().setY(.1), this.pal.a, 2, 4, { life: .3 }); this.fig.ghost(this.pal.b, .2); } }
     if (this.on('cintila') && Math.random() < .5) limb(['haL', 'foL', 'upL'], .012); if (this.form?.twice) limb(['shL', 'shR', 'foL', 'foR', 'chest', 'head'], .024);
     if (this.form?.reflex && this.vel.length() > 3) this.fig.ghost(this.pal.b, .22); if (this.stored && Math.random() < .3 * this.stored) limb(['haL', 'foL'], .02);

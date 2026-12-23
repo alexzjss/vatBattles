@@ -10,10 +10,11 @@ const VS = `varying vec2 v;uniform float k,uTime,wob;void main(){v=uv;vec3 p=pos
 const mat = (fs, wob, o) => new THREE.ShaderMaterial({ uniforms: { k: { value: 0 }, uTime: G.uTime, wob: { value: wob } }, vertexShader: VS, fragmentShader: `varying vec2 v;uniform float k,uTime;void main(){${fs}}`, side: THREE.DoubleSide, ...o });
 export class StormBlade {
   constructor(fig) {
-    const { y0, y1 } = fig.w, tip = y1 + .3, add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }; this.k = 0; this.g = new THREE.Group(); this.g.matrixAutoUpdate = false; this.g.matrix = fig.rig.weapon.m;
+    const { y0, y1 } = this.of = fig.w, tip = y1 + .3, add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }; this.k = 0; this.g = new THREE.Group(); this.g.matrixAutoUpdate = false; this.g.matrix = fig.rig.weapon.m;
     const core = mat('gl_FragColor=vec4(mix(vec3(.08,.34,1.5),vec3(.55,1.15,2.1),1.-v.y),1.);', .002), shell = mat('float f=.6+.4*sin(v.x*46.-uTime*34.)*sin(v.x*17.+uTime*21.);gl_FragColor=vec4(vec3(.04,.24,1.15)*f*(1.-v.y*.6)*k,1.);', .008, add);
     this.m = [new THREE.Mesh(body(y0 - .04, tip, .026, .011), core), new THREE.Mesh(body(y0 - .08, tip + .05, .075, .045), shell), new THREE.Mesh(body(-.2, y0 - .02, .016, .014, 8), core), new THREE.Mesh(body(-.23, y0, .04, .034, 8), shell)];
     for (const m of this.m) { m.frustumCulled = false; m.renderOrder = m.material === shell ? 13 : 0; this.g.add(m); } this.mats = [core, shell]; fig.group.add(this.g); this.show(0);
   }
+  end() { this.g.removeFromParent(); for (const m of this.m) m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
   show(k) { this.k = k; this.g.visible = k > .01; this.g.matrixWorldNeedsUpdate = true; for (const m of this.mats) m.uniforms.k.value = k; }
 }

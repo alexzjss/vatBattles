@@ -112,3 +112,7 @@ Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira 
 ## The One, o voo
 
 `one`, em `tuning.js`: `sky` são os segundos no chão entre dois voos, `beam.aim` e `beam.folk` o tempo que ele encara antes de atirar no herói ou num civil, `beam.back` o dano do raio devolvido, `shelter` a distância em que o herói protege um civil, `dive.aim` e `dive.lock` quanto a faixa segue e quanto fica parada, e `dive.crash` o dano de bater num monumento. A ordem das ações no ar está em `FLIGHTS` (`src/combat/one.js`) e os monumentos em `MONUMENTS` (`src/world/city.js`).
+
+`half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
+
+Kaiser ainda não tem modelo: `kaiser()`, em `cataclysm.js`, usa um corpo coberto de fogo. Quando houver um, troque ali a figura e os clipes.

@@ -28,7 +28,7 @@ const flag = (w, h, x, y, z) => { const g = [box(w, h, .07, x, y - h / 2, z, RED
 const turn = (list, x, z, ry) => { const m = M4(x, 0, z, ry); for (const g of list) g.applyMatrix4(m); return list; };
 /** the great master: a long coat, one arm on his heart, the other raised over the square */
 function master(x, z) {
-  const g = [], arm = [], add = (geo, c = STAT, m = 5, to = g) => to.push(prep(geo.index ? geo.toNonIndexed() : geo, c, m)), y0 = 6.2;
+  const g = [], arm = [], man = [], add = (geo, c = STAT, m = 5, to = man) => to.push(prep(geo.index ? geo.toNonIndexed() : geo, c, m)), y0 = 6.2;
   g.push(box(8.6, 1, 8, 0, .5, 0, D), box(7.2, 1, 6.8, 0, 1.5, 0, A), box(5.4, 4, 5, 0, 4, 0, A), box(6, .5, 5.6, 0, 6, 0, L), box(3.8, 1.8, .1, 0, 4.2, 2.52, DK, 2), mark(.62, .16, GOLD, 4, 0, 4.2, 2.58)); for (const s of [-1, 1]) g.push(box(.8, 4, .5, s * 2.6, 4, 2.45, L));
   const lathe = (P, sx, sz, n = 18) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n).scale(sx, 1, sz);
   for (const s of [-1, 1]) { add(new THREE.BoxGeometry(.95, .6, 1.8).translate(s * .75, y0 + .3, .35)); add(new THREE.CylinderGeometry(.52, .46, 2.4, 12).translate(s * .72, y0 + 1.6, 0)); }
@@ -37,8 +37,8 @@ function master(x, z) {
   const limb = (a, b, r0, r1, to) => { const d = b.clone().sub(a), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); add(new THREE.CylinderGeometry(r1, r0, l, 12).applyMatrix4(new THREE.Matrix4().compose(a.clone().lerp(b, .5).add(V(0, y0, 0)), q, V(1, 1, 1))), STAT, 5, to); add(new THREE.SphereGeometry(r1 * 1.05, 12, 8).translate(b.x, b.y + y0, b.z), STAT, 5, to); };
   limb(V(1.35, 7.95, 0), V(2.1, 9.7, 1.1), .58, .46, arm); limb(V(2.1, 9.7, 1.1), V(2.5, 11.6, 2.5), .46, .34, arm); add(new THREE.BoxGeometry(.30, .95, .62).rotateX(.45).translate(2.56, y0 + 12.1, 2.85), STAT, 5, arm); limb(V(-1.35, 7.95, 0), V(-2.05, 6.3, .5), .58, .46); limb(V(-2.05, 6.3, .5), V(-.55, 6.9, 1.45), .46, .34); add(new THREE.BoxGeometry(.75, .55, .3).translate(-.35, y0 + 7.0, 1.5));
   add(new THREE.CylinderGeometry(.46, .55, .8, 12).translate(0, y0 + 9.0, 0)); add(new THREE.SphereGeometry(.86, 18, 14).scale(.88, 1.12, .98).translate(0, y0 + 10.0, .06)); add(new THREE.BoxGeometry(.9, .55, .8).translate(0, y0 + 9.42, .30)); add(new THREE.BoxGeometry(.20, .46, .34).rotateX(-.2).translate(0, y0 + 9.95, .90)); add(new THREE.BoxGeometry(.66, .15, .16).translate(0, y0 + 9.68, .82), D); add(new THREE.BoxGeometry(1.2, .16, .22).translate(0, y0 + 10.28, .78), D);
-  add(new THREE.CylinderGeometry(1.06, .88, .55, 20).translate(0, y0 + 10.95, 0)); add(new THREE.CylinderGeometry(1.0, 1.0, .12, 20, 1, false, -1.1, 2.2).translate(0, y0 + 10.66, .42), D); g.push(mark(.26, .1, GOLD, 4, 0, y0 + 10.95, 1.02));
-  return [turn(g, x, z, 0), turn(arm, x, z, 0)];
+  add(new THREE.CylinderGeometry(1.06, .88, .55, 20).translate(0, y0 + 10.95, 0)); add(new THREE.CylinderGeometry(1.0, 1.0, .12, 20, 1, false, -1.1, 2.2).translate(0, y0 + 10.66, .42), D); man.push(mark(.26, .1, GOLD, 4, 0, y0 + 10.95, 1.02));
+  return [turn(g, x, z, 0), turn(arm, x, z, 0), turn(man, x, z, 0)];
 }
 /** the platform he speaks from */
 function platform(z) {
@@ -78,12 +78,12 @@ export class City extends Arena {
   build(scene) {
     this.R = 14.4; this.bare = 1; this.camR = 16.8; const mat = this.mat = celEnv(), R = rng(64), add = (m, sh = true) => { if (sh) m.layers.enable(1); scene.add(m); return m; };
     add(new THREE.Mesh(prep(new THREE.CircleGeometry(95, 60).toNonIndexed().rotateX(-Math.PI / 2), '#98948e', 8), mat)); const g = [];
-    const [man, arm] = master(0, -29), [tow, top] = tower(); g.push(...platform(-19.4), ...man, ...restaurant(), ...street(R));
+    const [plinth, arm, man] = master(0, -29), [tow, top] = tower(); g.push(...platform(-19.4), ...plinth, ...restaurant(), ...street(R));
     // the ministry behind the statue: columns, steps and two banners as tall as the building
     { const z = -43, W = 44, H = 21; g.push(box(W, H, 10, 0, H / 2, z - 5, A), box(W + 2, 2, 13, 0, 1, z - 3.6, D), box(W + 1.6, 1.6, 12, 0, H + .4, z - 4.4, L), box(20, 3.4, 9, 0, H + 2.6, z - 5, A), box(21, .6, 10, 0, H + 4.4, z - 5, L), mark(2.4, .5, GOLD, 4, 0, H + 7.6, z - 2)); for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 3.55; g.push(cyl(.86, .72, 15.6, x, 2, z + 1.2, L, 0, 12), box(2.1, .8, 2.1, x, 18, z + 1.2, L)); if (i % 11) g.push(box(1.4, 9, .2, x + 1.77, 10, z + .05, GLASS, 2)); } for (const x of [-12.4, 12.4]) g.push(...flag(5.4, 15.5, x, 18.6, z + 2.3)); }
     // houses round the square: [x, z, turn, width, height, storeys, colour, banner]
     for (const [x, z, ry, w, h, f, c, b] of [[-19.6, -10.6, 1.25, 10, 13, 4, '#9c8f84', 1], [-20.4, 15.6, 2.0, 11, 12, 4, '#8f8a90', 0], [22.4, 3.6, -1.62, 13.5, 14.5, 4, '#a39a8c', 1], [24.5, -9.6, -1.25, 10, 11, 3, '#8c8790', 0], [18.6, 19.6, -2.42, 9, 13, 4, '#968c80', 0], [3.8, 21.4, Math.PI, 14, 13.5, 4, '#9c958e', 1], [-7.6, 27, 2.85, 9, 12, 4, '#8f8a90', 0], [27, 14.6, -1.9, 10, 15, 5, '#8c8790', 0], [-27, -21, .85, 14, 15, 5, '#8c8790', 0], [-29, 4, 1.57, 14, 17, 5, '#857f86', 0], [31, -20, -.8, 14, 16, 5, '#857f86', 0]]) g.push(...turn(flats(w, h, 8, R, { c, floors: f, banner: b, lit: .34 }), x, z, ry));
-    g.push(...tow); add(new THREE.Mesh(mergeGeometries(g), mat)); const part = (l, c) => { const q = mergeGeometries(l.map(o => { o.translate(-c.x, -c.y, -c.z); return o; })), m = add(new THREE.Mesh(q, mat)); m.position.copy(c); m.userData.at = c.clone(); return m; }; this.parts = { statue: part(arm, V(1.6, 15.2, -28.2)), tower: part(top, V(BELL.x, 28.5, BELL.z)) }; this.falls = []; this.bell = add(new THREE.Mesh(bell(), mat), false); this.bell.position.copy(BELL).add(V(0, 2.4, 0)); this.toll = 0; this.bt = 0;
+    g.push(...tow); add(new THREE.Mesh(mergeGeometries(g), mat)); const part = (l, c) => { const q = mergeGeometries(l.map(o => { o.translate(-c.x, -c.y, -c.z); return o; })), m = add(new THREE.Mesh(q, mat)); m.position.copy(c); m.userData.at = c.clone(); return m; }; this.parts = { statue: part(arm, V(1.6, 15.2, -28.2)), tower: part(top, V(BELL.x, 28.5, BELL.z)), master: part(man, V(0, 6.2, -28.2)) }; this.falls = []; this.bell = add(new THREE.Mesh(bell(), mat), false); this.bell.position.copy(BELL).add(V(0, 2.4, 0)); this.toll = 0; this.bt = 0;
     { const q = []; for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + R() * .1, d = 58 + R() * 20, h = 13 + R() * 20, w = 7 + R() * 8, x = Math.sin(a) * d, z = Math.cos(a) * d; q.push(box(w, h, 7, x, h / 2, z, '#2b3048', 2, a)); if (i % 5 === 0) q.push(cyl(1.4, .9, h * 1.5, x + 4, 0, z, '#262a40', 2, 9)); } add(new THREE.Mesh(mergeGeometries(q), mat), false); }
     this.rub = []; this.sky(); this.smoke(); { const b = this.scene.children[this.scene.children.length - 1].geometry.attributes.b; for (let i = 0; i < b.count; i++) b.setY(i, b.getY(i) * .5); } this.embers(); this.em.fragmentShader = this.em.fragmentShader.replace('vC*vA', 'mix(vec3(.45,.44,.42),vec3(2.4,.35,.2),step(2.,vC.r)*0.)*vA'); this.phase = 0; this.floatK = 0; this.t = 0; this.debris = []; this.tw = [];
     // light on the ground under every lamp, and a spill from the restaurant
@@ -106,13 +106,16 @@ export class City extends Arena {
   monument(a) { return MONUMENTS.find(m => Math.abs(wrap(a - m.a)) < m.w); }
   /** somebody went through it: the raised arm of the statue, or the roof of the bell tower, comes down */
   topple(id) { const m = this.parts[id]; if (!m || this.falls.some(f => f.m === m)) return false; this.falls.push({ m, t: 0, v: V(id === 'tower' ? -2.4 : 1.2, 2, 3.2), w: id === 'tower' ? V(.5, .1, .55) : V(1.6, .4, -.9), low: id === 'tower' ? 2.4 : .9, d: id === 'tower' ? .5 : .1 }); return true; }
-  resetTower() { this.falls = []; for (const k in this.parts) { const m = this.parts[k]; m.position.copy(m.userData.at); m.rotation.set(0, 0, 0); } this.toll = 0; this.bt = 0; this.door && (this.door.visible = true); }
+  /** the great master leaves his plinth, face first */
+  fell() { this.topple('statue'); this.tip ||= { a: 0, w: .10 }; }
+  resetTower() { this.falls = []; this.tip = null; for (const k in this.parts) { const m = this.parts[k]; m.position.copy(m.userData.at); m.rotation.set(0, 0, 0); } this.toll = 0; this.bt = 0; this.door && (this.door.visible = true); }
   /** the bell rings: k = how hard it swings */
   ring(k = 1) { this.toll = k; }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { G.uPhase.value = n; G.uCrack.value = 0; this.shadowDirty = true; } else lights.flash(V(0, 6, -12), '#ff3040', 36, 1.1, 1.6); }
   update(dt) {
     this.t += dt; const P = this.target ?? 0, k = G.uPhase.value = damp(G.uPhase.value, P, 1.1, dt), p1 = clamp(k), p2 = clamp(k - 1), Lp = (u, a, b, c) => u.value.setRGB(...[0, 1, 2].map(i => lerp(lerp(a[i], b[i], p1), c[i], p2))); G.uCrack.value = damp(G.uCrack.value, 0, 2, dt);
     Lp(G.uSunCol, [.62, .70, .96], [.86, .60, .72], [.92, .48, .50]); Lp(G.uShade, [.27, .30, .47], [.30, .22, .35], [.31, .16, .25]); Lp(G.uDeep, [.12, .14, .27], [.14, .09, .19], [.15, .06, .11]); Lp(G.uRimCol, [.9, 1.05, 1.5], [1.6, .6, .7], [1.8, .35, .3]); Lp(G.uFogCol, [.075, .100, .205], [.17, .06, .10], [.25, .04, .07]); G.uCrackA.value.setRGB(3.2, .35, .3); G.uCrackB.value.setRGB(5, 1.6, .9);
+    if (this.tip && !this.tip.rest) { const q = this.tip, m = this.parts.master; q.w += (.25 + 1.9 * Math.sin(q.a)) * dt; q.a += q.w * dt; if (q.a > 1.62) { q.a = 1.62; q.rest = 1; this.shadowDirty = true; for (const z of [-24, -21, -18]) this.onCrash?.(V(0, 1.5, z)); } m.rotation.x = q.a; }
     for (const f of this.falls) { if (f.rest || (f.t += dt) < f.d) continue; f.v.y -= 14 * dt; f.m.position.addScaledVector(f.v, dt); f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; f.m.rotation.z += f.w.z * dt; if (f.m.position.y < f.low) { f.m.position.y = f.low; if (f.v.y < -4) { this.onCrash?.(f.m.position); f.v.multiplyScalar(.25); f.v.y = 2; f.w.multiplyScalar(.4); } else { f.rest = 1; this.shadowDirty = true; } } }
     this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 7, dt); this.toll = damp(this.toll, 0, .35, dt); this.bt += dt; this.bell.rotation.z = Math.sin(this.bt * 2.6) * .62 * this.toll;
   }

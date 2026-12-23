@@ -11,10 +11,10 @@ export const FOCUS = {};
 export const splash = (img, id) => { const [x, y] = FOCUS[body(id)] || [.5, .3]; img.src = art(id); img.style.setProperty('--fx', x * 100 + '%'); img.style.setProperty('--fy', y * 100 + '%'); };
 export async function loadRoster() {
   const R = await json('fighters/roster.json'); const all = await Promise.all(R.heroes.map(id => json(`fighters/${id}/fighter.json`)));
-  (await Promise.all(R.bosses.map(id => json(`fighters/${id}/fighter.json`)))).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; FOCUS[R.bosses[i]] = o.focus; }); for (const k in BOSSES) if (BOSSES[BOSSES[k].fig]) BOSSES[k].name = BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune }; PAL[id] = palette; FOCUS[id] = o.focus; }); return R;
+  (await Promise.all(R.bosses.map(id => json(`fighters/${id}/fighter.json`)))).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; FOCUS[R.bosses[i]] = o.focus; }); for (const k in BOSSES) if (BOSSES[BOSSES[k].fig]) BOSSES[k].name = BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune, tune }; PAL[id] = palette; FOCUS[id] = o.focus; }); return R;
 }
 const live = new Map();
-/** One instance per fighter, built the first time someone picks it. */
-export async function fighter(id) { id = body(id); const D = await loadFighter(id); if (!live.has(id)) { const f = new Fighter(D); f.group.visible = false; live.set(id, f); dress(f, id); } return live.get(id); }
+/** One instance per fighter, built the first time someone picks it, always wearing its current set. */
+export async function fighter(id) { id = body(id); const D = await loadFighter(id); if (!live.has(id)) { const f = new Fighter(D); f.group.visible = false; live.set(id, f); } dress(live.get(id), id); return live.get(id); }
 /** put the chosen weapon in his hand and the first accessory with a body on his back */
 export function dress(f, id) { const L = loadout(id); if (L) f.arm(ITEMS[L.weapon].prop, ITEMS[L.acc.find(k => k && ITEMS[k].prop)]?.prop); }
