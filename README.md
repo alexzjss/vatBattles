@@ -21,8 +21,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Mover / câmera | LS / RS | LS / RS | WASD / mouse |
 | Golpe leve | X | □ | Botão esquerdo ou J |
 | Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
-| Parry; ao ser atingido, substituição | B ou LB | ○ ou L1 | Botão direito, F ou L |
-| Esquiva; duas vezes, avanço de chakra | A | ✕ | Espaço ou Shift |
+| Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
+| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Especial (40 de energia) + direção | RB | R1 | Q ou I |
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
@@ -46,7 +46,19 @@ Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivad
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 | Especial parado, para frente, lado ou trás | Quatro especiais por herói |
 
+A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+
 Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+
+## Estilos de luta dos chefes
+
+| Chefe | Base | Onde |
+|---|---|---|
+| Cronos | Caratê: kizami, gyaku e oi-zuki com o punho puxado ao quadril, mawashi, mae e ushiro-geri, uraken girando | `src/anim/bossClips.js` |
+| Ômega | Iaijutsu: saque que já corta, cortes de uma mão com a outra na bainha, corte vertical de duas mãos, chiburi e noto | `src/anim/omegaClips.js` |
+| Trovão Branco | Kali filipino, cinco ângulos com a mão livre em guarda e passo em triângulo; montado, sabre de cavalaria | `src/anim/trovaoClips.js` |
+
+Uma técnica é uma *form* (`src/anim/forms.js`): preparo, impacto, fim. `string()` monta a sequência com cada impacto no instante exato da tabela de ataques.
 
 ## Corpos sólidos
 
