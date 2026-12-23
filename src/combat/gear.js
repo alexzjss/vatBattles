@@ -1,30 +1,36 @@
 // What a hero can carry into a duel: three skills, one ultimate, one main weapon and up to three accessories. The same slots and buttons for everyone.
-// The cards come from skillset.js. way: one of the four specials of his style (arts.js).
+// The cards come from skillset.js. way: one of the specials that belong to the hero (arts.js).
+// A weapon brings its style with it: moves names an entry of MOVES (tuning.js) and a set of clips (anim/playerClips.js); prop is its body (characters/props.js), or none for the one in his model.
 // Items: name, cost (energy), text (one line for the menu), icon (ui/icons.js). Numbers of each effect sit here too.
-import { SKILLS, FORMS } from './skillset.js'; import { HEROES } from './tuning.js';
+import { SKILLS, FORMS } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
 const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 40, way, icon, text });
 export const ITEMS = {
   ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, quick: S.quick, icon: S.icon, text: S.note + '.' }])),
   hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Melt into shadow, pass through any attack, even red ones, and come out behind him. Hold back to slip away instead. Pass through a blow and your next light attack is a riposte.' },
-  dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps the blade for 12 seconds: faster cuts, faster feet, heavier hits.', time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
+  dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits.', time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
   windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 30, icon: 'blade', text: 'Throw a crescent of wind that follows him across the arena.', dmg: 92, post: 9, speed: 27 },
   wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Gather a sphere of wind in the palm and charge. If it lands, nothing is left standing. If he slips away, half the energy is lost.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
-  // ---- the specials of each style ----
-  step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn with the blade: lightning strikes all around.'), lance: way('range', 'Raijin Lance', 'ray', 'A straight bolt from the point of the katana, at any distance.'),
-  bloom: way('area', 'Caustic Bloom', 'seed', 'The spear strikes the ground and acid bursts all around.'), ivy: way('adv', 'Ivy Charge', 'spear', 'A long charge behind the point of the spear.'), rain: way('range', 'Rain of Lances', 'rain', 'Lances of acid fall on him from above.'),
+  // ---- Shinkai's own specials ----
+  step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn: lightning strikes all around.'), lance: way('range', 'Raijin Lance', 'ray', 'A straight bolt from the point of his weapon, or his fist, at any distance.'),
   thousand: { kind: 'ult', name: 'Thousandfold Thunder', cost: 100, icon: 'blade', text: 'A storm of cuts too fast to see, closed by one bolt.' },
   verdant: { kind: 'ult', name: 'Judgement of the Verdant Sun', cost: 100, icon: 'sun', text: 'A green sun rises over the field and falls on him.' },
-  katana: { kind: 'weapon', name: 'Katana', icon: 'katana', text: 'His own blade, quick and light.' }, spear: { kind: 'weapon', name: 'Spear', icon: 'spear', text: 'His own spear: the longest reach of the three.' },
-  rubra: { kind: 'weapon', name: 'Espada Rubra', icon: 'sword', text: 'A medium sword with a blade of blood-red ruby.', prop: 'rubra', trail: { a: '#ff2f4e', b: '#7a0418', hot: '#ffd9d2', style: 2 } },
+  katana: { kind: 'weapon', moves: 'katana', name: 'Katana', icon: 'katana', text: 'His own blade, quick and light.' },
+  drill: { kind: 'weapon', moves: 'drill', name: 'Perfuradora de Montanhas', icon: 'drill', prop: 'drill', text: 'A lance shaped like a drill, worn over hand and forearm. Slow, heavy, and the longest reach there is.' },
+  hatchet: { kind: 'weapon', moves: 'hatchet', name: 'Machadinha de Combate', icon: 'hatchet', prop: 'hatchet', text: 'Short chops, hooks and the boot. Has to be close; breaks his guard faster than any blade.' },
+  rapier: { kind: 'weapon', moves: 'rapier', name: 'Rapieira', icon: 'rapier', prop: 'rapier', text: 'One hand, side on: quick thrusts and long lunges, closed by a sabre cut.' },
+  karate: { kind: 'weapon', moves: 'karate', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. Karate: the fastest string there is, fists and long kicks.' },
+  brawl: { kind: 'weapon', moves: 'brawl', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. A brawl: ribs, elbows, knees and forehead. Heavy on his guard.' },
+  sambo: { kind: 'weapon', moves: 'sambo', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. Sambo and boxing: quick hands, a hard right, and throws that hurt more.' },
+  rubra: { kind: 'weapon', moves: 'sword', name: 'Espada Rubra', icon: 'sword', text: 'A medium sword with a blade of blood-red ruby.', prop: 'rubra', trail: { a: '#ff2f4e', b: '#7a0418', hot: '#ffd9d2', style: 2 } },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
 };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'rifle'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: ['rifle', null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'bloom', 'ivy', 'rain', 'verdant', 'spear', 'rifle'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'spear', acc: ['rifle', null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'rifle'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'verdant', 'hatchet', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'rapier', 'sambo', 'rifle'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;
@@ -42,3 +48,5 @@ export function equip(id, kind, i, item) {
   const L = loadout(id); if (ROOM[kind]) { const a = L[kind], from = item ? a.indexOf(item) : -1; if (from >= 0) a[from] = a[i]; a[i] = item; } else if (item) L[kind] = item;
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
+/** the hero as he fights now: his own numbers under those of the weapon he carries */
+export function fightingAs(id) { const H = HEROES[id], mv = ITEMS[loadout(id)?.weapon]?.moves || H.moves; return { ...H, ...MOVES[mv], ...H.tune, moves: mv }; }

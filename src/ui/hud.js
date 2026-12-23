@@ -1,5 +1,5 @@
 import './style.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ARTS, ULTS, RULES } from '../combat/arts.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { RULES } from '../combat/arts.js';
 import { face, splash } from '../characters/roster.js'; import { ILL, SKILLS } from '../combat/skills.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js'; const $ = s => document.querySelector(s);
 const clamp01 = v => Math.max(0, Math.min(1, v));
 export class Hud {

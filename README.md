@@ -24,7 +24,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
-| Mirar com o rifle (segure ou toque); golpe leve atira | LB | L1 | Z |
+| Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
 | Supremo (energia cheia) | Direcional ▼ | ▼ | V |
@@ -45,7 +45,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
 | Charge (segure), Grab | Carregar energia e agarrar |
-| Ícones de skill e rifle | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
+| Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
@@ -81,7 +81,20 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Skills e equipamentos
 
-Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. O Rifle de Caça mira com Z ou LB/L1. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
+Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
+
+O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói.
+
+| Arma | Quem usa | Luta |
+|---|---|---|
+| Katana | Shinkai | Rápida e leve |
+| Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
+| Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
+| Espada Rubra | Mikhail | Espada média, equilibrada |
+| Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
+| Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
+
+O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
 
 **Shinkai** (começa com as três primeiras)
 
@@ -107,7 +120,6 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Suplex | 15 | Agarra e crava no chão. Soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
 | Soco da Dualidade | 50 | O mesmo do Shinkai |
-| Caustic Bloom, Ivy Charge, Rain of Lances | 40 | Os especiais do estilo dele |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -116,7 +128,7 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Skill | Energia | Efeito |
 |---|---|---|
 | Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
-| Dente-de-Leão | 40 | Vento na lâmina por 12 s: mais rápido e mais forte |
+| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
 | Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
 | Corrente de Vento | 20 | Um giro que solta um redemoinho e o carrega |
 | Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |

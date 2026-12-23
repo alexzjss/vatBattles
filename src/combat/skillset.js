@@ -64,8 +64,8 @@ const kame = beam(.68, 1.14, .62, 18, (P, f, a, b, d) => { if (Math.random() < .
 
 export const SKILLS = {
   // ---- Shinkai ----
-  // a blade of blue lightning takes the place of the katana. dmg, post: multipliers; reach: extra metres
-  indra: { name: 'Lâmina de Indra', icon: 'indra', cost: 40, time: 16, clip: 'conjure', at: .36, end: .62, dmg: 1.25, post: 1.2, reach: .4, note: 'Lightning blade: more damage and reach' },
+  // a blade of blue lightning takes the place of his steel; without a blade it runs over drill or fists. dmg, post: multipliers; reach: extra metres
+  indra: { name: 'Lâmina de Indra', icon: 'indra', cost: 40, time: 16, clip: 'conjure', at: .36, end: .62, dmg: 1.25, post: 1.2, reach: .4, note: 'Lightning blade, or lightning on drill and fists: more damage and reach' },
   // run, haste: multipliers on running and attack speed; tire: what a dodge costs; regen: stamina recovery
   manto: { name: 'Manto da Tempestade', icon: 'mantle', cost: 35, time: 14, clip: 'mantle', at: .3, end: .55, run: 1.3, haste: 1.12, tire: .6, regen: 1.4, note: 'Faster running and attacks, cheaper dodges' },
   // gone: when the body turns to lightning and back; safe: untouchable until here; next: when he may act again
@@ -99,7 +99,7 @@ export const SKILLS = {
 
   // ---- Mikhail ----
   corrente: { name: 'Corrente de Vento', icon: 'gust', cost: 20, note: 'A spin that throws a whirlwind, carrying him away',
-    art: { special: 1, clip: 'area', reach: 0, cancel: .72, hits: [], ev: [[.34, gale]] } },
+    art: { special: 1, clip: 'gale', reach: 0, cancel: .72, hits: [], ev: [[.34, gale]] } },
   tentaculo: { name: 'Tentáculo de Vento', icon: 'whip', cost: 25, note: 'Three lashes of wind up to 4 metres away',
     art: { special: 1, clip: 'whip', reach: 1.4, cancel: 1.04, hits: [.32, .56, .84].map((t, i) => ({ t, dmg: 38 + i * 8, post: 6, react: i < 2 ? 'light' : 'break', heavy: i > 1, range: 4.2 })),
       ev: [.3, .54, .82].map((t, i) => [t, (P, g, B, f) => { const c = P.at(1.1 + i * .15); for (let q = 0; q < 4; q++) f.arc({ ...P.pal, style: q % 2 ? 2 : 0 }, c.clone().setY(c.y - q * .1), P.yaw, [.28, -.4, 1][i] + q * .05, 4.6 - q * .45, .4 + q * .06, i % 2 ? -1 : 1); const e = P.at(1.2).addScaledVector(yawDir(P.yaw), 2.6); f.ring(P.pal.a, e, .2, 1.8, .3, { up: true, face: yawDir(P.yaw), w: .2 }); f.sparks(e, P.pal.a, 12, 9); g.audio.noise(.3, .35, 700, 3600, { Q: 2 }); g.shake(.14); }]) } },

@@ -1,6 +1,6 @@
 // Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { panel, inward } from './equip.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. duel: listed on the duel screen. */
@@ -88,7 +88,7 @@ export class Front {
   drawDiff() { $('#diff').innerHTML = Object.keys(DIFF).map(k => `<button data-diff="${k}" class="${k === this.g.diffName ? 's' : ''}">${k}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
   drawSides() {
     const H = HEROES[this.view.hero], B = BOSSES[this.view.boss], R = document.documentElement.style; R.setProperty('--me', PAL[this.view.hero].a); R.setProperty('--foe', this.view.boss === 'cronos' ? '#ff4f86' : PAL[this.view.boss].a);
-    $('#pl').innerHTML = `<h2>${H.name}</h2><p>${H.weapon}, ${H.element.toLowerCase()}</p><div class="st">${['Speed', 'Reach', 'Power'].map((n, i) => `<div>${n}<i style="--v:${H.stats[i] * 20}%"></i></div>`).join('')}</div>`;
+    $('#pl').innerHTML = `<h2>${H.name}</h2><p>${ITEMS[loadout(this.view.hero)?.weapon]?.name || H.weapon}, ${H.element.toLowerCase()}</p><div class="st">${['Speed', 'Reach', 'Power'].map((n, i) => `<div>${n}<i style="--v:${H.stats[i] * 20}%"></i></div>`).join('')}</div>`;
     $('#pr').innerHTML = `<h2>${B.name}</h2><p>${B.title}</p><p class="pc">${PLACE[B.arena] || ''}</p>`; splash($('#sl'), this.view.hero); splash($('#sr'), this.view.boss);
   }
   drawPicks() {

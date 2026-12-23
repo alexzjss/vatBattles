@@ -2,9 +2,9 @@
 import * as THREE from 'three'; import { prep } from '../render/cel.js';
 const T = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s));
 const cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-/** faceted blade: rows of [height, edge, back, half thickness]; every face is flat, like cut stone */
+/** faceted blade: rows of [height, edge, back, half thickness, how far this row leans to the edge]; every face is flat, like cut stone */
 function gem(rows) {
-  const P = [], at = i => { const [y, e, b, h] = rows[i], m = (e - b) * .22; return [[0, y, e], [h, y, m], [0, y, -b], [-h, y, m]]; };
+  const P = [], at = i => { const [y, e, b, h, c = 0] = rows[i], m = c + (e - b) * .22; return [[0, y, e + c], [h, y, m], [0, y, c - b], [-h, y, m]]; };
   for (let i = 0; i < rows.length - 1; i++) { const a = at(i), b = at(i + 1); for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; P.push(...a[q], ...b[r], ...a[r], ...a[q], ...b[q], ...b[r]); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
@@ -17,7 +17,12 @@ function build(list) {
   const sum = {}, key = i => [0, 1, 2].map(q => Math.round(D.position[i * 3 + q] * 2e4)).join(), S = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const s = sum[key(i)] ||= [0, 0, 0]; for (let q = 0; q < 3; q++) s[q] += D.normal[i * 3 + q]; } for (let i = 0; i < n; i++) { const s = sum[key(i)], l = Math.hypot(...s) || 1; for (let q = 0; q < 3; q++) S[i * 3 + q] = s[q] / l; }
   g.setAttribute('aSN', new THREE.BufferAttribute(S, 3)); g.setAttribute('aFold', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('aArm', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return g;
 }
-/** w: glowing part for trails. hold: the solid the arms must respect. */
+/** flat plate cut along an outline of [z, y] points, thinner at the rim */
+const plate = (pts, h, rim = .006) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: h * 2, bevelEnabled: true, bevelThickness: h * .9, bevelSize: rim, bevelOffset: -rim, bevelSegments: 1, curveSegments: 1 }); g.translate(0, 0, -h); g.deleteAttribute('uv'); return g.rotateY(-Math.PI / 2); };
+/** round bar through a few points */
+const bar = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 5);
+const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
+/** w: glowing part for trails. hold: the solid the arms must respect (null: nothing in the hand; arm: worn on the forearm, which then points it). spin: the part that turns. bare: nothing to draw. */
 export const PROPS = {
   // Espada Rubra: a hand shorter than the old long knife, wide, cut from one ruby
   rubra: () => ({ w: { y0: .15, y1: .87 }, hold: { lo: -.16, hi: .87, r: .016, handle: .0165 }, geo: build([
@@ -27,6 +32,34 @@ export const PROPS = {
     [box(.030, .024, .120), '#3a2f38', 4, T(0, .056, 0)], [new THREE.ConeGeometry(.017, .085, 4), '#3a2f38', 4, T(0, .078, .078, .95)], [new THREE.ConeGeometry(.017, .070, 4), '#3a2f38', 4, T(0, .040, -.074, -2.1)],
     [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(-.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.024), '#c4122f', 4, T(0, -.158, 0, 0, 0, 0, [.8, 1.2, .8])],
   ]) }),
+  // Rapieira: slim blade that leans back near the point, a basket of steel ribs round the hand, an eagle under a crown
+  rapier: () => { const S = '#b9c0d0', D = '#7d8496', rib = a => [[Math.sin(a) * .012, .082, Math.cos(a) * .016], [Math.sin(a) * .050, .058, .006 + Math.cos(a) * .056], [Math.sin(a) * .060, .005, .010 + Math.cos(a) * .062], [Math.sin(a) * .040, -.052, .014 + Math.cos(a) * .046], [Math.sin(a) * .010, -.088, .016 + Math.cos(a) * .012]]; return { w: { y0: .16, y1: 1.0 }, hold: { lo: -.15, hi: 1.0, r: .014, handle: .0145 }, geo: build([
+    [gem([[.080, .0125, .0110, .0050, 0], [.30, .0120, .0105, .0046, .002], [.55, .0112, .0098, .0042, .002], [.76, .0106, .0092, .0038, -.004], [.90, .0104, .0088, .0032, -.016], [.965, .0080, .0060, .0022, -.027], [1.0, .001, .001, .0006, -.036]]), '#dfe5f2', 4], [gem([[.085, .0022, .0022, .0060, .001], [.42, .0018, .0018, .0054, .003], [.62, .0008, .0008, .0044, .001]]), D, 4],
+    [cyl(.0145, .0135, .165, 8), '#15161d', 0, T(0, -.012, 0)], ...[0, 1, 2, 3, 4].map(i => [new THREE.TorusGeometry(.0146, .0020, 4, 8), D, 4, T(0, -.078 + i * .030, 0, Math.PI / 2 + .45)]),
+    ...[-1.75, -1.05, -.40, .40, 1.05, 1.75].map(a => [bar(rib(a), .0034), S, 4]), [new THREE.TorusGeometry(.058, .0032, 5, 16, 3.5), S, 4, T(0, .004, .010, Math.PI / 2, 0, -.18)], [new THREE.TorusGeometry(.047, .0030, 5, 16, 3.5), S, 4, T(0, -.040, .014, Math.PI / 2, 0, -.18)], [new THREE.TorusGeometry(.021, .0046, 5, 12), S, 4, T(0, .080, 0, Math.PI / 2)], [box(.012, .012, .092), S, 4, T(0, .078, -.004)], [new THREE.SphereGeometry(.008, 7, 5), S, 4, T(0, .078, -.052)],
+    // the eagle: head, brow, beak, ruff, then the crown
+    [cyl(.0165, .0135, .022, 8), S, 4, T(0, -.100, 0)], [new THREE.SphereGeometry(.0185, 9, 7), S, 4, T(0, -.124, 0, 0, 0, 0, [.86, 1.1, 1])], [new THREE.ConeGeometry(.0085, .026, 5), D, 4, T(0, -.127, .024, 1.85)], [box(.026, .005, .016), D, 4, T(0, -.131, .010, .3)], ...[-1, 1].map(s => [new THREE.ConeGeometry(.007, .024, 4), D, 4, T(s * .011, -.113, -.012, -2.5)]),
+    [cyl(.0135, .0165, .010, 10), S, 4, T(0, -.146, 0)], [new THREE.SphereGeometry(.0165, 8, 6), D, 4, T(0, -.154, 0, 0, 0, 0, [1, .55, 1])], ...[0, 1, 2, 3, 4].map(i => [new THREE.ConeGeometry(.0045, .014, 4), S, 4, T(Math.sin(i * 1.257) * .015, -.156, Math.cos(i * 1.257) * .015, Math.PI)]), [new THREE.SphereGeometry(.0052, 6, 5), S, 4, T(0, -.168, 0)],
+  ]) }; },
+  // Machadinha: one dark haft, a bearded head with two horns, blood on the steel, a spike behind
+  hatchet: () => ({ w: { y0: .22, y1: .47 }, hold: { lo: -.17, hi: .42, r: .017, handle: .0165 }, geo: build([
+    [cyl(.0165, .0175, .25, 8), '#17141a', 0, T(0, -.040, 0, 0, 0, 0, [.82, 1, 1.12])], [cyl(.0215, .0185, .028, 8), '#0f0d11', 0, T(0, -.168, .002, 0, 0, 0, [.85, 1, 1.2])], ...[0, 1, 2, 3, 4].map(i => [new THREE.TorusGeometry(.0176, .0028, 4, 8), '#2c2730', 0, T(0, -.120 + i * .036, 0, Math.PI / 2, 0, 0, [.84, 1.14, 1])]),
+    [plate([[-.015, .07], [.018, .07], [.015, .20], [.019, .30], [.022, .40], [-.018, .40], [-.016, .30], [-.012, .20]], .0085, .003), '#2a2930', 4], ...[.115, .165, .215].map(y => [box(.0195, .016, .009), '#0d0c10', 0, T(0, y, .001)]),
+    [plate([[-.020, .405], [.016, .425], [.052, .432], [.074, .478], [.108, .438], [.130, .385], [.137, .330], [.130, .275], [.110, .222], [.092, .254], [.070, .288], [.040, .303], [.018, .300], [-.018, .312]], .0072, .007), '#8e1220', 4],
+    [plate([[.074, .480], [.108, .440], [.131, .385], [.139, .330], [.131, .273], [.110, .220], [.106, .252], [.116, .290], [.120, .332], [.113, .378], [.096, .420]], .0040, .0035), '#d7dbe6', 4], // the ground edge
+    [new THREE.ConeGeometry(.017, .088, 4), '#5d1019', 4, T(0, .358, -.058, -Math.PI / 2 - .12, 0, 0, [.55, 1, 1.15])], [box(.020, .034, .030), '#3a343d', 4, T(0, .360, -.006)], [cyl(.0052, .0052, .024, 6), '#aab0be', 4, T(0, .330, .004, 0, 0, Math.PI / 2)], [cyl(.0052, .0052, .024, 6), '#aab0be', 4, T(0, .385, .004, 0, 0, Math.PI / 2)],
+  ]) }),
+  // Perfuradora de Montanhas: a bell of dark steel swallows hand and forearm, and a long cone of steps turns in front of it. y = 0 is the wrist.
+  drill: () => { const B = '#4a3732', K = '#2c2224', S = '#a9b1c4', N = 12, y0 = .165, y1 = 1.16, R = .090, r = t => R * (1 - t) ** 1.06 + .0015, y = t => y0 + (y1 - y0) * t; return { w: { y0: .22, y1: 1.16 }, hold: { lo: -.20, hi: 1.12, r: .035, handle: .016, arm: 1 }, geo: build([
+    [lathe([[.047, -.215], [.058, -.212], [.060, -.190], [.053, -.184], [.055, -.100], [.066, -.088], [.074, -.060], [.100, -.018], [.114, .030], [.116, .072], [.106, .100], [.122, .104], [.124, .138], [.112, .146], [.060, .148], [.001, .148]]), B, 4], [lathe([[.118, .110], [.127, .112], [.127, .130], [.118, .132]]), K, 4], [lathe([[.0545, -.150], [.0590, -.149], [.0590, -.132], [.0545, -.131]]), K, 4],
+    ...[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + .6; return [cyl(.0075, .0075, .125, 6), K, 4, T(Math.sin(a) * .066, -.135, Math.cos(a) * .066)]; }), ...[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return [cyl(.0085, .0085, .010, 6), '#b08a4a', 4, T(Math.sin(a) * .117, .050, Math.cos(a) * .117, Math.PI / 2, 0, -a)]; }), [new THREE.TorusGeometry(.104, .0045, 5, 24), '#7fc4ff', 7, T(0, .150, 0, Math.PI / 2)],
+  ]), spin: build([
+    // steps: every segment starts a little wider than the last one ended, so the turning shows
+    ...Array.from({ length: N }, (_, i) => { const a = i / N, b = (i + 1) / N; return [new THREE.CylinderGeometry(r(b) * (i === N - 1 ? .1 : 1), r(a), y(b) - y(a), 14), S, 4, T(0, (y(a) + y(b)) / 2, 0, i % 2 ? .012 : -.012)]; }), ...Array.from({ length: N - 1 }, (_, i) => { const a = (i + 1) / N; return [new THREE.CylinderGeometry(r(a) + .0035, r(a) + .006, .012, 14), i % 3 ? '#8b92a6' : '#5c6275', 4, T(0, y(a), 0, .10)]; }),
+    [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 73 }, (_, i) => { const t = i / 72 * .94, a = t * Math.PI * 10; return new THREE.Vector3(Math.sin(a) * (r(t) + .002), y(t), Math.cos(a) * (r(t) + .002)); })), 150, .0058, 4), '#6d7488', 4],
+  ]) }; },
+  /** empty hands */
+  bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
   // Rifle de Caça: bolt action, walnut stock, short scope
   rifle: () => ({ w: { y0: .5, y1: .86 }, hold: { lo: -.03, hi: .84, r: .018, handle: .018 }, geo: build([
     [box(.034, .20, .052), '#6d4023', 0, T(0, -.19, .045, .20)], [box(.036, .10, .086), '#5d351c', 0, T(0, -.285, .064, .06)], [box(.038, .014, .098), '#2a2226', 0, T(0, -.340, .066, .06)], [cyl(.0165, .020, .13, 8), '#6d4023', 0, T(0, -.045, .012, .42)],

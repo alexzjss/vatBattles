@@ -41,11 +41,19 @@ export const TUNE = {
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. */
 export const DIFF = { Acolyte: { dmg: .6, win: 1.45, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, desc: 'Tight windows, brutal damage' } };
-/** Fighting styles. A fighter picks one with "moves" in fighters/<id>/fighter.json and may override any number under "tune". */
+/** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
+const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
+/** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
+ *  range: how far a blow reaches   stop: where he plants his feet   post: posture damage   weight: how long a blow stops the world   toss: damage of a throw */
 export const MOVES = {
-  katana: { rate: 1.14, range: 3.1, stop: 1.75, light: [15, 15, 18, 30], hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42], heavy: [56, .4, .58] },
-  spear: { rate: 1, range: 3.9, stop: 2.35, light: [17, 17, 20, 32], hits: [.12, .115, .168, .21], cancel: [.28, .27, .32, .45], heavy: [64, .392, .62] },
-  sword: { rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], hits: [.15, .14, .152, .195], cancel: [.27, .26, .29, .43], heavy: [58, .4, .58] },
+  katana: { ...TIME, rate: 1.14, range: 3.1, stop: 1.75, light: [15, 15, 18, 30], heavy: heavy(56) },
+  sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
+  rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
+  drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
+  hatchet: { ...TIME, rate: 1, range: 2.7, stop: 1.5, light: [20, 20, 24, 38], heavy: heavy(74, .62), post: 1.35, weight: 1.35 },
+  karate: { ...TIME, rate: 1.3, range: 2.7, stop: 1.35, light: [12, 12, 15, 27], heavy: heavy(52) },
+  brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
+  sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};
