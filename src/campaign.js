@@ -26,6 +26,8 @@ const KEY = 'vat-campaign';
 export const cleared = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 export const clear = id => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...cleared(), id])])); } catch { } };
 /** the nearest playable chapter before (-1) or after (1) this one; -1 if there is none */
+/** every chapter that has an opponent is won: what keeps the secret one of the Duel hidden */
+export const beaten = () => { const won = cleared(); return CHAPTERS.every(c => !c.foe || won.includes(c.id)); };
 export const near = (i, d) => { do i += d; while (CHAPTERS[i] && !CHAPTERS[i].foe); return CHAPTERS[i] ? i : -1; };
 /** a chapter opens once the playable one before it is won, and one already won stays open */
 export const open = i => { const c = CHAPTERS[i], b = near(i, -1), won = cleared(); return !!c?.foe && (b < 0 || won.includes(c.id) || won.includes(CHAPTERS[b].id)); };
