@@ -25,6 +25,7 @@ export const MINDS = {
   trent: TRENT, fallen: { ...TRENT, keep: [2, 3.4], pace: 3.4, link: .5 },
   // the reaper: holds you at the length of his whip and closes the ground under you
   azazel: AZAZEL,
+  headmaster: { ...AZAZEL, charge: ['choke', 'spikes', 'pyre', 'hurl'], whiff: ['claw', 'whip', 'mist'], cast: ['choke', 'mist', 'hurl'], far: ['pyre', 'spikes', 'mist'], corner: ['whip', 'hurl', 'spikes'], wary: ['pyre', 'spikes', 'mist'], kill: ['choke', 'mist', 'claw'], follow: { spikes: ['choke', 'mist'], pyre: ['mist', 'whip'], hurl: ['pyre', 'spikes'], whip: ['claw'], bloom: ['whip'], mist: ['bloom', 'claw'] } },
   reaper: { ...AZAZEL, charge: ['choke', 'cage', 'chairs', 'rows'], far: ['rows', 'chairs', 'cage', 'mist'], corner: ['whip', 'cage', 'choke'], wary: ['cage', 'rows', 'mist'], whiff: ['claw', 'whip', 'mist'], follow: { cage: ['mist', 'choke'], rows: ['mist', 'cage'], chairs: ['cage', 'rows'], whip: ['claw'], bloom: ['whip'], mist: ['bloom', 'claw'] } },
   // the beast: everything is a reason to run at you
   x09: { keep: [3.4, 6.5], pace: 3.2, riposte: ['spin', 'rake'], slips: 0, charge: ['charge', 'hurl', 'maul'], whiff: ['rake', 'spin', 'frenzy'], cast: ['charge', 'hurl'], far: ['charge', 'hurl', 'maul'], wind: ['spin', 'maul'], corner: [], wary: ['roar', 'charge', 'spin'], kill: ['rake', 'charge', 'frenzy'], follow: { roar: ['charge'], hurl: ['charge', 'maul'], rake: ['spin'], maul: ['rake', 'frenzy'] }, link: .35 },

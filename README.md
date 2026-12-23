@@ -100,6 +100,7 @@ Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última 
 | Omega | Black Sun | O sol negro empurra para fora; chegue perto dele antes que caia |
 | White Thunder | Judgement of Babel | Não pare de andar, depois fique entre as linhas |
 | Omega, no ritual | The Serpent Closes | Os anéis fecham de fora para dentro; esquive através deles |
+| Azazel, em Akademia | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel, em Kansas | Nobody Leaves the Table | Fileira por fileira, ache a abertura; depois a luz apaga e ele vem por trás |
 | The One | Red Sky | Corra do olhar, saia de baixo quando ele cair |
@@ -334,6 +335,14 @@ Batalha 13, em construção; ainda não está ligada à campanha (o capítulo `h
 **A subida.** Do rio até o portão da escola, com quatro pistas.
 
 **O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida devolve 25 de vida e vira ponto de retorno.
+
+**A sala do diretor.** Azazel, a mesma figura do Ritual e de Kansas, numa barra só; a luta acaba a 15%.
+
+- **Linha de sal:** enquanto ela está inteira ele não passa por cima, e o sangue quebra nela cinco vezes.
+- **Golpes novos:** a serpente de fogo (aparada, volta nele), a mão que sai do chão e arremessa (saia do círculo) e a chuva de sangue.
+- **A 70% os selos falham:** ele toma os dons (nenhuma skill, supremo, transformação ou parceiro) e apaga as cinco velas da estrela. Agarrar perto de uma vela a acende; com as cinco, tudo volta e a guarda dele quebra.
+- **A 42% o telhado já se foi:** duas serpentes de uma vez e a chuva.
+- **O fim** mostra os três perigos (as torres com alunos, o portal e a silhueta do Cronos máquina). A parte 3 continua daí.
 
 ## O Trickster (oponente secreto)
 

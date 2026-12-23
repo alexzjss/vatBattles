@@ -55,6 +55,7 @@ export const THEMES = {
   azazel: theme([120, 132, 148], [43, 49, 43, 44, 43, 49, 51, 44], [3, 3, 3, 4, 3, 3, 3, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', chant: 1 }),
   shade: theme([134, 146, 158], [47, 48, 47, 45, 47, 48, 50, 48], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', echo: 1 }),
 };
+THEMES.headmaster = THEMES.azazel;
 const of = id => THEMES[id] || BASE;
 export const bpm = (l, id) => l < 1 || l > 3 ? 72 : of(id).bpm[l - 1];
 

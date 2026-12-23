@@ -50,8 +50,6 @@ export class Assault {
   down(B) { this.killed++; this.gap = Math.max(this.gap, .9); this.tell(); if (B.id === 'hooded') this.g.fx.puff(B.pos.clone().setY(1), '#0d1a14', 10, 1.2, 2, .8); }
   hit() { } won() { }
   sweep(P, dmg, post, heavy, range) { this.sq?.sweep(P, dmg, post, heavy, range); }
-  /** the end screen (game.showEnd) */
-  card() { return { title: 'The courtyard is yours', line: 'Somewhere above, a voice is laughing. The headmaster’s room is waiting.', rank: 1 }; }
   clear() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.hud.cine(true); g.hud.talk(); }
   once(k, at, fn) { if (this.et >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   /** somebody was watching all of it from the headmaster's window */
@@ -59,8 +57,8 @@ export class Assault {
     const g = this.g; this.et += dt; this.once('red', .8, () => { g.arena.red = 1; g.audio.bell(); g.shake(.3); [0, 1, 2, 3].forEach(i => g.arena.wake?.(i)); }); this.once('a', 1.6, () => g.hud.talk('Azazel', 'So many pupils, and you were so careful with them. Come up, little lambs.')); this.once('glow', 2.0, () => { lights.flash(V(0, 10, -22), '#ff2438', 40, 2.5, 2); g.audio.splash(1); }); this.once('b', 4.8, () => g.hud.talk('Azazel', 'The headmaster’s door is open.')); this.once('dark', 7.2, () => { g.hud.talk(); g.hud.dark(true); }); return this.et > 8;
   }
   cam() { const u = clamp((this.et - .4) / 5), P = this.g.player.pos; return this.et < 1.4 ? { pos: V(P.x + 2.6, 1.6, P.z + 3.4), look: V(P.x, 1.3, P.z - 2), fov: 48, kp: 3 } : { pos: V(3 - u * 1.6, 1.4 + u * 3.6, -5 - u * 6), look: V(0, 9 + u * 1.9, -22.5), fov: 48 - u * 12, kp: 2.4 }; }
-  /** the second part (the headmaster's room) will be handed on from here */
-  next() { return null; }
+  /** on to the headmaster's room (headmaster.js) */
+  next() { return { boss: 'headmaster', arena: 'study', retry: 'Try again from the headmaster’s room' }; }
   render(dt) { const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt); }
   dispose() { if (!this.built) return; this.sq.dispose(); this.built = false; const A = this.g.arena; if (A) A.red = 0; }
 }
