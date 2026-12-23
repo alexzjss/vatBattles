@@ -56,7 +56,7 @@ export class Ritual {
   /** from the hero's side of the circle, a step to his right so that he does not cover it */
   away(r, y) { const P = this.g.player.pos, a = (this.side ??= Math.atan2(P.x, P.z) + .85); return V(Math.sin(a) * r, y, Math.cos(a) * r); }
   /** where the battle goes on. drop: the hero arrives falling through the hole in the ceiling */
-  next() { const B = this.g.boss; return this.out === 'fell' ? { boss: 'ritual', arena: 'hall', task: Below, drop: 1, hp: B.hp, phase: B.phase, k: this.k } : { boss: 'azazel', arena: 'hall', drop: 1, weak: this.weak };
+  next() { const B = this.g.boss; return this.out === 'fell' ? { boss: 'ritual', arena: 'hall', task: Below, retry: 'Try again inside the tower', drop: 1, hp: B.hp, phase: B.phase, k: this.k } : { boss: 'azazel', arena: 'hall', drop: 1, weak: this.weak };
   }
 }
 /** what the book does during a fight: a glint, then a serpent. Mixed into Tome so world/rite.js stays free of combat. */

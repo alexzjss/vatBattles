@@ -57,7 +57,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | 1 | 1 |
 | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
-| Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, e Azazel dentro dela (partes 1 e 2 de 3) |
+| Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
 
 O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
@@ -140,7 +140,15 @@ A luta sai do topo de três jeitos, e todos levam para dentro da torre:
 - As veias que nadam no chão seguem seus passos e podem ser aparadas.
 - O estrangulamento fecha junto com o círculo: esquive nessa hora. Se ele pegar, aperte os botões sem parar ou chame um parceiro.
 
-Ele não morre. A 35% começa a derrubar a torre. A fuga ainda não existe, então a luta termina numa tela que diz isso. Quem perde lá dentro pode recomeçar de lá.
+Ele não morre. A 35% começa a derrubar a torre, e resta fugir.
+
+**A fuga** é uma corrida escada abaixo, com o sangue logo atrás:
+
+- **Buracos** de borda acesa: esquive para saltar.
+- **Círculos** vermelhos: uma pedra vai cair ali.
+- **Tentáculos** fecham um lado da escada: passe pelo outro.
+
+No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recomeça da parte em que caiu.
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 

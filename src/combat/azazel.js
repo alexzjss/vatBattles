@@ -1,6 +1,6 @@
 // Azazel, second part of the Ritual of Ouroboros. He finds you by ear: the blood he calls out of the floor goes where the last sound came from, so whoever stands still is not there.
 // Same format as attacks.js, plus cues: [[time, (boss, game) => ...]], and listen: 1 while he is hunting by sound.
-import { V, clamp, damp, lerp, rand, yawDir, wrap, smooth, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js';
+import { V, clamp, damp, lerp, rand, yawDir, wrap, smooth, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Escape } from './escape.js';
 const arc = (r = 3.1, a = 78) => ({ type: 'arc', r, a }), h = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = { fin: 1, heavy: 1, s: arc(3.4, 70) }, X = () => TUNE.azazel, BLOOD = PAL.azazel, RED = '#ff2a3c';
 const loud = g => (g.task?.loud ?? 1) > .3;
 
@@ -43,7 +43,7 @@ export const AZAZEL_ATTACKS = {
 
 /** The fight itself: how loud the hero is (the bar under his health), Azazel's entrance and the way out. Same handles as Ritual. */
 export class Reaping {
-  constructor(g, leg) { this.g = g; this.leg = leg || {}; this.k = 0; this.loud = 0; this.state = 'quiet'; this.label = 'Noise'; this.t = 0; this.rip = 0; this.staged = true; this.done = {}; const B = g.boss; if (this.leg.weak) { B.hp = B.hpGhost = B.maxHp * X().weak; } g.arena.rite.eye = g.camPos; }
+  constructor(g, leg) { this.g = g; this.leg = leg || {}; this.k = 0; this.loud = 0; this.state = 'quiet'; this.label = 'Noise'; this.t = 0; this.rip = 0; this.staged = true; this.done = {}; const B = g.boss; if (this.leg.weak) { B.hp = B.hpGhost = B.maxHp * X().weak; } if (g.arena.rite) g.arena.rite.eye = g.camPos; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   /** he comes down the light with a hand on his hat */
   enter(dt) {
@@ -65,10 +65,9 @@ export class Reaping {
     if (t > 3.6) { g.shake(dt * 2.4); if (Math.random() < dt * 9) { const a = rand(TAU), d = rand(2, 13), q = V(Math.sin(a) * d, .2, Math.cos(a) * d); g.fx.chunks(q, 12, 8, '#6c738c'); g.fx.puff(q, '#9aa1b8', 6, 1.6, 4, .8, .9); g.audio.boom(rand(.3, .8)); if (Math.random() < .5) g.fx.crack(q, rand(1.5, 3.5), 3, BLOOD.a); } if (Math.random() < dt * 60) g.fx.nrm.emit({ p: V(rand(-12, 12), 13, rand(-12, 12)), v: V(0, -4, 0), life: 1.1, s: rand(.15, .6), s1: .3, g: 18, c: '#7c849c', t: 2, w: rand(-9, 9), floor: true }); }
     once('dark', 6.6, () => { g.hud.talk(); g.hud.dark(true); }); return t > 7.4;
   }
-  next() { return null; }
+  next() { return { boss: 'azazel', arena: 'descent', task: Escape, retry: 'Try again from the escape' }; }
   cam() {
     const g = this.g, B = g.boss, P = g.player, d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z).normalize(), s = V(-d.z, 0, d.x); if (!this.out) { const t = this.t; if (t < 3.5) return { pos: P.pos.clone().addScaledVector(d, 2.6).addScaledVector(s, 1.7).setY(1.5), look: V(B.pos.x, lerp(B.alt + 1.4, 1.5, .25), B.pos.z), fov: 50, kp: 4 }; return { pos: B.pos.clone().addScaledVector(d, 3.0 - .1 * (t - 3.5)).addScaledVector(s, .7).setY(1.55), look: B.pos.clone().setY(1.72), fov: 40, kp: 6 }; }
     const t = this.et; return t < 3.6 ? { pos: B.pos.clone().addScaledVector(d, 3.3).addScaledVector(s, -.9).setY(1.2), look: B.pos.clone().setY(1.65), fov: 44, kp: 4 } : { pos: B.pos.clone().addScaledVector(d, 9).addScaledVector(s, 2).setY(2.2), look: B.pos.clone().setY(3.4), fov: 60, kp: 2.4 };
   }
-  card() { return { title: 'The tower is falling', line: 'Azazel is not dead, and he means to bury you with him. The way down is the last part of this battle and is not in the game yet.', rows: [['Health left', Math.ceil(this.g.player.hp)]] }; }
 }

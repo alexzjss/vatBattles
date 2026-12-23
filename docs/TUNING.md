@@ -83,6 +83,20 @@ Em `TUNE.azazel`. Vida e fases usam os mesmos campos de Ômega.
 | `choke.tap` | 0,13 | Quanto cada aperto solta; 1 é livre |
 | `choke.drain`, `slam`, `hold` | 5 por segundo, 12, 3,2 s | Dano enquanto segura, dano no fim e duração |
 
+## A fuga
+
+Em `TUNE.escape`. Os lugares dos buracos (`GAPS`) estão em `src/world/descent.js`, e os dos tentáculos (`BARS`) em `src/combat/escape.js`, em radianos ao longo da escada.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `pace` | 1,22 | Quanto o herói corre mais rápido |
+| `chase` | 6,3 m/s | Velocidade do sangue; o herói corre a 7,4 |
+| `lead` | 10 m | O máximo que ele fica para trás |
+| `lash`, `back` | 14 e 6 m | Vida que tira ao alcançar e quanto recua depois |
+| `every` | 1,5 a 0,8 s | Pausa entre pedras, do topo ao pé |
+| `stone` | raio 1,5, atraso 1 s, dano 11 | Pedras |
+| `pit`, `bar` | 14, 11 | Vida perdida num buraco e nos tentáculos |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

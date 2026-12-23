@@ -80,7 +80,7 @@ export class Duel {
 
   // ---- partners ----
   async assist(i) {
-    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' needs a moment', '#d9cfc4', 1); g.audio.ui(2); return; }
+    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine || g.task?.solo) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' needs a moment', '#d9cfc4', 1); g.audio.ui(2); return; }
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; this.cool['a' + i] = R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; });
   }
 

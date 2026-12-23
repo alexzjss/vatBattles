@@ -22,6 +22,9 @@ export const TUNE = {
   ritual: { hp: 9000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, fill: { held: 1 / 95, free: 1 / 58, chant: 1 / 16 }, calm: 2.5, push: 1 / 70000, snap: .06, poise: 40, book: [4.5, 7], diff: .4, fall: 12, below: 20, serpent: { v: 11, dmg: 11, turn: 1.15, turnFor: 1.2 } },
   // Azazel. weak: health he starts with when Omega was beaten. root: spikes from the floor. vein: what swims after your steps. choke: tap = how much one press frees, drain = health per second, hold = seconds until the slam.
   azazel: { hp: 8600, winAt: .35, steps: [.80, .58], weak: .8, postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, root: { r: 1.35, delay: .66, dmg: 14 }, vein: { v: 7.6, dmg: 13, turn: 2.3, life: 3.4 }, choke: { reach: 14, delay: 1.0, drain: 5, slam: 12, hold: 3.2, tap: .13, posture: 22 } },
+  // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
+  // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
+  escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
