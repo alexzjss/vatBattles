@@ -1,11 +1,10 @@
 {
   "name": "Mikhail",
   "moves": "sword",
-  "weapon": "Sword",
+  "weapon": "Espada Rubra",
   "element": "Wind",
-  "line": "Two chained air-steps and blades that fly.",
+  "line": "A ruby blade, a borrowed wind and a rifle on his back.",
   "passive": "Second dodge is free of recovery",
-  "skill": "Vacuum Rend",
   "stats": [
     4,
     3,

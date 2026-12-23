@@ -2,7 +2,7 @@
 //   hits: [{t, dmg, post, react}]  react: what it does to a boss who can be moved (combat/reactions.js)
 //   cancel: when the next action may start   reach: how far the step carries   ev: [[time, (player, game, boss, fx) => ...]]
 import { V, rand, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js';
+import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
 export const RULES = {
   cost: { special: 40, cancel: 15, dash: 8 }, charge: { rate: 34, wind: .18, extraDamage: 1.25 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
@@ -35,10 +35,10 @@ export const ARTS = {
     range: { special: 1, name: 'Raijin Lance', clip: 'range', reach: 0, cancel: .82, hits: [{ t: .38, dmg: 40, post: 6, react: 'light', range: 28, line: 1.2 }, { t: .5, dmg: 40, post: 6, react: 'light', range: 28, line: 1.2 }, { t: .64, dmg: 52, post: 10, react: 'break', heavy: 1, range: 28, line: 1.2 }],
       ev: [[.37, (P, g, B, f) => { const r = f.ray(P.pal), d = yawDir(P.yaw), a = P.tip(), b = a.clone().addScaledVector(d, 26).setY(1.25); r.life(.36, k => { r.set(P.tip(a), b, .42 * (1 - k * k), 1); }); for (let i = 0; i < 6; i++) f.bolt(a, b, i ? P.pal.a : '#ffffff', .07, .3 + i * .03, .7); g.audio.zap(1.3); g.audio.boom(.6); g.impact(.5, P.pal.hot); g.shake(.4); P.vel.addScaledVector(d, -5); lights.flash(a, P.pal.a, 16, .4, 1.8); }]] } },
   sword: { ...shared(1.05, 0),
-    adv: { special: 1, name: 'Gale Drive', clip: 'adv', reach: 0, cancel: .92, inv: [.28, .5], rushIn: [.28, .72, 17, 1.5], hits: [[.32, 26], [.44, 26], [.56, 26]].map(([t, dmg], i) => ({ t, dmg, post: 4, react: 'light', range: 3.6, arc: { tilt: i % 2 ? .15 : -.15, flip: i % 2 ? -1 : 1 } })).concat({ t: .7, dmg: 54, post: 12, react: 'break', heavy: 1, range: 3.8, arc: { tilt: .1, life: .34 } }),
-      ev: [[.28, (P, g, B, f) => { f.dustRing(P.pos, 2); g.audio.noise(.5, .4, 700, 3200, { Q: 1.4 }); }], ...[.36, .48, .6].map(t => [t, (P, g, B, f) => { f.ring(P.pal.a, P.at(1.1), .4, 2.4, .26, { up: true, face: yawDir(P.yaw), w: .16 }); P.fig.ghost(P.pal.a, .3); f.speedLines(P.chest(), yawDir(P.yaw), P.pal.a, 6); }])] },
-    area: { special: 1, name: 'Rising Cyclone', clip: 'area', reach: 1.5, cancel: .84, inv: [.32, .56], hits: [{ t: .4, dmg: 24, post: 4, react: 'light', range: 5 }, { t: .52, dmg: 24, post: 4, react: 'light', range: 5 }, { t: .66, dmg: 56, post: 10, react: 'launch', heavy: 1, range: 5 }],
-      ev: [[.34, (P, g, B, f) => { const c = P.pos.clone(); f.tornado(P.pal, c, 3.4, 6.5, .9); g.audio.noise(1, .45, 300, 2400, { Q: 1, a: .15 }); g.shake(.35); f.dustRing(c, 4); if (near(P, B) < 6 && B.movable) B.vel.add(P.pos.clone().sub(B.pos).multiplyScalar(4)); }], [.56, (P, g, B, f) => { for (let i = 0; i < 5; i++) f.arc(P.pal, P.pos.clone().setY(.5 + i * .55), i * 1.7, rand(-.2, .2), 2.4 + i * .3, .4); }]] } },
+    // equipped skills: names and costs in gear.js, effects in kit.js. named: announced like a special, but never starts a clash
+    hound: { clip: 'hound', hits: [], cancel: .44, inv: [0, .46], step: (P, k, dt) => P.houndStep(k, dt) },
+    dandelion: { named: 1, name: ITEMS.dandelion.name, clip: 'dandelion', hits: [], cancel: .56, ev: [[.42, P => P.bloom()]] },
+    windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
   spear: { ...shared(1.12, 1),
     adv: { special: 1, name: 'Ivy Charge', clip: 'adv', reach: 0, cancel: .84, inv: [.28, .44], rushIn: [.28, .5, 30, 2.1], hits: [{ t: .36, dmg: 34, post: 6, react: 'light', range: 4.6, thrust: 1.6 }, { t: .48, dmg: 34, post: 6, react: 'light', range: 4.6, thrust: 1.8 }, { t: .62, dmg: 66, post: 14, react: 'blast', heavy: 1, range: 4.8, thrust: 2.6 }],
       ev: [[.28, (P, g, B, f) => { f.dustRing(P.pos, 2); f.crack(P.pos, 1.6, 3, P.pal.a); g.audio.boom(.5); P.fig.ghost(P.pal.a, .35); }], [.4, (P, g, B, f) => { P.fig.ghost(P.pal.b, .35); g.addPool(P.pos.clone(), 1.6, 4); }]] },
@@ -46,6 +46,6 @@ export const ARTS = {
       ev: [[.06, (P, g, B, f) => f.ring(P.pal.a, B.pos, 3.4, 3.0, .6, { w: .08 })], [.34, (P, g, B, f) => { f.ring(P.pal.a, P.tip(), .2, 2.4, .4, { up: true, face: V(0, 1, 0), w: .2 }); lights.flash(P.tip(), P.pal.a, 12, .5, 1.6); g.audio.tone(500, 1600, .4, .2, 'triangle', { wet: .7 }); g.duel.lances(P, 11, .09); }]] } },
 };
 /** which special each direction gives. home: the original skill of the style, also the neutral one */
-export const SLOTS = { katana: { home: 'adv' }, sword: { home: 'range' }, spear: { home: 'area' } };
-export const ULTS = { katana: 'Thousandfold Thunder', sword: 'Heaven Severing Gale', spear: 'Judgement of the Verdant Sun' };
+export const SLOTS = { katana: { home: 'adv' }, spear: { home: 'area' } };
+export const ULTS = { katana: 'Thousandfold Thunder', spear: 'Judgement of the Verdant Sun' };
 export { near, ahead };

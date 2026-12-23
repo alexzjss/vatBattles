@@ -2,13 +2,15 @@
 import { TUNE } from '../combat/tuning.js';
 import { clamp } from './math.js';
 const PAD = { 0: 'dodge', 1: 'parry', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'skill', 6: 'charge', 7: 'grab', 9: 'pause', 11: 'lock', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-const KEY = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'parry', KeyI: 'skill', KeyF: 'parry', KeyE: 'heavy', KeyQ: 'skill', KeyR: 'charge', KeyG: 'grab', KeyV: 'ult', KeyT: 'awaken', KeyC: 'assist0', KeyX: 'assist1', Digit1: 'assist0', Digit2: 'assist1', Space: 'dodge', ShiftLeft: 'dodge', Tab: 'lock', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+const KEY = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'parry', KeyI: 'skill', KeyF: 'parry', KeyE: 'heavy', KeyQ: 'skill', KeyR: 'charge', KeyG: 'grab', KeyV: 'ult', KeyT: 'awaken', KeyC: 'assist0', KeyX: 'assist1', Digit1: 'slot0', Digit2: 'slot1', Digit3: 'slot2', KeyZ: 'aim', Space: 'dodge', ShiftLeft: 'dodge', Tab: 'lock', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** the d-pad also answers in a fight */
 const PAD2 = { 12: 'awaken', 13: 'ult', 14: 'assist0', 15: 'assist1' }, MOUSE = { 0: 'light', 1: 'heavy', 2: 'parry' };
+/** for a hero with equipped skills, the special button held turns these into slots 1 to 3; without them the number keys call partners */
+const SLOT = { light: 'slot0', heavy: 'slot1', parry: 'slot2' }, PLAIN = { slot0: 'assist0', slot1: 'assist1' };
 export const LABELS = {
-  xbox: { light: 'X', heavy: 'Y', dodge: 'A', parry: 'B', skill: 'RB', lock: 'R3', pause: 'Menu', move: 'LS', look: 'RS', confirm: 'A', back: 'B', charge: 'LT', grab: 'RT', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
-  ps: { light: '□', heavy: '△', dodge: '✕', parry: '○', skill: 'R1', lock: 'R3', pause: 'Options', move: 'LS', look: 'RS', confirm: '✕', back: '○', charge: 'L2', grab: 'R2', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
-  kb: { light: 'LMB', heavy: 'E', dodge: 'Space', parry: 'RMB', skill: 'Q', lock: 'Tab', pause: 'Esc', move: 'WASD', look: 'Mouse', confirm: 'Enter', back: 'Esc', charge: 'R', grab: 'G', ult: 'V', awaken: 'T', assist0: 'C', assist1: 'X' },
+  xbox: { aim: 'LB', light: 'X', heavy: 'Y', dodge: 'A', parry: 'B', skill: 'RB', lock: 'R3', pause: 'Menu', move: 'LS', look: 'RS', confirm: 'A', back: 'B', charge: 'LT', grab: 'RT', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
+  ps: { aim: 'L1', light: '□', heavy: '△', dodge: '✕', parry: '○', skill: 'R1', lock: 'R3', pause: 'Options', move: 'LS', look: 'RS', confirm: '✕', back: '○', charge: 'L2', grab: 'R2', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
+  kb: { aim: 'Z', light: 'LMB', heavy: 'E', dodge: 'Space', parry: 'RMB', skill: 'Q', lock: 'Tab', pause: 'Esc', move: 'WASD', look: 'Mouse', confirm: 'Enter', back: 'Esc', charge: 'R', grab: 'G', ult: 'V', awaken: 'T', assist0: 'C', assist1: 'X' },
 };
 export class Input {
   constructor(el) {
@@ -21,10 +23,12 @@ export class Input {
   }
   kind(p) { return /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id) ? 'ps' : 'xbox'; }
   setDevice(d) { if (d !== this.device) { this.device = d; this.onDevice?.(d); } }
-  fire(a) { this.press[a] = this.t; for (const f of this.listeners) f(a); }
+  /** equipped set: skills on the held button, and a gun on the left shoulder button (button 4) */
+  bind(kit, gun) { this.kit = !!kit; this.lb = gun ? 'aim' : 'parry'; } pad4(i) { return +i === 4 ? this.lb || 'parry' : PAD[i]; }
+  fire(a) { if (this.kit) { if (SLOT[a] && this.held('skill')) a = SLOT[a]; } else a = PLAIN[a] || a; this.press[a] = this.t; for (const f of this.listeners) f(a); }
   buffered(a, w = TUNE.input.buffer) { return this.press[a] !== undefined && this.t - this.press[a] <= w; }
   /** is any button for this action down right now */
-  held(a) { if (this.vheld.has(a)) return true; for (const k of this.keys) if (KEY[k] === a) return true; for (const b of this.mouse) if (MOUSE[b] === a) return true; if (this.pad) for (const i in PAD) if (PAD[i] === a && this.prev[i]) return true; return false; }
+  held(a) { if (this.vheld.has(a)) return true; for (const k of this.keys) if (KEY[k] === a) return true; for (const b of this.mouse) if (MOUSE[b] === a) return true; if (this.pad) for (const i in PAD) if (this.pad4(i) === a && this.prev[i]) return true; return false; }
   consume(a) { delete this.press[a]; } flush() { this.press = {}; }
   update(dt) {
     this.t += dt; const k = c => this.keys.has(c) ? 1 : 0; let x = k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft'), y = k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } let lx = this.mdx * .0045 / Math.max(dt, .004) * .12, ly = this.mdy * .0045 / Math.max(dt, .004) * .12; this.mdx = this.mdy = 0;
@@ -32,7 +36,7 @@ export class Input {
     if (gp) {
       const dz = (a, b) => { const m = Math.hypot(a, b), { stickDeadzone: i, stickOuter: o } = TUNE.input; if (m < i) return [0, 0]; const s = clamp((m - i) / (o - i)) / m; return [a * s, b * s]; }; // radial deadzone, rescaled
       const [ax, ay] = dz(gp.axes[0] || 0, gp.axes[1] || 0), [rx, ry] = dz(gp.axes[2] || 0, gp.axes[3] || 0); if (ax || ay || rx || ry) this.setDevice(this.kind(gp)); if (ax || ay) { x = ax; y = -ay; } if (rx || ry) { lx = rx * Math.abs(rx); ly = ry * Math.abs(ry); }
-      gp.buttons.forEach((b, i) => { const on = b.pressed || b.value > TUNE.input.triggerThreshold; if (on && !this.prev[i]) { this.setDevice(this.kind(gp)); if (PAD[i]) this.fire(PAD[i]); if (PAD2[i]) this.fire(PAD2[i]); if (i === 0) this.fire('confirm'); if (i === 1) this.fire('back'); } this.prev[i] = on; });
+      gp.buttons.forEach((b, i) => { const on = b.pressed || b.value > TUNE.input.triggerThreshold; if (on && !this.prev[i]) { this.setDevice(this.kind(gp)); if (PAD[i]) this.fire(this.pad4(i)); if (PAD2[i]) this.fire(PAD2[i]); if (i === 0) this.fire('confirm'); if (i === 1) this.fire('back'); } this.prev[i] = on; });
       const n = { left: ax < -.6, right: ax > .6, up: ay < -.6, down: ay > .6 }; for (const q in n) { if (n[q] && !this.navPrev[q]) this.fire(q); this.navPrev[q] = n[q]; }
     }
     if (this.virtual) { x = this.virtual.x; y = this.virtual.y; } this.move.x = x; this.move.y = y; this.look.x = lx; this.look.y = ly;
