@@ -185,7 +185,7 @@ export class Rig {
     // weapon frame
     W.dir.copy(wd); if (this.armed && this.body.weapon.arm) { W.p.copy(p[B.haR]); frame(wd, V(0, 0, 1).applyQuaternion(q[B.fwR]), W.q); } else W.p.copy(this.palmR).applyQuaternion(q[B.haR]).add(p[B.haR]), frame(wd, P.arm > .5 && W.edge ? W.edge : V(...P.e), W.q); // the edge sits in the palm: it faces where the knuckles face
     _e.set((P.tilt?.[0] || 0) * DEG, this.yaw + (P.sp || 0) * DEG, (P.tilt?.[1] || 0) * DEG, 'YXZ');
-    this.root.compose(t.copy(this.pos).setY(this.pos.y + (P.y || 0)), qa.setFromEuler(_e), V(this.scale, this.scale, this.scale));
+    this.root.compose(t.copy(this.pos).setY(this.pos.y + (P.y || 0)), qa.setFromEuler(_e), V(this.scale, this.scale * (this.tall || 1), this.scale));
     const one = V(1, 1, 1); for (let i = 0; i < BONES.length; i++) { this.mats[i].compose(p[i], q[i], one); this.bones[i].matrixWorld.multiplyMatrices(this.root, this.mats[i]); }
     W.m.compose(W.p, W.q, one).premultiply(this.root); if (this.sheath) { this.sheath.wz = V(0, 0, 1).applyQuaternion(W.q); this.sheath.solve(this.dt, this.armed); }
   }
