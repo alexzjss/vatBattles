@@ -72,6 +72,14 @@ Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(â
 
 Uma batalha pode continuar em outro lugar, com outro chefe: `next()` da `task` devolve `{ boss, arena, drop }` e `Game.shift()` faz a troca, mantendo vida, energia e tempo. Os outros chefes da batalha vão em `then`, para carregarem junto. O exemplo é `src/combat/azazel.js`.
 
+A batalha dos dragões tem três arquivos: `src/combat/trent.js` (a ponte, e os golpes de Trent), `src/combat/sky.js` (no ar) e `src/combat/keep.js` (as ruínas, com Cronos). Os cenários são `src/world/bridge.js`, `heights.js` e `keep.js`. `fighters/trentface` é o Trent sem o elmo, da mesma receita, e só aparece no fim. Uma `task` com `ult()` recebe o botão do supremo antes do herói; é assim que os quatro são chamados. `entering` diz se a entrada ainda corre, para quem dirige a câmera a luta toda. `breath: [de, até]`, num golpe, é o tempo em que ele enche os pulmões; `volley()` põe flechas no ar e as solta uma a uma. `src/characters/wyrm.js` é o Dragão Negro provisório: o corpo do Charlie em outra cor.
+
+Herói montado: `saddle(P, dragão, passo)`, em `src/combat/mount.js`, prende um `Player` à sela, troca o passo dele pelo da `task` e deixa os clipes tocarem só da cintura para cima; `unseat(P)` desfaz. A luta aérea inteira está em `src/combat/sky.js`, com os números em `TUNE.sky`, e o cenário em `src/world/heights.js`. `keys`, na `task`, troca a lista de botões da tela.
+
+Neve no chão: material 21 em `cel.js`. `dust`, no cenário, dá a cor da poeira que os golpes levantam.
+
+Splash a partir do modelo: em `lab.html`, `paint('#000000')` e `paint('#303030')` devolvem o mesmo instante em dois fundos, e a diferença entre eles é a transparência.
+
 Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem mexer em `boss.js`.
 
 O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.

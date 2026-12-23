@@ -80,7 +80,7 @@ export const LAST = {
     },
     step(L, B, g, dt) { if (L.boom) return; const u = clamp(L.t / 5.6), P = g.player, m = L.sun.m, r = P.pos.length(); m.position.set(0, 4.6 + Math.sin(L.t * 2) * .12 + (u > .97 ? -30 * (u - .97) : 0), 0); m.scale.setScalar(.15 + 2.1 * smooth(0, 1, u)); B.an.t = Math.min(B.an.t, 2.6); if (L.t > .8 && r > .5 && r < g.arenaR - 1 && P.st === 'move') P.pos.addScaledVector(P.pos.clone().setY(0).normalize(), (1.3 + 1.2 * u) * dt); if (Math.random() < dt * 50) { const a = rand(TAU), q = V(Math.sin(a) * 9, rand(.2, 3), Math.cos(a) * 9); g.fx.add.emit({ p: q, v: m.position.clone().sub(q).multiplyScalar(1.3), life: .7, s: .1, c: B.pal.a, pow: 1.8 }); } g.shake(dt * u * .6); } },
   // the storm walks after the hero, then falls in a star around him
-  trovao: { who: 'White Thunder', name: 'Judgement of Babel', sub: 'The whole sky, once', say: 'Slash. Give me all of it.', clip: 'judgement', time: 7.4,
+  trovao: { who: 'White Thunder', name: 'Judgement of Babel', sub: 'The whole sky, once', say: 'Charlie. Give me all of it.', clip: 'judgement', time: 7.4,
     run(L, B, g) {
       B.an.play(B.C.clips[B.mounted ? 'judgementRide' : 'judgement'] || B.C.clips.judgement, { t: .6 }); for (let i = 0, t = .3; i < 11; i++, t += .36) L.at(t, () => { const P = g.player; g.rift(P.pos.clone().addScaledVector(P.vel, i % 3 === 2 ? .7 : .2), 1.9, .8, 11); });
       for (const [t, n, o] of [[4.5, 4, 0], [5.6, 4, Math.PI / 8]]) L.at(t, () => { const p = g.player.pos.clone(), a = rand(TAU) + o; g.audio.thunder(.6); if (o) g.hud.call('Stand between the lines', B.pal.a, 1); for (let i = 0; i < n; i++) g.lane(p, a + i * Math.PI / n, 1.3, 1.05, 14); }); L.at(6.7, () => { g.audio.thunder(1.2); g.skybolt(B.pos, 5); g.shake(.6); });

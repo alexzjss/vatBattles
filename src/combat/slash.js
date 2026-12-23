@@ -1,5 +1,5 @@
-// The Sky Dragon, second phase: Slash can be fought too. Blows meant for a man in the saddle land on the dragon first; wound him enough and he comes down.
-// While he lies there the hero may climb on. Slash takes his true size, carries both above the clouds, and the duel goes on across his back until he throws them off.
+// The Sky Dragon, second phase: Charlie can be fought too. Blows meant for a man in the saddle land on the dragon first; wound him enough and he comes down.
+// While he lies there the hero may climb on. Charlie takes his true size, carries both above the clouds, and the duel goes on across his back until he throws them off.
 // Flight: the bar under the boss and everything above, as the task of the battle (names in ritual.js, plus exec, aloft). RIDER: what White Thunder does differently from Boss (bosses.js: own).
 // Up there the floor is still y = 0: it is the tower that sinks. B.aloft tells dragon.js where to hold his back: { c: middle of it in the world, s: how much he has grown, yaw, roll }.
 import { Raycaster } from 'three'; import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { ARENA_R } from '../world/arena.js'; import { G, lights } from '../render/cel.js';
@@ -17,14 +17,14 @@ export const RIDER = {
   },
   /** blows land on the dragon's neck, chest and legs while he carries his rider */
   hitPoint(from) { if (!this.mounted || !this.beast || this.beast.mnt < .8) return up(this).hitPoint.call(this, from); const L = this.beast.solid(), d = V(from.x - this.pos.x, 0, from.z - this.pos.z).normalize(), k = L[Math.floor(rand(L.length))], p = k.a.clone().lerp(k.b, rand(.1, .8)).addScaledVector(d, k.r); p.y = clamp(p.y, .4, 2.2); return p; },
-  /** on Slash's back he has only the dagger and the storm */
+  /** on Charlie's back he has only the dagger and the storm */
   pick() { if (!this.aloft) return up(this).pick.call(this); const d = this.dist(), c = RIDE.filter(k => { const r = this.C.attacks[k].range; return k !== this.last[0] && d >= r[0] && d <= r[1]; }); return c[Math.floor(Math.random() * c.length)] || 'step'; },
   /** there is no wall up there: thrown past the wing, he steps through the lightning and is back */
   crash() { this.aloft ? this.brink() : up(this).crash.call(this); },
 };
 
 export class Flight {
-  constructor(g) { this.g = g; this.label = 'Slash'; this.max = T().hp; this.hp = this.max; this.ph = null; this.t = 0; this.left = 0; this.gust = 0; this.rides = 0; this.done = {}; }
+  constructor(g) { this.g = g; this.label = 'Charlie'; this.max = T().hp; this.hp = this.max; this.ph = null; this.t = 0; this.left = 0; this.gust = 0; this.rides = 0; this.done = {}; }
   get B() { return this.g.boss; }
   get aloft() { return !!this.B.aloft; }
   /** the bar only means something once the dragon is there */
@@ -33,7 +33,7 @@ export class Flight {
   get state() { return this.ph ? 'run' : this.B.st === 'felled' ? 'close' : 'wing'; }
   get text() { return this.ph ? 'On his back' : this.B.st === 'felled' ? 'He is down' : 'Strike the dragon'; }
   get staged() { return this.ph === 'climb' || this.ph === 'fall' || !!this.hung; }
-  get prompt() { if (this.hung) return 'light|Climb up'; const B = this.B; return B.st === 'felled' && !this.g.cine && B.dist() < this.reach ? 'heavy|Climb on Slash' : ''; }
+  get prompt() { if (this.hung) return 'light|Climb up'; const B = this.B; return B.st === 'felled' && !this.g.cine && B.dist() < this.reach ? 'heavy|Climb on Charlie' : ''; }
   get reach() { return 6.5; }
   hit() { }
   wound(d) { this.hp = Math.max(0, this.hp - d); }
@@ -47,10 +47,10 @@ export class Flight {
   /** the wings give way */
   fell() {
     const g = this.g, B = this.B, f = g.fx, first = !this.down; B.cut(); g.clearHazards(); B.vel.set(0, 0, 0); B.set('felled', 'felled'); B.execReady = true; B.fig.u.uFace.value = 2; const p = B.pos.clone();
-    g.hud.call(first ? 'Slash is down. Climb on him' : 'Slash is down', GOLD); g.audio.roar(); g.audio.boom(1.3); g.audio.break_(); g.hitstop(.16); g.slow(.35, .5); g.shake(.8); g.impact(1, '#fff0d8', p.clone().setY(1)); g.input.rumble(1, .7, 380); f.crack(p, 5, 7); f.dustRing(p, 5); f.puff(p, '#d9c8a6', 22, 2, 7, .6, 1.1); f.chunks(p, 26, 11, '#c9b28c'); f.ring('#ffe0a0', p, .5, 8, .5, { w: .2 }); this.down = 1;
+    g.hud.call(first ? 'Charlie is down. Climb on him' : 'Charlie is down', GOLD); g.audio.roar(); g.audio.boom(1.3); g.audio.break_(); g.hitstop(.16); g.slow(.35, .5); g.shake(.8); g.impact(1, '#fff0d8', p.clone().setY(1)); g.input.rumble(1, .7, 380); f.crack(p, 5, 7); f.dustRing(p, 5); f.puff(p, '#d9c8a6', 22, 2, 7, .6, 1.1); f.chunks(p, 26, 11, '#c9b28c'); f.ring('#ffe0a0', p, .5, 8, .5, { w: .2 }); this.down = 1;
   }
   /** nobody climbed: he is up again, less hurt than before */
-  rise() { const g = this.g, B = this.B; this.down = 0; this.harden(T().back); B.execReady = false; B.fig.u.uFace.value = 0; g.audio.roar(); g.hud.call('Slash gets up', '#d9cfc4', 1); g.fx.dustRing(B.pos, 4); B.recover(.5); }
+  rise() { const g = this.g, B = this.B; this.down = 0; this.harden(T().back); B.execReady = false; B.fig.u.uFace.value = 0; g.audio.roar(); g.hud.call('Charlie gets up', '#d9cfc4', 1); g.fx.dustRing(B.pos, 4); B.recover(.5); }
   /** he learns: each fall takes more than the last */
   harden(k) { this.max = Math.min(T().hp * 2, this.max * T().more); this.hp = this.max * k; }
 
@@ -66,9 +66,9 @@ export class Flight {
     const g = this.g, B = this.B, P = g.player, A = B.aloft, t = this.t, f = g.fx, d = this.fwd, grow = smooth(.75, 1.9, t); if (!this.stones) { this.stones = g.ruins.list || []; g.ruins.list = []; }
     A.s = lerp(1, T().size, grow); A.c.lerpVectors(this.c0, V(), smooth(.7, 2.0, t)); this.sink(-T().high * smooth(.8, 3.0, t) ** 1.4); const gap = lerp(.55, 2.2, grow), y = A.c.y, h = smooth(0, .55, t);
     P.st = 'ult'; P.inv = 1; P.pos.lerpVectors(this.from, A.c.clone().addScaledVector(d, -gap), h).setY(0); P.alt = lerp(0, y, h) + Math.sin(h * Math.PI) * 1.7; P.yaw = Math.atan2(d.x, d.z); B.pos.lerpVectors(this.bf, A.c.clone().addScaledVector(d, gap), h).setY(0); B.alt = lerp(0, y, h) + Math.sin(h * Math.PI) * .8; B.yaw = P.yaw + Math.PI; B.vel.set(0, 0, 0);
-    this.once('on', .55, () => { g.audio.punch(); g.shake(.2); P.an.stop(.25); B.an.stop(.25); B.fig.u.uFace.value = 0; }); this.once('grow', .78, () => { const q = A.c.clone(); f.clear(); g.audio.roar(); g.audio.boom(1.2); g.shake(.9); g.impact(1, B.pal.hot, q); g.arena.thunder(1); for (let i = 0; i < 6; i++) f.bolt(q.clone().add(V(rand(-5, 5), 15, rand(-5, 5))), q.clone().add(V(rand(-1, 1), 0, rand(-1, 1))), i % 2 ? B.pal.a : '#ffffff', .17, .4, 1.3); f.ring(B.pal.a, q, .5, 12, .7, { w: .2 }); f.chunks(q, 20, 10, '#262329'); lights.flash(q.setY(3), B.pal.a, 26, .8, 2.2); g.input.rumble(1, 1, 700); g.hud.call('Slash takes his true size', B.pal.a); });
+    this.once('on', .55, () => { g.audio.punch(); g.shake(.2); P.an.stop(.25); B.an.stop(.25); B.fig.u.uFace.value = 0; }); this.once('grow', .78, () => { const q = A.c.clone(); f.clear(); g.audio.roar(); g.audio.boom(1.2); g.shake(.9); g.impact(1, B.pal.hot, q); g.arena.thunder(1); for (let i = 0; i < 6; i++) f.bolt(q.clone().add(V(rand(-5, 5), 15, rand(-5, 5))), q.clone().add(V(rand(-1, 1), 0, rand(-1, 1))), i % 2 ? B.pal.a : '#ffffff', .17, .4, 1.3); f.ring(B.pal.a, q, .5, 12, .7, { w: .2 }); f.chunks(q, 20, 10, '#262329'); lights.flash(q.setY(3), B.pal.a, 26, .8, 2.2); g.input.rumble(1, 1, 700); g.hud.call('Charlie takes his true size', B.pal.a); });
     if (t > .9) { this.wind(dt, 2.2, 1); g.shake(dt * 1.1); }
-    if (t > 3.3) { A.s = T().size; A.c.set(0, 0, 0); this.sink(-T().high); P.alt = B.alt = P.valt = B.valt = 0; g.arenaR = T().ride.r; this.ph = 'ride'; this.t = 0; this.gust = rand(...T().ride.gust); g.cine = false; g.hud.cine(false); g.input.flush(); P.toMove(); P.inv = .6; B.set('idle'); B.an.stop(.3); B.wait = .8; B.sd = 0; g.hud.phaseCard('Above the storm', 'On the back of Slash'); }
+    if (t > 3.3) { A.s = T().size; A.c.set(0, 0, 0); this.sink(-T().high); P.alt = B.alt = P.valt = B.valt = 0; g.arenaR = T().ride.r; this.ph = 'ride'; this.t = 0; this.gust = rand(...T().ride.gust); g.cine = false; g.hud.cine(false); g.input.flush(); P.toMove(); P.inv = .6; B.set('idle'); B.an.stop(.3); B.wait = .8; B.sd = 0; g.hud.phaseCard('Above the storm', 'On the back of Charlie'); }
   }
   /** air rushing by. k: how much, up: rising instead of flying */
   wind(dt, k = 1, rise) { const g = this.g; if (Math.random() < dt * 34 * k) { const s = V(this.fwd.z, 0, -this.fwd.x), p = V().addScaledVector(s, rand(-16, 16)).addScaledVector(this.fwd, rand(2, 20)).setY(rand(-3, 7)); g.fx.add.emit({ p, v: rise ? V(0, -rand(24, 40), 0) : this.fwd.clone().multiplyScalar(-rand(26, 44)), life: rand(.4, .8), s: rand(.05, .10), s1: .01, d: .1, c: '#dfe6ff', pow: 1.1 }); } }
@@ -76,7 +76,7 @@ export class Flight {
     const g = this.g, B = this.B, P = g.player, R = T().ride, A = B.aloft; this.sink(-T().high); this.wind(dt); A.roll *= Math.exp(-2 * dt); for (const q of [P, B]) q.pos.y = 0; if (this.hung) return this.hang(dt);
     if (g.cine || g.duel.u || g.duel.c || g.duel.r) return; this.left -= dt; if (B.hp <= 1.5) this.beaten = 1;
     // he leans into a turn and the wind takes whoever does not hold on
-    if ((this.gust -= dt) < 0 && this.gust > -R.turn) { if (!this.side) { this.side = Math.random() < .5 ? 1 : -1; g.hud.call('Slash turns. Hold on', '#dfe6ff', 1); g.audio.noise(R.turn, .4, 260, 1500, { Q: .8, a: .5, wet: .3 }); g.audio.tell(1); } const s = V(this.fwd.z, 0, -this.fwd.x).multiplyScalar(this.side), k = smooth(0, -.5, this.gust) * smooth(-R.turn, -R.turn + .4, this.gust); A.roll = lerp(A.roll, this.side * -3.5, 1 - Math.exp(-4 * dt)); for (const [q, m] of [[P, 1], [B, .55]]) if (!['dodge', 'exec', 'riposte', 'air', 'cdash'].includes(q.st)) q.pos.addScaledVector(s, R.pull * m * k * dt); if (Math.random() < dt * 50) { const p = V().addScaledVector(s, -7).add(V(rand(-6, 6), rand(.2, 2.6), rand(-6, 6))); g.fx.add.emit({ p, v: s.clone().multiplyScalar(rand(16, 24)), life: .55, s: .07, c: '#ffffff', pow: 1.2 }); } } else if (this.gust <= -R.turn) { this.gust = rand(...R.gust); this.side = 0; }
+    if ((this.gust -= dt) < 0 && this.gust > -R.turn) { if (!this.side) { this.side = Math.random() < .5 ? 1 : -1; g.hud.call('Charlie turns. Hold on', '#dfe6ff', 1); g.audio.noise(R.turn, .4, 260, 1500, { Q: .8, a: .5, wet: .3 }); g.audio.tell(1); } const s = V(this.fwd.z, 0, -this.fwd.x).multiplyScalar(this.side), k = smooth(0, -.5, this.gust) * smooth(-R.turn, -R.turn + .4, this.gust); A.roll = lerp(A.roll, this.side * -3.5, 1 - Math.exp(-4 * dt)); for (const [q, m] of [[P, 1], [B, .55]]) if (!['dodge', 'exec', 'riposte', 'air', 'cdash'].includes(q.st)) q.pos.addScaledVector(s, R.pull * m * k * dt); if (Math.random() < dt * 50) { const p = V().addScaledVector(s, -7).add(V(rand(-6, 6), rand(.2, 2.6), rand(-6, 6))); g.fx.add.emit({ p, v: s.clone().multiplyScalar(rand(16, 24)), life: .55, s: .07, c: '#ffffff', pow: 1.2 }); } } else if (this.gust <= -R.turn) { this.gust = rand(...R.gust); this.side = 0; }
     if (this.over_edge(dt)) return;
     if ((this.left <= 0 || this.beaten) && !BUSY.has(B.st) && B.alt < .1 && P.alt < .1 && ['move', 'attack', 'heavy', 'dodge', 'parry', 'charge', 'art', 'hurt', 'fall'].includes(P.st)) this.shake();
   }
@@ -105,7 +105,7 @@ export class Flight {
   off() { this.hung = null; this.g.player.hold = 0; this.g.arenaR = T().ride.r; this.B.alt = this.B.valt = 0; }
   /** he has had enough of both of them */
   shake() {
-    const g = this.g, B = this.B, P = g.player; this.ph = 'fall'; this.t = 0; this.done = {}; g.duel.shut(); g.clearHazards(); g.cine = true; g.hud.cine(true); g.input.flush(); P.pending = null; P.vel.set(0, 0, 0); g.fx.clear(); P.set('ult'); P.an.play(P.clips.plunge); B.seize('scene', 'air'); B.fig.u.uFace.value = 2; g.audio.roar(); g.shake(.8); g.hud.call(this.beaten ? 'Slash falls with his rider' : this.lost ? 'Your hand slips' : 'Slash throws you off', GOLD); this.lost = 0;
+    const g = this.g, B = this.B, P = g.player; this.ph = 'fall'; this.t = 0; this.done = {}; g.duel.shut(); g.clearHazards(); g.cine = true; g.hud.cine(true); g.input.flush(); P.pending = null; P.vel.set(0, 0, 0); g.fx.clear(); P.set('ult'); P.an.play(P.clips.plunge); B.seize('scene', 'air'); B.fig.u.uFace.value = 2; g.audio.roar(); g.shake(.8); g.hud.call(this.beaten ? 'Charlie falls with his rider' : this.lost ? 'Your hand slips' : 'Charlie throws you off', GOLD); this.lost = 0;
   }
   fall(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t, A = B.aloft, u = smooth(.25, 1.6, t);

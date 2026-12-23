@@ -61,8 +61,9 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
-| The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
-| The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
+| Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
+| Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -87,7 +88,7 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Um chefe que aprende
 
-Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Slash, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Charlie, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
 
 ### O último fôlego
 
@@ -263,6 +264,45 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 
 Quem perde recomeça da parte em que caiu.
 
+### Battle of the Dragons
+
+**Parte 1, a ponte.** Trent é o Trovão Branco de capacete negro, e a respiração do capacete dita a luta. A barra Breath mostra o ar que ele tem.
+
+- **Respiração longa**: a barra fica vermelha e sobe, e o próximo golpe é o corte pesado. Um golpe pesado nessa hora corta a respiração e o deixa tonto. Também dá para aparar o corte.
+- **Três cortes**: o último abre a riposta se for aparado. Da segunda fase em diante, ele solta uma flecha.
+- **Flechas de energia**: ficam no ar, brilham em dourado e saem uma a uma. Aparada, a flecha volta nele. Na última fase elas cercam o herói.
+- **Círculos vermelhos**: flechas que caem do céu, ou o sabre cravado no chão. Só esquivando.
+
+A 30% de vida ele invoca o Dragão Negro, e o herói chama Charlie, o Dragão Branco.
+
+**Parte 2, no céu.** O herói monta Charlie e Trent luta de cima do Dragão Negro.
+
+| Botão | No ar |
+|---|---|
+| Mover | Voa para os lados, para cima e para baixo |
+| Leve (segure) | Raios de Charlie |
+| Pesado (segure e solte) | Sopro carregado |
+| Esquiva | Giro no eixo, gasta estamina |
+| Parry | Apara mordida, bolas de fogo e flechas; o que foi aparado volta |
+| Supremo (energia cheia) | Sopro conjunto do herói e de Charlie |
+
+- **Mordida**: ele se ergue e brilha. Aparada, abre a guarda: o golpe leve ou pesado leva o herói até ele, com a própria arma.
+- **Sopro em cone**: a barra Fire enche enquanto ele puxa o ar. Um sopro carregado nessa hora o interrompe. Depois, voe para longe do fogo ou gire através dele.
+- **Rasante**: ele some, e uma linha vermelha cruza o herói. Gire quando o anel fechar e ele passa direto, aberto.
+- **Flechas** de Trent na segunda fase, **colunas de raios** na terceira.
+
+No fim da barra, acerte o golpe pesado quando o anel fechar. Errar devolve um pouco de vida a ele. Quem perde no céu recomeça do céu.
+
+**De volta às ruínas.** Trent luta com uma defesa emprestada por Cronos, que ajuda do alto de uma torre e não pode ser atingido.
+
+- **Defesa**: enquanto a barra `Defence` está de pé, ele quase não sente os golpes e nada o derruba. Golpes, parries e a respiração quebrada a desgastam.
+- **Os quatro juntos**: com a barra no fim, o botão do supremo chama os outros três heróis. É um anel para cada um, com o botão dele: Kaiser pesado, Mikhail leve, Thomas esquiva, Shinkai parry. Acertando os quatro, a defesa quebra e Trent fica aberto por 15 s. Errando um, a barra volta a 45%.
+- **Rachaduras**: linhas vermelhas correm pelo chão e depois se abrem.
+- **Vultos** (segunda fase em diante): saem da neve e agarram. Um golpe desfaz cada um, e o parry também. Preso, aperte sem parar antes do corte de Trent.
+- **Onda de luz** (terceira fase): sai da torre. Passe por ela com a esquiva, ou a tela fica branca por um instante.
+
+No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrota. Quem perde pode recomeçar da última parte ou da fase em que caiu.
+
 ### The House in Kansas
 
 **Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
@@ -293,7 +333,7 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 |---|---|---|
 | Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Os golpes ferem Slash primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
 ### Ritual of Ouroboros
 
@@ -389,7 +429,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
