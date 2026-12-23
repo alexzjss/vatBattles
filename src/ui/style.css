@@ -133,5 +133,5 @@ body.touch #clue{top:8vh;transform:translate(24px,0);right:auto;left:50%;width:m
 body.touch #clue.on{transform:translate(-50%,0)}
 body.touch #clue b{font-size:22px}
 body.touch #clue p,body.touch #clue em{font-size:15px;margin:6px 0 8px;padding-top:6px}
-body.touch #walk{right:auto;left:50%;transform:translateX(-50%);bottom:1.5vh;font-size:14px}
+body.touch #walk{right:auto;bottom:auto;left:calc(env(safe-area-inset-left,0px) + 14px);top:12px;gap:4px;flex-direction:column;align-items:flex-start;font-size:14px}
 .stroll>:not(#phase):not(#call):not(#prompt){opacity:0}

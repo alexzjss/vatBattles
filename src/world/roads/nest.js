@@ -40,6 +40,6 @@ export class Nest extends walk(Babel) {
   pass(P, g, dt) {
     const z = P.pos.z, gate = [31, -18]; if (this.over_ < 2 && z < gate[this.over_]) { this.over_++; this.at = 0; this.from = z; g.audio.roar?.(); }
     if (this.at < 0) return; const t = this.at += dt, u = t / 2.6; if (u > 1) { this.at = -1; this.fly.visible = this.beast.visible = false; return; } const Z = this.from + 24 - u * 62, X = this.track.mid(Z) + Math.sin(u * 3) * 1.5 - 1; this.fly.visible = this.beast.visible = true; const y = this.track.rise(clamp(Z, END, START)); this.fly.position.set(X, y + .12, Z); this.fly.scale.setScalar(1.35); this.fly.material.uniforms.k.value = smooth(0, .15, u) * smooth(1, .8, u); this.beast.position.set(X - 3, y + 15 + Math.sin(u * 5), Z - 5); this.beast.scale.set(1.9 * (.8 + .2 * Math.cos(t * 9)), 1.9, 1.9);
-    if (Math.abs(Z - z) < 5 && !this['w' + this.over_ + this.from]) { this['w' + this.over_ + this.from] = 1; g.shake(.45); g.audio.noise(.9, .3, 500, 160, { Q: .7, a: .2, wet: .4 }); g.fx.puff(P.pos.clone().setY(.2), '#e9dcc0', 14, 1.2, 4, .7); }
+    if (Math.abs(Z - z) < 5 && !this['w' + this.over_ + this.from]) { this['w' + this.over_ + this.from] = 1; g.shake(.45); g.audio.noise(.9, .3, 500, 160, { Q: .7, a: .2, wet: .4 }); g.fx.puff(P.pos.clone().setY(.1), '#b8a58a', 6, .5, 4, .6); }
   }
 }
