@@ -1,5 +1,5 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
-import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { TUNE } from './tuning.js';
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js';
 export const BOSSES = {
   cronos: {
     attacks: ATTACKS, clips: bossClips, stance: BS, style: { freq: 1.35, stride: .4, lean: 10 }, tune: {}, opener: [[], ['leap', 'flurry'], ['dial', 'vanish']], special: 'dial', fallback: 'lunge', aura: [1.5, .18, .75], warm: '#ffb08a', eye: 1.75, arena: 'courtyard',
@@ -14,3 +14,5 @@ export const BOSSES = {
     title: 'The Sky Dragon', enter: 'Climb the tower', vs: '#6b4a12', phases: [['Tower of Babel', 'The White Dragon Dagger'], ['Slash answers his call', 'Rider and Dragon']], win: ['The storm breaks', 'White Thunder lowers the dagger. Slash carries him up to the Golden City.'], lose: ['The tower stands', ['Alone he stays close. Parry the gold glints of the dagger and dodge the red circle when he leaps.', 'On Slash, claws and jaws can be parried. The tail cannot: dodge it. A line across the terrace means a dive or a beam.', 'When he calls the lightning from the saddle, watch the floor lines and dodge across them.']],
   },
 };
+/** staggers, throws and falls are the same for every boss, but start and end in his own stance */
+for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

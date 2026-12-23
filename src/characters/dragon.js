@@ -58,6 +58,8 @@ export class Dragon {
   /** world position of a striking part */
   at(k, o = V()) { this.group.updateMatrixWorld(true); if (k === 'head') return this.skull.localToWorld(o.set(0, 0, .55)); if (k === 'clawL' || k === 'clawR') return this.legs[k === 'clawL' ? 0 : 1].localToWorld(o.set(k === 'clawL' ? .4 : -.4, -1.25, .2)); if (k === 'tail') return this.root.localToWorld(o.copy(this.C[2][0])); return this.root.localToWorld(o.copy(this.C[36][0])); }
   /** centre of the saddle in the world */
+  /** his volume, for bodies that walk into him */
+  solid() { this.group.updateMatrixWorld(true); const q = (x, y, z) => this.seat.localToWorld(V(x, y, z)), s = this.seat.getWorldScale(V()).x, a = q(0, -.35, -.9), b = q(0, -.35, .8); return [{ a, b, r: .5 * s }, { a: b, b: this.at('head'), r: .26 * s }, { a: q(.3, -.4, -.3), b: this.at('clawL'), r: .2 * s }, { a: q(-.3, -.4, -.3), b: this.at('clawR'), r: .2 * s }]; }
   saddle(o = V()) { this.seat.updateWorldMatrix(true, false); return this.seat.localToWorld(o.set(0, .40, -.08)); }
   solve(dt) {
     const q = this.p, t = this.t, w = Math.sin(t * 1.5), w2 = Math.sin(t * 1.5 - 1.1), b = Math.sin(this.ph) * .05, T = q.tail, A = this.ap || 0, ny = q.ny * D2R, np = q.np * D2R, R = .95 + q.reach, k = q.tuck;

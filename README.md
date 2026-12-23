@@ -20,14 +20,37 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 |---|---|---|---|
 | Mover / câmera | LS / RS | LS / RS | WASD / mouse |
 | Golpe leve | X | □ | Botão esquerdo ou J |
-| Golpe pesado, executar | Y ou RT | △ ou R2 | E ou K |
-| Parry | B, LB ou LT | ○, L1 ou L2 | Botão direito, F ou L |
-| Esquiva | A | ✕ | Espaço ou Shift |
-| Habilidade (50 de energia) | RB | R1 | Q ou I |
+| Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
+| Parry; ao ser atingido, substituição | B ou LB | ○ ou L1 | Botão direito, F ou L |
+| Esquiva; duas vezes, avanço de chakra | A | ✕ | Espaço ou Shift |
+| Especial (40 de energia) + direção | RB | R1 | Q ou I |
+| Agarrão | RT | R2 | G |
+| Carregar energia (segure) | LT | L2 | R |
+| Supremo (energia cheia) | Direcional ▼ | ▼ | V |
+| Despertar (vida baixa ou energia cheia) | Direcional ▲ | ▲ | T |
+| Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
+
+## Combate
+
+| Sequência | Efeito |
+|---|---|
+| Leve, pesado | Quebra a guarda |
+| Leve, leve, pesado | Lança para o alto. Leve em seguida abre o combo aéreo (4 golpes, o último crava no chão) |
+| Leve, leve, lado + pesado | Rasteira |
+| Leve x3, pesado | Arremessa. Esquiva quando o anel aparecer persegue e rebate, até 3 vezes |
+| Leve x3, trás + pesado | Tempestade de cortes |
+| Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
+| Especial parado, para frente, lado ou trás | Quatro especiais por herói |
+
+Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+
+## Corpos sólidos
+
+Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12 volumes, mais a arma. O esqueleto resolve braços, mãos, pernas, pés e arma contra eles. A bainha de Ômega (`sheath.js`) é um corpo rígido preso à faixa. `contact.js` impede que dois lutadores ocupem o mesmo espaço, dragão incluído. `node tools/joints.mjs` audita todos os clipes.
 
 ## Chefes
 

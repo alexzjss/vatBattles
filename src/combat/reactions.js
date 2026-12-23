@@ -1,0 +1,49 @@
+// What a combo does to a boss: he flinches, folds, flies, hits the walls, falls, and breaks free when it goes on too long.
+import { V, clamp, damp, rand, yawDir } from '../core/math.js';
+import { lights } from '../vfx/vfx.js';
+export const REACT = new Set(['stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'burst', 'scene', 'clash', 'rush']);
+const FIXED = new Set(['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'intro', 'burst', 'scene', 'clash', 'rush']);
+const G = 24;
+export const Reactions = {
+  /** free to be thrown around: on foot, alive and not in a scripted moment */
+  get movable() { return !this.dead && !this.inv && !this.mounted && !FIXED.has(this.st); },
+  /** all blows of the current attack are spent, or it has barely begun */
+  get open() { if (this.st !== 'attack') return true; const A = this.atk; if (A.inv || A.center) return false; const last = Math.max(0, ...A.hits.map(h => h.t), ...(A.proj || []).map(h => h.t), A.fan?.t || 0, ...(A.rifts || [])), first = A.hits[0]?.t ?? A.proj?.[0]?.t ?? 9; return this.at > last + .06 || this.at < first - .34; },
+  get airborne() { return this.st === 'air' || this.st === 'blown'; },
+  /** @returns true if the reaction happened */
+  react(kind, dir, o = {}) {
+    if (!this.movable || !kind) return false; const st = this.st, loose = REACT.has(st); this.juice = (this.juice || 0) + (kind === 'light' ? 1 : 1.6);
+    if (st === 'broken' && this.t < .3 && !o.force) return false;
+    if (kind === 'light' || kind === 'pop') { if (st === 'air') { this.valt = kind === 'pop' ? 1.6 : 2.4; this.hang = .5; return true; } if (this.st === 'broken' || st === 'blown' || st === 'wall' || st === 'down') return false; if (!this.open && !o.force) return false; if (this.juice > this.T.burst) return this.burst(), false; this.flip = !this.flip; this.cut(); this.set('stagger', this.flip ? 'stagA' : 'stagB'); this.vel.copy(dir).multiplyScalar(o.push ?? 2.6); return true; }
+    if (!this.open && !loose && !o.force && this.posture < 45) return false;
+    if (this.juice > this.T.burst && !o.force && !this.airborne) return this.burst(), false; const g = this.g; const face = () => { this.yaw = Math.atan2(-dir.x, -dir.z); };
+    if (kind === 'break') { if (st === 'broken' || this.airborne) return false; this.cut(); face(); this.set('crumple', 'crumple'); this.vel.copy(dir).multiplyScalar(6); return true; }
+    if (kind === 'launch') { if (!o.force && !loose && st !== 'broken' && st !== 'recoil' && this.posture < 40) { this.g.hud.call('He holds his ground', '#d9cfc4', 1); return this.react('break', dir, o); } this.cut(); face(); this.set('air', 'air'); this.valt = 9.4; this.alt = Math.max(this.alt, .1); this.hang = 0; this.vel.copy(dir).multiplyScalar(1.2); g.fx.dustRing(this.pos, 2.4); g.fx.puff(this.pos, '#c9bdb4', 8, 1.1, 4, .8); return true; }
+    if (kind === 'trip') { if (this.airborne) return false; this.cut(); face(); this.set('down', 'trip'); this.vel.copy(dir).multiplyScalar(3); return true; }
+    if (kind === 'spike') { this.cut(); face(); this.set('air', 'air'); this.valt = -34; this.hang = 0; this.spiked = o.dmg || 40; return true; }
+    if (kind === 'blast' || kind === 'throw') { this.cut(); face(); this.set('blown', 'blown'); this.valt = 5.4; this.alt = Math.max(this.alt, .35); this.vel.copy(dir).setY(0).normalize().multiplyScalar(o.speed || 21); this.hang = 0; this.thrown = kind === 'throw'; g.fx.dustRing(this.pos, 2); return true; }
+    return false;
+  },
+  /** drop whatever he was doing */
+  cut() { this.clearHaz(); if (this.st === 'attack' || this.st === 'broken') this.g.dial(0); if (this.st === 'broken') { this.posture = 0; this.execReady = false; } this.atk = null; this.airY = 0; },
+  burst() { const g = this.g; this.cut(); this.juice = 0; this.set('burst', 'burst'); this.vel.set(0, 0, 0); this.inv = true; g.audio.tell(1); g.fx.ring('#ff2a3c', this.pos, 4.2, 4.2, .46, { w: .12, pow: 1.6 }); g.fx.ring('#ff2a3c', this.pos, 0, 4.2, .46, { w: .5, pow: .9 }); this.blew = 0; },
+  /** scripted moments: he belongs to the scene until free() */
+  seize(st, clip) { this.cut(); this.execReady = false; this.vel.set(0, 0, 0); if (this.mounted) { this.st = st; this.t = 0; this.an.stop(.1); } else this.set(st, clip); this.set2 = 0; },
+  land(hard) { const g = this.g, f = g.fx, p = this.pos; this.alt = 0; this.valt = 0; f.crack(p, hard ? 3.6 : 1.8, 4); f.dustRing(p, hard ? 4 : 2); f.puff(p, '#c9bdb4', hard ? 14 : 6, 1.4, hard ? 6 : 3, .5); f.chunks(p, hard ? 22 : 6, hard ? 10 : 5); g.audio.boom(hard ? 1.1 : .5); g.shake(hard ? .6 : .22); if (hard) { g.hitstop(.08); lights.flash(p.clone().setY(.6), g.player.pal.a, 14, .4, 1.6); this.damage(hard, 6, { heavy: 1 }); if (!REACT.has(this.st)) return; } this.set('down', 'down'); this.vel.multiplyScalar(hard ? 0 : .35); },
+  reactStep(dt) {
+    const g = this.g, f = g.fx, st = this.st, t = this.t;
+    if (st === 'air' || st === 'blown') {
+      if (this.hang > 0) { this.hang -= dt; this.valt = damp(this.valt, 0, 9, dt); } else this.valt -= (st === 'blown' ? 13 : G) * dt; this.alt += this.valt * dt; if (st === 'air') this.vel.multiplyScalar(Math.exp(-3 * dt)); else { if (Math.random() < .3) f.speedLines(this.rig.world('chest'), this.vel.clone().normalize(), g.player.pal.a, 2); if (Math.random() < .1) this.fig.ghost(g.player.pal.b, .22); if (this.alt < .5 && Math.random() < .4) f.puff(this.pos, '#c9bdb4', 1, 1, 2, .3); }
+      if (this.alt <= 0 && this.valt < 0) { const h = this.spiked; this.spiked = 0; return this.land(h); }
+      if (st === 'blown') { const r = Math.hypot(this.pos.x, this.pos.z), out = this.pos.x * this.vel.x + this.pos.z * this.vel.z > 0; if (r > g.arenaR - .85 && out) this.crash(); } return;
+    }
+    this.vel.multiplyScalar(Math.exp(-(st === 'crumple' ? 9 : 7) * dt));
+    if (st === 'stagger' && t > .7) this.stand(.12); else if (st === 'crumple' && t > 1.0) this.stand(.1); else if (st === 'wall') { this.alt = Math.max(0, this.alt - 3 * dt); if (t > 1.15) this.stand(.1); } else if (st === 'down' && t > 1.08) this.stand(.05);
+    else if (st === 'held' && t > 2) this.stand(0);
+    else if (st === 'burst') { if (!this.blew && t > .46) { this.blew = 1; const P = g.player, p = this.rig.world('chest'); f.burst(p, this.pal, 2); f.ring(this.pal.a, this.pos, .5, 7, .45, { w: .25 }); f.dustRing(this.pos, 4.4); f.chunks(this.pos, 16, 9); lights.flash(p, this.pal.a, 18, .5, 1.8); g.audio.roar(); g.audio.boom(1); g.shake(.6); g.impact(.6, this.pal.hot, p); if (Math.hypot(P.pos.x - this.pos.x, P.pos.z - this.pos.z) < 4.3) P.receive({ kind: 'r', dmg: 9, heavy: 1, src: this.pos.clone() }); } if (t > 1.0) { this.inv = false; this.stand(-.2); } }
+  },
+  /** back on his feet; a full posture bar is settled now */
+  stand(extra) { this.hang = 0; this.recover(extra); this.wait = Math.min(this.wait, .55) + Math.max(0, extra); if (this.posture >= 100) this.breakGuard(); },
+  crash() { const g = this.g, f = g.fx, d = this.pos.clone().setY(0).normalize(), p = this.pos.clone().setY(1.3 + this.alt), broke = g.ruins?.smash(this.pos, f); this.yaw = Math.atan2(-d.x, -d.z); this.set('wall', 'wall'); this.vel.set(0, 0, 0); f.puff(p, '#c9bdb4', 16, 1.6, 5, .5); f.chunks(p.clone().setY(.5), broke ? 34 : 14, 10); f.ring('#ffe0b0', p, .4, 4.4, .35, { up: true, face: d, w: .16 }); f.crack(this.pos, 3, 5); g.audio.boom(broke ? 1.3 : .9); if (broke) g.audio.break_(); g.shake(.7); g.hitstop(.1); g.impact(.6, '#fff0d8', p); this.damage(broke ? 60 : 40, 8, { heavy: 1 }); g.combo.hit(broke ? 60 : 40); g.duel.shut(); },
+  alive(dt) { if (!REACT.has(this.st)) { if (this.alt > 0) { this.valt = Math.min(0, this.valt || 0) - G * dt; this.alt = Math.max(0, this.alt + this.valt * dt); } this.juice = Math.max(0, (this.juice || 0) - (this.st === 'attack' ? 3 : 2.2) * dt); } else if (this.st === 'down' || this.st === 'wall') this.juice = Math.max(0, this.juice - .8 * dt); },
+};
