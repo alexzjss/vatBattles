@@ -172,6 +172,12 @@ Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada co
 
 Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância do centro, `rings` por quantos segundos um sino atrai o sangue, `fly` o tempo que um sino arrancado por golpe forte leva até Azazel, `dmg` o dano de cada jorro embaixo dele e `cut` quantos jorros calam o coro.
 
+## A casa em Kansas
+
+`TUNE.reaper.room` (`src/combat/room.js`): `chair` e `lamp` são o dano do que é atirado, `burn`, `fire` e `r` o óleo do lampião (dano a cada meio segundo, duração, raio) e `shield` quantas pancadas a mesa virada aguenta.
+
+`TUNE.shade.light`: a `near` metros de uma parede em chamas por `need` segundos, a Sombra perde os ecos por `time` segundos e recebe `frail` vezes o dano. `again` é a pausa até poder queimar de novo.
+
 ## A volta do relógio e os espelhos
 
 `TUNE.rewind` (Cronos): `at` é a vida em que ele pode voltar o tempo, `back` quantos segundos ele volta, `least` e `most` o mínimo e o máximo de vida em jogo, `posture` o que perde se for interrompido. A lógica está em `src/combat/hour.js`.
@@ -208,6 +214,8 @@ Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 ## The One, o voo
 
 `one`, em `tuning.js`: `sky` são os segundos no chão entre dois voos, `beam.aim` e `beam.folk` o tempo que ele encara antes de atirar no herói ou num civil, `beam.back` o dano do raio devolvido, `shelter` a distância em que o herói protege um civil, `dive.aim` e `dive.lock` quanto a faixa segue e quanto fica parada, e `dive.crash` o dano de bater num monumento. A ordem das ações no ar está em `FLIGHTS` (`src/combat/one.js`) e os monumentos em `MONUMENTS` (`src/world/city.js`).
+
+`cape` é a luta no ar (`src/combat/cape.js`): `hold` por quantos segundos a mão fica estendida, `near` a distância, `n` quantos anéis, `need` quantos acertos valem o arremesso, `blow` e `throw` o dano, `hurt` o que cada erro custa.
 
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 

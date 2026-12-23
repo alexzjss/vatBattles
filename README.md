@@ -212,10 +212,11 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 - De tempos em tempos um guarda vai atrás de um civil, e a barra Civilians fica vermelha. Qualquer golpe nele salva o civil.
 - Cada guarda derrubado solta um civil, que corre para o restaurante. Cada perda baixa a nota; perder todos é derrota.
 
-**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há duas formas de derrubá-lo:
+**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há três formas de derrubá-lo:
 
 - **Apare o raio dos olhos**, que volta nele. Se ele mirar um civil, fique ao lado dele para receber o raio no lugar.
 - **Guie o mergulho para um monumento.** A faixa no chão segue você e fica dourada quando termina na estátua ou na torre do sino. Esquive, e ele bate sozinho, com a guarda quebrada.
+- **Agarre a capa.** Aperte agarrar quando ele passar no mergulho. Ele sobe com o herói pendurado, e os dois trocam golpes no céu: aperte o botão certo quando cada anel fechar. Três acertos em quatro, contando o último, e ele é jogado na praça; com menos, a capa escapa da mão.
 
 **O Caçador** chega no primeiro voo. O botão do segundo parceiro passa a ser dele até o fim da batalha, a cada 20 s: no ar, ele laça o The One e o puxa para o chão; no chão, abre a guarda com a armadura e injeta uma seringa que o deixa lento e o impede de voar por 10 s.
 
@@ -234,6 +235,7 @@ Quem perde recomeça da parte em que caiu.
 - **A mesa** separa os dois. Uma esquiva passa por cima dela. A 76% de vida ela se parte, e a 48% não sobra nada no meio da sala.
 - **O sal** segura o sangue: dentro de um dos quatro círculos, os tentáculos e o estrangulamento não pegam. Cada círculo aguenta três vezes.
 - **As cadeiras** que ele atira podem ser aparadas e voltam nele.
+- **A casa também é sua.** O botão de agarrar joga a cadeira mais próxima ou um dos quatro lampiões do chão, que deixa óleo queimando embaixo dele. Enquanto ele escuta, perto da mesa, o mesmo botão a vira de lado: nenhum tentáculo passa por ela, até ceder depois de cinco pancadas.
 - **O som** guia as fileiras de tentáculos e o cerco: quando ele escuta, fique parado.
 - **O lampião se apaga** de tempos em tempos. Os passos dele aparecem como anéis no chão, e ele golpeia onde ouviu você por último. Dê alguns passos e pare, para ele errar, ou apare quando os olhos se abrirem. Andar demais faz uma tábua ranger.
 - **O braço.** A 22% ele agarra um herói pela garganta. Thomas segura o fio de sangue, e vento, trovão e fogo atacam o braço esticado, um botão para cada. Dois acertos em três acabam a luta.
@@ -244,6 +246,7 @@ Quem perde recomeça da parte em que caiu.
 - **A mancha** no chão é ela. Quando para, o sabre sobe: apare.
 - **O eco**, a partir de 72% de vida: um vulto vermelho repete o último corte pouco depois. Apare duas vezes.
 - **O teto** cai em pedaços, com um círculo de aviso, e encostar nas paredes queima.
+- **O fogo** também a queima. Leve a luta para perto de uma parede em chamas: por 9 s os cortes dela não deixam eco e ela sofre 30% mais dano.
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
 

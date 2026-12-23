@@ -12,7 +12,7 @@ export class Blaze extends Parlor {
     this.shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, ROOM.h + 3, 26, 1, true).translate(0, (ROOM.h + 3) / 2, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float k;void main(){gl_FragColor=vec4(vec3(.045,.065,.115)*k*(.35+.65*v.y),1.);}' })); this.shaft.renderOrder = 5; scene.add(this.shaft); this.moon = 0; this.built = 1; this.resetTower();
   }
   setPhase(n, instant) { if (!this.built) return super.setPhase(2, true); this.stage = n; super.setPhase(2, instant); }
-  resetTower() { super.resetTower(); this.setPhase(0, true); this.on = 0; this.k = 0; this.fire = 1; this.moon = 0; this.salts.forEach(s => { s.hp = 0; s.k = 0; }); this.tiles?.forEach(t => { t.up = true; t.m.position.set(t.x, ROOM.h, t.z); t.m.rotation.set(0, 0, 0); }); }
+  resetTower() { super.resetTower(); this.lamps.forEach(m => { m.visible = false; }); this.setPhase(0, true); this.on = 0; this.k = 0; this.fire = 1; this.moon = 0; this.salts.forEach(s => { s.hp = 0; s.k = 0; }); this.tiles?.forEach(t => { t.up = true; t.m.position.set(t.x, ROOM.h, t.z); t.m.rotation.set(0, 0, 0); }); }
   /** the piece of ceiling over a place, if it is still there; otherwise the nearest one */
   over(p) { return this.tiles.filter(t => t.up).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; }
   update(dt) {
