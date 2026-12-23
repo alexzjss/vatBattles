@@ -93,7 +93,7 @@ export class Duel {
   wakaze() { return this.scene(SCENES.wakaze, ITEMS.wakaze.name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
-    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('The bar must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('Aura must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }
     if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Too far', '#d9cfc4', 1); return false; } return true;
   }
   scene(make, name, gap) {

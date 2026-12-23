@@ -87,7 +87,7 @@ export const Skills = {
   suplexStep(dt, t) {
     const g = this.g, B = g.boss, f = g.fx, hit = .58, d = yawDir(this.yaw); this.vel.set(0, 0, 0);
     if (!this.fired) { if (B.st !== 'held') return this.toMove(); const k = clamp((t - .2) / (hit - .2)), a = k * k * (3 - 2 * k) * Math.PI; B.pos.copy(this.pos).addScaledVector(d, Math.cos(a) * .95); B.alt = Math.sin(a) * 1.15; B.vel.set(0, 0, 0); B.yaw = this.yaw + Math.PI; if (t > .22 && !this.up) { this.up = 1; B.an.play(B.C.clips.blown, { blend: .12 }); g.audio.swing(1); f.dustRing(this.pos, 1.8); }
-      if (t >= hit) { this.fired = 1; this.up = 0; const w = d.clone().negate(); B.pos.copy(this.pos).addScaledVector(w, 1.3); this.strike(120, 14, { heavy: 1, range: 5, hs: .16 }); if (B.st === 'held') { B.st = 'idle'; B.alt = .12; B.react('spike', w, { force: 1, dmg: 60 }); } f.burst(B.pos.clone().setY(.6), SICK, 1.6); f.crack(B.pos, 4, 6, SICK.a); f.chunks(B.pos, 20, 10); g.impact(.8, SICK.hot); g.shake(.6); g.fov(6); } }
+      if (t >= hit) { this.fired = 1; this.up = 0; const w = d.clone().negate(); B.pos.copy(this.pos).addScaledVector(w, 1.3); this.strike(110, 14, { heavy: 1, range: 5, hs: .16 }); if (B.st === 'held') { B.st = 'idle'; B.alt = .12; B.react('spike', w, { force: 1, dmg: 60 }); } f.burst(B.pos.clone().setY(.6), SICK, 1.6); f.crack(B.pos, 4, 6, SICK.a); f.chunks(B.pos, 20, 10); g.impact(.8, SICK.hot); g.shake(.6); g.fov(6); } }
     if (t > 1) this.toMove();
   },
 

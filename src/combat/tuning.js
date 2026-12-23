@@ -7,14 +7,19 @@ export const TUNE = {
     late: .045,          // grace AFTER impact in which a parry still counts
     recover: .34,        // whiffed parry lock-out
     spamWindow: .50, spamScale: .55,   // re-pressing within spamWindow shrinks the perfect window
-    chip: .35, heal: 4, energy: 18, riposteWindow: 1.0,
+    chip: .35, heal: 4, aura: 8, riposteWindow: 1.0,
   },
-  // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time and pays energy
-  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .20, cancel: .36, slip: .12, energy: 10, perfectSlow: .32, perfectSlowFor: .38 },
+  // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
+  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .20, cancel: .36, slip: .12, perfectSlow: .32, perfectSlowFor: .38 },
   player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
+  // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
+  aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
   shake: { light: .12, heavy: .32, perfect: .34, slam: .55, hurt: .42, phase: .9 },
-  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.5, tell: .44 },
+  // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
+  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
+  // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
+  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6 },
   // Cronos turns the clock back once in his last hour. at: health at which he may, back: seconds he goes back, least and most: health it takes to be worth it and what it can return, end: when it is done (time in the attack), posture: what being stopped costs him.
   rewind: { at: .55, back: 9, least: 260, most: 1100, end: 3.0, posture: 34 },
   // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.
@@ -77,8 +82,8 @@ export const TUNE = {
   look: { gloss: .35, rim: 1, shadow: 1, line: 1, saturation: 1.16 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
 };
-/** Difficulty multiplies damage taken and the perfect-parry window. */
-export const DIFF = { Acolyte: { dmg: .6, win: 1.45, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, desc: 'Tight windows, brutal damage' } };
+/** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do (mind.js). */
+export const DIFF = { Acolyte: { dmg: .6, win: 1.45, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, wit: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, wit: 1.3, desc: 'Tight windows, brutal damage' } };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.

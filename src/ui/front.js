@@ -13,14 +13,14 @@ export const MODES = {
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
   kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
-  training: { name: 'Training', text: 'Nobody falls and energy refills. Practise on the dummy, or on a boss.' },
+  training: { name: 'Training', text: 'Nobody falls. Practise on the dummy, or on a boss.' },
 };
 /** the opponents a player can meet: the dummy is for training only */
 const rivals = training => Object.keys(BOSSES).filter(k => BOSSES[k].name && !BOSSES[k].battle && (training || !BOSSES[k].still)).sort((a, b) => !!BOSSES[b].still - !!BOSSES[a].still);
 /** main menu: screen or mode, name, what it is */
 const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['mode', 'Duel', 'One on one, teams or every boss in a row'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
 const PLACE = { woods: 'A forest in Kansas, at night', courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', city: 'The square of the one party', spire: 'Top of a tower adrift in the night sky', styx: 'Cavern of the river Styx', starfall: 'City of the Falling Star' };
-const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Transform, Shinkai and Mikhail'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
+const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge aura, hold'], ['ult', 'Ultimate, full aura'], ['awaken', 'Transform, Shinkai and Mikhail'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
     this.g = g; this.at = 'load'; this.last = {}; const ui = $('#ui');

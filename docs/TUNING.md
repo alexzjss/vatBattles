@@ -34,7 +34,17 @@ Em `TUNE.habit`; a lógica está em `src/combat/habit.js`.
 
 ## Recuo dos chefes
 
+`boss.burst` (7) é quanto combo ele aguenta antes de escapar com a explosão: um desequilíbrio leve soma 1, qualquer outro 1,6. Quanto mais soma, mais cedo ele se levanta. Em `src/combat/reactions.js`, `IRON` (3 s) é quanto ele fica firme depois da explosão, `CRUSH` (3,5 s) o intervalo entre duas quebras de guarda ou rasteiras, e `WALL` (8 s) o intervalo entre dois atordoamentos na parede.
+
 Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s sem interromper. `POISE` (4 s) é o intervalo mínimo entre dois desequilíbrios causados pelo fim de uma sequência leve, e `brace` (0,6 s) o tempo em que ele não anda para trás depois de um golpe.
+
+## Aura
+
+`aura` em `tuning.js`: `start` é o valor inicial, `light`, `heavy` e `shot` o que cada acerto comum devolve. `parry.aura` é o ganho do parry perfeito, e `RULES.charge.rate` (`arts.js`) o que carregar rende por segundo.
+
+## Inteligência dos chefes
+
+`mind` em `tuning.js`: `react` (0,26 s) é o tempo até responder ao que vê, `rest` (1,6 s) a pausa entre duas respostas, `patience` (1,5 s) quanto você pode ficar longe e `wall` (2,6 m) a distância da borda que conta como canto. `DIFF.wit` multiplica tudo por dificuldade: 0,6, 1 e 1,3. A estratégia de cada chefe está em `MINDS` (`src/combat/mind.js`), com os campos explicados no topo do arquivo.
 
 ## Câmera
 

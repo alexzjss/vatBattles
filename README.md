@@ -26,9 +26,9 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
 | Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
-| Carregar energia (segure) | LT | L2 | R |
-| Supremo (energia cheia) | Direcional ▼ | ▼ | V |
-| Transformação de Shinkai e Mikhail (vida baixa ou energia cheia) | Direcional ▲ | ▲ | T |
+| Carregar aura (segure) | LT | L2 | R |
+| Supremo (aura cheia) | Direcional ▼ | ▼ | V |
+| Transformação de Shinkai e Mikhail (vida baixa ou aura cheia) | Direcional ▲ | ▲ | T |
 | Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
@@ -44,7 +44,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
-| Charge (segure), Grab | Carregar energia e agarrar |
+| Charge (segure), Grab | Carregar aura e agarrar |
 | Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Transform, Partner 1 e 2 | Supremo, transformação (Shinkai e Mikhail) e parceiros |
 | Lock, Pause | Travar mira e pausar |
@@ -61,7 +61,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
+| Training | Treino | 1, não cai | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
@@ -114,45 +114,45 @@ O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
 
 **Shinkai** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
 | Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance |
 | Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata |
-| Passo Trovejante | 14 | Some e reaparece na direção escolhida, intocável |
+| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável |
 | Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo |
 | Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial |
-| Soco da Dualidade | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
-| Thunder Step, Raijin Circle, Raijin Lance | 40 | Os especiais do estilo dele |
+| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
+| Thunder Step, Raijin Circle, Raijin Lance | 35 | Os especiais do estilo dele |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de energia dourada em seis cortes rápidos.
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de aura dourada em seis cortes rápidos.
 
 **Thomas** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
-| Chute Doentio | 20 | Chute brutal. Soma 1 de Doença |
+| Chute Doentio | 32 | Chute brutal. Soma 1 de Doença |
 | Inconsciência | 45 | 12 s de golpes bem mais fortes |
-| Esquiva Doentia | 6 | Salto muito rápido. Soma 1 de Doença |
-| Suplex | 15 | Agarra e crava no chão. Soma 1 de Doença |
+| Esquiva Doentia | 12 | Salto muito rápido. Soma 1 de Doença |
+| Suplex | 28 | Agarra e crava no chão. Soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
-| Soco da Dualidade | 50 | O mesmo do Shinkai |
+| Soco da Dualidade | 55 | O mesmo do Shinkai |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
 **Mikhail** (começa com as três primeiras)
 
-| Skill | Energia | Efeito |
+| Skill | Aura | Efeito |
 |---|---|---|
 | Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
 | Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
-| Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 20 | Um giro que solta um redemoinho e o carrega |
-| Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |
+| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe |
+| Corrente de Vento | 28 | Um giro que solta um redemoinho e o carrega |
+| Tentáculo de Vento | 30 | Três chicotadas de vento a até 4 m |
 | Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
-| Canhão de Aura | 35 | Esfera de energia disparada de longe |
+| Canhão de Aura | 35 | Esfera de aura disparada de longe |
 | Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
-| Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
+| Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
 
 Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
 
@@ -161,13 +161,33 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
+A barra de **aura** paga skills, supremo e despertar. A luta começa com 20 de 100, e ela só volta de quatro jeitos: segurando o botão de carregar (17 por segundo, parado e levando 35% mais dano), acertando golpes comuns (1 no leve, 3 no pesado), com tiros do rifle (3) ou com um parry perfeito (8). Skills, supremos, esquivas e o despertar não devolvem nada.
+
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
 
-Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Pesados, finalizações e habilidades têm o efeito completo.
+Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Um pesado sem carga também só o desequilibra de tempos em tempos (3,2 s); carregado, tem o efeito completo.
 
 Os itens e seus números estão em `src/combat/gear.js`, e o que cada um faz em `src/combat/kit.js`.
 
-Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de aura. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão, e por 3 s quase nada o desequilibra. Quem se levanta encostado na parede sai para o meio da arena e contra-ataca, e um segundo arremesso na parede em menos de 8 s não o atordoa. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
+
+## Como os chefes pensam
+
+Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas. A dificuldade muda a frequência e a rapidez dessas respostas.
+
+| Chefe | Estratégia |
+|---|---|
+| Cronos | Cola em você e contra-ataca |
+| Ômega | Espera fora do seu alcance e entra quando você erra |
+| Trovão Branco | Nunca larga; montado, ataca e passa |
+| Azazel | Segura você na distância do chicote e fecha o chão |
+| Guardião | Preso, pune quem fica parado |
+| Cronos jovem | Foge de perto e escreve de longe |
+| Mamon | Provoca, espera o golpe e aparece atrás |
+| The One | Anda para cima e agarra |
+| Sombra do Mal | Alcance e emboscada |
+
+Tudo isso está em `src/combat/mind.js` (`MINDS`).
 
 ## Estilos de luta dos chefes
 
