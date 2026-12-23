@@ -25,8 +25,8 @@ const ticks = (t0, t1, n, dmg, end) => Array.from({ length: n }, (_, i) => ({ t:
 
 export const SKILLS = {
   // ---- Shinkai ----
-  // a blade of blue lightning takes the place of the katana. dmg, post: multipliers; reach: extra metres
-  indra: { name: 'Lâmina de Indra', icon: 'indra', cost: 40, time: 16, clip: 'conjure', at: .36, end: .62, dmg: 1.25, post: 1.2, reach: .4, note: 'Lightning blade: more damage and reach' },
+  // a blade of blue lightning takes the place of his steel; without a blade it runs over drill or fists. dmg, post: multipliers; reach: extra metres
+  indra: { name: 'Lâmina de Indra', icon: 'indra', cost: 40, time: 16, clip: 'conjure', at: .36, end: .62, dmg: 1.25, post: 1.2, reach: .4, note: 'Lightning blade, or lightning on drill and fists: more damage and reach' },
   // run, haste: multipliers on running and attack speed; tire: what a dodge costs; regen: stamina recovery
   manto: { name: 'Manto da Tempestade', icon: 'mantle', cost: 35, time: 14, clip: 'mantle', at: .3, end: .55, run: 1.3, haste: 1.12, tire: .6, regen: 1.4, note: 'Faster running and attacks, cheaper dodges' },
   // gone: when the body turns to lightning and back; safe: untouchable until here; next: when he may act again
