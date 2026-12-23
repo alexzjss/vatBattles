@@ -29,7 +29,7 @@ export class Hunt {
   /** a camera of its own for a moment: at() gives { pos, look, fov } */
   shot(s, at) { this.shotT = s; this.shotF = at; this.g.cine = true; this.g.hud.cine(true); }
   /** the fight begins: the card of the creature and the music */
-  fight(card, sub) { const g = this.g; this.roam(false); this.boss_ = 1; this.solo = false; g.lock = true; g.cine = false; g.hud.cine(false); g.audio.music(1); if (card) g.hud.phaseCard(card, sub); g.input.flush(); }
+  fight(card, sub) { const g = this.g; this.card_ = null; g.hud.clue(); this.roam(false); this.boss_ = 1; this.solo = false; g.lock = true; g.cine = false; g.hud.cine(false); g.audio.music(1); if (card) g.hud.phaseCard(card, sub); g.input.flush(); }
   // ---- things to work ----
   /** o: { at, r, label(), go(), when() (absent: always), h: height of its mark, hold: stays gold even while not near } */
   spot(o) { this.spots.push(o); return o; }

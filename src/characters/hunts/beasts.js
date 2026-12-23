@@ -33,3 +33,21 @@ export class Tadpole extends Creature {
   }
   animate() { const t = this.t * 13; this.tail.forEach((o, i) => o.rotation.y = Math.sin(t - i * 1.2) * .5); this.tor.position.y = .42 + Math.abs(Math.sin(t * .5)) * .1; }
 }
+
+export class Bison extends Creature {
+  constructor() {
+    super(); const c = '#4a3226', d = '#241712', B = this.tor = this.joint(this.body, 0, 1.05, 0);
+    this.part([S.ball(c, .5, 0, 0, -.45, .95, .95, 1.3, 1), S.ball(d, .68, 0, .22, .32, .95, 1.05, 1.05, 3), S.ball(d, .4, 0, .58, .18, .9, .8, 1.2, 3), S.rod(c, [0, -.02, -1.0], [0, -.34, -1.22], .06, .02)], B);
+    const H = this.head = this.joint(B, 0, -.02, .98); this.part([S.ball(d, .36, 0, 0, .1, .95, 1.0, 1.05, 3), S.ball(c, .22, 0, -.16, .34, 1.05, .8, 1, 1), S.ball(d, .2, 0, -.34, .24, .8, 1.3, .7, 3), ...[-1, 1].flatMap(s => [S.rod('#d8ccb0', [s * .26, .16, .12], [s * .5, .24, .14], .07, .05), S.cone('#d8ccb0', [s * .5, .24, .14], [s * .52, .48, .2], .05), S.ball('#ff6a2a', .035, s * .2, .02, .4, 1, 1, 1, 7)])], H);
+    this.legs = [[.34, .36], [-.34, .36], [.28, -.72], [-.28, -.72]].map(([x, z]) => { const L = this.joint(B, x, -.3, z); this.part([S.rod(c, [0, .1, 0], [0, -.42, 0], .16, .09), S.rod(d, [0, -.4, 0], [0, -.74, .02], .08, .065), S.ball('#141010', .09, 0, -.74, .04, 1, .7, 1.2)], L); return L; });
+    this.point('head', H); this.point('chest', B); this.gallop = 1; this.seed = Math.random() * 6;
+  }
+  animate() { const t = this.t * 12 + this.seed; this.legs.forEach((L, i) => L.rotation.x = Math.sin(t + (i < 2 ? 0 : 2.4) + (i % 2) * .6) * .7 * this.gallop); this.tor.position.y = 1.05 + Math.abs(Math.sin(t * .5)) * .14 * this.gallop; this.tor.rotation.x = Math.sin(t + 1) * .08 * this.gallop; this.head.rotation.x = .25 + Math.sin(t) * .1; }
+}
+/** a rider of the Shogun's troop: lacquer, a horned helmet, a long blade held out, and nothing at all behind the mask */
+export class Rider extends Horse {
+  constructor() {
+    super('#2a2028', '#100c10', '#ff2a2a'); const R = this.man = this.joint(this.tor, 0, .42, -.02), red = '#7a141c', k = '#16141a', g = '#c9a24e', st = '#c9ced8';
+    this.part([S.box(red, .46, .52, .3, 0, .34, 0), ...[0, 1, 2].map(i => S.box(k, .5, .05, .34, 0, .2 + i * .13, 0)), ...[-1, 1].flatMap(s => [S.box(red, .24, .3, .1, s * .34, .46, 0, 0, 0, s * .5), S.rod(k, [s * .24, .5, 0], [s * .34, .18, .16], .07, .05), S.rod(k, [s * .18, .06, 0], [s * .42, -.3, .22], .11, .08), S.rod(k, [s * .42, -.3, .22], [s * .44, -.64, .1], .08, .06)]), S.ball('#0a080c', .14, 0, .76, .02), S.ball(k, .19, 0, .84, 0, 1, .7, 1.05), S.box(k, .46, .05, .42, 0, .76, -.06, -.25), S.rod(g, [.04, .9, .16], [.24, 1.16, .2], .03, .006), S.rod(g, [-.04, .9, .16], [-.24, 1.16, .2], .03, .006), S.ball('#ff2a2a', .025, .05, .78, .14, 1, 1, 1, 7), S.ball('#ff2a2a', .025, -.05, .78, .14, 1, 1, 1, 7), S.rod(k, [-.34, .18, .16], [-.55, .24, .4], .03, .03), S.rod(st, [-.55, .24, .4], [-1.0, .42, 1.3], .035, .008, 4), S.rod(k, [.1, .5, -.18], [.1, 1.5, -.3], .02, .02), S.box(red, .02, .46, .3, .1, 1.3, -.42)], R);
+  }
+}
