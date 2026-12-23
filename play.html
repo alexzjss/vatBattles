@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Vínculos Além do Tempo</title>
-<meta name="claude:search" content="Vínculos Além do Tempo: a playable 3D anime fighting game in the browser. Pick a combat mode, a team of up to three heroes and the bosses to face: duel, team battle, boss rush or training. Cel-shaded look with ink outlines, perfect parries, air combos and ultimates. Controller first, keyboard and mouse supported.">
+<meta name="claude:search" content="Vínculos Além do Tempo: a playable 3D anime fighting game in the browser. Play the campaign, duel one on one or in teams of up to three, take on every boss in a row, or practise on a training dummy. Cel-shaded look with ink outlines, perfect parries, air combos and ultimates. Controller first, keyboard and mouse supported.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"></head>
 <body>
 <canvas id="gl" aria-label="Game view"></canvas>
 <div id="ui">
   <div id="dark"></div>
   <section id="load" class="scr on"><h1 class="logo"><span>Vínculos</span><span>Além do Tempo</span></h1><p id="loadt">Sculpting fighters</p><div class="bar"><i id="loadb"></i></div></section>
-  <section id="title" class="scr"><div class="cast"><img src="fighters/thomas/portrait.webp" alt=""><img src="fighters/mikhail/portrait.webp" alt=""><img src="fighters/shinkai/portrait.webp" alt=""></div><div class="tx"><h1 class="logo" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><p class="go"><kbd data-k="confirm"></kbd> Press to start</p><p id="padmsg">Best with a controller.</p></div></section>
-  <section id="menu" class="scr"><div class="cast"><img src="fighters/thomas/portrait.webp" alt=""><img src="fighters/mikhail/portrait.webp" alt=""><img src="fighters/shinkai/portrait.webp" alt=""></div><h1 class="logo sm" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><nav id="mm"></nav></section>
-  <section id="mode" class="scr"><h1>Combat</h1><div id="modes"></div></section>
-  <section id="chars" class="scr"><header><div><h1 id="ch"></h1><p id="cs"></p></div><div class="df"><div class="seg" id="diff"></div><p id="dd"></p></div></header><footer><div class="side"><div id="pl"></div><div class="slots" id="tl"></div></div><div class="mid"><div id="cards"></div><button id="next" class="pri" data-next="1">Continue</button></div><div class="side r"><div id="pr"></div><div class="slots" id="tr"></div></div></footer></section>
+  <section id="title" class="scr"><div class="cast"><img src="fighters/thomas/splash.webp" alt=""><img src="fighters/shinkai/splash.webp" alt=""><img src="fighters/mikhail/splash.webp" alt=""></div><div class="tx"><h1 class="logo" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><p class="go"><kbd data-k="confirm"></kbd> Press to start</p><p id="padmsg">Best with a controller.</p></div></section>
+  <section id="menu" class="scr"><div class="cast"><img src="fighters/thomas/splash.webp" alt=""><img src="fighters/shinkai/splash.webp" alt=""><img src="fighters/mikhail/splash.webp" alt=""></div><h1 class="logo sm" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><nav id="mm"></nav></section>
+  <section id="story" class="scr"><h1>Campaign</h1><div id="chapters"></div></section>
+  <section id="mode" class="scr"><h1>Duel</h1><div id="modes"></div></section>
+  <section id="chars" class="scr"><img class="sp l" id="sl" alt=""><img class="sp r" id="sr" alt=""><header><div><h1 id="ch"></h1><p id="cs"></p></div><div class="df"><div class="seg" id="diff"></div><p id="dd"></p></div></header><footer><div class="side"><div id="pl"></div><div class="slots" id="tl"></div></div><div class="mid"><div id="cards"></div><button id="next" class="pri" data-next="1">Continue</button></div><div class="side r"><div id="pr"></div><div class="slots" id="tr"></div></div></footer></section>
   <section id="equip" class="scr"><div class="eq"><h1>Equipment</h1><div class="seg" id="who"></div><h2 id="en"></h2><p id="el"></p><div id="gear"></div><button id="go" class="pri" data-fight="1">Fight</button></div></section>
   <section id="controls" class="scr veil"><h1>Controls</h1><div id="cl"></div></section>
   <section id="options" class="scr veil"><h1>Options</h1><div class="menu" id="om"></div></section>

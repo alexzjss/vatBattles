@@ -1,4 +1,5 @@
 {
   "name": "Omega",
-  "role": "boss"
+  "role": "boss",
+  "focus": [0.25, 0.36]
 }

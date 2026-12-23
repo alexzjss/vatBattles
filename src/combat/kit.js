@@ -1,28 +1,29 @@
 // The equipped set of a hero: skill slots, the wind on his blade, the charge of Wakaze and the rifle.
-// Mixed into Player. What an item is called and costs is in gear.js; what he is wearing is in this.kit (null for heroes without a set).
+// Mixed into Player. What an item is called and costs is in gear.js; what he is wearing is in this.kit (null for a partner who only drops in).
 import { TUNE } from './tuning.js'; import { V, clamp, damp, lerp, rand, turnTo, wrap, yawDir } from '../core/math.js';
 import { ITEMS as I_, CAP, loadout } from './gear.js';
 import { RULES as R } from './arts.js';
-import { near } from '../characters/body.js';
+import { SKILLS } from './skillset.js'; import { near } from '../characters/body.js';
 import { lights } from '../vfx/vfx.js';
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
   resetKit() { this.wind = 0; this.gunCool = 0; this.aimAt = null; this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
-  get edge() { return !this.kit || this.wind > 0 ? this.pal : I_[this.kit.weapon].trail; },
+  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
   get gun() { return this.kit?.acc.find(k => k && I_[k].prop) || null; },
 
   // ---- slots ----
   kitKeys(I, S) {
     if (this.st === 'aim') return this.aimKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
-      const id = this.kit.skills[i], A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Empty slot', '#d9cfc4', 1); g.audio.ui(2); return false; }
-      if (id === 'hound' ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
+      const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Empty slot', '#d9cfc4', 1); g.audio.ui(2); return false; }
+      const no = this.refuse(id); if (no) { I.consume('slot' + i); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
+      if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
     if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); if (!this.gun) return false; if (this.gunCool > 0) { g.hud.call('Reloading', '#d9cfc4', 1); g.audio.ui(2); return false; } this.startAim(); return true; } return false;
   },
-  cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } this.startArt(id); },
+  cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
   // ---- Passo do Cão-de-Caça ----
   houndStep(k, dt) {
@@ -97,7 +98,7 @@ export const Kit = {
     for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + .035); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r); if (hit) hit.p = a.addScaledVector(d, hit.d); return hit;
   },
   shoot() {
-    const g = this.g, f = g.fx, B = g.boss, G_ = I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; this.gunCool = G_.cool; this.an.play(this.clips.shot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
+    const g = this.g, f = g.fx, B = g.boss, G_ = I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; this.gunCool = G_.cool; this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
     const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
     const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1), dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.energy = Math.min(100, this.energy + 6);
