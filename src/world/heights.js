@@ -1,12 +1,12 @@
 // The sky over the bridge, for the fight between the dragons. The two of them hold the middle of the scene and everything else turns slowly round them, as if they circled each other: moon, ruins, clock tower and city.
 // H is the height the fight happens at. Clouds stream past the camera; red raises the storm.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Bridge, landing, road, mountain, clockTower, city } from './bridge.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, damp, lerp } from '../core/math.js';
+import { Bridge, landing, road, mountain, clockTower, city, stronghold } from './bridge.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, damp, lerp } from '../core/math.js';
 export const H = 14; const PIVOT = -9, LOW = -17;
 export class Heights extends Bridge {
   build(scene) {
     this.R = 60; this.bare = true; this.mat = celEnv(); const R = rng(23), turn = this.turn = new THREE.Group(), in_ = new THREE.Group(); turn.position.set(0, LOW, PIVOT); in_.position.set(26, 0, 46); turn.add(in_); scene.add(turn);
-    const add = g => { const m = new THREE.Mesh(mergeGeometries(g), this.mat); in_.add(m); return m; }; add([prep(new THREE.CircleGeometry(13.6, 48).toNonIndexed().rotateX(-Math.PI / 2), '#8595b8', 21), ...landing(), ...road(-13, -45, 3), ...road(13, 31, 9, 1)]); add(mountain()); add(clockTower());
+    const add = g => { const m = new THREE.Mesh(mergeGeometries(g), this.mat); in_.add(m); return m; }; add([prep(new THREE.CircleGeometry(13.6, 48).toNonIndexed().rotateX(-Math.PI / 2), '#8595b8', 21), ...landing(), ...road(-13, -45, 3), ...road(13, 31, 9, 1)]); add(mountain()); add(stronghold()); add(clockTower());
     this.scene = turn; this.sky(); this.skyM.vertexShader = this.skyM.vertexShader.replace('mat3(viewMatrix)', 'mat3(viewMatrix*modelMatrix)'); this.scene = in_; const [g, P] = city(R); add(g); this.lights(P); this.dial(); this.mist();
     this.scene = scene; this.snow(); this.em.vertexShader = this.em.vertexShader.replace('*smoothstep(-.1,.2,p.y+step(13.8,length(p.xz))*60.)', ''); this.haloM = this.glowM; this.clouds(); this.phase = 0; this.t = 0; this.floatK = 0; this.debris = []; this.tw = []; this.rub = []; this.gust = this.bolt = 0; this.spin = .045; this.speed = 1; this.run = 0;
   }

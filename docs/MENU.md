@@ -16,7 +16,7 @@ Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cen
 
 ## Campanha
 
-`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Os 22 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
+`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe) e `pos` é o `object-position` dela, quando o corte padrão esconde o que importa. Os 21 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
 
 A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em foco (`#show`, preenchida por `showChapter`). A dificuldade é um medidor de três barras; os nomes na tela são `DIFF[k].name` (Easy, Medium, Hard).
 

@@ -331,7 +331,7 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 ## Caminhadas
 
-Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
+Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. No capítulo 7, só a primeira parte (a ponte) tem caminhada: o céu e as ruínas continuam direto da luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
 
 | Antes de | Caminho | O que se vê |
 |---|---|---|
@@ -342,6 +342,9 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | Guardian | The Ferryman's Quay | A caverna das almas na pedra, as moedas e o barco vazio |
 | Cronos jovem | The Avenue | A avenida em ruínas, com a fenda abrindo no céu |
 | The One | The Streets With Eyes | Becos vigiados, alto-falantes e janelas que se apagam quando você chega |
+| Trent | The Mountain Trail | A subida da montanha na neve, um acampamento abandonado, a cidade lá embaixo e o dragão negro passando |
+| A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
+| A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
