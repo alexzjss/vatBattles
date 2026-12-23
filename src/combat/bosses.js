@@ -1,5 +1,5 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
-import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { ONE_ATTACKS, Reign } from './one.js'; import { oneClips, OS1 } from '../anim/oneClips.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { Approach } from './kansas.js'; import { azazelClips, AS } from '../anim/azazelClips.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { ONE_ATTACKS, Reign } from './one.js'; import { oneClips, OS1 } from '../anim/oneClips.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { Approach } from './kansas.js'; import { REAPER_ATTACKS, LongTable } from './reaper.js'; import { reaperClips } from '../anim/reaperClips.js'; import { azazelClips, AS } from '../anim/azazelClips.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -44,8 +44,12 @@ Object.assign(BOSSES, {
 // The House in Kansas. Its first part has no boss either: the entry only lends a name and a figure that is never seen. cold: no VS screen.
 Object.assign(BOSSES, {
   kansas: {
-    battle: 1, cold: 1, name: 'The House', fig: 'azazel', task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
+    battle: 1, cold: 1, name: 'The House', fig: 'azazel', then: ['reaper', 'shinkai', 'thomas', 'mikhail'], task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
     title: 'The House in Kansas', vs: '#1c2a44', phases: [['Kansas, long past midnight', 'The House']], win: ['', ''], lose: ['The house keeps its secret', ['']],
+  },
+  reaper: {
+    battle: 1, name: 'Azazel', fig: 'azazel', blood: 1, task: LongTable, attacks: REAPER_ATTACKS, clips: reaperClips, stance: AS, style: { freq: 1.0, stride: .32, lean: 4 }, tune: TUNE.reaper, opener: [[], ['rows', 'choke'], ['feast', 'mist']], special: 'feast', fallback: 'mist', counter: ['bloom', 'mist', 'choke'], aura: [.75, .04, .07], glow: .14, warm: '#ff8a7a', eye: 1.75, arena: 'parlor',
+    title: 'The House in Kansas', vs: '#5a0a18', phases: [['He saved you a seat', 'Azazel'], ['The table breaks', 'The Host'], ['Nothing between you now', 'The Reaper']], win: ['', ''], lose: ['A chair for every lamb', ['Stand on the salt when the blood rises: it breaks there. Each ring holds three times.', 'When he listens, stand still. In the dark, take a few steps, then stop: he strikes where he last heard you.', 'The rows turn round him. Walk with them, and dodge through the one that catches you.']],
   },
 });
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */

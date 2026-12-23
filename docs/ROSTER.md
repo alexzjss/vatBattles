@@ -77,6 +77,8 @@ O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça
 
 Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
 
+Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
 ## Vários inimigos

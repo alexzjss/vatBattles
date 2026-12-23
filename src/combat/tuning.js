@@ -24,6 +24,10 @@ export const TUNE = {
   azazel: { hp: 8600, winAt: .35, steps: [.80, .58], weak: .8, postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, root: { r: 1.35, delay: .66, dmg: 14 }, vein: { v: 7.6, dmg: 13, turn: 2.3, life: 3.4 }, choke: { reach: 14, delay: 1.0, drain: 5, slam: 12, hold: 3.2, tap: .13, posture: 22 } },
   // The House in Kansas. pace: how fast he walks through the wood, as a part of his run. look: seconds of the first view of the house.
   kansas: { pace: .62, look: 3.6 },
+  // Azazel at the long table. thorn, row, cage: spikes (radius, seconds of warning, damage); row.gap and row.step = metres and seconds from one to the next. chair: seconds in the air before it flies, speed.
+  // dark: first and every = seconds until the lantern goes out, by phase; pace = how fast the hero tiptoes; creak = metres he may walk before a board gives him away; tread, stride = his steps; tell = warning; r = reach of the blow; max = longest. back = bar he gets back from a weak team attack.
+  reaper: { hp: 8800, winAt: .22, steps: [.76, .48], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, back: .36, thorn: { r: 1.2, delay: .7, dmg: 14 }, row: { r: .82, delay: .52, step: .055, gap: 1.35, dmg: 13 }, cage: { r: 2.3, delay: 1.05, dmg: 17 }, chair: { lift: .5, v: 14, dmg: 12 },
+    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .42, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },

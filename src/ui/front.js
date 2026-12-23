@@ -11,7 +11,7 @@ export const MODES = {
   rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
   ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends, and mind the edge.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
-  kansas: { name: 'The House in Kansas', text: 'A forest without branches, eighteen stakes, and a house somebody sealed with salt. Only the way in is ready.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
+  kansas: { name: 'The House in Kansas', text: 'A forest without branches, eighteen stakes, and a host at a long table who hears every step. The last part is still to come.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Practise on the dummy, or on a boss.' },
 };
 /** the opponents a player can meet: the dummy is for training only */

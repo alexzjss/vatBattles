@@ -3,11 +3,11 @@
 //   Cataclysm  the team attack: Thomas holds him, then fire, wind and lightning, one button each. Two good ones out of three are enough
 // Both use a Beat: a ring that closes on a button (the HUD draws whatever is in task.beat).
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Animator } from '../anim/pose.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { oneClips } from '../anim/oneClips.js'; import { fightingAs } from './gear.js'; import { celEnv, prep } from '../render/cel.js'; import { BI } from '../characters/rig.js';
-const FIRE = { a: '#ff4a1a', b: '#8a0f00', hot: '#ffe2a0', style: 1 }, WIND = { a: '#c4d2e6', b: '#4a5a78', hot: '#f4f8ff', style: 2 }, GALE = { a: '#5a6a86', b: '#28334a', hot: '#8a9ab4', style: 2 }, BLAZE = { a: '#a8280a', b: '#4a0800', hot: '#c87028', style: 1 }, BOLT = { a: '#b06aff', b: '#4a12c0', hot: '#f3e6ff', style: 0 }, ACID = { a: '#9dff4a', b: '#2f9a2a', hot: '#f0ffc8', style: 1 }, EYE = { a: '#ff2a2a', b: '#7a0008', hot: '#ffe0c8', style: 3 };
+export const FIRE = { a: '#ff4a1a', b: '#8a0f00', hot: '#ffe2a0', style: 1 }, WIND = { a: '#c4d2e6', b: '#4a5a78', hot: '#f4f8ff', style: 2 }, GALE = { a: '#5a6a86', b: '#28334a', hot: '#8a9ab4', style: 2 }, BLAZE = { a: '#a8280a', b: '#4a0800', hot: '#c87028', style: 1 }, BOLT = { a: '#b06aff', b: '#4a12c0', hot: '#f3e6ff', style: 0 }, ACID = { a: '#9dff4a', b: '#2f9a2a', hot: '#f0ffc8', style: 1 }, EYE = { a: '#ff2a2a', b: '#7a0008', hot: '#ffe0c8', style: 3 };
 /** press as the ring reaches the button: from `from` to a little after it closes */
-class Beat { constructor(key, max, i) { Object.assign(this, { key, max, i, gap: 0, t: 0 }); } get good() { const u = this.t / this.max; return u >= TUNE.one.beat.from && u <= TUNE.one.beat.to; } get late() { return this.t / this.max > TUNE.one.beat.to; } }
+export class Beat { constructor(key, max, i) { Object.assign(this, { key, max, i, gap: 0, t: 0 }); } get good() { const u = this.t / this.max; return u >= TUNE.one.beat.from && u <= TUNE.one.beat.to; } get late() { return this.t / this.max > TUNE.one.beat.to; } }
 const KEYS = ['light', 'heavy', 'parry', 'dodge'];
-class Scene {
+export class Scene {
   constructor(task) { this.task = task; this.g = task.g; this.B = task.B; this.t = 0; this.did = {}; this.g.input.flush(); this.g.hud.cine(true); }
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
   /** runs the ring on screen; calls back once with true or false */
@@ -32,13 +32,13 @@ export class Eye extends Scene {
   cam() { const { B, d } = this, s = V(d.z, 0, -d.x), h = B.rig.world('head'), u = clamp(this.t / 2.4); if (this.out && this.t > this.out + .3) return { pos: B.pos.clone().addScaledVector(d, 2.7).addScaledVector(s, 1.1).setY(1.35), look: h, fov: 44, kp: 9 }; return { pos: h.clone().addScaledVector(d, lerp(2.6, 1.35, smooth(0, 1, u))).addScaledVector(s, lerp(2.3, 1.25, u)).setY(h.y + .05), look: h.clone().addScaledVector(d, lerp(.6, .30, u)).setY(h.y - .05), fov: 46, kp: this.t < .05 ? 60 : 7 }; }
 }
 /** a borrowed figure that only acts */
-class Actor {
+export class Actor {
   constructor(g, fig, clips, stance, style, pal) { Object.assign(this, { g, fig, clips, pal }); this.rig = fig.rig; this.an = new Animator(stance, style); this.pos = V(); this.yaw = 0; if (!fig.group.parent) g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; }
   render(dt) { this.fig.group.visible = true; this.rig.pos.copy(this.pos); this.rig.yaw = this.yaw; this.rig.look = null; this.fig.act = true; this.fig.rdt = this.g.rdt; this.fig.still = this.g.freeze > 0; this.fig.update(dt, this.an.update(dt, 0, 0, 5)); }
   hide() { this.fig.group.visible = false; }
 }
 /** nobody has drawn Kaiser yet: he is a man made of fire */
-function kaiser(g) {
+export function kaiser(g) {
   return g.kaiser ||= (() => {
     const D = g.figs.mikhail.D, b = D.parts.body.geo, P = b.attributes.position, n = P.count, C = new Float32Array(n * 3), lo = new THREE.Color('#ffb03a'), hi = new THREE.Color('#e0300a'), c = new THREE.Color(), geo = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) { c.lerpColors(lo, hi, clamp(P.getY(i) / 1.5 + .16 * Math.sin(P.getX(i) * 40 + P.getY(i) * 23))).multiplyScalar(.24); C.set([c.r, c.g, c.b], i * 3); }
     for (const k in b.attributes) geo.setAttribute(k, b.attributes[k]); geo.setAttribute('aColor', new THREE.BufferAttribute(C, 3)); geo.setAttribute('aMat', new THREE.BufferAttribute(new Float32Array(n).fill(7), 1)); geo.setIndex(b.index);

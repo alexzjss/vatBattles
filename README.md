@@ -58,7 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
-| The House in Kansas (em construção) | até 3 | Floresta, dezoito estacas e a casa. Por enquanto termina quando a porta bate |
+| The House in Kansas (em construção) | até 3 | Floresta, dezoito estacas, a casa e Azazel à mesa. Por enquanto termina com a casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
@@ -188,7 +188,18 @@ Quem perde recomeça da parte em que caiu.
 
 ### The House in Kansas
 
-**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele. As partes 2 (Azazel na sala da mesa longa) e 3 (Sombra do Mal) ainda não existem; o capítulo da campanha só abre quando elas estiverem prontas.
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+
+**Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
+
+- **A mesa** separa os dois. Uma esquiva passa por cima dela. A 76% de vida ela se parte, e a 48% não sobra nada no meio da sala.
+- **O sal** segura o sangue: dentro de um dos quatro círculos, os tentáculos e o estrangulamento não pegam. Cada círculo aguenta três vezes.
+- **As cadeiras** que ele atira podem ser aparadas e voltam nele.
+- **O som** guia as fileiras de tentáculos e o cerco: quando ele escuta, fique parado.
+- **O lampião se apaga** de tempos em tempos. Os passos dele aparecem como anéis no chão, e ele golpeia onde ouviu você por último. Dê alguns passos e pare, para ele errar, ou apare quando os olhos se abrirem. Andar demais faz uma tábua ranger.
+- **O braço.** A 22% ele agarra um herói pela garganta. Thomas segura o fio de sangue, e vento, trovão e fogo atacam o braço esticado, um botão para cada. Dois acertos em três acabam a luta.
+
+A parte 3 (Sombra do Mal) ainda não existe; o capítulo da campanha só abre quando ela estiver pronta.
 
 ## Chefes
 
@@ -259,7 +270,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

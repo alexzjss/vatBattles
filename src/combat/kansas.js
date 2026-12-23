@@ -38,13 +38,11 @@ export class Approach {
     if (z < HALL + 11 && (this.lampT = (this.lampT || 0) - dt) < 0 && A.under.visible) { this.lampT = .25; lights.flash(V(0, .5, HALL + 1.0), '#ff9a3c', 5.5, .55, rand(.55, .7)); }
     once('slam', slam, () => { this.clang(1.5); g.audio.boom(1.5); g.shake(.85); g.impact(.5, '#dfe8ff', V(0, 1.4, FRONT)); g.input.rumble(1, .7, 320); g.fx.puff(V(0, .3, FRONT - .6), '#a9a6b4', 14, 1.0, 3.4, .5, 1); for (let i = 0; i < 5; i++) grains(g, V(rand(-.9, .9), 0, FRONT - 1.25), 12, 3.6); });
     const turn = smooth(slam + .15, slam + .55, t) * (1 - smooth(slam + 2.0, slam + 2.6, t)); if (t > slam + .1) P.yaw = Math.PI * (1 - turn);
-    once('back', slam + .5, () => g.hud.phaseCard('The door will not open again', 'Inside the house')); once('dark', slam + 4.0, () => { A.under.visible = false; g.audio.noise(.06, .2, 2400, 800, { Q: 3, wet: .6 }); g.audio.tone(41, 38, 2.4, .3, 'sine', { a: .3, wet: .5 }); }); once('end', slam + 5.6, () => { g.over = 'exit'; g.endT = 0; });
+    once('back', slam + .5, () => g.hud.phaseCard('The door will not open again', 'Inside the house')); once('dark', slam + 4.0, () => { A.under.visible = false; g.audio.noise(.06, .2, 2400, 800, { Q: 3, wet: .6 }); g.audio.tone(41, 38, 2.4, .3, 'sine', { a: .3, wet: .5 }); }); once('go', slam + 5.0, () => g.hud.dark(true)); once('end', slam + 5.9, () => { g.over = 'exit'; g.endT = 0; });
   }
   /** back on guard */
   dispose() { if (this.guard) { const [A, s, y] = this.guard; A.stance = s; A.style = y; } this.g.hud.cine(false); this.g.hud.talk(); }
-  won() { } hit() { } frame() { return true; } next() { return null; }
-  /** until the long room exists, the battle ends here and says so */
-  card() { return { title: 'The door is shut', line: 'End of part one. Somebody put out the light in the next room, and the long table is still to come.', rows: [] }; }
+  won() { } hit() { } frame() { return true; } next() { return { boss: 'reaper', arena: 'parlor', retry: 'Try again from the long table' }; }
   cam() {
     const g = this.g, P = g.player, dt = g.rdt, t = this.t, I = g.input; if (this.at === undefined && t < T().look) { const u = smooth(0, T().look, t); return { pos: V(lerp(-1.6, -.5, u), lerp(3.6, 2.7, u), lerp(19, 13.5, u)), look: V(0, lerp(5.6, 5.0, u), FRONT), fov: 44, kp: 60 }; }
     if (this.at !== undefined) { const e = this.at, z = P.pos.z; if (z > FRONT - .1 && e < 3) return { pos: V(1.1, 1.75, Math.max(z + 3.6, FRONT + 2)), look: V(0, 1.45, FRONT - 1), fov: 52, kp: 4 }; const s = 4.05; if (e < s + 2.0) return { pos: V(1.15, 1.25, HALL + 3.3), look: V(-.1, 1.45, FRONT), fov: 50, kp: this.in ? 6 : (this.in = 1, 400) }; return { pos: V(.95, 1.7, HALL + 10.4), look: V(-.15, 1.15, HALL), fov: 48, kp: this.out ? 3 : (this.out = 1, 400) }; }
