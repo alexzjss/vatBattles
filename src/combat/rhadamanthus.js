@@ -48,7 +48,7 @@ for (const k in JUDGE_ATTACKS) JUDGE_ATTACKS[k].range = [0, 99];
 
 // ---- what he does differently from Boss ----
 export const JUDGE = {
-  reset(p) { up(this).reset.call(this, p); const F = this.fig; this.S = {}; this.open_ = {}; this.part = 'none'; this.gazeT = 0; this.fall_ = null; F.pos.set(0, -2, -24); F.yaw = 0; Object.assign(F.want, { fwd: 0, low: 0, sway: 0, wings: .3, roar: 0, sink: 0 }); F.headTo = null; for (const h of F.hands) { h.q.copy(this.rest(h.s)); h.p.copy(h.q); h.pitch = h.yaw = 0; h.k = 6; } F.snap(); this.pos.set(0, 0, -10); this.hold = 1.6; },
+  reset(p) { up(this).reset.call(this, p); const F = this.fig; this.S = {}; this.open_ = {}; this.part = 'none'; this.gazeT = 0; this.fall_ = null; F.pos.set(0, -3.6, -24); F.yaw = 0; Object.assign(F.want, { fwd: 0, low: 0, sway: 0, wings: .3, roar: 0, sink: 0 }); F.headTo = null; for (const h of F.hands) { h.q.copy(this.rest(h.s)); h.p.copy(h.q); h.pitch = h.yaw = 0; h.k = 6; } F.snap(); this.pos.set(0, 0, -10); this.hold = 1.6; },
   get girth() { return this.part === 'head' ? 2.0 : this.part === 'none' ? .6 : 1.5; }, get solid() { return false; }, get movable() { return false; }, get harm() { return 1; },
   get opened() { return this.part !== 'none'; },
   get hittable() { return !this.dead && !this.inv && this.fig.group.visible; },

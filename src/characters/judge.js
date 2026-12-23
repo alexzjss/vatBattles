@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { celEnv, prep } from '../render/cel.js'; import { V, clamp, damp, dampAngle, smooth } from '../core/math.js';
 const UP = V(0, 1, 0), M = () => new THREE.Matrix4(), SIDE = s => s === 'L' ? 1 : -1;
-const SKIN = '#2a2262', DARK = '#171238', RIDGE = '#3b3184', EMBER = '#c2621c', HORN = '#0f0c1e', BONE = '#d8cfe8', GOLD = '#d8a63a', GOLDL = '#f6d27a', PURPLE = '#a45cff', CLOTH = '#4a1f70', MEMB = '#1a1430';
+const SKIN = '#18226e', DARK = '#080a2a', RIDGE = '#2939a4', EMBER = '#ff6a10', HORN = '#06050e', BONE = '#d9c9a8', IRON = '#2b2733', BRONZE = '#8a6224', EYE = '#ffd21e', MAW = '#ff5a0a', PURPLE = '#a45cff', MEMB = '#141a55', EDGE = '#3445c0';
 const at = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => g.applyMatrix4(M().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz)));
 const put = (list, g, c, m, ...t) => list.push(prep(at((g.index ? g.toNonIndexed() : g), ...t), c, m));
 const ball = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -15,52 +15,57 @@ function taper(pts, r0, r1, n = 24, k = 8) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 /** vertices low on the body are painted with the light of the fire under the mountain */
-function glowUp(g, y0, y1) { const p = g.attributes.position, C = g.attributes.aColor, e = new THREE.Color(EMBER), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const k = 1 - smooth(y0, y1, p.getY(i)); if (k <= 0) continue; c.fromBufferAttribute(C, i).lerp(e, k * .85); C.setXYZ(i, c.r, c.g, c.b); } return g; }
+function glowUp(g, y0, y1) { const p = g.attributes.position, C = g.attributes.aColor, e = new THREE.Color(EMBER), c = new THREE.Color(); for (let i = 0; i < p.count; i++) { const k = 1 - smooth(y0, y1, p.getY(i)); if (k <= 0) continue; c.fromBufferAttribute(C, i).lerp(e, Math.min(1, k * k * 1.25)); C.setXYZ(i, c.r, c.g, c.b); } return g; }
 function torso() {
-  const g = [], prof = [[3.0, -5], [3.3, -1], [2.7, 1.6], [2.9, 3.2], [3.7, 5.4], [4.6, 7.6], [4.7, 9.0], [4.0, 10.4], [2.2, 11.4], [1.6, 12.6], [1.5, 13.4]];
-  put(g, new THREE.LatheGeometry(prof.map(q => new THREE.Vector2(...q)), 28), SKIN, 5, 0, 0, 0, 0, 0, 0, 1, 1, .66);
-  for (const s of [-1, 1]) { put(g, ball(2.35), RIDGE, 5, s * 1.9, 8.5, 1.55, 0, 0, s * .28, 1.05, .72, .55); put(g, ball(2.1), SKIN, 5, s * 4.5, 10.1, -.1, 0, 0, s * .5, 1.15, .9, .9); put(g, ball(1.5), SKIN, 5, s * 2.2, 10.9, -.5, 0, 0, s * .7, 1.5, .75, .8);
-    for (let i = 0; i < 3; i++) put(g, ball(.85 - i * .08), RIDGE, 5, s * (.85 - i * .05), 6.1 - i * 1.35, 2.05 - i * .14, 0, 0, 0, 1.05, .72, .5); for (let i = 0; i < 4; i++) put(g, cone(.34, 1.5, 6), HORN, 5, s * (3.2 - i * .55), 9.6 - i * 1.6, -2.4 - i * .1, -1.9, 0, -s * .4); }
-  // the collar of the court: a broad band of gold over the shoulders, plates that hang from it, the scales on a chain
-  put(g, new THREE.TorusGeometry(2.55, .46, 8, 40), GOLD, 4, 0, 11.35, .15, Math.PI / 2 - .34, 0, 0, 1.25, 1, .9); for (let i = -4; i <= 4; i++) { const a = i * .3, x = Math.sin(a) * 3.15, z = Math.cos(a) * 2.2; put(g, box(.62, 1.15 - Math.abs(i) * .09, .2), i % 2 ? GOLDL : GOLD, 4, x, 10.0 - Math.abs(i) * .02 + Math.abs(i) * .12, z * .95 + .45, -.22, a, 0); put(g, ball(.17, 8, 6), PURPLE, 7, x * 1.03, 9.55 + Math.abs(i) * .12, z * .98 + .52); }
-  put(g, taper([V(-1.7, 10.2, 2.5), V(-.9, 8.4, 2.9), V(0, 7.9, 3.0)], .1, .1, 12, 5), GOLD, 4); put(g, taper([V(1.7, 10.2, 2.5), V(.9, 8.4, 2.9), V(0, 7.9, 3.0)], .1, .1, 12, 5), GOLD, 4);
-  put(g, box(3.6, .18, .18), GOLDL, 4, 0, 7.6, 3.15); put(g, new THREE.CylinderGeometry(.14, .14, 2.2, 8), GOLD, 4, 0, 6.8, 3.1); put(g, ball(.26, 10, 8), PURPLE, 7, 0, 8.0, 3.2);
-  for (const s of [-1, 1]) { for (const k of [-1, 1]) put(g, new THREE.CylinderGeometry(.04, .04, 1.45, 5), GOLD, 4, s * 1.7 + k * .34, 6.9, 3.15, 0, 0, k * .48); put(g, new THREE.SphereGeometry(.7, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), GOLDL, 4, s * 1.7, 6.35, 3.15, 0, 0, 0, 1, .6, 1); }
-  // what is left of a judge's robe, hanging from the waist into the rock
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; put(g, cone(.95, 4.6 + (i % 3) * 1.2, 4), i % 2 ? CLOTH : DARK, 5, Math.sin(a) * 3.15, -.4 - (i % 3) * .3, Math.cos(a) * 2.2, Math.PI + Math.cos(a) * .16, a, -Math.sin(a) * .16, 1, 1, .26); }
-  put(g, new THREE.TorusGeometry(2.92, .34, 6, 36), GOLD, 4, 0, 2.5, 0, Math.PI / 2, 0, 0, 1, .7, 1);
-  return glowUp(mergeGeometries(g), -2, 6.5);
+  const g = [], prof = [[3.0, -5], [3.2, -1], [2.35, 2.0], [2.7, 3.8], [4.1, 6.0], [5.4, 8.2], [5.7, 9.6], [4.9, 11.0], [3.0, 12.0], [1.9, 12.6], [0, 12.9]];
+  put(g, new THREE.LatheGeometry(prof.map(q => new THREE.Vector2(...q)), 30), SKIN, 5, 0, 0, 0, 0, 0, 0, 1, 1, .62);
+  for (const s of [-1, 1]) {
+    // chest, shoulders like boulders, the hunch of the back that the head sits under
+    put(g, ball(2.9), RIDGE, 5, s * 2.25, 8.7, 1.6, -.12, 0, s * .30, 1.08, .74, .58); put(g, ball(2.9), SKIN, 5, s * 5.6, 10.7, -.2, 0, 0, s * .42, 1.12, .98, .98); put(g, ball(2.6), SKIN, 5, s * 2.3, 12.0, -1.5, 0, 0, s * .55, 1.45, .95, 1.0); put(g, ball(1.5), DARK, 5, s * 3.9, 6.5, .2, 0, 0, s * .5, .8, 1.5, .9);
+    for (let i = 0; i < 4; i++) put(g, ball(.95 - i * .08), i % 2 ? SKIN : RIDGE, 5, s * (.9 - i * .06), 6.0 - i * 1.15, 2.15 - i * .2, 0, 0, s * .1, 1.08, .66, .5);
+    for (let i = 0; i < 5; i++) put(g, ball(.5), RIDGE, 5, s * (3.9 - i * .42), 6.6 - i * .95, 1.5 - i * .06, 0, 0, s * .9, 1.7, .5, .7);
+    for (let i = 0; i < 4; i++) put(g, cone(.55 - i * .07, 2.8 - i * .4, 6), HORN, 5, s * (5.6 - i * .95), 13.0 - i * .25, -1.1 - i * .5, -.45, 0, -s * (.85 - i * .2)); }
+  // what is left of the court: iron chains across the chest, and a broken pair of scales hanging from them
+  for (const s of [-1, 1]) { const c = new THREE.CatmullRomCurve3([V(s * 4.6, 11.0, 2.0), V(s * 2.6, 8.4, 3.5), V(0, 7.2, 3.4)]); for (let i = 0; i < 17; i++) { const p = c.getPoint(i / 16), t = c.getTangent(i / 16); put(g, new THREE.TorusGeometry(.24, .075, 5, 10), IRON, 4, p.x, p.y, p.z, i % 2 ? 0 : 1.25, 0, Math.atan2(t.y, t.x), 1.35, 1, 1); } }
+  put(g, box(3.0, .2, .2), BRONZE, 4, .1, 6.6, 3.5, 0, 0, .14); put(g, new THREE.CylinderGeometry(.12, .12, 1.7, 6), BRONZE, 4, 0, 6.3, 3.45); for (const [s, drop] of [[-1, 1.0], [1, 2.0]]) { const x = s * 1.45, y = 6.6 + s * .2; put(g, new THREE.CylinderGeometry(.035, .035, drop, 5), IRON, 4, x, y - drop / 2, 3.5); put(g, new THREE.SphereGeometry(.55, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), BRONZE, 4, x, y - drop, 3.5, 0, 0, s * .2, 1, .55, 1); }
+  // the rock he is sunk in has burnt him: a skirt of jagged hide and cinders
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; put(g, cone(.95, 4.4 + (i % 3) * 1.4, 4), i % 2 ? DARK : SKIN, 5, Math.sin(a) * 3.1, -.3 - (i % 3) * .35, Math.cos(a) * 2.1, Math.PI + Math.cos(a) * .2, a, -Math.sin(a) * .2, 1, 1, .34); }
+  return glowUp(mergeGeometries(g), -1, 9.0);
 }
 function head() {
   const g = [];
-  put(g, ball(1.5, 24, 18), SKIN, 5, 0, .3, 0, 0, 0, 0, .98, 1.05, 1); put(g, box(1.9, 1.0, 1.3), SKIN, 5, 0, -.75, .5, .18); put(g, cone(1.05, 1.5, 4), SKIN, 5, 0, -1.55, .72, Math.PI, Math.PI / 4, 0, 1.15, 1, .75);
-  put(g, box(2.3, .42, .7), DARK, 5, 0, .55, 1.15, .28); for (const s of [-1, 1]) { put(g, box(1.05, .34, .6), DARK, 5, s * .62, .62, 1.3, .2, 0, s * .34); put(g, ball(.3, 10, 8), GOLDL, 7, s * .55, .22, 1.3, 0, 0, s * .42, 1.35, .5, .5); put(g, cone(.3, 1.0, 5), SKIN, 5, s * 1.55, .2, .1, -.2, 0, -s * 1.15); put(g, cone(.12, .5, 5), BONE, 5, s * .44, -1.02, 1.2, Math.PI); put(g, cone(.09, .34, 5), BONE, 5, s * .2, -1.32, 1.18); }
-  put(g, cone(.3, .95, 4), RIDGE, 5, 0, -.08, 1.52, -.35, Math.PI / 4); put(g, box(1.05, .1, .2), '#0a0616', 5, 0, -.86, 1.18);
-  // two great horns that turn forward again, and two small ones below them
-  for (const s of [-1, 1]) { put(g, taper([V(s * .85, 1.15, .1), V(s * 2.0, 2.0, -.35), V(s * 2.75, 3.3, -.2), V(s * 2.35, 4.5, .55), V(s * 1.75, 4.95, 1.25)], .55, .04, 36, 9), HORN, 5); for (let i = 0; i < 3; i++) put(g, new THREE.TorusGeometry(.5 - i * .09, .07, 6, 18), GOLD, 4, s * (1.45 + i * .5), 1.65 + i * .55, -.2 + i * .02, Math.PI / 2 - .2, 0, -s * (.9 - i * .24)); put(g, taper([V(s * 1.25, .55, -.2), V(s * 2.05, .65, -.7), V(s * 2.3, 1.35, -.85)], .28, .03, 14, 7), HORN, 5); }
-  // the crown of the judge
-  put(g, new THREE.CylinderGeometry(1.34, 1.42, .34, 30, 1, true), GOLD, 4, 0, 1.3, 0, -.12); for (let i = -2; i <= 2; i++) { const a = i * .5; put(g, cone(.2, i ? .85 - Math.abs(i) * .1 : 1.45, 4), GOLDL, 4, Math.sin(a) * 1.34, 1.85 + (i ? 0 : .3), Math.cos(a) * 1.34, -.1, a, 0); } put(g, new THREE.OctahedronGeometry(.3), PURPLE, 7, 0, 1.34, 1.45, 0, 0, 0, .75, 1.25, .6);
+  put(g, ball(1.65, 24, 18), SKIN, 5, 0, .35, -.1, 0, 0, 0, 1.08, .98, 1); put(g, box(2.3, .9, 1.35), DARK, 5, 0, -1.0, .45, .14); put(g, cone(1.25, 1.7, 4), SKIN, 5, 0, -2.0, .7, Math.PI, Math.PI / 4, 0, 1.2, 1, .7);
+  // the maw: fire behind two rows of fangs
+  put(g, box(2.0, .5, .3), MAW, 7, 0, -.78, 1.2, .1); put(g, box(1.5, .2, .3), '#ffb020', 7, 0, -.80, 1.25, .1);
+  for (let i = -4; i <= 4; i++) { const x = i * .24, big = Math.abs(i) === 3; put(g, cone(big ? .15 : .09, big ? .78 : .34, 4), BONE, 5, x, big ? -.83 : -.66, 1.42 - Math.abs(i) * .05, Math.PI, 0, x * .1); if (i % 2) put(g, cone(.08, .34, 4), BONE, 5, x + .1, -.94, 1.42 - Math.abs(i) * .05, 0, 0, -x * .1); }
+  // a brow like a cliff, drawn down to the nose: the eyes burn under it
+  for (const s of [-1, 1]) { put(g, box(1.5, .5, .9), DARK, 5, s * .76, .62, 1.3, .36, 0, s * .46); put(g, ball(.36, 12, 8), EYE, 7, s * .66, .14, 1.46, 0, 0, s * .46, 1.6, .5, .5); put(g, ball(.12, 8, 6), '#fff6c0', 7, s * .60, .12, 1.64);
+    put(g, cone(.42, 2.2, 5), SKIN, 5, s * 2.15, .6, -.1, -.1, 0, -s * 1.08, 1, 1, .5); put(g, ball(.62), RIDGE, 5, s * 1.05, -.35, .9, 0, 0, s * .4, 1.2, .72, .8); put(g, cone(.14, 1.0, 5), HORN, 5, s * 1.0, -1.75, .6, Math.PI, 0, s * .5); }
+  put(g, cone(.36, 1.0, 4), RIDGE, 5, 0, -.1, 1.62, -.5, Math.PI / 4);
+  // horns: thick at the root, out and then straight up
+  for (const s of [-1, 1]) { put(g, taper([V(s * .9, 1.15, .1), V(s * 2.3, 1.75, -.1), V(s * 3.0, 3.0, .05), V(s * 2.85, 4.5, .35), V(s * 2.2, 5.7, .8)], .78, .03, 36, 9), HORN, 5); put(g, taper([V(s * .45, 1.55, .5), V(s * .8, 2.35, .6), V(s * .65, 3.0, .8)], .3, .02, 14, 7), HORN, 5); }
+  put(g, new THREE.OctahedronGeometry(.26), PURPLE, 7, 0, 1.35, 1.45, 0, 0, 0, .7, 1.4, .6);
   return mergeGeometries(g);
 }
-/** one wing, built for the left side: the root is its origin. Three long fingers and the membrane between them */
+/** one wing, built for the left side: the root is its origin. A great scythe of hide that climbs over him, with hooked points along its lower edge */
 function wing() {
-  const g = [], pts = { root: [0, 0], wrist: [6.5, 7.5], tip: [15.5, 13], f1: [17.5, 2.5], f2: [13, -4.5], f3: [6.5, -6] }, P = k => V(pts[k][0], pts[k][1], 0);
-  put(g, taper([P('root'), V(3.2, 5.6, -.5), P('wrist')], .95, .55, 16, 8), SKIN, 5); put(g, taper([P('wrist'), V(11, 11.6, -.2), P('tip')], .55, .06, 20, 7), SKIN, 5);
-  for (const [k, m] of [['f1', [12.5, 8]], ['f2', [10.5, 2.5]], ['f3', [6.2, 1.4]]]) put(g, taper([P('wrist'), V(m[0], m[1], -.15), P(k)], .4, .05, 20, 6), SKIN, 5);
-  put(g, cone(.34, 1.8, 6), GOLD, 4, 6.4, 8.5, 0, 0, 0, .35);
-  const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(2.6, 6.2, 6.5, 7.5); s.quadraticCurveTo(11, 12, 15.5, 13); s.quadraticCurveTo(14.2, 7.5, 17.5, 2.5); s.quadraticCurveTo(13.2, 2.8, 13, -4.5); s.quadraticCurveTo(9.8, -1.6, 6.5, -6); s.quadraticCurveTo(4.2, -2, 0, -2.6); s.closePath();
-  for (const [z, c, flip] of [[-.22, MEMB, 1], [-.28, DARK, 0]]) { const m = new THREE.ShapeGeometry(s, 14).toNonIndexed(); if (flip) { m.computeVertexNormals(); } else { const p = m.attributes.position; for (let i = 0; i < p.count; i += 3) { const a = [p.getX(i + 1), p.getY(i + 1)]; p.setXY(i + 1, p.getX(i + 2), p.getY(i + 2)); p.setXY(i + 2, ...a); } m.computeVertexNormals(); } put(g, m, c, 5, 0, 0, z); }
+  const g = [], P = (x, y, z = 0) => V(x, y, z); // the edge that leads is the brightest, so that the shape reads against the night
+  put(g, taper([P(0, 0), P(3.6, 6.8, -.6), P(8.4, 11.2, -.4)], 1.45, .8, 18, 9), SKIN, 5); put(g, taper([P(8.4, 11.2, -.4), P(12.2, 15.6, -.1), P(10.8, 19.2, .5), P(7.6, 20.6, 1.1)], .8, .03, 30, 8), EDGE, 5);
+  for (const [a, b, c] of [[[13.6, 9.0], [18.6, 5.6], [20.4, -2.2]], [[11.6, 5.4], [14.6, -1], [14.2, -9.6]], [[7.2, 6.0], [8.6, .5], [7.6, -8.2]]]) put(g, taper([P(8.4, 11.2, -.4), P(a[0], a[1], -.3), P(b[0], b[1], -.1), P(c[0], c[1])], .55, .03, 26, 6), DARK, 5);
+  put(g, cone(.55, 3.4, 6), BONE, 5, 8.7, 12.9, -.4, 0, 0, .25);
+  const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(2.6, 8.6, 8.4, 11.2); s.quadraticCurveTo(14, 16.6, 7.6, 20.6); s.quadraticCurveTo(21, 19.2, 21.6, 9.5); s.quadraticCurveTo(22.8, 3, 20.4, -2.2); s.quadraticCurveTo(17.2, 1.6, 14.2, -9.6); s.quadraticCurveTo(12.4, -2.4, 7.6, -8.2); s.quadraticCurveTo(5.4, -2, 1.4, -5.4); s.quadraticCurveTo(.6, -2.6, 0, -2.6); s.closePath();
+  for (const [z, c, flip] of [[-.3, MEMB, 1], [-.36, DARK, 0]]) { const m = new THREE.ShapeGeometry(s, 18).toNonIndexed(); if (!flip) { const p = m.attributes.position; for (let i = 0; i < p.count; i += 3) { const a = [p.getX(i + 1), p.getY(i + 1)]; p.setXY(i + 1, p.getX(i + 2), p.getY(i + 2)); p.setXY(i + 2, ...a); } } m.computeVertexNormals(); put(g, m, c, 5, 0, 0, z); }
   return mergeGeometries(g);
 }
 function hand(mir) {
   const g = [];
-  put(g, ball(1.15, 16, 12), SKIN, 5, 0, .15, .25, 0, 0, 0, 1.05, .55, 1.15); put(g, new THREE.TorusGeometry(.82, .2, 6, 22), GOLD, 4, 0, .12, -.72);
-  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .62, l = i === 0 || i === 3 ? .85 : 1; put(g, taper([V(x * .8, .2, .9), V(x, .62, 1.75 * l + .25), V(x * 1.12, .22, 2.6 * l + .2), V(x * 1.15, -.18, 2.85 * l + .3)], .34, .17, 14, 7), i % 2 ? SKIN : RIDGE, 5); put(g, cone(.17, .75, 5), BONE, 5, x * 1.16, -.32, 3.1 * l + .34, 2.1); }
+  put(g, ball(1.15, 16, 12), SKIN, 5, 0, .15, .25, 0, 0, 0, 1.05, .55, 1.15); put(g, new THREE.TorusGeometry(.82, .2, 6, 22), IRON, 4, 0, .12, -.72);
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .62, l = i === 0 || i === 3 ? .85 : 1; put(g, taper([V(x * .8, .2, .9), V(x, .62, 1.75 * l + .25), V(x * 1.12, .22, 2.6 * l + .2), V(x * 1.15, -.18, 2.85 * l + .3)], .34, .17, 14, 7), i % 2 ? SKIN : RIDGE, 5); put(g, cone(.2, 1.35, 5), BONE, 5, x * 1.17, -.48, 3.1 * l + .5, 2.2); put(g, cone(.16, .6, 5), HORN, 5, x, .9, 1.9 * l, -.5); }
   put(g, taper([V(mir * .8, .15, -.1), V(mir * 1.65, .4, .55), V(mir * 1.75, .05, 1.35)], .38, .18, 12, 7), SKIN, 5); put(g, cone(.18, .7, 5), BONE, 5, mir * 1.76, -.08, 1.68, 1.95);
   return mergeGeometries(g);
 }
 /** one bone of an arm: from y 0 to y 1, stretched between two joints */
-const limb = (r0, r1, cuff) => { const g = [], pr = [[0, 0], [r0 * .9, 0], [r0 * 1.18, .2], [r0 * .92, .5], [r1, .84], [r1 * 1.1, 1], [0, 1]]; put(g, new THREE.LatheGeometry(pr.map(q => new THREE.Vector2(...q)), 14), SKIN, 5); if (cuff) { put(g, new THREE.CylinderGeometry(r1 * 1.22, r1 * 1.32, .2, 16, 1, true), GOLD, 4, 0, .82, 0); put(g, new THREE.TorusGeometry(r1 * 1.3, .1, 6, 20), GOLDL, 4, 0, .72, 0, Math.PI / 2); } put(g, ball(r0 * 1.05, 10, 8), SKIN, 5); return mergeGeometries(g); };
+const limb = (r0, r1, cuff) => { const g = [], pr = [[0, 0], [r0 * .9, 0], [r0 * 1.34, .2], [r0 * .9, .48], [r1 * 1.3, .66], [r1, .86], [r1 * 1.1, 1], [0, 1]]; put(g, new THREE.LatheGeometry(pr.map(q => new THREE.Vector2(...q)), 14), SKIN, 5); if (cuff) { put(g, new THREE.CylinderGeometry(r1 * 1.3, r1 * 1.42, .14, 16, 1, true), IRON, 4, 0, .86, 0); for (const y of [.79, .93]) put(g, new THREE.TorusGeometry(r1 * 1.4, .09, 6, 20), BRONZE, 4, 0, y, 0, Math.PI / 2); put(g, cone(r0 * .42, .36, 5), HORN, 5, 0, .06, -r0 * .9, -2.2); } put(g, ball(r0 * 1.05, 10, 8), SKIN, 5); return mergeGeometries(g); };
 
 export const STAND = { fwd: 0, low: 0, sway: 0, wings: .25, roar: 0, sink: 0 };
 export const L1 = 9.5, L2 = 10;
@@ -69,8 +74,8 @@ export class JudgeFig {
     this.id = 'rhadamanthus'; const mat = this.mat = celEnv(); this.u = mat.uniforms; this.group = new THREE.Group(); this.cloths = []; this.w = { y0: 0, y1: 1 };
     const mesh = (geo, parent = this.group) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.layers.enable(2); parent.add(m); return m; };
     this.body = new THREE.Group(); this.group.add(this.body); mesh(torso(), this.body); this.headM = new THREE.Group(); this.group.add(this.headM); mesh(head(), this.headM);
-    const W = wing(); this.wings = [1, -1].map(s => { const g = new THREE.Group(); g.position.set(s * 2.6, 9.8, -2.2); const m = mesh(W, g); if (s < 0) { m.scale.x = -1; const c = mat.clone(); c.uniforms = mat.uniforms; c.side = THREE.DoubleSide; m.material = c; } this.body.add(g); return g; });
-    const U = limb(1.15, .68), F = limb(.8, .55, 1); this.arms = ['L', 'R'].map(s => ({ s, up: mesh(U), fo: mesh(F), hand: mesh(hand(-SIDE(s)).scale(.7, .7, .7)) }));
+    const W = wing(); this.wings = [1, -1].map(s => { const g = new THREE.Group(); g.position.set(s * 2.8, 9.6, -2.4); const m = mesh(W, g); if (s < 0) { m.scale.x = -1; const c = mat.clone(); c.uniforms = mat.uniforms; c.side = THREE.DoubleSide; m.material = c; } this.body.add(g); return g; });
+    const U = limb(1.35, .78), F = limb(.95, .62, 1); this.arms = ['L', 'R'].map(s => ({ s, up: mesh(U), fo: mesh(F), hand: mesh(hand(-SIDE(s)).scale(.76, .76, .76)) }));
     this.pos = V(0, 0, -24); this.yaw = 0; this.p = { ...STAND }; this.want = { ...STAND }; this.speed = 3; this.t = 0; this.flashK = 8;
     this.headP = V(0, 14, -22); this.headQ = V(0, 14, -22); this.look = V(0, 1, 0); this.headK = 4;
     this.hands = ['L', 'R'].map(s => ({ s, p: V(SIDE(s) * 9, 5, -15), q: V(SIDE(s) * 9, 5, -15), pitch: 0, a: 0, yaw: 0, y: 0, k: 6 })); this.joints = {}; for (const k of ['head', 'chest', 'haL', 'haR', 'foL', 'foR', 'upL', 'upR']) this.joints[k] = V();
@@ -86,11 +91,11 @@ export class JudgeFig {
   update(dt) {
     this.t += dt; const t = this.t, p = this.p, w = this.want, hard = !this.ready, br = Math.sin(t * .9); for (const k in STAND) p[k] = hard ? w[k] : damp(p[k], w[k], this.speed, dt); this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     const B = this.body; B.position.copy(this.out(p.sway, br * .18 - p.low * 3.2 - p.sink, p.fwd)); B.rotation.set(p.low * .42 + br * .012 - p.roar * .16, this.yaw, -p.sway * .02, 'YXZ'); B.updateMatrixWorld(true);
-    this.wings.forEach((g, i) => { const s = i ? -1 : 1, k = p.wings; g.rotation.set(0, s * (.95 - k * 1.1) + s * Math.sin(t * 1.3) * .05 * (.4 + k), s * (-.22 + k * .34 + Math.sin(t * 1.3 + .6) * .05)); g.scale.setScalar(.82 + k * .28); });
+    this.wings.forEach((g, i) => { const s = i ? -1 : 1, k = p.wings; g.rotation.set(0, s * (.50 - k * .72) + s * Math.sin(t * .8) * .04 * (.4 + k), s * (-.20 + k * .26 + Math.sin(t * .8 + .6) * .035)); g.scale.setScalar(.88 + k * .2); });
     const BM = B.matrixWorld, inB = (x, y, z) => V(x, y, z).applyMatrix4(BM);
     this.joints.chest.copy(inB(0, 8.6, 2.4));
     // the head looks at him from wherever it was told to be
-    const rest = inB(0, 14.4 + br * .12, .5 + p.roar * .2); this.headP.lerp(this.headTo || rest, hard ? 1 : 1 - Math.exp(-this.headK * dt)); const H = this.headM; H.position.copy(this.headP); const d = this.look.clone().sub(this.headP); H.rotation.set(clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.3, .8) - p.roar * .5, Math.atan2(d.x, d.z), Math.sin(t * .5) * .03, 'YXZ'); H.updateMatrixWorld(true); this.joints.head.copy(this.headP);
+    const rest = inB(0, 13.5 + br * .12 + p.roar * .7, 2.3 + p.roar * .2); this.headP.lerp(this.headTo || rest, hard ? 1 : 1 - Math.exp(-this.headK * dt)); const H = this.headM; H.position.copy(this.headP); const d = this.look.clone().sub(this.headP); H.rotation.set(clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -.3, .8) - p.roar * .5, Math.atan2(d.x, d.z), Math.sin(t * .5) * .03, 'YXZ'); H.updateMatrixWorld(true); this.joints.head.copy(this.headP);
     this.hands.forEach((h, i) => {
       const s = SIDE(h.s), A = this.arms[i]; if (hard) { h.p.copy(h.q); h.a = h.pitch; h.y = h.yaw; } else { h.p.lerp(h.q, 1 - Math.exp(-h.k * dt)); h.a = damp(h.a, h.pitch, h.k, dt); h.y = dampAngle(h.y, h.yaw, h.k, dt); }
       const sh = inB(s * 5.1, 10.2, .1), wr = V(h.p.x, h.p.y + .9, h.p.z), wrist = wr.clone().addScaledVector(V(Math.sin(h.y), 0, Math.cos(h.y)), -1.0);
