@@ -367,6 +367,10 @@ O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/SHADERS.md](docs/SHADERS.md) e [docs/TUNING.md](docs/TUNING.md).
 
+## Som
+
+Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de luta, ficam em `src/core/audio.js`, os instrumentos em `src/audio/synth.js` e a trilha orquestral em `src/audio/score.js`. Cada chefe tem um tema em `THEMES`, com a chave igual ao id dele: andamento por fase, acordes, percussão, instrumento solista e melodia. Chefe novo sem entrada toca o tema base.
+
 ## Teste automático
 
 `tools/bot.mjs` joga o duelo inteiro sem tela. Precisa do servidor na porta 5199 (`npx vite --port 5199`) e do Playwright.
