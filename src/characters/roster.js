@@ -1,5 +1,5 @@
 // The cast is data: fighters/roster.json lists ids, fighters/<id>/ holds fighter.json, model.glb, folds.webp, splash.webp (the cut-out art) and face.webp (its close-up).
-import { HEROES, MOVES } from '../combat/tuning.js'; import { BOSSES } from '../combat/bosses.js'; import { PAL } from '../vfx/vfx.js'; import { loadFighter, Fighter } from './fighter.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { shade } from '../combat/prison.js';
+import { HEROES, MOVES } from '../combat/tuning.js'; import { BOSSES } from '../combat/bosses.js'; import { PAL } from '../vfx/vfx.js'; import { loadFighter, Fighter } from './fighter.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { shade } from '../combat/haunt.js';
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 /** fixed battles borrow the model and art of a fighter */
 export const body = id => BOSSES[id]?.fig || id;
@@ -17,5 +17,5 @@ export async function loadRoster() {
 const live = new Map();
 /** One instance per fighter, built the first time someone picks it, always wearing its current set. */
 export async function fighter(id) { if (BOSSES[id]?.shade) { const D = await loadFighter(body(id)); if (!live.has(id)) { const f = shade(new Fighter(D)); f.group.visible = false; live.set(id, f); } return live.get(id); } id = body(id); const D = await loadFighter(id); if (!live.has(id)) { const f = new Fighter(D); f.group.visible = false; live.set(id, f); } dress(live.get(id), id); return live.get(id); }
-/** put the chosen weapon in his hand and the first accessory with a body on his back */
-export function dress(f, id) { const L = loadout(id); if (L) f.arm(ITEMS[L.weapon].prop, ITEMS[L.acc.find(k => k && ITEMS[k].prop)]?.prop); }
+/** put the chosen weapon in his hand; the rifle, or else the first tool he carries, is the second set */
+export function dress(f, id) { const L = loadout(id); if (L) f.arm(ITEMS[L.weapon].prop, ITEMS[L.acc.includes('rifle') ? 'rifle' : L.acc.find(k => k && ITEMS[k].prop)]?.prop); f.strap(L?.acc.includes('escudo') ? ITEMS.escudo.worn : null); }

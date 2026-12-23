@@ -4,7 +4,7 @@
    - `YOUNG` (Mikhail, Shinkai, Thomas): trained teenager, about 7 heads tall, slim waist and arms.
    - `ADULT` (Cronos, Omega, White Thunder): grown fighter, about 7.5 heads tall, broad shoulders and chest.
    Override only what makes the character different. `lift` sets leg length, `scale` sets height.
-2. Hair is one mass, never a pile of thin strands: `mane` (big wedges in rows, all flowing one way) and `forelock` (tufts that arch forward clear of the forehead and drop in a point). Leave the brow bare by skipping `forelock`. `lay` makes hair that lies on the skull: use it alone for cropped or slicked-back hair, or for the sides and nape under a `mane` crown. `lower(b, k)` brings down only how high the points reach.
+2. Hair is one mass, never a pile of thin strands: `mane` (big wedges in rows, all flowing one way) and `forelock` (tufts that arch forward clear of the forehead and drop in a point). Leave the brow bare by skipping `forelock`. `halo` makes a round crown of short hooked flames with the same jagged outline from every side (Mikhail). `lay` makes hair that lies on the skull: use it alone for cropped or slicked-back hair, or for the sides and nape under a `mane` crown. `lower(b, k)` brings down only how high the points reach.
    Skin-tight suits: `printer` in `kit/suit.js` prints stripes on the body mesh; with `ends: 1` the mark tapers at both ends (scars). Skirts and capes: `legScale` in the recipe keeps them off thick boots.
 3. `npm run forge -- <id>`, then `node forge/measure.mjs` and compare with the table.
 
@@ -24,4 +24,4 @@
 
 **The heroes' coat.** `hunter()` in `kit/hunter.js` dresses Mikhail, Shinkai and Thomas in black leather (coat, vest, trousers, boots; no gloves or accessories). The coat is cut on a tailor's form (`ring()`, `SR`), not on the muscles. Collars, lapels, cuffs and the shoulder cape are thick sheets built from a grid (`sheet()`). Seams, stitches, creases, pockets and worn edges are painted by `kit/leather.js` into `folds.webp`, so these three have no `trace.json`. The style is one object: sleeve, hem, front opening, collar, lapel, boot, cape and skirt. `blacks(tint, k, lift)` gives the leather its faint hue. Skirts set `skirt: 1`, which keeps the cloth outside the legs (`outside()` in `src/characters/cloth.js`).
 
-Look: flat colour, one quiet shadow tone, thin outline, few folds, no shine on hair (`src/render/cel.js`).
+Look: flat colour, a cut shadow with one deeper tone inside, thin outline, few folds, hard shine on hair and skin (`src/render/cel.js`).

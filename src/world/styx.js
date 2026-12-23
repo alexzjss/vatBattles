@@ -59,6 +59,7 @@ export class Styx extends Arena {
   }
   resetTower() { for (const p of this.posts) { p.want = p.k = 0; } this.swell = 0; this.quake = 0; }
   /** one word wakes on its post */
+  props() { return this.posts.map(p => p.m); }
   light(i, k = 1) { this.posts[i].want = k; }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { G.uPhase.value = n; G.uCrack.value = [.10, .24, .42][n]; this.rubDirty = true; this.shadowDirty = true; this.floatK = 0; } else lights.flash(V(0, 5, 0), '#ff4020', 36, 1.1, 1.6); }
   update(dt) {

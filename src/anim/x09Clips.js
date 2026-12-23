@@ -32,4 +32,4 @@ export const x09Clips = {
   yield: c([K(0, { ...wide, h: [0, .70, -.20], s: [-10, 0, 0], hd: [-30, 0, 0] }), K(.5, { h: [0, .30, .04], hr: [48, 0, 0], s: [44, 0, 0], hd: [10, 0, 0], R: [-.34, .08, .56], L: [.34, .08, .56], ...FIST, RF: [-.30, 0, -.42, -12, 58], LF: [.30, 0, -.44, 12, 58] }, 'in'), K(2.2, { h: [0, .33, .04] }), K(9, {})], { blend: .06 }),
   leap: c([K(0, crouch), K(.30, { h: [0, .40, -.24] }), K(.44, { ...both0, h: [0, .94, .06], hr: [10, 0, 0], RF: [-.20, .10, -.46, -10, 50], LF: [.20, .10, -.40, 10, 50] }, 'out'), K(1.1, { ...both0, hr: [60, 0, 0], s: [20, 0, 0], R: [-.26, 1.5, .8], L: [.26, 1.5, .8] }), K(4, {})], { blend: .08 }),
 };
-x09Clips.intro = x09Clips.roar; x09Clips.die = x09Clips.yield; x09Clips.hop = clip(XS, [K(0, { h: [0, .60, -.20] }), K(.3, XS)]); x09Clips.clash = x09Clips.recoil;
+x09Clips.charge = x09Clips.hunt = x09Clips.aim; x09Clips.intro = x09Clips.roar; x09Clips.die = x09Clips.yield; x09Clips.hop = clip(XS, [K(0, { h: [0, .60, -.20] }), K(.3, XS)]); x09Clips.clash = x09Clips.recoil;

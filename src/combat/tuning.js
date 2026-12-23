@@ -7,23 +7,54 @@ export const TUNE = {
     late: .045,          // grace AFTER impact in which a parry still counts
     recover: .34,        // whiffed parry lock-out
     spamWindow: .50, spamScale: .55,   // re-pressing within spamWindow shrinks the perfect window
-    chip: .35, heal: 4, energy: 18, riposteWindow: 1.0,
+    chip: .35, heal: 4, aura: 8, riposteWindow: 1.0,
   },
-  // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time and pays energy
-  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .20, cancel: .36, slip: .12, energy: 10, perfectSlow: .32, perfectSlowFor: .38 },
+  // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
+  // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
+  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
   player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
+  // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
+  aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
   shake: { light: .12, heavy: .32, perfect: .34, slam: .55, hurt: .42, phase: .9 },
-  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.5, tell: .44 },
+  // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
+  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
+  // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
+  // hold: he keeps a blow back before its tell, for so many seconds; odds: how often, dodger: how much more often against somebody who lives by dodging. feint: chance of breaking a blow off for another one, feinter: the same against a dodger.
+  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6, hold: [.16, .42], odds: .12, dodger: .55, feint: .05, feinter: .30 },
+  // Cronos turns the clock back once in his last hour. at: health at which he may, back: seconds he goes back, least and most: health it takes to be worth it and what it can return, end: when it is done (time in the attack), posture: what being stopped costs him.
+  rewind: { at: .55, back: 9, least: 260, most: 1100, end: 3.0, posture: 34 },
+  // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.
+  // fresh: extra damage for each different move among the last four. slip: how often he steps aside instead of blocking, answer: seconds until he strikes back.
+  habit: { read: [3.5, 2.6, 2.4], other: .45, forget: .10, fresh: .05, slip: .4, answer: .18 },
+  // The last breath (last.js). wake: seconds of the scene before it. open: seconds added to his open guard afterwards.
+  last: { wake: 2.7, open: 2 },
   // Omega: one bar instead of three. The duel is won when it drops to winAt (0.3 = 30%). steps: bar levels where he changes phase.
-  omega: { hp: 11000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 } },
+  omega: { hp: 11000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 }, mirror: { n: 4, at: 5.6, dmg: 320, posture: 48 } },
+  // Slash. hp: what brings him down the first time; more: how much harder each time; back: part of it he gets up with if nobody climbs. share: part of a blow that still reaches the rider. down: seconds on the ground, damage meanwhile.
+  // size: how large he grows, high: how far the tower sinks. ride: time = seconds on his back, r = room to fight, dmg = damage up there, gust = seconds between turns, turn = how long one lasts, pull = metres per second it drags you.
+  // hang: over the wing. grip: seconds pushed against the edge before he goes over; tap, slip: climbed per press, lost per second; stomp: seconds until the first foot comes down and between feet; posture: what missing the hand costs the boss.
+  slash: { hp: 1050, more: 1.25, back: .55, share: .5, down: { time: 5.5, dmg: 1.4 }, size: 4.6, high: 58, ride: { time: 24, r: 5.2, dmg: 1.25, gust: [5, 8], turn: 1.5, pull: 3.4 }, hang: { grip: .42, tap: .17, slip: .12, stomp: [2.1, 1.5], dmg: 11, posture: 24 } },
   // Ritual of Ouroboros. fill: how much of the bar fills per second while he is being hit (held), left alone for `calm` seconds (free) and chanting. push: bar lost per point of damage. snap: lost when a chant breaks,
   // which takes a heavy blow or `poise` damage. book: seconds between the serpents it sends by itself. diff: how much of the difficulty reaches the bar. fall: health lost going over the rim. below: seconds the ritual takes from zero once you fell and nobody holds it back.
   ritual: { hp: 9000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, fill: { held: 1 / 95, free: 1 / 58, chant: 1 / 16 }, calm: 2.5, push: 1 / 70000, snap: .06, poise: 40, book: [4.5, 7], diff: .4, fall: 12, below: 20, serpent: { v: 11, dmg: 11, turn: 1.15, turnFor: 1.2 } },
   // Azazel. weak: health he starts with when Omega was beaten. root: spikes from the floor. vein: what swims after your steps. choke: tap = how much one press frees, drain = health per second, hold = seconds until the slam.
-  azazel: { hp: 8600, winAt: .35, steps: [.80, .58], weak: .8, postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, root: { r: 1.35, delay: .66, dmg: 14 }, vein: { v: 7.6, dmg: 13, turn: 2.3, life: 3.4 }, choke: { reach: 14, delay: 1.0, drain: 5, slam: 12, hold: 3.2, tap: .13, posture: 22 } },
+  // Azazel's bells (while the choir sings). n, at: how many and how far from the middle; rings: seconds a bell draws the blood; fly: seconds a bell knocked off its rope takes to reach him; dmg: one burst under him; cut: bursts that end the choir.
+  azazel: { hp: 8600, winAt: .35, steps: [.80, .58], weak: .8, postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, root: { r: 1.35, delay: .66, dmg: 14 }, vein: { v: 7.6, dmg: 13, turn: 2.3, life: 3.4 }, choke: { reach: 14, delay: 1.0, drain: 5, slam: 12, hold: 3.2, tap: .13, posture: 22 }, bell: { n: 3, at: 6.2, rings: 2.2, fly: .6, dmg: 130, cut: 3, posture: 34 } },
+  // The House in Kansas. pace: how fast he walks through the wood, as a part of his run. look: seconds of the first view of the house.
+  kansas: { pace: .62, look: 3.6 },
+  // The Shadow of Evil. echo: seconds until the ghost of a cut repeats it, its damage. roof: seconds between falling pieces by phase, warning, radius, damage. wall: how near the burning walls hurt, how often, how much. lane: the cuts in the dark.
+  // light: driven against the burning walls. near: metres, need: seconds there, time: seconds it stays weak (no echoes, damage x frail), again: seconds before it can burn once more.
+  shade: { hp: 7600, winAt: .03, steps: [.72, .40], postureDecay: 2.3, strikePosture: .46, rate: [1, 1.08, 1.16], gap: [[.55, .95], [.4, .7], [.25, .5]], brokenFor: 3.6, tell: .40, rift: { r: 2, delay: .7, dmg: 14 }, lane: { w: 1.5, delay: .86, dmg: 14 }, echo: { delay: .62, dmg: 9 }, roof: { every: [[5, 7], [3.6, 5.2], [2.4, 3.8]], delay: 1.15, r: 1.45, dmg: 13 }, wall: { near: .85, every: .75, dmg: 2 }, light: { near: 1.7, need: .45, time: 9, again: 7, frail: 1.3, posture: 16 } },
+  // Azazel at the long table. thorn, row, cage: spikes (radius, seconds of warning, damage); row.gap and row.step = metres and seconds from one to the next. chair: seconds in the air before it flies, speed.
+  // dark: first and every = seconds until the lantern goes out, by phase; pace = how fast the hero tiptoes; creak = metres he may walk before a board gives him away; tread, stride = his steps; tell = warning; r = reach of the blow; max = longest. back = bar he gets back from a weak team attack.
+  // room: what the hero does with the furniture. chair, lamp: damage thrown; v: speed; burn, fire, r: damage per tick, seconds and radius of a broken lamp; shield: spikes a flipped table stops.
+  reaper: { hp: 8800, winAt: .22, steps: [.76, .48], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, back: .36, thorn: { r: 1.2, delay: .7, dmg: 14 }, row: { r: .82, delay: .52, step: .055, gap: 1.35, dmg: 13 }, cage: { r: 2.3, delay: 1.05, dmg: 17 }, chair: { lift: .5, v: 14, dmg: 12 }, room: { chair: 75, lamp: 60, v: 20, posture: 9, burn: 13, fire: 5.5, r: 1.9, shield: 5, cool: .8 },
+    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .42, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
   // The Buried Prison. lunge: what comes out of the dark. from: metres away; aim: how long the eyes watch; v: speed. dark: seconds in the dark until it comes (fill), until it leaves by a torch (calm), how far a torch keeps it away (reach) and how long one burns.
   prison: { lunge: { from: 9, aim: .7, v: 13, dmg: 13 }, dark: { fill: 4.4, calm: 1.6, reach: 4.6, burn: 26 } },
+  // Module T, the beast. bonds: rushes to turn back before he changes. winAt: where he runs away. ram: aim = seconds he chooses a line, per phase; lock = how long the line stands still; v = speed; snared = damage of the chains; hang = seconds until a broken chain is back. burst: red light out of the floor. rock: what he throws.
+  x09: { hp: 8600, winAt: .10, steps: [.70, .40], bonds: 3, postureDecay: 1.8, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.65, 1.05], [.5, .85], [.35, .65]], brokenFor: 5, brokenDmg: 1.35, tell: .46, ram: { aim: [1.25, 1.1, .95], lock: .34, v: 19, w: 2.2, dmg: 20, snared: 420, hang: 15 }, burst: { r: 1.5, delay: .85, dmg: 13 }, rock: { v: 16, dmg: 13 } },
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
@@ -32,7 +63,8 @@ export const TUNE = {
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
   // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
   // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.
-  one: { hp: 9200, winAt: .25, steps: [.76, .50], postureDecay: 2.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.8, tell: .42, rift: { r: 2, delay: .7, dmg: 14 }, sky: 11, height: 4.0, shelter: 2.6, beam: { aim: 1.05, folk: 3.0, v: 25, dmg: 14, back: 260 }, dive: { aim: 1.7, lock: .45, w: 2.2, v: 34, dmg: 20, crash: 320 }, stomp: { r: 3.2, delay: 1.05, dmg: 18 }, grab: { drain: 4, slam: 13, hold: 3, tap: .13, posture: 22 },
+  // cape: catching him as he dives past. hold: seconds the hand stays out, near: metres, high: where they fight, n: rings, need: good ones for the throw (the last must be one), beat, first: seconds, blow: damage of each good one, throw: of the fall, hurt: what a bad one costs.
+  one: { hp: 9200, winAt: .25, steps: [.76, .50], postureDecay: 2.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.55, .95], [.4, .75], [.25, .5]], brokenFor: 3.8, tell: .42, rift: { r: 2, delay: .7, dmg: 14 }, sky: 11, height: 4.0, shelter: 2.6, beam: { aim: 1.05, folk: 3.0, v: 25, dmg: 14, back: 260 }, dive: { aim: 1.7, lock: .45, w: 2.2, v: 34, dmg: 20, crash: 320 }, cape: { hold: .6, near: 2.7, high: 12, n: 4, need: 3, beat: .95, first: 1.2, blow: 60, hurt: 7, throw: 220 }, stomp: { r: 3.2, delay: 1.05, dmg: 18 }, grab: { drain: 4, slam: 13, hold: 3, tap: .13, posture: 22 },
     // half: with one eye. end = where the bar stops for the Cataclysm, miss = share of beams that go wide. beat: the rings of the scenes. from, to = the part of the ring that counts; eye, team = seconds it takes to close; burn = damage of a missed eye, again = seconds until he tries again, back = bar he gets back from a weak Cataclysm.
     half: { end: .02, miss: .4, rate: 1.1, gap: .6 }, beat: { from: .74, to: 1.12, eye: 1.25, team: 1.05, burn: 24, again: 8, back: .14 } },
   // The Hunter. first: seconds before his first call, cool: between calls. fall: damage of a pull from the air. ram, posture: his shoulder. dose: seconds the vial lasts. stay: how long he stands there when he introduces himself.
@@ -55,11 +87,14 @@ export const TUNE = {
   cloth: { weight: 9, hold: .022, drag: .955, reach: .26, follow: .80, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
-  look: { gloss: .35, rim: 1, shadow: 1, line: 1, saturation: 1.16 },
+  // deep: the second, darker tone at the core of a shadow (0 = one shadow only). rim2: the cooler light on the side of the key. energy: how strongly blows and auras light the body.
+  // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
+  // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
+  look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
 };
-/** Difficulty multiplies damage taken and the perfect-parry window. */
-export const DIFF = { Acolyte: { dmg: .6, win: 1.45, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, desc: 'Tight windows, brutal damage' } };
+/** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
+export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
@@ -69,6 +104,8 @@ export const MOVES = {
   sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
   rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
   drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
+  // slow: how fast the charged blow plays (1 = as every other style)
+  maul: { ...TIME, rate: .8, range: 3.2, stop: 1.85, light: [27, 27, 33, 54], heavy: heavy(108, .66), slow: .76, post: 1.5, weight: 1.6 },
   hatchet: { ...TIME, rate: 1, range: 2.7, stop: 1.5, light: [20, 20, 24, 38], heavy: heavy(74, .62), post: 1.35, weight: 1.35 },
   karate: { ...TIME, rate: 1.3, range: 2.7, stop: 1.35, light: [12, 12, 15, 27], heavy: heavy(52) },
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },

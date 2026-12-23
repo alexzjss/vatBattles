@@ -45,9 +45,9 @@ Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com 
 - **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
 - **Passo**: tem `dist`, `gone`, `safe` e `next`.
 
-`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença.
+`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença. `cool` é a espera, em segundos, até usar de novo; `once: 1` limita a um uso por combate.
 
-`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`). Sem `form`, o herói não se transforma. A cena usa a animação `forma` dele, em `src/anim/heroPoses.js`.
 
 ## Chefe
 
@@ -81,9 +81,19 @@ Distorção da imagem: `g.fx.lens.add(ponto, raio, força, duração)` (`src/vfx
 
 Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao osso `fwR` em `forge/fighters/mamon.js`, sem `weapon`. O rastro e o brilho dele saem de `edgeAt()`, em `src/combat/mamon.js`. `marks`, em `face`, desenha marcas no rosto por cima da pintura.
 
+Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
+
+Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
+
+A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a mais de uma batalha. Com o sabre: `shadeClips` e a guarda `SH` (`src/anim/shadeClips.js`). Sem ele: `fig.steel(false)` e a guarda `SHB`. `seal(id)` na `task` recusa uma skill (devolve o motivo) e `fizzle(id)` mostra a recusa; `dark: 1` no registro troca fogo e faíscas por fuligem. Fogo de cenário: `tongues()`, em `src/world/parlor.js`.
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
-Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` da `task` recebe o golpe pesado antes do jogador (alavancas, tochas), e `arrive()` começa a batalha sem a tela de VS. `ROOMS` são os andares em que o herói sai da escada e anda livre. `check()` grava o ponto de retorno. No registro do chefe, `shade: 1` desenha a figura emprestada só como vulto e `art` diz a pasta das imagens dela em `fighters/`.
+Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` da `task` recebe o golpe pesado antes do jogador (alavancas, tochas). `ROOMS` são os andares em que o herói sai da escada e anda livre. `check()` grava o ponto de retorno. No registro do chefe, `shade: 1` desenha a figura emprestada só como vulto e `art` diz a pasta das imagens dela em `fighters/`.
+
+Tochas que iluminam a pedra: `Torches` (`src/world/torch.js`). O vulto que ronda e ataca do escuro é `Haunt` (`src/combat/haunt.js`), classe base das duas partes da prisão. Investida em linha reta que o cenário pode parar: `X09` (`src/combat/x09.js`) com `snares` e `crosses()` de `src/world/den.js`.
+
+A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
 ## Vários inimigos
 
