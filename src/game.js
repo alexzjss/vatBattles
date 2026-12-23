@@ -28,7 +28,7 @@ export class Game {
     if (this.lent) { for (const o of [...this.lent.children]) this.lent.from.add(o); this.scene.remove(this.lent); this.lent = null; }
     for (const i in A) A[i].scene.visible = i === (k || n); this.arena = A[n]; this.skin = k ? A[k] : null; this.shown = k || n; const L = this.arena, V_ = this.skin || L;
     if (k && L.props?.().length) { const G_ = this.lent = new THREE.Group(); G_.from = L.scene; G_.add(...L.props()); this.scene.add(G_); }
-    this.fx.noScars = !!(V_.track || V_.tiles); /* no lasting marks on a floor that moves or falls */ this.arenaR = Math.min(L.R || ARENA_R, this.skin?.R || L.R || ARENA_R); L.scene.position.y = V_.scene.position.y = 0; G.uShift.value = 0; this.ruins.use(k || n, V_.bare ? 0 : this.arenaR + (V_.open ? .95 : .45), V_.open ? .5 : 1); this.eachArena(a => { a.setPhase(0, true); a.shadowDirty = true; }); this.skinPhase = 0; if (this.post) this.resize();
+    this.fx.noScars = !!(V_.track || V_.tiles); /* no lasting marks on a floor that moves or falls */ this.fx.dust = V_.dust; if (L !== V_ || !L.eye) V_.eye ??= this.camPos; L.eye ??= this.camPos; this.arenaR = Math.min(L.R || ARENA_R, this.skin?.R || L.R || ARENA_R); L.scene.position.y = V_.scene.position.y = 0; G.uShift.value = 0; this.ruins.use(k || n, V_.bare ? 0 : this.arenaR + (V_.open ? .95 : .45), V_.open ? .5 : 1); this.eachArena(a => { a.setPhase(0, true); a.shadowDirty = true; }); this.skinPhase = 0; if (this.post) this.resize();
   }
   /** the stage in play and, over it, the one that is seen */
   eachArena(f) { f(this.arena); if (this.skin) f(this.skin); }
@@ -116,7 +116,7 @@ export class Game {
   lost() { if (this.state !== 'select') this.toSelect(); this.front.say('Could not load the fighters. Check the connection and try again.'); }
   /** straight into phase n of the battle that has just been set up: its entrance runs unseen and unheard, then the fight is already on */
   skipTo(n) {
-    const P = this.player, B = this.boss, A = this.audio, c = A.c, h = 1 / 120; A.c = null; for (let i = 0; i < 2400 && this.task?.staged && !this.over; i++) { P.step(h); this.task.step(h); B.step(h); } A.c = c; this.clearHazards(); this.fx.clear(); this.hud.talk(); this.hud.dark(false); this.hud.cine(false); this.cine = false; this.freeze = this.slowT = this.trauma = 0;
+    const P = this.player, B = this.boss, A = this.audio, c = A.c, h = 1 / 120; A.c = null; for (let i = 0; i < 2400 && (this.task?.entering ?? this.task?.staged) && !this.over; i++) { P.step(h); this.task.step(h); B.step(h); } A.c = c; this.clearHazards(); this.fx.clear(); this.hud.talk(); this.hud.dark(false); this.hud.cine(false); this.cine = false; this.freeze = this.slowT = this.trauma = 0;
     B.phase = n; B.gone = B.inv = false; B.alt = B.valt = 0; B.hp = B.hpGhost = B.T.hp ? B.maxHp * B.T.steps[n - 1] : B.maxHp; B.set('idle'); B.an.stop(.01); B.wait = 1.3; B.queue = [...B.C.opener[n]]; this.arena.setPhase(B.stage, true); this.task?.resume?.(n);
     P.alt = P.valt = 0; P.toMove(); P.pos.copy(B.pos).add(V(0, 0, 6)); this.arena.clampIn?.(P.pos); P.yaw = Math.PI; this.camYaw = Math.PI; this.camPos.copy(P.pos).add(V(1, 3, 5)); this.input.flush(); this.audio.music(B.stage + 1); this.hud.phaseCard(...B.C.phases[n]);
   }

@@ -1,4 +1,4 @@
-// Slash, the Sky Dragon. One spline body, two wings bent on the CPU, a head and two legs hung on the spline. Same cel material and ink hull as the fighters.
+// Charlie, the Sky Dragon. One spline body, two wings bent on the CPU, a head and two legs hung on the spline. Same cel material and ink hull as the fighters.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { charUniforms, celChar, outlineChar } from '../render/cel.js'; import { V, clamp, lerp, damp, dampAngle, smooth, yawDir, wrap, TAU } from '../core/math.js';
 const WHITE = '#efedf2', PALE = '#d5d1dc', BLACK = '#262329', RIB = '#3a353d', GOLD = '#d19a3a', GOLDD = '#a8752a', SCALE = 1.12, D2R = Math.PI / 180;
