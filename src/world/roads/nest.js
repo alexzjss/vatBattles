@@ -1,6 +1,6 @@
 // The way to White Thunder: the stair that climbs round the Tower of Babel, and the nest Charlie made on it. The dragon is somewhere above.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Babel } from '../babel.js'; import { walk, along, deck, START, END } from '../walk.js'; import { babel, sisters, flock } from '../vista.js'; import { box, bit, cyl, ball, cone, bar, tube, arch, turn, stones, falls, dial } from '../kit.js'; import { G, prep } from '../../render/cel.js'; import { V, clamp, lerp, smooth, TAU } from '../../core/math.js';
+import { Babel } from '../babel.js'; import { walk, along, deck, dragon, calm, overhead, START, END } from '../walk.js'; import { babel, sisters, flock } from '../vista.js'; import { box, bit, cyl, ball, cone, bar, tube, arch, turn, stones, falls, dial } from '../kit.js'; import { G, prep } from '../../render/cel.js'; import { V, smooth, TAU } from '../../core/math.js';
 const SAND = '#c9b28c', LIGHT = '#dcc99c', DARK = '#8a755a', GOLD = '#e0a93c', BONE = '#efe6d2', SCALE = ['#f1efe8', '#dfe3ea', '#f7e9c4'];
 const climb = z => 3.2 * smooth(44, 32, z) + 3.4 * smooth(14, 2, z) + 3.0 * smooth(-28, -38, z);
 export class Nest extends walk(Babel) {
@@ -31,15 +31,10 @@ export class Nest extends walk(Babel) {
     { const z = END - 3, m = T.mid(z), y = Y(z); g.push(arch(4.4, 3.4, 2, m, y, z, 0, LIGHT, 0, 1.1), arch(6.8, 3.6, 1.2, m, y, z - .2, 0, SAND, 0, .8), bit(new THREE.PlaneGeometry(5.4, 6), '#ffe6ad', 7, m, y + 2.9, z - 1.4)); for (const s of [-1, 1]) g.push(box(3.4, 9, 3, m + s * 6.3, y + 4, z, SAND, 0), cone(2.2, 3.6, m + s * 6.3, y + 8.5, z, GOLD, 2, 4)); g.push(dial(1.0, 1.3, .3, 0, TAU, GOLD, 2, m, y + 6.8, z + .9)); }
     add(g); add(turn([...babel(), ...sisters()], 4, -62, 0, 4), false); for (const m of stones(R, 150, SAND, this.mat, i => { const s = i % 2 ? 1 : -1, z = START - R() * 102; return [T.edge(z, s, .1 + R() * .4), Y(z) + .08, z, .08 + R() * R() * .4]; })) add(m);
     this.scene.add(flock([[-14, 16, 6, 9, .4, 10], [-22, 24, -30, 13, -.3, 10]])); { const q = []; for (let i = 0; i < 16; i++) { const x = -16 - R() * 34, z = 40 - R() * 110, s = 2 + R() * 4; q.push(box(s, .8 + R(), s * .8, x, -4 + R() * 14, z, i % 3 ? SAND : DARK, 2, R() * 6, .1), cone(s * .5, s * 1.3, x, 0, z, DARK, 2, 6).applyMatrix4(new THREE.Matrix4().makeScale(1, -1, 1)).translate(0, -4 + R() * 14, 0)); } add(q, false); } this.sea();
-    // the shadow of the dragon, flat on the ground
-    { const w = [[0, 2.6], [.30, 1.7], [.42, .9], [1.6, 1.5], [3.6, 1.9], [5.4, .9], [4.4, .7], [3.6, -.1], [2.6, .2], [1.7, -.6], [.5, -.3], [.26, -1.6], [.10, -3.6], [0, -4.4]], s = new THREE.Shape(); [...w, ...w.slice(1, -1).reverse().map(([x, y]) => [-x, y])].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); const m = this.fly = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;void main(){gl_FragColor=vec4(.12,.09,.18,.46*k);}' })); m.renderOrder = 1; m.visible = false; this.scene.add(m);
-      const b = this.beast = add(new THREE.Mesh(mergeGeometries([bit(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), '#e9edf6', 2), bit(new THREE.ShapeGeometry(s).rotateX(Math.PI / 2), '#c8cfdf', 2, 0, -.05, 0, Math.PI), tube([V(0, 0, 4), V(0, 0, 1), V(0, 0, -2), V(0, .2, -3.6)], t => .1 + .5 * Math.sin(Math.min(1, t * 1.2) * Math.PI * .8), '#f4f1ea', 2, 14, 7)]), this.mat), false); b.visible = false; b.scale.setScalar(1.9); }
+    // the shadow of the dragon, flat on the ground, and the dragon over it
+    dragon(this, add, '#e9edf6', '#c8cfdf', '#f4f1ea');
   }
-  fresh() { this.over_ = 0; this.at = -1; if (this.fly) this.fly.visible = this.beast.visible = false; }
+  fresh() { calm(this); }
   /** twice he goes over: first the shadow, then the wind */
-  pass(P, g, dt) {
-    const z = P.pos.z, gate = [31, -18]; if (this.over_ < 2 && z < gate[this.over_]) { this.over_++; this.at = 0; this.from = z; g.audio.roar?.(); }
-    if (this.at < 0) return; const t = this.at += dt, u = t / 2.6; if (u > 1) { this.at = -1; this.fly.visible = this.beast.visible = false; return; } const Z = this.from + 24 - u * 62, X = this.track.mid(Z) + Math.sin(u * 3) * 1.5 - 1; this.fly.visible = this.beast.visible = true; const y = this.track.rise(clamp(Z, END, START)); this.fly.position.set(X, y + .12, Z); this.fly.scale.setScalar(1.35); this.fly.material.uniforms.k.value = smooth(0, .15, u) * smooth(1, .8, u); this.beast.position.set(X - 3, y + 15 + Math.sin(u * 5), Z - 5); this.beast.scale.set(1.9 * (.8 + .2 * Math.cos(t * 9)), 1.9, 1.9);
-    if (Math.abs(Z - z) < 5 && !this['w' + this.over_ + this.from]) { this['w' + this.over_ + this.from] = 1; g.shake(.45); g.audio.noise(.9, .3, 500, 160, { Q: .7, a: .2, wet: .4 }); g.fx.puff(P.pos.clone().setY(.1), '#b8a58a', 6, .5, 4, .6); }
-  }
+  pass(P, g, dt) { overhead(this, P, g, dt, [31, -18], '#b8a58a'); }
 }
