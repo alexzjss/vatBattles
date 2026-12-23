@@ -20,8 +20,9 @@ export class Shadows {
     c.layers.set(layer); const bg = scene.background, om = scene.overrideMaterial; scene.background = null; scene.overrideMaterial = this.mat;
     const save = [G.uShS.value, G.uShD.value]; this.r.setRenderTarget(o.rt); this.r.clear(); this.r.render(scene, c); scene.overrideMaterial = om; scene.background = bg; [G.uShS.value, G.uShD.value] = save;
   }
-  update(scene, focus, at) {
+  /** hold: keep last frame's moving shadow (its matrix goes with it, so it still sits right) */
+  update(scene, focus, at, hold) {
     if (this.dirty) { this.draw(this.S, scene, 1, at || new THREE.Vector3(0, 0, -6)); this.dirty = false; }
-    const f = focus.clone(); f.x = Math.round(f.x * 8) / 8; f.z = Math.round(f.z * 8) / 8; f.y = .8; this.draw(this.D, scene, 2, f);
+    if (hold) return; const f = focus.clone(); f.x = Math.round(f.x * 8) / 8; f.z = Math.round(f.z * 8) / 8; f.y = .8; this.draw(this.D, scene, 2, f);
   }
 }
