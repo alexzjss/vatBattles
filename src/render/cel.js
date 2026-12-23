@@ -25,6 +25,7 @@ export const G = {
   uShift: { value: 0 },      // how far the scenery has slid up, so that painted stone does not swim on it
   uDialPos: { value: new THREE.Vector2() },
   uInk: { value: new THREE.Color(.035, .025, .05) },
+  uFlat: { value: 0 },       // 1 when the processor is doing the drawing: no cast shadows
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
   uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy },
@@ -127,7 +128,7 @@ precision highp float;
 #endif
 uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
-uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
+uniform float uFlat; uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
 varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
@@ -137,6 +138,7 @@ varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine;
 ${NOISE}
 float shade1(highp sampler2D t,mat4 m,vec3 p,float bias,float px){
+  if(uFlat>.5)return 1.;
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
   // 3x3 bilinear-weighted compare: a continuous ramp, which the caller sharpens into a clean cel edge
   vec2 u=c.xy*px-.5,f=fract(u); u=(floor(u)+.5)/px; float s=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x<0?1.-f.x:x>0?f.x:1.)*(y<0?1.-f.y:y>0?f.y:1.); s+=w*step(c.z-bias,texture2D(t,u+vec2(x,y)/px).r); } return s*.25; }
