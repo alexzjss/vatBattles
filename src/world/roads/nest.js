@@ -1,4 +1,4 @@
-// The way to White Thunder: the stair that climbs round the Tower of Babel, and the nest Slash made on it. The dragon is somewhere above.
+// The way to White Thunder: the stair that climbs round the Tower of Babel, and the nest Charlie made on it. The dragon is somewhere above.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Babel } from '../babel.js'; import { walk, along, deck, START, END } from '../walk.js'; import { babel, sisters, flock } from '../vista.js'; import { box, bit, cyl, ball, cone, bar, tube, arch, turn, stones, falls, dial } from '../kit.js'; import { G, prep } from '../../render/cel.js'; import { V, clamp, lerp, smooth, TAU } from '../../core/math.js';
 const SAND = '#c9b28c', LIGHT = '#dcc99c', DARK = '#8a755a', GOLD = '#e0a93c', BONE = '#efe6d2', SCALE = ['#f1efe8', '#dfe3ea', '#f7e9c4'];
@@ -8,7 +8,7 @@ export class Nest extends walk(Babel) {
   trail() { return { mid: z => 2.2 * Math.sin((z - 20) * .055), half: z => 2.9, rise: climb, nooks: [[24, -1, 3.4, 8], [-13, -1, 4.6, 12], [-6, 1, 1.7, 6]], solids: [[-2.6, -13.2, 1.5], [1.5, 26.5, .5]] }; }
   things(T) { this.accent = '#ffe08a'; return [
     { at: [T.edge(24, -1) + 1.7, 23.6], h: 1.5, name: 'A white scale', text: 'As big as a shield, and hot. Beside it, a boot print that leaves the ground and does not come back down.', hint: 'Alone he stays close. Parry the gold glints of the dagger and dodge the red circle when he leaps.' },
-    { at: [T.edge(-6, 1) - 1.1, -6.2], h: 2.1, name: 'Four grooves in the wall', text: 'Claws, and under them one long stripe where the tail came round. The claws stopped at the stone. The tail did not.', hint: 'On Slash, claws and jaws can be parried, the tail cannot. Strike the dragon until he falls, climb on, and fight White Thunder on his back.' },
+    { at: [T.edge(-6, 1) - 1.1, -6.2], h: 2.1, name: 'Four grooves in the wall', text: 'Claws, and under them one long stripe where the tail came round. The claws stopped at the stone. The tail did not.', hint: 'On Charlie, claws and jaws can be parried, the tail cannot. Strike the dragon until he falls, climb on, and fight White Thunder on his back.' },
     { at: [T.edge(-13, -1) + 2.4, -15.8], h: 1.6, name: 'The nest', text: 'Branches, bones, and a saddle put away with care. The floor around it is burned in straight lines.', hint: 'When he calls the lightning from the saddle, watch the floor lines and dodge across them.' }]; }
   lay(add, R, T) {
     const g = [...deck(T, { c: z => Math.round(z * 2) % 7 ? '#a99c86' : '#b8a98f', h: 1.6, over: .7 })], Y = T.rise;
