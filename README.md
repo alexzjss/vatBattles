@@ -56,18 +56,18 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Menu | Modo | Heróis | Chefes |
 |---|---|---|---|
 | Campaign | Capítulos, na ordem | até 3 | o do capítulo |
-| Duel | Duel | 1 | 1 |
+| Duel | Duel | 1 | 1, qualquer um do jogo (inclusive os das batalhas), no cenário que escolher |
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
-| Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Training | Treino | 1, não cai | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
+| Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
-O caminho é título, menu, capítulo ou modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+O caminho é título, menu, capítulo ou modo, personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Arte
 
@@ -200,7 +200,7 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 
 A barra de **aura** paga skills, supremo e despertar. A luta começa com 20 de 100, e ela só volta de quatro jeitos: segurando o botão de carregar (17 por segundo, parado e levando 35% mais dano), acertando golpes comuns (1 no leve, 3 no pesado), com tiros do rifle (3) ou com um parry perfeito (8). Skills, supremos, esquivas e o despertar não devolvem nada.
 
-A barra amarela é a **estamina**: a esquiva gasta 40 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,14 s da esquiva são invencíveis (um pouco mais no Acolyte, um pouco menos no Executioner), e a câmera lenta só vem se o golpe chegar nos primeiros 0,08 s. Esquivas seguidas protegem 25% menos e gastam 25% mais cada uma, até você ficar 1 s sem esquivar ou desviar de um golpe de verdade.
+A barra amarela é a **estamina**: a esquiva gasta 40 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,14 s da esquiva são invencíveis (um pouco mais no Easy, um pouco menos no Hard), e a câmera lenta só vem se o golpe chegar nos primeiros 0,08 s. Esquivas seguidas protegem 25% menos e gastam 25% mais cada uma, até você ficar 1 s sem esquivar ou desviar de um golpe de verdade.
 
 Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Um pesado sem carga também só o desequilibra de tempos em tempos (3,2 s); carregado, tem o efeito completo.
 

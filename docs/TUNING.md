@@ -13,7 +13,7 @@ Tudo fica em `src/combat/tuning.js`. Tempos em segundos, distâncias em metros.
 | `parry.riposteWindow` | 1,0 | Tempo para a riposta |
 | `boss.tell` | 0,44 | Antecedência do brilho dourado |
 
-A dificuldade multiplica a janela: Acolyte 1,45, Duelist 1, Executioner 0,72. Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
+A dificuldade multiplica a janela: Easy 1,45, Medium 1, Hard 0,72 (no código: Acolyte, Duelist, Executioner). Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
 
 Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em `src/anim/bossClips.js`.
 

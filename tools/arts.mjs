@@ -27,7 +27,7 @@ export default async ({ p, step, shot, S }) => {
   const ray = id === 'mikhail' ? 'canhao' : id === 'shinkai' ? 'lance' : null, damage = {}; const held = (k, f) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [6, '+slot1'], [6, 'slot1'], [f, '-slot1']];
   if (ray) {
     await run('rayTap', 220, [...mod(ray), seen(210, '(window.__tap=B.maxHp-B.hp)>60', 'hurt')], ['P:beam', 'hurt'], 7);
-    await run('rayFull', 260, [...held(ray, 95), seen(70, 'P.ray.ph===0&&P.ray.c>.8', 'gathers'), seen(250, 'B.maxHp-B.hp>(window.__tap||240)*1.2', 'heavier')], ['P:beam', 'gathers', 'heavier'], 7, { pics: [40, 80, 110, 120, 130] });
+    await run('rayFull', 260, [...held(ray, 95), seen(70, 'P.ray?.ph===0&&P.ray.c>.8', 'gathers'), seen(250, 'B.maxHp-B.hp>(window.__tap||240)*1.2', 'heavier')], ['P:beam', 'gathers', 'heavier'], 7, { pics: [40, 80, 110, 120, 130] });
     await run('rayCancel', 60, [...held(ray, 40), [24, 'dodge'], seen(50, 'P.energy===100&&!P.prop', 'refund')], ['P:beam', 'P:dodge', 'refund'], 7);
     await run('raySteer', 200, [...held(ray, 40), seen(12, '(window.__y=P.aimAt.y)||1', 'x'), seen(100, 'Math.abs(window.__y-window.__y1)>.3&&B.hp===B.maxHp', 'aside')], ['P:beam', 'aside'], 9, { auto: 'if(g.player.ray&&g.player.aimAt){if(g.player.ray.ph===0)g.input.mdx=20;window.__y1=g.player.aimAt.y}' });
     if (ray === 'canhao') await run('raySweep', 200, [...held(ray, 90), [92, '1,0'], seen(88, '(window.__y=P.aimAt.y)||1', 'x'), seen(190, 'Math.abs(window.__y-window.__y1)>.25', 'swept')], ['P:beam', 'swept'], 9, { auto: 'if(g.player.st==="beam"&&g.player.aimAt)window.__y1=g.player.aimAt.y', pics: [110, 125, 145] });
