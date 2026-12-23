@@ -33,6 +33,8 @@ const cut = (list, o = {}) => string(OS, list, 1.08, { close: noto(), ...o });
 const calm = { ...OS, h: [0, .86, 0], hd: [14, -10, 0] }, flash = [{ ...nuki.follow, h: [0, .68, .02], ...{ RF: iai.RF, LF: iai.LF } }, 'snap'];
 /** back into the scabbard the way it came: round the front, never through his own back */
 const home = (t, d) => [K(t + d * .36, { R: [-.16, 1.16, .52], w: [.12, .05, 1], hr: [6, 6, 0], s: [8, 4, 0] }, 'lin'), K(t + d * .66, { R: [.02, 1.06, .46], w: [.97, .06, -.1], hr: [10, 24, 0], s: [12, 16, 0] }, 'lin'), K(t + d, iai, 'lin')];
+/** left hand off the scabbard, open, palm forward */
+const CAST = { sheath: 0, Lg: [-.35, .9, .1], Lp: [.1, .1, 1], fL: .15 };
 export const omegaClips = {
   // four directions in one breath: draw, kesa, back up the same line, and down from overhead
   combo: cut([[nuki, .5, .46], [kesa, .86], [gyaku, 1.2], [kiri, 1.86, .5]]),
@@ -44,6 +46,9 @@ export const omegaClips = {
   rifts: c([K(0, {}), K(.3, iai), K(.44, { h: [0, .65, -.12] }), K(.5, ...flash), ...home(.5, .18), K(.74, {}), K(.82, ...flash), ...home(.82, .18), K(1.06, {}), K(1.14, ...flash), ...home(1.14, .5), K(1.8, {}), K(2.1, OS)]),
   pyre: cut([[kneel, .82, .8]]),
   mirror: c([K(0, {}), K(.4, iai), K(.7, calm), K(4.9, { h: [0, .84, 0] }), K(5.25, { R: [.09, 1.03, .34], hd: [20, -10, 0] }), K(5.33, { R: [.17, .99, .22], h: [0, .82, 0] }, 'snap'), K(6.6, {}), K(7.1, OS)]),
+  // Ritual of Ouroboros. He never draws for these: the right hand rests on the hilt, the left one commands the book
+  serpents: c([K(0, {}), K(.3, { h: [0, .84, 0], hr: [4, 26, 0], s: [4, 16, 0], hd: [2, -22, 0], ...CAST, L: [.40, 1.24, .20] }), K(.62, { ...CAST, L: [.24, 1.42, .58], hr: [4, 2, 0], s: [6, -4, 0], hd: [2, 0, 0] }, 'out'), K(.8, { L: [.32, 1.34, .46] }), K(1.02, { L: [.18, 1.44, .60] }, 'out'), K(1.2, { L: [.30, 1.36, .46] }), K(1.42, { L: [.24, 1.48, .60], h: [0, .82, .04] }, 'out'), K(1.8, {}), K(2.25, OS)]),
+  chant: c([K(0, {}), K(.45, { h: [0, .84, 0], hd: [16, -10, 0], ...CAST, L: [.30, 1.18, .40] }), K(.7, { h: [0, .89, 0], s: [-3, 6, 0], hd: [-10, -4, 0], hr: [0, 8, 0], L: [.38, 1.56, .36] }, 'out'), K(2.6, { L: [.36, 1.60, .38], h: [0, .87, 0] }), K(4.6, { L: [.38, 1.56, .36], h: [0, .89, 0] }), K(5.1, OS)]),
   yield: c([K(0, { ...sample(armed('recoil'), .05) }), K(.35, { h: [0, .72, -.14], s: [20, 0, 0], hd: [18, 0, 0], L: [.12, 1.12, .24] }), K(1.15, { s: [14, 0, 0] }), ...noto().slice(2).map(([t, p, e]) => K(t + .9, p, e)), K(2.3, { ...calm, hd: [0, 0, 0] }), K(4, {})], { blend: .06 }),
   intro: c([K(0, { ...calm, hd: [24, -10, 0] }), K(1.0, { hd: [6, -14, 0] }), K(1.44, iai), K(1.64, nuki.follow, 'snap'), K(1.95, {}), ...noto().slice(2).map(([t, p, e]) => K(t + 1.6, p, e)), K(2.8, OS)], { blend: .01 }),
 };

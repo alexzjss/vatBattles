@@ -57,6 +57,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Duel | 1 | 1 |
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -169,6 +170,39 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
 
+### Ritual of Ouroboros
+
+Ômega volta para completar uma invocação. Embaixo da vida dele há a barra do ritual, e a serpente desenhada no chão se fecha junto com ela.
+
+- Bater em Ômega segura a barra; derrubado, ele não conjura. Sozinho por 2,5 s, ele acelera.
+- Quando ele conjura no círculo, a barra dispara. Um golpe pesado, ou alguns leves, quebra o canto.
+- O livro verde solta serpentes. Aparar uma manda ela de volta.
+- A borda é aberta: correr não derruba, mas esquivar ou apanhar perto dela sim. As pedras em pé seguram.
+
+A luta sai do topo de três jeitos, e todos levam para dentro da torre:
+
+| Como sai | O que acontece |
+|---|---|
+| Barra cheia | Azazel é invocado, o piso cede e você cai |
+| Queda da borda | Ômega desce atrás. A barra termina sozinha, sem ninguém para segurar, e Azazel chega |
+| Ômega a 30% | Ele completa o ritual com as últimas forças, e Azazel chega com 80% da vida |
+
+**Azazel** caça pelo som. A barra Noise mostra se ele ouve você.
+
+- Quando ele leva a mão ao ouvido, **fique parado**: os tentáculos vão para onde houve barulho.
+- As veias que nadam no chão seguem seus passos e podem ser aparadas.
+- O estrangulamento fecha junto com o círculo: esquive nessa hora. Se ele pegar, aperte os botões sem parar ou chame um parceiro.
+
+Ele não morre. A 35% começa a derrubar a torre, e resta fugir.
+
+**A fuga** é uma corrida escada abaixo, com o sangue logo atrás:
+
+- **Buracos** de borda acesa: esquive para saltar.
+- **Círculos** vermelhos: uma pedra vai cair ali.
+- **Tentáculos** fecham um lado da escada: passe pelo outro.
+
+No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recomeça da parte em que caiu.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -197,7 +231,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

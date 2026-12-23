@@ -5,8 +5,8 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze']);
-export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked']);
+export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
@@ -112,6 +112,6 @@ export const Techniques = {
   artTimers(dt) {
     const g = this.g; this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; this.energy = Math.min(100, this.energy + R.awake.energy * dt); if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
-    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.alt <= 0) { this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
+    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.alt <= 0) { this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
 };

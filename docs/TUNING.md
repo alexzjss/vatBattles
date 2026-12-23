@@ -53,6 +53,50 @@ Em `TUNE.omega`:
 | `rift` | raio 2.3, atraso 0.72 s, dano 17 | Vidro sob os pés |
 | `lane` | largura 1.5, atraso 0.82 s, dano 16 | Cortes que cruzam a sala |
 
+## Ritual of Ouroboros
+
+Em `TUNE.ritual`. A vida e as fases usam os mesmos campos de Ômega.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `fill.held`, `free`, `chant` | 1/95, 1/58, 1/16 | Quanto da barra enche por segundo: sob ataque, sozinho e conjurando |
+| `calm` | 2,5 s | Tempo sem apanhar até contar como sozinho |
+| `push` | 1/70000 | Barra perdida por ponto de dano |
+| `snap` | 0,06 | Barra perdida quando o canto quebra |
+| `poise` | 40 | Dano leve somado que quebra o canto; um golpe pesado quebra na hora |
+| `book` | 4,5 a 7 s | Pausa entre as serpentes que o livro solta sozinho, da segunda fase em diante |
+| `serpent` | 11 m/s, dano 11 | Velocidade, dano e quanto a serpente curva (`turn`, por `turnFor` segundos) |
+| `diff` | 0,4 | Quanto da dificuldade chega à barra |
+| `fall` | 12 | Vida perdida na queda |
+| `below` | 20 s | Quanto a barra leva para encher depois da queda, a partir de zero |
+
+## Azazel
+
+Em `TUNE.azazel`. Vida e fases usam os mesmos campos de Ômega.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `weak` | 0,8 | Vida com que ele chega se Ômega foi vencido |
+| `root` | raio 1,35, atraso 0,66 s, dano 14 | Tentáculos que saem do chão |
+| `vein` | 7,6 m/s, dano 13, curva 2,3 | Veias que seguem os passos |
+| `choke.delay` | 1 s | Tempo até a mão fechar |
+| `choke.tap` | 0,13 | Quanto cada aperto solta; 1 é livre |
+| `choke.drain`, `slam`, `hold` | 5 por segundo, 12, 3,2 s | Dano enquanto segura, dano no fim e duração |
+
+## A fuga
+
+Em `TUNE.escape`. Os lugares dos buracos (`GAPS`) estão em `src/world/descent.js`, e os dos tentáculos (`BARS`) em `src/combat/escape.js`, em radianos ao longo da escada.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `pace` | 1,22 | Quanto o herói corre mais rápido |
+| `chase` | 6,3 m/s | Velocidade do sangue; o herói corre a 7,4 |
+| `lead` | 10 m | O máximo que ele fica para trás |
+| `lash`, `back` | 14 e 6 m | Vida que tira ao alcançar e quanto recua depois |
+| `every` | 1,5 a 0,8 s | Pausa entre pedras, do topo ao pé |
+| `stone` | raio 1,5, atraso 1 s, dano 11 | Pedras |
+| `pit`, `bar` | 14, 11 | Vida perdida num buraco e nos tentáculos |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

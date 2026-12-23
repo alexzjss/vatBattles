@@ -22,6 +22,7 @@ export const G = {
   uCrackA: { value: new THREE.Color(3.2, .35, .9) }, uCrackB: { value: new THREE.Color(5, 2.2, .9) },   // edge and core of the glow
   uDial: { value: 0 },       // clock dial on the floor
   uDialRot: { value: 0 },
+  uShift: { value: 0 },      // how far the scenery has slid up, so that painted stone does not swim on it
   uDialPos: { value: new THREE.Vector2() },
   uInk: { value: new THREE.Color(.035, .025, .05) },
   // the look of the fighters, from TUNE.look
@@ -112,7 +113,7 @@ void main(){
 
 const FRAG = /* glsl */`
 precision highp float;
-uniform float uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
+uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
@@ -245,7 +246,7 @@ void main(){
   #else
     float wet=0.;
     if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
-      vec3 an=abs(N); vec2 q=an.y>.6?vW.xz:(an.x>an.z?vW.zy:vW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
+      vec3 an=abs(N),pW=vec3(vW.x,vW.y-uShift,vW.z); vec2 q=an.y>.6?pW.xz:(an.x>an.z?pW.zy:pW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
       vec2 b=q*vec2(.85,1.75); float row=floor(b.y); b.x+=.5*mod(row,2.)+.13*h11(row); vec2 id=floor(b); vec2 f=fract(b); float r=h21(id);
       float g=min(min(f.x,1.-f.x)/.85,min(f.y,1.-f.y)/1.75); float n=fbm(q*1.6);
       float fade=1.-smoothstep(25.,70.,length(vW-cameraPosition)); 
@@ -272,6 +273,7 @@ void main(){
         vec2 o=vec2(sin(floor(an/6.28318*12.+.5)/12.*6.28318),cos(floor(an/6.28318*12.+.5)/12.*6.28318)); float ca=an; vec2 lp=vec2(sin(ca),cos(ca))*dr-o*10.9; g+=line(length(lp)-.32,.05);
         g=clamp(g,0.,1.)*smoothstep(uDial*14.,uDial*14.-1.,dr); emi=max(emi,g*uDial*.9); emc=mix(emc,vec3(2.6,.55,1.5),g); }
     } else if(mt==7.){ emi=1.; emc=base*3.; }
+    base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
   #endif
   // --- lighting: two hard bands + deep band ---
   #ifdef CHAR
