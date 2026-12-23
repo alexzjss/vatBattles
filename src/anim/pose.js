@@ -22,8 +22,13 @@ function flow(K, i, u, out) {
     const c = SH[k]; if (c) { const e = v => Math.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]), l = e(r) || 1, L = lerp(e(A), e(B), h2) / l; if (l > .15) for (let q = 0; q < 3; q++) r[q] = c[q] + (r[q] - c[q]) * L; } out[k] = r; }
   return out;
 }
+/** The edge leads the blade (hasuji): every drawing of a swing turns the edge to where the tip goes next. A key that writes its own `e`, or a tip that barely moves sideways, keeps the edge it has. */
+function edges(K) {
+  const tip = p => [0, 1, 2].map(i => p.R[i] + p.w[i] / Math.hypot(...p.w) * .8), T = K.map(k => tip(k.p)), seg = i => { const a = T[i], b = T[i + 1]; return b ? b.map((v, j) => v - a[j]) : null; }; let last = K[0].p.e;
+  for (let i = 0; i < K.length - 1; i++) { if (K[i].e) { last = K[i].p.e; continue; } const w = K[i].p.w, n = Math.hypot(...w), u = w.map(v => v / n), out = seg(i), into = i ? seg(i - 1) : null, big = d => d && Math.hypot(...d) > .45; let d = big(out) && big(into) ? out.map((v, j) => v / Math.hypot(...out) + into[j] / Math.hypot(...into)) : big(out) ? out : big(into) ? into : null; if (d) { const c = d[0] * u[0] + d[1] * u[1] + d[2] * u[2]; d = d.map((v, j) => v - c * u[j]); const l = Math.hypot(...d); if (l > .2) last = d.map(v => v / l); } K[i].p = { ...K[i].p, e: last }; }
+}
 /** A clip is [{t, e:ease, ...partial pose}], partial keys inherit from the previous key, first key from `base`. */
-export function clip(base, keys, o = {}) { let prev = base; const K = keys.map(({ t, ease = 'io', ...p }) => { prev = { ...prev, ...p }; return { t, f: EASE[ease], p: prev }; }); return { K, dur: o.dur ?? K[K.length - 1].t, blend: o.blend ?? .07, loop: !!o.loop, ...o }; }
+export function clip(base, keys, o = {}) { let prev = base; const K = keys.map(({ t, ease = 'io', ...p }) => { prev = { ...prev, ...p }; return { t, f: EASE[ease], p: prev, e: !!p.e }; }); if (base.arm && !o.thrust) edges(K); return { K, dur: o.dur ?? K[K.length - 1].t, blend: o.blend ?? .07, loop: !!o.loop, ...o }; }
 export function sample(c, t, out = {}) {
   const K = c.K; if (c.loop) t %= c.dur; if (t <= K[0].t) return mix(K[0].p, K[0].p, 0, out); for (let i = 1; i < K.length; i++) if (t < K[i].t) { const a = K[i - 1], b = K[i], u = clamp((t - a.t) / (b.t - a.t || 1e-6)); mix(a.p, b.p, b.f(u), out); return b.f === EASE.io && u > 0 && u < 1 ? flow(K, i, u, out) : out; } return mix(K[K.length - 1].p, K[K.length - 1].p, 0, out);
 }

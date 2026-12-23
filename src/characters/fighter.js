@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { Rig, BONES, BI } from './rig.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
+import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
 import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
@@ -23,13 +23,15 @@ export function loadFighter(id, url = `fighters/${id}/model.glb`) {
 }
 /** arms and hands stretch along their motion: how much each bone takes part */
 const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test(b) ? .55 : 0; return b.endsWith('L') ? [k, 0] : b.endsWith('R') ? [0, k] : [0, 0]; });
+/** the fighter's volume, measured once on its own mesh */
+const solid = D => { const g = D.parts.body.geo, I = g.attributes.skinIndex, W = g.attributes.skinWeight; return measure(D.J, g.attributes.position.array, i => { let m = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, m)) m = q; return BONES[I.getComponent(i, m)]; }, D.parts.weapon?.geo.attributes.position.array); };
 const copyPose = (o, p) => { for (const k in o) if (!(k in p)) delete o[k]; for (const k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
 export class Fighter {
   hold = TUNE.anim.hold;
 /** how far each elbow is bent, 0 straight .. 1 closed: drives the elbow bone and the biceps */
   bend() { const p = this.rig.p, a = V(), b = V(), e = this.u.uElb.value; ['L', 'R'].forEach((s, i) => { a.subVectors(p[BI['fo' + s]], p[BI['up' + s]]); b.subVectors(p[BI['ha' + s]], p[BI['fo' + s]]); e.setComponent(2 + i, Math.min(1, a.angleTo(b) / 1.9)); }); }
   constructor(D) {
-    const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
+    const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0, D.body ||= solid(D)); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
     const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
     if (x.soft && geo.attributes.aSoftI) { this.soft = new Soft(this.rig, x.soft); u.uSoft.value = this.soft.tex; } const live = !!this.soft;
     this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map, live)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map, live)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }

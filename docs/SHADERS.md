@@ -66,3 +66,11 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - `fx.pane`: ar que trinca do meio para fora e cai caco a caco (células de Voronoi).
 - Estilo 4 em `styl`: o arco da lâmina feito de cacos.
 - `post.fx.glass`: trinca a tela inteira, deslocando a imagem dentro de cada célula. Com "Impact flashes" em "Reduced", o efeito cai para 35%.
+
+## Corpo sólido, contato e pegada
+- `src/characters/body.js` mede, na malha de cada lutador (roupa incluída), 13 volumes em forma de cápsula: tronco, cabeça, coxas, canelas e braços. Também mede a grossura do cabo da arma. Lutador novo não precisa de ajuste manual.
+- `rig.js` usa esses volumes nesta ordem: `clear()` tira a arma do corpo (perto da mão empurra a mão, longe dela gira a arma), `human()`/`touch()` escolhe o cotovelo que não encosta em nada, `yield_()` deixa a mão ceder, `contact()` dá a palavra final sobre o braço.
+- A arma passa por dentro da mão: `palmR/palmL` ficam no túnel da mão fechada, e `details()` dobra cada dedo até tocar no cabo. Uma mão de apoio que não alcança solta o cabo por um instante.
+- `edges()` em `pose.js` vira o fio da lâmina para onde o corte vai (hasuji). Uma chave com `e` próprio manda mais.
+- Escolas: Shinkai usa kenjutsu/iaidō, Mikhail usa Messer alemão, Thomas usa lança chinesa (tronco de perfil, haste ao lado do corpo).
+- `node tools/joints.mjs -v` mostra quanto (cm) uma parte entra na outra: `armInBody`, `weaponInBody`, `armInArm`, `gripGap`… `--body` lista os volumes medidos.
