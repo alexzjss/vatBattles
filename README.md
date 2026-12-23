@@ -57,7 +57,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | 1 | 1 |
 | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
-| Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio (parte 1 de 3) |
+| Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, e Azazel dentro dela (partes 1 e 2 de 3) |
 | Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
 
 O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
@@ -126,7 +126,21 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 - O livro verde solta serpentes. Aparar uma manda ela de volta.
 - A borda é aberta: correr não derruba, mas esquivar ou apanhar perto dela sim. As pedras em pé seguram.
 
-A luta sai do topo de três jeitos: barra cheia, queda ou Ômega a 30%. O interior da torre e a fuga ainda não existem, então os três terminam numa tela que diz isso.
+A luta sai do topo de três jeitos, e todos levam para dentro da torre:
+
+| Como sai | O que acontece |
+|---|---|
+| Barra cheia | Azazel é invocado, o piso cede e você cai |
+| Queda da borda | Ômega desce atrás. A barra termina sozinha, sem ninguém para segurar, e Azazel chega |
+| Ômega a 30% | Ele completa o ritual com as últimas forças, e Azazel chega com 80% da vida |
+
+**Azazel** caça pelo som. A barra Noise mostra se ele ouve você.
+
+- Quando ele leva a mão ao ouvido, **fique parado**: os tentáculos vão para onde houve barulho.
+- As veias que nadam no chão seguem seus passos e podem ser aparadas.
+- O estrangulamento fecha junto com o círculo: esquive nessa hora. Se ele pegar, aperte os botões sem parar ou chame um parceiro.
+
+Ele não morre. A 35% começa a derrubar a torre. A fuga ainda não existe, então a luta termina numa tela que diz isso. Quem perde lá dentro pode recomeçar de lá.
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 

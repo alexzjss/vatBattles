@@ -4,16 +4,17 @@
 //   k, state, label        what the HUD shows                    step(dt)   fixed step while the fight runs
 //   hit(d, heavy)          the boss lost d health                won()      the boss reached the end of his bar
 //   fell()                 the hero went over an open rim        frame(dt)  every frame once over === 'exit'; returns true when it is time for the end screen
-//   cam()                  camera during the exit                card()     title, line and rows of the end screen
+//   staged, cam()          true while the task directs the camera     next()     { boss, arena, drop, ... } where the battle goes on, or nothing: then card() gives the end screen
 import { V, clamp, rand, yawDir, smooth } from '../core/math.js'; import { TUNE } from './tuning.js'; import { OMEGA_ATTACKS as O } from './omega.js'; import { JADE } from '../world/rite.js'; import { lights } from '../vfx/vfx.js';
 export const RITUAL_ATTACKS = {
   combo: O.combo, dash: O.dash, flurry: O.flurry, step: O.step, pyre: { ...O.pyre, w: [1.2, 1.6, 1.4] }, rifts: { ...O.rifts, w: [1, 1.4, 1.6] },
-  serpents: { hits: [], serpents: [.62, 1.02, 1.42], range: [4, 30], w: [3, 3, 3] },
-  chant: { hits: [], center: 1, channel: [.7, 4.6], range: [4, 30], w: [2.4, 2.6, 2.8] },
+  serpents: { hits: [], roof: 1, serpents: [.62, 1.02, 1.42], range: [4, 30], w: [3, 3, 3] },
+  chant: { hits: [], roof: 1, center: 1, channel: [.7, 4.6], range: [4, 30], w: [2.4, 2.6, 2.8] },
 };
 const T = () => TUNE.ritual;
 export class Ritual {
   constructor(g) { this.g = g; this.k = 0; this.since = 0; this.state = 'held'; this.label = 'Ritual'; this.hum = 0; this.book = 3; this.poke = 0; this.out = null; this.et = 0; this.rite = g.arena.rite; this.rite.eye = g.camPos; }
+  get staged() { return this.over_ ?? this.g.over === 'exit'; } set staged(v) { this.over_ = v || undefined; }
   get chanting() { const B = this.g.boss, c = B.st === 'attack' && B.atk?.channel; return !!c && B.at >= c[0] && B.at < c[1]; }
   /** knocked down, staggered or on his knees he cannot conjure at all */
   get helpless() { return ['broken', 'exec', 'execDown', 'stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'recoil', 'phase', 'yield'].includes(this.g.boss.st); }
@@ -46,7 +47,7 @@ export class Ritual {
     if (q > 1.4 && q < 3.1 && Math.random() < dt * 45) g.fx.puff(V(0, 3.7 + rand(-.9, .5), 0), '#120a18', 2, 1.9, .5, .5, .8);
     if (q > 1.7 && q < 3.3) for (const s of [-1, 1]) if (Math.random() < dt * 50) g.fx.star(V(0, 4.3, 0).add(V(g.cam.matrixWorld.elements[0], 0, g.cam.matrixWorld.elements[2]).multiplyScalar(s * .24)).addScaledVector(yawDir(this.side || 0), .8), '#ffd21a', .62, .1, 3.4);
     once('crack', 1.9, () => { for (let i = 0; i < 7; i++) { const a = i * .9; g.fx.crack(V(Math.sin(a) * (i % 3) * 3.4, 0, Math.cos(a) * (i % 3) * 3.4), 4.5, 1, JADE.a); } g.audio.break_(); }); once('bye', 2.3, () => { B.leave(); });
-    once('fall', 2.9, () => { g.arena.collapse(); g.audio.boom(1.6); g.audio.noise(2, .6, 500, 80, { type: 'lowpass', wet: .5 }); g.shake(1); g.fx.puff(V(0, .3, 0), '#aab0c4', 26, 3, 8, .8, 1.2); g.fx.chunks(V(0, .3, 0), 30, 11, '#7c849c'); }); once('drop', 3.05 + Math.hypot(P.pos.x, P.pos.z) * .055, () => P.plunge()); once('dark', 4.4, () => g.hud.dark(true)); return q > 5.3;
+    once('fall', 2.9, () => { g.arena.collapse(); g.audio.boom(1.6); g.audio.noise(2, .6, 500, 80, { type: 'lowpass', wet: .5 }); g.shake(1); g.fx.puff(V(0, .3, 0), '#aab0c4', 26, 3, 8, .8, 1.2); g.fx.chunks(V(0, .3, 0), 30, 11, '#7c849c'); }); once('drop', 3.05 + Math.hypot(P.pos.x, P.pos.z) * .055, () => P.plunge()); once('dark', 4.4, () => g.hud.dark(true)); return q > 5.1;
   }
   cam() {
     const g = this.g, P = g.player, C = P.chest(); if (this.out === 'fell') { const d = this.dir, s = V(-d.z, 0, d.x), R = g.arenaR; return { pos: d.clone().multiplyScalar(R + 2.6).addScaledVector(s, 4.6).setY(2.6), look: C, fov: 56, kp: 7 }; }
@@ -54,10 +55,26 @@ export class Ritual {
   }
   /** from the hero's side of the circle, a step to his right so that he does not cover it */
   away(r, y) { const P = this.g.player.pos, a = (this.side ??= Math.atan2(P.x, P.z) + .85); return V(Math.sin(a) * r, y, Math.cos(a) * r); }
-  card() {
-    const P = this.g.player, next = 'The fight inside the tower is the next part of this battle and is not in the game yet.', hp = Math.ceil(P.hp);
-    const [title, line] = { full: ['The ritual is complete', 'Azazel answers the call and the floor gives way beneath you.'], fell: ['Into the tower', 'You fall past the rim and land on a lower floor. Omega comes after you, and nobody is left to stop the ritual.'], beaten: ['Omega gives way', 'Wounded, he spends the last of his strength on the ritual. Azazel comes, but he comes weakened.'] }[this.out]; return { title, line: `${line} ${next}`, rows: [['Ritual', `${this.mark}%`], ['Health left', hp]] };
+  /** where the battle goes on. drop: the hero arrives falling through the hole in the ceiling */
+  next() { const B = this.g.boss; return this.out === 'fell' ? { boss: 'ritual', arena: 'hall', task: Below, drop: 1, hp: B.hp, phase: B.phase, k: this.k } : { boss: 'azazel', arena: 'hall', drop: 1, weak: this.weak };
   }
 }
 /** what the book does during a fight: a glint, then a serpent. Mixed into Tome so world/rite.js stays free of combat. */
 export const spit = { spit(g, big) { this.shots.push({ t: .42, big }); this.glow = 1; g.fx.glint(this.mouth(), JADE.a, 1.1); lights.flash(this.pos, JADE.a, 6, .4, .9); g.audio.tell(0); }, step(dt, g) { this.shots = this.shots.filter(s => { if ((s.t -= dt) > 0) return true; const P = g.player.pos, m = this.mouth(); g.serpent(m, Math.atan2(P.x - m.x, P.z - m.z) + rand(-.28, .28)); this.glow = .5; return false; }); } };
+/** After a fall: Omega lands behind the hero and the duel goes on, but the circle is up there and nobody holds the ritual back. */
+export class Below extends Ritual {
+  constructor(g, leg) { super(g); this.below = true; this.k = Math.min(.55, leg.k); this.state = 'free'; this.staged = true; this.t = 0; this.done = {}; const B = g.boss; B.phase = leg.phase; B.hp = B.hpGhost = leg.hp; g.arena.setPhase(B.stage, true); }
+  step(dt) {
+    const g = this.g, B = g.boss; if (g.over) return; this.rite.show(this.k, .5, .3);
+    if (this.staged) { const t = this.t += dt; this.once('hide', 0, () => { B.pos.set(0, 0, -4); B.alt = 30; B.valt = -6; B.seize('scene', 'hop'); }, t); if (t > 1.0 && !this.done.land) { B.valt -= 24 * dt; B.alt = Math.min(B.alt, 13) + B.valt * dt; if (B.alt <= 0) { this.done.land = 1; B.alt = B.valt = 0; B.yaw = B.toPlayer(); B.set('scene', 'pyre'); B.an.t = .8; g.fx.crack(B.pos, 3, 4, B.pal.a); g.fx.dustRing(B.pos, 3); B.burn(B.pos, 1.6, 26); g.audio.boom(1); g.shake(.6); } }
+      this.once('go', 2.6, () => { this.staged = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .6; g.audio.music(B.stage + 1); g.hud.phaseCard('Nobody holds the ritual back', 'Inside the tower'); g.input.flush(); }, t); return; }
+    this.k = Math.min(1, this.k + dt / T().below); if (this.k >= 1) this.leave('full');
+  }
+  hit() { }
+  frame(dt) {
+    const g = this.g, B = g.boss, t = this.et += dt; if (this.out === 'beaten') { this.once('last', 1.5, () => { g.hud.call('With the last of his strength', JADE.a); g.audio.bell(); }); if (t > 1.5) { this.k = Math.min(1, this.k + dt); this.rite.show(this.k, 1, this.k); } return t > 4; }
+    this.once('up', 0, () => { this.k = 1; this.state = 'done'; B.alt = 0; B.vel.set(0, 0, 0); B.seize('scene', 'chant'); this.rite.show(1, 1, 1); g.audio.bell(); g.audio.roar(); g.shake(.6); g.hud.phaseCard('The ritual is complete', 'Azazel'); }); this.once('bye', 1.5, () => B.leave()); if (t < 2.4) g.shake(dt * 1.6); return t > 2.6;
+  }
+  next() { return { boss: 'azazel', arena: 'hall', weak: this.weak }; }
+  cam() { const g = this.g, B = g.boss, P = g.player, d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z).normalize(), s = V(-d.z, 0, d.x); if (this.staged) return { pos: P.pos.clone().addScaledVector(d, 3.6).addScaledVector(s, 1.8).setY(1.7), look: P.pos.clone().lerp(B.pos, .45).setY(this.t < 1.5 ? 2.4 : 1.3), fov: 54, kp: 5 }; return { pos: B.pos.clone().addScaledVector(d, 4.4).addScaledVector(s, 1.4).setY(1.2), look: B.pos.clone().setY(2.2), fov: 54, kp: 3 }; }
+}

@@ -12,12 +12,12 @@ const X = prof([.86, .196], [.94, .184], [1.0, .168], [1.06, .161], [1.12, .164]
 /** point on the coat at an angle (0 front, 90 her left) and height; e: ease */
 export const ring = (a, y, e = 0) => { const S = Math.sin(a), C = Math.cos(a), q = 2 / PW; return [Math.sign(S) * abs(S) ** q * (X(y) + e), y, Math.sign(C) * abs(C) ** q * ((C > 0 ? F(y) : B(y)) + e)]; };
 const SR = prof([.24, .092], [.32, .080], [.42, .070], [.50, .068], [.58, .067], [.68, .060], [.76, .056]);
-function tailored(A, e = 0) { // whole coat before cutting: torso and sleeves in one skin
+function tailored(A, e = 0, slim = 1) { // whole coat before cutting: torso and sleeves in one skin
   const { form, J, sx } = A, up = J.upL, fo = J.foL, ha = J.haL, ax = x => x < fo.x ? [lerp(up.y, fo.y, (x - up.x) / (fo.x - up.x)), lerp(up.z, fo.z, (x - up.x) / (fo.x - up.x))] : [lerp(fo.y, ha.y, (x - fo.x) / (ha.x - fo.x)), lerp(fo.z, ha.z, (x - fo.x) / (ha.x - fo.x))];
   const m = form.clip((x, y) => min(y - .80, A.wx - .005 - abs(x), A.ny + .03 - y))._relax(6).push((x, y) => .020 + e + .010 * Math.exp(-(((abs(x) - sx) / .05) ** 2)) * smooth(1.38, 1.45, y));
   for (let i = 0; i < m.n; i++) { const [x, y, z] = m.v(i), x_ = abs(x), arm = total(m.W[i], ['upL', 'utL', 'foL', 'fwL', 'haL', 'upR', 'utR', 'foR', 'fwR', 'haR']); let p = [x, y, z];
     const t = (1 - smooth(.12, .55, arm)) * smooth(1.45, 1.36, y); if (t > 0) { const r = ring(Math.atan2(x, z), y, e); p = p.map((v, k) => lerp(v, r[k], t)); }
-    const s = smooth(sx + .03, sx + .11, x_); if (s > 0) { const [cy, cz] = ax(x_), dy = y - cy, dz = z - cz, l = Math.hypot(dy, dz) || 1, r = SR(x_) + e; p[1] = lerp(p[1], cy + dy / l * r, s); p[2] = lerp(p[2], cz + dz / l * r, s); } for (let k = 0; k < 3; k++) m.P[i * 3 + k] = p[k]; }
+    const s = smooth(sx + .03, sx + .11, x_); if (s > 0) { const [cy, cz] = ax(x_), dy = y - cy, dz = z - cz, l = Math.hypot(dy, dz) || 1, r = SR(x_) * slim + e; p[1] = lerp(p[1], cy + dy / l * r, s); p[2] = lerp(p[2], cz + dz / l * r, s); } for (let k = 0; k < 3; k++) m.P[i * 3 + k] = p[k]; }
   return m._relax(4);
 }
 /* ---------- thick pieces ---------- */
@@ -34,16 +34,17 @@ const grid = (n, m, f) => Array.from({ length: n + 1 }, (_, i) => Array.from({ l
 const COLLARS = { // [radius, height, how much of the drop at the front it takes] from the neck seam to the free edge
   tall: [[.092, -.012], [.094, .030], [.100, .068], [.110, .102], [.121, .122], [.131, .120]],
   turned: [[.092, -.012], [.094, .022], [.100, .046], [.113, .050], [.128, .026], [.142, -.008]],
+  flat: [[.090, -.012], [.092, .020], [.097, .036], [.108, .034], [.124, .012], [.140, -.018]],
   high: [[.092, -.012], [.096, .034], [.104, .066], [.119, .078], [.136, .062], [.150, .030]],
 };
 /**
  * open(y): half width of the opening, or null for a closed, double-breasted front
- * hem: lowest point of the bodice    sleeve: 'long' | 'rolled'    vee(y): bare chest
+ * hem: lowest point of the bodice    suit: 1 = straight sleeves with a shirt cuff (cuff: its colour), straight trousers and dress shoes instead of boots    sleeve: 'long' | 'rolled'    vee(y): bare chest
  * collar: 'tall' | 'turned' | 'high'    lapel: { y0, y1, w } roll start, notch, width
  * skirt: { front, back, len, flare, tail(q) } or null    mantle: depth of the shoulder cape
  */
 export function hunter(b, A, C, skin, o) {
-  const { J, body, sx, ex, wx, ny } = A, P = MAT.plain, long = o.sleeve === 'long', arm = long ? wx - .030 : ex - .085, open = o.open, hem = o.hem ?? .955, coat = tailored(A), { w } = printer(b, coat, J);
+  const { J, body, sx, ex, wx, ny } = A, P = MAT.plain, long = o.sleeve === 'long', arm = long ? wx - .030 : ex - .085, open = o.open, hem = o.hem ?? .955, slim = o.suit ? .84 : 1, coat = tailored(A, 0, slim), { w } = printer(b, coat, J);
   const tm = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(); tm.geometry.setAttribute('position', new THREE.Float32BufferAttribute(coat.P, 3)); tm.geometry.setIndex(Array.from(coat.I));
   const on = (x, y, d = 0) => { ray.set(V(x, y, .6), V(0, 0, -1)); const h = ray.intersectObject(tm)[0], z = h ? h.point.z : .1, n = V(x * 2.2, .1, .5).normalize(); return V(x, y, z).addScaledVector(n, d); };
   b.mesh(skinPart(A, armF(arm - .05)), { color: skin, mat: 1 });
@@ -53,6 +54,10 @@ export function hunter(b, A, C, skin, o) {
   if (vee) b.mesh(skinPart(A, (x, y, z) => min(bare(x, y, z) + .010, min(y - 1.10, ny + .02 - y))), { color: skin, mat: 1 });
   if (open) { b.mesh(tailored(A, -.010).clip((x, y, z) => min(y - .93, .17 - .065 * smooth(1.28, 1.38, y) - abs(x), ny + .006 - y, z - .01, -bare(x, y, z))), { color: C.vest, inner: C.lining, th: .005, mat: MAT.coat }); for (let y = vee ? 1.135 : 1.40; y > .97; y -= .062) button(on(.010, y, -.009), fwd(.01), .0075); }
   if (!vee) sheet(b, grid(6, 40, (i, j) => { const a = (180 - 360 * j) * DEG; return V(Math.sin(a) * lerp(.079, .073, i), ny + lerp(-.03, .042, i) - .006 * Math.cos(a), Math.cos(a) * lerp(.075, .069, i) + .004 + .006 * i); }), w, C.vest, { th: .005 });
+  if (o.suit) { // straight trousers with a pressed crease, breaking over plain dress shoes
+    b.mesh(trousers({ body: A.form }, { top: 1.0, bot: .062, k: prof([.06, .034], [.14, .026], [.32, .026], [.50, .030], [.70, .030], [.86, .026], [.95, .016], [1.0, .010]) }).push((x, y, z, i, nx, ny, nz) => abs(nx) < .35 ? .006 * smooth(.9, .75, y) * (1 - abs(nx) / .35) : 0), { color: C.legs, inner: C.lining, th: .005, sim: { mat: 0, grow: (x, y) => .008 + .035 * near(y, .13, .07) + .015 * near(y, .52, .10), pin: (x, y) => max(smooth(.90, .96, y), .16), soft: (x, y) => .25 * smooth(.45, .15, y), drop: .2 } });
+    b.mesh(A.form.clip((x, y) => min(.13 - y, y - .05, .30 - abs(x)))._relax(10).push(() => .010), { color: C.vest, th: .004, mat: P }); b.mesh(A.shoes.clip((x, y) => y - .012).push(() => .006), { color: C.boot, mat: P }); b.mesh(A.shoes.clip((x, y, z) => .024 + (z < -.03 ? .010 : 0) - y).push((x, y, z, i, nx, n_, nz) => [0, 0, [nx * .010, 0, nz * .012]]), { color: C.sole, mat: 5 });
+  } else {
   // trousers with room in them, gathered into the boots
   const tr = trousers({ body: A.form }, { top: 1.0, bot: .30, k: prof([.30, .012], [.36, .016], [.42, .028], [.50, .032], [.62, .030], [.80, .028], [.92, .018], [1.0, .010]) });
   b.mesh(tr, { color: C.legs, inner: C.lining, th: .005, sim: { mat: MAT.legs, len: .012, grow: (x, y) => .012 + .05 * near(y, .52, .14) + .07 * near(y, .40, .10), pin: (x, y) => max(smooth(.90, .96, y), smooth(.335, .315, y), .10), drop: .3 } });
@@ -60,10 +65,12 @@ export function hunter(b, A, C, skin, o) {
   const top = o.boot ?? .42, leg = (y0, y1, k) => A.form.clip((x, y, z) => min(y1 + (z > 0 ? .012 : -.006) - y, y - y0, .30 - abs(x)))._relax(16).push(k);
   b.mesh(leg(.06, top, (x, y, z) => .009 + .016 * smooth(.07, .18, y) + .008 * smooth(.25, top, y) + .0045 * Math.sin(y * 210 + Math.atan2(z, abs(x) - .06) * 1.5) * near(y, .135, .055)), { color: C.boot, inner: C.lining, th: .007, mat: P }); b.mesh(leg(top - .062, top + .004, (x, y) => (o.skirt ? .025 : .031) + .05 * (y - top)), { color: C.boot, inner: C.lining, th: .009, mat: P });
   b.mesh(A.shoes.clip((x, y) => y - .012).push(() => .007), { color: C.boot, mat: P }); b.mesh(A.shoes.clip((x, y, z) => min(z - .070 - .12 * abs(abs(x) - .058), y - .02)).push(() => .0115), { color: C.boot, mat: P, th: .004 }); b.mesh(A.shoes.clip((x, y, z) => .030 + (z < -.03 ? .010 : 0) - y).push((x, y, z, i, nx, n_, nz) => [0, 0, [nx * .015, 0, nz * .015]]), { color: C.sole, mat: 5 });
+  }
   // coat
   b.mesh(coat.clip((x, y, z) => min(y - hem, arm - abs(x), abs(x) < .15 ? ny + .010 - y : 1, open && z > 0 && abs(x) < .2 ? abs(x) - open(y) : 1)), { color: C.coat, inner: C.lining, th: .008, sim: { mat: MAT.coat, grow: (x, y) => .055 * near(abs(x), ex - .01, .10) * smooth(sx + .06, sx + .10, abs(x)), pin: x => max(1 - smooth(sx + .05, sx + .10, abs(x)), smooth(arm - .06, arm - .035, abs(x)), .22), soft: x => .15 * smooth(sx + .07, sx + .13, abs(x)) * smooth(arm - .05, arm - .11, abs(x)) } });
   both((s, n) => { const f = J['fo' + n], h = J['ha' + n], tube = (x0, x1, r0, r1, th, c, slant = 0) => sheet(b, grid(5, 35, (i, j) => { const a = j * 35 / 36 * 6.28318, x = lerp(x0, x1, i) + slant * Math.cos(a) * (1 - i), t = clamp((x - ex) / (wx - ex)), r = lerp(r0, r1, i) + .003 * Math.sin(i * 3.14); return V(s * x, lerp(abs(f.y), h.y, t) + Math.sin(a) * r, lerp(f.z, h.z, t) + Math.cos(a) * r); }), w, c, { th, closed: 1, from: [0, f.y, f.z] });
-    if (long) { tube(wx - .118, wx - .026, .0700, .0660, .008, C.edge, .010); for (const x of [.098, .072]) button(V(s * (wx - x), h.y + .0315, h.z + .0680), V(0, .42, .9).normalize(), .0075); } else { tube(arm - .050, arm + .012, .086, .084, .009, C.edge); tube(arm - .022, arm + .020, .080, .080, .008, C.coat); } });
+    if (o.suit) { tube(wx - .034, wx - .016, .0475, .0465, .004, o.cuff); for (const x of [.062, .078, .094]) button(V(s * (wx - x), h.y + .008, h.z - .049), V(0, .1, -1).normalize(), .0055); }
+    else if (long) { tube(wx - .118, wx - .026, .0700, .0660, .008, C.edge, .010); for (const x of [.098, .072]) button(V(s * (wx - x), h.y + .0315, h.z + .0680), V(0, .42, .9).normalize(), .0075); } else { tube(arm - .050, arm + .012, .086, .084, .009, C.edge); tube(arm - .022, arm + .020, .080, .080, .008, C.coat); } });
   if (open) { const { y0, y1, w: lw } = o.lapel, out = y => lw * (y < y1 ? smooth(y0 - .02, y1, y) ** .8 : lerp(1, .52, smooth(y1, y1 + .020, y))); both(s => sheet(b, grid(44, 8, (i, j) => { const y = lerp(y0, 1.452, i), q = open(y) - .004 + j * (out(y) + .004) + .012 * j * near(y, y1 - .01, .04); return on(s * q, y + .016 * j * near(y, y1 - .005, .05), .007 + .010 * Math.sin(Math.PI * min(1, j * .9 + .1)) * smooth(y0, y0 + .08, y)); }), w, C.edge, { th: .007 }));
     if (o.buttons) for (let y = y0 - .035; y > hem + .03; y -= .068) button(on(-open(y) - .020, y, .009), fwd(-open(y))); }
   else { const ed = y => .052 + .062 * smooth(1.18, 1.43, y); sheet(b, grid(40, 12, (i, j) => { const y = lerp(hem + .002, 1.452, i); return on(lerp(-.050, ed(y), j), y, .003 + .007 * smooth(0, .5, j)); }), w, C.coat, { th: .006 }); for (let y = 1.36; y > .98; y -= .078) { button(on(ed(y) - .018, y, .016), fwd(ed(y))); button(on(-ed(y) + .012, y, .012), fwd(-ed(y))); } }
@@ -78,11 +85,11 @@ export function hunter(b, A, C, skin, o) {
     for (let k = 0; k < 7; k++) { Gm = Gm.map((r, i) => r.map((p, j) => { if (k === 0) return p; const e = i === 0 || i === nv, l = r[max(0, j - 1)], q = r[min(nu, j + 1)], m = e ? l.clone().add(q).multiplyScalar(.5) : j === 0 || j === nu ? Gm[i - 1][j].clone().add(Gm[i + 1][j]).multiplyScalar(.5) : l.clone().add(q).add(Gm[i - 1][j]).add(Gm[i + 1][j]).multiplyScalar(.25); return p.clone().lerp(m, e && (j === 0 || j === nu) ? 0 : .5); })); Gm.forEach((r, i) => r.forEach((p, j) => lay(p, off(i / nv, j / nu)))); }
     const at = (v, u, d) => { const a = min(nv - 1e-4, v * nv), i = Math.floor(a), c = min(nu - 1e-4, u * nu), j = Math.floor(c), p = (q, r) => Gm[q][r].clone().lerp(Gm[q][r + 1], c - j); return lay(p(i, j).lerp(p(i + 1, j), a - i), off(v, u) + d); };
     sheet(b, Gm, w, C.edge, { th: .008, from: [0, 1.36, 0] }); sheet(b, grid(3, nu, (i, j) => at(lerp(.90, 1, i), j, .006)), w, C.coat, { th: .005, from: [0, 1.36, 0] }); }
-  return { cloth, folds: paint(A, o, { hem, arm, open }) };
+  return { cloth, folds: paint(A, o, { hem, arm, open }), on, w, sheet: (G, c, q) => sheet(b, G, w, c, q), grid, button, fwd };
 }
 /* ---------- leather work ---------- */
 function paint(A, o, { hem, arm, open }) {
-  const pt = painter(o.seed || 5), { R } = pt, { sx, ex, wx } = A, long = o.sleeve === 'long', two = f => { f(1); f(-1); };
+  const pt = painter(o.seed || 5, o.suit), { R } = pt, { sx, ex, wx } = A, long = o.sleeve === 'long', two = f => { f(1); f(-1); };
   { const t = pt.area('torso'), at = (a, y) => [a / 360 + .5, 1.52 - y], ang = (x, y) => { let lo = 0, hi = 90; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; ring(m * DEG, y)[0] < x ? lo = m : hi = m; } return lo; }, L = (...q) => q.map(([a, y]) => at(a, y));
     two(s => {
       const S = (...q) => L(...q.map(([a, y]) => [a * s, y]));

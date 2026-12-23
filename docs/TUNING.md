@@ -68,6 +68,20 @@ Em `TUNE.ritual`. A vida e as fases usam os mesmos campos de Ômega.
 | `serpent` | 11 m/s, dano 11 | Velocidade, dano e quanto a serpente curva (`turn`, por `turnFor` segundos) |
 | `diff` | 0,4 | Quanto da dificuldade chega à barra |
 | `fall` | 12 | Vida perdida na queda |
+| `below` | 20 s | Quanto a barra leva para encher depois da queda, a partir de zero |
+
+## Azazel
+
+Em `TUNE.azazel`. Vida e fases usam os mesmos campos de Ômega.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `weak` | 0,8 | Vida com que ele chega se Ômega foi vencido |
+| `root` | raio 1,35, atraso 0,66 s, dano 14 | Tentáculos que saem do chão |
+| `vein` | 7,6 m/s, dano 13, curva 2,3 | Veias que seguem os passos |
+| `choke.delay` | 1 s | Tempo até a mão fechar |
+| `choke.tap` | 0,13 | Quanto cada aperto solta; 1 é livre |
+| `choke.drain`, `slam`, `hold` | 5 por segundo, 12, 3,2 s | Dano enquanto segura, dano no fim e duração |
 
 ## White Thunder
 

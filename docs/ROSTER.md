@@ -45,3 +45,9 @@ Um encontro com regras próprias, fora das listas de chefes. O exemplo é `ritua
 3. `task`: uma classe com o objetivo além da vida do chefe e as saídas da luta. O cabeçalho de `src/combat/ritual.js` lista os métodos que o jogo chama. A barra aparece sozinha embaixo da vida do chefe.
 
 Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(ângulo)` tem borda aberta: o herói pode cair e o jogo chama `task.fell()`. O exemplo é `src/world/spire.js`.
+
+Uma batalha pode continuar em outro lugar, com outro chefe: `next()` da `task` devolve `{ boss, arena, drop }` e `Game.shift()` faz a troca, mantendo vida, energia e tempo. Os outros chefes da batalha vão em `then`, para carregarem junto. O exemplo é `src/combat/azazel.js`.
+
+Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem mexer em `boss.js`.
+
+O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.
