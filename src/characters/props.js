@@ -84,6 +84,31 @@ export const PROPS = {
     [box(.038, .055, .070), '#262a34', 4, T(0, .395, 0)], [bar([[0, .40, .02], [0, .408, .11], [0, .375, .19], [0, .325, .245]], .0135), '#4a5162', 4], [new THREE.ConeGeometry(.0135, .07, 5), '#d7dbe6', 4, T(0, .297, .266, 2.55)],
     [bar([[0, .40, -.02], [0, .404, -.09], [0, .378, -.145]], .0145), '#4a5162', 4], [box(.052, .016, .055), '#8b92a6', 4, T(0, .368, -.165, -.55)],
   ]) }),
+  // Retalhadora de Nuvens: a curved steel back, a jade edge scalloped like clouds, a golden dragon that bites the blade, scales on the grip
+  retalhadora: () => { const G = '#d8b25a', D = '#8a6a2e', J = '#7fe6da', W = '#d9fff8', P = '#6b3358', curl = (x, y, z, r, c, m = 4, a = 0) => [new THREE.TorusGeometry(r, r * .34, 5, 12, 4.6), c, m, T(x, y, z, 0, Math.PI / 2, a)], puff = (y, z, r) => [new THREE.SphereGeometry(r * 1.25, 9, 7), G, 4, T(0, y, z * 1.4, 0, 0, 0, [.8, 1, 1])]; const W1 = T(0, 0, 0, 0, 0, 0, [1, 1, 2]); return { w: { y0: .16, y1: 1.02 }, hold: { lo: -.27, hi: 1.02, r: .017, handle: .017 }, geo: build([
+    [gem([[.09, .022, .020, .0058, 0], [.35, .022, .019, .0054, -.004], [.62, .022, .018, .0050, -.006], [.84, .024, .017, .0042, .002], [.95, .022, .014, .0032, .018], [1.02, .001, .001, .0006, .044]]), '#9aa3ac', 4, W1],
+    [gem([[.09, .020, .006, .0070, .006], [.35, .019, .006, .0066, .004], [.62, .018, .006, .0062, .002], [.84, .020, .006, .0052, .010], [.95, .017, .006, .0040, .028]]), J, 7, W1],
+    ...Array.from({ length: 11 }, (_, i) => { const y = .15 + i * .072, z = [.012, .009, .007, .007, .006, .007, .008, .011, .015, .020, .029][i]; return [new THREE.TorusGeometry(.027, .0062, 5, 14, 4.6), W, 7, T(0, y, z * 2, 0, Math.PI / 2, i % 2 ? .3 : -.2)]; }),
+    [cyl(.0165, .0165, .25, 8), P, 0, T(0, -.085, 0, 0, 0, 0, [.85, 1, 1.1])], ...Array.from({ length: 9 }, (_, i) => [new THREE.TorusGeometry(.0172, .0028, 4, 8), '#a2587f', 0, T(0, -.195 + i * .026, 0, Math.PI / 2 + (i % 2 ? .4 : -.4))]), ...[-.175, -.095, -.015].flatMap((y, i) => [curl(i % 2 ? .016 : -.016, y, 0, .019, G), curl(0, y + .032, i % 2 ? -.02 : .02, .016, G, 4, 2)]),
+    [new THREE.SphereGeometry(.027, 10, 8), G, 4, T(0, -.232, 0, 0, 0, 0, [.9, 1, 1])], curl(.026, -.232, 0, .014, D), curl(-.026, -.232, 0, .014, D),
+    // the dragon: skull, jaws around the root of the blade, horns, eyes, the clouds it breathes
+    puff(.058, 0, .034), puff(.040, -.030, .026), puff(.040, .030, .024), puff(.080, -.028, .022), [new THREE.ConeGeometry(.018, .085, 6), G, 4, T(0, .122, -.030, .12)], [new THREE.ConeGeometry(.014, .070, 6), G, 4, T(0, .105, .034, -.35)], [new THREE.ConeGeometry(.009, .052, 5), D, 4, T(0, .070, -.064, -1.1)], [new THREE.ConeGeometry(.007, .040, 5), D, 4, T(0, .120, .058, .9)],
+    ...[-1, 1].flatMap(s => [[new THREE.SphereGeometry(.0075, 7, 5), J, 7, T(s * .026, .072, -.012)], curl(s * .029, .045, .012, .017, D), curl(s * .027, .060, -.034, .012, D, 4, 2)]),
+  ]) }; },
+  // Starcutter: black steel hilt with a ringed pommel and hanging chains, forked guard, a blade of white-blue energy torn near its root
+  starcutter: () => { const K = '#1d2030', S = '#3b4054', B = '#3f9dff', W = '#eaf7ff', link = (x, y, z, i) => [new THREE.TorusGeometry(.011, .0026, 4, 8), '#8b92a6', 4, T(x, y, z, 0, i % 2 ? Math.PI / 2 : 0, .2)]; const W1 = T(0, 0, 0, 0, 0, 0, [1, 1, 1.5]); return { w: { y0: .16, y1: 1.08 }, hold: { lo: -.30, hi: 1.08, r: .018, handle: .017 }, geo: build([
+    [plate([[-.022, .10], [.026, .10], [.030, .17], [.052, .20], [.030, .23], [.046, .29], [.022, .34], [.022, .92], [.014, 1.02], [-.006, 1.085], [-.022, 1.0], [-.022, .36], [-.040, .31], [-.020, .27], [-.030, .20], [-.022, .17]], .0050, .004), B, 7, W1],
+    [plate([[-.011, .11], [.013, .11], [.016, .22], [.011, .40], [.010, .92], [-.002, 1.04], [-.011, .95], [-.012, .24]], .0070, .002), W, 7, W1],
+    [cyl(.017, .018, .27, 8), K, 0, T(0, -.085, 0, 0, 0, 0, [.85, 1, 1.1])], ...Array.from({ length: 7 }, (_, i) => [new THREE.OctahedronGeometry(.009), S, 4, T(.0165, -.19 + i * .034, 0, 0, 0, 0, [.5, 1, 1])]), ...Array.from({ length: 7 }, (_, i) => [new THREE.OctahedronGeometry(.009), S, 4, T(-.0165, -.19 + i * .034, 0, 0, 0, 0, [.5, 1, 1])]),
+    [box(.036, .045, .085), S, 4, T(0, .075, 0)], [box(.030, .022, .17), K, 4, T(0, .060, 0)], ...[-1, 1].flatMap(s => [[new THREE.ConeGeometry(.015, .085, 4), S, 4, T(0, .105, s * .070, s * .45)], [new THREE.ConeGeometry(.013, .065, 4), K, 4, T(0, .030, s * .082, Math.PI - s * .6)], [new THREE.OctahedronGeometry(.013), B, 7, T(s * .020, .075, 0, 0, 0, 0, [.6, 1.2, 1])]]),
+    [cyl(.024, .020, .032, 8), S, 4, T(0, -.232, 0)], [new THREE.ConeGeometry(.023, .075, 4), K, 4, T(0, -.282, 0, Math.PI)], [new THREE.TorusGeometry(.022, .005, 5, 12), S, 4, T(0, -.258, 0, 0, Math.PI / 2)],
+    ...Array.from({ length: 6 }, (_, i) => link(0, -.245 + i * .019, .030 + Math.sin(i / 5 * Math.PI) * .030, i)), ...Array.from({ length: 4 }, (_, i) => link(0, -.262 - i * .019, .004, i)),
+  ]) }; },
+  // Escudo de Metal: a round dished plate, face +z, with a rolled rim, rivets and a boss in the middle
+  buckler: () => { const S = '#9aa4b8', D = '#565e72', face = (pts, c) => [new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 24), c, 4, T(0, 0, 0, Math.PI / 2)]; return { w: { y0: -.25, y1: .25 }, hold: null, geo: build([
+    face([[.001, .052], [.09, .044], [.17, .028], [.245, .002]], S), face([[.245, -.010], [.17, .012], [.09, .028], [.001, .034]], D), [new THREE.TorusGeometry(.245, .016, 6, 28), D, 4], [new THREE.TorusGeometry(.150, .0075, 5, 28), D, 4, T(0, 0, .034)],
+    [new THREE.SphereGeometry(.062, 14, 8), D, 4, T(0, 0, .045, 0, 0, 0, [1, 1, .6])], [new THREE.SphereGeometry(.022, 10, 7), '#c9a24e', 4, T(0, 0, .083)], ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return [new THREE.SphereGeometry(.012, 7, 5), '#c9d2e4', 4, T(Math.cos(a) * .205, Math.sin(a) * .205, .024)]; }),
+  ]) }; },
   // Rifle de Caça: bolt action, walnut stock, short scope
   rifle: () => ({ gun: 1, w: { y0: .5, y1: .86 }, hold: { lo: -.03, hi: .84, r: .018, handle: .018 }, geo: build([
     [box(.034, .20, .052), '#6d4023', 0, T(0, -.19, .045, .20)], [box(.036, .10, .086), '#5d351c', 0, T(0, -.285, .064, .06)], [box(.038, .014, .098), '#2a2226', 0, T(0, -.340, .066, .06)], [cyl(.0165, .020, .13, 8), '#6d4023', 0, T(0, -.045, .012, .42)],
