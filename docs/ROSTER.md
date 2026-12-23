@@ -28,7 +28,15 @@ O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear
 
 ### Skills próprias
 
-`skills`, em `fighter.json`, lista as skills do herói pelo id, por exemplo `["indra", "manto", "passo"]`. Cada uma é uma entrada em `SKILLS`, em `src/combat/skills.js`: nome, botão (usado com o de carregar energia), custo, duração e números do efeito. Uma skill que dura um tempo precisa também de `cast_<id>()`, com o efeito visual da ativação, de uma entrada em `buff` e do clipe indicado em `clip`. O HUD e a tela de equipamentos leem essa lista sozinhos.
+`skills`, em `fighter.json`, lista as skills do herói pelo id, por exemplo `["indra", "manto", "passo"]`. Cada uma é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, botão, custo e números. O HUD, o toque e a tela de equipamentos leem essa lista sozinhos. Há três tipos:
+
+- **Golpe**: tem `art`, no mesmo formato de `src/combat/arts.js`, mais `pal` (cores próprias), `tick` (efeito a cada passo) e `chill` num acerto (congela).
+- **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
+- **Passo**: tem `dist`, `gone`, `safe` e `next`.
+
+`back: 1` pede o direcional para trás, então dois golpes podem dividir um botão. `form` limita a skill a uma forma, e nela toma o lugar da que usa o mesmo botão. `with` exige heróis na equipe. `sick` soma Doença.
+
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
 
 ## Chefe
 

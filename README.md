@@ -73,13 +73,49 @@ O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 tr
 
 ### Skills próprias
 
-Segure **carregar energia** e aperte o botão da skill. Por enquanto só Shinkai tem:
+Segure **carregar energia** (R / LT / L2) e aperte o botão da skill. Onde diz "para trás", puxe também o direcional para trás. No toque, cada skill tem o próprio botão. Supremo e despertar continuam nos botões deles (V e T, ou ▼ e ▲).
 
-| Skill | Botão (com R / LT / L2) | Energia | Efeito |
+**Shinkai**
+
+| Skill | Botão | Energia | Efeito |
 |---|---|---|---|
 | Lâmina de Indra | Golpe leve | 40 | Por 16 s, uma lâmina de raio substitui a katana: +25% de dano, +20% de postura e mais alcance |
+| Cintilação | Golpe forte | 25 | Por 12 s, a esquiva fica invencível por 60% mais tempo |
 | Manto da Tempestade | Agarrão | 35 | Por 14 s, corre 30% e ataca 12% mais rápido, a esquiva custa 40% menos e a estamina volta mais rápido |
 | Passo Trovejante | Esquiva | 14 | Some e reaparece a cerca de 5,6 m na direção do direcional, atravessando o chefe. Sem energia, vira esquiva comum |
+| Absorver Carga | Parry | 0 | Um parry perfeito guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com raio, absorve até golpe que não se apara |
+| Soco da Dualidade | Especial | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
+| Forma Dourada | Despertar | | Golpes leves acertam duas vezes e uma corrente queima quem está a até 3 m |
+| Caça-Relâmpago | Golpe leve | 35 | Só na Forma Dourada: raio disparado por uma mão, até 16 m |
+| Azrael | Golpe forte | 55 | Só na Forma Dourada: seis explosões à queima-roupa |
+
+**Thomas**
+
+| Skill | Botão | Energia | Efeito |
+|---|---|---|---|
+| Chute Doentio | Golpe leve | 20 | Chute que lança longe. +1 estágio de Doença |
+| Inconsciência | Golpe forte | 45 | Por 12 s, +40% de dano; o mundo perde a cor e a aura do inimigo fica visível |
+| Suplex | Agarrão | 15 | Agarra e crava no chão atrás dele. +1 estágio de Doença |
+| Esquiva Doentia | Esquiva | 6 | Salto invencível de cerca de 6,4 m. +1 estágio de Doença |
+| Clareza | Parry | 30 | Por 12 s, janela de parry 50% maior, +35% de dano enquanto o chefe ataca, e desvia sozinho do primeiro golpe |
+| Soco da Dualidade | Especial | 50 | O mesmo do Shinkai |
+
+A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
+
+**Mikhail**
+
+| Skill | Botão | Energia | Efeito |
+|---|---|---|---|
+| Corrente de Vento | Golpe leve | 20 | Empurrão de até 8 m |
+| Tentáculo de Vento | Para trás + golpe leve | 25 | Três chicotadas de até 4 m |
+| Wakaze | Golpe forte | 35 | Avança com uma esfera de vento que explode no contato |
+| Wakaze: Estilo Criogênico | Para trás + golpe forte | 45 | A esfera se estilhaça e congela |
+| Canhão de Aura | Especial | 35 | Esfera de energia disparada de longe |
+| Canhão de Aura Gélido | Para trás + especial | 60 | Raio longo que congela |
+| Dente-de-leão | Agarrão | 40 | Campo de 5,5 m por 12 s: inimigo dentro causa 25% menos dano, sempre sobe quando lançado, e sobe o dobro |
+| Forma Prateada | Despertar | | Esquiva mais longa e barata, corre 20% mais rápido, e o chefe que erra demora a atacar de novo |
+
+**Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
 

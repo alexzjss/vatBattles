@@ -8,9 +8,15 @@
   "skill": "Thunder Step",
   "skills": [
     "indra",
+    "cintila",
     "manto",
-    "passo"
+    "passo",
+    "absorve",
+    "dual",
+    "caca",
+    "azrael"
   ],
+  "form": "dourada",
   "stats": [
     5,
     2,

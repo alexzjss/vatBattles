@@ -6,6 +6,14 @@
   "line": "Long reach. Acid lingers and eats through his guard.",
   "passive": "Heavies leave acid that burns his posture",
   "skill": "Caustic Bloom",
+  "skills": [
+    "chute",
+    "incons",
+    "suplex",
+    "esquivaD",
+    "clareza",
+    "dual"
+  ],
   "stats": [
     2,
     5,

@@ -84,6 +84,9 @@ export class Duel {
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; this.cool['a' + i] = R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; });
   }
 
+  /** Soco da Dualidade: the other hero at his shoulder, step for step */
+  pair(id) { const g = this.g, fig = g.figs[id]; if (fig && !this.p) { g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 1); } }
+
   // ---- ultimate ----
   ult() {
     const g = this.g, P = g.player, B = g.boss; if (P.energy < R.ult.cost) { g.hud.call('The bar must be full', '#d9cfc4', 1); g.audio.ui(2); return false; } if (this.u || this.c || this.r || g.cine || B.dead || B.inv || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst'].includes(B.st) || P.pos.distanceTo(B.pos) > R.ult.range) { g.hud.call('Too far', '#d9cfc4', 1); return false; }
@@ -106,14 +109,17 @@ export class Duel {
 }
 /** another hero drops in for one blow */
 class Partner {
-  constructor(g, id, fig, done) {
+  constructor(g, id, fig, done, twin) {
     this.g = g; this.id = id; this.fig = fig; this.done = done; this.mv = HEROES[id].moves; this.pal = PAL[id]; this.clips = playerClips(this.mv); this.an = new Animator(STANCES[this.mv], STYLE[this.mv]); g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
-    this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, pos: { value: this.pos }, H: { value: HEROES[id] }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, alt: { get: () => this.alt } });
+    this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, pos: { value: this.pos }, H: { value: HEROES[id] }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, alt: { get: () => this.alt } });
+    if (twin) { this.twin = 1; this.follow(); this.an.play(this.clips.dualPunch, { hits: [.5] }); this.puff(); g.audio.vanish(); return; }
     if (this.mv === 'katana') { this.pos.copy(B.pos).addScaledVector(s, 5); this.hit = .34; this.an.play(this.clips.skill); } else if (this.mv === 'spear') { this.pos.copy(B.pos).addScaledVector(d, -1.7); this.alt = 6; this.hit = .42; this.an.play(this.clips.airSlam, { rate: .62 }); } else { this.pos.copy(B.pos).addScaledVector(d, -1.9).addScaledVector(s, .5); this.hit = .4; this.an.play(this.clips.area); } this.face(); this.puff(); g.audio.vanish();
   }
   face() { const b = this.g.boss.pos; this.yaw = Math.atan2(b.x - this.pos.x, b.z - this.pos.z); } puff() { const f = this.g.fx; f.puff(this.pos.clone().setY(this.alt + .9), '#efe9df', 9, 1, 2, .6); f.ring(this.pal.a, this.pos.clone().setY(this.alt + 1), .3, 2, .26, { up: true, face: V(0, 0, 1), w: .2 }); }
+  follow() { const P = this.g.player, d = yawDir(P.yaw); this.pos.copy(P.pos).add(V(d.z, 0, -d.x).multiplyScalar(.95)); this.yaw = P.yaw; }
   step(dt) {
+    if (this.twin) { this.t += dt; if (this.t < .7) this.follow(); if (this.t > 1.15 || this.t < .45 && this.g.player.st !== 'art') this.end(); return; }
     this.t += dt; const g = this.g, B = g.boss, f = g.fx; if (this.t < this.hit) this.face(); if (this.mv === 'spear') this.alt = this.t < this.hit ? 6 * (1 - (this.t / this.hit) ** 2) : 0;
     if (!this.i && this.t >= this.hit) { this.i = 1; const d = this.as.toBoss(), q = this.as; if (this.mv === 'katana') { const a = this.pos.clone().setY(1.2); this.fig.ghost(this.pal.a, .45); this.pos.copy(B.pos).addScaledVector(d, 3.2); for (let k = 0; k < 4; k++) f.bolt(a, this.pos.clone().setY(1.2), k ? this.pal.a : '#ffffff', k ? .05 : .11, .3, .5); g.audio.zap(1); } if (this.mv === 'spear') { f.crack(this.pos, 3, 5, this.pal.a); f.chunks(this.pos, 16, 9); g.addPool(B.pos.clone(), 2.6, 5); g.audio.boom(.9); } if (this.mv === 'sword') { f.tornado(this.pal, B.pos.clone(), 2.4, 5, .8); g.audio.noise(.6, .35, 400, 2600, { Q: 1 }); }
       if (q.strike(62, 12, { heavy: 1, range: 60, hs: .1, arc: { tilt: this.mv === 'spear' ? 1.5 : .1, life: .3 } })) B.react(this.mv === 'sword' ? 'launch' : 'break', d, {}); if (B.st === 'air') g.player.canAir = .9; g.impact(.4, this.pal.hot); }

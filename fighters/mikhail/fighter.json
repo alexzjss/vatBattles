@@ -6,6 +6,16 @@
   "line": "Two chained air-steps and blades that fly.",
   "passive": "Second dodge is free of recovery",
   "skill": "Vacuum Rend",
+  "skills": [
+    "corrente",
+    "tentaculo",
+    "wakaze",
+    "wakazeG",
+    "canhao",
+    "canhaoG",
+    "dente"
+  ],
+  "form": "prateada",
   "stats": [
     4,
     3,
