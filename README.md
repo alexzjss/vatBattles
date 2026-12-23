@@ -129,6 +129,8 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Espada Rubra | Mikhail | Espada média, equilibrada |
 | Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
+| Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
+| Starkiller | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
 O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
@@ -138,6 +140,8 @@ O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhai
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
 | Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+
+O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
 
 **Shinkai** (começa com as três primeiras)
 
