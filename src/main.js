@@ -1,7 +1,7 @@
 import { Game } from './game.js'; import { jump } from './combat/hunts/jump.js';
 const q = new URLSearchParams(location.search), headless = q.has('test');
 /** whatever stops the game is said on the loading page: without this it would sit there for ever */
-const fail = msg => { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === 'load')); document.querySelector('#loadt').textContent = msg; document.querySelector('#load .bar').hidden = true; };
+const fail = msg => { window.__log?.('FALHA: ' + msg); document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === 'load')); document.querySelector('#loadt').textContent = msg; document.querySelector('#load .bar').hidden = true; };
 const NO_GL = 'This browser could not start WebGL 2. Turn on hardware (graphics) acceleration in its settings, restart it, or try an up to date Chrome, Edge or Firefox.';
 window.__boot = 'graphics';
 let g; try { g = window.__game = new Game(document.querySelector('#gl'), { headless }); } catch (e) { fail(NO_GL); throw e; }

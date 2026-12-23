@@ -28,16 +28,23 @@
   <section id="end" class="scr veil"><h1 id="et"></h1><p id="es"></p><dl id="ed"></dl><div class="menu" id="em"></div></section>
 </div>
 <script>
-// Runs on its own, before the game: if loading stops, the page says where, so that a photo of the screen is enough to find out why.
+// Runs on its own, before the game: a log of the loading, on the screen, so that a photo of it is enough to find out why it stopped.
 (function () {
-  var errors = [], note = function (m) { if (errors.length < 3 && m) errors.push(String(m).slice(0, 160)); };
-  addEventListener('error', function (e) { note(e.message); }, true); addEventListener('unhandledrejection', function (e) { note(e.reason && (e.reason.message || e.reason)); });
-  var last, still = 0, timer = setInterval(function () {
+  var box = document.createElement('pre'), t0 = performance.now(), step = '', since = t0, errors = 0;
+  box.id = 'boot'; box.setAttribute('aria-label', 'Registro do carregamento');
+  box.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;max-height:38%;overflow:hidden;margin:0;padding:10px 14px;background:#000d;color:#9f9;border:1px solid #9f96;font:14px/1.45 Consolas,monospace;white-space:pre-wrap;word-break:break-word;text-align:left;text-transform:none;letter-spacing:0';
+  document.querySelector('#load').appendChild(box);
+  var log = window.__log = function (m) { if (box.childNodes.length > 14) box.removeChild(box.childNodes[3]); /* the first three lines stay: who and what */ box.appendChild(document.createTextNode('[' + ((performance.now() - t0) / 1000).toFixed(1) + 's] ' + String(m).slice(0, 220) + '\n')); };
+  log('Tire uma foto desta caixa se o jogo não abrir.');
+  log((navigator.userAgent.match(/(Windows NT [\d.]+|Mac OS X [\d_]+|Linux|Android [\d.]+|(OPR|Edg|Firefox|Chrome|Version)\/\d+)/g) || []).join(' ') + ' | tela ' + innerWidth + 'x' + innerHeight);
+  try { var c = document.createElement('canvas').getContext('webgl2'); if (!c) log('WebGL 2: NÃO DISPONÍVEL'); else { var d = c.getExtension('WEBGL_debug_renderer_info'); log('WebGL 2: ok | ' + c.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : c.RENDERER)); var l = c.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } } catch (e) { log('WebGL 2: erro ' + e.message); }
+  Object.defineProperty(window, '__boot', { configurable: true, get: function () { return step; }, set: function (v) { step = v; since = performance.now(); log('etapa: ' + v); } });
+  addEventListener('error', function (e) { if (errors++ < 4) log('ERRO: ' + (e.message || ('não carregou ' + ((e.target && (e.target.src || e.target.href)) || '').slice(-60)))); }, true);
+  addEventListener('unhandledrejection', function (e) { if (errors++ < 4) log('ERRO: ' + ((e.reason && (e.reason.message || e.reason)) || e.reason)); });
+  var next = 10, timer = setInterval(function () {
     if (window.ready) return clearInterval(timer);
-    var at = window.__boot || 'program not started'; still = at === last ? still + 1 : 0; last = at;
-    var bar = document.querySelector('#load .bar'), text = document.querySelector('#loadt'); if (bar.hidden || (still < 20 && !errors.length)) return; // already explained, or still moving
-    var browser = (navigator.userAgent.match(/(OPR|Edg|Firefox|Chrome|Version)\/\d+/g) || []).join(' ');
-    text.textContent = 'Loading is stuck. Send a photo of this screen. Stopped at: ' + at + '. ' + browser + '. ' + (errors.join(' | ') || 'No error reported. Try reloading with Ctrl+F5 or turning extensions off.');
+    var still = (performance.now() - since) / 1000; if (still < 10) { next = 10; return; }
+    if (still >= next) { next += 15; log(step ? 'PARADO há ' + Math.round(still) + 's em: ' + step : 'O PROGRAMA DO JOGO NÃO INICIOU (' + Math.round(still) + 's). Tente Ctrl+F5 ou desligar extensões.'); }
   }, 1000);
 })();
 </script>
