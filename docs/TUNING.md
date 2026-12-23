@@ -13,7 +13,7 @@ Tudo fica em `src/combat/tuning.js`. Tempos em segundos, distâncias em metros.
 | `parry.riposteWindow` | 1,0 | Tempo para a riposta |
 | `boss.tell` | 0,44 | Antecedência do brilho dourado |
 
-A dificuldade multiplica a janela: Acolyte 1,45, Duelist 1, Executioner 0,72. Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
+A dificuldade multiplica a janela: Easy 1,45, Medium 1, Hard 0,72 (no código: Acolyte, Duelist, Executioner). Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
 
 Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em `src/anim/bossClips.js`.
 
@@ -190,9 +190,13 @@ Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância d
 
 ## White Thunder
 
-Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
+Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Charlie. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
 
-### Slash
+### Trent nas ruínas
+
+`TUNE.keep`. `ward`: `cut` é quanto do dano passa pela defesa, `wear` o dano que a gasta inteira, `parry`, `fin` e `choke` o que vale cada um, `open` os segundos em que ele fica aberto e `back` para onde a barra volta se um anel falhar. `aid` são os segundos entre duas ajudas de Cronos, por fase. `crack`, `shade` e `wave` são as três ajudas, e `beat` o anel de cada herói.
+
+### Charlie
 
 Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 

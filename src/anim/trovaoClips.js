@@ -40,8 +40,8 @@ export const trovaoClips = {
   yield: c([K(0, { ...armedPose(bossClips.recoil.K[0].p) }), K(.4, { h: [0, .66, -.10], s: [24, 0, 0], hd: [20, 0, 0], L: [.10, 1.06, .26] }), K(1.4, { h: [0, .56, 0], RF: [-.16, 0, -.34, -10, 50], LF: [.16, 0, .22, 6, 0], R: [-.28, .84, .36], w: [.05, -.99, .1] }), K(2.2, {}), K(2.7, { ...TS, hd: [-10, 0, 0] }), K(6, {})], { blend: .06 }),
 };
 for (const n of ['recoil', 'broken', 'execHit', 'phase', 'die', 'hop', 'clash']) trovaoClips[n] = { ...bossClips[n], K: bossClips[n].K.map(k => ({ ...k, p: armedPose(k.p) })) };
-/** what Slash does while his rider's clip runs */
-export const slashMoves = {
+/** what Charlie does while his rider's clip runs */
+export const charlieMoves = {
   maul: moves([[0, {}], [.42, { pitch: -16, y: .25, legs: -.2, spin: 26 }], [.62, { pitch: -4, y: -.12, legs: 1.3, spin: -28, fwd: .5 }, 1], [.86, { legs: .2, spin: -34 }], [1.06, { legs: 1.3, spin: 26, fwd: .6 }, 1], [1.6, { reach: -.32, np: 32, hp: -12, legs: 0, spin: 0, y: .3, jaw: .8, fwd: -.2 }], [1.80, { jaw: 1.15 }], [1.86, { reach: .75, np: -34, hp: -6, y: -.15, jaw: .05, pitch: 10, fwd: .6 }, 1], [2.25, { jaw: .2 }], [2.75, { ...{ reach: 0, np: 0, hp: 0, y: 0, jaw: 0, pitch: 0, fwd: 0 } }]]),
   tail: moves([[0, {}], [.7, { spin: 62, tail: -.7, y: -.25, roll: 10 }], [.98, { spin: -200, tail: 1.2, y: -.45, roll: -14 }, 1], [1.4, { spin: -340, tail: .3, roll: 0, y: -.2 }], [1.85, { spin: -360, tail: 0, y: 0 }]]),
   volley: moves([[0, {}], [.5, { y: .5, lift: .35, reach: -.15, np: 14 }], [1.35, { np: 30, jaw: .5, reach: -.3 }], [1.75, { reach: .35, np: -14, jaw: 1.2 }, 1], [2.2, { jaw: .5 }], [2.6, { reach: 0, np: 0, jaw: 0, y: 0, lift: 0 }]]),

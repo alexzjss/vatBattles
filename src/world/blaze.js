@@ -14,6 +14,7 @@ export class Blaze extends Parlor {
   setPhase(n, instant) { if (!this.built) return super.setPhase(2, true); this.stage = n; super.setPhase(2, instant); }
   resetTower() { super.resetTower(); this.lamps.forEach(m => { m.visible = false; }); this.setPhase(0, true); this.on = 0; this.k = 0; this.fire = 1; this.moon = 0; this.salts.forEach(s => { s.hp = 0; s.k = 0; }); this.tiles?.forEach(t => { t.up = true; t.m.position.set(t.x, ROOM.h, t.z); t.m.rotation.set(0, 0, 0); }); }
   /** the piece of ceiling over a place, if it is still there; otherwise the nearest one */
+  props() { return [...super.props().filter(m => !this.lamps.includes(m) && m !== this.lantern), ...this.tiles.flatMap(t => t.m ? [t.m] : []), this.flames]; }
   over(p) { return this.tiles.filter(t => t.up).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; }
   update(dt) {
     super.update(dt); this.roof.visible = false; const e = this.eye; for (const t of this.tiles) t.m.visible = t.up && (!e || e.y < ROOM.h - .05); this.flames.material.uniforms.k.value = 1; this.shaft.material.uniforms.k.value = damp(this.shaft.material.uniforms.k.value, this.moon, 2, dt); this.shaft.visible = this.shaft.material.uniforms.k.value > .01;
