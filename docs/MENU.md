@@ -1,16 +1,24 @@
 # Menu
 
-Título, menu principal, capítulo (Campaign) ou modo (Duel), personagens, equipamentos, luta. Training vai direto aos personagens. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
+Título, menu principal, capítulo (Campaign) ou modo (Duel), personagens, equipamentos, luta. No Duel há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
 
 ## Modos
 
 `MODES`, em `front.js`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.
 
-A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro de cada lista começa. Em luta, `game.reserve` são os heróis de pé que esperam: eles aparecem como parceiros e entram, em ordem, quando o atual cai (`tagIn`). Entre chefes, `enter` mantém a vida e devolve `REST` pontos.
+A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids], stage }`. O primeiro de cada lista começa. Em luta, `game.reserve` são os heróis de pé que esperam: eles aparecem como parceiros e entram, em ordem, quando o atual cai (`tagIn`). Entre chefes, `enter` mantém a vida e devolve `REST` pontos.
+
+## Duel: chefes e cenários
+
+Com `anyBoss`, a lista de chefes é tudo o que está em `BOSSES` (`bosses.js`), menos o boneco e as entradas com `part: 1` (trechos de batalha sem chefe próprio: os guardas da cidade e a casa de Kansas). Um chefe novo aparece sozinho. O que ele precisar de figuras (parceiros, civis) vai em `then`. Num duelo, vencer o chefe encerra a luta, mesmo que a batalha dele continue com outro.
+
+Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cenário novo aparece sozinho. `setup.stage` troca só o que se vê: as regras continuam na arena do chefe (`game.arena`), e `game.skin` é o cenário mostrado. As peças da arena que a luta usa (sal, cadeiras, estacas, monumentos) são levadas junto, pela lista que a arena devolve em `props()`.
 
 ## Campanha
 
 `src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Os 22 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
+
+A tela de capítulos tem três visuais (`VIEWS`, em `front.js`; o CSS usa `#story[data-view]`), lembrados em `localStorage`, chave `vat-story-view`.
 
 ## Boneco de treino
 
@@ -20,7 +28,7 @@ A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro
 
 `src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
 
-- Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
+- Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-view`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
 - Se o painel for redesenhado, o botão em foco some: chame `game.front.focus(novoBotao, 1)`.
 - O botão em foco recebe o evento `focused`, que sobe até o painel. `inward()` devolve `true` quando Voltar só saiu da lista de itens.
 - A escolha fica em `gear.js` (`loadout`, `equip`) e é lembrada entre visitas (`localStorage`, chave `vat-gear`).

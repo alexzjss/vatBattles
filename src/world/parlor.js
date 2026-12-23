@@ -70,6 +70,8 @@ export class Parlor extends Arena {
   take(p) { const L = this.chairs.filter(c => !c.userData.away && !c.userData.head).sort((a, b) => a.position.distanceTo(p) - b.position.distanceTo(p)); if (L[0]) L[0].userData.away = 1; return L[0]; }
   scatter(near, all) { const R = Math.random; for (const c of this.chairs) { if (c.userData.away || !all && !near(c.position)) continue; const s = Math.sign(c.position.x || R() - .5), z = clamp(c.position.z * 1.5 + (R() - .5) * 4, -9.6, 9.6); this.toss(c, V(s * (6.7 + R() * .4), .28, z), new THREE.Euler((R() < .5 ? -1 : 1) * 1.5, R() * TAU, (R() - .5) * .6), .6 + R() * .4, 1.2 + R() * 1.4, R() * .16); } }
   /** n: 0 whole, 1 snapped in two, 2 nothing left in the middle */
+  /** what the fight uses, carried along when a duel is seen elsewhere (game.setArena) */
+  props() { return [...this.salts.map(s => s.m), ...this.chairs, ...this.lamps, ...this.halves, this.lantern]; }
   setPhase(n, instant) {
     this.phase = this.target = n; const [A, B] = this.halves, away = [[B, V(6.75, .55, 1.6), new THREE.Euler(0, .1, 1.25)], [A, V(-6.75, .55, -5.6), new THREE.Euler(0, 3.0, -1.25)]]; if (instant) { G.uPhase.value = 0; G.uCrack.value = 0; }
     for (let i = 0; i < n; i++) if (!away[i][0].userData.away) this.toss(...away[i], instant ? .001 : .75, 1.5); if (n) this.scatter(p => p.z > -.4, n > 1); if (n === 1 && !A.userData.away) A.rotation.x = .05; const pile = [{ cx: 7.0, cz: 1.6, x: .75, z: 2 }, { cx: -7.0, cz: -5.6, x: .75, z: 2 }];

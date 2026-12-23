@@ -56,18 +56,18 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Menu | Modo | Heróis | Chefes |
 |---|---|---|---|
 | Campaign | Capítulos, na ordem | até 3 | o do capítulo |
-| Duel | Duel | 1 | 1 |
+| Duel | Duel | 1 | 1, qualquer um do jogo (inclusive os das batalhas), no cenário que escolher |
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
-| Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Training | Treino | 1, não cai | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
+| Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
-O caminho é título, menu, capítulo ou modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+O caminho é título, menu, capítulo ou modo, personagens, cenário (só no Duel), equipamentos, luta. A tela de capítulos tem três visuais, Codex, Trail e Posters, trocados pelos botões no alto ou com Q ou RB/R1. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Arte
 
