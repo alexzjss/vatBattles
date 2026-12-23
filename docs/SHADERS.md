@@ -35,6 +35,19 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro).
 
+## Energia e explosões
+
+`src/vfx/power.js` guarda tudo que é energia e é somado a `VFX`.
+
+- **Tinta em vez de luz.** Efeitos grandes usam a mistura `paint`: cobrem o que está atrás em vez de somar luz, senão somem na arena clara. O alfa vai a zero, e por isso o contorno não os desenha.
+- `dome()` é a explosão em cúpula, `aura()` o ki em camadas (nível 2 na transformação), `ray()` e `orb()` feixes e esferas, `hitMark()` o impacto por elemento em três tamanhos, `rush()` o fundo de energia dos closes.
+- `scar()` deixa crateras, queimaduras, cortes e sulcos por 26 s, no máximo 24. `fx.noScars` desliga em arenas que se movem.
+- `storm()` escurece o céu e colore o cenário (`post.tint`). `src/vfx/gust.js` guarda o vento que empurra roupa e cabelo.
+- `warm()` compila os shaders na tela de carregamento. Um efeito novo entra ali, senão trava na primeira vez.
+- `fx.low` (qualidade Low) usa uma cúpula só e menos camadas.
+
+**Quadros de impacto.** `post.mode` escolhe: 0 alto contraste, 1 silhueta em duas cores, 2 traços de tinta, 3 negativo. A silhueta usa a profundidade e retira o chão por conta, porque ele é um plano.
+
 ## Dobras desenhadas
 
 Roupas costuradas usam os materiais 11 (tronco e mangas), 12 (pernas) e 13 (capa). O shader desenrola a peça em uma faixa (ângulo em volta do membro por altura) e lê `folds.webp`: vermelho é sombra, verde é traço de nanquim. A cor continua sendo a da peça. A sombra desses materiais é de pintor: pano claro fica cinza, pano escuro fica quase preto.

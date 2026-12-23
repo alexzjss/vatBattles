@@ -45,6 +45,21 @@ const shared = (k, S) => ({
   retreat: { hits: [{ t: .18, dmg: 24 * k, post: 4, react: 'poke', ...S.retreat }], cancel: .4, reach: 1.2, back: 7.5, next: 1 },
   chase: { hits: [], cancel: 9 }, airSlam: { hits: [], cancel: 9 },
 });
+/** four light blows and a heavy one: each hero ends his string his own way, whatever he carries */
+const FINALE = {
+  shinkai: (k, S) => ({ ki: 1, clip: 'finale', name: 'Afterimage', reach: 3.2, cancel: 1.22, inv: [.40, .62], hits: [{ t: .46, dmg: 34 * k, post: 6, react: 'break', heavy: 1, hs: .10, ...S.l3 }, { t: 1.02, dmg: 54 * k, post: 8, react: 'blast', heavy: 1, hs: .15, range: 9 }], ev: [
+    [.10, (P, g, B, f) => { f.glint(P.tip(), P.pal.hot, 1.3); g.audio.tone(1800, 2300, .3, .10, 'sine', { wet: .8 }); }],
+    [.455, (P, g, B, f) => { const d = P.toBoss(), a = P.chest(); for (let i = 0; i < 4; i++) P.fig.ghost(i % 2 ? P.pal.b : P.pal.a, .3 + i * .08); P.far = near(P, B) > 5; }],
+    [.48, (P, g, B, f) => { if (P.far) return; const d = P.toBoss(), a = P.chest(), L = near(P, B); P.pos.addScaledVector(d, L + 2.3); const r = Math.hypot(P.pos.x, P.pos.z), lim = g.arenaR - .7; if (r > lim) { P.pos.x *= lim / r; P.pos.z *= lim / r; } const b = P.pos.clone().setY(1.2); for (let i = 0; i < 4; i++) f.bolt(a, b, i ? P.pal.a : '#ffffff', i ? .05 : .13, .28 + i * .04, .5); f.scar('cut', B.pos, 2.6, P.pal, P.yaw); f.speedLines(a, d, P.pal.a, 14); g.audio.zap(1); P.trail.clear(); }],
+    [1.0, (P, g, B, f) => { const c = B.pos.clone(); for (let i = 0; i < 5; i++) f.bolt(c.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), c.clone().add(V(rand(-.6, .6), .05, rand(-.6, .6))), i % 2 ? P.pal.a : '#ffffff', .13, .32, 1.1); f.burst(B.rig.world('chest'), P.pal, 1.7); f.crack(c, 2.6, 4, P.pal.a); g.audio.thunder?.(.7); g.shake(.4); }]] }),
+  mikhail: (k, S) => ({ ki: 1, clip: 'finale', name: 'Rising gale', reach: 3, cancel: 1.12, hits: [{ t: .32, dmg: 18 * k, post: 3, react: 'light', ...S.l1 }, { t: .50, dmg: 18 * k, post: 3, react: 'light', ...S.l2 }, { t: .82, dmg: 52 * k, post: 9, react: 'blast', heavy: 1, hs: .14, ...S.l4 }], ev: [
+    [.30, (P, g, B, f) => f.arc(P.pal, P.at(.7), P.yaw, .3, 2.6, .34)], [.48, (P, g, B, f) => f.arc(P.pal, P.at(1.2), P.yaw, -.3, 3.0, .34, -1)],
+    [.80, (P, g, B, f) => { const c = B.pos.clone(), d = P.toBoss(); f.tornado(P.pal, c, 2.6, 6, .9); for (let i = 0; i < 6; i++) f.arc(P.pal, c.clone().setY(.4 + i * .42), i * 1.2, rand(-.3, .3), 1.8 + i * .28, .42, i % 2 ? 1 : -1); f.burst(B.rig.world('chest'), P.pal, 1.6); f.dustRing(c, 3.2); f.scar('cut', c.addScaledVector(d, .6), 2.2, P.pal, P.yaw); g.audio.noise(.7, .35, 300, 2800, { Q: 1, wet: .5 }); g.shake(.35); }]] }),
+  thomas: (k, S) => ({ ki: 1, clip: 'finale', name: 'Rotten ground', reach: 3, cancel: 1.10, hits: [{ t: .60, dmg: 50 * k, post: 11, react: 'break', heavy: 1, hs: .15, ...S.l4 }, { t: .82, dmg: 40 * k, post: 6, react: 'blast', heavy: 1, hs: .08, range: 5 }], ev: [
+    [.20, (P, g, B, f) => { f.ring(P.pal.a, P.pos, 3, .3, .34, { w: .12 }); f.puff(P.pos, P.pal.b, 4, .9, 1.2, 1.6); }],
+    [.59, (P, g, B, f) => { const c = B.pos.clone(); f.crack(c, 4, 6, P.pal.a); f.dustRing(c, 3.6); f.chunks(c, 18, 9); g.audio.boom(1); g.shake(.5); }],
+    [.80, (P, g, B, f) => { const c = B.pos.clone(); f.burst(c.clone().setY(1), P.pal, 1.8); f.pillar(c, P.pal, 1.1, 8, .6); for (let i = 0; i < 26; i++) f.nrm.emit({ p: c.clone().setY(.1), v: V(rand(-3.4, 3.4), rand(6, 14), rand(-3.4, 3.4)), life: rand(.6, 1.1), s: rand(.10, .26), s1: .04, g: 19, d: .4, c: i % 3 ? P.pal.a : P.pal.b, t: 1, floor: true }); g.addPool(c, 2.2, 4.5); g.audio.noise(.7, .35, 1800, 300, { Q: 1 }); }]] }),
+};
 const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead = (P, d) => P.pos.clone().addScaledVector(yawDir(P.yaw), d);
 /** moves that belong to the hero, whatever he carries: names and costs in gear.js. Shinkai's Thunder Step is older than this table and lives in player.js (skillStep) */
 const OWN = {
@@ -60,5 +75,5 @@ const OWN = {
     windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
 /** every art of hero id with style mv */
-export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...OWN[id] });
+export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...(FINALE[id] ? { finale: FINALE[id](K[mv], SHAPE[mv]) } : {}), ...OWN[id] });
 export { near, ahead };

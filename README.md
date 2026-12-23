@@ -28,7 +28,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
 | Supremo (energia cheia) | Direcional ▼ | ▼ | V |
-| Despertar (vida baixa ou energia cheia) | Direcional ▲ | ▲ | T |
+| Transformação de Shinkai e Mikhail (vida baixa ou energia cheia) | Direcional ▲ | ▲ | T |
 | Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
@@ -46,7 +46,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
 | Charge (segure), Grab | Carregar energia e agarrar |
 | Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
-| Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
+| Ultimate, Transform, Partner 1 e 2 | Supremo, transformação (Shinkai e Mikhail) e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
 ## Modos
@@ -80,6 +80,7 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 | Leve, leve, lado + pesado | Rasteira |
 | Leve x3, pesado | Arremessa. Esquiva quando o anel aparecer persegue e rebate, até 3 vezes |
 | Leve x3, trás + pesado | Tempestade de cortes |
+| Leve x4, pesado | Final próprio do herói: Shinkai atravessa o chefe e o raio cai depois, Mikhail corta três vezes e solta um tornado, Thomas racha o chão e abre um gêiser de ácido |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 
 ### Um chefe que aprende
@@ -91,6 +92,10 @@ Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o che
 Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a abertura e com a vida cheia. Vale para todos os chefes, inclusive no meio de uma sequência de oponentes.
 
 ### Skills e equipamentos
+
+**Transformação.** Shinkai vira Forma Dourada e Mikhail, Forma Prateada, cada um com sua cena: olhos, energia juntando, estouro e pose. O chefe espera, e um botão de ataque pula direto para o estouro. Thomas não tem transformação.
+
+Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
