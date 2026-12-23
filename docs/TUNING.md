@@ -278,3 +278,19 @@ Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale p
 | `leave` | 3,6 | Distância que fecha o cartão |
 | `read` | 14 | Tempo máximo do cartão aberto |
 | `skip` | 0,9 | Tempo segurando o botão para pular |
+
+## Appel-Kai
+
+`parade`, em `tuning.js` (primeira parte, o desfile).
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `speed` | 2,1 | Metros que o carro anda por segundo |
+| `move`, `aim`, `first` | 0,5 / 1,6 / 3,2 | O atirador se posicionando; do anel ao tiro; o mesmo no tiro de aviso |
+| `reach` | 1,35 | Distância do ponto marcado que ainda vale |
+| `shot`, `club`, `black` | 0,15 / 0,10 / 0,34 | Parte da vida da regente que cada golpe tira |
+| `mend` | 0,1 | Quanto ela recupera a cada emboscada vencida |
+| `bullet` | 14 | Dano no herói que leva a bala sem aparar |
+| `threat`, `calm` | 3 / 7 | Tempo para parar quem chegou ao carro; intervalo entre essas investidas |
+| `crossfire` | 9,5 | Segundos entre tiros durante uma emboscada |
+| `ring`, `patience` | 0,95 / 9 | Cada anel do tiro negro; quanto ele segura o tiro |

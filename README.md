@@ -327,6 +327,18 @@ No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrot
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
+### Appel-Kai (em construção)
+
+Capítulo 14, ainda fora da campanha (`foe: null`): por enquanto só existe a primeira parte, registrada em `MODES` como `appelkai` (`FOE=procession` no robô). Velmara, Ysolde e o brasão dos três arcos são inventados.
+
+**O desfile.** A regente segue num carro aberto até a prefeitura e o herói a escolta; a barra Regent é a vida dela.
+
+- **Tiros dos telhados:** um anel dourado marca o ponto entre o atirador e o carro. Fique nele e apare quando o anel fechar: a bala volta. O primeiro é um tiro de aviso.
+- **Possuídos:** homens de olhos negros saem da multidão e o carro para. São derrubados, não mortos. Quem vai até o carro é parado por qualquer golpe.
+- **O tiro negro:** na escada da prefeitura, segure a linha e acerte dois de três anéis, um botão para cada.
+
+Quem perde depois da metade da avenida pode recomeçar dali. O cenário é `src/world/kai.js` (a rua corre por baixo do carro), a batalha é `src/combat/parade.js` e os números estão em `TUNE.parade`.
+
 ## Caminhadas
 
 Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. No capítulo 7, só a primeira parte (a ponte) tem caminhada: o céu e as ruínas continuam direto da luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
