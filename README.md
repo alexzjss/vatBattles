@@ -24,6 +24,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Especial (40 de energia) + direção | RB | R1 | Q ou I |
+| Habilidades equipadas (Mikhail) | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
+| Mirar com o rifle (segure ou toque); golpe leve atira | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
 | Supremo (energia cheia) | Direcional ▼ | ▼ | V |
@@ -44,6 +46,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge, Special | Ações de combate; segure Heavy para carregar |
 | Charge (segure), Grab | Carregar energia e agarrar |
+| Ícones de habilidade e rifle (Mikhail) | No lugar de Special. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
@@ -71,6 +74,23 @@ O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 tr
 | Especial parado, para frente, lado ou trás | Quatro especiais por herói |
 
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+
+Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Pesados, finalizações e habilidades têm o efeito completo.
+
+### Mikhail e os equipamentos
+
+Na tela de equipamentos, Mikhail leva 3 habilidades, 1 supremo, 1 arma principal e até 3 acessórios. Shinkai e Thomas ainda usam os quatro especiais por direção.
+
+| Item | Efeito |
+|---|---|
+| Passo do Cão-de-Caça (25) | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
+| Dente-de-Leão (40) | Vento na lâmina por 12 s: mais rápido e mais forte |
+| Lâmina de Vento (30) | Lâmina atirada que persegue o chefe |
+| Wakaze (supremo, 100) | Esfera de vento e investida. Se acertar, vira cena; se o chefe escapar, metade da energia volta |
+| Espada Rubra (arma) | Espada média com lâmina de rubi |
+| Rifle de Caça (acessório) | Mira livre por cima do ombro, 8 s entre tiros, quase o dobro na cabeça |
+
+Os itens e seus números estão em `src/combat/gear.js`, e o que cada um faz em `src/combat/kit.js`.
 
 Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de energia. Lançar só funciona com a postura do chefe abalada. Um combo longo demais faz o chefe escapar com uma explosão. Os números estão em `src/combat/arts.js` (`RULES`) e `src/combat/tuning.js`.
 
