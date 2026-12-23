@@ -36,7 +36,7 @@ export class Approach {
     if (z < 4.5 && !this.gone_) { this.seen = (this.seen || 0) + dt; const u = this.seen; g.arena.window(u < 3.4, u < 1.2 ? lerp(-1.4, 0, smooth(0, 1.2, u)) : 0); this.once('look', 0, () => g.audio.tone(49, 47, 2.6, .20, 'sine', { a: .8, wet: .6 })); if (u > 3.4) { this.gone_ = 1; g.audio.noise(.05, .16, 2600, 900, { Q: 3, wet: .6 }); } }
     if (z < PORCH + .1) { this.at = 0; this.from = P.pos.clone(); g.cine = true; g.hud.cine(true); this.prompt = null; this.seek.end(); this.path.free = true; g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); }
   }
-  use() { if (!this.g.cine) this.seek?.use(); }
+  examine() { if (!this.g.cine) this.seek?.use(); }
   /** straight to the table */
   skip() { const g = this.g; this.at = 0; this.gone = 1; this.prompt = null; this.seek.end(); g.cine = true; g.hud.dark(true); }
   /** through the door. It shuts behind him by itself */

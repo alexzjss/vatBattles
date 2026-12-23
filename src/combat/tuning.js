@@ -12,7 +12,7 @@ export const TUNE = {
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
   // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
   dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
-  player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
+  player: { hp: 100, run: 7.6, accel: 16, hurtInv: .75, turn: 18 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
@@ -44,7 +44,7 @@ export const TUNE = {
   // The House in Kansas. pace: how fast he walks through the wood, as a part of his run. look: seconds of the first view of the house.
   kansas: { pace: .62, look: 3.6 },
   // The walks before a battle. pace, look: as in Kansas. reach: metres from which a thing can be examined; leave: metres that close the card again; read: seconds it stays; skip: seconds the button is held to go straight to the fight.
-  walk: { pace: .62, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
+  walk: { pace: 1, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
   // The Shadow of Evil. echo: seconds until the ghost of a cut repeats it, its damage. roof: seconds between falling pieces by phase, warning, radius, damage. wall: how near the burning walls hurt, how often, how much. lane: the cuts in the dark.
   // light: driven against the burning walls. near: metres, need: seconds there, time: seconds it stays weak (no echoes, damage x frail), again: seconds before it can burn once more.
   shade: { hp: 7600, winAt: .03, steps: [.72, .40], postureDecay: 2.3, strikePosture: .46, rate: [1, 1.08, 1.16], gap: [[.55, .95], [.4, .7], [.25, .5]], brokenFor: 3.6, tell: .40, rift: { r: 2, delay: .7, dmg: 14 }, lane: { w: 1.5, delay: .86, dmg: 14 }, echo: { delay: .62, dmg: 9 }, roof: { every: [[5, 7], [3.6, 5.2], [2.4, 3.8]], delay: 1.15, r: 1.45, dmg: 13 }, wall: { near: .85, every: .75, dmg: 2 }, light: { near: 1.7, need: .45, time: 9, again: 7, frail: 1.3, posture: 16 } },
@@ -52,7 +52,7 @@ export const TUNE = {
   // dark: first and every = seconds until the lantern goes out, by phase; pace = how fast the hero tiptoes; creak = metres he may walk before a board gives him away; tread, stride = his steps; tell = warning; r = reach of the blow; max = longest. back = bar he gets back from a weak team attack.
   // room: what the hero does with the furniture. chair, lamp: damage thrown; v: speed; burn, fire, r: damage per tick, seconds and radius of a broken lamp; shield: spikes a flipped table stops.
   reaper: { hp: 8800, winAt: .22, steps: [.76, .48], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, back: .36, thorn: { r: 1.2, delay: .7, dmg: 14 }, row: { r: .82, delay: .52, step: .055, gap: 1.35, dmg: 13 }, cage: { r: 2.3, delay: 1.05, dmg: 17 }, chair: { lift: .5, v: 14, dmg: 12 }, room: { chair: 75, lamp: 60, v: 20, posture: 9, burn: 13, fire: 5.5, r: 1.9, shield: 5, cool: .8 },
-    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .42, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
+    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .34, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
   // The Buried Prison. lunge: what comes out of the dark. from: metres away; aim: how long the eyes watch; v: speed. dark: seconds in the dark until it comes (fill), until it leaves by a torch (calm), how far a torch keeps it away (reach) and how long one burns.
   prison: { lunge: { from: 9, aim: .7, v: 13, dmg: 13 }, dark: { fill: 4.4, calm: 1.6, reach: 4.6, burn: 26 } },
   // Module T, the beast. bonds: rushes to turn back before he changes. winAt: where he runs away. ram: aim = seconds he chooses a line, per phase; lock = how long the line stands still; v = speed; snared = damage of the chains; hang = seconds until a broken chain is back. burst: red light out of the floor. rock: what he throws.
@@ -61,7 +61,7 @@ export const TUNE = {
   depths: { hp: 7800, winAt: .04, steps: [.68, .36], postureDecay: 2.1, strikePosture: .46, rate: [1, 1.08, 1.15], gap: [[.6, 1], [.42, .75], [.28, .55]], brokenFor: 3.8, tell: .42, toss: 1.45, crumble: 1.9, fall: 13, grasp: { delay: 1.0, reach: 3.6, tap: .125, slip: .22, hold: 3.6, drain: 4, posture: 26 } },
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
-  escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  escape: { pace: .98, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
   // Castle Machiavelli, the guards. groups: how many wait in the dungeon and how many come down the stair. gapIn: seconds between two of them. The rest as in square.
   castle: { phaseHp: [270], groups: [3, 3], gapIn: 1.8, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1], gap: [[.35, .8]], tell: .46, brokenFor: 1 },
   // The Turnkey. clutch: the hands that take the weapon (at: metres in front of it, r, dmg). grip: damage that makes it let go; back: seconds the weapon takes to return; loosen: posture that costs it.
@@ -71,7 +71,7 @@ export const TUNE = {
   // Bruce. from: metres at which he comes out of the smoke. knife: speed and damage of one. volley: three spears across the floor (w: width, delay: warning in seconds, gap: between two).
   // agouro.alice: her guard is a bar from 1 to 0. light, heavy = what one blow takes, mend = back per second, again = after a missed ring, drift = m/s, rush = seconds between the times he runs to her. grip: first, every = when she strangles everybody, delay = time to leave the ring, tap = one press, hold = seconds until she throws, after = her guard when the hero breaks loose. recoil: a missed ring.
   agouro: { hp: 5600, winAt: .03, steps: [.35], postureDecay: 2.2, strikePosture: .5, rate: [1.0, 1.12], gap: [[.55, .95], [.3, .6]], brokenFor: 3.8, tell: .42, quill: 9, lane: { w: .9, delay: 1.0, dmg: 13 }, alice: { light: .055, heavy: .12, mend: .03, again: .55, drift: 1.5, rush: 7 }, vine: { r: 1.35, delay: 1.0, gap: .28, every: [6.5, 9.5], dmg: 11 }, grip: { first: 13, every: [21, 28], delay: 1.25, tap: .13, hold: 5.5, drain: 3.2, slam: 14, after: .7 }, beat: 1.0, recoil: 7 },
-  flight: { pace: 1.22, chase: 6.0, lead: 9.5, lash: 11, back: 6, every: [1.5, .85], stone: { r: 1.4, delay: 1.0, dmg: 9 }, pit: 10, leap: 8.6, column: { see: 13, delay: 1.05, dmg: 9 } },
+  flight: { pace: .98, chase: 6.0, lead: 9.5, lash: 11, back: 6, every: [1.5, .85], stone: { r: 1.4, delay: 1.0, dmg: 9 }, pit: 10, leap: 8.6, column: { see: 13, delay: 1.05, dmg: 9 } },
   // alkor.skull: idle, drink = share of the bar per second with all four lights burning. take = what one light gives back, dark = seconds it stays out, starved = after all four. blast: r = radius, delay = time to run
   alkor: { hp: 5000, winAt: .03, steps: [.55], postureDecay: 2.0, strikePosture: .5, rate: [1.0, 1.08], gap: [[.6, 1.0], [.4, .75]], brokenFor: 3.8, tell: .42, star: { v: 17, dmg: 8 }, moon: { time: 1.9, dmg: 13 }, bolt: { v: 15, turn: .9, dmg: 9 }, sigil: { r: 1.5, delay: .95, gap: .24, dmg: 13 },
     skull: { first: 9, every: [15, 21], idle: .022, drink: .16, take: .15, dark: 13, starved: 11, energy: 7, back: 30, posture: 34 }, blast: { r: 9.4, delay: 2.7, dmg: 34 } },

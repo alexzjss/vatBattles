@@ -18,7 +18,7 @@ export const Techniques = {
   cancel() { if (this.awake <= 0 && !this.spend(R.cost.cancel)) return false; const f = this.g.fx; f.ring('#ffffff', this.chest(), .2, 1.9, .24, { up: true, face: this.toBoss(), w: .14 }); this.fig.ghost('#ffffff', .3); this.g.audio.tone(700, 1500, .12, .16, 'triangle'); this.g.hud.call('Cancel', '#ffffff', 1); return true; },
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
-  stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.use?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
+  stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
