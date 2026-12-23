@@ -1,5 +1,7 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
-import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js';
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
+/** the dummy stands upright, arms a little away from the body */
+const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
   cronos: {
     attacks: ATTACKS, clips: bossClips, stance: BS, style: { freq: 1.35, stride: .4, lean: 10 }, tune: {}, opener: [[], ['leap', 'flurry'], ['dial', 'vanish']], special: 'dial', fallback: 'lunge', aura: [1.5, .18, .75], warm: '#ffb08a', eye: 1.75, arena: 'courtyard',
@@ -12,6 +14,11 @@ export const BOSSES = {
   trovao: {
     attacks: TROVAO_ATTACKS, clips: trovaoClips, stance: TS, ride: RIDE, rideFrom: 1, spared: 1, beast: slashMoves, style: { freq: 1.5, stride: .4, lean: 11 }, tune: TUNE.trovao, opener: [[], ['charge', 'breath']], special: 'judgement', fallback: 'storm', counter: ['step', 'talon', 'storm'], aura: [1.1, .85, .4], warm: '#ffe6a8', eye: 1.95, wide: 1.75, arena: 'babel', blade: 1, storm: 1,
     title: 'The Sky Dragon', vs: '#6b4a12', phases: [['Tower of Babel', 'The White Dragon Dagger'], ['Slash answers his call', 'Rider and Dragon']], win: ['The storm breaks', 'White Thunder lowers the dagger. Slash carries him up to the Golden City.'], lose: ['The tower stands', ['Alone he stays close. Parry the gold glints of the dagger and dodge the red circle when he leaps.', 'On Slash, claws and jaws can be parried. The tail cannot: dodge it. A line across the terrace means a dive or a beam.', 'When he calls the lightning from the saddle, watch the floor lines and dodge across them.']],
+  },
+  /** training only: it takes every blow and never answers (still) */
+  dummy: {
+    still: 1, attacks: {}, clips: { ...bossClips, intro: clip(DS, [K(0, {}), K(1, {})]) }, stance: DS, style: { freq: 1, stride: .3, lean: 2 }, tune: { phaseHp: [6000], gap: [[1, 1]], rate: [1] }, opener: [[]], aura: [0, 0, 0], warm: '#ffe0b0', eye: 1.7, arena: 'courtyard',
+    title: 'Practice post', vs: '#5a3d22', phases: [['Training', 'Straw and wood']], win: ['Practice over', ''], lose: ['Practice over', ['']],
   },
 };
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */

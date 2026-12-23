@@ -1,12 +1,20 @@
 # Menu
 
-Título, menu principal, modo de combate, personagens, equipamentos, luta. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
+Título, menu principal, capítulo (Campaign) ou modo (Duel), personagens, equipamentos, luta. Training vai direto aos personagens. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
 
 ## Modos
 
-`MODES`, em `front.js`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem.
+`MODES`, em `front.js`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`.
 
 A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro de cada lista começa. Em luta, `game.reserve` são os heróis de pé que esperam: eles aparecem como parceiros e entram, em ordem, quando o atual cai (`tagIn`). Entre chefes, `enter` mantém a vida e devolve `REST` pontos.
+
+## Campanha
+
+`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Sem `foe`, o capítulo aparece como anunciado. Para escrever o Ouroboros, crie o chefe (docs/ROSTER.md) e ponha o id nele. Os vencidos ficam em `localStorage`, chave `vat-campaign`.
+
+## Boneco de treino
+
+`fighters/dummy/model.glb` é gerado por `node forge/dummy.mjs`. No jogo é um chefe com `still: 1`: não anda, não ataca, não escapa de combos e não morre. Só aparece no Training.
 
 ## Tela de equipamentos
 

@@ -52,14 +52,21 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 
 ## Modos
 
-| Modo | Heróis | Chefes |
-|---|---|---|
-| Duel | 1 | 1 |
-| Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
-| Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
-| Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
+| Menu | Modo | Heróis | Chefes |
+|---|---|---|---|
+| Campaign | Capítulos, na ordem | até 3 | o do capítulo |
+| Duel | Duel | 1 | 1 |
+| Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
+| Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
-O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
+
+O caminho é título, menu, capítulo ou modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+
+## Arte
+
+Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS e nos cortes) e `face.webp` (close para cartas e HUD). As artes vêm de imagens de terceiros; a de Cronos é assinada por Ranshiiki e a de White Thunder por @jr_pulse.
 
 ## Combate
 

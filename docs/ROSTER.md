@@ -18,7 +18,7 @@ ART=/pasta/dos/desenhos PY=/venv/bin/python npm run forge -- <id>
 
 Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `libopengl0`. A primeira vez leva perto de um minuto. Depois, só as peças alteradas são simuladas de novo.
 
-4. Ponha `portrait.webp` com fundo transparente em `fighters/<id>/` e confira em `lab.html?items=<id>:idle:0:20,<id>:A:0:180`.
+4. Ponha em `fighters/<id>/` a `splash.webp` (recorte com fundo transparente) e a `face.webp` (quadrado no rosto, 192 px). Em `fighter.json`, `focus: [x, y]` diz onde ficam os olhos na splash, de 0 a 1. Confira o modelo em `lab.html?items=<id>:idle:0:20,<id>:A:0:180`.
 
 ## Herói
 
