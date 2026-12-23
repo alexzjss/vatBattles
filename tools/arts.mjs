@@ -1,7 +1,7 @@
 // Exercises every technique once against a boss and reports what happened.  HERO=mikhail FOE=cronos node tools/play.mjs tools/arts.mjs
 export default async ({ p, step, shot, S }) => {
   const id = process.env.HERO || 'shinkai', foe = process.env.FOE || 'cronos', pics = process.env.SHOTS, only = process.env.ONLY ? process.env.ONLY.split(',') : null; await p.evaluate(async ([id, foe]) => { __game.toSelect(); await __game.chooseBoss(foe); await __game.choose(id); }, [id, foe]); await step(30); await p.evaluate(() => { const g = __game; g.setup.mode = 'team'; g.setup.team = [g.player.id, ...['shinkai', 'thomas', 'mikhail'].filter(k => k !== g.player.id)]; return g.begin(); }); await step(480, true, `if(g.state==='fight')return 'stop'`);
-  const setup = (d = 2, o = {}) => p.evaluate(([d, o]) => { const g = __game, P = g.player, B = g.boss; g.duel.reset(); g.combo.reset(); g.clearHazards(); B.recover(0); B.inv = false; B.wait = 99; B.hp = B.maxHp; B.posture = o.posture || 0; B.juice = 0; B.alt = 0; B.execReady = false; P.toMove(); P.hp = 100; P.energy = o.energy ?? 100; P.stamina = 100; P.inv = 0; P.alt = 0; P.grabCool = 0; if (P.kit) { P.gunCool = 0; P.wind = o.wind || 0; } P.riposteT = 0; P.combo = 0; P.comboT = 0; if (!o.awake) P.awake = 0; const c = o.at || 0; P.pos.set(0, 0, c + d); B.pos.set(0, 0, c); P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); P.yaw = Math.PI; B.yaw = 0; g.camYaw = Math.PI; g.input.flush(); g.input.vheld.clear(); g.input.virtual = { x: 0, y: 0 }; g.duel.cool.clash = g.duel.cool.rush = 99; window.__seen = new Set(); window.__best = 0; }, [d, o]);
+  const setup = (d = 2, o = {}) => p.evaluate(([d, o]) => { const g = __game, P = g.player, B = g.boss; g.duel.reset(); g.combo.reset(); g.clearHazards(); B.recover(0); B.inv = false; B.wait = 99; B.hp = B.maxHp; B.posture = o.posture || 0; B.juice = 0; B.alt = 0; B.execReady = false; P.toMove(); P.hp = 100; P.energy = o.energy ?? 100; P.stamina = 100; P.inv = 0; P.alt = 0; P.grabCool = 0; P.riposteT = 0; P.combo = 0; P.comboT = 0; P.awake = 0; P.resetSkills(); P.gunCool = 0; P.wind = o.wind || 0; P.kit = { ...P.kit, skills: P.kit0 ||= P.kit.skills }; const c = o.at || 0; P.pos.set(0, 0, c + d); B.pos.set(0, 0, c); P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); P.yaw = Math.PI; B.yaw = 0; g.camYaw = Math.PI; g.input.flush(); g.input.vheld.clear(); g.input.virtual = { x: 0, y: 0 }; g.duel.cool.clash = g.duel.cool.rush = 99; window.__seen = new Set(); window.__best = 0; }, [d, o]);
   /** s: [[frame, 'press'|'+hold'|'-hold'|'x,y'|'!js']] */
   const run = async (name, frames, s, want, d, o) => { if (only && !only.includes(name)) return; await setup(d, o); const code = `${o?.auto || ''};const P=g.player,B=g.boss,I=g.input;for(const [f,a] of ${JSON.stringify(s)})if(f===i+${0}*0+(window.__f0||0)){if(a[0]==='+')I.vheld.add(a.slice(1));else if(a[0]==='-'&&isNaN(a[1]))I.vheld.delete(a.slice(1));else if(a[0]==='!')(new Function('g','P','B',a.slice(1)))(g,P,B);else if(a.includes(',')){const q=a.split(',');I.virtual={x:+q[0],y:+q[1]};}else I.fire(a);}__seen.add('P:'+P.st+(P.st==='art'?':'+P.artId:''));__seen.add('B:'+B.st);if(g.duel.c)__seen.add('clash');if(g.duel.r)__seen.add('rush');if(g.duel.p)__seen.add('partner');__best=Math.max(__best,g.combo.n);`;
     const cut = (process.env.AT || '').split(',').filter(Boolean).map(Number), at = pics || o?.split ? [...new Set([...(o?.pics || []), ...cut, ...(o?.split ? [o.split] : [])])].sort((a, b) => a - b) : []; let f = 0; for (const x of [...at, frames]) { if (x <= f) continue; await p.evaluate(f => { window.__f0 = f; }, f); await step(x - f, true, code); f = x; if (o?.split) await p.waitForTimeout(150); if (pics && at.includes(x)) await shot(`${S}a_${id}_${foe}_${name}_${String(x).padStart(3, '0')}.png`); }
@@ -12,21 +12,56 @@ export default async ({ p, step, shot, S }) => {
   await run('blast', 220, chain(3, [0, H]), ['P:art:blast', 'B:blown', 'B:wall'], 2, { at: -5, pics: [84, 100, 108] }); await run('storm', 170, [...chain(3), [45, '0,-1'], [53, H]], ['P:art:storm'], 2);
   await run('chase', 330, chain(3, [0, H]), ['P:chase', 'B:down'], 2, { at: 4, pics: [104, 112, 124, 140, 160], auto: `{const w=g.duel.window;if(w&&w.t>.14)g.input.fire('dodge');}` });
   await run('run', 90, [[0, '0,1'], [14, L]], ['P:art:run'], 7, { pics: [30] }); await run('dodgeAtk', 80, [[0, '1,0'], [2, 'dodge'], [14, L]], ['P:art:dodgeAtk'], 3); await run('retreat', 80, [[0, '0,-1'], [2, L]], ['P:art:retreat'], 2.4);
-  await run('heavy3', 260, [[1, '+heavy'], [2, H], [105, '-heavy']], ['P:heavy', 'B:blown'], 2.2, { pics: [95] }); const kit = await p.evaluate(() => !!__game.player.kit); if (!kit) { await run('adv', 100, [[0, '0,1'], [2, 'skill']], [], 5, { pics: [32] }); await run('area', 110, [[0, '1,0'], [2, 'skill']], [], 2.6, { pics: [34] }); await run('range', 150, [[0, '0,-1'], [2, 'skill']], [], 7, { pics: [28, 60] }); }
+  await run('heavy3', 260, [[1, '+heavy'], [2, H], [105, '-heavy']], ['P:heavy', 'B:blown'], 2.2, { pics: [95] }); 
   await run('grab', 170, [[2, 'grab']], ['P:toss', 'B:held', 'B:blown'], 2, { pics: [22, 40] }); await run('dash', 60, [[2, 'dodge'], [9, 'dodge'], [30, L]], ['P:cdash'], 9, { pics: [16] }); await run('charge', 150, [[2, '+charge'], [120, '-charge']], ['P:charge'], 8, { energy: 0, pics: [80] });
   await run('awaken', 140, [[2, 'awaken']], ['P:awaken'], 3, { pics: [50, 110] });
+  if (!only || only.includes('kit')) { const n = await p.evaluate(() => __game.player.kit.skills.filter(Boolean).length); console.log((n === 3 ? 'ok   ' : 'FAIL ') + 'kit        three skills equipped'); }
+  const seen = (f, js, tag) => [f, `!if(${js})__seen.add('${tag}')`], mod = (k, at = 6) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [at, 'slot1']], gold = i => [[1, '!P.awake=9'], [6, 'slot' + i]];
+  const spec = async (k, want, n, d) => run(k, n, mod(k), want, d, { pics: [32] });
+  if (id === 'shinkai') { await spec('step', ['P:skill'], 100, 5); await spec('circle', ['P:art:area'], 110, 2.6); await spec('lance', ['P:art:range'], 150, 7); }
+  if (id === 'thomas') { await spec('bloom', ['P:skill'], 110, 2.6); await spec('ivy', ['P:art:adv'], 100, 5); await spec('rain', ['P:art:range'], 150, 7); }
+  if (id === 'shinkai') {
+    await run('indra', 170, [...mod('indra'), seen(50, 'P.on("indra")&&!P.fig.wm.visible&&P.energy===60', 'blade'), [60, L], [77, L], [94, L]], ['P:cast', 'blade', 'P:attack'], 2, { pics: [20, 50, 68, 85, 140] });
+    await run('manto', 150, [...mod('manto'), [45, '1,0'], seen(80, 'P.on("manto")&&P.vel.length()>7', 'swift')], ['P:cast', 'swift'], 6, { pics: [24, 80] });
+    await run('passo', 60, [[0, '0,1'], ...mod('passo'), seen(14, 'P.hidden&&P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), seen(50, '!P.hidden&&P.fig.group.visible&&P.pos.z<B.pos.z&&P.hp===100', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [8, 14, 24, 34] });
+    await run('passoLow', 60, [...mod('passo'), seen(40, 'P.energy===5&&P.st==="move"', 'denied')], ['denied'], 3, { energy: 5 });
+    await run('fade', 90, [[1, '!P.buff.indra=.4;P.buff.manto=.4'], seen(80, '!P.on("indra")&&!P.on("manto")&&P.fig.wm.visible', 'steel')], ['steel'], 4);
+    await run('cintila', 110, [...mod('cintila'), seen(60, 'P.on("cintila")&&P.reflex===1.6&&P.awake===0', 'reflex')], ['P:cast', 'reflex'], 4, { pics: [26, 50] });
+    await run('absorve', 150, [...mod('absorve'), [9, '!P.receive({kind:"p",dmg:10,src:B.pos})'], seen(12, 'P.stored===1&&P.hp===100', 'stored'), [58, `!P.kit={...P.kit,skills:['lance',null,null]}`], [60, 'slot0'], seen(66, 'P.surge>.3&&!P.stored', 'spent')], ['stored', 'spent'], 3, { pics: [12] });
+    await run('absorveRed', 40, [[0, '!B.C.storm_=B.C.storm;B.C.storm=1'], ...mod('absorve'), [9, '!if(P.receive({kind:"r",dmg:10,src:B.pos})==="perfect")__seen.add("red")'], [30, '!B.C.storm=B.C.storm_']], ['red'], 3);
+    await run('gold', 130, [[1, '!P.awake=9'], [10, L], seen(40, 'P.pal.a==="#ffd03c"&&g.combo.n>=2', 'twice'), seen(100, 'P.slot(0)==="caca"&&P.slot(1)==="azrael"&&P.slot(2)===P.kit.skills[2]', 'swap')], ['twice', 'swap'], 2, { pics: [30, 70] });
+    await run('caca', 130, gold(0), ['P:art:caca', 'B:blown'], 8, { pics: [30, 36, 44] }); await run('azrael', 170, gold(1), ['P:art:azrael', 'B:blown'], 3, { pics: [36, 60, 80, 88] });
+    await run('locked', 60, [[2, 'slot0']], [], 3); if (!only || only.includes('locked')) if (await p.evaluate(() => __seen.has('P:art:caca'))) { console.log('FAIL Caça-Relâmpago outside the form'); process.exitCode = 1; }
+  }
+  if (id !== 'mikhail') await run('dual', 130, mod('dual'), ['P:art:dual', 'partner', 'B:blown'], 6, { pics: [16, 30, 36, 42, 60] });
+  if (id === 'thomas') {
+    await run('chute', 110, [...mod('chute'), seen(90, 'P.sick===1&&P.hp<100&&P.hp>98', 'sick')], ['P:art:chute', 'sick', 'B:blown'], 2.4, { pics: [18, 28, 33, 40] }); await run('suplex', 130, [...mod('suplex'), seen(100, 'P.sick===1&&B.alt===0', 'sick')], ['P:suplex', 'B:held', 'B:down', 'sick'], 2, { pics: [24, 38, 46, 54, 62] });
+    await run('esquivaD', 60, [[0, '0,1'], ...mod('esquivaD'), seen(14, 'P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), seen(50, 'P.pos.z<B.pos.z&&P.sick===1', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [12, 18, 28] });
+    await run('sickMax', 90, [[1, '!P.sick=4;P.sickT=8;P.hp=5.01'], ...mod('chute'), seen(80, 'P.sick===5&&P.hp>=5', 'floor')], ['floor'], 2.4);
+    await run('incons', 130, [...mod('incons'), seen(60, 'P.on("incons")&&P.boost(B)===1.4', 'strong'), [70, L]], ['P:cast', 'strong'], 2, { pics: [30, 66, 80] });
+    await run('clareza', 90, [...mod('clareza'), seen(40, 'P.on("clareza")', 'on'), [50, '!if(P.receive({kind:"r",dmg:20,src:B.pos,boss:1})==="dodge")__seen.add("slip")'], seen(80, 'P.hp===100', 'whole')], ['on', 'slip', 'whole'], 3, { pics: [10, 54] });
+  }
+  if (id === 'mikhail') {
+    await run('corrente', 110, mod('corrente'), ['P:art:corrente', 'B:blown'], 5, { pics: [28, 34, 40] }); await run('tentaculo', 130, mod('tentaculo'), ['P:art:tentaculo', 'B:stagger', 'B:crumple'], 3.6, { pics: [26, 40, 58] });
+    await run('wakazeG', 120, [...mod('wakazeG'), seen(100, 'B.chillT>4', 'cold')], ['P:art:wakazeG', 'B:blown', 'cold'], 6, { pics: [30, 46, 54] });
+    await run('canhao', 140, mod('canhao'), ['P:art:canhao', 'B:crumple'], 9, { pics: [26, 36, 44, 52] }); await run('canhaoG', 150, [...mod('canhaoG'), seen(130, 'B.chillT>4', 'cold')], ['P:art:canhaoG', 'B:blown', 'cold'], 9, { pics: [30, 42, 54] });
+    await run('dente', 200, [...mod('dente'), seen(60, 'P.inField', 'field'), [70, L], [87, L], [104, H]], ['P:cast', 'field', 'B:air'], 2, { pics: [30, 60, 128] });
+    await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>80', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
+    await run('slow', 60, [[2, '!B.chill(7);B.start("jab3")'], seen(4, 'Math.abs(B.rate/B.T.rate[0]-.74)<.01', 'slow'), [50, '!B.recover(0);B.chillT=0;B.cold=false']], ['slow'], 9);
+  }
+  if (id === 'mikhail') {
+    await run('hound', 90, [[2, 'slot0']], ['P:art:hound'], 4, { pics: [6, 14, 24, 32] }); await run('houndBack', 90, [[0, '0,-1'], [2, 'slot0']], ['P:art:hound'], 2, { pics: [30] });
+    await run('houndHit', 110, [[2, '+skill'], [3, L], [4, '-skill'], [14, `!window.__q=P.receive({kind:'r',dmg:30,src:B.pos.clone()});__seen.add('catch:'+__q)`], [36, L]], ['P:art:hound', 'catch:dodge', 'P:riposte'], 2, { pics: [30, 44] });
+    await run('dandelion', 130, [[2, 'slot1'], [62, L], [78, L], [94, L]], ['P:art:dandelion', 'P:attack'], 2, { pics: [18, 28, 36, 70] });
+    await run('windblade', 110, [[2, '+skill'], [3, 'parry'], [4, '-skill']], ['P:art:windblade'], 9, { pics: [16, 24, 32, 44] });
+    await run('poor', 60, [[2, 'slot0'], [6, 'slot1'], [10, 'slot2']], ['P:move'], 4, { energy: 10 });
+    await run('wakaze', 420, [[2, 'ult']], ['P:wakaze', 'P:ult'], 9, { pics: [20, 34, 50, 60, 90, 120, 160, 176, 200, 212, 224, 250, 290, 330] }); await run('wakazeMiss', 200, [[2, 'ult'], [44, `!Math.random=()=>0`], [70, '!Math.random=window.__rnd']], ['P:wakaze'], 9, { pics: [52, 60, 75], auto: 'window.__rnd||=Math.random' });
+  }
+  await run('rifle', 130, [[2, '+aim'], [2, 'aim'], [40, L], [60, '-aim'], [90, 'aim']], ['P:aim'], 8, { pics: [8, 30, 42, 48] });
+  await run('headshot', 130, [[2, '+aim'], [2, 'aim'], [30, `!P.aimOn(B.rig.world('head'))`], [40, L], [60, '-aim']], ['P:aim'], 8, { pics: [38, 42] });
   // five dodges asked, three paid for: the fourth and fifth do nothing until the bar comes back
   await run('stamina', 240, [[0, '0,-1'], [1, '!window.__d0=P.stats.dodges'], ...[2, 40, 78, 116, 150].map(f => [f, 'dodge']), [170, "!if(P.stats.dodges-__d0===3&&P.stamina<32)__seen.add('tired')"], [235, "!if(P.stamina>32)__seen.add('rested')"]], ['P:dodge', 'tired', 'rested'], 3, { pics: [130, 158] });
   await run('assist0', 110, [[2, 'assist0']], ['partner'], 4, { pics: [30], split: 4 }); await run('assist1', 110, [[2, 'assist1']], ['partner'], 4, { pics: [32], split: 4 });
   await run('clash', 330, [[2, '!g.duel.startClash()'], ...Array.from({ length: 60 }, (_, i) => [10 + i * 6, L])], ['clash'], 6, { pics: [50] }); await run('rush', 330, [[2, `!g.duel.cool.rush=0;B.start(B.C.clips.combo?'combo':'jab3');B.at=B.atk.hits[0].t;B.fired.clear();P.pos.z=B.pos.z+2;g.duel.trade()`], ...Array.from({ length: 80 }, (_, i) => [12 + i * 4, `!if(g.duel.r&&g.duel.r.gap<=0)g.input.fire(g.duel.r.key)`])], ['rush'], 2, { pics: [40] });
-  if (!kit) { await run('ult', 400, [[2, 'ult']], ['P:ult'], 4, { pics: [40, 80, 150, 200, 235, 260] }); return; }
-  // the equipped set
-  await run('hound', 90, [[2, 'slot0']], ['P:art:hound'], 4, { pics: [6, 14, 24, 32] }); await run('houndBack', 90, [[0, '0,-1'], [2, 'slot0']], ['P:art:hound'], 2, { pics: [30] });
-  await run('houndHit', 110, [[2, '+skill'], [3, L], [4, '-skill'], [14, `!window.__q=P.receive({kind:'r',dmg:30,src:B.pos.clone()});__seen.add('catch:'+__q)`], [36, L]], ['P:art:hound', 'catch:dodge', 'P:riposte'], 2, { pics: [30, 44] });
-  await run('dandelion', 130, [[2, 'slot1'], [62, L], [78, L], [94, L]], ['P:art:dandelion', 'P:attack'], 2, { pics: [18, 28, 36, 70] });
-  await run('windblade', 110, [[2, '+skill'], [3, 'parry'], [4, '-skill']], ['P:art:windblade'], 9, { pics: [16, 24, 32, 44] });
-  await run('poor', 60, [[2, 'slot0'], [6, 'slot1'], [10, 'slot2']], ['P:move'], 4, { energy: 10 });
-  await run('rifle', 130, [[2, '+aim'], [2, 'aim'], [40, L], [60, '-aim'], [90, 'aim']], ['P:aim'], 8, { pics: [8, 30, 42, 48] });
-  await run('headshot', 130, [[2, '+aim'], [2, 'aim'], [30, `!P.aimOn(B.rig.world('head'))`], [40, L], [60, '-aim']], ['P:aim'], 8, { pics: [38, 42] });
-  await run('wakaze', 420, [[2, 'ult']], ['P:wakaze', 'P:ult'], 9, { pics: [20, 34, 50, 60, 90, 120, 160, 176, 200, 212, 224, 250, 290, 330] }); await run('wakazeMiss', 200, [[2, 'ult'], [44, `!Math.random=()=>0`], [70, '!Math.random=window.__rnd']], ['P:wakaze'], 9, { pics: [52, 60, 75], auto: 'window.__rnd||=Math.random' });
+  if (id !== 'mikhail') await run('ult', 400, [[2, 'ult']], ['P:ult'], 4, { pics: [40, 80, 150, 200, 235, 260] });
 };

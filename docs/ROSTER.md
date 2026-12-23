@@ -26,6 +26,18 @@ Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `lib
 
 O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear` é ácido e `sword` é vento. Um elemento novo exige código em `src/combat/player.js`.
 
+### Skills próprias
+
+`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há três tipos:
+
+- **Golpe**: tem `art`, no mesmo formato de `src/combat/arts.js`, mais `pal` (cores próprias), `tick` (efeito a cada passo) e `chill` num acerto (congela).
+- **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
+- **Passo**: tem `dist`, `gone`, `safe` e `next`.
+
+`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença.
+
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
+
 ## Chefe
 
 1. Lista de golpes: `src/combat/omega.js` é o exemplo comentado. `kind: 'p'` pode ser aparado, `'r'` só esquivado.

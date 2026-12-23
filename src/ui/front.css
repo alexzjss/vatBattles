@@ -40,3 +40,6 @@
 #gs .at{box-shadow:inset -4px 0 0 var(--me)}#gt{font-weight:600;color:var(--ember);height:26px}#gi{display:flex;flex-direction:column;gap:4px}#gi .on{box-shadow:inset 4px 0 0 var(--ember)}#gd{margin-top:12px;font-size:18px;min-height:8.2em}#gd b{display:block;margin-top:6px;color:var(--me)}
 @media(max-height:760px){#gs,#gi{gap:3px!important}#gs button,#gi button{min-height:36px;font-size:18px;line-height:1}#gear small{font-size:14px;margin-bottom:1px}#gi small{margin:1px 0 0}#gs svg,#gi svg{width:26px;height:26px}#gs .top:not(:first-child){margin-top:3px}#equip:has(#gs) #el{display:none}#gd{font-size:17px}}
 @media(max-width:760px){#gs em{display:none}#gs button,#gi button{font-size:17px}}
+/* a long list scrolls, so what the item does stays in sight */
+#gi button{flex:none}#gi{max-height:min(280px,34vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--me) transparent}#gd p{margin:0}#gd .fm{margin-top:6px;opacity:.8;font-size:16px}
+@media(max-height:560px){#equip h1{display:none}.eq h2{font-size:30px;margin:0}.eq{padding-top:2vh}.eq .pri{min-height:40px;font-size:21px}#gi{max-height:96px}#gd{display:flex;flex-direction:column}#gd b{order:-1}#gd{margin-top:6px;font-size:16px;line-height:1.15;min-height:0}#gd b{margin-top:2px}#gd .fm{margin-top:2px;font-size:15px}}

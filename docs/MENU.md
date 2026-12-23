@@ -18,7 +18,7 @@ A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro
 
 ## Tela de equipamentos
 
-`src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game)` ao abrir a tela e a cada troca de herói. Quem tem entrada em `GEAR` (`src/combat/gear.js`) escolhe itens; os outros só veem os golpes do estilo. Para dar equipamento a um herói, crie os itens em `ITEMS`, a entrada em `GEAR` e os efeitos em `src/combat/kit.js`.
+`src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
 
 - Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
 - Se o painel for redesenhado, o botão em foco some: chame `game.front.focus(novoBotao, 1)`.
