@@ -116,7 +116,7 @@ export class Turnkey {
     const g = this.g, P = g.player, A = g.arena, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); if (!this.leg && this.g.setup.mode === 'duel') return t > 3.6; on('set', 1.6, () => { P.toMove(); P.alt = 0; P.through = 1; P.pos.set(0, 0, -5.4); P.yaw = Math.PI; A.dimTo = .4; }); if (t > 1.7) { P.yaw = Math.PI; P.vel.set(0, 0, -2.6); } if (t < 1.7) P.vel.multiplyScalar(Math.exp(-5 * dt)); on('say', 2.1, () => g.hud.phaseCard('Behind the cell, a stair', 'Up, to the hall')); on('dark', 4.0, () => g.hud.dark(true)); return t > 5;
   }
   cam() { const g = this.g, P = g.player; if (this.st === 'cell') { const t = this.t, u = smooth(0, 2.3, t); return t < 2.4 ? { pos: V(lerp(1.7, .8, u), 1.3, lerp(-7.0, -8.4, u)), look: V(0, 1.6, -HALL.z), fov: 46, kp: 5 } : { pos: V(-2.6, 1.0, -.9), look: g.boss.pos.clone().setY(1.6 + g.boss.alt * .6), fov: 52, kp: 9 }; } return { pos: V(1.5, 1.5, P.pos.z + 3.4), look: V(0, 1.5, -HALL.z - 2), fov: 50, kp: 3 }; }
-  next() { return null; }
+  next() { return !this.leg && this.g.setup.mode === 'duel' ? null : { boss: 'muster', arena: 'dome', retry: 'Try again from the hall' }; }
   card() { return { title: 'The dungeons are open', line: 'Behind the last cell a stair goes up, and there is moonlight on it.', rows: [['Times it took your weapon', this.took]], rank: 1 }; }
   render(dt) { const s = this.g.state; if (this.loot && !this.loot.fly && (s === 'fight' || s === 'end')) this.loot.held(this.g.boss, dt); }
   dispose() { this.forget(); this.g.arena.dimTo = 0; this.g.player.through = 0; this.g.boss.through = 0; }

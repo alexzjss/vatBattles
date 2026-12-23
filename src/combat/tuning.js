@@ -66,6 +66,10 @@ export const TUNE = {
   castle: { phaseHp: [270], groups: [3, 3], gapIn: 1.8, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1], gap: [[.35, .8]], tell: .46, brokenFor: 1 },
   // The Turnkey. clutch: the hands that take the weapon (at: metres in front of it, r, dmg). grip: damage that makes it let go; back: seconds the weapon takes to return; loosen: posture that costs it.
   claw: { phaseHp: [1500, 1900], postureDecay: 1.8, strikePosture: .55, rate: [1, 1.08], gap: [[.65, 1.05], [.45, .8]], brokenFor: 4, tell: .44, clutch: { at: 1.5, r: 2.3, dmg: 7 }, grip: 170, back: .42, loosen: 24 },
+  // The hall. all: soldiers sent in, first: how many wait inside, at: how many at once (all others stay outside as a crowd). The rest as in castle.
+  muster: { phaseHp: [240], all: 6, first: 2, at: 3, gapIn: 1.5, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1.04], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
+  // Bruce. from: metres at which he comes out of the smoke. knife: speed and damage of one. volley: three spears across the floor (w: width, delay: warning in seconds, gap: between two).
+  bruce: { hp: 4300, winAt: .03, steps: [.54], postureDecay: 2.2, strikePosture: .5, rate: [1.02, 1.1], gap: [[.5, .9], [.35, .65]], brokenFor: 3.6, tell: .40, from: 5.4, knife: { v: 19, dmg: 9 }, volley: { w: 1.3, delay: 1.0, gap: .42, dmg: 14 } },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
