@@ -1,6 +1,6 @@
 // Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, open } from '../campaign.js'; import { panel, inward } from './equip.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { panel, inward } from './equip.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. duel: listed on the duel screen. */
@@ -24,7 +24,8 @@ export class Front {
     const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest('#tips,#' + this.at); };
     ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
     ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
-    ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b); });
+    ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b, 0, 1); });
+    $('#chapters').addEventListener('wheel', e => { const c = e.currentTarget; if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
   }
   get open() { return this.g.state === 'title' || this.g.state === 'select'; }
   /** opponents that nobody picks */
@@ -47,7 +48,8 @@ export class Front {
   device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.drawControls(); if (this.at === 'equip') this.drawEquip(); }
 
   // ---- focus: every visible button of the screen, reached by direction ----
-  focus(b, quiet) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.ch) this.last.story = `[data-ch="${d.ch}"]`; if (d.pick && !quiet) this.look(d.pick); }
+  /** still: under the mouse, so the screen must not move beneath it */
+  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.ch) this.last.story = `[data-ch="${d.ch}"]`; if (d.pick && !quiet) this.look(d.pick); }
   move(dir) {
     const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;
@@ -66,7 +68,7 @@ export class Front {
   }
   press(b) {
     const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1);
-    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${i} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
+    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
   }
 
   // ---- characters: first our side, then theirs ----
@@ -97,7 +99,7 @@ export class Front {
   // ---- campaign ----
   drawStory() {
     const won = cleared(), next = CHAPTERS.findIndex((c, i) => open(i) && !won.includes(c.id));
-    $('#chapters').innerHTML = CHAPTERS.map((c, i) => { const state = !c.foe ? 'Coming soon' : won.includes(c.id) ? 'Cleared' : open(i) ? 'Ready' : 'Locked', img = c.art || art(c.foe); return `<button data-ch="${i}" class="${c.foe ? '' : 'page'}${open(i) || !c.foe ? '' : ' shut'}${i === next ? ' next' : ''}" style="--d:${c.foe ? BOSSES[c.foe].vs : '#120c14'}"><i><img src="${img}" alt=""></i><em>${state}</em><b><s>Chapter ${i + 1}</s>${c.name}</b><span>${c.text}</span></button>`; }).join('');
+    $('#chapters').innerHTML = CHAPTERS.map((c, i) => { const state = !c.foe ? 'Coming soon' : won.includes(c.id) ? 'Cleared' : open(i) ? 'Ready' : 'Locked', img = c.art || c.foe && art(c.foe); return `<button data-ch="${i}" class="${c.art ? 'page' : c.foe ? '' : 'blank'}${open(i) || !c.foe ? '' : ' shut'}${i === next ? ' next' : ''}" style="--d:${c.foe ? BOSSES[c.foe].vs : '#120c14'}"><i>${img ? `<img src="${img}" alt="">` : i + 1}</i><em>${state}</em><b><s>Chapter ${i + 1}</s>${c.name}</b><span>${c.text}</span></button>`; }).join('');
   }
 
   // ---- equipment ----

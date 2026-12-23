@@ -10,7 +10,7 @@ A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids] }`. O primeiro
 
 ## Campanha
 
-`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Sem `foe`, o capítulo aparece como anunciado. Para escrever o Ouroboros, crie o chefe (docs/ROSTER.md) e ponha o id nele. Os vencidos ficam em `localStorage`, chave `vat-campaign`.
+`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Os 22 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
 
 ## Boneco de treino
 
