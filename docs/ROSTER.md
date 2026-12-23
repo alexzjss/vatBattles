@@ -108,6 +108,10 @@ A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `sha
 
 A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
+A Brecha do Eclipse usa `mine.js` (The Icebound e a porta que ele carrega), `camp.js` (soldados, torre, fogueiras e a classe `Frost`, da Mordida Gélida) e `rift.js` (The Hooded One). Os cenários são `world/mine.js` e `world/camp.js`. Em `world/camp.js`, `eTo` move a Lua (0 longe, 1 eclipse total, 2 passou), `tearTo` abre a brecha, `pull` a faz puxar e `run` é a velocidade dos relógios.
+
+`ui/gauges.js` cria barras pequenas extras: `gauges.set('me' ou 'boss', id, { label, text, k, state })`; sem o último argumento a barra some.
+
 ## Corpo próprio e criatura colossal
 
 O exemplo é a Besta de Kansas.

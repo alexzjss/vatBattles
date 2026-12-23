@@ -10,7 +10,7 @@ const arc = (r = 3.0, a = 70) => ({ type: 'arc', r, a }), h = (t, dmg, o = {}) =
 /** one tick: the hands jump, the faces light up, and everybody hears it */
 export const tick = (g, last) => { const A = g.arena; if (A.dialU) { A.glow = last ? 1.6 : 1; A.clock += last ? .05 : .0166; } g.audio.tone(last ? 2300 : 1750, last ? 2200 : 1700, .05, .22, 'square', { wet: .35 }); g.audio.tone(210, 180, .05, .2, 'square'); if (g.task) g.task.ticks = (g.task.ticks || 0) + 1; };
 /** the blade in the right hand, once more for the left */
-const twin = fig => { const m = new THREE.Mesh(fig.wm.geometry, fig.wm.material), o = new THREE.Mesh(fig.wh.geometry, fig.wh.material); o.matrixAutoUpdate = false; m.add(o); m.matrixAutoUpdate = false; m.frustumCulled = o.frustumCulled = false; m.castShadow = true; m.layers.mask = fig.wm.layers.mask; o.layers.mask = fig.wh.layers.mask; return m; };
+export const twin = fig => { const m = new THREE.Mesh(fig.wm.geometry, fig.wm.material), o = new THREE.Mesh(fig.wh.geometry, fig.wh.material); o.matrixAutoUpdate = false; m.add(o); m.matrixAutoUpdate = false; m.frustumCulled = o.frustumCulled = false; m.castShadow = true; m.layers.mask = fig.wm.layers.mask; o.layers.mask = fig.wh.layers.mask; return m; };
 const puff = (g, p, k = 1) => { g.fx.puff(p.clone().setY(1), SMOKE, Math.round(9 * k), 1.2, 2.4, .7); g.fx.ring(ICE, p.clone().setY(1.1), 1.5 * k, .1, .22, { up: true, face: V(0, 0, 1) }); };
 /** nine splinters of ice stand in the air round the hero while time is stopped, then all go for the same spot */
 const still = (B, g) => {
@@ -29,9 +29,9 @@ export const HOOD_ATTACKS = {
   slits: { hits: [], cues: [[.30, (B, g) => g.task.slits?.()]], range: [0, 30], w: [0, 0, 2.6] },
 };
 export const HOOD = {
-  reset(n) { up(this).reset.call(this, n); this.trick = 0; if (!this.lb) { const m = this.lb = twin(this.fig); this.g.scene.add(m); } this.lb.visible = false; },
+  reset(n) { up(this).reset.call(this, n); this.sly = 0; if (!this.lb) { const m = this.lb = twin(this.fig); this.g.scene.add(m); } this.lb.visible = false; },
   handPos(H, o = V()) { return H.hand === 'L' ? this.rig.world('haL', o) : o.set(0, this.fig.w.y1 * .8, 0).applyMatrix4(this.rig.weapon.m); },
-  parried(H) { const t = this.trick; this.trick = 0; up(this).parried.call(this, H); if (t && !this.dead && this.st !== 'broken') { this.g.hud.call('You were not looking away', GOLD); this.breakGuard(); } },
+  parried(H) { const t = this.sly; this.sly = 0; up(this).parried.call(this, H); if (t && !this.dead && this.st !== 'broken') { this.g.hud.call('You were not looking away', GOLD); this.breakGuard(); } },
   swingFx(H) { const g = this.g, f = g.fx, d = yawDir(this.yaw), p = this.handPos(H).clone(); if (H.s?.type === 'circle') { const q = this.pos.clone(); f.crack(q, 2.6, 5, ICE); f.ring(ICE, q, .4, H.s.r * 1.25, .3, { w: .22 }); f.puff(q, '#dfe8f6', 9, 1.3, 4, .5); f.glass(q.clone().setY(.4), TEAR, 18, 9); lights.flash(q.setY(.7), ICE, 9, .3, 1.3); g.audio.boom(.6); g.audio.glass(.7); g.shake(.3); return; } g.audio.swing(!!H.heavy); const c = this.pos.clone().setY(1.2); f.arc(this.pal, c, this.yaw, H.hand === 'L' ? .5 : -.5, H.heavy ? 2.9 : 2.4, .18, H.hand === 'L' ? -1 : 1); if (H.fin) f.arc({ ...this.pal, style: 2 }, c, this.yaw, .5, 2.8, .2, -1); if (H.heavy) f.glass(p, TEAR, 10, 7); lights.flash(p, ICE, 5, .2, .8); },
   render(dt) { up(this).render.call(this, dt); if (this.g.task?.M || this.g.task?.H) { this.ki = 0; this.fig.u.uAura.value.setRGB(0, 0, 0); } this.blade(this.lb, this.rig, this.fig.group.visible && !this.gone); },
   /** the second blade, held upside down along the forearm */
@@ -88,7 +88,7 @@ export class Rift {
       if (H.t > N.grace && (!POSE_OK.has(P.st) || near(P.pos, H.p) < N.near)) { c.fall(B.pos); this.lost++; g.hud.talk(); g.hud.call('He did not even look', '#ff5a6e'); g.fx.star(c.pos.clone().setY(1.2), RED, 2, .14); g.audio.hurt(); g.shake(.4); P.hp = Math.max(1, P.hp - N.price); return this.release(1); }
       if (H.t > N.time) { H.end = H.t; this.saved++; g.hud.talk('The Hooded One', 'Good.'); B.an.play(hoodClips.shove); c.path = null; c.flee([H.home]); c.vel.copy(yawDir(a + .9)).multiplyScalar(5); } return; }
     // three ticks, and then he is behind him
-    const u = H.t - H.end; H.u = clamp(u / 1.6); if (c.away) { c.away = false; c.fig.group.visible = true; c.do('huddle'); } this.once('h1' + H.end, .10, () => tick(g), u); this.once('h2' + H.end, .45, () => { tick(g); g.hud.talk(); B.gone = true; puff(g, B.pos, 1.2); g.audio.vanish(); }, u); if (u > .8) { tick(g, 1); const q = P.pos.clone().addScaledVector(yawDir(P.yaw + Math.PI), 3.0); B.gone = false; B.inv = false; for (const s of B.fig.cloths) s.ready = false; this.H = null; g.audio.music(B.stage + 1); B.blink(q); B.trick = 1; B.start('heel'); B.at = .76; B.an.t = .76; for (const i of [0, 1, 2]) B.fired.add('c' + i); this.back = c; }
+    const u = H.t - H.end; H.u = clamp(u / 1.6); if (c.away) { c.away = false; c.fig.group.visible = true; c.do('huddle'); } this.once('h1' + H.end, .10, () => tick(g), u); this.once('h2' + H.end, .45, () => { tick(g); g.hud.talk(); B.gone = true; puff(g, B.pos, 1.2); g.audio.vanish(); }, u); if (u > .8) { tick(g, 1); const q = P.pos.clone().addScaledVector(yawDir(P.yaw + Math.PI), 3.0); B.gone = false; B.inv = false; for (const s of B.fig.cloths) s.ready = false; this.H = null; g.audio.music(B.stage + 1); B.blink(q); B.start('heel'); B.sly = 1; B.trick = B.stall = null; B.at = .76; B.an.t = .76; for (const i of [0, 1, 2]) B.fired.add('c' + i); this.back = c; }
   }
   release(hurt) { const g = this.g, B = this.B, c = this.H.c; this.H = null; B.inv = false; B.gone = false; g.hud.talk(); g.audio.music(B.stage + 1); if (!hurt && !c.lost) c.flee([homeOf(this.folk.indexOf(c))]); if (B.st === 'scene') { B.blink(B.pos.clone().multiplyScalar(.5)); B.recover(.5); B.queue = ['cross']; } }
   // ---- the breach drags
