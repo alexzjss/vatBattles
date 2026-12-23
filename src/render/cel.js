@@ -272,6 +272,11 @@ void main(){
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);
         vec2 o=vec2(sin(floor(an/6.28318*12.+.5)/12.*6.28318),cos(floor(an/6.28318*12.+.5)/12.*6.28318)); float ca=an; vec2 lp=vec2(sin(ca),cos(ca))*dr-o*10.9; g+=line(length(lp)-.32,.05);
         g=clamp(g,0.,1.)*smoothstep(uDial*14.,uDial*14.-1.,dr); emi=max(emi,g*uDial*.9); emc=mix(emc,vec3(2.6,.55,1.5),g); }
+    } else if(mt==21.){ // snow: soft drifts, a glitter that moves with the eye, and paving that shows through where the ground was walked bare
+      vec2 q=vW.xz; float n=fbm(q*.42+3.),n2=fbm(q*2.1+n*2.),fl=step(abs(vW.y),.03)*step(.9,N.y),fw=length(fwidth(q)),far=1.-smoothstep(14.,46.,length(vW-cameraPosition));
+      float ex=smoothstep(.585,.60+fw,n+(n2-.5)*.16)*fl; vec2 b=q*vec2(1.15,.8); float row=floor(b.y); b.x+=.5*mod(row,2.)+.3*h11(row); vec2 id=floor(b),f=fract(b)-.5; float r=h21(id); vec2 c=abs(f)-vec2(.37,.36); float d=length(max(c,0.))-.10+(vn(q*7.)-.5)*.05;
+      Ns=normalize(N+(vec3(vn(q*1.1+.35),0.,vn(q*1.1+vec2(0.,.35)))-vn(q*1.1))*.75*(1.-ex)); ndlBias=(n2-.5)*.55*(1.-ex)+(r-.5)*.2*ex; base*=.90+.16*smoothstep(.45,.55,n2); base=mix(base,vec3(.115,.135,.205)*(.75+.5*r),ex*(1.-.35*smoothstep(.45,.6,n2))); line_=smoothstep(-.035,fw,d)*.8*ex*far;
+      vec2 g=floor(q*26.); float s=h21(g); spec=step(.972,s)*step(.90,fract(s*91.+dot(Vd,vec3(7.,3.,5.))))*(1.-ex)*far*.8;
     } else if(mt==7.){ emi=1.; emc=base*3.; }
     base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
   #endif
@@ -336,7 +341,7 @@ void main(){
     #ifdef CHAR
       col+=min(uPLc[i]*q,vec3(.42))*(base*.7+.02);
     #else
-      col+=uPLc[i]*q*(base*.85+.05);
+      col+=uPLc[i]*q*(base*.85+.05)*(mt==21.?.5:1.); // snow is bright already
     #endif
   }
   col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.35+col*.8+smoothstep(.45,.6,fr)*.9),min(uFlash*.4,.24));

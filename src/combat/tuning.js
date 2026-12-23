@@ -37,6 +37,9 @@ export const TUNE = {
   hunter: { first: 5, cool: 20, fall: 180, ram: 90, posture: 45, dose: 10, stay: 5.2 },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
+  // Trent, on the bridge. winAt: he calls his dragon there. poise: damage that chokes a breath without a heavy blow, choke: posture it costs him. arrow: n = how many he fans out in each phase, v = speed.
+  // rain: arrows from the sky, r = radius of the mark. hail: the ring of arrows round the hero, r = its radius, gap = seconds between two of them.
+  trent: { hp: 10600, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .40, rate: [1.04, 1.11, 1.18], gap: [[.45, .8], [.3, .6], [.18, .42]], brokenFor: 3.6, tell: .42, poise: 70, choke: 20, arrow: { n: [3, 4, 5], v: 18, dmg: 11 }, rain: { r: 1.7, delay: .85, dmg: 14 }, hail: { n: 7, r: 6.2, gap: .44, v: 15 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
   // snap: how long, in seconds, the wind-up and the contact pose linger around each blow. The blow itself lands on the same instant.
   // smear: metres of painted blur per metre a hand travels in a thirtieth of a second.

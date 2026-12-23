@@ -59,6 +59,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite. Só a primeira parte: a batalha para quando ele invoca o Dragão Negro |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -185,6 +186,17 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 
 Quem perde recomeça da parte em que caiu.
 
+### Battle of the Dragons
+
+**Parte 1, a ponte.** Trent é o Trovão Branco de capacete negro, e a respiração do capacete dita a luta. A barra Breath mostra o ar que ele tem.
+
+- **Respiração longa**: a barra fica vermelha e sobe, e o próximo golpe é o corte pesado. Um golpe pesado nessa hora corta a respiração e o deixa tonto. Também dá para aparar o corte.
+- **Três cortes**: o último abre a riposta se for aparado. Da segunda fase em diante, ele solta uma flecha.
+- **Flechas de energia**: ficam no ar, brilham em dourado e saem uma a uma. Aparada, a flecha volta nele. Na última fase elas cercam o herói.
+- **Círculos vermelhos**: flechas que caem do céu, ou o sabre cravado no chão. Só esquivando.
+
+A 30% de vida ele invoca o Dragão Negro. A luta aérea e a volta às ruínas ainda não existem: a batalha termina aí, com um aviso na tela. O capítulo da campanha segue como "Coming soon".
+
 ## Chefes
 
 | Chefe | Cenário | Como vence |
@@ -254,7 +266,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=trent` joga a ponte da Battle of the Dragons, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

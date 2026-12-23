@@ -71,6 +71,12 @@ Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(â
 
 Uma batalha pode continuar em outro lugar, com outro chefe: `next()` da `task` devolve `{ boss, arena, drop }` e `Game.shift()` faz a troca, mantendo vida, energia e tempo. Os outros chefes da batalha vão em `then`, para carregarem junto. O exemplo é `src/combat/azazel.js`.
 
+A batalha dos dragões fica inteira em `src/combat/trent.js` (golpes, `task` e registro), com o cenário em `src/world/bridge.js`. `breath: [de, até]`, num golpe, é o tempo em que ele enche os pulmões; `volley()` põe flechas no ar e as solta uma a uma. `src/characters/wyrm.js` é o Dragão Negro provisório: o corpo do Slash em outra cor.
+
+Neve no chão: material 21 em `cel.js`. `dust`, no cenário, dá a cor da poeira que os golpes levantam.
+
+Splash a partir do modelo: em `lab.html`, `paint('#000000')` e `paint('#303030')` devolvem o mesmo instante em dois fundos, e a diferença entre eles é a transparência.
+
 Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem mexer em `boss.js`.
 
 O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.
