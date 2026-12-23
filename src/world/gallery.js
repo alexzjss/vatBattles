@@ -21,6 +21,8 @@ export class Gallery extends Arena {
       }
       for (let k = 0; k < 8; k++) { const q = t => V(-Math.cos(t * Math.PI / 8) * 4.75, 5.5 + Math.sin(t * Math.PI / 8) * 3.0, z); g.push(bar(q(k), q(k + 1), .36, .36, k % 2 ? S : L, 0, 5)); const p = q(k + .5), a = Math.PI / 8 * (k + .5); g.push(box(2.0, .3, STEP, p.x * 1.05, p.y + .35, z - STEP / 2, k % 2 ? '#2c2638' : DK, 0, 0, 0, Math.PI / 2 - a)); }
       this.bays.push({ m: add(g), s: i * STEP + STEP / 2, t: 0, on: 1, w: R() - .5 }); }
+    // behind him: the door he came through, and the vault that has just come down on it
+    { const g = [box(12, 13, .6, 0, 4, 8.3, S, 0), box(3.6, 4.6, .3, 0, 2.3, 8.0, INK, 0), ...[-1, 1].map(e => box(.6, 4.8, .5, e * 2.0, 2.4, 7.9, L, 0)), box(4.8, .6, .6, 0, 5.0, 7.9, L, 0)]; for (let i = 0; i < 46; i++) { const u = (i % 12) / 11 * 2 - 1, y = Math.floor(i / 12) * .72, w = .7 + R() * .7, h = .5 + R() * .45; if (R() < y * .16) continue; g.push(box(w, h, .6 + R() * .7, u * (4.2 - y * .7) + (R() - .5) * .4, h / 2 + y, 7.4 - (3 - y) * .32 * R(), [S, L, D, S][i % 4], 0, (R() - .5) * 1.1, (R() - .5) * .5, (R() - .5) * .4)); } for (const e of [-1, 1]) g.push(box(.5, .5, 5.2, e * 1.7, 2.0, 6.2, D, 0, e * .3, 0, .42 * e)); add(g); }
     this.torch = new Torches(scene, this.fire = fires);
     // the columns that come down, hinged at the foot
     this.pillars = PILLARS.map(([s, e]) => { const o = new THREE.Group(); o.position.set(e * 4.35, .1, -s); add([cyl(.46, .42, 5.0, 0, .2, 0, L, 0, 9), cyl(.62, .56, .4, 0, 0, 0, S, 0, 9), cyl(.50, .72, .5, 0, 5.0, 0, S, 0, 9), ...[1.4, 2.8, 4.1].map(y => cyl(.52, .52, .12, 0, y, 0, S, 0, 9))], o); scene.add(o); return { o, s, e }; });
