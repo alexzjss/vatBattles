@@ -1,7 +1,7 @@
 // The Buried Prison, first part: down seven turns of stair with something in the dark for company. No boss yet: gates, levers, a torture chamber and torches to keep lit.
 // Descend is a task like Ritual (ritual.js lists the names Game calls). use(): the heavy button near something he can work. arrive(): the battle opens here, without the usual face to face.
 import * as THREE from 'three'; import { V, clamp, damp, dampAngle, lerp, rand, smooth, wrap, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { lights } from '../vfx/vfx.js'; import { Animator, NEUTRAL } from '../anim/pose.js'; import { Chain } from '../world/chain.js';
-import { MID, WALL, R0, R1, FLAT, HOLD, HOLD1, END, DARK, GATES, ROOMS, ESCAPED, WATCHED, bay, stairY, turnOf } from '../world/prison.js';
+import { Unbound } from './x09.js'; import { MID, WALL, R0, R1, FLAT, HOLD, HOLD1, END, DARK, GATES, ROOMS, ESCAPED, WATCHED, bay, stairY, turnOf } from '../world/prison.js';
 const T = () => TUNE.prison, COLD = '#cfe0ff', SHADE = '#0d0a12', DUST = '#4a443e', [HALL, LAIR] = ROOMS, NAME = { sun: 'the sun', moon: 'the moon', eye: 'the eye' }, COUNT = ['', 'One stroke', 'Two strokes', 'Three strokes'];
 /** iron on stone: links dragged, or shaken */
 export function rattle(au, v = 1, n = 7) { for (let i = 0; i < n; i++) { const at = i * .055 + rand(.05), f = rand(1500, 3600); au.noise(.05, .16 * v, f, f * .7, { Q: 7, at, wet: .8 }); au.tone(f * .8, f * .74, rand(.05, .16), .035 * v, 'triangle', { at, wet: .9 }); } au.noise(.5, .08 * v, 420, 200, { Q: 2, a: .1, wet: .8 }); }
@@ -12,23 +12,54 @@ const KNELT = { ...BENT, h: [0, .40, -.12], hr: [10, 0, 0], s: [30, 0, 0], hd: [
 export function shade(f) { const m = new THREE.MeshBasicMaterial({ color: '#030206', side: THREE.DoubleSide }); f.group.traverse(o => { if (o.isMesh && !f.ghosts.some(q => q.s === o)) { if (o === f.hull || /outline/i.test(o.name) || o === f.wh || o === f.wm) o.visible = false; else o.material = m; } }); f.steel?.(false); f.shaded = 1; return f; }
 class Prowler {
   constructor(g) {
-    const f = g.boss.fig; this.g = g; this.fig = shade(new f.constructor(f.D)); this.rig = this.fig.rig; g.scene.add(this.fig.group); this.an = new Animator(BENT, { freq: 2.0, stride: .52, lean: 12 }); this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.show = false; this.k = 0; this.glow = 0; this.look = 0;
+    const f = g.figs.prison; this.g = g; this.fig = shade(new f.constructor(f.D)); this.rig = this.fig.rig; g.scene.add(this.fig.group); this.an = new Animator(BENT, { freq: 2.0, stride: .52, lean: 12 }); this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.show = false; this.k = 0; this.glow = 0; this.look = 0;
     const eye = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;vec4 m=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);m.xy+=position.xy*(.22+.006*-m.z);m.z+=.16;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 v;uniform float k;void main(){vec2 p=v*vec2(1.,2.1-k*.5);float r=length(p);float a=smoothstep(.34,.26,r)*2.6+max(0.,1.-length(v))*.22;gl_FragColor=vec4(vec3(.80,.90,1.15)*a*k,1.);}' });
     this.eyes = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), eye); m.frustumCulled = false; m.renderOrder = 8; g.scene.add(m); return m; }); this.eye = eye; this.chains = [0, 1].map(() => { const c = new Chain(g.arena.scene, 15, COLD, .5); c.visible = false; return c; });
   }
   /** a: where on the stair he stands (or null: beside the hero, on his floor) */
   put(p, yaw, a = null) { this.pos.copy(p); this.yaw = yaw; this.a = a; this.vel.set(0, 0, 0); this.show = true; this.k = 0; for (const c of this.chains) c.ready = false; }
   render(dt) {
-    const v = this.show; this.fig.group.visible = v && !this.eyesOnly; this.glow = damp(this.glow, v ? this.look : 0, 9, dt); this.eye.uniforms.k.value = this.glow; for (const e of this.eyes) e.visible = this.glow > .03; for (const c of this.chains) c.visible = v && !this.eyesOnly; if (!v) return;
+    const v = this.show; if (v && this.chains[0].m.parent !== this.g.arena.scene) for (const c of this.chains) { this.g.arena.scene.add(c.m, c.g); c.ready = false; } this.fig.group.visible = v && !this.eyesOnly; this.glow = damp(this.glow, v ? this.look : 0, 9, dt); this.eye.uniforms.k.value = this.glow; for (const e of this.eyes) e.visible = this.glow > .03; for (const c of this.chains) c.visible = v && !this.eyesOnly; if (!v) return;
     this.pos.addScaledVector(this.vel, dt); const y = this.a == null ? 0 : this.g.arena.yAt(this.a), c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.rig.pos.copy(this.pos).setY(y); this.rig.yaw = this.yaw; this.fig.act = false; this.fig.rdt = dt; this.fig.update(dt, this.an.update(dt, this.vel.x * c - this.vel.z * s, this.vel.x * s + this.vel.z * c, 7));
     const h = this.rig.world('head'), f = yawDir(this.yaw), r = V(f.z, 0, -f.x); this.eyes.forEach((e, i) => e.position.copy(h).addScaledVector(f, .10).addScaledVector(r, (i - .5) * .10).add(V(0, .055, 0))); if (this.eyesOnly || !this.fig.group.visible) return; const up = this.g.arena.scene.position.y; this.chains.forEach((q, i) => { const p = this.rig.world(i ? 'haL' : 'haR'); p.y -= up; q.step(dt, p, null, { length: 2.6, floor: y - up + .05 }); });
   }
   drop() { this.show = false; this.fig.group.visible = false; for (const e of this.eyes) e.visible = false; for (const c of this.chains) c.visible = false; this.glow = 0; this.look = 0; }
   smoke(n = 8) { const f = this.g.fx, p = this.rig.world('chest'); f.puff(p, SHADE, n, 1.3, 2.4, .7, .8); }
 }
-export class Descend {
+/** What every part of this battle with him in the dark has in common: things that happen later, lines on the screen, and his rushes out of the shadows. edge: how far from the middle he waits on open ground, or nothing on the stair */
+export class Haunt {
+  constructor(g) { this.g = g; this.calls = []; this.done = {}; }
+  once(k, fn) { if (!this.done[k]) { this.done[k] = 1; fn(); return true; } }
+  /** something that happens a little later */
+  later(t, fn) { this.calls.push({ t, fn }); }
+  say(who, line, t = 4) { document.querySelector('#talk').classList.add('up'); this.g.hud.talk(who, line); this.sayT = t; }
+  get prowler() { return this.pr ||= this.g.prowler ||= new Prowler(this.g); }
+  tick(dt) { this.calls = this.calls.filter(c => (c.t -= dt) > 0 || void c.fn()); if (this.sayT && (this.sayT -= dt) <= 0) { this.sayT = 0; this.g.hud.talk(); } }
+  /** out of the dark at him: eyes first, then gold when it can be parried. from: in the chamber, the side it comes from */
+  strike(delay = 0, o = {}) { if (this.lunge || this.g.over) return; if (this.glimpse) { this.prowler.drop(); this.glimpse = null; } this.lunge = { st: 'wait', t: -delay, ...o }; }
+  lungeStep(dt) {
+    const g = this.g, P = g.player, w = this.prowler, L = this.lunge, S = T().lunge, tr = this.tr, R = this.edge; L.t += dt;
+    if (L.st === 'wait') { if (L.t < 0) return; const f = yawDir(g.camYaw); let p; if (R) { const b = Math.atan2(f.x, f.z) + rand(-.7, .7); p = V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(R); if (p.distanceTo(P.pos) < 5) p.multiplyScalar(-1); w.put(p, 0); } else { const s = f.dot(tr.dir()) >= 0 ? 1 : -1, at = clamp(tr.a + s * S.from / MID, tr.min + .1, tr.max); this.side = at > tr.a ? 1 : -1; w.put(tr.at(at, clamp(tr.r + rand(-.8, .8), R0 + .8, R1 - .8)), 0, at); } L.st = 'aim'; L.t = 0; w.look = 1; w.eyesOnly = false; rattle(g.audio, 1, 8); g.audio.tell(1); return; }
+    const d = P.pos.clone().sub(w.pos).setY(0), l = d.length() || .01; d.divideScalar(l);
+    if (L.st === 'aim') { w.yaw = Math.atan2(d.x, d.z); w.vel.set(0, 0, 0); if (L.t > S.aim) { L.st = 'run'; L.t = 0; L.dir = d.clone(); L.eta = Math.max(.02, (l - 1.1) / S.v); g.audio.noise(.6, .35, 220, 900, { Q: 1, a: .2 }); } return; }
+    if (L.st === 'run') {
+      const eta = (l - 1.1) / S.v; if (eta > .16) L.dir.lerp(d, 1 - Math.exp(-9 * dt)).normalize(); if (!L.told && eta < .44) { L.told = 1; const q = V(), at = () => w.rig.world('head', q); at(); const a = g.fx.glint(q, '#ffb24a', 1.2), b = g.fx.tell(q, '#ff9a3a', Math.max(.12, eta), 1.4), F = a.fn, H = b.fn; a.fn = (...z) => { at(); F(...z); }; b.fn = (...z) => { at(); H(...z); }; g.audio.tell(0); }
+      w.yaw = Math.atan2(L.dir.x, L.dir.z); if (w.a == null) w.vel.copy(L.dir).multiplyScalar(S.v); else { w.a += clamp(wrap(Math.atan2(w.pos.x + L.dir.x * S.v * dt, w.pos.z + L.dir.z * S.v * dt) - Math.atan2(w.pos.x, w.pos.z)), -.1, .1); w.pos.addScaledVector(L.dir, S.v * dt); w.anV = L.dir.clone().multiplyScalar(S.v); }
+      if (!L.hit && l < 1.25) { L.hit = 1; const r = P.receive({ kind: 'p', dmg: S.dmg, heavy: 1, fin: 1, src: w.pos.clone(), onParry: () => this.repel(1) }); if (r === 'perfect') return; if (r !== 'dodge' && r !== 'none') { g.audio.hit(1); g.fx.burst(P.chest(), g.boss.pal, .8); } }
+      if (L.hit && L.t > L.eta + .28 || L.t > 1.6) { w.smoke(10); rattle(g.audio, .7, 6); w.drop(); this.lunge = null; this.after(0); } return;
+    }
+    if (L.st === 'back') { w.vel.multiplyScalar(Math.exp(-3 * dt)); if (L.t > .5) { w.smoke(12); w.drop(); this.lunge = null; this.after(1); } }
+  }
+  /** parried or struck: it is thrown back into the dark */
+  repel(hard) { const L = this.lunge, w = this.prowler, g = this.g; if (!L || L.st === 'back') return; L.st = 'back'; L.t = 0; w.vel.copy(L.dir || V(0, 0, 1)).multiplyScalar(-9); w.look = .4; rattle(g.audio, 1.2, 12); g.audio.noise(.7, .4, 700, 200, { Q: 2, a: .03, wet: .8 }); if (hard) g.hud.call('It backs away', COLD, 1); }
+  after(won) { this.fear = won ? 0 : .3; this.rushIn = won ? rand(11, 14) : rand(7.5, 10); }
+  sweep(P, dmg, post, heavy, range) { const w = this.prowler, L = this.lunge; if (L && L.st === 'run' && !L.hit && w.pos.distanceTo(P.pos) < range + .5) { L.hit = 1; this.g.fx.star(w.rig.world('chest'), P.pal.a, 1.8, .12); this.g.audio.hit(1, P.el); this.g.hitstop(.06); this.repel(1); } }
+  /** the camera on open ground: behind him, turned by the stick, and slowly by where he runs */
+  roam(dt) { const g = this.g, P = g.player, I = g.input, look = Math.abs(I.look.x) > .04, run = Math.hypot(P.vel.x, P.vel.z); this.still = look ? 0 : (this.still || 0) + dt; if (!g.cine) g.orb[1] = clamp(g.orb[1] + I.look.y * 1.6 * dt, -.35, .6); g.camYaw -= I.look.x * 3 * dt; if (this.still > .7 && run > 2 && P.st === 'move') g.camYaw = dampAngle(g.camYaw, Math.atan2(P.vel.x, P.vel.z), 1.1, dt); }
+}
+export class Descend extends Haunt {
   constructor(g, leg) {
-    this.g = g; this.leg = leg; this.solo = true; this.staged = true; this.state = 'run'; this.label = 'Turn 1 of 7'; this.text = ''; this.k = 0; this.t = 0; this.done = {}; this.off = 0; this.still = 9; this.fear = 0; this.calls = []; this.beat_ = 4; this.drip = 1; this.lesson = null; this.hush = g.state === 'select' || g.state === 'title';
+    super(g); this.leg = leg; this.solo = true; this.staged = true; this.state = 'run'; this.label = 'Turn 1 of 7'; this.text = ''; this.k = 0; this.t = 0; this.off = 0; this.still = 9; this.fear = 0; this.beat_ = 4; this.drip = 1; this.lesson = null; this.hush = g.state === 'select' || g.state === 'title';
     const N = ['sun', 'moon', 'eye'].sort(() => Math.random() - .5); this.order = N; g.arena.tally(Object.fromEntries(N.map((s, i) => [s, i + 1]))); this.pulled = []; this.bolts = [1, 0, 0]; this.maiden = 0; this.crank = 0; this.rushIn = 7; this.tr = g.arena.track; this.place(leg?.at || 0);
   }
   /** where he starts: 0 the top, or the angle of a checkpoint with everything above it already done */
@@ -36,16 +67,13 @@ export class Descend {
   /** the battle opens on the stair itself */
   arrive() { const g = this.g; this.hush = false; g.state = 'fight'; g.hud.hero(g.player.id); g.hud.screen(''); document.querySelector('#vs').classList.remove('go'); g.audio.music(-1); g.audio.bell(); g.input.flush(); g.input.wantLock = true; g.hud.cine(true); this.stand(); g.camPos.set(6.5, 1.3, 5.5); }
   stand() { const g = this.g, P = g.player; g.cine = true; g.lock = false; P.toMove(); P.alt = P.valt = 0; this.tr.at(this.tr.a, MID, P.pos); const d = this.tr.dir(); P.yaw = g.camYaw = Math.atan2(d.x, d.z); for (const c of P.fig.cloths) c.ready = false; this.ready = 1; }
-  once(k, fn) { if (!this.done[k]) { this.done[k] = 1; fn(); return true; } }
-  /** something that happens a little later */
-  later(t, fn) { this.calls.push({ t, fn }); }
-  say(who, line, t = 4) { document.querySelector('#talk').classList.add('up'); this.g.hud.talk(who, line); this.sayT = t; }
-  get prowler() { return this.pr ||= this.g.prowler ||= new Prowler(this.g); }
+
+  get edge() { return this.tr.room ? R0 - .7 : 0; }
 
   // ---- the loop ----
   step(dt) {
     const g = this.g, P = g.player, B = g.boss, A = g.arena, tr = this.tr; if (!this.ready) this.stand(); this.t += dt; B.gone = true; B.inv = true; if (B.st !== 'scene') B.seize('scene'); g.lock = false; B.alt = 0; B.pos.copy(P.pos).addScaledVector(yawDir(P.yaw), 9); // so that rushes and blows go where he looks
-    this.calls = this.calls.filter(c => (c.t -= dt) > 0 || void c.fn()); if (this.sayT && (this.sayT -= dt) <= 0) { this.sayT = 0; g.hud.talk(); } this.prompt = null; if (g.over) return; const a = tr.a;
+    this.tick(dt); this.prompt = null; if (g.over) return; const a = tr.a;
     if (this.t > (this.from ? .8 : 3.2)) this.once('go', () => { g.cine = false; g.hud.cine(false); g.input.flush(); g.hud.phaseCard(this.from ? this.leg.card : 'Seven turns down', 'The Buried Prison'); }); if (!this.from && this.t > .5) this.once('door', () => { g.audio.boom(1.2); rattle(g.audio, 1); g.shake(.5); });
     this.near = this.t > 1 && P.st !== 'dead' ? this.find() : null; if (this.near) this.prompt = 'heavy|' + this.near.text; this.read(dt); this.sights(a); if (a > DARK[0] && a < DARK[1]) this.gloom(dt); if (tr.room === HALL || this.maiden && a > HOLD && a < HOLD1) this.chamber(dt); if (this.lunge) this.lungeStep(dt); this.bottom(); this.sound(dt); this.tell(a);
   }
@@ -84,26 +112,6 @@ export class Descend {
     if (a > DARK[0] - .5) this.once('dark', () => { g.audio.noise(1.4, .4, 700, 120, { Q: .8, a: .1, wet: .7 }); rattle(g.audio, .8, 10); this.say('', 'No light from here down. It does not come near fire: light the torches.', 5.5); });
   }
   see(dur, on, fn, end, off) { this.glimpse = { t: 0, dur, fn, end, off }; const w = this.prowler; w.eyesOnly = false; on(); w.anV = null; }
-  /** out of the dark at him: eyes first, then gold when it can be parried. from: in the chamber, the side it comes from */
-  strike(delay = 0, o = {}) { if (this.lunge || this.g.over) return; if (this.glimpse) { this.prowler.drop(); this.glimpse = null; } this.lunge = { st: 'wait', t: -delay, ...o }; }
-  lungeStep(dt) {
-    const g = this.g, P = g.player, w = this.prowler, L = this.lunge, S = T().lunge, tr = this.tr; L.t += dt;
-    if (L.st === 'wait') { if (L.t < 0) return; const f = yawDir(g.camYaw); let p; if (tr.room) { const b = Math.atan2(f.x, f.z) + rand(-.7, .7); p = V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(R0 - .7); if (p.distanceTo(P.pos) < 5) p.multiplyScalar(-1); w.put(p, 0); } else { const s = f.dot(tr.dir()) >= 0 ? 1 : -1, at = clamp(tr.a + s * S.from / MID, tr.min + .1, tr.max); this.side = at > tr.a ? 1 : -1; w.put(tr.at(at, clamp(tr.r + rand(-.8, .8), R0 + .8, R1 - .8)), 0, at); } L.st = 'aim'; L.t = 0; w.look = 1; w.eyesOnly = false; rattle(g.audio, 1, 8); g.audio.tell(1); return; }
-    const d = P.pos.clone().sub(w.pos).setY(0), l = d.length() || .01; d.divideScalar(l);
-    if (L.st === 'aim') { w.yaw = Math.atan2(d.x, d.z); w.vel.set(0, 0, 0); if (L.t > S.aim) { L.st = 'run'; L.t = 0; L.dir = d.clone(); L.eta = Math.max(.02, (l - 1.1) / S.v); g.audio.noise(.6, .35, 220, 900, { Q: 1, a: .2 }); } return; }
-    if (L.st === 'run') {
-      const eta = (l - 1.1) / S.v; if (eta > .16) L.dir.lerp(d, 1 - Math.exp(-9 * dt)).normalize(); if (!L.told && eta < .44) { L.told = 1; const q = V(), at = () => w.rig.world('head', q); at(); const a = g.fx.glint(q, '#ffb24a', 1.2), b = g.fx.tell(q, '#ff9a3a', Math.max(.12, eta), 1.4), F = a.fn, H = b.fn; a.fn = (...z) => { at(); F(...z); }; b.fn = (...z) => { at(); H(...z); }; g.audio.tell(0); }
-      w.yaw = Math.atan2(L.dir.x, L.dir.z); if (w.a == null) w.vel.copy(L.dir).multiplyScalar(S.v); else { w.a += clamp(wrap(Math.atan2(w.pos.x + L.dir.x * S.v * dt, w.pos.z + L.dir.z * S.v * dt) - Math.atan2(w.pos.x, w.pos.z)), -.1, .1); w.pos.addScaledVector(L.dir, S.v * dt); w.anV = L.dir.clone().multiplyScalar(S.v); }
-      if (!L.hit && l < 1.25) { L.hit = 1; const r = P.receive({ kind: 'p', dmg: S.dmg, heavy: 1, fin: 1, src: w.pos.clone(), onParry: () => this.repel(1) }); if (r === 'perfect') return; if (r !== 'dodge' && r !== 'none') { g.audio.hit(1); g.fx.burst(P.chest(), g.boss.pal, .8); } }
-      if (L.hit && L.t > L.eta + .28 || L.t > 1.6) { w.smoke(10); rattle(g.audio, .7, 6); w.drop(); this.lunge = null; this.after(0); } return;
-    }
-    if (L.st === 'back') { w.vel.multiplyScalar(Math.exp(-3 * dt)); if (L.t > .5) { w.smoke(12); w.drop(); this.lunge = null; this.after(1); } }
-  }
-  /** parried or struck: it is thrown back into the dark */
-  repel(hard) { const L = this.lunge, w = this.prowler, g = this.g; if (!L || L.st === 'back') return; L.st = 'back'; L.t = 0; w.vel.copy(L.dir || V(0, 0, 1)).multiplyScalar(-9); w.look = .4; rattle(g.audio, 1.2, 12); g.audio.noise(.7, .4, 700, 200, { Q: 2, a: .03, wet: .8 }); if (hard) g.hud.call('It backs away', COLD, 1); }
-  after(won) { this.fear = won ? 0 : .3; this.rushIn = won ? rand(11, 14) : rand(7.5, 10); }
-  sweep(P, dmg, post, heavy, range) { const w = this.prowler, L = this.lunge; if (L && L.st === 'run' && !L.hit && w.pos.distanceTo(P.pos) < range + .5) { L.hit = 1; this.g.fx.star(w.rig.world('chest'), P.pal.a, 1.8, .12); this.g.audio.hit(1, P.el); this.g.hitstop(.06); this.repel(1); } }
-
   // ---- the torture chamber ----
   chamber(dt) {
     const g = this.g, A = g.arena; this.once('hall', () => { this.check(HOLD + .5, 'Torture chamber', 'the torture chamber'); this.say('', 'Three lamps over the gate, three levers around the room.', 5); g.audio.tone(55, 52, 3, .3, 'sawtooth', { a: .8, wet: .8 }); this.rushIn = 9; });
@@ -131,9 +139,7 @@ export class Descend {
   bottom() { if (this.tr.a < END + .1) return; const g = this.g, A = g.arena, w = this.prowler; this.once('lair', () => { w.drop(); this.lunge = this.glimpse = null; w.eyesOnly = false; const d = A.den, o = Math.atan2(d.x, d.z); w.put(V(d.x, 0, d.z), o + Math.PI, END); w.an.stance = KNELT; w.look = 0; w.bound = 1; g.audio.tone(110, 110, 3, .14, 'triangle', { a: .8, wet: .9 }); g.audio.tone(165, 165, 3, .10, 'triangle', { a: 1, wet: .9 }); }); if (this.tr.room === LAIR && g.player.pos.distanceTo(V(A.stoneAt.x, 0, A.stoneAt.z)) < 3.4) this.finish(); }
   finish() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; this.et = 0; g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.hud.cine(true); g.hud.talk(); this.hush = true; }
   frame(dt) { const g = this.g, w = this.prowler, t = this.et += dt, on = (k, at, fn) => { if (t > at) this.once(k, fn); }; g.player.vel.multiplyScalar(.9); on('e1', .9, () => rattle(g.audio, .7, 8)); on('e2', 2.0, () => { w.look = 1; g.audio.noise(1.6, .3, 150, 60, { Q: 1, a: .3, wet: .8 }); this.say('', 'Its chains are long enough to reach the top. It was beside you all the way down.', 3.4); }); on('e3', 5.0, () => { rattle(g.audio, 1.5, 20); g.audio.boom(1.2); g.shake(.6); w.an.stance = BENT; }); on('e4', 5.9, () => g.hud.dark(true)); return t > 7.4; }
-  next() { return null; } won() { } hit() { } fell() { }
-  /** the end of what exists so far */
-  card() { return { title: 'The bottom of the prison', line: 'This is as far as the battle goes for now. The fight with Module T starts here and is still to come.', rows: [['Health left', Math.ceil(this.g.player.hp)]], rank: 0 }; }
+  next() { return { boss: 'x09', arena: 'den', task: Unbound, retry: 'Try again from Module T' }; } won() { } hit() { } fell() { }
   check(at, card, name) { this.g.mark = { boss: 'prison', arena: 'prison', at, card, retry: `Try again from ${name}` }; this.reached = card; this.lesson = ['The dark keeps you', card === 'Torture chamber' ? 'Watch for the eyes. When they flash gold, parry, or strike as it comes.' : 'It stays away from fire. Light a torch, run to the next one, and parry when the eyes flash gold.']; }
 
   sound(dt) { const g = this.g; if ((this.drip -= dt) < 0) { this.drip = rand(1.4, 5); const f = rand(900, 1700); g.audio.tone(f, f * 1.5, .06, .05, 'sine', { wet: 1 }); if (Math.random() < .22) rattle(g.audio, rand(.12, .3), 5); if (Math.random() < .18) g.audio.noise(2.6, .07, 160, 110, { Q: 3, a: .9, wet: .8 }); } }
@@ -148,9 +154,9 @@ export class Descend {
   cam() {
     const g = this.g, tr = this.tr, P = g.player, I = g.input, dt = g.rdt, A = g.arena; if (g.over === 'exit') { const t = this.et, d = A.den.clone().setY(0).normalize(), s = V(-d.z, 0, d.x), u = smooth(0, 5, t); return { pos: d.clone().multiplyScalar(lerp(-2.6, 3.7, u)).addScaledVector(s, lerp(2.6, 1.0, u)).setY(lerp(1.9, 1.15, u)), look: d.clone().multiplyScalar(7.4).setY(lerp(1.5, .95, u)), fov: 46, kp: 3 }; }
     if (!this.from && this.t < 2.6 && !this.done.go) { const q = tr.at(.62, R0 + .9), o = this.t / 2.6; q.y = 1.5 + o * .7; return { pos: q, look: tr.at(-.42 + o * .3, MID).setY(1.5 - o * .3), fov: 54, kp: this.t < .1 ? 60 : 3 }; }
-    const look = Math.abs(I.look.x) > .04, run = Math.hypot(P.vel.x, P.vel.z); this.still = look ? 0 : this.still + dt; if (!g.cine) { g.orb[1] = clamp(g.orb[1] + I.look.y * 1.6 * dt, -.35, .6); } let up = .0;
-    if (tr.room) { g.camYaw -= I.look.x * 3 * dt; if (this.still > .7 && run > 2 && P.st === 'move') g.camYaw = dampAngle(g.camYaw, Math.atan2(P.vel.x, P.vel.z), 1.1, dt); this.off = null; }
-    else { const d = tr.dir(tr.a + .30), want = Math.atan2(d.x, d.z); if (this.off === null) this.off = wrap(g.camYaw - want); this.off = wrap(this.off - I.look.x * 3 * dt); if (this.still > .8 && run > 2 && P.vel.dot(tr.dir()) > 0) this.off = damp(this.off, 0, 2.2, dt); g.camYaw = want + this.off; up = Math.cos(this.off) * PITCHK; }
+    const yaw = g.camYaw, run = Math.hypot(P.vel.x, P.vel.z); this.roam(dt); let up = .0;
+    if (tr.room) this.off = null;
+    else { g.camYaw = yaw; const d = tr.dir(tr.a + .30), want = Math.atan2(d.x, d.z); if (this.off === null) this.off = wrap(g.camYaw - want); this.off = wrap(this.off - I.look.x * 3 * dt); if (this.still > .8 && run > 2 && P.vel.dot(tr.dir()) > 0) this.off = damp(this.off, 0, 2.2, dt); g.camYaw = want + this.off; up = Math.cos(this.off) * PITCHK; }
     const f = yawDir(g.camYaw), r = V(-f.z, 0, f.x), D = 4.7, pos = P.pos.clone().addScaledVector(f, -D).addScaledVector(r, tr.room ? -.45 : -.9), y = 2.35 + g.orb[1] * 2.6; pos.y = y + up * D * .9; let l = Math.hypot(pos.x, pos.z), m = WALL - 1.2; if (tr.room) { const q = tr.room, o = wrap(Math.atan2(pos.x, pos.z) - q.mid); m = o < -q.half && o > -q.half - 2.6 ? R0 - .4 : WALL - .8; if (q === LAIR && tr.r < R0) m = R0 - .8; } if (l > m) { const lost = l - m; pos.x *= m / l; pos.z *= m / l; pos.y += Math.min(1.1, lost * .35); }
     const look_ = P.pos.clone().addScaledVector(f, 3.2); look_.y = 1.15 - up * 3.2 - g.orb[1] * 1.2; return { pos, look: look_, fov: 58, kp: 10 };
   }
