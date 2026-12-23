@@ -118,6 +118,8 @@ export const TUNE = {
   // The Frontier, the gate: the Royal Guard and the Executioner (squad.js), one bar each. parried: health a parry takes. beside: share of a blow that reaches the other one.
   court: { phaseHp: [2100], block: .12, beside: .7, parried: 70, postureDecay: 9, rate: [1.05], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
   headsman: { phaseHp: [2900], block: .12, beside: .7, parried: 80, postureDecay: 9, rate: [.95], gap: [[.35, .75]], tell: .5, brokenFor: 1 },
+  // The Frontier, the throne room: Sirius. beam: aimed shots of his eyes, back = damage of one sent back. sweep: the line dragged across the floor, arc = radians to each side. cross: lines burnt across the room. throw: out of the window; slip and laser: health lost on the wall.
+  sirius: { hp: 10400, winAt: .02, steps: [.66, .34], postureDecay: 2.4, strikePosture: .42, rate: [1.04, 1.12, 1.2], gap: [[.5, .85], [.32, .6], [.2, .45]], brokenFor: 3.8, tell: .42, beam: { v: 24, dmg: 12, back: 260 }, sweep: { wind: .85, run: 1.0, arc: 1.25, dmg: 17 }, cross: { n: 5, gap: .34, w: 1.3, delay: .9, dmg: 15 }, throw: { dmg: 14, slip: 6, laser: 12 } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
 export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
