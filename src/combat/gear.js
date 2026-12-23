@@ -2,18 +2,20 @@
 // The cards come from skillset.js. way: one of the specials that belong to the hero (arts.js).
 // A weapon brings its style with it: moves names an entry of MOVES (tuning.js) and a set of clips (anim/playerClips.js); prop is its body (characters/props.js), or none for the one in his model.
 // Items: name, cost (aura), text (one line for the menu), icon (ui/icons.js). Numbers of each effect sit here too.
-import { SKILLS, FORMS } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
+import { SKILLS, FORMS, ICE } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
 const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 35, way, icon, text });
 export const ITEMS = {
-  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' ? 0 : S.cool, quick: S.quick, icon: S.icon, text: S.note + '.' }])),
-  hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Melt into shadow, pass through any attack, even red ones, and come out behind him. Hold back to slip away instead. Pass through a blow and your next light attack is a riposte.' },
-  dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits.', time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
-  windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 25, icon: 'blade', text: 'Throw a crescent of wind that follows him across the arena.', dmg: 92, post: 9, speed: 27 },
-  wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Gather a sphere of wind in the palm and charge. If it lands, nothing is left standing. If he slips away, half the aura is lost.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
+  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' ? 0 : S.cool, quick: S.quick, aimed: !!S.ray, icon: S.icon, text: S.note + '.' }])),
+  hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Pass through any attack as shadow, even red ones, and come out behind him, or hold back to slip away. The shadow you leave bites. A blow passed through readies a riposte.', bite: 42, far: 9 },
+  dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits. Each blow plants a seed; press again, or let it end, and they all burst.', seeds: 12, burst: 9, time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
+  windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 25, icon: 'blade', text: 'Throw a crescent of wind that follows him, turns and comes back: it cuts on both ways.', dmg: 62, post: 6, speed: 27 },
+  wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Gather a sphere of wind in the palm and charge. If it lands, nothing is left standing. If he slips away, half the aura is lost. Strike on the glint for a heavier end.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
+  // the same charge and scene as Wakaze. cold: seconds the boss stays frozen
+  wakazeG: { kind: 'ult', name: 'Wakaze: Estilo Criogênico', cost: 100, icon: 'frost', pal: ICE, cold: 12, text: 'Wakaze made of frost: gather, charge, and drive it into him. A little less damage, but he comes out frozen for 12 seconds. If he slips away, half the aura is lost.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
   // ---- Shinkai's own specials ----
-  step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn: lightning strikes all around.'), lance: way('range', 'Raijin Lance', 'ray', 'A straight bolt from the point of his weapon, or his fist, at any distance.'),
-  thousand: { kind: 'ult', name: 'Thousandfold Thunder', cost: 100, icon: 'blade', text: 'A storm of cuts too fast to see, closed by one bolt.' },
-  verdant: { kind: 'ult', name: 'Judgement of the Verdant Sun', cost: 100, icon: 'sun', text: 'A green sun rises over the field and falls on him.' },
+  step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning. Press it again at the end to cut back through him, free.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn: lightning drags him in, then throws him into the air.'),
+  thousand: { kind: 'ult', name: 'Thousandfold Thunder', cost: 100, icon: 'blade', text: 'A storm of cuts too fast to see, closed by one bolt. Strike on the glint for a heavier end.' },
+  verdant: { kind: 'ult', name: 'Judgement of the Verdant Sun', cost: 100, icon: 'sun', text: 'A green sun rises over the field and falls on him. Close the hand on the glint for a heavier end.' },
   katana: { kind: 'weapon', moves: 'katana', name: 'Katana', icon: 'katana', text: 'His own blade, quick and light.' },
   drill: { kind: 'weapon', moves: 'drill', name: 'Perfuradora de Montanhas', icon: 'drill', prop: 'drill', text: 'A lance shaped like a drill, worn over hand and forearm. Slow, heavy, and the longest reach there is.' },
   hatchet: { kind: 'weapon', moves: 'hatchet', name: 'Machadinha de Combate', icon: 'hatchet', prop: 'hatchet', text: 'Short chops, hooks and the boot. Has to be close; breaks his guard faster than any blade.' },

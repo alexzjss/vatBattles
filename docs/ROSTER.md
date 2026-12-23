@@ -39,11 +39,12 @@ Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com 
 
 ### Skills próprias
 
-`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há três tipos:
+`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há quatro tipos:
 
 - **Golpe**: tem `art`, no mesmo formato de `src/combat/arts.js`, mais `pal` (cores próprias), `tick` (efeito a cada passo) e `chill` num acerto (congela).
 - **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
 - **Passo**: tem `dist`, `gone`, `safe` e `next`.
+- **Feixe**: tem `ray`, um raio que se carrega, mira e arrasta. Cada campo está explicado no começo de `src/combat/ray.js`.
 
 `quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença. `cool` é a espera, em segundos, até usar de novo; `once: 1` limita a um uso por combate.
 

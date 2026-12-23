@@ -3,7 +3,7 @@
 import { rand, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { lights } from '../vfx/vfx.js';
 const T = () => TUNE.habit, ASIDE = '#cfd6e6';
 /** what counts as one move: the whole string of light cuts is one, each art and special another. Counters, ultimates, throws, guns and skills that cost a slot are never read */
-const name = P => ({ attack: 'string', heavy: 'heavy', art: P.artId, skill: 'skill' })[P.st];
+const name = P => ({ attack: 'string', heavy: 'heavy', art: P.artId, beam: P.ray?.id, skill: 'skill' })[P.st];
 export class Habit {
   constructor(B) { this.B = B; this.reset(); }
   reset() { this.n = {}; this.last = []; this.use = null; this.verdict = null; }

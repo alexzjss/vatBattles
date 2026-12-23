@@ -51,7 +51,7 @@ export const Mind = {
   answer(list) { const c = (list || []).filter(k => this.usable(k)), f = c.filter(k => k !== this.last[0]); if (!c.length) return false; this.want = pick(f.length ? f : c); this.wait = Math.min(this.wait, this.t); return true; },
   /** what the hero is doing that asks for an answer */
   threat(P) {
-    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast') return 'cast';
+    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast' || s === 'beam') return 'cast';
     if ((s === 'heavy' && P.fired >= 1 || s === 'art' && P.fired > 0 && P.art.hits.length || s === 'attack' && P.fired) && P.time - P.landT > P.t) return 'whiff';
     return this.dist() > Math.max(6.5, this.mind.keep[1] + 1.5) ? 'far' : null;
   },
