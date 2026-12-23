@@ -10,8 +10,8 @@ export default () => {
   const { claw: K } = printer(b, body, J); { const sc = '#c8745a', S = (ax, s, p, q, w, bend = 0) => K(ax, s, p, q, w, sc, { off: .0022, mat: 1, ends: 1, bend }); S('trunk', 1, [1.385, -13], [1.315, 14], .0055, .006); S('trunk', 1, [1.30, -9], [1.335, 7], .0042);
     for (const [s, x, a, d, w] of [[1, .07, 60, 70, .0055], [1, .125, 95, -60, .0045], [1, .155, 40, 60, .004], [-1, .06, 100, -65, .005], [-1, .115, 50, 75, .0055], [-1, .165, 110, -50, .004]]) S('arm', s, [ex + x, a], [ex + x + .035, a + d], w); }
   hairFit(b, A.fm.k, () => {
-    // the shell comes down low in front, so the forehead stays short under the fringe
-    cap(b, hair, 1.72); shell(b, deep, { k: 1.06, brow: .46 });
+    // the shell comes down a little in front, to keep the forehead short
+    cap(b, hair, 1.72); shell(b, deep, { k: 1.06, brow: .56 });
     // short and unruly: the back is kept close, and the whole crown leans to one side, as if the wind came from his right
     flames(b, hair, tip, [
       { el: -30, az: [118, 242], n: 5, L: .07, w: .034, rise: .25, dir: [.2, -.8, -.4], curl: [.1, .1, -.2] }, // nape
@@ -20,9 +20,9 @@ export default () => {
       { el: 40, az: [70, 290], n: 8, L: .14, w: .052, rise: .65, dir: [.55, .5, -.45], curl: [.25, .15, -.1], fan: 1.4 },
       { el: 62, az: [-20, 340], n: 7, L: .15, w: .052, rise: .75, dir: [.65, .7, -.25], curl: [.3, 0, 0], fan: 1.4 },
     ], { seed: 23 });
-    // fringe: a few broad locks that overlap from a high parting on his left and sweep as one piece to the right brow
-    drape(b, hair, tip, [[-84, 38, -.132, 1.600, .024, .01, -.004, -.006], [-62, 50, -.108, 1.628, .034, .014, -.008, -.008], [84, 40, .132, 1.608, .024, .01, .004, .008], [64, 52, .108, 1.634, .036, .014, .004, .008], [44, 62, .070, 1.646, .044, .018, .006, .006], [34, 70, .026, 1.636, .050, .022, .008, -.006], [14, 72, -.022, 1.622, .050, .026, .006, -.010], [-14, 70, -.066, 1.632, .046, .022, 0, -.012], [-36, 62, -.094, 1.640, .040, .018, -.006, -.010]]);
-    flames(b, hair, tip, [{ el: 50, az: [-66, 66], n: 6, L: .135, w: .050, rise: .6, dir: [.6, .7, -.35], curl: [.25, .05, 0], fan: .8, out: 1.12 }, { el: 76, az: [-130, 130], n: 5, L: .14, w: .052, rise: .65, dir: [.7, .55, -.55], curl: [.3, -.1, -.1], fan: 1.1, out: 1.11 }], { seed: 9 }); // tufts that break the outline above the fringe
+    // open front swept on a slant from a high parting on his left: the fringe of the first cut, fuller, with the crown lifted well above it
+    drape(b, hair, tip, [[-84, 38, -.134, 1.600, .024, .02, -.006, -.008], [-62, 50, -.114, 1.634, .032, .034, -.016, -.016], [84, 40, .134, 1.608, .024, .02, .006, .010], [64, 52, .116, 1.642, .032, .03, .010, .016], [46, 60, .068, 1.670, .040, .044, .018, .010], [42, 66, .000, 1.646, .044, .058, .022, -.014], [32, 72, -.050, 1.616, .042, .064, .014, -.020], [18, 70, -.090, 1.640, .038, .052, .004, -.022]]);
+    flames(b, hair, tip, [{ el: 50, az: [-66, 66], n: 5, L: .19, w: .050, rise: 1, dir: [.6, .95, -.2], curl: [.4, .1, .15], fan: 1, out: 1.18 }, { el: 76, az: [-130, 130], n: 5, L: .20, w: .052, rise: 1, dir: [.7, .75, -.5], curl: [.4, -.1, -.1], fan: 1.4, out: 1.15 }], { seed: 9 }); // big tufts that stand up out of the fringe
   });
   return { id: 'mikhail', A, b, scale: 0.968, lift: .055, sho: sx + .01, inkBody: .75, legScale: 1.5, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .70, scars: 1, nose: 1, mouth: 'smirk' }, cloth: coat.cloth, folds: coat.folds };
 };
