@@ -75,6 +75,8 @@ O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 tr
 
 Segure **carregar energia** (R / LT / L2) e aperte o botão da skill. Onde diz "para trás", puxe também o direcional para trás. No toque, cada skill tem o próprio botão. Supremo e despertar continuam nos botões deles (V e T, ou ▼ e ▲).
 
+Na tela **Equipment**, antes da luta, escolha uma skill para mudar o botão dela ou deixá-la de fora. Se o botão já tiver dona, as duas trocam de lugar; se a outra não couber, sai do kit. Passo Trovejante e Esquiva Doentia só ficam na esquiva, e Absorver Carga só no parry. As tabelas abaixo mostram os botões padrão.
+
 **Shinkai**
 
 | Skill | Botão | Energia | Efeito |

@@ -3,10 +3,11 @@ import { V, clamp, yawDir, rand } from '../core/math.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { StormBlade } from '../vfx/stormblade.js';
 import { SKILLS, FORMS, ILL, SICK } from './skillset.js';
+import { loadout, split } from './loadout.js';
 export { SKILLS, FORMS, ILL };
 const TRACE = { a: '#ff4a5a', b: '#5a0018', hot: '#ffd0d0', style: 3 };
 export const Skills = {
-  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.asked = null; this.curT = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
+  resetSkills() { this.slots = loadout(this.H, this.g.setup.gear[this.id]?.skills); this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.asked = null; this.curT = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
   has(id) { return !!this.H.skills?.includes(id); },
   on(id) { return this.buff?.[id] > 0; },
   /** the form he is in, if any */
@@ -24,13 +25,13 @@ export const Skills = {
   steel() { this.blade?.show(0); if (this.fig.wm) this.fig.wm.visible = this.fig.wh.visible = true; },
 
   /** can it be used at all now? The HUD hides the ones that cannot */
-  offered(id) { const S = SKILLS[id]; if (S.form) return this.awake > 0 && this.H.form === S.form; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return false; return !(this.awake > 0 && this.H.skills.some(k => SKILLS[k].form === this.H.form && SKILLS[k].key === S.key)); },
+  offered(id) { const S = SKILLS[id]; if (!this.slots[id]) return false; if (S.form) return this.awake > 0 && this.H.form === S.form; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return false; return !(this.awake > 0 && this.H.skills.some(k => k !== id && SKILLS[k].form === this.H.form && this.slots[k] === this.slots[id])); },
   /** a skill button on a touch screen */
   ask(id) { this.asked = id; this.askT = this.time + .25; },
   /** which skill Charge + key means at this moment */
   pickSkill(key, I) {
-    if (this.asked && this.time < this.askT) { if (SKILLS[this.asked].key === key) return this.asked; } if (!I.held('charge') || !I.buffered(key)) return null;
-    const L = (this.H.skills || []).filter(k => SKILLS[k].key === key && this.offered(k)); return L.find(k => SKILLS[k].back && this.lean() === 'back') || L.find(k => !SKILLS[k].back) || null;
+    if (this.asked && this.time < this.askT) { if (this.slots[this.asked]?.split('_')[0] === key) return this.asked; } if (!I.held('charge') || !I.buffered(key)) return null;
+    const L = (this.H.skills || []).filter(k => this.offered(k) && split(this.slots[k]).key === key), back = k => split(this.slots[k]).back; return L.find(k => back(k) && this.lean() === 'back') || L.find(k => !back(k)) || null;
   },
   /** @returns true when the press was used up, even if only to say no */
   trySkill(key, I) {

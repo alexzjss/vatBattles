@@ -1,6 +1,7 @@
 // The cards, as data. src/combat/skills.js runs them; fighters/<id>/fighter.json says who owns which ("skills", "form").
-//   key: pressed while Charge is held   cost: energy   note: shown on the equipment screen
-//   back: the version with the stick pulled back   form: only while that form lasts   with: heroes who must stand in the team
+//   key: its usual button, pressed while Charge is held; the player may move it (loadout.js)   guard: works on the parry button, 'only' = nowhere else
+//    cost: energy   note: shown on the equipment screen
+//   back: its usual place is the button with the stick pulled back   form: only while that form lasts   with: heroes who must stand in the team
 //   sick: stages of Doença it adds to the user   time + clip, at, end: a buff   dist, gone...: a step   art: a blow, same format as arts.js
 import { V, yawDir, rand, clamp } from '../core/math.js';
 import { lights } from '../vfx/vfx.js';
@@ -35,7 +36,7 @@ export const SKILLS = {
   // reflex: multiplies how long a dodge is untouchable and how early a slip counts
   cintila: { name: 'Cintilação', key: 'heavy', cost: 25, time: 12, clip: 'focus', at: .3, end: .5, reflex: 1.6, note: 'Reflexes: dodges stay untouchable for longer' },
   // window: how long the press absorbs; each blow taken in adds `store` to the next lightning special, up to max blows
-  absorve: { name: 'Absorver Carga', key: 'parry', cost: 0, cool: 3, window: .3, store: .35, max: 3, note: 'A parry that stores the blow for the next special. Takes in even unblockable lightning' },
+  absorve: { name: 'Absorver Carga', key: 'parry', guard: 'only', cost: 0, cool: 3, window: .3, store: .35, max: 3, note: 'A parry that stores the blow for the next special. Takes in even unblockable lightning' },
   dual: { name: 'Soco da Dualidade', key: 'skill', cost: 50, with: ['shinkai', 'thomas'], note: 'Shinkai and Thomas strike together. Both must be in the team',
     art: { special: 1, clip: 'dualPunch', reach: 0, cancel: .92, inv: [.2, .56], rushIn: [.24, .5, 26, 1.7], hits: [{ t: .5, dmg: 280, post: 26, react: 'blast', heavy: 1, range: 3.6, hs: .2 }],
       ev: [[0, (P, g) => g.duel.pair(SKILLS.dual.with.find(k => k !== P.id))], [.24, (P, g, B, f) => { f.dustRing(P.pos, 3); f.speedLines(P.chest(), yawDir(P.yaw), P.pal.a, 14); g.audio.dodge(1); }],
@@ -57,7 +58,7 @@ export const SKILLS = {
   // dmg: every blow. The world goes grey and only his foe's aura shows
   incons: { name: 'Inconsciência', key: 'heavy', cost: 45, time: 12, clip: 'focus', at: .3, end: .5, dmg: 1.4, note: 'Lets go of his senses: far stronger blows, only his foe\'s aura keeps its colour' },
   // window: parry window; gap: damage while the foe is attacking; also slips the first blow that would land
-  clareza: { name: 'Clareza', key: 'parry', cost: 30, time: 12, window: 1.5, gap: 1.35, note: 'Reads his foe: easier parries, stronger counters, slips the first blow by itself' },
+  clareza: { name: 'Clareza', key: 'parry', guard: 1, cost: 30, time: 12, clip: 'focus', at: .3, end: .5, window: 1.5, gap: 1.35, note: 'Reads his foe: easier parries, stronger counters, slips the first blow by itself' },
 
   // ---- Mikhail ----
   corrente: { name: 'Corrente de Vento', key: 'light', cost: 20, note: 'A blast of wind that shoves him away',
