@@ -35,7 +35,7 @@ export class Last {
   tidy() { for (const o of this.things) o.end?.(); this.things = []; this.plan = []; const B = this.g.boss; if (B) { B.alt = B.valt = 0; } }
   /** nothing left: his guard is down until somebody ends it */
   spent() {
-    const g = this.g, B = g.boss, P = g.player; this.tidy(); this.st = null; B.lasted = 2; B.inv = false; B.gone = false; g.clearHazards(); B.set('idle'); B.breakGuard(); B.t = -T().open; if (P.stats.hits === this.hits) { P.energy = Math.min(100, P.energy + 25); g.hud.call('Not a scratch. Finish it', GOLD); } else g.hud.call('He has nothing left. Finish it', GOLD);
+    const g = this.g, B = g.boss, P = g.player; this.tidy(); this.st = null; B.lasted = 2; B.inv = false; B.gone = false; g.clearHazards(); B.set('idle'); B.breakGuard(); B.t = -T().open; if (P.stats.hits === this.hits) { P.energy = Math.min(100, P.energy + TUNE.parry.aura); g.hud.call('Not a scratch. Finish it', GOLD); } else g.hud.call('He has nothing left. Finish it', GOLD);
   }
   /** the hero fell in the middle of it. A partner who takes over faces it again from the start */
   stop() { const g = this.g, B = g.boss, w = this.st === 'wake'; this.tidy(); this.st = null; this.said = this.card = 0; B.inv = false; B.gone = false; B.an.rate = 1; if (B.st === 'scene') B.recover(1); if (w) { g.cine = false; g.hud.cine(false); g.hud.talk(); } }
