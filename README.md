@@ -34,6 +34,19 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
 
+### Toque (celular e tablet)
+
+Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado ou mouse for usado. Jogue com o aparelho deitado.
+
+| Gesto | Ação |
+|---|---|
+| Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
+| Arrastar em qualquer outro espaço livre | Girar a câmera |
+| Light, Heavy, Parry, Dodge, Special | Ações de combate; segure Heavy para carregar |
+| Charge (segure), Grab | Carregar energia e agarrar |
+| Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
+| Lock, Pause | Travar mira e pausar |
+
 ## Modos
 
 | Modo | Heróis | Chefes |

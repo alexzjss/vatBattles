@@ -16,7 +16,7 @@ export class Front {
     this.g = g; this.at = 'load'; this.last = {}; const ui = $('#ui');
     const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest('#tips,#' + this.at); };
     ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
-    ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
+    ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b); });
   }
   get open() { return this.g.state === 'title' || this.g.state === 'select'; }
@@ -56,7 +56,7 @@ export class Front {
   }
   press(b) {
     const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1);
-    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.begin(); }
+    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
   }
 
   // ---- characters: first our side, then theirs ----
