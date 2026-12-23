@@ -46,7 +46,7 @@ export const BOSSES = {
 // The One. Its first part has no boss: a squad of guards (squad.js) that share this entry. shield: the prop on their left arm.
 Object.assign(BOSSES, {
   square: {
-    battle: 1, name: 'City Guard', fig: 'guard', then: ['citizen', 'citizena', 'one', 'hunter', 'shinkai', 'thomas', 'mikhail'], task: Square, shield: 'shield', attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.square, opener: [[]], special: 'slam', fallback: 'swing', aura: [1.2, .15, .2], warm: '#ffb0a0', eye: 1.55, arena: 'city',
+    battle: 1, name: 'City Guard', fig: 'guard', then: ['citizen', 'citizena', 'one', 'hunter', 'shinkai', 'thomas', 'mikhail', 'kaiser'], task: Square, shield: 'shield', attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.square, opener: [[]], special: 'slam', fallback: 'swing', aura: [1.2, .15, .2], warm: '#ffb0a0', eye: 1.55, arena: 'city',
     title: 'The One', vs: '#7a1420', phases: [['Hold the square', 'City Guard']], win: ['', ''], lose: ['The square is his', ['Blue shields stop light attacks. A heavy blow tears them away, and so does parrying the last hit of a string.']],
   },
   one: {
@@ -57,7 +57,7 @@ Object.assign(BOSSES, {
 // The House in Kansas. Its first part has no boss either: the entry only lends a name and a figure that is never seen. cold: no VS screen.
 Object.assign(BOSSES, {
   kansas: {
-    battle: 1, cold: 1, name: 'The House', fig: 'azazel', then: ['reaper', 'shinkai', 'thomas', 'mikhail'], task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
+    battle: 1, cold: 1, name: 'The House', fig: 'azazel', then: ['reaper', 'shinkai', 'thomas', 'mikhail', 'kaiser'], task: Approach, attacks: {}, clips: azazelClips, stance: AS, style: { freq: 1, stride: .32, lean: 4 }, tune: {}, opener: [[]], aura: [0, 0, 0], warm: '#ffb0a0', eye: 1.75, arena: 'woods',
     title: 'The House in Kansas', vs: '#1c2a44', phases: [['Kansas, long past midnight', 'The House']], win: ['', ''], lose: ['The house keeps its secret', ['']],
   },
   reaper: {

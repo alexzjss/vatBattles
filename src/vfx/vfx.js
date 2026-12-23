@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NOISE, G, lights } from '../render/cel.js';
 import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js';
 export const PAL = {
-  hunter: { a: '#b9c6d8', b: '#4d5a70', hot: '#ffffff', style: 2 }, one: { a: '#5a9bff', b: '#1238b0', hot: '#eef5ff', style: 3 }, square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ dummy: { a: '#e0b36a', b: '#6b4522', hot: '#fff0d0', style: 0 }, cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
+  kaiser: { a: '#ff3a22', b: '#8a0a05', hot: '#ffd0a0', style: 1 }, hunter: { a: '#b9c6d8', b: '#4d5a70', hot: '#ffffff', style: 2 }, one: { a: '#5a9bff', b: '#1238b0', hot: '#eef5ff', style: 3 }, square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ dummy: { a: '#e0b36a', b: '#6b4522', hot: '#fff0d0', style: 0 }, cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
 };
 const VW = `varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
