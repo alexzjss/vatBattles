@@ -110,6 +110,8 @@ export class Binding {
   get hush() { return this.g.over === 'exit'; }
   get staged() { return !!this.p || this.g.over === 'exit'; }
   get prompt() { const g = this.g, B = g.boss; if (g.over) return ''; if (this.p) return this.p.won || this.p.t < .3 ? '' : 'light|Mash to pull'; return B.execReady && B.dist() < X().pull.reach ? 'heavy|Pull the chain' : ''; }
+  /** taken up again further on: the chains before this one are already pulled */
+  resume(n) { const g = this.g; this.n = n; for (let i = 0; i < n; i++) { const c = g.boss.chains[i]; c.want = c.pullTo = 1; g.arena.light(i, 1); } }
   hit() { } won() { } get reach() { return X().pull.reach; }
   /** the hero answers the prompt: instead of an execution he takes hold of the next chain */
   exec() {

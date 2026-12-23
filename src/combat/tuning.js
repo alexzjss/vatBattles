@@ -15,6 +15,9 @@ export const TUNE = {
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
   shake: { light: .12, heavy: .32, perfect: .34, slam: .55, hurt: .42, phase: .9 },
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.5, tell: .44 },
+  // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.
+  // fresh: extra damage for each different move among the last four. slip: how often he steps aside instead of blocking, answer: seconds until he strikes back.
+  habit: { read: [3.5, 2.6, 2.4], other: .45, forget: .10, fresh: .05, slip: .4, answer: .18 },
   // Omega: one bar instead of three. The duel is won when it drops to winAt (0.3 = 30%). steps: bar levels where he changes phase.
   omega: { hp: 11000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 } },
   // Slash. hp: what brings him down the first time; more: how much harder each time; back: part of it he gets up with if nobody climbs. share: part of a blow that still reaches the rider. down: seconds on the ground, damage meanwhile.

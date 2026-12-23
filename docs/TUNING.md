@@ -21,6 +21,17 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 
 `boss.phaseHp` define a vida por fase, `boss.strikePosture` quanto os golpes comuns quebram a postura e `boss.gap` a pausa entre ataques.
 
+## Chefe que aprende
+
+Em `TUNE.habit`; a lógica está em `src/combat/habit.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `read` | 3.5, 2.6, 2.4 | Contagem em que ele já conhece o golpe, por estágio da luta. Cada uso soma 1 |
+| `other`, `forget` | 0.45, 0.10 | O que sobra da contagem quando outro golpe é usado, e quanto ela perde por segundo |
+| `fresh` | 0.05 | Dano a mais por golpe diferente entre os quatro últimos |
+| `slip`, `answer` | 0.4, 0.18 s | Chance de desviar em vez de bloquear, e tempo até responder |
+
 ## Recuo dos chefes
 
 Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s sem interromper. `POISE` (4 s) é o intervalo mínimo entre dois desequilíbrios causados pelo fim de uma sequência leve, e `brace` (0,6 s) o tempo em que ele não anda para trás depois de um golpe.

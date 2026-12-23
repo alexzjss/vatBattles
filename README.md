@@ -82,6 +82,14 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 | Leve x3, trás + pesado | Tempestade de cortes |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 
+### Um chefe que aprende
+
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano.
+
+### Recomeçar da fase
+
+Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a abertura e com a vida cheia. Vale para todos os chefes, inclusive no meio de uma sequência de oponentes.
+
 ### Skills e equipamentos
 
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
