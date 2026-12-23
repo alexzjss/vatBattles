@@ -100,6 +100,14 @@ A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
+Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` da `task` recebe o golpe pesado antes do jogador (alavancas, tochas). `ROOMS` são os andares em que o herói sai da escada e anda livre. `check()` grava o ponto de retorno. No registro do chefe, `shade: 1` desenha a figura emprestada só como vulto e `art` diz a pasta das imagens dela em `fighters/`.
+
+Tochas que iluminam a pedra: `Torches` (`src/world/torch.js`). O vulto que ronda e ataca do escuro é `Haunt` (`src/combat/haunt.js`), classe base das duas partes da prisão. Investida em linha reta que o cenário pode parar: `X09` (`src/combat/x09.js`) com `snares` e `crosses()` de `src/world/den.js`.
+
+A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `shade` com `fig.steel(false)` e os clipes de `src/anim/gripClips.js`. Cair e voltar pela escada fica em `Brink.fell` e `Brink.climb`, com o cenário `src/world/abyss.js`.
+
+A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
+
 ## Vários inimigos
 
 `src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.

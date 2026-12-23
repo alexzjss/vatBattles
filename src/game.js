@@ -28,7 +28,7 @@ export class Game {
     if (this.lent) { for (const o of [...this.lent.children]) this.lent.from.add(o); this.scene.remove(this.lent); this.lent = null; }
     for (const i in A) A[i].scene.visible = i === (k || n); this.arena = A[n]; this.skin = k ? A[k] : null; this.shown = k || n; const L = this.arena, V_ = this.skin || L;
     if (k && L.props?.().length) { const G_ = this.lent = new THREE.Group(); G_.from = L.scene; G_.add(...L.props()); this.scene.add(G_); }
-    this.fx.noScars = !!(V_.track || V_.tiles); /* no lasting marks on a floor that moves or falls */ this.fx.dust = V_.dust; if (L !== V_ || !L.eye) V_.eye ??= this.camPos; L.eye ??= this.camPos; this.arenaR = Math.min(L.R || ARENA_R, this.skin?.R || L.R || ARENA_R); L.scene.position.y = V_.scene.position.y = 0; G.uShift.value = 0; this.ruins.use(k || n, V_.bare ? 0 : this.arenaR + (V_.open ? .95 : .45), V_.open ? .5 : 1); this.eachArena(a => { a.setPhase(0, true); a.shadowDirty = true; }); this.skinPhase = 0; if (this.post) this.resize();
+    this.fx.noScars = !!(V_.track || V_.tiles); /* no lasting marks on a floor that moves or falls */ this.fx.dust = V_.dust; if (L !== V_ || !L.eye) V_.eye ??= this.camPos; L.eye ??= this.camPos; this.arenaR = Math.min(L.R || ARENA_R, this.skin?.R || L.R || ARENA_R); L.scene.position.y = V_.scene.position.y = 0; G.uFog.value.set(18, 95, .85); G.uShift.value = 0; this.ruins.use(k || n, V_.bare ? 0 : this.arenaR + (V_.open ? .95 : .45), V_.open ? .5 : 1); this.eachArena(a => { a.setPhase(0, true); a.shadowDirty = true; }); this.skinPhase = 0; if (this.post) this.resize();
   }
   /** the stage in play and, over it, the one that is seen */
   eachArena(f) { f(this.arena); if (this.skin) f(this.skin); }

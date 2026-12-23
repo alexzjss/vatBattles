@@ -26,6 +26,10 @@ export const MINDS = {
   // the reaper: holds you at the length of his whip and closes the ground under you
   azazel: AZAZEL,
   reaper: { ...AZAZEL, charge: ['choke', 'cage', 'chairs', 'rows'], far: ['rows', 'chairs', 'cage', 'mist'], corner: ['whip', 'cage', 'choke'], wary: ['cage', 'rows', 'mist'], whiff: ['claw', 'whip', 'mist'], follow: { cage: ['mist', 'choke'], rows: ['mist', 'cage'], chairs: ['cage', 'rows'], whip: ['claw'], bloom: ['whip'], mist: ['bloom', 'claw'] } },
+  // the beast: everything is a reason to run at you
+  x09: { keep: [3.4, 6.5], pace: 3.2, riposte: ['spin', 'rake'], slips: 0, charge: ['charge', 'hurl', 'maul'], whiff: ['rake', 'spin', 'frenzy'], cast: ['charge', 'hurl'], far: ['charge', 'hurl', 'maul'], wind: ['spin', 'maul'], corner: [], wary: ['roar', 'charge', 'spin'], kill: ['rake', 'charge', 'frenzy'], follow: { roar: ['charge'], hurl: ['charge', 'maul'], rake: ['spin'], maul: ['rake', 'frenzy'] }, link: .35 },
+  // empty hands: it stays close and turns you towards the drop
+  depths: { keep: [1.8, 3.4], pace: 3.4, riposte: ['boot', 'reap', 'claws'], slips: .5, charge: ['behind', 'hammer', 'boot'], whiff: ['claws', 'boot', 'grasp'], cast: ['behind', 'hammer'], far: ['behind', 'hammer'], wind: ['reap', 'behind'], corner: ['hammer', 'claws'], wary: ['behind', 'hammer', 'reap'], kill: ['boot', 'storm', 'grasp'], follow: { reap: ['claws', 'boot'], claws: ['reap', 'grasp'], hammer: ['storm', 'claws'], behind: ['claws', 'storm'] }, link: .4 },
   // chained: he cannot chase, so he punishes whoever stands still
   guardian: { keep: [3.2, 6], pace: 2.4, riposte: [], slips: 0, charge: ['crack', 'fissure', 'whip', 'storm'], whiff: ['swipe', 'slam', 'whip'], cast: ['fissure', 'crack', 'whip'], far: ['fissure', 'storm', 'tide'], wind: ['stomp', 'slam'], corner: [], wary: ['storm', 'stomp', 'tide'], kill: ['whip', 'swipe'], follow: { fissure: ['crack', 'whip'], stomp: ['swipe'], whip: ['fissure'], gale: ['twice'], storm: ['slam', 'crack'] }, link: .4 },
   // the young Cronos: distance is his weapon. Near he leaves, far he writes
