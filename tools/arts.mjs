@@ -20,22 +20,45 @@ export default async ({ p, step, shot, S }) => {
   if (!only || only.includes('kit')) { const n = await p.evaluate(() => __game.player.kit.skills.filter(Boolean).length); console.log((n === 3 ? 'ok   ' : 'FAIL ') + 'kit        three skills equipped'); }
   const seen = (f, js, tag) => [f, `!if(${js})__seen.add('${tag}')`], mod = (k, at = 6) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [at, 'slot1']], gold = i => [[1, '!P.awake=9'], [6, 'slot' + i]];
   const spec = async (k, want, n, d) => run(k, n, mod(k), want, d, { pics: [32] });
-  if (id === 'shinkai') { await spec('step', ['P:skill'], 100, 5); await spec('circle', ['P:art:area'], 110, 2.6); await spec('lance', ['P:art:range'], 150, 7); }
+  if (id === 'shinkai') { await spec('step', ['P:skill'], 100, 5); await spec('circle', ['P:art:area', 'B:air'], 110, 2.6);
+    await run('stepBack', 130, [...mod('step'), [8, '!window.__e=P.energy'], [38, 'slot1'], seen(62, 'P.went===1&&P.st==="skill"&&P.energy>=window.__e', 'free')], ['P:skill', 'free'], 5);
+    await run('lance', 190, mod('lance'), ['P:beam', 'B:crumple'], 7, { pics: [20, 30, 40, 70, 100] }); }
+  // rays: hold to charge, let go to fire, drag with the stick; a dodge before firing gives the aura back
+  const ray = id === 'mikhail' ? 'canhao' : id === 'shinkai' ? 'lance' : null, damage = {}; const held = (k, f) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [6, '+slot1'], [6, 'slot1'], [f, '-slot1']];
+  if (ray) {
+    await run('rayTap', 220, [...mod(ray), seen(210, '(window.__tap=B.maxHp-B.hp)>60', 'hurt')], ['P:beam', 'hurt'], 7);
+    await run('rayFull', 260, [...held(ray, 95), seen(70, 'P.ray.ph===0&&P.ray.c>.8', 'gathers'), seen(250, 'B.maxHp-B.hp>(window.__tap||240)*1.2', 'heavier')], ['P:beam', 'gathers', 'heavier'], 7, { pics: [40, 80, 110, 120, 130] });
+    await run('rayCancel', 60, [...held(ray, 40), [24, 'dodge'], seen(50, 'P.energy===100&&!P.prop', 'refund')], ['P:beam', 'P:dodge', 'refund'], 7);
+    await run('raySteer', 200, [...held(ray, 40), seen(12, '(window.__y=P.aimAt.y)||1', 'x'), seen(100, 'Math.abs(window.__y-window.__y1)>.3&&B.hp===B.maxHp', 'aside')], ['P:beam', 'aside'], 9, { auto: 'if(g.player.ray&&g.player.aimAt){if(g.player.ray.ph===0)g.input.mdx=20;window.__y1=g.player.aimAt.y}' });
+    if (ray === 'canhao') await run('raySweep', 200, [...held(ray, 90), [92, '1,0'], seen(88, '(window.__y=P.aimAt.y)||1', 'x'), seen(190, 'Math.abs(window.__y-window.__y1)>.25', 'swept')], ['P:beam', 'swept'], 9, { auto: 'if(g.player.st==="beam"&&g.player.aimAt)window.__y1=g.player.aimAt.y', pics: [110, 125, 145] });
+  }
   if (id === 'shinkai') {
+    await run('indraBolt', 120, [[1, '!P.buff.indra=9'], [6, H], seen(100, 'P.boltT===0&&__bolts===1', 'bolt')], ['bolt'], 2, { auto: '{const P=g.player;if(!window.__st0){window.__st0=P.sting;P.sting=function(d,...r){window.__bolts=(window.__bolts||0)+1;return window.__st0.call(this,d,...r)}}if(!P.buff.indra)window.__bolts=0}' });
+    await run('decoy', 120, [[1, '!P.buff.manto=9'], [4, '0,-1'], [6, 'dodge'], seen(12, '!!P.clone', 'left'), [20, '!B.pos.copy(P.clone||P.pos).setY(0)'], seen(60, 'B.hp<B.maxHp&&!P.clone', 'boom')], ['left', 'boom'], 4, { pics: [14, 21] });
+    await run('passoCut', 60, [[0, '0,1'], ...mod('passo'), seen(50, 'B.maxHp-B.hp>30', 'cut')], ['P:passo', 'cut', 'B:stagger'], 3, { pics: [22, 26] });
+    await run('cintilaBack', 70, [[1, '!P.buff.cintila=5'], [4, '1,0'], [6, 'dodge'], [10, '!window.__q=P.receive({kind:"r",dmg:9,src:B.pos,boss:1});__seen.add("q:"+__q)'], seen(50, 'B.hp<B.maxHp&&P.buff.cintila>5', 'answer')], ['answer'], 4, { pics: [18] });
+    await run('descarga', 130, [[1, '!P.stored=3'], ...mod('absorve'), seen(100, 'P.stored===0&&P.surge===0', 'spent')], ['P:art:descarga', 'B:blown', 'spent'], 3, { pics: [12, 26, 30, 36] });
+    await run('azraelMore', 230, [...gold(1), ...Array.from({ length: 60 }, (_, i) => [50 + i * 2, L]), seen(220, 'P.more===4', 'four')], ['P:art:azrael', 'B:blown', 'four'], 3);
     await run('indra', 170, [...mod('indra'), seen(50, 'P.on("indra")&&(!P.indraBlade()||!P.fig.wm.visible)&&P.energy===60', 'blade'), [60, L], [77, L], [94, L]], ['P:cast', 'blade', 'P:attack'], 2, { pics: [20, 50, 68, 85, 140] });
     await run('manto', 150, [...mod('manto'), [45, '1,0'], seen(80, 'P.on("manto")&&P.vel.length()>7', 'swift')], ['P:cast', 'swift'], 6, { pics: [24, 80] });
     await run('passo', 60, [[0, '0,1'], ...mod('passo'), seen(14, 'P.hidden&&P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), seen(50, '!P.hidden&&P.fig.group.visible&&P.pos.z<B.pos.z&&P.hp===100', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [8, 14, 24, 34] });
     await run('passoLow', 60, [...mod('passo'), seen(40, 'P.energy===5&&P.st==="move"', 'denied')], ['denied'], 3, { energy: 5 });
     await run('fade', 90, [[1, '!P.buff.indra=.4;P.buff.manto=.4'], seen(80, '!P.on("indra")&&!P.on("manto")&&(P.fig.bare||P.fig.wm.visible)', 'steel')], ['steel'], 4);
     await run('cintila', 110, [...mod('cintila'), seen(60, 'P.on("cintila")&&P.reflex===1.6&&P.awake===0', 'reflex')], ['P:cast', 'reflex'], 4, { pics: [26, 50] });
-    await run('absorve', 150, [...mod('absorve'), [9, '!P.receive({kind:"p",dmg:10,src:B.pos})'], seen(12, 'P.stored===1&&P.hp===100', 'stored'), [58, `!P.kit={...P.kit,skills:['lance',null,null]}`], [60, 'slot0'], seen(66, 'P.surge>.3&&!P.stored', 'spent')], ['stored', 'spent'], 3, { pics: [12] });
+    await run('absorve', 150, [...mod('absorve'), [9, '!P.receive({kind:"p",dmg:10,src:B.pos})'], seen(12, 'P.stored===1&&P.hp===100', 'stored'), [58, `!P.kit={...P.kit,skills:['lance',null,null]}`], [60, 'slot0'], seen(66, 'P.surge>.3&&!P.stored&&P.st==="beam"', 'spent')], ['stored', 'spent'], 3, { pics: [12] });
     await run('absorveRed', 40, [[0, '!B.C.storm_=B.C.storm;B.C.storm=1'], ...mod('absorve'), [9, '!if(P.receive({kind:"r",dmg:10,src:B.pos})==="perfect")__seen.add("red")'], [30, '!B.C.storm=B.C.storm_']], ['red'], 3);
     await run('gold', 130, [[1, '!P.awake=9'], [10, L], seen(40, 'P.pal.a==="#ffd03c"&&g.combo.n>=2', 'twice'), seen(100, 'P.slot(0)==="caca"&&P.slot(1)==="azrael"&&P.slot(2)===P.kit.skills[2]', 'swap')], ['twice', 'swap'], 2, { pics: [30, 70] });
-    await run('caca', 130, gold(0), ['P:art:caca', 'B:blown'], 8, { pics: [30, 36, 44] }); await run('azrael', 170, gold(1), ['P:art:azrael', 'B:blown'], 3, { pics: [36, 60, 80, 88] });
-    await run('locked', 60, [[2, 'slot0']], [], 3); if (!only || only.includes('locked')) if (await p.evaluate(() => __seen.has('P:art:caca'))) { console.log('FAIL Caça-Relâmpago outside the form'); process.exitCode = 1; }
+    await run('caca', 130, gold(0), ['P:beam', 'B:blown'], 8, { pics: [30, 46, 54, 70] }); await run('azrael', 170, gold(1), ['P:art:azrael', 'B:blown'], 3, { pics: [36, 60, 80, 88] });
+    await run('locked', 60, [[2, 'slot0']], [], 3); if (!only || only.includes('locked')) if (await p.evaluate(() => __seen.has('P:beam'))) { console.log('FAIL Caça-Relâmpago outside the form'); process.exitCode = 1; }
   }
   if (id !== 'mikhail') await run('dual', 130, mod('dual'), ['P:art:dual', 'partner', 'B:blown'], 6, { pics: [16, 30, 36, 42, 60] });
+  if (id !== 'mikhail') await run('dualSync', 130, [...mod('dual'), ...[30, 32, 34, 36, 38].map(f => [f, `!if(P.st==='art'&&P.an.t>.31&&!P.synced)g.input.fire('light')`]), seen(120, 'P.synced===1', 'sync')], ['P:art:dual', 'sync'], 6);
   if (id === 'thomas') {
+    await run('infect', 160, [[1, '!P.sick=2;P.sickT=20'], ...mod('chute'), seen(90, 'P.plague.n===3&&P.plague.t>0', 'given')], ['P:art:chute', 'given'], 2.4);
+    await run('suplexChain', 330, [...mod('suplex'), ...Array.from({ length: 60 }, (_, i) => [20 + i * 3, L]), seen(320, 'P.sick===3', 'three')], ['P:suplex', 'three', 'B:down'], 2, { pics: [50, 70, 100, 130, 160] });
+    await run('cloud', 60, [[0, '0,1'], [1, '!P.sick=1;P.sickT=20'], ...mod('esquivaD'), seen(50, 'P.plague?.n>=1&&P.plague.t>0', 'given')], ['P:passo', 'given'], 3, { pics: [30, 50] });
+    await run('armour', 60, [[1, '!P.buff.incons=9'], [4, L], [8, '!P.inv=0;P.pending=null;P.takeHit?.({kind:"p",dmg:9,src:B.pos.clone(),boss:1})'], seen(9, 'P.st==="attack"&&P.hp<100', 'stands')], ['stands'], 2);
+    await run('rearm', 60, [[1, '!P.buff.clareza=9;P.foresee=0'], [4, 'parry'], [7, '!window.__q=P.receive({kind:"p",dmg:9,src:B.pos,boss:1});__seen.add("q:"+__q)'], seen(20, 'P.foresee>0', 'again')], ['again'], 3);
     await run('chute', 110, [...mod('chute'), seen(90, 'P.sick===1&&P.hp<100&&P.hp>98', 'sick')], ['P:art:chute', 'sick', 'B:blown'], 2.4, { pics: [18, 28, 33, 40] }); await run('suplex', 130, [...mod('suplex'), seen(100, 'P.sick===1&&B.alt===0', 'sick')], ['P:suplex', 'B:held', 'B:down', 'sick'], 2, { pics: [24, 38, 46, 54, 62] });
     await run('esquivaD', 60, [[0, '0,1'], ...mod('esquivaD'), seen(14, 'P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), seen(50, 'P.pos.z<B.pos.z&&P.sick===1', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [12, 18, 28] });
     await run('sickMax', 90, [[1, '!P.sick=4;P.sickT=8;P.hp=5.01'], ...mod('chute'), seen(80, 'P.sick===5&&P.hp>=5', 'floor')], ['floor'], 2.4);
@@ -43,10 +66,11 @@ export default async ({ p, step, shot, S }) => {
     await run('clareza', 90, [...mod('clareza'), seen(40, 'P.on("clareza")', 'on'), [50, '!if(P.receive({kind:"r",dmg:20,src:B.pos,boss:1})==="dodge")__seen.add("slip")'], seen(80, 'P.hp===100', 'whole')], ['on', 'slip', 'whole'], 3, { pics: [10, 54] });
   }
   if (id === 'mikhail') {
-    await run('corrente', 110, mod('corrente'), ['P:art:corrente', 'B:blown'], 5, { pics: [28, 34, 40] }); await run('tentaculo', 130, mod('tentaculo'), ['P:art:tentaculo', 'B:stagger', 'B:crumple'], 3.6, { pics: [26, 40, 58] });
-    await run('wakazeG', 120, [...mod('wakazeG'), seen(100, 'B.chillT>4', 'cold')], ['P:art:wakazeG', 'B:blown', 'cold'], 6, { pics: [30, 46, 54] });
-    await run('canhao', 140, mod('canhao'), ['P:art:canhao', 'B:crumple'], 9, { pics: [26, 36, 44, 52] }); await run('canhaoG', 150, [...mod('canhaoG'), seen(130, 'B.chillT>4', 'cold')], ['P:art:canhaoG', 'B:blown', 'cold'], 9, { pics: [30, 42, 54] });
+    await run('corrente', 110, mod('corrente'), ['P:art:corrente', 'B:blown'], 5, { pics: [28, 34, 40] }); await run('correnteSteer', 130, [...mod('corrente'), [30, '1,0'], seen(110, 'Math.abs(B.pos.x)>3', 'aside')], ['B:blown', 'aside'], 5); await run('tentaculo', 130, [...mod('tentaculo'), seen(125, 'P.pos.distanceTo(B.pos)<4', 'near')], ['P:art:tentaculo', 'B:stagger', 'B:crumple', 'near'], 5.4, { pics: [26, 40, 58] });
+    await run('wakazeG', 440, [[1, '!P.kit={...P.kit,ult:"wakazeG"}'], [3, 'ult'], [44, `!Math.random=()=>.99`], [70, '!Math.random=window.__rnd'], seen(40, 'P.pal.a==="#8fdcff"||P.pal!==P.tint', 'ice'), seen(430, 'B.chillT>4', 'cold')], ['P:wakaze', 'P:ult', 'cold'], 9, { pics: [34, 60, 84, 120, 160, 200, 224, 250, 290], auto: 'window.__rnd||=Math.random' });
+    await run('canhao', 170, mod('canhao'), ['P:beam', 'B:blown'], 9, { pics: [26, 36, 44, 52] }); await run('canhaoG', 290, [...held('canhaoG', 80), seen(280, 'B.chillT>4', 'cold')], ['P:beam', 'B:crumple', 'B:blown', 'cold'], 9, { pics: [70, 110, 145, 180, 190, 200, 210] });
     await run('dente', 200, [...mod('dente'), seen(60, 'P.inField', 'field'), [70, L], [87, L], [104, H]], ['P:cast', 'field', 'B:air'], 2, { pics: [30, 60, 128] });
+    await run('denteClose', 150, [[1, '!P.buff.dente=9;P.field=P.pos.clone().setY(0)'], ...mod('dente', 8), seen(120, 'B.maxHp-B.hp>30&&!P.on("dente")&&P.energy===100', 'closed')], ['closed', 'B:air'], 3, { pics: [12, 26, 34] });
     await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>72', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
     await run('tornado', 170, [...gold(1), seen(20, 'P.cools.tornado>5&&P.refuse("tornado")', 'cooling'), seen(75, 'B.pos.z<-6', 'far')], ['P:art:tornado', 'B:blown', 'cooling', 'far'], 5, { at: 3, pics: [18, 26, 30, 34, 36, 40, 46, 56] });
     await run('tornadoCut', 90, [[1, '!P.awake=9'], [2, '!B.start(B.C.clips.combo?"combo":"jab3")'], [4, 'slot1']], ['P:art:tornado', 'B:blown'], 4);
@@ -58,6 +82,7 @@ export default async ({ p, step, shot, S }) => {
     await run('slow', 60, [[2, '!B.chill(7);B.start("jab3")'], seen(4, 'Math.abs(B.rate/B.T.rate[0]-.74)<.01', 'slow'), [50, '!B.recover(0);B.chillT=0;B.cold=false']], ['slow'], 9);
   }
   if (id === 'mikhail') {
+    await run('houndBite', 110, [[0, '0,-1'], [2, 'slot0'], seen(100, 'B.maxHp-B.hp>25', 'bite')], ['bite', 'B:stagger'], 3, { pics: [36, 42] }); await run('seeds', 200, [[2, 'slot1'], [62, L], [80, L], [98, L], [130, 'slot1'], seen(125, 'P.seeds>=2', 'sown'), seen(170, 'P.seeds===0&&P.wind<=0', 'burst')], ['sown', 'burst'], 2, { pics: [140] });
     await run('hound', 90, [[2, 'slot0']], ['P:art:hound'], 4, { pics: [6, 14, 24, 32] }); await run('houndBack', 90, [[0, '0,-1'], [2, 'slot0']], ['P:art:hound'], 2, { pics: [30] });
     await run('houndHit', 110, [[2, '+skill'], [3, L], [4, '-skill'], [14, `!window.__q=P.receive({kind:'r',dmg:30,src:B.pos.clone()});__seen.add('catch:'+__q)`], [36, L]], ['P:art:hound', 'catch:dodge', 'P:riposte'], 2, { pics: [30, 44] });
     await run('dandelion', 130, [[2, 'slot1'], [62, L], [78, L], [94, L]], ['P:art:dandelion', 'P:attack'], 2, { pics: [18, 28, 36, 70] });
@@ -71,5 +96,6 @@ export default async ({ p, step, shot, S }) => {
   await run('stamina', 240, [[0, '0,-1'], [1, '!window.__d0=P.stats.dodges'], ...[2, 40, 78, 116, 150].map(f => [f, 'dodge']), [130, "!if(P.stats.dodges-__d0===2&&P.stamina<32)__seen.add('tired')"], [235, "!if(P.stamina>32)__seen.add('rested')"]], ['P:dodge', 'tired', 'rested'], 3, { pics: [130, 158] });
   await run('assist0', 110, [[2, 'assist0']], ['partner'], 4, { pics: [30], split: 4 }); await run('assist1', 110, [[2, 'assist1']], ['partner'], 4, { pics: [32], split: 4 });
   await run('clash', 330, [[2, '!g.duel.startClash()'], ...Array.from({ length: 60 }, (_, i) => [10 + i * 6, L])], ['clash'], 6, { pics: [50] }); await run('rush', 330, [[2, `!g.duel.cool.rush=0;B.start(B.C.clips.combo?'combo':'jab3');B.at=B.atk.hits[0].t;B.fired.clear();P.pos.z=B.pos.z+2;g.duel.trade()`], ...Array.from({ length: 80 }, (_, i) => [12 + i * 4, `!if(g.duel.r&&g.duel.r.gap<=0)g.input.fire(g.duel.r.key)`])], ['rush'], 2, { pics: [40] });
+  await run('ultSeal', 480, [[2, 'ult']], ['P:ult', 'sealed'], 4, { auto: `window.__rnd||=Math.random;Math.random=g.player.st==='wakaze'?()=>.99:__rnd;{const u=g.duel.u;if(u&&u.cue&&!u.sealed)g.input.fire('light');if(u&&u.more>1)__seen.add('sealed')}` });
   if (id !== 'mikhail') await run('ult', 480, [[2, 'ult']], ['P:ult'], 4, { pics: [40, 80, 150, 200, 235, 260] });
 };

@@ -54,7 +54,7 @@ const FLIGHTS = [['dive', 'shot', 'dive', 'folk', 'stomp'], ['folk', 'dive', 'sh
 const Flyer = {
   get stage() { return this.phase === this.final ? 2 : 1; },
   /** out of reach of a blade up there; a gun still finds him */
-  get hittable() { return !this.dead && !this.inv && this.fig.group.visible && !(this.st === 'fly' && this.alt > 2.4 && this.g.player.st !== 'aim'); },
+  get hittable() { return !this.dead && !this.inv && this.fig.group.visible && !(this.st === 'fly' && this.alt > 2.4 && !this.g.player.sighting); },
   get movable() { return this.st !== 'fly' && !this.held_ && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(this), 'movable').get.call(this); },
   eyes() { const E = this.eyeAt ||= (() => { const g = this.fig.D.parts.face.geo, m = g.attributes.aMat, p = g.attributes.position, s = [V(), V()], n = [0, 0]; for (let i = 0; i < m.count; i++) if (m.getX(i) === 9) { const k = p.getX(i) > 0 ? 1 : 0; s[k].add(V(p.getX(i), p.getY(i), p.getZ(i))); n[k]++; } return s.map((v, k) => v.divideScalar(n[k] || 1).add(V(0, 0, .004))); })(); return E.map(e => this.rig.carry('head', e, V())); },
   step(dt) {

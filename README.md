@@ -147,25 +147,27 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance |
-| Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata |
-| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável |
-| Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo |
-| Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial |
-| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
-| Thunder Step, Raijin Circle, Raijin Lance | 35 | Os especiais do estilo dele |
+| Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance, e cada golpe pesado chama um raio do céu |
+| Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata. Cada esquiva deixa um duplo elétrico que estoura se o chefe chegar perto |
+| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável. Atravessar o chefe o corta |
+| Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo. Desviar no último instante ou aparar com perfeição responde com um raio e soma 1,5 s |
+| Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com 3, aperte de novo para a **Descarga**: tudo explode em volta dele |
+| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
+| Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
+| Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de aura dourada em seis cortes rápidos.
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um feixe mirável, carregado nas duas mãos; Azrael é uma lâmina de aura dourada em seis cortes rápidos, e apertar golpe leve soma até 4 antes do último.
 
 **Thomas** (começa com as três primeiras)
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Chute Doentio | 32 | Chute brutal. Soma 1 de Doença |
-| Inconsciência | 45 | 12 s de golpes bem mais fortes |
-| Esquiva Doentia | 12 | Salto muito rápido. Soma 1 de Doença |
-| Suplex | 28 | Agarra e crava no chão. Soma 1 de Doença |
-| Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
+| Chute Doentio | 32 | Chute brutal, 12% mais forte por estágio de Doença, que passa a doença para o chefe por 6 s. Soma 1 de Doença |
+| Inconsciência | 45 | 12 s de golpes bem mais fortes, e apanhar não o interrompe |
+| Esquiva Doentia | 12 | Salto muito rápido que deixa uma poça ácida e infecta o chefe se passar por ele. Soma 1 de Doença |
+| Suplex | 28 | Agarra e crava no chão. Golpe leve na queda emenda outro, até 3. Cada um soma 1 de Doença |
+| Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
 | Soco da Dualidade | 55 | O mesmo do Shinkai |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
@@ -174,21 +176,25 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
-| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
-| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 28 | Um giro que solta um redemoinho e o carrega |
-| Tentáculo de Vento | 30 | Três chicotadas de vento a até 4 m |
-| Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
-| Canhão de Aura | 35 | Esfera de aura disparada de longe |
-| Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
-| Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
+| Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. A sombra que fica morde o chefe. Atravessar um golpe abre a riposta |
+| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte. Cada golpe planta uma semente; aperte de novo, ou espere acabar, e todas estouram |
+| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe e volta: corta na ida e na volta |
+| Corrente de Vento | 28 | Um giro que solta um redemoinho. O direcional guia o redemoinho e quem ele carrega |
+| Tentáculo de Vento | 30 | Três chicotadas de vento a até 6 m; a última puxa o chefe para perto |
+| Canhão de Aura | 35 | Feixe mirável de aura. Quanto mais carregado, mais longo, grosso e forte |
+| Canhão de Aura Gélido | 60 | Salta e, do ar, dispara um feixe mirável que congela. O gelo que ele deixa no chão estoura no fim |
+| Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto. Aperte de novo para fechá-lo: puxa o chefe ao centro e o lança |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
+| Wakaze: Estilo Criogênico (supremo) | 100 | O mesmo Wakaze, feito de gelo: um pouco menos de dano, e o chefe sai congelado por 12 s. Escolha um dos dois em Equipment |
 
 Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
 
-- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
-- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere de novo no caminho. Volta em 6 s.
+- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro, e o vento corta o chefe de volta. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
+- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere mais três vezes onde parar. Volta em 6 s.
+
+**Feixes miráveis** (Raijin Lance, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
+
+**Supremos:** quando aparecer "Now", aperte golpe leve, pesado ou supremo para um final mais forte. Apertar pouco antes da hora perde a chance.
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 

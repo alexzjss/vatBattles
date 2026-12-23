@@ -5,7 +5,7 @@
 //   LAST[id]             name, sub: the card. say: his line. clip: what he does while he gathers it. time: length of the attack. run(L, B, g): plans it with L.at(seconds, fn). step(L, B, g, dt): anything that runs all the time
 // While it lasts he is in the state 'scene' and cannot be hurt. Gold can be parried and red has to be dodged, like everywhere else.
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, wrap, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { G, NOISE } from '../render/cel.js'; import { fold } from './crono.js'; import { spot } from './guardian.js'; import { JADE } from '../world/rite.js'; import { ROOM } from '../world/parlor.js';
-const T = () => TUNE.last, RED = '#ff2a3c', GOLD = '#ffd27a', SALT = '#eef2ff', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BUSY = new Set(['phase', 'exec', 'execDown', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'burst', 'roused', 'felled', 'scene', 'yield', 'dying', 'kneel', 'depart']), FREE = new Set(['move', 'attack', 'heavy', 'art', 'dodge', 'cdash', 'parry', 'charge', 'hurt', 'fall', 'skill', 'aim']);
+const T = () => TUNE.last, RED = '#ff2a3c', GOLD = '#ffd27a', SALT = '#eef2ff', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BUSY = new Set(['phase', 'exec', 'execDown', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'burst', 'roused', 'felled', 'scene', 'yield', 'dying', 'kneel', 'depart']), FREE = new Set(['move', 'attack', 'heavy', 'art', 'dodge', 'cdash', 'parry', 'charge', 'hurt', 'fall', 'skill', 'aim', 'beam']);
 
 export class Last {
   constructor(g) { this.g = g; this.reset(); }
