@@ -34,6 +34,8 @@ export class Hunt {
   /** o: { at, r, label(), go(), when() (absent: always), h: height of its mark, hold: stays gold even while not near } */
   spot(o) { this.spots.push(o); return o; }
   near() { const p = this.g.player.pos; let best = null, d = 1e9; for (const s of this.spots) { if (s.when && !s.when()) continue; const q = Math.hypot(s.at.x - p.x, s.at.z - p.z); if (q < (s.r || 2) && q < d) { d = q; best = s; } } return best; }
+  /** the light attack, while walking */
+  examine() { this.use(); }
   use(I) { const s = this.nearNow; if (!s || this.g.cine || this.g.over || !['move', 'dodge'].includes(this.g.player.st)) return false; if (I) { if (!I.buffered('heavy')) return false; I.consume('heavy'); } this.nearNow = null; s.go(); return true; }
   marks(dt) { this.markT = (this.markT || 0) - dt; if (this.markT > 0) return; this.markT = .9; const f = this.g.fx; for (const s of this.spots) if (!s.quiet && (!s.when || s.when())) { f.star(V(s.at.x, s.h ?? 1.9, s.at.z), GOLD, s === this.nearNow ? 1.5 : .8, .5, 1.4); f.ring(GOLD, V(s.at.x, 0, s.at.z), .25, .9, .8, { w: .08, pow: 1.2 }); } }
   // ---- the loop ----

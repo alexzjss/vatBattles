@@ -33,6 +33,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
 
+Os heróis correm por padrão e viram para onde andam, mesmo com a mira travada; parados, voltam a encarar o oponente. O aviso de interação das trilhas também aceita clique ou toque.
+
 Estes são os padrões. Em **Controls**, no menu principal ou na pausa, dá para trocar qualquer botão do teclado, do mouse e do controle. Se o botão já tinha dono, os dois trocam de lugar e a tela avisa. A escolha fica salva no navegador, os nomes mudam também durante a luta, e **Restore defaults** desfaz tudo. Esc sempre pausa.
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
