@@ -35,6 +35,10 @@ export class Front {
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b, 0, 1); });
     $('#chapters').addEventListener('wheel', e => { const c = e.currentTarget; if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
   }
+  /** the secret code on the title or main menu: the hidden opponent of the Duel, kept in memory only, so a reload hides him again */
+  cheat() { this.cheated = true; this.g.audio.bell?.(); this.g.audio.ui(1); this.say('Secret code! The Trickster is waiting in the Duel.'); }
+  /** may the secret opponent be shown: the campaign is beaten, or the code was entered */
+  get revealed() { return this.cheated || beaten(); }
   get open() { return !this.g.starting && (this.g.state === 'title' || this.g.state === 'select' || this.over); }
   /** the controls, opened from the pause menu: a screen laid over it */
   get over() { return !!this.lent && this.g.state === 'pause'; }
@@ -82,7 +86,7 @@ export class Front {
   }
 
   // ---- characters: first our side, then theirs ----
-  chars() { const S = this.g.setup, M = this.mode; this.say(''); this.side = 0; this.who = 0; S.stage = ''; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : M.foes === 'all' ? rivals() : []; if (M.fixed) S.foes = [CHAPTERS[S.chapter].foe]; const R = [...rivals(M.anyBoss), ...(M.secret && beaten() ? secrets() : [])], here = BOSSES[this.g.bossId].fig || this.g.bossId, boss = F || M.foes === 'all' || M.fixed ? S.foes[0] : R.includes(here) ? here : R[0]; this.view = { hero: this.g.heroId, boss }; this.drawChars(); }
+  chars() { const S = this.g.setup, M = this.mode; this.say(''); this.side = 0; this.who = 0; S.stage = ''; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : M.foes === 'all' ? rivals() : []; if (M.fixed) S.foes = [CHAPTERS[S.chapter].foe]; const R = [...rivals(M.anyBoss), ...(M.secret && this.revealed ? secrets() : [])], here = BOSSES[this.g.bossId].fig || this.g.bossId, boss = F || M.foes === 'all' || M.fixed ? S.foes[0] : R.includes(here) ? here : R[0]; this.view = { hero: this.g.heroId, boss }; this.drawChars(); }
   get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
   get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
   look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
@@ -93,10 +97,10 @@ export class Front {
   next() { if (!this.picks.length) return; if (!this.side && this.mode.foes !== 'all' && !this.mode.fixed && !this.fixed) { this.side = 1; this.drawChars(); } else { this.who = 0; this.go(this.mode.pickStage ? 'stage' : 'equip'); } }
   drawChars() {
     const T = this.side ? BOSSES : HEROES, many = this.max > 1; this.at = 'chars'; $('#ch').textContent = this.side ? many ? 'Choose opponents' : 'Choose your opponent' : many ? 'Choose your team' : 'Choose your fighter'; $('#cs').textContent = `${this.mode.fixed ? `Chapter ${this.g.setup.chapter + 1}: ${CHAPTERS[this.g.setup.chapter].name}` : this.mode.name}${many ? `, up to ${this.max}. The first one picked fights first.` : ''}`;
-    const hidden = this.side && this.mode.secret ? secrets() : [], known = hidden.length && beaten(), locked = known ? 0 : hidden.length;
+    const hidden = this.side && this.mode.secret ? secrets() : [], known = hidden.length && this.revealed, locked = known ? 0 : hidden.length;
     const ids = this.side ? [...rivals(this.mode.anyBoss), ...(known ? hidden : [])] : Object.keys(T).filter(k => T[k].name), twice = k => ids.some(o => o !== k && T[o].name === T[k].name); /* two of a name: say which */
     $('#cards').classList.toggle('many', ids.length + locked > 6); $('#cards').innerHTML = ids.map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${face(k)}" alt=""><b>${T[k].name}${twice(k) ? `<small>${T[k].title}</small>` : ''}</b><u></u></button>`).join('') + '<button class="card secret" data-locked="1" style="--c:#2a2030" aria-label="Hidden opponent"><i>?</i><b>???</b><u></u></button>'.repeat(locked); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
-    if (known) { try { if (!localStorage.getItem(SEEN)) { localStorage.setItem(SEEN, '1'); this.say('A new opponent is revealed: the Trickster!'); } } catch { } }
+    if (known && beaten()) { try { if (!localStorage.getItem(SEEN)) { localStorage.setItem(SEEN, '1'); this.say('A new opponent is revealed: the Trickster!'); } } catch { } }
   }
   drawDiff() { const D = Object.keys(DIFF), at = D.indexOf(this.g.diffName); $('#diff').dataset.at = at; $('#diff').innerHTML = D.map((k, i) => `<button data-diff="${k}" class="${i === at ? 's' : ''}${i <= at ? ' lit' : ''}" aria-pressed="${i === at}"><i></i>${DIFF[k].name}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
   drawSides() {
@@ -118,7 +122,7 @@ export class Front {
   showChapter(i) { const b = $(`#chapters [data-ch="${i}"]`), S = $('#show'); if (!b) return; S.style.setProperty('--d', b.style.getPropertyValue('--d')); S.className = b.className.replace(/\bf\b/, ''); S.innerHTML = b.innerHTML; S.querySelector('img')?.removeAttribute('loading'); }
 
   // ---- stage of a duel ----
-  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k]) => k !== own && (beaten() || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
+  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k]) => k !== own && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
 
   // ---- equipment ----
   drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
