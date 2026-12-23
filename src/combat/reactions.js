@@ -12,7 +12,7 @@ export const Reactions = {
   get airborne() { return this.st === 'air' || this.st === 'blown'; },
   /** @returns true if the reaction happened */
   react(kind, dir, o = {}) {
-    if (this.fended && (kind === 'light' || kind === 'poke')) return this.fended = false; if (!this.movable || !kind) return false; const st = this.st, loose = REACT.has(st);
+    if (!this.movable || !kind) return false; const st = this.st, loose = REACT.has(st);
     // right after an explosion nothing but a throw, a launch in the air or a finisher moves him: it is his turn
     if (this.iron > 0 && !o.force && !loose && st !== 'broken') return false;
     // his guard is not crushed, nor his legs swept, twice in a row

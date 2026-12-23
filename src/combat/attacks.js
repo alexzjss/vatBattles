@@ -1,5 +1,6 @@
 // Cronos's move list. Times are clip time (seconds at rate 1) and must match anim/bossClips.js.
 // kind 'p' = parryable (gold tell), 'r' = red, dodge only. fin = parrying it staggers him and opens the riposte.
+import { REWIND } from './hour.js';
 const arc = (r = 3.0, a = 75) => ({ type: 'arc', r, a });
 export const ATTACKS = {
   jab3: { hits: [{ t: .5, kind: 'p', dmg: 10, hand: 'L', s: arc() }, { t: 1.06, kind: 'p', dmg: 12, hand: 'R', s: arc() }, { t: 1.83, kind: 'p', dmg: 17, foot: 1, s: arc(3.1, 100), fin: 1, heavy: 1 }], moves: [[.18, .5, 1.75, 9], [.75, 1.06, 1.75, 9], [1.4, 1.83, 1.8, 9]], range: [0, 6], w: [3, 2, 2] },
@@ -11,5 +12,6 @@ export const ATTACKS = {
   leap: { hits: [{ t: 1.12, kind: 'r', dmg: 22, s: { type: 'circle', r: 3.4 }, heavy: 1 }], leap: [.4, 1.12], rings: [{ t: 1.14, v: 10, max: 19 }, { t: 1.62, v: 10, max: 19, p3: 1 }], range: [4, 30], w: [0, 2.6, 2], tellAt: .3 },
   fan: { hits: [], fan: { t: .8, n: 5, spread: 1.15 }, range: [4, 30], w: [0, 2, 1.6] },
   vanish: { hits: [{ t: .95, kind: 'p', dmg: 18, hand: 'R', s: arc(3.2, 80), fin: 1, heavy: 1 }], blink: .4, moves: [[.72, .95, 1.75, 14]], range: [0, 30], w: [0, 1.8, 2.4] },
+  rewind: REWIND,
   dial: { hits: [{ t: .62, kind: 'r', dmg: 16, s: { type: 'circle', r: 2.8 }, heavy: 1 }], center: 1, dial: [1.0, 5.5], rings: [{ t: 2.5, v: 9, max: 19 }, { t: 4.2, v: 9, max: 19 }], range: [0, 30], w: [0, 0, 1.6], tellAt: .1 },
 };

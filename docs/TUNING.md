@@ -21,6 +21,17 @@ Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em
 
 `boss.phaseHp` define a vida por fase, `boss.strikePosture` quanto os golpes comuns quebram a postura e `boss.gap` a pausa entre ataques.
 
+## Chefe que aprende
+
+Em `TUNE.habit`; a lógica está em `src/combat/habit.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `read` | 3.5, 2.6, 2.4 | Contagem em que ele já conhece o golpe, por estágio da luta. Cada uso soma 1 |
+| `other`, `forget` | 0.45, 0.10 | O que sobra da contagem quando outro golpe é usado, e quanto ela perde por segundo |
+| `fresh` | 0.05 | Dano a mais por golpe diferente entre os quatro últimos |
+| `slip`, `answer` | 0.4, 0.18 s | Chance de desviar em vez de bloquear, e tempo até responder |
+
 ## Recuo dos chefes
 
 `boss.burst` (7) é quanto combo ele aguenta antes de escapar com a explosão: um desequilíbrio leve soma 1, qualquer outro 1,6. Quanto mais soma, mais cedo ele se levanta. Em `src/combat/reactions.js`, `IRON` (3 s) é quanto ele fica firme depois da explosão, `CRUSH` (3,5 s) o intervalo entre duas quebras de guarda ou rasteiras, e `WALL` (8 s) o intervalo entre dois atordoamentos na parede.
@@ -29,7 +40,7 @@ Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s 
 
 ## Aura
 
-`aura` em `tuning.js`: `start` é o valor inicial, `light`, `heavy` e `shot` o que cada acerto comum devolve. `parry.aura` é o ganho do parry perfeito, e `RULES.charge.rate` (`arts.js`) o que carregar rende por segundo. `RULES.stale` é o desgaste de repetir o mesmo golpe.
+`aura` em `tuning.js`: `start` é o valor inicial, `light`, `heavy` e `shot` o que cada acerto comum devolve. `parry.aura` é o ganho do parry perfeito, e `RULES.charge.rate` (`arts.js`) o que carregar rende por segundo.
 
 ## Inteligência dos chefes
 
@@ -150,9 +161,34 @@ Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada co
 | `net` | largura 1,3, `gap` 1,75, aviso 0,85 s, `altar` 0,80 s, dano 13 | Linhas no chão: distância da caixa até o herói e avisos |
 | `flame` | largura 2, `lock` 0,42 s, dano 20, `after` 10 | Flecha de fogo: tempo em que a linha fica parada antes de queimar e dano do fogo que sobra |
 
+### O coro e os sinos
+
+Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância do centro, `rings` por quantos segundos um sino atrai o sangue, `fly` o tempo que um sino arrancado por golpe forte leva até Azazel, `dmg` o dano de cada jorro embaixo dele e `cut` quantos jorros calam o coro.
+
+## A volta do relógio e os espelhos
+
+`TUNE.rewind` (Cronos): `at` é a vida em que ele pode voltar o tempo, `back` quantos segundos ele volta, `least` e `most` o mínimo e o máximo de vida em jogo, `posture` o que perde se for interrompido. A lógica está em `src/combat/hour.js`.
+
+`TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
+
+### Slash
+
+Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `more` | 1050, 1.25 | Dano que derruba o dragão na primeira vez, e quanto cresce a cada queda (no máximo o dobro) |
+| `share` | 0.5 | Parte de um golpe que ainda chega ao cavaleiro montado |
+| `down` | 5,5 s, 1.4 | Tempo caído, e dano no chefe enquanto isso |
+| `back` | 0.55 | Parte da barra com que ele levanta se ninguém subir |
+| `size`, `high` | 4.6, 58 | Quanto ele cresce, e quantos metros a torre desce |
+| `ride` | 24 s, raio 5.2, dano 1.25 | O duelo nas costas dele |
+| `ride.gust`, `turn`, `pull` | 5 a 8 s, 1.5 s, 3.4 m/s | De quanto em quanto tempo ele faz uma curva, quanto dura e com que força arrasta |
+| `hang` | 0.42 s, 0.17, 2.1 e 1.5 s | Tempo empurrado contra a borda até cair, quanto cada aperto sobe, e quando vem cada pisada |
 
 ## Stamina and dodge
 

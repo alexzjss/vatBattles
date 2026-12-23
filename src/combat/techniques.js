@@ -35,7 +35,7 @@ export const Techniques = {
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
     if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge * (this.swift?.tire || 1)) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
     const free = !busy || st === 'attack' || st === 'parry';
-    if (B.execReady && dist < (g.task?.exec ? TUNE.guardian.pull.reach : 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
+    if (B.execReady && dist < (g.task?.reach ?? 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }
     const mod = I.held('charge');
     if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }
@@ -47,7 +47,7 @@ export const Techniques = {
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
     if (I.buffered('heavy', st === 'attack' ? .34 : undefined)) {
       I.consume('heavy'); if (n === 1) this.startArt('brk'); else if (n === 2) this.startArt(lean === 'side' || lean === 'back' ? 'sweep' : 'launch'); else if (n === 3) this.startArt(lean === 'back' || lean === 'side' ? 'storm' : 'blast');
-      else { this.set('heavy', 'heavy', { rate: 1, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2]; this.fresh('heavy'); this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
+      else { this.set('heavy', 'heavy', { rate: 1, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2]; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
     }
     if (I.buffered('light')) {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }
@@ -60,7 +60,7 @@ export const Techniques = {
   get comboLive() { return this.st === 'attack' && this.g.boss.st !== 'kneel' && this.g.input.buffered('heavy') && this.ci >= 1; },
 
   // ---- arts: every data-driven move ----
-  startArt(id, own) { const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; this.fresh(id); const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
+  startArt(id, own) { const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
   /** a special of his own: Thunder Step (adv, in player.js), or an entry of arts.js */
   startSpecial(k) { const up = this.stored * SKILLS.absorve.store; if (k === 'adv') this.startSkill(); else this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
@@ -78,7 +78,7 @@ export const Techniques = {
   blow(h, fin) {
     const g = this.g, B = g.boss, d = this.toBoss(), was = B.st, range = h.range || this.H.range + .35; if (h.line) { const w = V(B.pos.x - this.pos.x, 0, B.pos.z - this.pos.z), y = yawDir(this.yaw), a = w.dot(y); if (a < 0 || w.addScaledVector(y, -a).length() > h.line) return false; }
     const ok = this.strike(h.dmg, h.post, { heavy: h.heavy, range, arc: h.arc, thrust: h.thrust, punch: h.punch, hs: h.hs ?? (h.heavy ? .085 : .035) }); if (!ok) return false;
-    const did = B.react(h.react, d, { push: 2.2, force: h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
+    const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
     if (did && h.react === 'break' && was === 'idle') g.hud.call('Guard crushed', this.pal.a, 1); return true;
   },
 

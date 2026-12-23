@@ -1,6 +1,7 @@
 // The cards, as data. src/combat/skills.js runs them; gear.js says who may equip which.
 //   cost: aura   note: shown on the equipment screen   icon: ui/icons.js   quick: a defence, may cut a swing short like a dodge or a parry
 //   form: only while that form lasts   with: heroes who must stand in the team
+//   once: one use per fight   cool: seconds until it can be used again
 //   sick: stages of Doença it adds to the user   time + clip, at, end: a buff   dist, gone...: a step   art: a blow, same format as arts.js
 import { V, yawDir, rand, clamp, lerp } from '../core/math.js';
 import { lights } from '../vfx/vfx.js';
@@ -8,7 +9,7 @@ export const SICK = { a: '#ff5a4a', b: '#7a0f38', hot: '#ffe3d2', style: 3 }, IC
 /** what an awakening turns the hero into. slots: skills that take the place of the first ones equipped while it lasts */
 export const FORMS = {
   dourada: { name: 'Forma Dourada', slots: ['caca', 'azrael'], note: 'Light attacks strike twice, a current burns whoever stands close', pal: { a: '#ffd03c', b: '#ff8a10', hot: '#fff7d2', style: 0 }, twice: 1, current: { r: 3, dmg: 5, every: .5 } },
-  prateada: { name: 'Forma Prateada', note: 'Longer, cheaper dodges, faster steps; a foe who misses loses his turn', pal: { a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
+  prateada: { name: 'Forma Prateada', slots: ['alice', 'tornado'], note: 'Longer, cheaper dodges, faster steps; a foe who misses loses his turn', pal: { a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
 };
 export const ILL = { max: 5, drain: .18, heal: 8, floor: 5 }; // Doença: health per second and stage, seconds until a stage passes, never below this health
 const hand = P => P.rig.world('haL', V()), side = d => V(d.z, 0, -d.x);
@@ -62,6 +63,26 @@ const gather = (P, k, f) => {
 const GOLD = { a: '#a85800', b: '#541800', hot: '#ffe27a', style: 0 };
 const kame = beam(.68, 1.14, .62, 18, (P, f, a, b, d) => { if (Math.random() < .7) f.bolt(a, b, Math.random() < .25 ? '#ffffff' : P.pal.a, .07, .14, 1.3); if (Math.random() < .25) { const q = a.clone().lerp(b, rand(.05, .9)); f.ring(P.pal.a, q, .4, 2.2, .2, { up: true, face: d, w: .16 }); f.puff(q.setY(.2), '#d9cbbd', 1, 1, 2, .4); } P.vel.copy(d).multiplyScalar(-2.2); }, GOLD);
 
+/** the silver wind: a little darker than his aura, so its bands can be told from the light */
+export const GALE = { a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
+/** Soco de Tornado: the wind winds itself round the arm, tighter and tighter */
+const coil = (P, k, f) => {
+  if (k > .46) return; const p = P.rig.world('haR', V()), e = P.rig.world('foR', V()), d = p.clone().sub(e).normalize(), u = clamp(k / .3), n = Math.random();
+  if (n < .5) f.ring(n < .2 ? '#ffffff' : P.pal.b, e.lerp(p, rand(0, 1.5)), .5 + u * .25, .12, .16, { up: true, face: d, w: .3 }); const q = V(rand(-1, 1), rand(-.7, .9), rand(-1, 1)).normalize().multiplyScalar(rand(.9, 1.7)); f.add.emit({ p: p.clone().add(q), v: q.multiplyScalar(-5), life: .2, s: .05, c: P.pal.a, pow: 1.8 });
+  if (Math.random() < .2) f.puff(P.pos, '#d9cbbd', 1, 1.2, 2, .3); P.g.shake(.015 + u * .03);
+};
+/** the fist lands and the tornado leaves it lying on its side; it rides on with whoever it caught and bites once more against the wall */
+const cyclone = (P, g, B, f) => {
+  const d = yawDir(P.yaw), up = V(0, 1, 0), a = P.rig.world('haR', V()).addScaledVector(d, .2), p = a.clone(), W = SKILLS.tornado; let t = 0, em = 0, bit = 0, own = 0;
+  f.burst(a, GALE, .8); f.gyre(GALE, a.clone().addScaledVector(d, -.4), d, 1.8, 9, .6); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : P.pal.a, a.clone().addScaledVector(d, i * 1.5), .25, 1.5 + i * .55, .26 + i * .06, { up: true, face: d, w: .18 }); f.speedLines(a, d, P.pal.a, 22); f.dustRing(P.pos, 3.4); f.crack(P.pos, 2.4, 4, P.pal.b); f.chunks(P.pos, 12, 8); lights.flash(a, GALE.a, 9, .3, 1.4); g.audio.boom(1.2); g.audio.noise(.9, .5, 3600, 260, { Q: .9 }); g.shake(.65); g.impact(.8, P.pal.hot); g.fov(10);
+  g.addHaz({ friendly: 1, step: dt => {
+    t += dt; if (B.st === 'blown') own = 1; const ride = own && (B.st === 'blown' || B.st === 'wall'); if (ride) p.copy(B.pos).setY(1.1 + B.alt); else p.addScaledVector(d, 20 * dt);
+    if ((em -= dt) < 0) { em = .1; f.gyre(GALE, p.clone().addScaledVector(d, -1.8), d, 1.2 + t * .7, 3.2, .26); f.puff(p.clone().setY(.1), '#d9cbbd', 2, 1, 2.4, .6); for (let i = 0; i < 2; i++) P.seed(p, 3); }
+    if (!bit && ride && (t > .34 || B.st === 'wall')) { bit = 1; if (B.hittable) P.strike(W.wind, 4, { range: 99, hs: .04 }); f.gyre(GALE, B.pos.clone().setY(0), up, 2, 4.8, .7); for (let i = 0; i < 3; i++) f.arc(P.pal, p.clone(), rand(6.28), rand(-1.3, 1.3), 2.6, .3, i % 2 ? 1 : -1); f.ring(P.pal.a, p, .3, 3.4, .35, { up: true, face: up, w: .16 }); g.audio.noise(.5, .4, 500, 3000, { Q: 1 }); return false; }
+    return t < (own ? 1.1 : .45) && Math.hypot(p.x, p.z) < g.arenaR + 1;
+  } });
+};
+
 export const SKILLS = {
   // ---- Shinkai ----
   // a blade of blue lightning takes the place of his steel; without a blade it runs over drill or fists. dmg, post: multipliers; reach: extra metres
@@ -112,6 +133,13 @@ export const SKILLS = {
   canhaoG: { name: 'Canhão de Aura Gélido', icon: 'ray', cost: 60, note: 'Leaps and drags a freezing ray along the floor',
     art: { special: 1, clip: 'skyRay', reach: 0, cancel: 1.18, pal: ICE, inv: [.2, .9], lift: 1, step: leap, tick: rake, hits: [],
       ev: [[0, (P) => { P.swept = 0; P.iced = 0; }], [.14, (P, g, B, f) => { f.dustRing(P.pos, 3); g.audio.dodge(1); }], [.46, (P, g, B, f) => { f.ring(ICE.a, hand(P), .2, 3, .3, { up: true, face: yawDir(P.yaw), w: .2 }); g.audio.boom(1.1); g.audio.noise(.5, .35, 3000, 600, { Q: 2 }); g.shake(.5); lights.flash(hand(P), ICE.a, 18, .6, 2); }]] } },
+  // One use per fight. miss: of the blows that would land, one in this many goes wide, the first included. late: seconds the foe waits when the wind reorders the turns
+  // swap: seconds between partners while it blows, and each call trades places with him. inv: untouchable while the wind gathers
+  alice: { name: 'Alice', icon: 'alice', form: 'prateada', once: 1, cost: 50, time: 12, clip: 'alice', at: .56, end: .92, inv: .95, miss: 2, late: 2, swap: 4, note: 'Once per fight. For 12 s every other blow misses him, partners return fast and trade places with him; the foe loses his turn' },
+  // wind: damage of the tornado that rides along with the foe
+  tornado: { name: 'Soco de Tornado', icon: 'cyclone', form: 'prateada', cost: 20, cool: 6, wind: 35, note: 'A corkscrew dash into one punch: the tornado carries him across the arena',
+    art: { special: 1, clip: 'cyclone', reach: 0, cancel: .86, bare: 1, inv: [.28, .52], rushIn: [.30, .47, 40, 1.35], hits: [{ t: .48, dmg: 130, post: 18, react: 'blast', heavy: 1, range: 8, line: 1.6, hs: .17, speed: 34, force: 1 }], tick: coil,
+      ev: [[0, (P, g) => { g.audio.noise(.5, .4, 260, 3200, { Q: 1.4, a: .42 }); g.audio.tone(140, 620, .45, .16, 'sawtooth', { a: .3 }); }], [.30, (P, g, B, f) => { const d = yawDir(P.yaw), c = P.chest(); f.gyre(GALE, c.clone().addScaledVector(d, -.6), d, 1.1, 3.4, .26); f.speedLines(c, d.clone().negate(), P.pal.a, 14); f.dustRing(P.pos, 2.8); f.crack(P.pos, 1.5, 3, P.pal.b); g.audio.dodge(1); g.fov(6); }], [.475, cyclone]] } },
   // r: size of the field, which stays where it was opened. ward: damage taken from a foe inside; lift: how much higher he is thrown
   dente: { name: 'Campo de Dente-de-Leão', icon: 'field', cost: 40, time: 12, clip: 'plant', at: .4, end: .66, r: 5.5, ward: .75, lift: 1.42, note: 'A field of wind: foes inside hit softer and always fly, twice as high' },
 };

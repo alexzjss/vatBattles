@@ -10,8 +10,6 @@ export const RULES = {
   stamina: { max: 100, dodge: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
   awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2 }, grab: { range: 2.5, cool: 7 }, assist: { cool: 16 },
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
-  // the same heavy, finisher or special again within `for` seconds: each repeat loses `by` of its damage and posture, down to `least`
-  stale: { for: 4, by: .15, least: .5 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
   clash: { cool: 11, press: .062, push: .27, perPhase: .05, time: 6, win: 190, lose: 20 }, rush: { cool: 24, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },
   ult: { cost: 100, range: 11, dmg: 560 },
