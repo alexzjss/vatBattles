@@ -88,9 +88,9 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss; if (!this.canUlt(R.ult.range)) return false; P.energy -= R.ult.cost; return this.scene(SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss; if (!this.canUlt(R.ult.range)) return false; P.energy -= R.ult.cost; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
-  wakaze() { return this.scene(SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
+  wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
     const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('Aura must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }

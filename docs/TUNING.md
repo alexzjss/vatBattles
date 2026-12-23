@@ -188,6 +188,35 @@ Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância d
 
 `TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
 
+## A Besta de Kansas
+
+Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis e a queda da cidade estão em `src/combat/suffering.js`; a escalada e o fim, em `src/combat/spine.js`; os prédios que desabam, em `src/world/wreck.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 9000; 0,14; 0,80, 0,56 e 0,34 | Vida, ponto em que a segunda parte acaba e mudanças de fase |
+| `keep` | 25 m | Distância que ela mantém do herói |
+| `open` | mão 2,3 s, cabeça 2,4, cauda 2,2, aparada 2,8, depois do raio 4 | Quanto tempo cada parte fica no chão |
+| `far`, `headDmg` | 0,5 e 1,25 | Dano quando nada está ao alcance, e na cabeça |
+| `slam`, `claw`, `bite`, `sweep`, `spear`, `pounce`, `mist`, `ray` | `r` raio, `w` largura, `dmg` dano | Os golpes |
+| `feed` | `each` 0,03, `fade` 170 s, `rate` 0,14, `harm` 0,32, `time` 13 s, `after` 0,32 | A barra de sofrimento: quanto vale cada pessoa, em quanto tempo esvazia sozinha, quanto uma barra cheia acelera e fortalece, quanto dura a loucura e o que sobra depois |
+| `kin` | `r` 4,6, `first` 16, `every` 32 a 44 s, `save` 0,15, `loss` 0,34 | As três pessoas cercadas: distância para protegê-las, quando aparecem e o que mudam na barra |
+| `read`, `forget` | 99, 3,4, 3 e 2,6; 0,04 | Repetições até ela aprender um golpe, por fase, e quanto esquece por segundo |
+| `climb` | `time` 6,6 s, `beats` 1,6, 3,6 e 5,4 s, `ring` 1,15 s, `slips` 2, `light` 26, `heavy` 78, `tail` 120, `end` 420, `ease` 0,18 | A coluna: tempo para bater, quando vêm as caudas, duração do anel, erros até cair, danos e quanto o golpe final tira da barra |
+| `cam` | `dist` 9,4, `near` 7,2, `height` 3,5, `look` 5,6, `fov` 62 | Câmera da luta. `near` vale enquanto há algo para bater |
+
+### Dentro da Besta
+
+Em `TUNE.within`; a lógica está em `src/combat/within.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp` | 3000 | Vida do coração |
+| `root`, `share` | 330 e 140 | Vida de cada raiz e quanto cortar uma tira do coração |
+| `open`, `bareDmg` | 8 s e 1 | Quanto tempo o coração fica exposto e o dano nele então |
+| `thrown` | 160 | Dano na raiz quando o último golpe dourado é aparado |
+| `vein`, `tell`, `gap` | 14; 0,55; 0,6 a 1,2 s | Os círculos no chão, o aviso dos golpes e a pausa entre eles |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Charlie. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
