@@ -5,7 +5,7 @@
 import { SKILLS, FORMS, ICE } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
 const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 35, way, icon, text });
 export const ITEMS = {
-  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' ? 0 : S.cool, quick: S.quick, aimed: !!S.ray, icon: S.icon, text: S.note + '.' }])),
+  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' || S.gun ? 0 : S.cool, quick: S.quick, aimed: !!S.ray, icon: S.icon, text: S.note + '.' }])),
   hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Pass through any attack as shadow, even red ones, and come out behind him, or hold back to slip away. The shadow you leave bites. A blow passed through readies a riposte.', bite: 42, far: 9 },
   dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits. Each blow plants a seed; press again, or let it end, and they all burst.', seeds: 12, burst: 9, time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
   windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 25, icon: 'blade', text: 'Throw a crescent of wind that follows him, turns and comes back: it cuts on both ways.', dmg: 62, post: 6, speed: 27 },
@@ -33,15 +33,18 @@ export const ITEMS = {
   starcutter: { kind: 'weapon', moves: 'katana', name: 'Starcutter', icon: 'saber', prop: 'starcutter', text: 'A blade of blue energy on a black hilt. The quickest sword there is, a little lighter in the blow.', tune: { rate: 1.26, light: [14, 14, 17, 29] }, trail: { a: '#4aa8ff', b: '#0a2c8a', hot: '#ffffff', style: 2 } },
   // worn on the left forearm. guard: seconds before impact that still block, chip: damage that gets through a block, window: width of the perfect parry
   escudo: { kind: 'acc', name: 'Escudo de Metal', icon: 'buckler', worn: 'buckler', text: 'A round steel shield on the left arm. Easier parries, a longer block, and much less gets through it.', guard: .46, chip: .12, window: 1.2 },
+  // Teia de Aura: a hook of electric aura. A foe off his balance comes to the hero; a steady one, the hero goes to him
+  teia: { kind: 'acc', name: 'Teia de Aura', icon: 'web', text: 'Aim and fire a sticky strand of electric aura. A foe who is airborne or reeling is pulled to you; anything heavy, or the floor, pulls you to it.', prop: 'bare', cool: 3.5, walk: 3.4, range: 17, speed: 30, shock: 16 },
+  trio: { kind: 'ult', name: 'Ataque de Trio', cost: 100, icon: 'trio', with: ['shinkai', 'thomas', 'mikhail'], text: 'All three fall on one target from three sides and finish together. Needs the whole team standing.' },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
 };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'drill', 'rapier', 'retalhadora', 'starcutter', 'karate', 'escudo'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'verdant', 'hatchet', 'rapier', 'retalhadora', 'starcutter', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'drill', 'rapier', 'retalhadora', 'starcutter', 'karate', 'escudo'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'verdant', 'trio', 'teia', 'hatchet', 'rapier', 'retalhadora', 'starcutter', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;

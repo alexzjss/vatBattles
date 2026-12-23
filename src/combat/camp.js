@@ -57,7 +57,7 @@ export class Camp {
   step(dt) {
     if (!this.built) this.build(); const g = this.g, S = this.sq, A = g.arena, N = C_(); this.t += dt; S.step(dt); for (const c of this.folk) c.step(dt); if (this.st === 'in') return this.enter(dt); if (g.over) return;
     // the sky: a wave has its share of it, and runs faster through what is left once nobody stands in the field
-    const quiet = !S.live.length && !this.left, end = (this.wave + 1) / 3; this.time = Math.min(end, this.time + dt / N.span[this.wave] / 3 * (quiet ? N.fast : 1)); this.k = this.time; A.eTo = .97 * this.time; this.state = this.jobs.length ? 'close' : 'run'; if (this.time >= end) { if (this.wave === 2) return this.clear(); this.next_(); }
+    const quiet = !S.live.length && !this.left, end = (this.wave + 1) / 3; if (!g.player.on('tsukuyomi')) this.time = Math.min(end, this.time + dt / N.span[this.wave] / 3 * (quiet ? N.fast : 1)); this.k = this.time; A.eTo = .97 * this.time; this.state = this.jobs.length ? 'close' : 'run'; if (this.time >= end) { if (this.wave === 2) return this.clear(); this.next_(); }
     if (this.left > 0 && S.live.length < N.at[this.wave] && (this.gap -= dt) < 0) { if (this.come()) { this.gap = N.gapIn; g.audio.tone(220, 330, .5, .10, 'sawtooth', { a: .04, wet: .6 }); this.tell(); } }
     S.drill(dt, MOVES); this.assign(dt); const dead = this.frost.step(dt, N.air[this.wave]); this.prompt = null; if (dead !== null && this.frost.relit > .05) this.text = 'Lighting the fire'; else this.text = `Wave ${this.wave + 1} of 3`;
     if (this.tower < .999) this.once('tip', 0, () => { }); this.once('tip1', 9, () => g.hud.call('A blow stops whoever goes for the tower or the fires', '#ffd9a8', 1)); this.errand(dt); this.bars();

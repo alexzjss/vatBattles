@@ -58,6 +58,7 @@ export class Player {
   // ---- damage received ----
   receive(h) { // -> 'none' | 'hit' | 'perfect' | 'guard' | 'dodge'
     if (this.st === 'dead' || this.g.over) return 'none';
+    if (h.kind === 'r' && this.on('tsukuyomi')) h = { ...h, kind: 'p' }; /* inside the Dark Realm every blow can be met */
     if (this.st === 'dodge' && this.iframe) { if (!this.perfDodge) { this.perfDodge = 1; if (this.form?.late && h.boss) this.g.boss.late = this.form.late; if (this.t <= TUNE.dodge.slip * this.reflex * Math.min(1, TUNE.dodge.again.guard ** this.tired)) this.perfectDodge(); this.tired = -1; } return 'dodge'; } if (this.st === 'art' && this.artId === 'hound' && this.iframe) { this.houndCatch(); return 'dodge'; } if (this.iframe || (this.st === 'cdash' && !h.boss) || (this.st === 'wakaze' && this.wk.ph === 1 && h.kind === 'p')) return 'none';
     if (h.kind === 'r' && this.absorbT > 0 && this.g.boss.C.storm) { this.perfect(h); return 'perfect'; }
     const age = this.time - this.parryAt; if (h.kind === 'p' && this.st === 'parry') { if (age <= this.win) { this.perfect(h); return 'perfect'; } if (age <= (this.shield?.guard || TUNE.parry.guard)) { this.guard(h); return 'guard'; } }

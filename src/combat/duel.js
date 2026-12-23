@@ -84,11 +84,13 @@ export class Duel {
   }
 
   /** Soco da Dualidade: the other hero at his shoulder, step for step */
-  pair(id) { const g = this.g, fig = g.figs[id]; if (fig && !this.p) { g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 1); } }
+  pair(id, clip = 'dualPunch') { const g = this.g, fig = g.figs[id]; if (fig && !this.p) { g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, clip); } }
+  /** whoever stands beside the hero, drawn */
+  render(dt) { this.p?.render(dt); for (const a of this.u?.S.actors || []) if (!a.gone) a.render(dt); }
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss; if (!this.canUlt(R.ult.range)) return false; P.energy -= R.ult.cost; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Needs the three of them', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
@@ -127,7 +129,8 @@ class Partner {
     this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(STANCES[this.mv], STYLE[this.mv]); g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
     this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, el: { value: this.el }, pos: { value: this.pos }, H: { value: H }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, kit: { value: null }, wind: { value: 0 }, alt: { get: () => this.alt } });
-    if (twin) { this.twin = 1; this.follow(); this.an.play(this.clips.dualPunch, { hits: [.5] }); this.puff(); g.audio.vanish(); return; }
+    if (twin === 'act') { this.act = 1; this.puff(); return; } /* a scene moves him */
+    if (twin) { this.twin = 1; this.follow(); this.an.play(this.clips[twin], { hits: [.5] }); this.puff(); g.audio.vanish(); return; }
     if (this.el === 'Lightning') { this.pos.copy(B.pos).addScaledVector(s, 5); this.hit = .34; this.an.play(this.clips.skill); } else if (this.el === 'Corrosion') { this.pos.copy(B.pos).addScaledVector(d, -1.7); this.alt = 6; this.hit = .42; this.an.play(this.clips.airSlam, { rate: .62 }); } else { this.pos.copy(B.pos).addScaledVector(d, -1.9).addScaledVector(s, .5); this.hit = .4; this.an.play(this.clips.launch, { rate: .65 }); /* the wind rises with the blow */ } if (from) { this.from = from; this.home = this.pos.clone(); this.pos.copy(from); } /* traded places: he starts where the hero stood */ this.face(); this.puff(); g.audio.vanish();
   }
   face() { const b = this.g.boss.pos; this.yaw = Math.atan2(b.x - this.pos.x, b.z - this.pos.z); } puff() { const f = this.g.fx; f.puff(this.pos.clone().setY(this.alt + .9), '#efe9df', 9, 1, 2, .6); f.ring(this.pal.a, this.pos.clone().setY(this.alt + 1), .3, 2, .26, { up: true, face: V(0, 0, 1), w: .2 }); }
@@ -145,6 +148,22 @@ class Partner {
 /** the cutscenes: t is seconds since the start. Each returns events, a camera and the length. */
 const rows = (n, t0, gap, fn) => Array.from({ length: n }, (_, i) => [t0 + i * gap, () => fn(i)]);
 const SCENES = {
+  // Ataque de Trio: three sides, three crossings, one flurry, one blow from all of them
+  trio(D, g, P, B, d) {
+    const f = g.fx, C = B.pos.clone(), s = V(d.z, 0, -d.x), mates = ITEMS.trio.with.filter(k => k !== P.id).map(id => new Partner(g, id, g.figs[id], () => { }, 'act'));
+    const all = [P, ...mates], base = Math.atan2(-d.x, -d.z), pal = i => i ? mates[i - 1].pal : P.pal, yawTo = (a, p) => { a.yaw = Math.atan2(C.x - p.x, C.z - p.z); };
+    const put = (i, a, r) => { const q = all[i]; q.pos.copy(C).addScaledVector(yawDir(a), r); yawTo(q, q.pos); }, play = (i, c, o) => all[i].an.play(all[i].clips[c], o);
+    const circle = r => all.forEach((_, i) => put(i, base + i * 2.094, r)); circle(3.6); all.forEach((_, i) => play(i, 'charge'));
+    const slash = (i, a, big) => { f.arc(pal(i), C.clone().setY(1 + i * .3), a, rand(-1.2, 1.2), big ? 4.2 : 2.8, big ? .44 : .3, i % 2 ? 1 : -1); f.sparks(C.clone().setY(1.2), pal(i).a, 14, 12); g.audio.swing(1); g.audio.hit(1); B.an.impulse(rand(-130, 130), rand(-130, 130)); };
+    const ev = [[0, () => { for (let i = 0; i < 3; i++) { f.ring(pal(i).a, all[i].pos, 2.2, .3, .7, { w: .14 }); f.dustRing(all[i].pos, 1.6); } }],
+      ...rows(3, .8, .4, i => { const a = base + i * 2.094, from = all[i].pos.clone().setY(1.1); play(i, ['l1', 'l2', 'l3'][i], { t: .1, blend: .02 }); put(i, a + Math.PI, 2.4); all[i].yaw += Math.PI; const to = all[i].pos.clone().setY(1.1); f.speedLines(from, to.clone().sub(from).normalize(), pal(i).a, 18); f.bolt(from, to, pal(i).a, .1, .3, .3); slash(i, a, 1); g.shake(.4); g.impact(.6, pal(i).hot); D.ultHit(.08); }),
+      ...rows(8, 2.1, .12, n => { const i = n % 3, a = n * 2.4; put(i, a, 1.9); play(i, ['l1', 'l2', 'l3'][n % 3], { t: .12, blend: .01 }); slash(i, a); D.ultHit(.04); g.shake(.18); }),
+      [3.15, () => { circle(3.4); all.forEach((_, i) => play(i, 'twinCut', { blend: .04 })); for (let i = 0; i < 3; i++) f.glint(all[i].pos.clone().setY(1.5), pal(i).a, 1.3); g.audio.tone(900, 2200, .5, .2, 'sine', { wet: .8 }); g.slow(.6, .4); }],
+      [3.66, () => all.forEach((_, i) => put(i, base + i * 2.094, 1.5))],
+      [3.72, () => { for (let i = 0; i < 3; i++) { const a = all[i].pos.clone().setY(1.3), b = C.clone().setY(1.3), r = f.ray(pal(i)); r.life(.5, k => r.set(a, b, .5 * (1 - k * k), 1)); slash(i, base + i * 2.094, 1); f.ring(pal(i).a, C, .5, 6 + i * 2.5, .55 + i * .08, { w: .2 }); f.bolt(C.clone().setY(13), C, pal(i).a, .18, .55, 1.3); } f.burst(C.clone().setY(1.3), P.pal, 2.8); f.crack(C, 6, 8, '#ffffff'); f.chunks(C, 30, 13); g.audio.boom(1.5); g.audio.thunder(1); g.shake(1); g.impact(1, '#ffffff'); g.fov(12); D.ultFinal(.44); }],
+      [4.6, () => mates.forEach(a => a.end())]];
+    return { ev, actors: mates, dur: 4.8, big: 3.72, tap: [3.3, 3.64], end: () => mates.forEach(a => a.end()), cam: t => { if (t < .78) return { pos: C.clone().addScaledVector(d, -7.4).addScaledVector(s, 2.2 - t).setY(2.2), look: C.clone().setY(1.1), fov: 52, kp: 40 }; if (t < 3.14) { const a = base + 1 + t * 1.2; return { pos: C.clone().add(V(Math.sin(a) * 6.4, 2, Math.cos(a) * 6.4)), look: C.clone().setY(1.2), fov: 50, kp: 26 }; } return { pos: C.clone().addScaledVector(d, -7.6).addScaledVector(s, 3.4).setY(t < 3.72 ? 1.3 : 2.6), look: C.clone().setY(1.3), fov: 52, kp: t < 3.72 ? 12 : 60 }; } };
+  },
   // one breath, one step, and a hundred cuts nobody saw
   thousand(D, g, P, B, d) {
     const f = g.fx, s = V(d.z, 0, -d.x), C = B.pos.clone(), show = v => { P.fig.group.visible = v; };

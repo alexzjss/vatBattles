@@ -140,15 +140,25 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura é do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
 
 | Acessório | Efeito |
 |---|---|
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
 | Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+| Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
 
 O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
+
+**Cartas do trio**
+
+| Carta | Quem usa | Efeito |
+|---|---|---|
+| Mundo do Tsukuyomi (skill, 60) | Os três | Uma vez por luta, 16 s no Reino das Trevas: o chefe deixa rastro, a barreira dele cai, golpes vermelhos podem ser aparados, os relógios do ritual e do eclipse param e as ferramentas voltam à mão |
+| Ataque de Trio (supremo) | Os três | Só com a equipe completa: os três atacam de três lados e terminam juntos |
+
+Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.
 
 **Shinkai** (começa com as três primeiras)
 
@@ -159,7 +169,7 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 | Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável. Atravessar o chefe o corta |
 | Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo. Desviar no último instante ou aparar com perfeição responde com um raio e soma 1,5 s |
 | Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com 3, aperte de novo para a **Descarga**: tudo explode em volta dele |
-| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Disparo Elétrico | 40 | Só com o Rifle de Caça equipado. Mire e aperte golpe leve: tiro muito forte, com a corrente saltando dentro do chefe. Sair sem atirar devolve a aura |
 | Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
 | Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
 | Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
@@ -175,7 +185,8 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Esquiva Doentia | 12 | Salto muito rápido que deixa uma poça ácida e infecta o chefe se passar por ele. Soma 1 de Doença |
 | Suplex | 28 | Agarra e crava no chão. Golpe leve na queda emenda outro, até 3. Cada um soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
-| Soco da Dualidade | 55 | O mesmo do Shinkai |
+| Soco da Dualidade | 55 | Só com Thomas e Mikhail na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Lâmina da Irmandade | 45 | O mesmo par, com as armas: dois cortes cruzados e um final. Golpe leve no último: +40% |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
