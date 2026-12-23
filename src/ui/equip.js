@@ -9,7 +9,7 @@ let S = null;   // hero, element, game and chosen row
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
 /** what may go in a row: weapons and ultimates always hold something, the other slots may be empty */
 const options = () => { const k = ROWS[S.r][0]; return [...choices(S.id, k), ...(ROOM[k] ? [null] : [])]; };
-const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? `<kbd>${i + 1}</kbd>` : `<kbd>${L.skill}</kbd><kbd>${L[['light', 'heavy', 'parry'][i]]}</kbd>` : kind === 'ult' ? `<kbd>${L.ult}</kbd>` : ''; };
+const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? `<kbd>${L['slot' + i]}</kbd>` : `<kbd>${L.skill}</kbd><kbd>${L[['light', 'heavy', 'parry'][i]]}</kbd>` : kind === 'ult' ? `<kbd>${L.ult}</kbd>` : ''; };
 export function panel(id, el, g) {
   S = { id, el, g, r: S?.id === id ? S.r : 0 }; el.innerHTML = '<div class="two"><div id="gs"></div><div id="gp"><div id="gt"></div><div id="gi"></div><div id="gd"></div></div></div>'; rows(); items();
   const E = el.firstChild, at = e => e.target.closest('button'); E.addEventListener('focused', e => { const b = e.target; if (b.dataset.i !== undefined) { if (+b.dataset.i !== S.r) { S.r = +b.dataset.i; items(); } } else tell(options()[+b.dataset.o]); });

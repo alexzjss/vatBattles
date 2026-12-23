@@ -7,8 +7,8 @@ const name = P => ({ attack: 'string', heavy: 'heavy', art: P.artId, skill: 'ski
 export class Habit {
   constructor(B) { this.B = B; this.reset(); }
   reset() { this.n = {}; this.last = []; this.use = null; this.verdict = null; }
-  /** a boss of one phase, a dummy, or one in the middle of something has no time to learn */
-  get awake() { const B = this.B; return !B.C.still && B.C.phases.length > 1 && !B.aloft; }
+  /** a boss of one phase, a dummy, or one in the middle of something has no time to learn. Nor does a mount: the blows land on the beast, which parries nothing */
+  get awake() { const B = this.B; return !B.C.still && B.C.phases.length > 1 && !B.aloft && !B.mounted; }
   get limit() { return T().read[this.B.stage]; }
   fade(dt) { for (const k in this.n) this.n[k] = Math.max(0, this.n[k] - T().forget * dt); }
   /** called for every blow. Returns the factor of its damage, or 0 if it was turned aside */

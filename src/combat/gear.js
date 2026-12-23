@@ -22,6 +22,10 @@ export const ITEMS = {
   brawl: { kind: 'weapon', moves: 'brawl', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. A brawl: ribs, elbows, knees and forehead. Heavy on his guard.' },
   sambo: { kind: 'weapon', moves: 'sambo', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. Sambo and boxing: quick hands, a hard right, and throws that hurt more.' },
   rubra: { kind: 'weapon', moves: 'sword', name: 'Espada Rubra', icon: 'sword', text: 'A medium sword with a blade of blood-red ruby.', prop: 'rubra', trail: { a: '#ff2f4e', b: '#7a0418', hot: '#ffd9d2', style: 2 } },
+  maul: { kind: 'weapon', moves: 'maul', name: 'Marreta', icon: 'maul', prop: 'maul', text: 'A sledgehammer held in both hands. Slow and heavy: hits far harder than any blade and crushes his guard.' },
+  // tools: an accessory with a prop is drawn to aim; walk = how fast he steps meanwhile
+  hook: { kind: 'acc', name: 'Corda com Gancho', icon: 'hook', text: 'Aim and fire: the hook bites where the sight is and drags him there, to the floor or right up to the boss.', prop: 'hook', cool: 2.5, walk: 3.4, range: 17, speed: 27 },
+  picareta: { kind: 'acc', name: 'Picareta', icon: 'pick', text: 'Aim and throw. It stays where it falls: walk over it to take it back before you can throw again.', prop: 'picareta', cool: 0, walk: 3.2, speed: 30, dmg: 85, head: 140, post: 16, reach: 1.15 },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
 };
 /** together, awakening and Dente-de-Leão never go past these */
@@ -30,7 +34,7 @@ export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
   shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
   thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'verdant', 'hatchet', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'rapier', 'sambo', 'rifle'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'maul', 'rapier', 'sambo', 'rifle', 'hook', 'picareta'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;

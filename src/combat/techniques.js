@@ -5,7 +5,7 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
@@ -18,7 +18,7 @@ export const Techniques = {
   cancel() { if (this.awake <= 0 && !this.spend(R.cost.cancel)) return false; const f = this.g.fx; f.ring('#ffffff', this.chest(), .2, 1.9, .24, { up: true, face: this.toBoss(), w: .14 }); this.fig.ghost('#ffffff', .3); this.g.audio.tone(700, 1500, .12, .16, 'triangle'); this.g.hud.call('Cancel', '#ffffff', 1); return true; },
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
-  stroll(I) { const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < R.stamina.dodge) return false; this.tire(R.stamina.dodge); this.startDodge(); return true; },
+  stroll(I) { const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -33,7 +33,7 @@ export const Techniques = {
     if (I.buffered('parry', .1) && st !== 'riposte' && (defOk || (spent && this.cancel()))) { I.consume('parry'); this.startParry(); return true; }
     const lean = this.lean(), dist = this.pos.distanceTo(B.pos);
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
-    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge * (this.swift?.tire || 1)) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
+    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); const cost = this.dodgeCost; if (this.stamina < cost * (this.swift?.tire || 1)) this.tire(cost); else if (defOk || this.cancel()) { this.tire(cost); this.startDodge(); return true; } }
     const free = !busy || st === 'attack' || st === 'parry';
     if (B.execReady && dist < (g.task?.reach ?? 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }
@@ -48,7 +48,7 @@ export const Techniques = {
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
     if (I.buffered('heavy', st === 'attack' ? .34 : undefined)) {
       I.consume('heavy'); if (n === 1) this.startArt('brk'); else if (n === 2) this.startArt(lean === 'side' || lean === 'back' ? 'sweep' : 'launch'); else if (n === 3) this.startArt(lean === 'back' || lean === 'side' ? 'storm' : 'blast'); else if (n === 4 && this.arts.finale) this.startArt('finale');
-      else { this.set('heavy', 'heavy', { rate: 1, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2]; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
+      else { const r = this.H.slow || 1; this.set('heavy', 'heavy', { rate: r, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2] / r; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
     }
     if (I.buffered('light')) {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }

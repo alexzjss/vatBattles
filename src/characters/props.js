@@ -67,8 +67,25 @@ export const PROPS = {
   ]) }; },
   /** empty hands */
   bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
+  // Marreta: a long hickory haft, a block of forged iron banded at both faces
+  maul: () => ({ w: { y0: .34, y1: .80 }, hold: { lo: -.38, hi: .74, r: .022, handle: .018 }, geo: build([
+    [cyl(.0185, .021, 1.06, 8), '#6d4023', 0, T(0, .16, 0)], [cyl(.026, .023, .04, 8), '#2a2226', 0, T(0, -.385, 0)], ...[0, 1, 2, 3, 4, 5].map(i => [new THREE.TorusGeometry(.0215, .0034, 4, 8), '#2c2224', 0, T(0, -.32 + i * .034, 0, Math.PI / 2 + .3)]),
+    [box(.125, .135, .25), '#3f4553', 4, T(0, .70, 0)], ...[-1, 1].flatMap(s => [[box(.140, .150, .035), '#262a34', 4, T(0, .70, s * .105)], [box(.108, .116, .030), '#8b92a6', 4, T(0, .70, s * .135)]]), [cyl(.030, .030, .09, 8), '#262a34', 4, T(0, .61, 0)], [box(.135, .022, .055), '#c9a24e', 4, T(0, .70, 0)],
+  ]) }),
+  // Corda com gancho: three flukes of steel on a short shank, a few turns of rope in the hand
+  hook: () => { const S = '#a9b1c4', R = '#b59a6a'; return { w: { y0: .1, y1: .26 }, hold: { lo: -.05, hi: .26, r: .016, handle: .016 }, geo: build([
+    [cyl(.010, .012, .20, 6), '#4a5162', 4, T(0, .12, 0)], [new THREE.TorusGeometry(.020, .005, 5, 10), '#4a5162', 4, T(0, .012, 0)], [new THREE.ConeGeometry(.016, .05, 6), S, 4, T(0, .245, 0)],
+    ...[0, 1, 2].flatMap(i => { const a = i * Math.PI * 2 / 3, x = Math.sin(a), z = Math.cos(a); return [[bar([[0, .215, 0], [x * .05, .235, z * .05], [x * .095, .19, z * .095], [x * .090, .135, z * .090]], .0075), S, 4]]; }),
+    ...[0, 1, 2].map(i => [new THREE.TorusGeometry(.034 + i * .004, .0055, 5, 14), R, 0, T(0, -.03 - i * .008, 0, Math.PI / 2 + i * .12, i * .1)]),
+  ]) }; },
+  // Picareta: short haft, a curved head with a long point ahead and an adze behind
+  picareta: () => ({ w: { y0: .24, y1: .46 }, hold: { lo: -.16, hi: .46, r: .018, handle: .0165 }, geo: build([
+    [cyl(.0165, .019, .58, 8), '#6d4023', 0, T(0, .12, 0)], ...[0, 1, 2, 3].map(i => [new THREE.TorusGeometry(.0188, .003, 4, 8), '#2a2226', 0, T(0, -.12 + i * .032, 0, Math.PI / 2)]),
+    [box(.038, .055, .070), '#262a34', 4, T(0, .395, 0)], [bar([[0, .40, .02], [0, .408, .11], [0, .375, .19], [0, .325, .245]], .0135), '#4a5162', 4], [new THREE.ConeGeometry(.0135, .07, 5), '#d7dbe6', 4, T(0, .297, .266, 2.55)],
+    [bar([[0, .40, -.02], [0, .404, -.09], [0, .378, -.145]], .0145), '#4a5162', 4], [box(.052, .016, .055), '#8b92a6', 4, T(0, .368, -.165, -.55)],
+  ]) }),
   // Rifle de Caça: bolt action, walnut stock, short scope
-  rifle: () => ({ w: { y0: .5, y1: .86 }, hold: { lo: -.03, hi: .84, r: .018, handle: .018 }, geo: build([
+  rifle: () => ({ gun: 1, w: { y0: .5, y1: .86 }, hold: { lo: -.03, hi: .84, r: .018, handle: .018 }, geo: build([
     [box(.034, .20, .052), '#6d4023', 0, T(0, -.19, .045, .20)], [box(.036, .10, .086), '#5d351c', 0, T(0, -.285, .064, .06)], [box(.038, .014, .098), '#2a2226', 0, T(0, -.340, .066, .06)], [cyl(.0165, .020, .13, 8), '#6d4023', 0, T(0, -.045, .012, .42)],
     [box(.034, .40, .036), '#6d4023', 0, T(0, .235, .008)], [box(.026, .10, .028), '#5d351c', 0, T(0, .475, .006)], [box(.032, .17, .034), '#3f4553', 4, T(0, .095, -.020)], [cyl(.0095, .0125, .70, 10), '#4a5162', 4, T(0, .50, -.018)], [cyl(.0135, .0135, .034, 10), '#30343f', 4, T(0, .842, -.018)],
     [new THREE.TorusGeometry(.024, .0038, 5, 14), '#30343f', 4, T(0, .055, .040, 0, Math.PI / 2)], [box(.006, .008, .022), '#c9a24e', 4, T(0, .055, .036)], [cyl(.005, .005, .052, 6), '#aab2c4', 4, T(-.034, .045, -.018, 0, 0, Math.PI / 2 - .3)], [new THREE.SphereGeometry(.0095, 8, 6), '#aab2c4', 4, T(-.060, .037, -.018)],

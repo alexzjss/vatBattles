@@ -24,7 +24,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
-| Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
+| Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar aura (segure) | LT | L2 | R |
 | Supremo (aura cheia) | Direcional ▼ | ▼ | V |
@@ -32,6 +32,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
+
+Estes são os padrões. Em **Controls**, no menu principal ou na pausa, dá para trocar qualquer botão do teclado, do mouse e do controle. Se o botão já tinha dono, os dois trocam de lugar e a tela avisa. A escolha fica salva no navegador, os nomes mudam também durante a luta, e **Restore defaults** desfaz tudo. Esc sempre pausa.
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
 
@@ -85,7 +87,7 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Um chefe que aprende
 
-Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano.
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Slash, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
 
 ### O último fôlego
 
@@ -125,10 +127,17 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
+| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
+O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+
+| Acessório | Efeito |
+|---|---|
+| Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
+| Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
+| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
 
 **Shinkai** (começa com as três primeiras)
 
@@ -181,7 +190,7 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 
 A barra de **aura** paga skills, supremo e despertar. A luta começa com 20 de 100, e ela só volta de quatro jeitos: segurando o botão de carregar (17 por segundo, parado e levando 35% mais dano), acertando golpes comuns (1 no leve, 3 no pesado), com tiros do rifle (3) ou com um parry perfeito (8). Skills, supremos, esquivas e o despertar não devolvem nada.
 
-A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
+A barra amarela é a **estamina**: a esquiva gasta 40 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,14 s da esquiva são invencíveis (um pouco mais no Acolyte, um pouco menos no Executioner), e a câmera lenta só vem se o golpe chegar nos primeiros 0,08 s. Esquivas seguidas protegem 25% menos e gastam 25% mais cada uma, até você ficar 1 s sem esquivar ou desviar de um golpe de verdade.
 
 Golpes leves não interrompem o chefe: ele firma o pé e continua agindo. O último corte de uma sequência o desequilibra, no máximo uma vez a cada 4 s. Um pesado sem carga também só o desequilibra de tempos em tempos (3,2 s); carregado, tem o efeito completo.
 
@@ -191,7 +200,7 @@ Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de aura. L
 
 ## Como os chefes pensam
 
-Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas. A dificuldade muda a frequência e a rapidez dessas respostas.
+Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas, golpes que perseguem, e golpes segurados por um instante ou fintas para pegar a esquiva cedo demais. O brilho do aviso nunca mente: ele só aparece quando o golpe vem mesmo. A dificuldade muda a frequência e a rapidez dessas respostas.
 
 | Chefe | Estratégia |
 |---|---|

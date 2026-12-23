@@ -6,8 +6,8 @@ import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
 export const RULES = {
   cost: { special: 40, cancel: 15 }, charge: { rate: 17, wind: .3, extraDamage: 1.35 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
-  // stamina: what a dodge and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
-  stamina: { max: 100, dodge: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
+  // stamina: what a dodge, a leap where one only runs, and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
+  stamina: { max: 100, dodge: 40, leap: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
   awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2 }, grab: { range: 2.5, cool: 7 }, assist: { cool: 16 },
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
@@ -26,11 +26,12 @@ export const SHAPE = {
   rapier: from({ l1: poke(1), l2: poke(1), l3: poke(1.7), l4: cut(.95), heavy: poke(2.4), brk: fist(1.3), blast: poke(2.4), riposte: [poke(2.2), cut(.95, 1, { life: .3 })], exec: [poke(1.4), poke(1.4), cut(1, 1, { life: .5 })] }),
   drill: from({ l1: poke(1.5), l2: poke(1.5), l3: cut(.08), l4: DOWN, heavy: poke(2.8), brk: fist(1.7), blast: poke(2.8), run: poke(1.8), retreat: poke(1.3), riposte: [poke(2.4), DOWN], exec: [cut(.08), poke(1.8), cut(1.5, 1, { life: .5 })] }),
   hatchet: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.25), l4: DOWN, heavy: cut(.12, 1, { life: .34 }), brk: fist(1.6), blast: kick(.2, 1, 2.2), run: cut(.95), riposte: [cut(.25), cut(.95, 1, { life: .3 })], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .5 })] }),
+  maul: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.08), l4: DOWN, heavy: cut(1.5, 1, { life: .38, pitch: -.3 }), brk: fist(1.8), blast: cut(.08, 1, { life: .34 }), riposte: [cut(.08), DOWN], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .55 })] }),
   karate: from({ l1: fist(.8), l2: fist(1), l3: fist(1.4), l4: kick(.15, 1, 1.3), heavy: kick(.1, 1, 2, { life: .32 }), brk: fist(1.5), launch: kick(-1.45, -1, 1.4), sweep: BOOT, blast: fist(2.4), riposte: [fist(1.8), kick(.15, 1, 1.6)], exec: [fist(1.4), kick(.15, 1, 1.5), fist(2.6)] }),
   brawl: from({ l1: fist(1), l2: fist(1.2), l3: fist(1.4), l4: fist(1.8), heavy: fist(2.4), brk: fist(1.7), launch: fist(1.7), sweep: BOOT, blast: fist(2.6), riposte: [fist(1.8), fist(2)], exec: [fist(1.5), fist(1.6), fist(2.8)] }),
   sambo: from({ l1: fist(.8), l2: fist(1.1), l3: fist(1.1), l4: fist(1.7), heavy: kick(.12, 1, 2, { life: .32 }), brk: fist(1.5), launch: fist(1.6), sweep: BOOT, blast: fist(2.4), run: fist(1.3), riposte: [fist(1.8), fist(1.6)], exec: [fist(1.5), fist(1.5), fist(2.6)] }),
 };
-const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, karate: .92, brawl: 1.05, sambo: 1 };
+const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
 /** moves everyone has, in the shape of his weapon */
 const shared = (k, S) => ({
   // --- finishers: light, light, heavy and so on

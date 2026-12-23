@@ -47,7 +47,7 @@ export default async ({ p, step, shot, S }) => {
     await run('wakazeG', 120, [...mod('wakazeG'), seen(100, 'B.chillT>4', 'cold')], ['P:art:wakazeG', 'B:blown', 'cold'], 6, { pics: [30, 46, 54] });
     await run('canhao', 140, mod('canhao'), ['P:art:canhao', 'B:crumple'], 9, { pics: [26, 36, 44, 52] }); await run('canhaoG', 150, [...mod('canhaoG'), seen(130, 'B.chillT>4', 'cold')], ['P:art:canhaoG', 'B:blown', 'cold'], 9, { pics: [30, 42, 54] });
     await run('dente', 200, [...mod('dente'), seen(60, 'P.inField', 'field'), [70, L], [87, L], [104, H]], ['P:cast', 'field', 'B:air'], 2, { pics: [30, 60, 128] });
-    await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>80', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
+    await run('silver', 90, [[1, '!P.awake=9'], [10, 'dodge'], seen(16, 'P.receive({kind:"r",dmg:9,boss:true,src:B.pos})==="dodge"', 'slip'), seen(40, 'B.late>0&&P.pal.a==="#dfe6ff"&&P.stamina>72', 'late')], ['slip', 'late'], 3, { pics: [14, 60] });
     await run('tornado', 170, [...gold(1), seen(20, 'P.cools.tornado>5&&P.refuse("tornado")', 'cooling'), seen(75, 'B.pos.z<-6', 'far')], ['P:art:tornado', 'B:blown', 'cooling', 'far'], 5, { at: 3, pics: [18, 26, 30, 34, 36, 40, 46, 56] });
     await run('tornadoCut', 90, [[1, '!P.awake=9'], [2, '!B.start(B.C.clips.combo?"combo":"jab3")'], [4, 'slot1']], ['P:art:tornado', 'B:blown'], 4);
     const blow = 'P.inv=0;P.pending=null;window.__r=P.receive({kind:"r",dmg:9,boss:true,src:B.pos.clone()})';
@@ -68,7 +68,7 @@ export default async ({ p, step, shot, S }) => {
   if (id === 'mikhail') await run('rifle', 130, [[2, '+aim'], [2, 'aim'], [40, L], [60, '-aim'], [90, 'aim']], ['P:aim'], 8, { pics: [8, 30, 42, 48] });
   if (id === 'mikhail') await run('headshot', 130, [[2, '+aim'], [2, 'aim'], [30, `!P.aimOn(B.rig.world('head'))`], [40, L], [60, '-aim']], ['P:aim'], 8, { pics: [38, 42] });
   // five dodges asked, three paid for: the fourth and fifth do nothing until the bar comes back
-  await run('stamina', 240, [[0, '0,-1'], [1, '!window.__d0=P.stats.dodges'], ...[2, 40, 78, 116, 150].map(f => [f, 'dodge']), [170, "!if(P.stats.dodges-__d0===3&&P.stamina<32)__seen.add('tired')"], [235, "!if(P.stamina>32)__seen.add('rested')"]], ['P:dodge', 'tired', 'rested'], 3, { pics: [130, 158] });
+  await run('stamina', 240, [[0, '0,-1'], [1, '!window.__d0=P.stats.dodges'], ...[2, 40, 78, 116, 150].map(f => [f, 'dodge']), [130, "!if(P.stats.dodges-__d0===2&&P.stamina<32)__seen.add('tired')"], [235, "!if(P.stamina>32)__seen.add('rested')"]], ['P:dodge', 'tired', 'rested'], 3, { pics: [130, 158] });
   await run('assist0', 110, [[2, 'assist0']], ['partner'], 4, { pics: [30], split: 4 }); await run('assist1', 110, [[2, 'assist1']], ['partner'], 4, { pics: [32], split: 4 });
   await run('clash', 330, [[2, '!g.duel.startClash()'], ...Array.from({ length: 60 }, (_, i) => [10 + i * 6, L])], ['clash'], 6, { pics: [50] }); await run('rush', 330, [[2, `!g.duel.cool.rush=0;B.start(B.C.clips.combo?'combo':'jab3');B.at=B.atk.hits[0].t;B.fired.clear();P.pos.z=B.pos.z+2;g.duel.trade()`], ...Array.from({ length: 80 }, (_, i) => [12 + i * 4, `!if(g.duel.r&&g.duel.r.gap<=0)g.input.fire(g.duel.r.key)`])], ['rush'], 2, { pics: [40] });
   if (id !== 'mikhail') await run('ult', 480, [[2, 'ult']], ['P:ult'], 4, { pics: [40, 80, 150, 200, 235, 260] });

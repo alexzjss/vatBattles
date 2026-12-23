@@ -1,6 +1,6 @@
 // Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. duel: listed on the duel screen. */
@@ -20,17 +20,19 @@ const rivals = training => Object.keys(BOSSES).filter(k => BOSSES[k].name && !BO
 /** main menu: screen or mode, name, what it is */
 const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['mode', 'Duel', 'One on one, teams or every boss in a row'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
 const PLACE = { woods: 'A forest in Kansas, at night', courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', city: 'The square of the one party', spire: 'Top of a tower adrift in the night sky', styx: 'Cavern of the river Styx', starfall: 'City of the Falling Star' };
-const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge aura, hold'], ['ult', 'Ultimate, full aura'], ['awaken', 'Transform, Shinkai and Mikhail'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
-    this.g = g; this.at = 'load'; this.last = {}; const ui = $('#ui');
+    this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
     const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest('#tips,#' + this.at); };
     ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
     ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b, 0, 1); });
     $('#chapters').addEventListener('wheel', e => { const c = e.currentTarget; if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
   }
-  get open() { return this.g.state === 'title' || this.g.state === 'select'; }
+  get open() { return !this.g.starting && (this.g.state === 'title' || this.g.state === 'select' || this.over); }
+  /** the controls, opened from the pause menu: a screen laid over it */
+  get over() { return !!this.lent && this.g.state === 'pause'; }
+  lend() { this.lent = 1; this.at = 'controls'; this.binds.open(); this.g.hud.screen('controls'); this.tips(); }
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? Object.keys(BOSSES).filter(k => BOSSES[k].name && !BOSSES[k].battle) : Array.isArray(f) ? f : null; }
   get mode() { return MODES[this.g.setup.mode]; }
@@ -43,12 +45,12 @@ export class Front {
     if (at === 'menu') $('#mm').innerHTML = MENU.map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join('');
     if (at === 'story') this.drawStory();
     if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'hades', 'theone', 'kansas'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
-    if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.drawControls(); if (at === 'equip') this.drawEquip();
-    this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : to, 1);
+    if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
+    this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }
   /** button hints at the bottom of every screen */
-  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], story: [['confirm', 'Play'], ['back', 'Back']], options: [['back', 'Back']], controls: [['back', 'Back']], chars: [['confirm', 'Choose'], ['skill', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.g.setup.team.length > 1 ? [['skill', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}"><kbd>${L[k]}</kbd>${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
-  device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.drawControls(); if (this.at === 'equip') this.drawEquip(); }
+  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], story: [['confirm', 'Play'], ['back', 'Back']], options: [['back', 'Back']], controls: this.g.hud.dev === 'touch' ? [['back', 'Back']] : [['confirm', 'Change'], ['clear', 'Clear'], ['back', 'Back']], chars: [['confirm', 'Choose'], ['tab', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.g.setup.team.length > 1 ? [['tab', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}"><kbd>${L[k]}</kbd>${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
+  device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.binds.device(); if (this.at === 'equip') this.drawEquip(); }
 
   // ---- focus: every visible button of the screen, reached by direction ----
   /** still: under the mouse, so the screen must not move beneath it */
@@ -60,17 +62,17 @@ export class Front {
     if (!best && this.at === 'menu' && !H) best = L[s > 0 ? 0 : L.length - 1]; if (best) this.focus(best);
   }
   act(a) {
-    const kb = this.g.input.device === 'kb'; if (this.at === 'title') { if (a === 'confirm' || (!kb && ['light', 'heavy', 'pause'].includes(a))) { this.g.audio.ui(1); this.go('menu'); } return; }
-    if (a === 'back') return this.back(); if (a === 'skill') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
+    const kb = this.g.input.device === 'kb'; if (this.at === 'controls' && this.binds.act(a)) return; if (this.at === 'title') { if (a === 'confirm' || (!kb && ['clear', 'heavy', 'pause'].includes(a))) { this.g.audio.ui(1); this.go('menu'); } return; }
+    if (a === 'back') return this.back(); if (a === 'tab') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
     if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm' && this.f?.isConnected) this.f.click();
   }
   cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.over) { this.lent = 0; g.hud.screen('pause'); return; } if (this.at === 'equip' && inward()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu({ training: 'menu', campaign: 'story' }[g.setup.mode] || 'mode'); } else this.go('menu');
   }
   press(b) {
-    const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1);
+    const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1); if (this.at === 'controls') return this.binds.press(d);
     if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
   }
 
@@ -107,5 +109,4 @@ export class Front {
 
   // ---- equipment ----
   drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
-  drawControls() { const L = LABELS[this.g.hud.dev]; $('#cl').innerHTML = MOVES.map(([k, n]) => `<div><kbd>${L[k]}</kbd>${n}</div>`).join(''); }
 }

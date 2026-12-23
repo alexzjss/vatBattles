@@ -10,7 +10,8 @@ export const TUNE = {
     chip: .35, heal: 4, aura: 8, riposteWindow: 1.0,
   },
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
-  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .20, cancel: .36, slip: .12, perfectSlow: .32, perfectSlowFor: .38 },
+  // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
+  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
   player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
@@ -19,7 +20,8 @@ export const TUNE = {
   // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
   // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
-  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6 },
+  // hold: he keeps a blow back before its tell, for so many seconds; odds: how often, dodger: how much more often against somebody who lives by dodging. feint: chance of breaking a blow off for another one, feinter: the same against a dodger.
+  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6, hold: [.16, .42], odds: .12, dodger: .55, feint: .05, feinter: .30 },
   // Cronos turns the clock back once in his last hour. at: health at which he may, back: seconds he goes back, least and most: health it takes to be worth it and what it can return, end: when it is done (time in the attack), posture: what being stopped costs him.
   rewind: { at: .55, back: 9, least: 260, most: 1100, end: 3.0, posture: 34 },
   // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.
@@ -81,13 +83,14 @@ export const TUNE = {
   cloth: { weight: 9, hold: .022, drag: .955, reach: .26, follow: .80, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
+  // deep: the second, darker tone at the core of a shadow (0 = one shadow only). rim2: the cooler light on the side of the key. energy: how strongly blows and auras light the body.
   // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
-  look: { gloss: .9, rim: 1.6, shadow: 1, line: 1, saturation: 1.30, glow: 1.15, contrast: 1.16, dim: .62, edge: 1, light: 1 },
+  look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
 };
-/** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do (mind.js). */
-export const DIFF = { Acolyte: { dmg: .6, win: 1.45, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, wit: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, wit: 1.3, desc: 'Tight windows, brutal damage' } };
+/** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
+export const DIFF = { Acolyte: { dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
@@ -97,6 +100,8 @@ export const MOVES = {
   sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
   rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
   drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
+  // slow: how fast the charged blow plays (1 = as every other style)
+  maul: { ...TIME, rate: .8, range: 3.2, stop: 1.85, light: [27, 27, 33, 54], heavy: heavy(108, .66), slow: .76, post: 1.5, weight: 1.6 },
   hatchet: { ...TIME, rate: 1, range: 2.7, stop: 1.5, light: [20, 20, 24, 38], heavy: heavy(74, .62), post: 1.35, weight: 1.35 },
   karate: { ...TIME, rate: 1.3, range: 2.7, stop: 1.35, light: [12, 12, 15, 27], heavy: heavy(52) },
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },

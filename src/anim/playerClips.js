@@ -1,14 +1,14 @@
-import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, hatchet, rapier, drill } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js';
+import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
   katana: st({ h: [0, .85, 0], hr: [2, 8, 0], s: [5, -4, 0], R: [-.02, 1.07, .40], w: [.03, .46, .89], e: [0, -.88, .46], two: 1, grip: -.16, Rp: [-.8, -.7, -.2], Lp: [.8, -.7, -.2], RF: [-.11, 0, .22, -4, 0], LF: [.13, 0, -.26, 14, 16] }),
   // one-handed long knife: left foot leads, blade resting high over the right shoulder, free hand guards the chest
   sword: st({ h: [0, .83, -.02], hr: [2, -26, 0], s: [6, -4, 0], R: [-.33, 1.33, .13], w: [-.12, .90, -.42], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.08, 1.22, .32], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.18, 0, -.28, -50, 0], LF: [.13, 0, .24, 4, 0] }),
-  hatchet: HATCHET, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
+  hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
 };
-export const STYLE = { katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
-const SETS = { katana, sword: messer, hatchet, rapier, drill, karate, brawl, sambo };
+export const STYLE = { maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
+const SETS = { katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });
 /** Shinkai: Japanese sword. Both hands, small steps with the right foot leading, big cuts that start above and stop level (kenjutsu and iaido). */
 function katana(S) {
