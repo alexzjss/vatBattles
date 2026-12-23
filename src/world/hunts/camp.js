@@ -1,0 +1,39 @@
+// The hunters' camp: a fire, tents, a wagon and the mural, where every open case is pinned with what is known about it.
+import { Wild, piece, cyl, ball, cone, bar, box, THREE, V, rng, TAU, ADD } from './wild.js';
+const WOOD = '#6e4a30', DARK = '#3a281e', CANVAS = '#b9a88a', PINE = '#23403a';
+/** where the six cases hang: x of each sheet, on the board at z = MURAL */
+export const MURAL = -7.4, SHEETS = [-6.25, -3.75, -1.25, 1.25, 3.75, 6.25];
+export const pine = (put, x, z, h, c = PINE) => { put(cyl('#3a2a22', h * .045, h * .03, h * .3, x, 0, z, 0, 7)); for (let i = 0; i < 4; i++) put(cone(c, h * (.24 - i * .045), h * .34, x, h * (.18 + i * .2), z, 0, 8)); };
+/** one sheet of the mural, painted on a canvas. state: 'open' | 'done' | 'spared' | 'shut' */
+export function paint(cv, c, state) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H); g.fillStyle = state === 'shut' ? '#8a8272' : '#e9dcbd'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(70,45,25,.35)'; g.lineWidth = 8; g.strokeRect(6, 6, W - 12, H - 12);
+  g.fillStyle = '#2a1c12'; g.textAlign = 'center'; g.font = '700 30px "Grenze Gotisch", serif'; const words = c.name.split(' '), rows = []; for (const w of words) { const q = rows.length && rows[rows.length - 1] + ' ' + w; if (q && g.measureText(q).width < W - 30) rows[rows.length - 1] = q; else rows.push(w); } rows.forEach((r, i) => g.fillText(r, W / 2, 46 + i * 32));
+  g.font = '600 20px "Barlow Condensed", sans-serif'; g.fillStyle = '#6a4a34'; g.fillText(c.place, W / 2, 50 + rows.length * 32);
+  g.save(); g.translate(W / 2, H * .64); g.fillStyle = state === 'shut' ? '#2a2420' : '#31211a'; g.strokeStyle = g.fillStyle; g.lineCap = 'round'; c.draw(g); g.restore();
+  if (state === 'done' || state === 'spared') { g.save(); g.translate(W / 2, H * .66); g.rotate(-.34); g.strokeStyle = g.fillStyle = state === 'done' ? '#a3202a' : '#1f6a4a'; g.lineWidth = 6; g.strokeRect(-92, -30, 184, 60); g.font = '700 40px "Barlow Condensed", sans-serif'; g.fillText(state === 'done' ? 'CLOSED' : 'SPARED', 0, 14); g.restore(); }
+  if (state === 'shut') { g.fillStyle = '#4a1018'; g.font = '700 90px "Grenze Gotisch", serif'; g.fillText('?', W / 2, H * .72); }
+}
+export class Camp extends Wild {
+  make(scene) {
+    this.R = 12.5; this.camR = 16; this.dust = '#8a7a62'; const R = rng(7), put = (...g) => this.put(...g);
+    this.floor('#4a4632', 2); this.patch('#6a5a40', 0, -.5, 9, 7.5, 2); for (let i = 0; i < 70; i++) { const a = R() * TAU, d = 4 + R() * 16; this.patch(R() < .5 ? '#3d4a30' : '#56503a', Math.sin(a) * d, Math.cos(a) * d, .4 + R() * 1.4, .3 + R(), 2, .006 + i * 1e-5, R() * 6, 9); }
+    for (let i = 0; i < 90; i++) { const a = R() * TAU, d = 17 + R() * 17, x = Math.sin(a) * d, z = Math.cos(a) * d; pine(put, x, z, 5 + R() * 7, i % 3 ? PINE : '#2c4a3c'); }
+    // the mural: two posts, a board of planks, a little roof
+    for (const x of [-7.9, 7.9]) put(cyl(DARK, .2, .17, 4.6, x, 0, MURAL - .1, 0, 8), ball('#b9a26a', .22, x, 4.7, MURAL - .1)); for (let i = 0; i < 9; i++) put(box(15.8, .33, .16, 0, .86 + i * .34, MURAL - .18, i % 2 ? WOOD : '#7a5436', 0)); put(box(16.8, .14, 1.0, 0, 4.28, MURAL, '#4a3426', 0, 0, 0, .28), box(16.4, .2, .3, 0, 4.05, MURAL - .2, DARK, 0));
+    this.sheets = SHEETS.map(x => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 360; const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.67), new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, k: { value: .86 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D map;uniform float k;varying vec2 v;void main(){gl_FragColor=vec4(pow(texture2D(map,v).rgb,vec3(1.25))*k,1.);}' })); m.position.set(x, 2.28, MURAL - .07); m.rotation.z = (R() - .5) * .07; scene.add(m); put(ball('#a3202a', .05, x, 3.55, MURAL, 7)); return { cv, tex, m }; });
+    // the fire
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; put(ball('#7a7480', .22, Math.sin(a) * .8, .08, 2.4 + Math.cos(a) * .8, 1, 1.2, .8, 1, 7)); } for (let i = 0; i < 4; i++) { const a = i * 1.57 + .4; put(bar(DARK, [Math.sin(a) * .6, .12, 2.4 + Math.cos(a) * .6], [-Math.sin(a) * .25, .42, 2.4 - Math.cos(a) * .25], .1, .08)); }
+    // two tents, a wagon, crates, a rack of arms, a log to sit on
+    for (const [x, z, ry, c] of [[-10, 2.5, .9, CANVAS], [10.2, 3.5, -1.0, '#8f9a86']]) { for (const s of [-1, 1]) put(piece(new THREE.BoxGeometry(3.0, .08, 2.6), c, 0, x + Math.cos(ry) * s * .75, 1.05, z - Math.sin(ry) * s * .75, ry, 0, -s * .95)); put(bar(DARK, [x - Math.sin(ry) * 1.35, 2.28, z - Math.cos(ry) * 1.35], [x + Math.sin(ry) * 1.35, 2.28, z + Math.cos(ry) * 1.35], .07), piece(new THREE.CircleGeometry(1.15, 3), '#1c1410', 2, x + Math.sin(ry) * 1.28, .57, z + Math.cos(ry) * 1.28, ry, 0, Math.PI / 2)); }
+    { const x = 9.6, z = -3; put(box(1.7, .7, 3.1, x, 1.0, z, WOOD, 0), box(1.8, .12, 3.2, x, 1.38, z, DARK, 0)); for (const s of [-1, 1]) for (const o of [-1.1, 1.1]) { put(piece(new THREE.TorusGeometry(.56, .09, 6, 18), DARK, 4, x + s * .96, .6, z + o, Math.PI / 2)); for (let k = 0; k < 4; k++) put(box(.06, 1.05, .08, x + s * .96, .6, z + o, '#4a3426', 0, 0, 0, k * .785)); } put(piece(new THREE.CylinderGeometry(1.0, 1.0, 2.7, 14, 1, true, -Math.PI / 2, Math.PI), CANVAS, 0, x, 1.45, z, 0, -Math.PI / 2)); }
+    for (const [x, y, z, s] of [[-9.4, 0, -3.6, 1], [-9.0, 1, -3.4, .7], [-8.4, 0, -4.6, .8]]) put(box(s, s, s, x, y + s / 2, z, WOOD, 0, .4), box(s * 1.04, s * .12, s * 1.04, x, y + s * .82, z, DARK, 0, .4));
+    { const x = -10.4, z = -1.2; for (const o of [-.9, .9]) put(cyl(DARK, .08, .07, 1.7, x, 0, z + o, 0)); put(bar(DARK, [x, 1.5, z - 1], [x, 1.5, z + 1], .06)); for (let i = 0; i < 4; i++) { const q = z - .65 + i * .43; put(bar('#2a2018', [x + .25, .05, q], [x + .02, 1.75, q], .035), i % 2 ? cone('#c9ced8', .08, .3, x + .02, 1.74, q, 4) : bar('#c9ced8', [x + .05, 1.5, q], [x - .02, 2.0, q], .03, .006, 4)); } }
+    put(cyl(WOOD, .3, .3, 2.6, 2.9, .0, 3.4, 0, 10, 0, Math.PI / 2)); put(box(.5, .06, .7, -3.2, .5, 3.0, CANVAS, 0)); this.sky([{ sun: [.72, .66, .80], shade: [.36, .34, .56], deep: [.22, .20, .38], rim: [1.7, .9, .45], fog: [.12, .15, .28], far: [20, 80, .7], top: [.04, .06, .16], low: [.22, .26, .46], cloud: [.14, .16, .30], cover: .42 }]);
+    // flames that lick, and their light on the ground
+    const flames = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.ConeGeometry(.3 - i * .04, 1.0 - i * .12, 6, 1, true), new THREE.MeshBasicMaterial({ color: ['#ff6a1a', '#ff9a2a', '#ffc84a', '#fff0b0'][i], transparent: true, opacity: .75, ...ADD })); scene.add(m); return m; });
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(4.6, 32).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...ADD, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float k;void main(){float r=length(v);gl_FragColor=vec4(vec3(.55,.22,.06)*k*(smoothstep(1.,.95,r)*.25+smoothstep(.62,.58,r)*.25+smoothstep(.3,.27,r)*.2),1.);}' })); glow.position.set(0, .03, 2.4); scene.add(glow);
+    this.every((dt, t) => { flames.forEach((m, i) => { const s = 1 + Math.sin(t * (9 + i * 3) + i * 2) * .18; m.position.set(Math.sin(t * 5 + i) * .08 * (i % 2), .45 + (1 - i * .12) * s * .4, 2.4 + Math.cos(t * 6 + i * 2) * .06); m.scale.set(1, s, 1); m.rotation.y = t * (i % 2 ? 2 : -3); }); glow.material.uniforms.k.value = .85 + Math.sin(t * 11) * .08 + Math.sin(t * 23) * .06; });
+  }
+  /** the fire and the mural are solid */
+  fit(P) { if (P.pos.z < MURAL + 1.0) P.pos.z = MURAL + 1.0; const dx = P.pos.x, dz = P.pos.z - 2.4, d = Math.hypot(dx, dz); if (d < 1.15) { const k = 1.15 / (d || 1); P.pos.x = dx * k; P.pos.z = 2.4 + dz * k; } }
+}

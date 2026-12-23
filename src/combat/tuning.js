@@ -113,6 +113,9 @@ export const TUNE = {
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
   look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
+  // The Hunts. hp: each creature's single bar. brood: the young of the Wendigo (every: seconds between calls, most: alive at once). horse: seconds between rides of the Horseman, what his cut does.
+  hunts: { gap: [[.55, .95]], tell: .46, posture: .46,
+    wendigo: { hp: 5200, brood: { every: 13, most: 2, hp: 34, dmg: 7, speed: 4.6 }, tree: 2.6 }, serpent: { hp: 6200, horse: { first: 7, every: 15, dmg: 260, post: 34 }, regen: 9 } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
 export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
