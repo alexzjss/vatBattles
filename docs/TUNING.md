@@ -158,4 +158,4 @@ Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira 
 
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 
-Kaiser ainda não tem modelo: `kaiser()`, em `cataclysm.js`, usa um corpo coberto de fogo. Quando houver um, troque ali a figura e os clipes.
+Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserClips.js`.
