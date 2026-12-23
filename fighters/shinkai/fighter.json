@@ -6,6 +6,11 @@
   "line": "Fast chains and a blink that cuts through the target.",
   "passive": "Perfect parries call down a bolt",
   "skill": "Thunder Step",
+  "skills": [
+    "indra",
+    "manto",
+    "passo"
+  ],
   "stats": [
     5,
     2,

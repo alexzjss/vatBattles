@@ -46,6 +46,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Charge (segure), Grab | Carregar energia e agarrar |
 | Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
 | Lock, Pause | Travar mira e pausar |
+| Skills no topo da tela | Usa a skill própria do herói, sem segurar Charge |
 
 ## Modos
 
@@ -69,6 +70,16 @@ O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 tr
 | Leve x3, trás + pesado | Tempestade de cortes |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 | Especial parado, para frente, lado ou trás | Quatro especiais por herói |
+
+### Skills próprias
+
+Segure **carregar energia** e aperte o botão da skill. Por enquanto só Shinkai tem:
+
+| Skill | Botão (com R / LT / L2) | Energia | Efeito |
+|---|---|---|---|
+| Lâmina de Indra | Golpe leve | 40 | Por 16 s, uma lâmina de raio substitui a katana: +25% de dano, +20% de postura e mais alcance |
+| Manto da Tempestade | Agarrão | 35 | Por 14 s, corre 30% e ataca 12% mais rápido, a esquiva custa 40% menos e a estamina volta mais rápido |
+| Passo Trovejante | Esquiva | 14 | Some e reaparece a cerca de 5,6 m na direção do direcional, atravessando o chefe. Sem energia, vira esquiva comum |
 
 A barra amarela é a **estamina**: a esquiva gasta 32 de 100 e o avanço gasta 20. Ela volta 0,75 s depois do último uso; um parry perfeito devolve 16. Só os primeiros 0,20 s da esquiva são invencíveis, e a câmera lenta só vem se o golpe chegar nos primeiros 0,12 s.
 

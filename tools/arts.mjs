@@ -15,6 +15,14 @@ export default async ({ p, step, shot, S }) => {
   await run('heavy3', 260, [[1, '+heavy'], [2, H], [105, '-heavy']], ['P:heavy', 'B:blown'], 2.2, { pics: [95] }); await run('adv', 100, [[0, '0,1'], [2, 'skill']], [], 5, { pics: [32] }); await run('area', 110, [[0, '1,0'], [2, 'skill']], [], 2.6, { pics: [34] }); await run('range', 150, [[0, '0,-1'], [2, 'skill']], [], 7, { pics: [28, 60] });
   await run('grab', 170, [[2, 'grab']], ['P:toss', 'B:held', 'B:blown'], 2, { pics: [22, 40] }); await run('dash', 60, [[2, 'dodge'], [9, 'dodge'], [30, L]], ['P:cdash'], 9, { pics: [16] }); await run('charge', 150, [[2, '+charge'], [120, '-charge']], ['P:charge'], 8, { energy: 0, pics: [80] });
   await run('awaken', 140, [[2, 'awaken']], ['P:awaken'], 3, { pics: [50, 110] });
+  if (id === 'shinkai') {
+    const seen = (f, js, tag) => [f, `!if(${js})__seen.add('${tag}')`];
+    await run('indra', 170, [[1, '+charge'], [6, L], [12, '-charge'], seen(50, 'P.on("indra")&&!P.fig.wm.visible&&P.energy===60', 'blade'), [60, L], [77, L], [94, L]], ['P:cast', 'blade', 'P:attack', 'B:stagger'], 2, { pics: [20, 50, 68, 85, 140] });
+    await run('manto', 150, [[1, '+charge'], [6, 'grab'], [12, '-charge'], [45, '1,0'], seen(80, 'P.on("manto")&&P.vel.length()>7', 'swift')], ['P:cast', 'swift'], 6, { pics: [24, 80] });
+    await run('passo', 60, [[0, '0,1'], [1, '+charge'], [6, 'dodge'], seen(14, 'P.hidden&&P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), [16, '-charge'], seen(50, '!P.hidden&&P.fig.group.visible&&P.pos.z<B.pos.z&&P.hp===100', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [8, 14, 24, 34] });
+    await run('passoLow', 60, [[1, '+charge'], [3, '!P.energy=5'], [4, 'dodge'], [12, '-charge']], ['P:dodge'], 3, { energy: 5 });
+    await run('fade', 90, [[1, '!P.buff.indra=.4;P.buff.manto=.4'], seen(80, '!P.on("indra")&&!P.on("manto")&&P.fig.wm.visible', 'steel')], ['steel'], 4);
+  }
   // five dodges asked, three paid for: the fourth and fifth do nothing until the bar comes back
   await run('stamina', 240, [[0, '0,-1'], [1, '!window.__d0=P.stats.dodges'], ...[2, 40, 78, 116, 150].map(f => [f, 'dodge']), [170, "!if(P.stats.dodges-__d0===3&&P.stamina<32)__seen.add('tired')"], [235, "!if(P.stamina>32)__seen.add('rested')"]], ['P:dodge', 'tired', 'rested'], 3, { pics: [130, 158] });
   await run('assist0', 110, [[2, 'assist0']], ['partner'], 4, { pics: [30], split: 4 }); await run('assist1', 110, [[2, 'assist1']], ['partner'], 4, { pics: [32], split: 4 });

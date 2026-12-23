@@ -26,6 +26,10 @@ Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `lib
 
 O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear` é ácido e `sword` é vento. Um elemento novo exige código em `src/combat/player.js`.
 
+### Skills próprias
+
+`skills`, em `fighter.json`, lista as skills do herói pelo id, por exemplo `["indra", "manto", "passo"]`. Cada uma é uma entrada em `SKILLS`, em `src/combat/skills.js`: nome, botão (usado com o de carregar energia), custo, duração e números do efeito. Uma skill que dura um tempo precisa também de `cast_<id>()`, com o efeito visual da ativação, de uma entrada em `buff` e do clipe indicado em `clip`. O HUD e a tela de equipamentos leem essa lista sozinhos.
+
 ## Chefe
 
 1. Lista de golpes: `src/combat/omega.js` é o exemplo comentado. `kind: 'p'` pode ser aparado, `'r'` só esquivado.

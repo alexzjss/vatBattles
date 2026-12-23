@@ -2,13 +2,13 @@
 // Mixed into Player. Data lives in arts.js, moments shared by both fighters in duel.js.
 import { V, clamp, damp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
-import { ARTS, RULES as R, SLOTS } from './arts.js';
+import { ARTS, RULES as R, SLOTS } from './arts.js'; import { SKILLS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'drop']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'drop']);
 export const Techniques = {
   resetArts() { this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; },
-  get power() { return this.awake > 0 ? R.awake.dmg : 1; }, get haste() { return this.awake > 0 ? R.awake.rate : 1; },
+  get power() { return this.awake > 0 ? R.awake.dmg : 1; }, get haste() { return (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); },
   at(y) { return this.pos.clone().setY(y + this.alt); },
   toBoss() { const b = this.g.boss.pos; return V(b.x - this.pos.x, 0, b.z - this.pos.z).normalize(); },
   /** where the stick points, seen from the duel: fwd, back, side or none */
@@ -23,13 +23,14 @@ export const Techniques = {
     for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.assist(i); }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
     const spent = (st === 'heavy' && this.fired >= 1) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
-    const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06 }[st];
+    const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06, cast: 1, passo: t < SKILLS.passo.next }[st];
     // defence cuts offence at almost any time: that is what keeps it responsive. After a heavy blow it costs a little energy.
     const defOk = !busy || st === 'attack' || (st === 'heavy' && t < .3) || (st === 'parry' && t > .12) || (st === 'dodge' && this.mv === 'sword' && this.airSteps < 2 && t > .2) || (st === 'art' && !A.special && t < A.hits[0]?.t * .55);
     if (I.buffered('parry', .1) && st !== 'riposte' && (defOk || (spent && this.cancel()))) { I.consume('parry'); this.startParry(); return true; }
     const lean = this.lean(), dist = this.pos.distanceTo(B.pos);
+    if ((defOk || spent) && this.trySkill('passo', I)) return true;
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
-    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
+    if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); if (this.stamina < R.stamina.dodge * (this.swift?.tire || 1)) this.tire(R.stamina.dodge); else if (defOk || this.cancel()) { this.tire(R.stamina.dodge); this.startDodge(); return true; } }
     const free = !busy || st === 'attack' || st === 'parry';
     if (B.execReady && dist < 6.5 && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }
@@ -38,6 +39,7 @@ export const Techniques = {
     if (free && (I.buffered('awaken') || (mod && I.buffered('heavy')))) { I.consume('awaken'); I.consume('heavy'); if (this.startAwaken()) return true; }
     if (I.buffered('skill') && (!busy || st === 'attack' && this.fired || (spent && this.cancel()))) { I.consume('skill'); if (this.spend(R.cost.special)) { this.startSpecial(lean); return true; } g.hud.deny(); g.audio.ui(2); }
     if (busy) return false;
+    if (this.trySkill('indra', I) || this.trySkill('manto', I)) return true;
     if (this.canAir > 0 && B.st === 'air' && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { I.consume('dodge'); this.startAir(); return true; }
     if (I.buffered('grab')) { I.consume('grab'); if (this.grabCool > 0) { g.hud.call('Grab not ready', '#d9cfc4', 1); g.audio.ui(2); } else { this.grabCool = R.grab.cool; this.startArt('grab'); return true; } }
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
@@ -103,11 +105,11 @@ export const Techniques = {
   awakenStep(dt, t) { const g = this.g, f = g.fx; this.vel.multiplyScalar(Math.exp(-14 * dt)); if (!this.fired && t >= .66) { this.fired = 1; this.awake = R.awake.time; const c = this.chest(), B = g.boss; f.burst(c, this.pal, 2); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, this.pos, .4, 5 + i * 2, .4 + i * .1, { w: .2 }); f.crack(this.pos, 3.4, 6, this.pal.a); f.chunks(this.pos, 24, 11); f.dustRing(this.pos, 4); lights.flash(c, this.pal.a, 22, .8, 2); g.audio.boom(1); g.audio.zap(.8); g.shake(.6); g.impact(1, this.pal.hot, c); if (this.mv === 'katana') for (let i = 0; i < 4; i++) f.bolt(this.pos.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone(), this.pal.a, .12, .35, 1); if (this.pos.distanceTo(B.pos) < 5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 400); } if (t > 1.35) this.toMove(); },
   // ---- stamina ----
   /** pays for a dodge or a rush. With too little left the button does nothing but say so. */
-  tire(n) { if (this.stamina < n) { this.g.hud.winded(); return false; } this.stamina -= n; this.rest = R.stamina.delay; return true; },
-  recoverStamina(dt) { const S = R.stamina; if (this.st === 'dodge' || this.st === 'cdash') return; if (this.rest > 0) { this.rest -= dt; return; } this.stamina = Math.min(S.max, this.stamina + S.regen * dt * (this.st === 'move' && this.vel.lengthSq() < 1 || this.awake > 0 ? S.idle : 1)); },
+  tire(n) { n *= this.swift?.tire || 1; if (this.stamina < n) { this.g.hud.winded(); return false; } this.stamina -= n; this.rest = R.stamina.delay; return true; },
+  recoverStamina(dt) { const S = R.stamina; if (this.st === 'dodge' || this.st === 'cdash') return; if (this.rest > 0) { this.rest -= dt; return; } this.stamina = Math.min(S.max, this.stamina + S.regen * dt * (this.swift?.regen || 1) * (this.st === 'move' && this.vel.lengthSq() < 1 || this.awake > 0 ? S.idle : 1)); },
   /** timers that run whatever he is doing */
   artTimers(dt) {
-    const g = this.g; this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
+    const g = this.g; this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; this.energy = Math.min(100, this.energy + R.awake.energy * dt); if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
     if (this.alt > 0 && !['air', 'chase', 'ult', 'rush'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.alt <= 0) { this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
