@@ -1,5 +1,5 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
-import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { azazelClips, AS } from '../anim/azazelClips.js';
+import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { trovaoClips, slashMoves, TS, RIDE } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { azazelClips, AS } from '../anim/azazelClips.js';
 export const BOSSES = {
   cronos: {
     attacks: ATTACKS, clips: bossClips, stance: BS, style: { freq: 1.35, stride: .4, lean: 10 }, tune: {}, opener: [[], ['leap', 'flurry'], ['dial', 'vanish']], special: 'dial', fallback: 'lunge', aura: [1.5, .18, .75], warm: '#ffb08a', eye: 1.75, arena: 'courtyard',
@@ -23,5 +23,12 @@ export const BOSSES = {
     title: 'The Reaper', vs: '#5a0a18', phases: [['He has answered', 'Azazel'], ['The floor bleeds', 'The Listener'], ['Not a sound', 'The Choir']], win: ['', ''], lose: ['The reaper is patient', ['When he listens, stand still. The blood goes where the noise is.', 'His hand closes when the ring closes. Dodge then, or mash to break free.', 'In the choir, move between the spikes and stop before the next ones rise.']],
   },
 };
+// The One. Its first part has no boss: a squad of guards (squad.js) that share this entry. shield: the prop on their left arm.
+Object.assign(BOSSES, {
+  square: {
+    battle: 1, name: 'City Guard', fig: 'guard', then: ['citizen', 'citizena'], task: Square, shield: 'shield', attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.square, opener: [[]], special: 'slam', fallback: 'swing', aura: [1.2, .15, .2], warm: '#ffb0a0', eye: 1.55, arena: 'city',
+    title: 'The One', vs: '#7a1420', phases: [['Hold the square', 'City Guard']], win: ['', ''], lose: ['The square is his', ['Blue shields stop light attacks. A heavy blow tears them away, and so does parrying the last hit of a string.']],
+  },
+});
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

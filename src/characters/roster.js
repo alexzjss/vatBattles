@@ -5,7 +5,7 @@ const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`
 export const body = id => BOSSES[id]?.fig || id, art = id => `fighters/${body(id)}/portrait.webp`;
 export async function loadRoster() {
   const R = await json('fighters/roster.json'); const all = await Promise.all(R.heroes.map(id => json(`fighters/${id}/fighter.json`)));
-  (await Promise.all(R.bosses.map(id => json(`fighters/${id}/fighter.json`)))).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; }); for (const k in BOSSES) if (BOSSES[k].fig) BOSSES[k].name = BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune }; PAL[id] = palette; }); return R;
+  (await Promise.all(R.bosses.map(id => json(`fighters/${id}/fighter.json`)))).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; }); for (const k in BOSSES) if (BOSSES[BOSSES[k].fig]) BOSSES[k].name = BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune }; PAL[id] = palette; }); return R;
 }
 const live = new Map();
 /** One instance per fighter, built the first time someone picks it. */

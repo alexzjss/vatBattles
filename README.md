@@ -58,6 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| The One | até 3 | Parte 1: oito guardas da cidade, três por vez, com seis civis para proteger |
 | Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
 
 O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
@@ -150,6 +151,15 @@ Ele não morre. A 35% começa a derrubar a torre, e resta fugir.
 
 No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recomeça da parte em que caiu.
 
+### The One
+
+**Parte 1, a praça.** Oito guardas, no máximo três ao mesmo tempo, e só um ataca por vez.
+
+- Aponte o direcional para um guarda para mirar nele. O marcador vermelho mostra o alvo, e um golpe largo também acerta quem está ao lado.
+- O escudo azul segura golpes leves. Um golpe pesado o arranca, e aparar o último golpe da sequência também.
+- De tempos em tempos um guarda vai atrás de um civil, e a barra Civilians fica vermelha. Qualquer golpe nele salva o civil.
+- Cada guarda derrubado solta um civil, que corre para o restaurante. Cada perda baixa a nota; perder todos é derrota.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -178,7 +188,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=square` joga The One, e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

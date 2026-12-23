@@ -8,9 +8,10 @@ export const MODES = {
   team: { name: 'Team Battle', text: 'Take up to three heroes. Partners assist you, and the next one steps in when one falls. Choose up to three opponents.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
   rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
   ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends, and mind the edge.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
+  theone: { name: 'The One', text: 'A city kneels to one man. Clear the square and get its people to safety.', art: 'mikhail', foe: 'square', team: 3, foes: ['square'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Choose whether the opponent fights back.', art: 'shinkai', foe: 'omega' },
 };
-const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky' };
+const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', city: 'The square of the one party', spire: 'Top of a tower adrift in the night sky' };
 const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['skill', 'Special, add a direction'], ['slots', 'Equipped skills, for heroes who have them'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
@@ -31,7 +32,7 @@ export class Front {
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = [['mode', 'Battle'], ['training', 'Training'], ['controls', 'Controls'], ['options', 'Options']].map(([k, n]) => `<button data-go="${k}">${n}</button>`).join('');
-    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
+    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'theone'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.drawControls(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : to, 1);
   }
@@ -63,7 +64,7 @@ export class Front {
   }
 
   // ---- characters: first our side, then theirs ----
-  chars() { const S = this.g.setup, M = this.mode; this.side = 0; this.who = 0; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : []; this.view = { hero: this.g.heroId, boss: F ? S.foes[0] : BOSSES[this.g.bossId].fig || this.g.bossId }; this.drawChars(); }
+  chars() { const S = this.g.setup, M = this.mode; this.side = 0; this.who = 0; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : []; this.view = { hero: this.g.heroId, boss: F ? S.foes[0] : [BOSSES[this.g.bossId].fig || this.g.bossId].map(k => BOSSES[k] && !BOSSES[k].battle ? k : 'cronos')[0] }; this.drawChars(); }
   get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
   get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
   look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
