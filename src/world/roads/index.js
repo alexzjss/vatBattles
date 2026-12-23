@@ -4,7 +4,7 @@ export const WAYS = { street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, 
 export const ROADS = {
   cronos: { arena: 'street', place: 'Akademia', title: 'The Street That Stopped' },
   omega: { arena: 'tunnel', place: 'Under the mountain', title: 'The Access Tunnel' },
-  trovao: { arena: 'nest', place: 'Tower of Babel', title: 'The Nest of Slash' },
+  trovao: { arena: 'nest', place: 'Tower of Babel', title: 'The Nest of Charlie' },
   ritual: { arena: 'isles', place: 'Adrift in the night sky', title: 'The Broken Bridges' },
   guardian: { arena: 'quay', place: 'Below everything', title: "The Ferryman's Quay" },
   crono: { arena: 'avenue', place: 'City of the Falling Star', title: 'The Avenue' },

@@ -335,7 +335,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 |---|---|---|
 | Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
 | Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
-| White Thunder | The Nest of Slash | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
+| White Thunder | The Nest of Charlie | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
 | Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
 | Guardian | The Ferryman's Quay | A caverna das almas na pedra, as moedas e o barco vazio |
 | Cronos jovem | The Avenue | A avenida em ruínas, com a fenda abrindo no céu |
