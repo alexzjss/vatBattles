@@ -114,4 +114,5 @@ float e=1.-smoothstep(.018,.026,d),m=1.-smoothstep(.085,.095,d);vec3 c=mix(b*.16
 }
 PAL.ritual = PAL.omega; // the same man
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 };
+PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
 export { lights };

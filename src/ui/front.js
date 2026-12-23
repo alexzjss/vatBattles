@@ -5,12 +5,13 @@ const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 export const MODES = {
   duel: { name: 'Duel', text: 'One hero against one boss.', art: 'shinkai', foe: 'cronos' },
-  team: { name: 'Team Battle', text: 'Take up to three heroes. Partners assist you, and the next one steps in when one falls. Choose up to three opponents.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
+  team: { name: 'Team Battle', text: 'Up to three heroes against up to three bosses. Partners assist you and step in when one falls.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
   rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
-  ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends, and mind the edge.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
+  ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
+  hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx. Break his stance, take hold of a chain and pull.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Choose whether the opponent fights back.', art: 'shinkai', foe: 'omega' },
 };
-const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky' };
+const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky', styx: 'Cavern of the river Styx' };
 const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['skill', 'Special, add a direction'], ['slots', 'Equipped skills, for heroes who have them'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
@@ -31,7 +32,7 @@ export class Front {
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = [['mode', 'Battle'], ['training', 'Training'], ['controls', 'Controls'], ['options', 'Options']].map(([k, n]) => `<button data-go="${k}">${n}</button>`).join('');
-    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
+    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'hades'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.drawControls(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : to, 1);
   }

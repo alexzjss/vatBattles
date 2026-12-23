@@ -58,6 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| Claws of Hades | até 3 | O Guardião acorrentado do rio Styx. Primeira de três partes; as outras ainda não existem |
 | Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
 
 O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
@@ -150,6 +151,16 @@ Ele não morre. A 35% começa a derrubar a torre, e resta fugir.
 
 No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recomeça da parte em que caiu.
 
+### Claws of Hades
+
+**O Guardião** é um gigante preso por quatro correntes, cada uma com uma palavra: 雷 (trovão), 水 (água), 風 (vento) e 黒 (negro). Não dá para lançar nem agarrar ele.
+
+1. Quebre a postura dele, com parries e golpes. Ele também cai sozinho a cada quarto da vida.
+2. Aperte o golpe pesado para segurar a corrente e aperte o golpe leve sem parar para puxar. Se demorar 5 s, ela escapa.
+3. A palavra da corrente entra nos golpes dele: raios onde você está, uma onda do rio que atravessa o chão (esquive para dentro dela), um vento que puxa você.
+
+Na quarta corrente os braços são arrancados e ele cai.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -178,10 +189,10 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
 O corte do casaco dos três heróis tem como referência visual "Hunter Set | Bloodborne", de vishnevsky.yaroslav no Sketchfab (CC BY-NC 4.0). Nenhuma malha ou textura desse modelo está no jogo: as peças são cortadas em `forge/kit/hunter.js`.
 
-A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
+A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Os quatro kanji das correntes vêm da fonte Yuji Boku (OFL), convertidos em desenho em `src/world/seals.js`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).

@@ -6,7 +6,7 @@ const FIXED = new Set(['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', '
 const G = 24, POISE = 4;
 export const Reactions = {
   /** free to be thrown around: on foot, alive and not in a scripted moment */
-  get movable() { return !this.dead && !this.inv && !this.mounted && !FIXED.has(this.st); },
+  get movable() { return !this.dead && !this.inv && !this.huge && !FIXED.has(this.st); },
   /** all blows of the current attack are spent, or it has barely begun */
   get open() { if (this.st !== 'attack') return true; const A = this.atk; if (A.inv || A.center) return false; const last = Math.max(0, ...A.hits.map(h => h.t), ...(A.proj || []).map(h => h.t), A.fan?.t || 0, ...(A.rifts || [])), first = A.hits[0]?.t ?? A.proj?.[0]?.t ?? 9; return this.at > last + .06 || this.at < first - .34; },
   get airborne() { return this.st === 'air' || this.st === 'blown'; },

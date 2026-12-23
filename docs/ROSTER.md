@@ -52,4 +52,6 @@ Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem m
 
 O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.
 
+Chefe gigante: `big` (tamanho dos sinais na mão; ele não pode ser lançado, agarrado nem entrar em choque) e `girth` (metros somados a toda distância entre ele e o herói). `own` é um objeto com métodos que substituem os de `Boss` só para esse chefe. Uma `task` com `exec()` troca a execução por uma cena própria, e `seals` acende as palavras embaixo da vida. O exemplo é `src/combat/guardian.js`; a corrente física está em `src/world/chain.js` e o modelo em `forge/fighters/guardian.js` (a altura é `scale`).
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.

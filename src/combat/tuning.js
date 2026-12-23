@@ -25,6 +25,9 @@ export const TUNE = {
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  // The guardian of the Styx. steps: marks of his health where a chain has to be pulled before it can go lower. leash: metres the chains let him walk. rest: health the hero gets back with each chain.
+  // pull: reach = how near the hero has to be to take the chain, tap = what one press pulls, slip = what is lost per second, time = seconds before it slips. bolt, tide, gale: what thunder, water and wind teach him.
+  guardian: { hp: 7600, winAt: 0, steps: [.75, .5, .25], postureDecay: 1.5, strikePosture: .5, rate: [1, 1.05, 1.1, 1.16], gap: [[.8, 1.25], [.65, 1.05], [.55, .9], [.4, .75]], brokenFor: 7, brokenDmg: 1.25, tell: .5, leash: 3.6, rest: 14, slam: { r: 2.9, dmg: 21 }, fissure: { r: 1.15, delay: .92, dmg: 17 }, crack: { len: 9.6, w: 1.5, dmg: 19 }, bolt: { r: 1.65, delay: .85, dmg: 13 }, tide: { v: 10, delay: 1.25, dmg: 18 }, gale: { pull: 4.6 }, pull: { reach: 13, tap: .105, slip: .16, time: 5 } },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.
