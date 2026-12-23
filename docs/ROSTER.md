@@ -94,3 +94,9 @@ Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o her
 `src/combat/folk.js` são os civis: dois modelos, `citizen` e `citizena`, tingidos em seis visuais por `LOOKS`.
 
 Aliado de batalha: `task.guest` é o id de quem ocupa o botão do segundo parceiro, e `task.call(i)` responde a ele. O exemplo é `Hunter`. Cenas com botão no tempo certo usam `task.beat`, que o jogo desenha como um anel.
+
+## Kaiser
+
+Modelo em `forge/fighters/kaiser.js`. Hoje só aparece no Cataclismo de The One; não é jogável. O estilo previsto para quando entrar em combate é **luta sem armas com fogo vermelho** (`moves: karate`, `element: Fire` em `fighter.json`; o elemento Fire ainda não tem efeito no código do jogador).
+
+Para usá-lo em outra batalha: ponha `'kaiser'` no `then` do registro, use a figura `g.figs.kaiser` com os clipes de `src/anim/kaiserClips.js` (`KS` é a postura) e acenda o poder com `Ember` (`src/characters/kaiser.js`): `on(fig)`, `step(dt)` a cada quadro e `off()`.
