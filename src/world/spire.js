@@ -1,6 +1,6 @@
 // The top of an ancient tower adrift in the night sky. The rim is open: arena.open lets a hero who is thrown (or dodges) past it fall.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box, rock } from './arena.js'; import { Rite } from './rite.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, wrap, TAU } from '../core/math.js';
+import { Arena, M4, box, rock } from './arena.js'; import { Rite } from './rite.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, wrap, TAU } from '../core/math.js'; import { ouroboros } from './vista.js';
 const S = '#8088a0', D = '#565d76', L = '#a3abc0', DK = '#3a4058', JADE = '#2fe08a', LAMP = '#e8a040';
 /** R0: where bosses, ruins and most moves stop. RF: where the floor ends */
 const R0 = 13, RF = 13.9, DEEP = 46;
@@ -34,6 +34,7 @@ export class Spire extends Arena {
     this.R = R0; this.rim = RF; this.open = true; const mat = this.mat = celEnv(), R = rng(19), add = (m, sh = true) => { if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
     this.floor = add(new THREE.Mesh(prep(new THREE.CircleGeometry(RF, 72).toNonIndexed().rotateX(-Math.PI / 2), '#8a92a8', 8), mat)); add(new THREE.Mesh(mergeGeometries(shell()), mat)); this.pit = add(new THREE.Mesh(mergeGeometries(hollow()), mat), false);
     { const g = []; for (let i = 0; i < 17; i++) { const a = i / 17 * TAU + R() * .3, d = 28 + R() * 34, s = Math.sin(a) * d, c = Math.cos(a) * d, w = 2 + R() * 4.5, y = -8 + R() * 15; g.push(box(w, w * .4, w * .8, s, y, c, S, 2, R() * 6), prep(new THREE.ConeGeometry(w * .62, w * 1.5, 6).toNonIndexed().rotateX(Math.PI).translate(s, y - w * .9, c), D, 2)); if (i % 3 === 0) g.push(cyl(w * .26, w * .24, w * 1.4, s, y + w * .2, c, S, 2, 9), box(w * .12, w * .26, w * .54, s, y + w * .9, c, LAMP, 7, a)); else if (i % 3 === 1) g.push(box(w * .16, w * .9, w * .2, s - w * .2, y + w * .6, c, L, 2, a), box(w * .16, w * .6, w * .2, s + w * .25, y + w * .45, c, L, 2, a)); } this.isles = add(new THREE.Mesh(mergeGeometries(g), mat), false); }
+    add(new THREE.Mesh(mergeGeometries(ouroboros()), mat), false);
     const sets = [[], [], []]; for (let i = 0; i < 90; i++) { const a = R() * TAU, d = RF - 1.1 + R() * 1.4, s = .07 + R() * R() * .30; sets[i % 3].push({ x: Math.sin(a) * d, y: s * .3, z: Math.cos(a) * d, s, e: [R() * 6, R() * 6, R() * 6], sx: .8 + R() * .7 }); }
     this.rub = sets.map((s, i) => { const m = add(new THREE.InstancedMesh(rock(i + 21), mat, s.length)), c = new THREE.Color(S), k = m.geometry.attributes.aColor; for (let q = 0; q < k.count; q++) k.setXYZ(q, c.r, c.g, c.b); m.userData.s = s; s.forEach((o, q) => m.setMatrixAt(q, M4(o.x, o.y, o.z, o.e[0], o.e[1], o.e[2], o.s * o.sx, o.s, o.s))); return m; });
     this.sky(); this.sea(); this.embers(); this.rite = new Rite(scene); this.phase = 0; this.floatK = 0; this.t = 0; this.debris = []; this.tw = []; this.fall = null;

@@ -23,6 +23,13 @@ export class Hud {
   dark(on) { $('#dark').classList.toggle('on', on); if (!on) { this.cine(false); this.talk(); } }
   /** a line spoken in a scene; empty to clear it */
   talk(who, line) { const e = $('#talk'); e.classList.toggle('on', !!line); if (line) { e.children[0].textContent = who; e.children[1].textContent = line; } }
+  /** a thing examined on a walk: its name, what the hero thinks of it, and what it says about the opponent. left: the card goes to the left of the screen, out of the way of a thing on the right. Empty to put it away */
+  clue(c) { const e = $('#clue'); e.classList.toggle('on', !!c); if (c) { e.classList.toggle('l', !!c.left); e.children[0].textContent = c.name; e.children[1].textContent = c.text; e.children[2].textContent = c.hint; } }
+  /** the line at the foot of a walk: things found, and how to skip it. of = 0 puts it away */
+  road(n, of) { const e = $('#walk'); e.classList.toggle('on', of > 0); $('#hud').classList.toggle('stroll', of > 0); if (!of) return this.clue(); e.children[0].textContent = `Clues ${n} of ${of}`; e.children[1].innerHTML = `Hold <kbd>${LABELS[this.dev].charge}</kbd> to skip`; }
+  skip(k) { const e = $('#walk').children[2]; if (e._k !== k) { e._k = k; e.style.transform = `scaleX(${k})`; } }
+  /** what the walk taught, on the pause screen */
+  notes(L) { const e = $('#notes'); e.hidden = !L.length; e.innerHTML = L.length ? '<h2>Clues</h2>' + L.map(c => `<p><b>${c.name}</b>${c.hint}</p>`).join('') : ''; }
   /** scenes: only the boss and his goal stay on screen */
   cine(on) { $('#hud').classList.toggle('cine', on); }
   /** a second goal beside the boss's health: g.task has k (0..1), state and label */

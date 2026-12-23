@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { celEnv, prep, G, NOISE, lights } from '../render/cel.js';
-import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js';
+import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js'; import { clockwork, flock } from './vista.js'; import { turn } from './kit.js';
 export const ARENA_R = 15;
 const STONE = '#a08f80', DARK = '#756a70', PALE = '#c4b197';
 export const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
@@ -12,7 +12,7 @@ function archPath(P, w, spring, base = 0, cx = 0) { const h = w / 2; P.moveTo(cx
 const ex = (shape, d, c, m, mat = 0, o = {}) => { let g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10, ...o }); g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m); g.computeVertexNormals(); return prep(g, c, mat); };
 function archRing(wIn, wOut, sIn, sOut, d, c, m) { const s = archPath(new THREE.Shape(), wOut, sOut), h = archPath(new THREE.Path(), wIn, sIn, .001); s.holes.push(h); return ex(s, d, c, m); }
 
-function gate() {
+export function gate() {
   const g = [], z = -27, R = rng(4); // nested archivolts
   for (let i = 0; i < 4; i++) g.push(archRing(5.4 + i * 1.0, 6.5 + i * 1.0, 6.2, 6.2 + .1, 1, i % 2 ? DARK : STONE, M4(0, 0, z + i * .55 - .6)));
   const wall = new THREE.Shape(); wall.moveTo(-7, 0); wall.lineTo(-7, 15); wall.lineTo(-4.6, 15.4); wall.lineTo(0, 20.5); wall.lineTo(4.6, 15.4); wall.lineTo(7, 15); wall.lineTo(7, 0); wall.closePath(); wall.holes.push(archPath(new THREE.Path(), 8.2, 6.2, .001)); g.push(ex(wall, 1.6, STONE, M4(0, 0, z - 1.4)));
@@ -26,7 +26,7 @@ function gate() {
   for (let i = 0; i < 4; i++) g.push(archRing(7.4, 9.2, 7.5, 8.2, 1, DARK, M4(0, 0, z - 9 - i * 8))); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) g.push(box(1.3, 15 - i * 2 + R() * 6, 1.6, s * 5.6, 7, z - 12.5 - i * 8, DARK));
   return g;
 }
-function bay(W = 5.2, H = 6.4) { const g = [], s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(-W / 2, H); s.lineTo(W / 2, H); s.lineTo(W / 2, 0); s.closePath(); s.holes.push(archPath(new THREE.Path(), 3.1, 2.7, .9)); g.push(ex(s, .9, STONE, M4(0, 0, -.45)));
+export function bay(W = 5.2, H = 6.4) { const g = [], s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(-W / 2, H); s.lineTo(W / 2, H); s.lineTo(W / 2, 0); s.closePath(); s.holes.push(archPath(new THREE.Path(), 3.1, 2.7, .9)); g.push(ex(s, .9, STONE, M4(0, 0, -.45)));
   g.push(archRing(3.1, 3.7, 1.8, 1.85, .35, PALE, M4(0, .9, .4))); // tracery
   { const t = archPath(new THREE.Shape(), 3.1, 2.7, .9); for (const x of [-.78, .78]) t.holes.push(archPath(new THREE.Path(), 1.32, 2.35, 1.05, x)); const r = new THREE.Path(); r.absarc(0, 3.92, .5, 0, TAU); t.holes.push(r); g.push(ex(t, .22, DARK, M4(0, 0, -.1))); }
   g.push(box(W, .35, 1.4, 0, H + .1, 0, PALE), box(W, .7, .9, 0, H + .6, 0, STONE), box(W, .22, 1.25, 0, H + 1.05, 0, PALE), box(W, .5, 1.5, 0, .25, 0, DARK), box(.9, H + .9, 1.0, -W / 2, H / 2 + .45, .55, DARK), box(1.1, 1.8, 1.6, -W / 2, .9, .75, STONE));
@@ -54,6 +54,7 @@ export class Arena {
     this.rub = sets.map((s, i) => { const m = add(new THREE.InstancedMesh(rocks[i], mat, s.length)); m.userData.s = s; s.forEach((o, k) => m.setMatrixAt(k, M4(o.x, o.y, o.z, o.e[0], o.e[1], o.e[2], o.s * o.sx, o.s, o.s))); return m; });
     // toppled column drums + broken beams for silhouettes
     { const g = []; for (const [x, z, r, l, ry, rz] of [[8.6, -18.2, .75, 6.5, .5, 1.25], [-17.5, -9, .7, 5, 1.2, 1.5], [18.2, 9, .7, 4.4, 2.1, 1.45], [-14, 14.5, .6, 4, .7, 1.5]]) { g.push(prep(new THREE.CylinderGeometry(r, r, l, 10).toNonIndexed().applyMatrix4(M4(x, r + .4, z, ry, 0, rz)), PALE, 0)); } for (let i = 0; i < 22; i++) { const a = R() * TAU, d = 19 + R() * 5; g.push(box(.22, 3 + R() * 3, .25, Math.sin(a) * d, 1.6 + R(), Math.cos(a) * d, '#3a2b27', 2, R() * 3, .5 + R() * .7)); } add(new THREE.Mesh(mergeGeometries(g), mat)); }
+    add(new THREE.Mesh(mergeGeometries(turn(clockwork(26), -27, -84, .22, 33)), mat), false); scene.add(flock([[-14, 27, -40, 11, .32, 9], [20, 34, -52, 14, -.25, 8]], '#2c2436'));
     // distant broken skyline
     { const g = []; for (let i = 0; i < 16; i++) { const a = -2.6 + i * .34 + R() * .1, d = 62 + R() * 16; const h = 10 + R() * 22, w = 6 + R() * 8, x = Math.sin(a + Math.PI) * d, z = -Math.abs(Math.cos(a)) * d * .9 - 12; g.push(box(w, h, 6, x, h / 2, z, '#8a8296', 2, a)); g.push(box(w * .4, h * .5, 5, x + w * .2, h * 1.15, z, '#8a8296', 2, a, .1)); g.push(prep(new THREE.ConeGeometry(w * .3, h * .5, 4).toNonIndexed().translate(x - w * .2, h * 1.2, z), '#8a8296', 2)); } const m = add(new THREE.Mesh(mergeGeometries(g), mat), false); }
     this.sky(); this.glow(); this.smoke(); this.embers(); this.meteors(); this.phase = 0; this.debris = []; this.floatK = 0; this.t = 0; this.busy = 0;

@@ -228,3 +228,16 @@ Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 
 Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserClips.js`.
+
+## Caminhadas
+
+Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale para ela também.
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `pace` | 0,62 | Velocidade do passo em relação à corrida |
+| `look` | 3,4 | Duração da tomada de abertura |
+| `reach` | 2,1 | Distância para examinar um objeto |
+| `leave` | 3,6 | Distância que fecha o cartão |
+| `read` | 14 | Tempo máximo do cartão aberto |
+| `skip` | 0,9 | Tempo segurando o botão para pular |

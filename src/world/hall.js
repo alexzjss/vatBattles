@@ -1,6 +1,6 @@
 // Inside the tower: a round stone hall under the roof. The floor above fell through, so moonlight and the glow of the ritual come down the hole.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { M4, box, rock } from './arena.js'; import { Spire } from './spire.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js';
+import { M4, box, rock } from './arena.js'; import { Spire } from './spire.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js'; import { ouroboros, coil } from './vista.js';
 const S = '#7d84a0', D = '#50566f', L = '#a0a8be', DK = '#33384e', AMBER = '#f0a848', IRON = '#2a2d3a', RED = '#6e1622';
 const N = 12, WR = 17.4, H = 15, SIDE = 2 * WR * Math.tan(Math.PI / N) + .12, HOLE = 5.6;
 const cyl = (r0, r1, h, x, y, z, c, m = 0, n = 12) => prep(new THREE.CylinderGeometry(r1, r0, h, n).toNonIndexed().translate(x, y + h / 2, z), c, m);
@@ -25,7 +25,7 @@ function walls() {
 export class Hall extends Spire {
   build(scene) {
     this.R = 13.4; this.open = false; this.camR = 15.9; const mat = this.mat = celEnv(), R = rng(71), add = (m, sh = true) => { if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
-    add(new THREE.Mesh(prep(new THREE.CircleGeometry(WR + 1, 60).toNonIndexed().rotateX(-Math.PI / 2), '#858ca4', 8), mat)); this.shell = add(new THREE.Mesh(mergeGeometries(walls()), mat));
+    add(new THREE.Mesh(prep(new THREE.CircleGeometry(WR + 1, 60).toNonIndexed().rotateX(-Math.PI / 2), '#858ca4', 8), mat)); this.shell = add(new THREE.Mesh(mergeGeometries([...walls(), ...[1, 3, 5, 7, 9, 11].flatMap((i, k) => { const a = i / N * TAU, x = Math.sin(a) * 16.75, z = Math.cos(a) * 16.75; return [cyl(.46, .40, 13.4, x, 0, z, D, 0), cyl(.9, .7, .7, x, 0, z, L, 0), ...coil(x, z, .66, .27, .5, 9.6, 3.4, k % 2 ? 1 : -1, '#4f6076')]; })]), mat)); add(new THREE.Mesh(mergeGeometries(ouroboros(52, 4)), mat), false);
     const sets = [[], [], []]; for (let i = 0; i < 190; i++) { const a = R() * TAU, d = 13.9 + Math.pow(R(), .8) * 2.6, s = .10 + R() * R() * .7; sets[i % 3].push({ x: Math.sin(a) * d, y: s * .3 + R() * smooth(14.5, 16.4, d) * .5, z: Math.cos(a) * d, s, e: [R() * 6, R() * 6, R() * 6], sx: .8 + R() * .7 }); }
     this.rub = sets.map((s, i) => { const m = add(new THREE.InstancedMesh(rock(i + 31), mat, s.length)), c = new THREE.Color(S), k = m.geometry.attributes.aColor; for (let q = 0; q < k.count; q++) k.setXYZ(q, c.r, c.g, c.b); m.userData.s = s; s.forEach((o, q) => m.setMatrixAt(q, M4(o.x, o.y, o.z, o.e[0], o.e[1], o.e[2], o.s * o.sx, o.s, o.s))); return m; });
     this.sky(); this.sea(); this.embers(); this.shafts(); this.phase = 0; this.floatK = 0; this.t = 0; this.debris = []; this.tw = []; this.quake = 0;

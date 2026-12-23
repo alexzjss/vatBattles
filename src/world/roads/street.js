@@ -1,0 +1,43 @@
+// The way to Cronos: a street of Akademia where time has stopped. The rain hangs in the air, so does what was falling, and now and then a second gets through.
+import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Arena, gate, bay } from '../arena.js'; import { flats } from '../city.js'; import { walk, along, START, END } from '../walk.js'; import { clockwork } from '../vista.js'; import { box, bit, cyl, ball, bar, cone, turn, person, lamp, car, stones, dial, pools } from '../kit.js'; import { G, prep } from '../../render/cel.js'; import { V, rng, clamp, TAU } from '../../core/math.js';
+const S = '#a08f80', D = '#756a70', L = '#c4b197', DUST = '#b3a9b8';
+export class Street extends walk(Arena) {
+  get seed() { return 21; }
+  trail() { return { mid: z => 1.7 * Math.sin((z - 10) * .075), half: z => 3.1 + .5 * Math.sin(z * .3), nooks: [[34, 1, 3.6, 7], [6, -1, 4.2, 8], [-22, 1, 3.4, 7]], solids: [[-1.3, 24.5, 1.5], [6.2, 6.0, .5], [-3.6, 4.2, .55], [2.2, -9.4, .55]] }; }
+  things(T) { return [
+    { at: [T.edge(34, 1) - 1.5, 34.6], h: 1.9, name: 'A clock with no hands', text: 'Every clock on this street stopped at the same second. This one lost its hands. Somebody took them.', hint: 'Step past the clock hands with a dodge as they reach you.' },
+    { at: [T.edge(6, -1) + 2.2, 5.4], h: 2.2, name: 'A runner made of dust', text: 'He was still looking over his shoulder when the second ended. He saw it start.', hint: 'Watch his shoulder: gold glints can be parried, red circles must be dodged.' },
+    { at: [T.edge(-22, 1) - 1.8, -21.4], h: 2.0, name: 'A ring in the stone', text: 'One fist, straight down. The street rose in a circle around it, and it has not come down again.', hint: 'Dodge through the shockwave, not away from it.' }]; }
+  lay(add, R, T) {
+    this.ground(add, '#a8978a'); const g = [], P = [];
+    // houses on both sides, some with their fronts torn off
+    for (const s of [-1, 1]) { let z = START + 14, i = 0; while (z > END + 6) { const w = 7 + R() * 5, c = z - w / 2, h = 9 + R() * 9; let x = 0; for (let q = z; q > z - w; q -= 1) x = Math.max(x, s * T.edge(q, s, 1.5)); const f = flats(w - .3, h, 8, R, { c: ['#a08f80', '#8f8088', '#b09c86'][i++ % 3], floors: Math.max(2, Math.round(h / 3.6)), lit: .12 }); g.push(...turn(f, s * x, c, -s * Math.PI / 2)); for (let k = 0; k < 7; k++) { const a = .6 + R() * 1.6; g.push(box(a, a * (.5 + R()), a, s * (x + 1 + R() * 5), h + .8 + R() * 1.6, c + (R() - .5) * w * .8, R() < .5 ? S : D, 0, R() * 3)); } if (i % 3 === 1) g.push(box(w * .6, .12, 1.7, s * (x - .8), 3.1, c, i % 2 ? '#8c4a52' : '#4d6a78', 2, s * Math.PI / 2, 0, .22)); z -= w; } }
+    for (const s of [-1, 1]) along(T, s, .75, 2, (x, z, r, l) => { g.push(box(l + .1, .22, 1.5, x, .08, z, L, 0, r)); });
+    for (const z of [48, 27, -2, -32]) for (const s of [-1, 1]) { const x = T.edge(z, s, .5); g.push(...lamp(x, z, 4.4, '#3a3442', s * z > 20 ? '#ffd9a0' : '#3a3a44')); if (s * z > 20) P.push([x - s * .6, z, 2.6, [.34, .24, .12]]); }
+    // the gate of the courtyard at the end, with its light
+    g.push(...turn(gate(), 0, END + 16.5)); for (const s of [-1, 1]) g.push(...[0, 1, 2].flatMap(i => turn([bay()], s * (15.4 + i * 5.2), END - 9)));
+    // what has been here a while: cars, benches, a newspaper stand
+    g.push(...turn(car('#5d6f82'), -1.6, 24.4, .5)); for (const [x, z, r] of [[T.edge(44, -1) + .5, 44, 1.57], [T.edge(-12, 1) - .5, -13, -1.57]]) g.push(...turn([box(2, .10, .5, 0, .5, 0, '#6d5140', 2), box(2, .42, .08, 0, .82, -.24, '#6d5140', 2, 0, 0, -.15), box(.1, .5, .5, -.8, .25, 0, D, 2), box(.1, .5, .5, .8, .25, 0, D, 2)], x, z, r));
+    // the clock without hands
+    { const x = T.edge(34, 1) - .5, z = 34.6; g.push(cyl(.42, .30, .5, x, 0, z, D, 2, 10), cyl(.13, .10, 3.1, x, .5, z, '#3a3442', 2, 8), bit(new THREE.CylinderGeometry(.78, .78, .42, 24).rotateZ(Math.PI / 2), '#3a3442', 2, x, 4.2, z), bit(new THREE.CylinderGeometry(.66, .66, .46, 24).rotateZ(Math.PI / 2), '#e9dfcc', 2, x, 4.2, z), cone(.26, .7, x, 4.9, z, '#3a3442', 2, 8)); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.push(box(.5, .13, .05, x, 4.2 + Math.cos(a) * .53, z + Math.sin(a) * .53, '#3a3442', 2, 0, 0, a)); } }
+    // people who did not get out of the second
+    const F = (x, z, r, o) => g.push(...person(x, 0, z, r, { c: DUST, skin: '#cfc6d2', coat: '#a39ab0', ...o })); { const x = T.edge(6, -1) + 1.4; F(x, 5.4, 2.0, { run: 1, lean: .28 }); F(6.2 - 1.2 * 0, 6.0, 3.0, { run: -1, lean: .22 }); F(x - .4, 7.6, 2.3, { down: 1, up: 1 }); } F(T.edge(16, 1) - .5, 16.4, .3, { run: 1, lean: .3 }); F(2.2, -9.4, .1, { up: 1 }); F(T.edge(-14, -1) + .6, -14, .5, { run: 1, lean: .25 }); F(T.edge(-36, -1) + .7, -36, .2, { down: 1 });
+    // where he struck: slabs risen in a ring
+    { const x = T.edge(-22, 1) - 1.4, z = -21.4; for (let r = 0; r < 3; r++) { const n = 9 + r * 4, d = .8 + r * .75; for (let i = 0; i < n; i++) { const a = i / n * TAU + r; const X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (X < x - .9 && r > 0) continue; g.push(box(.52, .3 + r * .12, .34, X, .10 + r * .16, Z, r % 2 ? S : D, 0, a, 0, -.35 - r * .22)); } } g.push(cyl(.55, .5, .03, x, .01, z, '#4a4048', 2, 12)); }
+    add(g); add(turn(clockwork(30), -20, -108, .16, 40), false); this.lamps = pools(P); this.scene.add(this.lamps);
+    { const q = []; for (let i = 0; i < 18; i++) { const a = -2.4 + i * .28, d = 96 + R() * 14, h = 14 + R() * 26, w = 7 + R() * 8, x = Math.sin(a + Math.PI) * d, z = -Math.abs(Math.cos(a)) * d - 20; q.push(box(w, h, 6, x, h / 2, z, '#8a8296', 2, a), cone(w * .3, h * .5, x - w * .2, h * .95, z, '#8a8296', 2, 4)); } add(q, false); }
+    for (const m of stones(R, 210, S, this.mat, i => { const s = i % 2 ? 1 : -1, z = START - R() * 100; return [T.edge(z, s, .2 + R() * 1.2), .12, z, .10 + R() * R() * .5]; })) add(m);
+    // held in the air: a car, a house coming apart, glass, birds
+    this.held = []; const hang = (geo, x, y, z, r = 0, v = 1) => { const m = add(new THREE.Mesh(mergeGeometries(geo), this.mat)); m.position.set(x, y, z); m.rotation.set(R() * .5, r, R() * .5); this.held.push({ m, y, v, r0: m.rotation.clone(), k: R() }); }; const c = car('#a0483e'); c.forEach(q => q.translate(0, -.8, 0)); hang(c, T.mid(-3) + 2.6, 4.3, -3, 1.1, .7); this.held[0].m.rotation.set(.5, 1.1, .7); this.held[0].r0 = this.held[0].m.rotation.clone();
+    for (let i = 0; i < 46; i++) { const s = .3 + R() * R() * 1.5, z = 42 - R() * 84, e = R() < .5 ? -1 : 1, x = T.mid(z) + e * (1.2 + R() * 6); hang([box(s, s * (.5 + R() * .5), s * .8, 0, 0, 0, R() < .3 ? L : R() < .5 ? S : D, R() < .4 ? 0 : 2), box(s * .5, s * .4, s * .5, s * .5, s * .2, 0, D, 2, .5)], x, 3.0 + R() * 9, z, R() * 6, .5 + R()); }
+    for (let i = 0; i < 9; i++) hang([bit(new THREE.ConeGeometry(.09, .46, 5).rotateX(Math.PI / 2), '#e8e2ea', 2), bit(new THREE.BoxGeometry(.6, .03, .2), '#d5ccd8', 2, 0, .03, 0, 0, 0, R() - .5)], T.mid(20) - 3 + R() * 5, 2.6 + R() * 3, 15 + R() * 6, .8, .3);
+    // the rain, drop by drop
+    { const n = 2600, m = new THREE.InstancedMesh(new THREE.BoxGeometry(.014, .30, .014), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { f: this.fell = { value: 0 }, uFogCol: G.uFogCol }, vertexShader: 'uniform float f;varying float d;void main(){vec4 p=instanceMatrix*vec4(position,1.);float c=instanceMatrix[3].y;p.y+=mod(c-f,11.)-c;vec4 q=modelViewMatrix*p;d=-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying float d;void main(){float a=smoothstep(.6,2.2,d)*smoothstep(46.,16.,d);gl_FragColor=vec4(vec3(.86,.92,1.12),a*.75);}' }), n), o = new THREE.Matrix4(); for (let i = 0; i < n; i++) { const z = START + 4 - R() * 104; o.makeScale(1, .5 + R(), 1).setPosition(T.mid(z) + (R() - .5) * 15, R() * 11, z); m.setMatrixAt(i, o); } m.renderOrder = 5; add(m, false); }
+    this.haze(.5);
+  }
+  fresh() { this.run = 0; this.due = 5; if (this.fell) this.fell.value = 0; }
+  /** a second gets through */
+  pass(P, g, dt) { if ((this.due -= dt) < 0) { this.due = 6 + Math.random() * 4; this.run = .42; g.audio.tone(1250, 1180, .09, .12, 'square', { wet: .6 }); g.audio.tone(930, 900, .09, .12, 'square', { wet: .6, at: .36 }); g.audio.noise(.4, .12, 900, 300, { Q: .7, wet: .5 }); g.shake(.10); } }
+  live(dt) { const v = this.run > 0 ? 1 : 0; this.run = Math.max(0, (this.run || 0) - dt); if (this.fell) this.fell.value += v * dt * 13; for (const h of this.held || []) { h.w = (h.w || 0) + v * dt; const a = h.w * .9 * h.v; h.m.rotation.set(h.r0.x + a * .6, h.r0.y + a * .2, h.r0.z + a * .5); h.m.position.y = h.y - Math.sin(Math.min(1, h.w % 3 / 3) * Math.PI) * .7 * h.v; } }
+}
