@@ -236,3 +236,16 @@ Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserCl
 `x09` é o Módulo T. Vida e fases usam os mesmos campos de Ômega. `bonds` são as investidas a devolver antes da transformação. Em `ram`: `aim` é o tempo escolhendo a linha em cada fase, `lock` quanto ela fica parada antes de ele correr, `v` a velocidade, `snared` o dano da corrente e `hang` quanto ela demora a voltar. `burst` são os círculos do rugido e `rock` a pedra.
 
 `depths` é a Sombra do Mal na plataforma. `toss` multiplica o arremesso do chute, `crumble` é o aviso em segundos antes de o anel cair e `fall` a vida que a queda custa. Em `grasp`: `delay` é o tempo para esquivar, `tap` quanto cada aperto soma, `slip` quanto se perde por segundo, `hold` quanto ela segura antes de soltar e `drain` a vida perdida por segundo.
+
+## Caminhadas
+
+Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale para ela também.
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `pace` | 0,62 | Velocidade do passo em relação à corrida |
+| `look` | 3,4 | Duração da tomada de abertura |
+| `reach` | 2,1 | Distância para examinar um objeto |
+| `leave` | 3,6 | Distância que fecha o cartão |
+| `read` | 14 | Tempo máximo do cartão aberto |
+| `skip` | 0,9 | Tempo segurando o botão para pular |

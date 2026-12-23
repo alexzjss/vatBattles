@@ -254,6 +254,10 @@ void main(){
     } else if(mt>16.5&&mt<20.5){ // black leather: painted seams, creases and worn edges (forge/kit/leather.js) over three flat tones
       hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95); ndlBias=vFo.z*.7;
       float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vRN.x*5.+vR.y*9.,vRN.z*5.+vR.x*6.))-.5)*.10,e=fwidth(hl)+.008; spec=smoothstep(.955-e,.955+e,hl)+.45*smoothstep(.86-e,.86+e,hl);
+    } else if(mt==3.&&vFo.w>.5){ // hair in big locks (flames() in forge/kit/hair.js): each has its own tone, one crescent of light and two strands
+      float id=h11(floor(vFo.x)+3.),f=fract(vFo.x),u=abs(f-.5)*2.,t=vFo.y,e=fwidth(t)+.006; ndlBias=(id-.5)*.26-.12*u*u;
+      vec2 sl=abs(vec2(f)-vec2(.34,.62)-(id-.5)*.12); float lw=.030*(1.-t)*smoothstep(.16,.45,t),le=fwidth(f)*.8+.002; line_=max(line_,(1.-smoothstep(lw,lw+le,min(sl.x,sl.y)))*step(.16,t)*.42);
+      if(uGloss>0.){ float c=.34+.10*id+.13*u*u,h=.060*(1.-u*u*1.15); spec=smoothstep(-e,e,h-abs(t-c))*smoothstep(.62,.68,dot(Ns,normalize(uKey+Vd+vec3(0.,.5,0.))))*.8; }
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(vn(vec2(st*9.,vFo.y*1.2+3.))-.5)*.30; // strands: the shadow edge breaks up into points
       float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); // a few thin strand lines
@@ -294,7 +298,7 @@ void main(){
       spec=(gate*(.25+fr)*mix(.18,.75,wet)+smoothstep(.9,.96,dot(R,uSunDir))*.5*wet)*(1.-line_); base*=1.+.14*(smoothstep(.50,.53,vn(q*vec2(.8,2.6)+n*3.))-.5);
       // glowing fissures (phase shifts)
       if(uCrack>0.){ vec2 cq=q*.28; vec2 ic=floor(cq),fc=fract(cq); float d1=9.,d2=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y); vec2 pp=o+h22(ic+o)*.9-fc; float dd=dot(pp,pp); if(dd<d1){d2=d1;d1=dd;}else d2=min(d2,dd);} float e=sqrt(d2)-sqrt(d1)+(n2-.5)*.10;
-        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=smoothstep(w,w*.4,e); emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
+        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=w>.0005?smoothstep(w,w*.4,e):0.; emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
       // Cronos's clock dial
       if(uDial>0.){ vec2 k=q-uDialPos; float dr=length(k),an=atan(k.x,k.y)+uDialRot; float a12=abs(fract(an/6.28318*12.+.5)-.5)/12.*6.28318*dr,a60=abs(fract(an/6.28318*60.+.5)-.5)/60.*6.28318*dr;
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);
@@ -365,9 +369,9 @@ void main(){
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR
     vec3 bk=normalize(vec3(-uKey.x,.25,-uKey.z)); float re=mt<.5?.70:.58; float rm=smoothstep(re,re+.04,fr*(.55+.6*max(dot(Ns,bk),0.))); // thin cut of light on the side away from the key
-    col+=rm*mix(vec3(1.),uRimCol,.6)*(base*.60+.24)*uRimAmt*uRimK*(mt==3.?.35:mt==12.&&abs(vR.x)<.03?0.:1.);
+    col+=rm*mix(vec3(1.),uRimCol,.6)*(base*.60+.24)*uRimAmt*uRimK*(mt==3.?.35:mt==12.&&abs(vR.x)<.03?0.:mt==0.&&vFo.w>.5?.1:1.);
     #ifndef FACE
-      { vec3 kd=normalize(vec3(uKey.x,.45,uKey.z)); float r2=smoothstep(.50,.54,fr*(.35+.85*max(dot(Ns,kd),0.))); vec3 cool=mix(vec3(.55,.72,1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.5)+uAura*.6; col+=r2*(1.-rm)*cool*(base*.40+.13)*uRim2K*(mt==3.?.7:1.); } // the second rim, on the key side, takes the colour of the place
+      { vec3 kd=normalize(vec3(uKey.x,.45,uKey.z)); float r2=smoothstep(.50,.54,fr*(.35+.85*max(dot(Ns,kd),0.))); vec3 cool=mix(vec3(.55,.72,1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.5)+uAura*.6; col+=r2*(1.-rm)*cool*(base*.40+.13)*uRim2K*(mt==3.?.7:mt==0.&&vFo.w>.5?.1:1.); } // the second rim, on the key side, takes the colour of the place
     #endif
     #ifndef FACE
       if(vSm.x+vSm.y>.03){ // painted motion blur: the limb becomes strokes of its own colours
