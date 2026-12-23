@@ -111,7 +111,7 @@ export class Flight {
     const g = this.g, B = this.B, P = g.player, t = this.t, A = B.aloft, u = smooth(.25, 1.6, t);
     if (A) { A.roll = 190 * smooth(0, 1.1, t); A.c.copy(this.fwd).multiplyScalar(26 * smooth(.3, 1.5, t)).setY(-7 * smooth(.1, .8, t) + 16 * smooth(.8, 1.6, t)); A.s = lerp(T().size, 1, smooth(.4, 1.6, t)); this.sink(-T().high * (1 - u)); if (t < 1.65) { this.wind(dt, 3, 0); P.inv = 1; P.alt = 10 * smooth(.1, 1.4, t); B.alt = P.alt * .92; B.vel.set(0, 0, 0); g.shake(dt * 1.2); return; } }
     this.once('down', 1.65, () => { B.aloft = null; this.level(); P.alt = 10; P.valt = -12; P.plunge(1); B.set('air', 'air'); B.alt = 9; B.valt = -12; B.hang = 0; });
-    if (P.alt > 0 || B.alt > 0 || t < 2.1) return; this.ph = null; g.cine = false; g.hud.cine(false); g.input.flush(); this.harden(1); B.fig.u.uFace.value = 0; P.inv = Math.max(P.inv, .8); if (this.beaten) B.yield();
+    if (P.alt > 0 || B.alt > 0 || t < 2.1) return; this.ph = null; g.cine = false; g.hud.cine(false); g.input.flush(); this.harden(1); B.fig.u.uFace.value = 0; P.inv = Math.max(P.inv, .8); if (this.beaten && !B.lastHold(0)) B.yield();
   }
   /** the terrace is a floor again */
   level() { const g = this.g; g.arena.scene.position.set(0, 0, 0); G.uShift.value = 0; g.arenaR = g.arena.R || ARENA_R; if (this.stones) { g.ruins.list = this.stones; this.stones.forEach(p => { p.m.visible = p.up; }); this.stones = null; } }

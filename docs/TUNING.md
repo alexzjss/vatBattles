@@ -32,6 +32,10 @@ Em `TUNE.habit`; a lógica está em `src/combat/habit.js`.
 | `fresh` | 0.05 | Dano a mais por golpe diferente entre os quatro últimos |
 | `slip`, `answer` | 0.4, 0.18 s | Chance de desviar em vez de bloquear, e tempo até responder |
 
+## Último fôlego
+
+Em `TUNE.last`: `wake` é a duração da cena antes do golpe e `open` quantos segundos a mais ele fica de guarda aberta depois. Cada golpe está em `LAST`, em `src/combat/last.js`, com o nome, a frase, a duração (`time`) e o dano. No treino ele não acontece.
+
 ## Recuo dos chefes
 
 Em `src/combat/reactions.js`: golpes leves usam `poke`, um empurrão de 0,5 m/s sem interromper. `POISE` (4 s) é o intervalo mínimo entre dois desequilíbrios causados pelo fim de uma sequência leve, e `brace` (0,6 s) o tempo em que ele não anda para trás depois de um golpe.

@@ -115,7 +115,7 @@ export class Binding {
   hit() { } won() { } get reach() { return X().pull.reach; }
   /** the hero answers the prompt: instead of an execution he takes hold of the next chain */
   exec() {
-    const g = this.g, B = g.boss, P = g.player, i = this.n; if (this.p || B.st !== 'broken') return true; const A = B.cuff(i), post = g.arena.posts[i].at, d = V(post.x - A.x, 0, post.z - A.z).normalize(), side = V(-d.z, 0, d.x); if (side.dot(yawDir(B.yaw)) < 0) side.negate(); g.clearHazards(); B.execReady = false; B.posture = 0; B.vel.set(0, 0, 0); P.pending = null; P.vel.set(0, 0, 0); P.inv = 99; P.combo = 0; g.duel.shut(); g.input.flush(); g.cine = true;
+    const g = this.g, B = g.boss, P = g.player, i = this.n; if (this.p || B.st !== 'broken') return true; if (i === 3 && g.last.wants(B)) { B.hp = B.floorHp; B.lasted = 1; return true; } const A = B.cuff(i), post = g.arena.posts[i].at, d = V(post.x - A.x, 0, post.z - A.z).normalize(), side = V(-d.z, 0, d.x); if (side.dot(yawDir(B.yaw)) < 0) side.negate(); g.clearHazards(); B.execReady = false; B.posture = 0; B.vel.set(0, 0, 0); P.pending = null; P.vel.set(0, 0, 0); P.inv = 99; P.combo = 0; g.duel.shut(); g.input.flush(); g.cine = true;
     this.p = { i, t: 0, k: .12, d, side, A, from: P.pos.clone(), S: SEALS[i], out: 0, done: {} }; this.k = 0; P.st = 'haul'; P.t = 0; P.fired = 0; this.clips = haul(STANCES[P.mv], P.mv === 'spear'); P.fig.ghost(P.pal.a, .4); g.audio.dodge(1); g.fx.dustRing(P.pos, 1.8); B.pin = { n: i, p: V(), k: 0 }; g.hud.cine(true); return true;
   }
   step(dt) {

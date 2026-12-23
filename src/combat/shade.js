@@ -47,8 +47,8 @@ export class Umbra {
   }
   step(dt) {
     const g = this.g, B = this.B, P = g.player; if (g.over) return; if (this.staged) return this.enter(dt); this.t += dt; this.pulse = Math.max(0, this.pulse - dt * 1.4);
-    if (B.sunk && !(B.st === 'attack' && B.aid === 'sink')) surface(B, g); if (this.dim && !(B.st === 'attack' && B.aid === 'night')) this.dim = 0; const m = this.pool; m.visible = !!B.sunk; if (B.sunk) { m.position.set(B.pos.x, .06, B.pos.z); m.scale.set(1.15, 1, 1.15); m.material.uniforms.t.value = this.t; if (Math.random() < dt * 30) g.fx.puff(B.pos.clone().setY(.1), SOOT, 1, .6, .8, .4); }
-    if (g.cine) return; this.light(dt); const R = T().roof; if ((this.next_ -= dt) < 0) { this.next_ = rand(...R.every[B.phase]); this.fallAt(P.pos.clone().addScaledVector(P.vel, .5)); if (B.phase > 1) this.fallAt(V(rand(-5, 5), 0, rand(-7, 7))); }
+    if (B.sunk && !(B.st === 'attack' && B.aid === 'sink')) surface(B, g); if (this.dim && !(B.st === 'attack' && B.aid === 'night') && !g.last.on) this.dim = 0; const m = this.pool; m.visible = !!B.sunk; if (B.sunk) { m.position.set(B.pos.x, .06, B.pos.z); m.scale.set(1.15, 1, 1.15); m.material.uniforms.t.value = this.t; if (Math.random() < dt * 30) g.fx.puff(B.pos.clone().setY(.1), SOOT, 1, .6, .8, .4); }
+    if (g.cine || g.last.on) return; this.light(dt); const R = T().roof; if ((this.next_ -= dt) < 0) { this.next_ = rand(...R.every[B.phase]); this.fallAt(P.pos.clone().addScaledVector(P.vel, .5)); if (B.phase > 1) this.fallAt(V(rand(-5, 5), 0, rand(-7, 7))); }
     const W = T().wall, near = Math.max(Math.abs(P.pos.x) - ROOM.x, Math.abs(P.pos.z) - ROOM.z) > -W.near && P.pos.z < ROOM.z - W.near; this.burnT = near ? this.burnT + dt : 0; if (this.burnT > W.every && !['dead', 'fall', 'exec'].includes(P.st) && !P.iframe) { this.burnT = 0; P.damage(W.dmg * g.diff.dmg, true); P.fig.flash('#ff8a3a', .6, 8); g.fx.sparks(P.chest(), '#ff8a3a', 8, 5); g.audio.noise(.12, .2, 2600, 900, { Q: 1 }); if (!this.hot) { this.hot = 1; g.hud.call('The walls burn. Stay clear of them', '#ffb27a', 1); } }
   }
   /** a piece of the ceiling lets go over p */

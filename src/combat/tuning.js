@@ -20,6 +20,8 @@ export const TUNE = {
   // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.
   // fresh: extra damage for each different move among the last four. slip: how often he steps aside instead of blocking, answer: seconds until he strikes back.
   habit: { read: [3.5, 2.6, 2.4], other: .45, forget: .10, fresh: .05, slip: .4, answer: .18 },
+  // The last breath (last.js). wake: seconds of the scene before it. open: seconds added to his open guard afterwards.
+  last: { wake: 2.7, open: 2 },
   // Omega: one bar instead of three. The duel is won when it drops to winAt (0.3 = 30%). steps: bar levels where he changes phase.
   omega: { hp: 11000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 }, mirror: { n: 4, at: 5.6, dmg: 320, posture: 48 } },
   // Slash. hp: what brings him down the first time; more: how much harder each time; back: part of it he gets up with if nobody climbs. share: part of a blow that still reaches the rider. down: seconds on the ground, damage meanwhile.

@@ -87,6 +87,24 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano.
 
+### O último fôlego
+
+Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última frase e dá tudo em um ataque só dele, uma vez por luta. Durante o ataque ele não pode ser ferido: dourado se apara, vermelho se esquiva. Quem sobrevive o encontra de guarda aberta, e o próximo golpe encerra. Sair sem levar nada devolve energia. Se um parceiro assume no meio, o ataque recomeça para ele.
+
+| Chefe | Golpe | O que fazer |
+| --- | --- | --- |
+| Cronos | The Twelfth Stroke | Os ponteiros varrem o pátio cada vez mais rápido; a última badalada é um soco, apare |
+| Omega | Black Sun | O sol negro empurra para fora; chegue perto dele antes que caia |
+| White Thunder | Judgement of Babel | Não pare de andar, depois fique entre as linhas |
+| Omega, no ritual | The Serpent Closes | Os anéis fecham de fora para dentro; esquive através deles |
+| Azazel | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
+| Azazel, em Kansas | Nobody Leaves the Table | Fileira por fileira, ache a abertura; depois a luz apaga e ele vem por trás |
+| The One | Red Sky | Corra do olhar, saia de baixo quando ele cair |
+| Shadow of Evil | Six Shadows | Seis cortes, um de cada lado; apare |
+| The Guardian | Every Chain at Once | Uma onda de cada poste, depois os dois punhos |
+| Cronos, em Hades | No Distance | Apare os punhos dourados, saia do chão vermelho |
+| Mamon | With Both Hands | Fique entre as linhas; apare o corte final |
+
 ### Recomeçar da fase
 
 Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a abertura e com a vida cheia. Vale para todos os chefes, inclusive no meio de uma sequência de oponentes.
