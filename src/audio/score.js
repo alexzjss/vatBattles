@@ -44,6 +44,7 @@ export const THEMES = {
   dummy: theme([96, 96, 96], [48, 53, 45, 55, 48, 53, 50, 55], [4, 4, 3, 4, 4, 4, 3, 4], { calm: 1, lead: 'harp' }),
   guardian: theme([112, 122, 134], [46, 42, 44, 41, 46, 42, 39, 41], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'heavy', tune: 'chant', pad: 'low' }),
   mamon: theme([132, 140, 150], [50, 46, 43, 45, 50, 53, 46, 45], [3, 4, 3, 4, 3, 4, 4, 4], { tune: 'proud', lead: 'organ', arp: 1 }),
+  eclipse: theme([108, 112, 120], [43, 39, 41, 38, 43, 46, 41, 38], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'heavy', tune: 'chant', pad: 'low' }),
   square: theme([120, 132, 144], [48, 53, 43, 48, 45, 53, 50, 43], [3, 3, 4, 3, 4, 3, 4, 4], { drums: 'march', tune: 'fanfare', pad: 'low' }),
   one: theme([144, 154, 164], [48, 55, 57, 53, 48, 55, 53, 55], [4, 4, 3, 4, 4, 4, 4, 4], { drums: 'march', tune: 'fanfare', dark: [48, 49, 48, 46, 48, 49, 51, 49], crash: 2 }),
   trent: theme([138, 148, 160], [48, 48, 44, 46, 48, 51, 44, 43], [3, 3, 4, 4, 3, 4, 4, 4], { drums: 'march', tune: 'proud', pad: 'low', toll: 1 }),
