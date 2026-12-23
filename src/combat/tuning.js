@@ -62,6 +62,10 @@ export const TUNE = {
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  // Castle Machiavelli, the guards. groups: how many wait in the dungeon and how many come down the stair. gapIn: seconds between two of them. The rest as in square.
+  castle: { phaseHp: [270], groups: [3, 3], gapIn: 1.8, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1], gap: [[.35, .8]], tell: .46, brokenFor: 1 },
+  // The Turnkey. clutch: the hands that take the weapon (at: metres in front of it, r, dmg). grip: damage that makes it let go; back: seconds the weapon takes to return; loosen: posture that costs it.
+  claw: { phaseHp: [1500, 1900], postureDecay: 1.8, strikePosture: .55, rate: [1, 1.08], gap: [[.65, 1.05], [.45, .8]], brokenFor: 4, tell: .44, clutch: { at: 1.5, r: 2.3, dmg: 7 }, grip: 170, back: .42, loosen: 24 },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },

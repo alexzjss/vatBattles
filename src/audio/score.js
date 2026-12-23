@@ -41,6 +41,8 @@ export const THEMES = {
   omega: theme([140, 150, 160], [48, 44, 41, 43, 48, 51, 44, 43], [3, 4, 3, 4, 3, 4, 4, 4]),
   ritual: theme([126, 138, 152], [45, 46, 45, 43, 45, 46, 48, 46], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'snake', lead: 'flute', chant: 1 }),
   trovao: theme([148, 158, 170], [52, 48, 55, 50, 52, 48, 45, 47], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'gallop', tune: 'fanfare', crash: 2 }),
+  castle: theme([116, 126, 136], [45, 41, 46, 40, 45, 41, 38, 40], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'march', tune: 'proud', lead: 'organ', pad: 'low' }),
+  claw: theme([128, 142, 150], [45, 46, 45, 41, 45, 46, 48, 40], [3, 4, 3, 4, 3, 4, 3, 4], { drums: 'tribal', tune: 'devil', lead: 'organ', pad: 'low' }),
   dummy: theme([96, 96, 96], [48, 53, 45, 55, 48, 53, 50, 55], [4, 4, 3, 4, 4, 4, 3, 4], { calm: 1, lead: 'harp' }),
   guardian: theme([112, 122, 134], [46, 42, 44, 41, 46, 42, 39, 41], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'heavy', tune: 'chant', pad: 'low' }),
   mamon: theme([132, 140, 150], [50, 46, 43, 45, 50, 53, 46, 45], [3, 4, 3, 4, 3, 4, 4, 4], { tune: 'proud', lead: 'organ', arp: 1 }),
