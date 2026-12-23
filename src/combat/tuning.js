@@ -81,7 +81,9 @@ export const TUNE = {
   cloth: { weight: 9, hold: .022, drag: .955, reach: .26, follow: .80, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
-  look: { gloss: .35, rim: 1, shadow: 1, line: 1, saturation: 1.16 },
+  // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
+  // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
+  look: { gloss: .9, rim: 1.6, shadow: 1, line: 1, saturation: 1.30, glow: 1.15, contrast: 1.16, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do (mind.js). */

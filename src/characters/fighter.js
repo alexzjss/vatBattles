@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { charUniforms, celChar, outlineChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -38,9 +38,14 @@ export class Fighter {
     if (parts.weapon) { this.w = x.weapon; const g = parts.weapon.geo; this.wm = new THREE.Mesh(g, celChar(u)); this.wh = new THREE.Mesh(g, outlineChar({ ...u, uOut: { value: .0055 } })); for (const m of [this.wm, this.wh]) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.wm.layers.enable(2); }
     if (parts.sheath && this.rig.sheath) { const g = parts.sheath.geo; this.sm = [new THREE.Mesh(g, celChar(u)), new THREE.Mesh(g, outlineChar({ ...u, uOut: { value: .0055 } }))]; for (const m of this.sm) { m.matrixAutoUpdate = false; m.frustumCulled = false; m.matrix = this.rig.sheath.m; this.group.add(m); } this.sm[0].layers.enable(2); }
     this.cloths = D.cloth.map(c => new Cloth(this.rig, u, { ...c.x, drawn: D.folds && c.x.bone === 'chest', fine: c.geo.attributes.position.array, skin: geo })); for (const c of this.cloths) this.group.add(c.mesh, c.hull);
+    // the burning outline: one more hull behind each ink hull, drawn only while he is powered
+    const twin = (h, soft) => { const m = h.isSkinnedMesh ? new THREE.SkinnedMesh(h.geometry, glowChar(u, !!map && h === this.hull, soft)) : new THREE.Mesh(h.geometry, glowChar(u)); if (h.isSkinnedMesh) m.bind(h.skeleton, h.bindMatrix); m.frustumCulled = false; m.matrixAutoUpdate = h.matrixAutoUpdate; m.matrix = h.matrix; m.visible = false; this.group.add(m); return { m, h }; };
+    this.glows = [twin(this.hull, live), ...(this.face?.hull ? [twin(this.face.hull, false)] : []), ...this.cloths.map(c => twin(c.hull, false))];
     this.ghosts = [0, 1, 2, 3].map(() => { const gu = charUniforms(); const sk = this.rig.skeleton.clone(); sk.update = () => { }; sk.computeBoneTexture(); const s = new THREE.SkinnedMesh(geo, ghostChar(gu)); s.bind(sk, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; this.group.add(s); return { s, sk, gu, life: 0 }; }); this.gi = 0;
     this.caps = [['hips', 'chest', .19], ['thL', 'shL', .118], ['thR', 'shR', .118], ['shL', 'ftL', .088], ['shR', 'ftR', .088], ['upL', 'foL', .068], ['upR', 'foR', .068]].map(([a, b, r]) => ({ an: a, bn: b, a: V(), b: V(), r: r * (x.capScale || 1) * (a[0] === 't' ? 1 : a[1] === 'h' && a[0] === 's' ? x.legScale || 1 : 1), g: a[0] === 't' ? (x.legScale || 1) - 1 : 0, l2: 1 })); for (const s of ['L', 'R']) this.caps.push({ an: 'fo' + s, bn: 'ha' + s, a: V(), b: V(), r: .052, g: 0, l2: 1 }); if (this.rig.sheath) this.caps.push({ sh: this.rig.sheath, a: V(), b: V(), r: .032, g: 0, l2: 1 }); this.flashK = 8;
   }
+  /** k 0..1: how much energy runs over him. It draws the outline and paints his body with its colour */
+  power(col, k) { const u = this.u, e = G.uFine.value ? Math.max(0, (k - .56) / .44) * TUNE.look.edge : 0; u.uEdge.value.set(col); u.uEn.value.set(col); u.uEnK.value = Math.min(1, k) * TUNE.look.light; u.uEdgeK.value = e; for (const { m, h } of this.glows) m.visible = e > .02 && h.visible; }
   ghost(col, life = .3) { const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
   /** draws what he holds, or hides it. Empty hands stay empty. */
   steel(on = true) { const w = this.kit?.[this.wielding], v = on && !w?.bare; if (this.wm) this.wm.visible = this.wh.visible = v; if (this.dm) for (const m of this.dm) m.visible = v && !!w?.spin; }

@@ -11,9 +11,9 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 | Cenário pintado, sem linha preta | Idem | `line_` em `cel.js`, contorno em `post.js` |
 | Brilho na pele e no cabelo, luz de recorte, aura em chamas | Observação de Sparking, sem fonte técnica publicada | `uGloss`, `uRimK`, `aura()` |
 
-**Ajuste rápido.** `TUNE.look` em `tuning.js`: `gloss` (0 fosco, 1.3 polido), `rim`, `shadow`, `line` e `saturation`. Para testar sem editar: `lab.html?items=shinkai:idle:0:10&d=3&gloss=0`.
+**Ajuste rápido.** `TUNE.look` em `tuning.js`: `gloss` (0 fosco, 1.3 polido), `rim`, `shadow`, `line`, `saturation`, `contrast`, `glow` (brilho da energia), `dim` (quanto o cenário escurece com o poder, 0 desliga), `edge` (contorno de energia) e `light` (cor da energia no corpo). Para testar sem editar: `lab.html?items=shinkai:idle:0:10&d=3&gloss=0`.
 
-**Luz em faixas** (`src/render/cel.js`). Os lutadores têm luz própria (`uKey`, apontada por `aimKey()` a cada quadro): sempre do alto e de um lado da câmera, então a divisa da sombra está sempre à vista e o rosto continua legível. São dois tons chapados: a cor e uma sombra só, discreta, com a pele puxando para o vermelho. As sombras do cenário não caem sobre eles. O cenário usa a luz do sol (`uSunDir`), com luz, sombra e sombra profunda. O rosto usa normais aproximadas por uma esfera, para a sombra cair em forma limpa.
+**Luz em faixas** (`src/render/cel.js`). Os lutadores têm luz própria (`uKey`, apontada por `aimKey()` a cada quadro): sempre do alto e de um lado da câmera, então a divisa da sombra está sempre à vista e o rosto continua legível. São tons chapados: a cor, uma sombra recortada (a pele puxa para o vermelho, o cabelo quebra em pontas) e um tom mais fundo dentro dela. As sombras do cenário não caem sobre eles. O cenário usa a luz do sol (`uSunDir`), com luz, sombra e sombra profunda. O rosto usa normais aproximadas por uma esfera, para a sombra cair em forma limpa.
 
 **Materiais** (`aMat` por vértice): 0 tecido com dobras, 1 pele, 2 pele com marcas do Cronos, 3 cabelo, 4 metal, 5 tecido liso, 6 faixas, 7 emissivo, 8 e 9 partes do olho, 17 a 20 couro preto: 17 casaco, 18 calça, 19 saia do casaco, 20 couro liso (gola, lapela, punho, bota). Três tons chapados, brilho duro (força em `uGloss`) e, menos no 20, o trabalho pintado em `folds.webp`: vermelho é sombra, verde é nanquim, azul é brilho. `hide()` desenrola a peça; quem pinta é `forge/kit/leather.js`.
 
@@ -22,6 +22,12 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 **Cabelo.** `blades()` em `cast.js` monta fileiras de lâminas grandes. Cada fileira define altura, quantidade, direção da ponta, comprimento, largura e gancho.
 
 **Brilho do cabelo.** Uma faixa dentada por mecha (`vFo.y` é a posição ao longo da mecha, `vFo.x` a largura), discreta por padrão. A força vem de `TUNE.look.gloss`; com 0 ela some.
+
+**O canal alfa diz o que é cada pixel.** 0 é energia ou fumaça, 1 é cenário, 2 é lutador (`WHO` em `cel.js`). `post.js` usa isso para dar brilho fácil e colorido só à energia, e para escurecer só o cenário (`post.fx.power`, em `game.js`) na transformação, no supremo e na troca de fase.
+
+**Corpo com energia.** `Fighter.power(cor, k)` liga duas coisas: um terceiro casco atrás do nanquim (`glowChar`, afundado na profundidade para só a silhueta acender) e a luz da própria energia, em dois tons, no lado oposto à luz (`uEn`).
+
+**Pedra e terra.** `grain()`, `carve()` e `vein()` em `cel.js` dão relevo, um matiz por pedra, quina iluminada, rachadura e pedrinhas. `uFine` desliga tudo na qualidade Low, junto com o contorno de energia.
 
 **Contorno em duas camadas.**
 1. Casco invertido: a malha é desenhada de novo, só com as faces de trás, empurrada pela normal suavizada `aSN`. A espessura cresce com a distância (`uOut`), para a linha parecer constante na tela.
@@ -40,7 +46,7 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 `src/vfx/power.js` guarda tudo que é energia e é somado a `VFX`.
 
 - **Tinta em vez de luz.** Efeitos grandes usam a mistura `paint`: cobrem o que está atrás em vez de somar luz, senão somem na arena clara. O alfa vai a zero, e por isso o contorno não os desenha.
-- `dome()` é a explosão em cúpula, `aura()` o ki em camadas (nível 2 na transformação), `ray()` e `orb()` feixes e esferas, `hitMark()` o impacto por elemento em três tamanhos, `rush()` o fundo de energia dos closes.
+- `dome()` é a explosão em cúpula, `aura()` o ki em camadas (nível 2 na transformação), `ray()` e `orb()` feixes e esferas, `hitMark()` o impacto por elemento em três tamanhos, com `shatter()` por baixo (estilhaços em duas cores, agulhas de luz e, nos golpes fortes, uma nuvem de chama rasgada), `rush()` o fundo de energia dos closes.
 - `scar()` deixa crateras, queimaduras, cortes e sulcos por 26 s, no máximo 24. `fx.noScars` desliga em arenas que se movem.
 - `storm()` escurece o céu e colore o cenário (`post.tint`). `src/vfx/gust.js` guarda o vento que empurra roupa e cabelo.
 - `warm()` compila os shaders na tela de carregamento. Um efeito novo entra ali, senão trava na primeira vez.

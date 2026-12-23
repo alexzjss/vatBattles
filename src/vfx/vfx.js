@@ -17,13 +17,13 @@ vec4 styl(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot){ float head=x; f
  else if(s==4){ vec3 q=vor(vec2(x*8.+3.,y*2.6)); float ln=smoothstep(.09,.0,q.x); float gone=step(head,q.y*.85); al=smoothstep(0.,.2,y)*(1.-gone); c=mix(b*.9,a*1.1,q.z)*(.45+.75*y)+hot*(ln*.9+smoothstep(.93,.99,y)*2.4)*head; al=max(al*(.55+.45*ln),smoothstep(.93,.99,y)*head); }
  else { float n=vn(vec2(x*9.-t*14.,y*7.)); al=smoothstep(1.-head,1.1-head*.5,y+n*.4)*head; c=mix(b,a,y+n*.3)*1.7+hot*smoothstep(.82,.95,y)*2.2*head; }
  return vec4(c*al,al); }
-// the same stroke laid down with a loaded brush: bristles that run dry towards the tail, a dark wet edge and a white heart
+// the same stroke cut like a blade of light: it closes to a point at the tail, splits into a few long shards, white heart, saturated edge
 vec4 brush(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot,float sd){ vec4 c=styl(x,y,t,s,a,b,hot);
- float hair=vn(vec2(x*2.2+sd,y*30.))*.62+vn(vec2(x*8.-sd,y*12.))*.38, dry=1.-x, on=smoothstep(dry*.92-.16,dry*.92-.06,hair)*smoothstep(0.,.05,x);
- float in_=.34*dry+.10*(vn(vec2(x*7.,sd))-.5), body=step(in_,y)*on, ink=body*(1.-step(in_+.05,y))+body*step(.965,y);
- float heart=smoothstep(.07,.03,abs(y-.86+.10*dry))*smoothstep(.10,.5,x)*on;
- vec3 k=mix(b*.75,a*1.05,smoothstep(.42,.52,y-dry*.12)); k=mix(k,b*.22,min(1.,ink)); vec3 o=k*body*.88+c.rgb*on*.55; o=mix(o,hot*2.5,heart);
- return vec4(o,clamp(max(body*.88,max(c.a*on*.6,heart)),0.,1.)); }`;
+ float dry=1.-x,n=vn(vec2(x*3.+sd,y*9.)),in_=mix(.16,.97,pow(dry,1.35))+(n-.5)*.16*dry,out_=1.-.10*dry*vn(vec2(x*5.+sd,3.));
+ float split=smoothstep(.10,.02,abs(vn(vec2(x*1.7+sd,y*7.+sd))-.42))*smoothstep(.25,.75,dry); // dry tail: long cuts along the stroke
+ float body=step(in_,y)*step(y,out_)*(1.-step(.5,split))*smoothstep(0.,.02,x); float w=max(.001,out_-in_),q=(y-in_)/w; // 0 inner side .. 1 cutting edge
+ vec3 deep=a*a*.6+a*.55; vec3 k=mix(mix(b,deep,.45)*1.15,deep*1.55,step(.30+.16*n,q)); k=mix(k,a*1.35+hot*.35,step(.52+.10*n,q)); k=mix(k,hot*2.6,step(.66-.06*x,q)*step(q,.93)); k=mix(k,deep*1.7,step(.93,q));
+ float al=body*mix(.62,.97,step(.30,q)); vec3 o=k*al+c.rgb*step(in_,y)*(1.-body)*.35; return vec4(o,clamp(max(al,c.a*step(in_,y)*.35),0.,1.)); }`;
 const TURN = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const setPal = (u, p) => { u.a.value.set(p.a); u.b.value.set(p.b); u.hot.value.set(p.hot); u.s.value = p.style; };
 const palU = () => ({ a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, hot: { value: new THREE.Color() }, s: { value: 0 }, k: { value: 1 }, seed: { value: 0 }, uTime: G.uTime });
