@@ -43,6 +43,7 @@ export const THEMES = {
   trovao: theme([148, 158, 170], [52, 48, 55, 50, 52, 48, 45, 47], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'gallop', tune: 'fanfare', crash: 2 }),
   castle: theme([116, 126, 136], [45, 41, 46, 40, 45, 41, 38, 40], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'march', tune: 'proud', lead: 'organ', pad: 'low' }),
   muster: theme([124, 132, 140], [45, 48, 41, 43, 45, 48, 50, 40], [3, 3, 4, 4, 3, 3, 3, 4], { drums: 'march', tune: 'proud', lead: 'organ', pad: 'low' }),
+  agouro: theme([134, 150, 160], [40, 40, 43, 42, 40, 47, 45, 42], [3, 3, 4, 4, 3, 3, 4, 4], { drums: 'march', tune: 'devil', lead: 'organ', pad: 'low' }),
   alkor: theme([126, 138, 150], [45, 44, 41, 40, 45, 48, 46, 40], [3, 4, 4, 4, 3, 4, 4, 4], { drums: 'march', tune: 'devil', lead: 'organ', pad: 'low' }),
   bruce: theme([138, 150, 158], [38, 46, 41, 45, 38, 46, 43, 45], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'march', tune: 'proud', lead: 'organ', pad: 'low' }),
   claw: theme([128, 142, 150], [45, 46, 45, 41, 45, 46, 48, 40], [3, 4, 3, 4, 3, 4, 3, 4], { drums: 'tribal', tune: 'devil', lead: 'organ', pad: 'low' }),

@@ -91,7 +91,7 @@ export class Crypt {
     on('dark', 4.4, () => { g.hud.talk(); g.hud.dark(true); g.audio.vanish(); }); return t > 5.4;
   }
   cam() { const g = this.g; if (this.st === 'in') { const u = smooth(2.2, 3.4, this.it), v = smooth(4.0, 5.3, this.it); return { pos: V(lerp(1.6, 3.4, u) - v * 1.4, lerp(1.1, 1.0, u) + v * .9, lerp(10.6, 10.2, u) + v * .6), look: V(0, lerp(lerp(3.6, 3.0, u), 2.0, v), lerp(0, 1.5, u) - v * 2), fov: lerp(60, 64, u) - v * 6, kp: 5 }; } const B = g.boss, t = this.et, d = V(g.player.pos.x - B.pos.x, 0, g.player.pos.z - B.pos.z).normalize(), s = V(d.z, 0, -d.x), u = smooth(2.4, 3.4, t); return { pos: B.pos.clone().addScaledVector(d, 2.8 + u * 1.6).addScaledVector(s, 1.4).setY(1.2 - u * .5), look: B.pos.clone().setY(1.0 + u * 1.6), fov: 46 + u * 14, kp: 5 }; }
-  next() { return null; }
+  next() { return this.leg || this.g.setup.mode === 'castle' ? { boss: 'agouro', arena: 'crypt', retry: 'Try again from Prince Agouro' } : null; }
   card() { return { title: 'The prince falls silent', line: 'The skull has closed its mouth. What he said last was not a threat. It was a prayer.', rows: [], rank: 1 }; }
   render() { } dispose() { for (const o of this.lamps) this.g.things.drop(o); for (const l of this.g.arena.lamps || []) l.to = 1; }
 }
