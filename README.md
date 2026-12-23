@@ -83,6 +83,14 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 | Leve x4, pesado | Final próprio do herói: Shinkai atravessa o chefe e o raio cai depois, Mikhail corta três vezes e solta um tornado, Thomas racha o chão e abre um gêiser de ácido |
 | Correndo, saindo da esquiva ou para trás + leve | Golpe próprio de cada situação |
 
+### Um chefe que aprende
+
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano.
+
+### Recomeçar da fase
+
+Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a abertura e com a vida cheia. Vale para todos os chefes, inclusive no meio de uma sequência de oponentes.
+
 ### Skills e equipamentos
 
 **Transformação.** Shinkai vira Forma Dourada e Mikhail, Forma Prateada, cada um com sua cena: olhos, energia juntando, estouro e pose. O chefe espera, e um botão de ataque pula direto para o estouro. Thomas não tem transformação.
@@ -145,6 +153,11 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
+
+Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
+
+- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
+- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere de novo no caminho. Volta em 6 s.
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
@@ -218,9 +231,9 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
-| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
+| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Os golpes ferem Slash primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
 ### Ritual of Ouroboros
 

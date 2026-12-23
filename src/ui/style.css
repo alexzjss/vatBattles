@@ -108,5 +108,5 @@ body.touch #slots{display:none}#touch [data-s]:after{content:'';position:absolut
 @media(max-width:700px),(max-height:500px){#task{font-size:14px;gap:8px}#task .b{height:8px}#task span{width:112px}}
 #task.quiet i{background:#7f8fb0}#task.heard i{background:#ff3a4a}#task.heard span{color:#ffb0a8}#task.quiet i,#task.heard i{transition:none}
 #talk{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);width:min(760px,86vw);text-align:center;opacity:0;transition:opacity .35s;text-shadow:0 0 3px var(--ink),0 2px 6px var(--ink)}#talk.on{opacity:1}#talk b{font:600 28px/1 'Grenze Gotisch',serif;color:var(--boss)}#talk p{font-size:clamp(22px,2.6vw,32px);font-weight:600;line-height:1.2;margin-top:4px}
-#boss.solo>:not(#task){display:none}#boss.hush{visibility:hidden}#task.run i{background:#8fd0ff}#task.close i{background:#ff3a4a}#task.close span{color:#ffb0a8}
+#boss.solo>:not(#task){display:none}#boss.hush{visibility:hidden}#task.run i{background:#8fd0ff}#task.wing i{background:#e8dfc8}#task.close i{background:#ff3a4a}#task.close span{color:#ffb0a8}
 #ill{color:var(--bone);background:#a3203a;font-weight:600;font-size:17px;padding:0 8px;margin-left:10px}#ill:empty{display:none}body.touch #ill{font-size:15px}
