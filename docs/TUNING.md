@@ -151,6 +151,16 @@ Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada co
 | `net` | largura 1,3, `gap` 1,75, aviso 0,85 s, `altar` 0,80 s, dano 13 | Linhas no chão: distância da caixa até o herói e avisos |
 | `flame` | largura 2, `lock` 0,42 s, dano 20, `after` 10 | Flecha de fogo: tempo em que a linha fica parada antes de queimar e dano do fogo que sobra |
 
+### O coro e os sinos
+
+Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância do centro, `rings` por quantos segundos um sino atrai o sangue, `fly` o tempo que um sino arrancado por golpe forte leva até Azazel, `dmg` o dano de cada jorro embaixo dele e `cut` quantos jorros calam o coro.
+
+## A volta do relógio e os espelhos
+
+`TUNE.rewind` (Cronos): `at` é a vida em que ele pode voltar o tempo, `back` quantos segundos ele volta, `least` e `most` o mínimo e o máximo de vida em jogo, `posture` o que perde se for interrompido. A lógica está em `src/combat/hour.js`.
+
+`TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
@@ -168,6 +178,7 @@ Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 | `size`, `high` | 4.6, 58 | Quanto ele cresce, e quantos metros a torre desce |
 | `ride` | 24 s, raio 5.2, dano 1.25 | O duelo nas costas dele |
 | `ride.gust`, `turn`, `pull` | 5 a 8 s, 1.5 s, 3.4 m/s | De quanto em quanto tempo ele faz uma curva, quanto dura e com que força arrasta |
+| `hang` | 0.42 s, 0.17, 2.1 e 1.5 s | Tempo empurrado contra a borda até cair, quanto cada aperto sobe, e quando vem cada pisada |
 
 ## Stamina and dodge
 

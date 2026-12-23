@@ -226,9 +226,9 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
-| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Os golpes ferem Slash primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Ele se rende |
+| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Os golpes ferem Slash primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
 ### Ritual of Ouroboros
 

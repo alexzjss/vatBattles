@@ -2,7 +2,7 @@
 // While he lies there the hero may climb on. Slash takes his true size, carries both above the clouds, and the duel goes on across his back until he throws them off.
 // Flight: the bar under the boss and everything above, as the task of the battle (names in ritual.js, plus exec, aloft). RIDER: what White Thunder does differently from Boss (bosses.js: own).
 // Up there the floor is still y = 0: it is the tower that sinks. B.aloft tells dragon.js where to hold his back: { c: middle of it in the world, s: how much he has grown, yaw, roll }.
-import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { ARENA_R } from '../world/arena.js'; import { G, lights } from '../render/cel.js';
+import { Raycaster } from 'three'; import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { ARENA_R } from '../world/arena.js'; import { G, lights } from '../render/cel.js';
 const T = () => TUNE.slash, GOLD = '#ffd27a', RIDE = ['combo', 'flurry', 'step', 'rush', 'storm'], BUSY = new Set(['broken', 'exec', 'execDown', 'scene', 'clash', 'rush', 'held']);
 const up = B => Object.getPrototypeOf(B), get = (B, k) => Object.getOwnPropertyDescriptor(up(B), k).get.call(B);
 
@@ -32,8 +32,8 @@ export class Flight {
   get k() { return this.ph ? clamp(this.left / T().ride.time) : clamp(this.hp / this.max); }
   get state() { return this.ph ? 'run' : this.B.st === 'felled' ? 'close' : 'wing'; }
   get text() { return this.ph ? 'On his back' : this.B.st === 'felled' ? 'He is down' : 'Strike the dragon'; }
-  get staged() { return this.ph === 'climb' || this.ph === 'fall'; }
-  get prompt() { const B = this.B; return B.st === 'felled' && !this.g.cine && B.dist() < this.reach ? 'heavy|Climb on Slash' : ''; }
+  get staged() { return this.ph === 'climb' || this.ph === 'fall' || !!this.hung; }
+  get prompt() { if (this.hung) return 'light|Climb up'; const B = this.B; return B.st === 'felled' && !this.g.cine && B.dist() < this.reach ? 'heavy|Climb on Slash' : ''; }
   get reach() { return 6.5; }
   hit() { }
   wound(d) { this.hp = Math.max(0, this.hp - d); }
@@ -73,15 +73,39 @@ export class Flight {
   /** air rushing by. k: how much, up: rising instead of flying */
   wind(dt, k = 1, rise) { const g = this.g; if (Math.random() < dt * 34 * k) { const s = V(this.fwd.z, 0, -this.fwd.x), p = V().addScaledVector(s, rand(-16, 16)).addScaledVector(this.fwd, rand(2, 20)).setY(rand(-3, 7)); g.fx.add.emit({ p, v: rise ? V(0, -rand(24, 40), 0) : this.fwd.clone().multiplyScalar(-rand(26, 44)), life: rand(.4, .8), s: rand(.05, .10), s1: .01, d: .1, c: '#dfe6ff', pow: 1.1 }); } }
   ride(dt) {
-    const g = this.g, B = this.B, P = g.player, R = T().ride, A = B.aloft; this.sink(-T().high); this.wind(dt); A.roll *= Math.exp(-2 * dt); for (const q of [P, B]) q.pos.y = 0;
+    const g = this.g, B = this.B, P = g.player, R = T().ride, A = B.aloft; this.sink(-T().high); this.wind(dt); A.roll *= Math.exp(-2 * dt); for (const q of [P, B]) q.pos.y = 0; if (this.hung) return this.hang(dt);
     if (g.cine || g.duel.u || g.duel.c || g.duel.r) return; this.left -= dt; if (B.hp <= 1.5) this.beaten = 1;
     // he leans into a turn and the wind takes whoever does not hold on
     if ((this.gust -= dt) < 0 && this.gust > -R.turn) { if (!this.side) { this.side = Math.random() < .5 ? 1 : -1; g.hud.call('Slash turns. Hold on', '#dfe6ff', 1); g.audio.noise(R.turn, .4, 260, 1500, { Q: .8, a: .5, wet: .3 }); g.audio.tell(1); } const s = V(this.fwd.z, 0, -this.fwd.x).multiplyScalar(this.side), k = smooth(0, -.5, this.gust) * smooth(-R.turn, -R.turn + .4, this.gust); A.roll = lerp(A.roll, this.side * -3.5, 1 - Math.exp(-4 * dt)); for (const [q, m] of [[P, 1], [B, .55]]) if (!['dodge', 'exec', 'riposte', 'air', 'cdash'].includes(q.st)) q.pos.addScaledVector(s, R.pull * m * k * dt); if (Math.random() < dt * 50) { const p = V().addScaledVector(s, -7).add(V(rand(-6, 6), rand(.2, 2.6), rand(-6, 6))); g.fx.add.emit({ p, v: s.clone().multiplyScalar(rand(16, 24)), life: .55, s: .07, c: '#ffffff', pow: 1.2 }); } } else if (this.gust <= -R.turn) { this.gust = rand(...R.gust); this.side = 0; }
+    if (this.over_edge(dt)) return;
     if ((this.left <= 0 || this.beaten) && !BUSY.has(B.st) && B.alt < .1 && P.alt < .1 && ['move', 'attack', 'heavy', 'dodge', 'parry', 'charge', 'art', 'hurt', 'fall'].includes(P.st)) this.shake();
   }
+  /** pushed against the edge for a moment too long, by the wind, a blow or his own feet, the hero goes over it */
+  over_edge(dt) {
+    const g = this.g, B = this.B, P = g.player, r = Math.hypot(P.pos.x, P.pos.z), o = V(P.pos.x, 0, P.pos.z).normalize(), s = this.side ? V(this.fwd.z, 0, -this.fwd.x).multiplyScalar(this.side).dot(o) : 0; if (this.gripT > 0) this.gripT -= dt;
+    const push = r < g.arenaR - .62 ? 0 : (s > .35 && this.gust < 0 ? 1 : 0) + (P.wish.dot(o) > .5 ? .8 : 0) + (['hurt', 'fall'].includes(P.st) ? 1.6 : 0); this.lean = Math.max(0, (this.lean || 0) + dt * (push || -2)); if (this.lean < T().hang.grip || this.gripT > 0 || !['move', 'hurt', 'fall', 'attack', 'parry', 'charge'].includes(P.st) || !['idle', 'attack', 'recoil'].includes(B.st) || B.alt > .1 || P.alt > .1) return false;
+    const E = this.rim(o); this.lean = 0; this.hung = { t: 0, k: 0, o: E.o, r: E.r, y: E.y, next: T().hang.stomp[0] + Math.max(0, E.r - 6) * .12, feet: 0 }; g.arenaR = E.r + 2; g.duel.shut(); g.clearHazards(); B.cut(); P.pending = null; P.combo = 0; P.vel.set(0, 0, 0); P.set('ult'); P.an.play(P.clips.cling); P.fig.u.uFace.value = 2; g.input.flush(); B.seize('scene', 'hop'); B.an.stop(.3); g.hud.call('Over the edge. Climb before he gets to you', '#ffcf8a'); g.audio.noise(.7, .4, 300, 1500, { Q: 1, a: .2 }); g.audio.hurt(); g.shake(.4); g.input.rumble(.8, .5, 260); return true;
+  }
+  /** where his back really ends near direction o: the nearest place with nothing under it. Returns the direction, the distance and the height of the last solid point */
+  rim(o) {
+    const G_ = this.B.beast.group, ray = this.ray ||= new Raycaster(), a0 = Math.atan2(o.x, o.z), down = V(0, -1, 0); let best = null; G_.updateMatrixWorld(true); G_.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingSphere(); m.geometry.boundingBox = null; } });
+    for (const da of [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2]) { const d = yawDir(a0 + da); let y = 0, r = 4.4; for (; r < 11; r += .3) { ray.set(d.clone().multiplyScalar(r).setY(5), down); const h = ray.intersectObject(G_, true).find(q => q.point.y > y - .8 && q.point.y < y + .8); if (!h) break; y = h.point.y; } const s = r + Math.abs(da) * 1.2; if (!best || s < best.s) best = { s, o: d, r: r - .25, y }; }
+    return best;
+  }
+  /** holding on by the fingers while the boss walks over to step on them */
+  hang(dt) {
+    const g = this.g, B = this.B, P = g.player, H = this.hung, N = T().hang, f = g.fx, edge = H.o.clone().multiplyScalar(H.r).setY(H.y), t = H.t += dt; this.left -= dt; B.aloft.roll *= Math.exp(-2 * dt); P.st = 'ult'; P.inv = .3; P.vel.set(0, 0, 0); P.pos.lerp(edge.clone().addScaledVector(H.o, .32).setY(0), 1 - Math.exp(-9 * dt)); P.alt = lerp(P.alt, H.y - 1.98 + .55 * H.k, 1 - Math.exp(-12 * dt)); P.yaw = Math.atan2(-H.o.x, -H.o.z); this.wind(dt, 1.6);
+    for (const a of ['light', 'heavy', 'grab', 'dodge', 'parry']) if (g.input.buffered(a, .12)) { g.input.consume(a); H.k += N.tap / (g.diff.dmg > 1 ? 1.15 : 1); P.shakeT = .06; g.audio.noise(.06, .14, 900, 1600); f.sparks(edge.clone(), '#dfe6ff', 3, 3); } H.k = clamp(H.k - N.slip * dt); P.hold = H.k;
+    const spot = edge.clone().addScaledVector(H.o, -.8).setY(0), d = spot.clone().sub(B.pos).setY(0), l = d.length(), left = H.next - t; B.yaw = Math.atan2(d.x + H.o.x, d.z + H.o.z); if (!H.step) B.vel.copy(d.normalize()).multiplyScalar(Math.min(l * 6, Math.max(2.4, l / Math.max(.15, left - .7)))); else { B.vel.set(0, 0, 0); B.pos.lerp(spot, 1 - Math.exp(-10 * dt)); }
+    B.alt = H.y * clamp((Math.hypot(B.pos.x, B.pos.z) - 3.5) / (H.r - 4)); B.valt = 0;
+    if (!H.step && left < .56) { H.step = 1; B.an.play(B.C.clips.talon, { t: .5 }); g.audio.tell(1); f.ring('#ff2a3c', edge, 1.5, .3, .5, { w: .2 }); }
+    if (H.k >= 1) { this.off(); this.gripT = 2.5; P.alt = 0; P.pos.copy(H.o).multiplyScalar(g.arenaR - 1.7); if (B.pos.length() > g.arenaR - .7) B.pos.setLength(g.arenaR - .7); P.toMove(); P.inv = 1; P.fig.u.uFace.value = 0; P.fig.ghost(P.pal.a, .4); g.audio.dodge(1); f.dustRing(P.pos, 1.6); const near = B.pos.distanceTo(P.pos) < 3; B.set('recoil', 'recoil'); B.vel.copy(H.o).multiplyScalar(near ? -9 : -1); if (near) B.posture = Math.min(99, B.posture + N.posture); g.hud.call(near ? 'Up, and he loses his balance' : 'Back on his feet', P.pal.a, 1); g.input.flush(); return; }
+    if (t >= H.next) { H.step = 0; H.feet++; H.next = t + N.stomp[1]; H.k = Math.max(0, H.k - .4); P.damage(Math.min(Math.max(0, P.hp - 1), N.dmg * g.diff.dmg), true); P.shakeT = .2; f.chunks(edge.clone(), 14, 8, '#c9b28c'); f.ring('#ffffff', edge, .2, 2.6, .3, { w: .2 }); g.audio.boom(.8); g.audio.hurt(); g.shake(.6); g.hitstop(.06); g.input.rumble(1, .6, 240); if (H.feet >= 2) { this.off(); this.lost = 1; this.shake(); } }
+  }
+  off() { this.hung = null; this.g.player.hold = 0; this.g.arenaR = T().ride.r; this.B.alt = this.B.valt = 0; }
   /** he has had enough of both of them */
   shake() {
-    const g = this.g, B = this.B, P = g.player; this.ph = 'fall'; this.t = 0; this.done = {}; g.duel.shut(); g.clearHazards(); g.cine = true; g.hud.cine(true); g.input.flush(); P.pending = null; P.vel.set(0, 0, 0); g.fx.clear(); P.set('ult'); P.an.play(P.clips.plunge); B.seize('scene', 'air'); B.fig.u.uFace.value = 2; g.audio.roar(); g.shake(.8); g.hud.call(this.beaten ? 'Slash falls with his rider' : 'Slash throws you off', GOLD);
+    const g = this.g, B = this.B, P = g.player; this.ph = 'fall'; this.t = 0; this.done = {}; g.duel.shut(); g.clearHazards(); g.cine = true; g.hud.cine(true); g.input.flush(); P.pending = null; P.vel.set(0, 0, 0); g.fx.clear(); P.set('ult'); P.an.play(P.clips.plunge); B.seize('scene', 'air'); B.fig.u.uFace.value = 2; g.audio.roar(); g.shake(.8); g.hud.call(this.beaten ? 'Slash falls with his rider' : this.lost ? 'Your hand slips' : 'Slash throws you off', GOLD); this.lost = 0;
   }
   fall(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t, A = B.aloft, u = smooth(.25, 1.6, t);
@@ -91,9 +115,10 @@ export class Flight {
   }
   /** the terrace is a floor again */
   level() { const g = this.g; g.arena.scene.position.set(0, 0, 0); G.uShift.value = 0; g.arenaR = g.arena.R || ARENA_R; if (this.stones) { g.ruins.list = this.stones; this.stones.forEach(p => { p.m.visible = p.up; }); this.stones = null; } }
-  dispose() { this.level(); this.B.aloft = null; }
+  dispose() { this.hung = null; this.level(); this.B.aloft = null; }
 
   cam() {
+    if (this.hung) { const o = this.hung.o, s = V(o.z, 0, -o.x), H = this.hung, e = o.clone().multiplyScalar(H.r).setY(H.y); return { pos: e.clone().addScaledVector(o, 3.1).addScaledVector(s, 2.6).setY(H.y + .5), look: e.clone().addScaledVector(o, -.3).setY(H.y - .25), fov: 56, kp: 7 }; }
     const P = this.g.player, B = this.B, d = this.fwd, s = V(d.z, 0, -d.x), t = this.t;
     if (this.ph === 'climb') { const A = B.aloft, k = smooth(.7, 2.4, t); return { pos: A.c.clone().addScaledVector(d, -lerp(4.2, 7.6, k)).addScaledVector(s, lerp(3.8, 8.5, k) * (1 - .55 * smooth(2.3, 3.3, t))).setY(A.c.y + lerp(1.2, 4.4, k) - 1.6 * smooth(2.3, 3.3, t)), look: A.c.clone().addScaledVector(d, 1.2 * k).setY(A.c.y + 1), fov: 54, kp: t < .1 ? 14 : 7 }; }
     if (t > 1.65) return null; const m = P.pos.clone().lerp(B.pos, .4); return { pos: m.clone().addScaledVector(d, -7).addScaledVector(s, 3).setY(P.alt + 3.2), look: m.setY(P.alt + .3), fov: 60, kp: 9 };
