@@ -1,8 +1,8 @@
 // The coat of the Beast of Kansas: flat reds with pen strokes that follow the hair, veins of light under them, and a burning edge instead of an ink line.
 // A shader of its own, because it is drawn at the size of a building: the cel shader's details are measured for people. It reads the shared light of the scene (G in cel.js).
-// _MAT: 0 fur, 1 bone and claw, 2 eye, 3 inside of the mouth, 4 tail, 5 black. aFold: direction of the hair (xyz) and place along a tail or a lock (w).
+// _MAT: 0 fur, 1 bone and claw, 2 eye, 3 inside of the mouth, 4 tail, 5 black. aFold: direction of the hair (xyz) and place along a tail or a lock (w); on bone, w is how much light shines through (the spine).
 import * as THREE from 'three'; import { G, NOISE } from './cel.js';
-export const peltUniforms = () => ({ uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uRage: { value: 0 }, uPulse: { value: 0 }, uEye: { value: 1 }, uNear: { value: 7.5 }, uEdge: { value: .075 }, uHot: { value: new THREE.Color(2.3, .36, .08) }, uFlashPos: { value: new THREE.Vector4(0, 0, 0, 0) },
+export const peltUniforms = () => ({ uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uRage: { value: 0 }, uPulse: { value: 0 }, uSpine: { value: 0 }, uEye: { value: 1 }, uNear: { value: 7.5 }, uEdge: { value: .075 }, uHot: { value: new THREE.Color(2.3, .36, .08) }, uFlashPos: { value: new THREE.Vector4(0, 0, 0, 0) },
   /* names the game sets on every fighter */ uFace: { value: 0 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uSmear: { value: new THREE.Vector3() }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) } });
 const VS = /* glsl */`
 #include <common>
@@ -21,7 +21,7 @@ void main(){ vec3 p=position,n=normal,sn=aSN,t=aFold.xyz; vR=position; vC=aColor
   #endif
   vN=n; vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const FS = /* glsl */`precision highp float;
-uniform float uNear,uTime,uFlash,uDissolve,uRage,uPulse,uEye; uniform vec3 uKey,uSunDir,uSunCol,uFogCol,uFog,uFlashCol,uHot,uInk; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform float uSpine,uNear,uTime,uFlash,uDissolve,uRage,uPulse,uEye; uniform vec3 uKey,uSunDir,uSunCol,uFogCol,uFog,uFlashCol,uHot,uInk; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 varying vec3 vW,vN,vC,vR,vT; varying float vL,vJ; flat varying float vMat; /* flat: between two materials there is no third */ ${NOISE}
 float v3(vec3 p){ float a=vn(p.xy+vec2(0.,floor(p.z)*17.3)),b=vn(p.xy+vec2(0.,floor(p.z)*17.3+17.3)); float f=fract(p.z); return mix(a,b,f*f*(3.-2.*f)); }
 void main(){ float mt=floor(vMat+.5); vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(!gl_FrontFacing)N=-N; float D=length(vW-cameraPosition); bool fur=mt<.5||mt>3.5&&mt<4.5; vec3 T=normalize(vT);
@@ -39,6 +39,7 @@ void main(){ float mt=floor(vMat+.5); vec3 N=normalize(vN),V=normalize(cameraPos
   float aa=fwidth(nd)*.7+.015,lit=smoothstep(.16-aa,.16+aa,nd),deep=smoothstep(-.30-aa,-.30+aa,nd);
   vec3 sh=base*mix(vec3(.10,.055,.10),vec3(.30,.17,.24),deep),col=mix(sh,base*mix(vec3(1.),uSunCol,.35),lit); if(mt==1.)col=mix(base*vec3(.34,.27,.34),base*.95,lit); if(mt==5.)col=mix(vec3(.010,.004,.008),base*1.4,lit);
   col=mix(col,sh*.16+vec3(.012,.0,.004),clamp(ink,0.,1.)*(fur?.88:0.)); col+=base*hi*.75;
+  if(mt==1.&&vL>.02)col=mix(col,vec3(2.6,.85,.22),smoothstep(.15,.95,vL+.25*sin(uTime*7.+vR.z*1.3))*(.10+.12*uRage+.95*uSpine)); // the plates of the spine: marrow shines through when it is down
   // it is not made of flesh: something burns under the coat and moves up from the claws
   if(fur){ float vein=abs(vn(vR.zy*vec2(.42,.30)+vec2(vR.x*.22,-uTime*.10))-.5); float g=smoothstep(.030+.012*uRage,.0,vein)*smoothstep(.38,.62,vn(vR.zy*.21+vR.x*.13+5.)); g*=mt==4.?.35:1.; float p=.55+.45*sin(uTime*2.2-vR.y*.55+vR.z*.25); col+=uHot*g*(.30+.55*p+uRage*.8+uPulse*.6); }
   // moon on the backs, fire from below

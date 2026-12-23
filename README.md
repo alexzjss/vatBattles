@@ -63,7 +63,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| The Beast of Kansas | até 3 | Primeira parte pronta: a Besta gigante no porto, à noite, na chuva |
+| The Beast of Kansas | até 3 | Duas partes prontas: a Besta gigante no porto, o sofrimento, a queda da cidade e a coluna |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -354,7 +354,7 @@ Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui rec
 
 ### The Beast of Kansas
 
-Só a primeira parte está pronta, e ela termina quando a Besta recua, a 40% da vida. Fora da campanha até a batalha ficar completa.
+Duas das três partes estão prontas. A luta termina a 14% da vida, quando a Besta agarra o herói e o engole. Fora da campanha até a batalha ficar completa.
 
 A Besta é grande demais para caber no cais: fica do lado de fora e avança com as mãos, a cabeça e as caudas. **Bata no que ela deixar no chão.** Um anel dourado marca a parte ao alcance.
 
@@ -367,9 +367,15 @@ A Besta é grande demais para caber no cais: fica do lado de fora e avança com 
 | Caudas do céu | Não pare de andar | A última cauda |
 | Salto | Saia dos círculos e esquive através da onda | As duas mãos. Ela muda de lado |
 | Névoa que cerca, da segunda fase em diante | Espere o brilho dourado e apare a mão | A mão |
-| Raio vermelho, na terceira | Esquive através dele quando o anel fechar | A cabeça, por mais tempo |
+| Mão sobre três pessoas cercadas | Fique junto delas e apare a mão (dourado) | A mão |
+| Raio vermelho, da terceira em diante | Esquive através dele quando o anel fechar | A cabeça, por mais tempo |
 
-Quebrada a guarda, ela desaba e abre a execução. O supremo dos três heróis tem uma cena própria contra ela.
+- **Suffering:** a segunda barra sobe quando a Besta atinge civis e soldados e quando um pedaço da cidade cai. Quanto mais cheia, mais rápida e forte ela fica; cheia, enlouquece por alguns segundos. Salvar as pessoas e golpear a coluna fazem a barra descer.
+- **Ela aprende:** da segunda fase em diante, um golpe repetido demais faz a Besta recolher a parte que estava no chão. Varie.
+- **A cidade cai:** o portão, a torre e o morro do castelo, um a cada troca de fase.
+- **A coluna:** na primeira fase, guarda quebrada abre a execução comum. Depois disso, o golpe pesado lança a corrente de gancho de três pontas. No alto, bata sem parar, esquive ou apare as caudas quando o anel fechar e termine com o golpe pesado. Dois erros derrubam o herói.
+
+O supremo dos três heróis tem uma cena própria contra ela.
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 

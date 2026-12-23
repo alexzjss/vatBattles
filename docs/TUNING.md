@@ -190,15 +190,19 @@ Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância d
 
 ## A Besta de Kansas
 
-Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega.
+Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis e a queda da cidade estão em `src/combat/suffering.js`; a escalada e o fim, em `src/combat/spine.js`; os prédios que desabam, em `src/world/wreck.js`.
 
 | Campo | Valor | Efeito |
 |---|---|---|
-| `hp`, `winAt`, `steps` | 9000; 0,4; 0,80 e 0,60 | Vida, ponto em que a primeira parte acaba e mudanças de fase |
+| `hp`, `winAt`, `steps` | 9000; 0,14; 0,80, 0,56 e 0,34 | Vida, ponto em que a segunda parte acaba e mudanças de fase |
 | `keep` | 25 m | Distância que ela mantém do herói |
 | `open` | mão 2,3 s, cabeça 2,4, cauda 2,2, aparada 2,8, depois do raio 4 | Quanto tempo cada parte fica no chão |
 | `far`, `headDmg` | 0,5 e 1,25 | Dano quando nada está ao alcance, e na cabeça |
 | `slam`, `claw`, `bite`, `sweep`, `spear`, `pounce`, `mist`, `ray` | `r` raio, `w` largura, `dmg` dano | Os golpes |
+| `feed` | `each` 0,03, `fade` 170 s, `rate` 0,14, `harm` 0,32, `time` 13 s, `after` 0,32 | A barra de sofrimento: quanto vale cada pessoa, em quanto tempo esvazia sozinha, quanto uma barra cheia acelera e fortalece, quanto dura a loucura e o que sobra depois |
+| `kin` | `r` 4,6, `first` 16, `every` 32 a 44 s, `save` 0,15, `loss` 0,34 | As três pessoas cercadas: distância para protegê-las, quando aparecem e o que mudam na barra |
+| `read`, `forget` | 99, 3,4, 3 e 2,6; 0,04 | Repetições até ela aprender um golpe, por fase, e quanto esquece por segundo |
+| `climb` | `time` 6,6 s, `beats` 1,6, 3,6 e 5,4 s, `ring` 1,15 s, `slips` 2, `light` 26, `heavy` 78, `tail` 120, `end` 420, `ease` 0,18 | A coluna: tempo para bater, quando vêm as caudas, duração do anel, erros até cair, danos e quanto o golpe final tira da barra |
 | `cam` | `dist` 9,4, `near` 7,2, `height` 3,5, `look` 5,6, `fov` 62 | Câmera da luta. `near` vale enquanto há algo para bater |
 
 ## White Thunder
