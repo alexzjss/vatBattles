@@ -1,7 +1,7 @@
 // Combo finishers, air strikes, new basics, specials and energy poses. Hit times (clip seconds) are listed in HIT and must match combat/arts.js.
 // The katana and the Messer are drawn here; the other weapons and the empty hands bring their own finishers (weaponClips.js, fistClips.js).
 // What belongs to a hero and not to his weapon is at the end, in OWN.
-import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js';
+import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js'; import { HERO } from './heroPoses.js';
 /** which blow of the string opens from a run: the longest one */
 export const RUN = { drill: 'l1', hatchet: 'l1', sambo: 'l2' };
 /** string existing cuts into one clip, each landing exactly at its time: [name, time, wind-up length, pose override] */
@@ -154,5 +154,7 @@ export function artClips(mv, S, P, who) {
     call: c([K(0, { ...rest, L: [.24, 1.3, .4], fL: 0, h: [0, .84, 0], s: [2, 8, 0] }), K(.1, { L: [.5, 1.5, .3] }, 'out'), K(.26, {}), K(.44, { ...S })], { blend: .06 }),
     fallAir: c([K(0, { ...rest, ...AIR, L: [.5, 1.3, .1], hr: [6, 0, 0], s: [8, 0, 0] }), K(1, {})], { blend: .12 }),
     brace: c([K(0, brace), K(.12, { h: [0, .7, .30] }), K(.24, brace)], { loop: true, blend: .08, thrust: 1, limb: S.arm ? undefined : 'haR' }),
+    // last word: what only he does
+    ...HERO[who]?.(S, P, rest, mv, chain),
   };
 }
