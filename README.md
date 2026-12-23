@@ -1,4 +1,4 @@
-# Vat Battles
+# Vínculos Além do Tempo
 
 Duelos 3D contra chefes, no navegador, com visual de anime (cel shading e contorno de nanquim). O combate é baseado em tempo: leia o golpe, apare no instante certo e devolva.
 
@@ -33,6 +33,30 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Pausa | Menu | Options | Esc ou P |
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
+
+### Toque (celular e tablet)
+
+Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado ou mouse for usado. Jogue com o aparelho deitado.
+
+| Gesto | Ação |
+|---|---|
+| Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
+| Arrastar em qualquer outro espaço livre | Girar a câmera |
+| Light, Heavy, Parry, Dodge, Special | Ações de combate; segure Heavy para carregar |
+| Charge (segure), Grab | Carregar energia e agarrar |
+| Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
+| Lock, Pause | Travar mira e pausar |
+
+## Modos
+
+| Modo | Heróis | Chefes |
+|---|---|---|
+| Duel | 1 | 1 |
+| Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
+| Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
+
+O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Combate
 
@@ -72,7 +96,7 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
 
-O oponente é escolhido na tela de seleção, com Q ou RB/R1. O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
+O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
 
@@ -99,6 +123,8 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 ```bash
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
+
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes.
 
 ## Créditos
 

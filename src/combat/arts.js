@@ -23,9 +23,9 @@ const shared = (k, sp) => ({
   blast: { hits: [{ t: .42, dmg: 64 * k, post: 12, react: 'blast', heavy: 1, thrust: 2, hs: .13 }], cancel: .72, reach: 3.6, name: 'Blow away' },
   storm: { hits: [[.22, .7], [.36, -.1], [.5, -1], [.64, .3], [.78, -.6]].map(([t, tilt], i) => ({ t, dmg: 14 * k, post: 2, react: 'light', arc: { tilt, flip: i % 2 ? -1 : 1 } })).concat({ t: 1.1, dmg: 46 * k, post: 10, react: 'break', heavy: 1, arc: { tilt: 1.5, life: .32 } }), cancel: 1.32, reach: 2.8, name: 'Storm of cuts', rate: 1.12 },
   // --- basics
-  run: { hits: [{ t: .2, dmg: 30 * k, post: 5, react: 'light', heavy: 1, ...(sp ? { thrust: 1.4 } : { arc: { tilt: .1, life: .28 } }) }], cancel: .34, reach: 4.6, next: 1 },
-  dodgeAtk: { hits: [{ t: .13, dmg: 22 * k, post: 4, react: 'light', ...(sp ? { thrust: 1 } : { arc: { tilt: -.4, flip: -1 } }) }], cancel: .26, reach: 3.2, next: 1 },
-  retreat: { hits: [{ t: .18, dmg: 24 * k, post: 4, react: 'light', ...(sp ? { thrust: 1 } : { arc: { tilt: 1.2 } }) }], cancel: .4, reach: 1.2, back: 7.5, next: 1 },
+  run: { hits: [{ t: .2, dmg: 30 * k, post: 5, react: 'poke', heavy: 1, ...(sp ? { thrust: 1.4 } : { arc: { tilt: .1, life: .28 } }) }], cancel: .34, reach: 4.6, next: 1 },
+  dodgeAtk: { hits: [{ t: .13, dmg: 22 * k, post: 4, react: 'poke', ...(sp ? { thrust: 1 } : { arc: { tilt: -.4, flip: -1 } }) }], cancel: .26, reach: 3.2, next: 1 },
+  retreat: { hits: [{ t: .18, dmg: 24 * k, post: 4, react: 'poke', ...(sp ? { thrust: 1 } : { arc: { tilt: 1.2 } }) }], cancel: .4, reach: 1.2, back: 7.5, next: 1 },
   chase: { hits: [], cancel: 9 }, airSlam: { hits: [], cancel: 9 },
 });
 const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead = (P, d) => P.pos.clone().addScaledVector(yawDir(P.yaw), d);
