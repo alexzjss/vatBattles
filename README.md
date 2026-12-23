@@ -64,6 +64,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
 | Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -413,6 +414,38 @@ Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recome�
 
 Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui recomeça do Mamon.
 
+### The Buried Prison
+
+São três partes: a descida, o Módulo T e a Sombra do Mal.
+
+**Parte 1, a descida.** O golpe pesado faz tudo: puxa alavancas, pega objetos, acende tochas.
+
+- **Três símbolos:** no fundo de três celas há um símbolo com um, dois ou três riscos. Os riscos dizem em que ordem puxar as alavancas do portão. A ordem muda a cada partida.
+- **Câmara de tortura:** cada alavanca acende ou apaga a própria lâmpada e as vizinhas. O portão abre com as três acesas. A uma delas falta o cabo, que está na dama de ferro.
+- **Escuridão:** longe do fogo a barra Darkness enche e ele ataca. Uma tocha acesa o afasta, mas dura 26 s.
+- **O vulto:** quando os olhos piscarem em dourado, apare, ou bata nele quando chegar.
+
+**Parte 2, Módulo T.** Primeiro ele ataca das sombras: cada investida devolvida quebra uma das três algemas. Depois ele se transforma na besta cinza.
+
+- **Investida:** uma linha no chão segue você e depois para. Se houver uma corrente no caminho, a linha fica dourada: deixe ele correr. A corrente o derruba e abre a execução. Uma corrente quebrada volta depois de 15 s.
+- **Sem corrente no caminho,** ele bate de cabeça na parede, arromba a cela e fica tonto por um instante.
+- **Garras** podem ser aparadas; o salto e a cauda, só esquivados. A pedra que ele atira volta nele se for aparada.
+- **Rugido:** uma onda e círculos vermelhos no chão. Na última fase ele investe três vezes seguidas.
+
+A 10% da vida ele não morre: a energia vermelha da Besta de Kansas toma conta dele e ele foge pelo poço.
+
+**Parte 3, Sombra do Mal.** O elevador desce até uma plataforma suspensa por correntes, e a ponte se recolhe. Ela luta sem o sabre e sem barreira.
+
+- **Borda aberta:** quem cai agarra a escada e sobe de volta, e perde vida. A queda nunca mata.
+- **Chute:** arremessa. Fique com o meio da plataforma nas suas costas, ou apare.
+- **Agarrão:** esquive quando o anel fechar. Se ela pegar seu pescoço, aperte o golpe leve sem parar antes que ela solte você no abismo.
+- **Hammer of Thor:** ela salta e cai com os dois punhos. Saia do círculo e bata enquanto ela está curvada.
+- **Fase 2:** o anel externo da plataforma desaba. **Fase 3:** ela ataca de três lados seguidos.
+
+No fim ela desaparece, como em Kansas.
+
+Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da plataforma, conforme onde caiu.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -447,7 +480,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
