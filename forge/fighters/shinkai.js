@@ -1,20 +1,10 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
+import { hunter, blacks } from '../kit/hunter.js'; import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .93], browS: .42, browY: -.004, browH: 2.3, slant: .13, eye: [1.26, 1.39] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(5), skin = '#f2c3a4', white = '#ece6ee', tee = '#2c2a34', navy = '#2d2e40', SH = '#383a44', SH2 = '#454854';
-  skull(b, A, SH, skin); b.mesh(skinPart(A, armF(ex - .14)), { color: skin, mat: 1 });
-  b.mesh(body.clip((x, y, z) => min(y - .94, sx + .02 - abs(x), ny + .012 + (z < 0 ? .012 : -.012) - y)).push(() => .0035), { color: tee, th: .003, mat: 16 });
-  b.mesh(keepSide(A.pants.clip((x, y) => min(1.0 - y, y - .125))._relax(6).push((x, y) => .003 + .002 * smooth(.95, .8, y) + .005 * smooth(.3, .16, y))), { color: '#363542', th: .004, sim: { grow: (x, y) => .015 + .02 * near(y, .5, .2) + .05 * smooth(.35, .16, y), pin: (x, y) => max(smooth(.93, .97, y), .8 * smooth(.17, .135, y), .4), len: .01 } });
-  both(s => { b.strip([[[s * .07, .975, .121], [s * .076, .975, .12]], [[s * .1, .935, .112], [s * .106, .937, .109]], [[s * .128, .915, .09], [s * .132, .92, .085]]], 'hips', '#1d1c26', 5, .003); });
-  b.mesh(waist(A, .972, 1.014, .022), { color: '#6e4f43', th: .012, mat: 5 }); buckle(b, .993, .137, '#b4acb0', '#4d362f'); for (const x of [-.085, .085, -.13, .13]) loop(b, A, x, .993);
-  // open shirt, one piece from the collar down to a loose hem over the belt
-  const open = prof([.86, .15], [.95, .13], [1.1, .1], [1.3, .068], [1.42, .054], [1.5, .052]);
-  b.mesh(body.clip((x, y, z) => min(y - .885 + .05 * smooth(.06, .16, abs(x)), ex - .075 - abs(x), ny + .02 - y, z > 0 && abs(x) < .2 ? abs(x) - open(y) : 1)).push((x, y, z) => abs(x) > sx - .02 ? .009 + .010 * smooth(sx, ex - .08, abs(x)) : .015 + .010 * smooth(1.2, .9, y) + .010 * near(y, .985, .08) + (z < 0 ? .008 * near(y, .985, .10) : 0)), { color: white, th: .006, inner: '#b9b2c4', sim: { grow: (x, y) => abs(x) > sx ? .04 : .01 + .03 * smooth(1.3, 1.0, y), soft: (x, y, z) => abs(x) > sx ? .3 * smooth(sx + .09, sx + .12, abs(x)) * smooth(ex - .10, ex - .14, abs(x)) : smooth(1.26, 1.0, y) * lerp(.35, 1, smooth(-.02, .06, z)), pin: (x, y) => max(.4, smooth(ny - .03, ny, y), smooth(ex - .11, ex - .085, abs(x))) } });
-  both((s, n) => { rolled(b, { [`ut${n}`]: 1 }, ex - .115, ex - .038, J['fo' + n], s, [[-.1, .05], [0, .072], [.5, .075], [.95, .072], [1, .064], [.96, .05]], '#f5f0f6');
-    collar(b, 'chest', '#f5f0f6', t => { const u = (t + 1) / 2, a = lerp(178, 38, u) * DEG, S = Math.sin(a) * s, C = Math.cos(a), h = .05 + .012 * smooth(.55, 1, u); return [[S * .072, ny - .005 - .05 * smooth(.5, 1, u), C * .066 + .012 + .02 * smooth(.6, 1, u)], [S * (.079 + .02 * u) + s * .03 * smooth(.6, 1, u), ny - .005 + h - .075 * smooth(.5, 1, u), C * .078 + .008 + .034 * smooth(.6, 1, u)]]; }, 14, .004, 5); });
-  boots(b, A, { color: '#ebe4ea', sole: '#1c1a22', top: .175, off: .006, strap: '#26232d' });
-  b.mesh(body.clip((x, y, z) => min(y - 1.3, sx + .095 - abs(x), ny + .012 - y + abs(x) * .1, z > -.01 ? abs(x) - .092 : 1)).push(x => .034 + .016 * smooth(sx - .02, sx + .06, abs(x))), { color: navy, th: .006, inner: '#191922', sim: { mat: 10, grow: () => .03, pin: (x, y) => max(.2, smooth(1.42, 1.47, y)), soft: (x, y) => .75 * max(smooth(sx + .01, sx + .08, abs(x)), smooth(1.38, 1.31, y)) } });
-  collar(b, 'chest', navy, t => { const a = (180 - 146 * t) * DEG, f = abs(t), S = Math.sin(a), C = Math.cos(a), pt = smooth(.55, .92, f) * (1 - .55 * smooth(.92, 1, f)); return [[S * .092, ny + .012 - .055 * f, C * .084 + .006], [S * (.15 + .11 * pt), ny + .098 - .050 * smooth(.25, .6, f) + .045 * pt - .05 * smooth(.9, 1, f), C * .13 + .012 + .02 * pt]]; }, 40, .007, 5);
+  skull(b, A, SH, skin, .084);
+  // long coat: tall collar, wide lapels, buttoned vest, tails that fall lower behind
+  const coat = hunter(b, A, blacks('#3f6fe0', .058), skin, { seed: 3, sleeve: 'long', open: prof([.94, .066], [1.08, .048], [1.2, .054], [1.32, .064], [1.42, .066], [1.5, .064]), collar: 'tall', gap: 38, boot: .37, lapel: { y0: 1.10, y1: 1.360, w: .078 }, buttons: 1, skirt: { front: 21, back: 180, len: .60, flare: .16, tail: q => .13 * smooth(.35, 1, q) } });
   hairFit(b, A.fm.k, () => {
     cap(b, SH, 1.75);
     lay(b, SH, SH2, [[96, 12, 52, .041, .70, .014], [74, 12, 60, .046, .92, .026], [50, 11, 62, .048, .95, .038]], { seed: 11, k: 1.16, swirl: 22, tilt: 18 }); // sides and nape fall, only the crown stands
@@ -22,6 +12,6 @@ export default () => {
     forelock(b, SH, SH2, [[-80, -.130, 1.600, .036, .02], [-56, -.108, 1.634, .044, .05], [-32, -.066, 1.622, .046, .065], [-8, -.020, 1.640, .048, .08], [14, .022, 1.604, .046, .08, .01], [38, .072, 1.630, .046, .065], [60, .112, 1.632, .044, .05], [80, .130, 1.596, .036, .02]]);
     lower(b, 0.72);
   });
-  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, legScale: 1.1, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
-    cloth: [{ name: 'cape', cols: 17, rows: 15, pinRows: 3, colorOut: navy, colorIn: '#191922', drag: .982, grav: 6.4, body: 1.14, wind: 1.1, bone: 'chest', pleat: 9, amp: .022, rest: (u, v) => { const a = lerp(146, -146, u) * DEG, e = abs(u - .5) * 2, S = Math.sin(a), C = -Math.cos(a), s = .2, k = min(1, v / s), d = max(0, v - s) / (1 - s), out = lerp(.088, sx + .085, k), L = 1.02 + .17 * smooth(.5, .9, e) - .22 * smooth(.88, 1, e); return V(S * (out + .34 * d), ny + .02 - .02 * k - L * d, C * (lerp(.082, .150, k) + .24 * d) - .004); } }] };
+  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, legScale: 1.6, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
+    cloth: coat.cloth, folds: coat.folds };
 };

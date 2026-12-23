@@ -128,4 +128,6 @@ FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 
 ## Créditos
 
+O corte do casaco dos três heróis tem como referência visual "Hunter Set | Bloodborne", de vishnevsky.yaroslav no Sketchfab (CC BY-NC 4.0). Nenhuma malha ou textura desse modelo está no jogo: as peças são cortadas em `forge/kit/hunter.js`.
+
 A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
