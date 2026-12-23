@@ -43,6 +43,6 @@ export class Camp extends Hunt {
   /** another of the team leads the next hunt */
   swap() { const g = this.g, T = g.setup.team, i = T.indexOf(g.player.id), id = T[(i + 1) % T.length], at = g.player.pos.clone(), yaw = g.player.yaw, stats = g.player.stats, energy = g.player.energy; this.guard?.(); this.guard = null; g.mkPlayer(id, g.figs[id]); const P = g.player; P.stats = stats; P.energy = energy; P.pos.copy(at); P.yaw = yaw; this.roam(); g.hud.hero(id); g.hud.cutin(id, HEROES[id].name); g.fx.ring(P.pal.a, at, .3, 3, .5); }
   go(id) { const g = this.g; this.to = id; this.end({ hold: .5 }); g.audio.ui(1); g.audio.bell(); }
-  next() { const R = this.g.huntRoutes[this.to]; return { ...R, walked: 1, retry: `Try again from ${CASES.find(c => c.id === this.to).name}` }; }
+  next() { const R = this.routes[this.to]; return { ...R, walked: 1, retry: `Try again from ${CASES.find(c => c.id === this.to).name}` }; }
   won() { }
 }

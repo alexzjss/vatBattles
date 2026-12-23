@@ -58,12 +58,12 @@ export class HudsonWoods extends Hunt {
     this.brood?.step(dt); if (this.brood) this.k = this.brood.live / T().brood.most;
     if (this.mode === 'fight') { if (B.st === 'broken' && B.brokenLeft) { B.brokenLeft = 0; B.t = Math.max(0, B.T.brokenFor - T().tree); B.execReady = false; } if ((this.nextCall -= dt) < 0 && !g.cine) { this.nextCall = T().brood.every; this.call_(1); } return; }
     // sealing: the thing is under the bones, and its young come out for whoever kneels there
-    this.away(); if ((this.nextCall -= dt) < 0) { this.nextCall = 5.5; this.call_(1); } if (Math.random() < dt * 8) g.fx.puff(NEST.clone().add(V(rand(-.8, .8), .2, rand(-.8, .8))), '#3a2a22', 1, .9, .8, 1.4); if ((this.quake = (this.quake || 3) - dt) < 0) { this.quake = 3.5; g.shake(.25); g.audio.tone(70, 40, 1, .25, 'sawtooth', { a: .1, wet: .5 }); }
+    this.away(); if ((this.nextCall -= dt) < 0) { this.nextCall = 7.5; this.call_(1); } if (Math.random() < dt * 8) g.fx.puff(NEST.clone().add(V(rand(-.8, .8), .2, rand(-.8, .8))), '#3a2a22', 1, .9, .8, 1.4); if ((this.quake = (this.quake || 3) - dt) < 0) { this.quake = 3.5; g.shake(.25); g.audio.tone(70, 40, 1, .25, 'sawtooth', { a: .1, wet: .5 }); }
   }
   /** beaten, it drags itself home. It will heal there unless the nest is closed */
   won() {
     const g = this.g, B = this.B; if (this.mode !== 'fight') return; this.mode = 'seal'; B.dead = false; B.execReady = false; this.away(); B.fig.group.visible = false; this.boss_ = 0; this.solo = true; g.audio.music(1);
-    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); this.nextCall = 4; this.label = 'Salt'; this.k = 0; this.text = '0 of 4'; this.lines([['', 'It went back into the nest. It will be whole again by dawn.', 2.6], ['', 'Salt all round it. Then the seal.', 2.4]]);
+    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); g.player.hp = Math.min(100, g.player.hp + 30); this.nextCall = 6; this.label = 'Salt'; this.k = 0; this.text = '0 of 4'; this.lines([['', 'It went back into the nest. It will be whole again by dawn.', 2.6], ['', 'Salt all round it. Then the seal.', 2.4]]);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .8, at = NEST.clone().add(V(Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5)); const s = this.spot({ at, r: 1.3, h: 1.3, label: 'Pour salt', go: () => { this.spots.splice(this.spots.indexOf(s), 1); this.pour(at, a); } }); }
   }
   pour(at, a) {

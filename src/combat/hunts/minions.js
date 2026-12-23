@@ -25,5 +25,5 @@ export class Brood {
     }
   }
   render(dt) { for (const m of this.all) { if (m.st === 'out') continue; const c = Math.cos(m.yaw), s = Math.sin(m.yaw), v = m.vel, pose = m.an.update(dt, v.x * c - v.z * s, v.x * s + v.z * c, 5), R = m.fig.rig; R.pos.copy(m.pos); R.pos.y = m.st === 'rise' ? -1.2 * (1 - smooth(0, .65, m.t)) : m.st === 'leap' ? Math.sin(clamp(m.t / .45) * Math.PI) * .7 : 0; R.yaw = m.yaw; m.fig.act = m.st !== 'run'; m.fig.rdt = this.g.rdt; m.fig.still = this.g.freeze > 0; m.fig.update(dt, pose); } }
-  dispose() { for (const m of this.all) { if (m.thing) this.g.things.drop(m.thing); m.st = 'out'; m.fig.group.visible = false; m.fig.u.uDissolve.value = 0; if (this.o.make) this.g.scene.remove(m.fig.group); } }
+  dispose() { for (const m of this.all) { if (m.thing) this.g.things.drop(m.thing); m.st = 'out'; m.fig.group.visible = false; m.fig.u.uDissolve.value = 0; this.g.scene.remove(m.fig.group); } }
 }

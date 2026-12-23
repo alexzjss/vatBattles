@@ -118,6 +118,12 @@ O exemplo é a Besta de Kansas.
 - `ult`, em `bosses.js`, troca a cena do supremo (`src/combat/colossus.js`).
 - No cenário, `far` é até onde a câmera pode ir e `leave()` desfaz o que ele mudou nos valores comuns. `src/world/throng.js` desenha uma multidão ao longe em uma só chamada.
 
+## Criaturas sem Blender
+
+`forge/creatures.mjs` monta humanoides (Wendigo, Frogman, Cavaleiro) direto no esqueleto dos lutadores, com formas simples, como o boneco. Eles usam os clipes, as quedas e os arremessos de qualquer chefe.
+
+O que não tem forma de gente é um `Creature` (`src/characters/hunts/creature.js`): o corpo é feito em código, responde aos nomes de um lutador (`rig.world`, `rig.vol`) e se move lendo o estado do chefe em `animate()`. No registro: `figure`, `own: BODY` e clipes `stills({ golpe: duração })`, só para marcar o tempo (`src/combat/hunts/kit.js`).
+
 ## Vários inimigos
 
 `src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.

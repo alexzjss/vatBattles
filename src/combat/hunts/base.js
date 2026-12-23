@@ -44,7 +44,7 @@ export class Hunt {
     if (this.mute > 0 && (this.mute -= dt) <= 0) g.hud.talk(); if (!(this.mute > 0) && this.lines_.length) { const [who, line, s = 3] = this.lines_.shift(); this.say(who, line, s); }
     if (this.shotT > 0 && (this.shotT -= dt) <= 0) { this.shotT = 0; g.cine = false; g.hud.cine(false); g.input.flush(); this.camYaw = g.camYaw; }
     this.marks(dt); this.nearNow = g.cine ? null : this.near(); this.run?.(dt); if (g.over) return;
-    this.prompt = this.nearNow ? (this.roaming ? 'light|' : 'heavy|') + (typeof this.nearNow.label === 'function' ? this.nearNow.label() : this.nearNow.label) : null;
+    this.prompt = this.nearNow ? (this.roaming ? 'light|' : 'heavy|') + (typeof this.nearNow.label === 'function' ? this.nearNow.label() : this.nearNow.label) : this.hint?.() ?? null;
     if (this.roaming) { P.alt = 0; if (!(this.stepT > 0) && Math.hypot(P.vel.x, P.vel.z) > 1.5) { this.stepT = .38; g.audio.noise(.06, .05, 1400, 420, { Q: .8 }); } else this.stepT -= dt; }
   }
   cam() {
@@ -61,7 +61,7 @@ export class Hunt {
   }
   frame(dt) { const g = this.g, t = this.et += dt, o = this.out, T = o.hold ?? 4.2; this.closing?.(dt, t); if (t > .8 && o.line && !this.outDone.l) { this.outDone.l = 1; g.hud.talk(this.hero(), o.line); } if (t > T && !this.outDone.d) { this.outDone.d = 1; g.hud.talk(); g.hud.dark(true); } return t > T + 1; }
   /** every hunt but the last goes back to the camp */
-  next() { return { boss: 'hunts', arena: 'camp', task: this.g.huntCamp, walked: 1, mark: null }; }
+  next() { return { boss: 'hunts', arena: 'camp', task: this.campTask, walked: 1, mark: null }; }
   /** a creature that dies in the middle of a fight by the task, not by the bar */
   fail(title, line) { const g = this.g; if (g.over) return; this.lesson = [title, line]; this.reached = this.B.C.phases[0][1]; g.over = 'lose'; g.endT = 0; g.clearHazards(); g.audio.music(-1); g.audio.bell(); g.audio.sting('lose'); }
   dispose() { this.guard?.(); this.guard = null; for (const o of this.own) this.g.scene.remove(o); this.own.length = 0; this.g.hud.talk(); this.g.hud.clue(); this.g.hud.cine(false); this.g.post && (this.g.post.fx.dark = 0); this.g.hud.kk = null; }

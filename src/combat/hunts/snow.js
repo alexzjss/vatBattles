@@ -37,6 +37,7 @@ export class SnowHunt extends Hunt {
     if (this.stone && I?.buffered('grab') && !this.g.cine && ['move', 'dodge', 'attack', 'parry'].includes(this.g.player.st)) { I.consume('grab'); this.throw_(); return true; }
     return super.use(I);
   }
+  hint() { return this.stone && this.B.pos.distanceTo(this.g.player.pos) < 14 ? 'grab|Throw the cold stone' : null; }
   throw_() {
     const g = this.g, P = g.player, B = this.B; this.stone = false; const from = P.chest(), to = B.gone ? from.clone().addScaledVector(yawDir(P.yaw), 14) : null; P.yaw = Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); P.toMove(); P.an.play(P.clips.heavy || P.clips.l1, { rate: 1.7 }); g.audio.swing(1);
     const w = g.fx.orb(ICEPAL), p = from.clone(); let t = 0; g.addHaz({ friendly: 1, step: dt => { t += dt; const aim = to || B.rig.world('chest'), d = aim.clone().sub(p), L = d.length(); p.addScaledVector(d.normalize(), Math.min(L, 24 * dt)); w.set(p, .34, 1); if (Math.random() < dt * 40) g.fx.glass(p, ICEPAL, 1, 2); if (!B.gone && L < .9) { this.freeze_(); return false; } return t < 1.4; }, end: () => w.end() });
@@ -60,7 +61,6 @@ export class SnowHunt extends Hunt {
     this.once('in', 0, () => this.begin()); tickClue(this, dt); const g = this.g, P = g.player, B = this.B, f = g.fx; if (this.mode === 'look') return this.away();
     this.spent?.forEach((t, i) => { if (t > 0 && (this.spent[i] = t - dt) <= 0) g.arena.ores[i].visible = true; });
     this.frost = B.chillT; this.k = this.frost > 0 ? this.frost / T().frost : 0; this.label = 'Frost 冷'; this.text = this.frost > 0 ? 'Strike the chest' : this.stone ? 'Grab: throw it' : 'Take a blue stone';
-    this.prompt ||= this.stone && B.pos.distanceTo(P.pos) < 14 ? 'grab|Throw the cold stone' : null;
     if (this.frost > 0 && Math.random() < dt * 24) f.nrm.emit({ p: B.rig.world(pick(['chest', 'hips', 'haL', 'haR', 'head'])), v: V(rand(-.3, .3), rand(-.2, .4), rand(-.3, .3)), life: rand(.5, .9), s: rand(.08, .2), c: '#cfeeff', t: 1 });
     // the troop comes by itself as well, and so does the herd
     if ((this.troopT -= dt) < 0) { this.troopT = T().troopEvery; this.troop(); if (this.herdT > 50) this.herdT = T().herdEvery * .5; } if (this.herdT < 50 && (this.herdT -= dt) < 0 && !(this.waves > 0)) { this.herdT = T().herdEvery; this.herd(); }

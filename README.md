@@ -66,6 +66,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -498,6 +499,25 @@ Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da pla
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
+### The Hunts
+
+O capítulo `hunts` é um acampamento de caçadores. No mural há seis casos; o herói anda até uma folha, lê (golpe leve) e parte (de novo). Os cinco primeiros em qualquer ordem, o último depois deles. O progresso fica salvo (`localStorage`, chave `vat-hunts`) até a tempestade cair; aí o mural é limpo e o capítulo fica vencido. Com um time, a outra barraca troca quem vai na frente, e todos descansam no acampamento. Perder oferece recomeçar da caçada (no Hudson, também do rio; na tempestade, também do voo, na mesma sessão).
+
+Cada caçada tem um lugar, pistas (andando, com o golpe leve) e uma criatura. Na luta, o golpe pesado mexe no que estiver perto (marcado em dourado).
+
+| Caso | O que se faz |
+| --- | --- |
+| Wendigo e Serpente do Hudson | Ler os rastros e atravessar para o Reino das Trevas (preto e branco, a água parada), onde a trilha leva ao ninho. O Wendigo chama as crias; o golpe nas costelas (vermelho) pode prendê-lo num tronco morto. Vencido, volta ao ninho: quatro montes de sal e o selo 封. No rio, a Serpente, com o Cavaleiro Sem Cabeça ao lado (2º parceiro). Ela pode morrer, ou ser salva quebrando as três estacas que seguram a fábrica |
+| Mina de Hemlock | Expulsar o Squonk (três vezes), que chora: nas poças a tristeza enche até o herói dormir. Depois levar o ovo ao ninho com o Thunderbird atacando; um golpe derruba o ovo. Balas não o afetam. Ninguém morre |
+| Frogman | Quatro tablados sobre a água. Quando ela zumbe, suba num deles; aparar a vara enquanto ele está na água devolve a descarga. Três casulos para abrir, sacos de sangue com girinos |
+| Piasa | As escamas seguram a lâmina. Acenda os dois para-raios e atire através deles (com o rifle de caça montado, ou o do Mikhail) enquanto o Piasa cruza por trás: ele cai e fica vulnerável. Ele derruba a torre |
+| Wendigo Primordial | Pegue uma pedra azul (golpe pesado) e jogue (agarrão): 冷 abre o peito. O frio das skills também serve. A Tropa do Shogun cruza em três ondas de seis (fique entre as faixas) e os bisões só não passam atrás das rochas, e atropelam o chefe |
+| Thunderbird corrompido | Na vila, o olho abre quando ele cambaleia (apare o último golpe); os raios derrubam as caixas d'água. A meia vida o Thunderbird dourado da mina volta e leva o herói: desviar dos anéis vermelhos, aparar o mergulho no anel e cravar três vezes no olho |
+
+Atalho para testar uma etapa: `play.html?hunt=hudson&hero=thomas` (`camp`, `hudson`, `mine`, `swamp`, `piasa`, `snow`, `storm`; `team=thomas,mikhail`; `reset=1` limpa o mural). Vale também no jogo publicado.
+
+Código em `src/combat/hunts/` (uma `task` por caçada sobre `base.js`; as entradas de `BOSSES` em `index.js`), cenários em `src/world/hunts/`, corpos feitos em código em `src/characters/hunts/`, e os humanoides em `forge/creatures.mjs` (`node forge/creatures.mjs`, sem Blender). Números em `TUNE.hunts`.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -530,7 +550,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos. `HUNT=mine node tools/play.mjs tools/hunts.mjs` abre uma etapa das Caçadas.
 
 ## Créditos
 
