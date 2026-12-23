@@ -39,11 +39,12 @@ Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com 
 
 ### Skills próprias
 
-`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há três tipos:
+`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há quatro tipos:
 
 - **Golpe**: tem `art`, no mesmo formato de `src/combat/arts.js`, mais `pal` (cores próprias), `tick` (efeito a cada passo) e `chill` num acerto (congela).
 - **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
 - **Passo**: tem `dist`, `gone`, `safe` e `next`.
+- **Feixe**: tem `ray`, um raio que se carrega, mira e arrasta. Cada campo está explicado no começo de `src/combat/ray.js`.
 
 `quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença. `cool` é a espera, em segundos, até usar de novo; `once: 1` limita a um uso por combate.
 
@@ -71,6 +72,14 @@ Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(â
 
 Uma batalha pode continuar em outro lugar, com outro chefe: `next()` da `task` devolve `{ boss, arena, drop }` e `Game.shift()` faz a troca, mantendo vida, energia e tempo. Os outros chefes da batalha vão em `then`, para carregarem junto. O exemplo é `src/combat/azazel.js`.
 
+A batalha dos dragões tem três arquivos: `src/combat/trent.js` (a ponte, e os golpes de Trent), `src/combat/sky.js` (no ar) e `src/combat/keep.js` (as ruínas, com Cronos). Os cenários são `src/world/bridge.js`, `heights.js` e `keep.js`. `fighters/trentface` é o Trent sem o elmo, da mesma receita, e só aparece no fim. Uma `task` com `ult()` recebe o botão do supremo antes do herói; é assim que os quatro são chamados. `entering` diz se a entrada ainda corre, para quem dirige a câmera a luta toda. `breath: [de, até]`, num golpe, é o tempo em que ele enche os pulmões; `volley()` põe flechas no ar e as solta uma a uma. `src/characters/wyrm.js` é o Dragão Negro provisório: o corpo do Charlie em outra cor.
+
+Herói montado: `saddle(P, dragão, passo)`, em `src/combat/mount.js`, prende um `Player` à sela, troca o passo dele pelo da `task` e deixa os clipes tocarem só da cintura para cima; `unseat(P)` desfaz. A luta aérea inteira está em `src/combat/sky.js`, com os números em `TUNE.sky`, e o cenário em `src/world/heights.js`. `keys`, na `task`, troca a lista de botões da tela.
+
+Neve no chão: material 21 em `cel.js`. `dust`, no cenário, dá a cor da poeira que os golpes levantam.
+
+Splash a partir do modelo: em `lab.html`, `paint('#000000')` e `paint('#303030')` devolvem o mesmo instante em dois fundos, e a diferença entre eles é a transparência.
+
 Golpes com efeitos próprios usam `cues: [[tempo, (chefe, jogo) => ...]]`, sem mexer em `boss.js`.
 
 O terno do Azazel é o casaco de `hunter()` com `suit: 1`: mangas justas, calça reta e sapato. `veil`, em `face`, pinta a sombra do chapéu no rosto.
@@ -83,11 +92,21 @@ Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao o
 
 Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
 
+Caminhada antes da batalha: um arquivo em `src/world/roads/` e uma linha em `ROADS` (`roads/index.js`), com o id do chefe como chave. A classe é `walk(Cenário)`, que herda o céu, a luz e as cores da arena. `trail()` descreve o caminho (`mid`, `half`, recuos em `nooks`, obstáculos em `solids`, subida em `rise`), `things(T)` lista os objetos com nome, texto e dica, e `lay(add, R, T)` monta o cenário. `pass(P, g, dt)` roda enquanto o herói anda e `live(dt)` a cada quadro. A estrada vai de z = 56 a z = -48. As dicas repetem as de `lose`, em `bosses.js`: mude nos dois lugares.
+
 Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
 
 A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a mais de uma batalha. Com o sabre: `shadeClips` e a guarda `SH` (`src/anim/shadeClips.js`). Sem ele: `fig.steel(false)` e a guarda `SHB`. `seal(id)` na `task` recusa uma skill (devolve o motivo) e `fizzle(id)` mostra a recusa; `dark: 1` no registro troca fogo e faíscas por fuligem. Fogo de cenário: `tongues()`, em `src/world/parlor.js`.
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
+
+Trecho de exploração: `src/world/prison.js` e `src/combat/prison.js`. `use()` da `task` recebe o golpe pesado antes do jogador (alavancas, tochas). `ROOMS` são os andares em que o herói sai da escada e anda livre. `check()` grava o ponto de retorno. No registro do chefe, `shade: 1` desenha a figura emprestada só como vulto e `art` diz a pasta das imagens dela em `fighters/`.
+
+Tochas que iluminam a pedra: `Torches` (`src/world/torch.js`). O vulto que ronda e ataca do escuro é `Haunt` (`src/combat/haunt.js`), classe base das duas partes da prisão. Investida em linha reta que o cenário pode parar: `X09` (`src/combat/x09.js`) com `snares` e `crosses()` de `src/world/den.js`.
+
+A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `shade` com `fig.steel(false)` e os clipes de `src/anim/gripClips.js`. Cair e voltar pela escada fica em `Brink.fell` e `Brink.climb`, com o cenário `src/world/abyss.js`.
+
+A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
 ## Corpo próprio e criatura colossal
 

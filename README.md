@@ -61,9 +61,11 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
-| The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
-| The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| The Beast of Kansas | até 3 | Duas partes prontas: a Besta gigante no porto, o sofrimento, a queda da cidade e a coluna |
+| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
+| Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
+| Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
+| Duel | The Beast of Kansas | até 3 | Duas partes prontas: a Besta gigante no porto, o sofrimento, a queda da cidade e a coluna |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -88,7 +90,7 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Um chefe que aprende
 
-Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Slash, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
+Repetir demais o mesmo golpe (a sequência leve inteira conta como um) faz o chefe reconhecê-lo: ele bloqueia ou dá um passo para o lado e responde na hora. Quanto mais avançada a luta, menos repetições ele deixa passar. Trocar de golpe faz ele esquecer, e cada golpe diferente entre os quatro últimos causa um pouco mais de dano. Montado no Charlie, o Trovão Branco não lê nada: os golpes caem no dragão, que não apara.
 
 ### O último fôlego
 
@@ -148,25 +150,27 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance |
-| Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata |
-| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável |
-| Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo |
-| Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial |
-| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
-| Thunder Step, Raijin Circle, Raijin Lance | 35 | Os especiais do estilo dele |
+| Lâmina de Indra | 40 | 16 s com uma lâmina elétrica: mais dano e alcance, e cada golpe pesado chama um raio do céu |
+| Manto da Tempestade | 35 | 14 s de corrida e golpes mais rápidos, esquiva mais barata. Cada esquiva deixa um duplo elétrico que estoura se o chefe chegar perto |
+| Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável. Atravessar o chefe o corta |
+| Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo. Desviar no último instante ou aparar com perfeição responde com um raio e soma 1,5 s |
+| Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com 3, aperte de novo para a **Descarga**: tudo explode em volta dele |
+| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
+| Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
+| Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de aura dourada em seis cortes rápidos.
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um feixe mirável, carregado nas duas mãos; Azrael é uma lâmina de aura dourada em seis cortes rápidos, e apertar golpe leve soma até 4 antes do último.
 
 **Thomas** (começa com as três primeiras)
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Chute Doentio | 32 | Chute brutal. Soma 1 de Doença |
-| Inconsciência | 45 | 12 s de golpes bem mais fortes |
-| Esquiva Doentia | 12 | Salto muito rápido. Soma 1 de Doença |
-| Suplex | 28 | Agarra e crava no chão. Soma 1 de Doença |
-| Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
+| Chute Doentio | 32 | Chute brutal, 12% mais forte por estágio de Doença, que passa a doença para o chefe por 6 s. Soma 1 de Doença |
+| Inconsciência | 45 | 12 s de golpes bem mais fortes, e apanhar não o interrompe |
+| Esquiva Doentia | 12 | Salto muito rápido que deixa uma poça ácida e infecta o chefe se passar por ele. Soma 1 de Doença |
+| Suplex | 28 | Agarra e crava no chão. Golpe leve na queda emenda outro, até 3. Cada um soma 1 de Doença |
+| Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
 | Soco da Dualidade | 55 | O mesmo do Shinkai |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
@@ -175,21 +179,25 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 
 | Skill | Aura | Efeito |
 |---|---|---|
-| Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
-| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
-| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 28 | Um giro que solta um redemoinho e o carrega |
-| Tentáculo de Vento | 30 | Três chicotadas de vento a até 4 m |
-| Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
-| Canhão de Aura | 35 | Esfera de aura disparada de longe |
-| Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
-| Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
+| Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. A sombra que fica morde o chefe. Atravessar um golpe abre a riposta |
+| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte. Cada golpe planta uma semente; aperte de novo, ou espere acabar, e todas estouram |
+| Lâmina de Vento | 25 | Lâmina atirada que persegue o chefe e volta: corta na ida e na volta |
+| Corrente de Vento | 28 | Um giro que solta um redemoinho. O direcional guia o redemoinho e quem ele carrega |
+| Tentáculo de Vento | 30 | Três chicotadas de vento a até 6 m; a última puxa o chefe para perto |
+| Canhão de Aura | 35 | Feixe mirável de aura. Quanto mais carregado, mais longo, grosso e forte |
+| Canhão de Aura Gélido | 60 | Salta e, do ar, dispara um feixe mirável que congela. O gelo que ele deixa no chão estoura no fim |
+| Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto. Aperte de novo para fechá-lo: puxa o chefe ao centro e o lança |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
+| Wakaze: Estilo Criogênico (supremo) | 100 | O mesmo Wakaze, feito de gelo: um pouco menos de dano, e o chefe sai congelado por 12 s. Escolha um dos dois em Equipment |
 
 Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de Tornado (20).
 
-- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
-- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere de novo no caminho. Volta em 6 s.
+- **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro, e o vento corta o chefe de volta. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
+- **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere mais três vezes onde parar. Volta em 6 s.
+
+**Feixes miráveis** (Raijin Lance, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
+
+**Supremos:** quando aparecer "Now", aperte golpe leve, pesado ou supremo para um final mais forte. Apertar pouco antes da hora perde a chance.
 
 **Congelado** dura 7 s: o chefe anda e ataca mais devagar. Os números estão em `src/combat/skillset.js`.
 
@@ -258,9 +266,48 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 
 Quem perde recomeça da parte em que caiu.
 
+### Battle of the Dragons
+
+**Parte 1, a ponte.** Trent é o Trovão Branco de capacete negro, e a respiração do capacete dita a luta. A barra Breath mostra o ar que ele tem.
+
+- **Respiração longa**: a barra fica vermelha e sobe, e o próximo golpe é o corte pesado. Um golpe pesado nessa hora corta a respiração e o deixa tonto. Também dá para aparar o corte.
+- **Três cortes**: o último abre a riposta se for aparado. Da segunda fase em diante, ele solta uma flecha.
+- **Flechas de energia**: ficam no ar, brilham em dourado e saem uma a uma. Aparada, a flecha volta nele. Na última fase elas cercam o herói.
+- **Círculos vermelhos**: flechas que caem do céu, ou o sabre cravado no chão. Só esquivando.
+
+A 30% de vida ele invoca o Dragão Negro, e o herói chama Charlie, o Dragão Branco.
+
+**Parte 2, no céu.** O herói monta Charlie e Trent luta de cima do Dragão Negro.
+
+| Botão | No ar |
+|---|---|
+| Mover | Voa para os lados, para cima e para baixo |
+| Leve (segure) | Raios de Charlie |
+| Pesado (segure e solte) | Sopro carregado |
+| Esquiva | Giro no eixo, gasta estamina |
+| Parry | Apara mordida, bolas de fogo e flechas; o que foi aparado volta |
+| Supremo (energia cheia) | Sopro conjunto do herói e de Charlie |
+
+- **Mordida**: ele se ergue e brilha. Aparada, abre a guarda: o golpe leve ou pesado leva o herói até ele, com a própria arma.
+- **Sopro em cone**: a barra Fire enche enquanto ele puxa o ar. Um sopro carregado nessa hora o interrompe. Depois, voe para longe do fogo ou gire através dele.
+- **Rasante**: ele some, e uma linha vermelha cruza o herói. Gire quando o anel fechar e ele passa direto, aberto.
+- **Flechas** de Trent na segunda fase, **colunas de raios** na terceira.
+
+No fim da barra, acerte o golpe pesado quando o anel fechar. Errar devolve um pouco de vida a ele. Quem perde no céu recomeça do céu.
+
+**De volta às ruínas.** Trent luta com uma defesa emprestada por Cronos, que ajuda do alto de uma torre e não pode ser atingido.
+
+- **Defesa**: enquanto a barra `Defence` está de pé, ele quase não sente os golpes e nada o derruba. Golpes, parries e a respiração quebrada a desgastam.
+- **Os quatro juntos**: com a barra no fim, o botão do supremo chama os outros três heróis. É um anel para cada um, com o botão dele: Kaiser pesado, Mikhail leve, Thomas esquiva, Shinkai parry. Acertando os quatro, a defesa quebra e Trent fica aberto por 15 s. Errando um, a barra volta a 45%.
+- **Rachaduras**: linhas vermelhas correm pelo chão e depois se abrem.
+- **Vultos** (segunda fase em diante): saem da neve e agarram. Um golpe desfaz cada um, e o parry também. Preso, aperte sem parar antes do corte de Trent.
+- **Onda de luz** (terceira fase): sai da torre. Passe por ela com a esquiva, ou a tela fica branca por um instante.
+
+No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrota. Quem perde pode recomeçar da última parte ou da fase em que caiu.
+
 ### The House in Kansas
 
-**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
 
 **Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
 
@@ -282,13 +329,28 @@ Quem perde recomeça da parte em que caiu.
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
+## Caminhadas
+
+Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
+
+| Antes de | Caminho | O que se vê |
+|---|---|---|
+| Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
+| Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
+| White Thunder | The Nest of Charlie | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
+| Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
+| Guardian | The Ferryman's Quay | A caverna das almas na pedra, as moedas e o barco vazio |
+| Cronos jovem | The Avenue | A avenida em ruínas, com a fenda abrindo no céu |
+| The One | The Streets With Eyes | Becos vigiados, alto-falantes e janelas que se apagam quando você chega |
+| Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
+
 ## Chefes
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
 | Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Os golpes ferem Slash primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
 ### Ritual of Ouroboros
 
@@ -377,6 +439,38 @@ A Besta é grande demais para caber no cais: fica do lado de fora e avança com 
 
 O supremo dos três heróis tem uma cena própria contra ela.
 
+### The Buried Prison
+
+São três partes: a descida, o Módulo T e a Sombra do Mal.
+
+**Parte 1, a descida.** O golpe pesado faz tudo: puxa alavancas, pega objetos, acende tochas.
+
+- **Três símbolos:** no fundo de três celas há um símbolo com um, dois ou três riscos. Os riscos dizem em que ordem puxar as alavancas do portão. A ordem muda a cada partida.
+- **Câmara de tortura:** cada alavanca acende ou apaga a própria lâmpada e as vizinhas. O portão abre com as três acesas. A uma delas falta o cabo, que está na dama de ferro.
+- **Escuridão:** longe do fogo a barra Darkness enche e ele ataca. Uma tocha acesa o afasta, mas dura 26 s.
+- **O vulto:** quando os olhos piscarem em dourado, apare, ou bata nele quando chegar.
+
+**Parte 2, Módulo T.** Primeiro ele ataca das sombras: cada investida devolvida quebra uma das três algemas. Depois ele se transforma na besta cinza.
+
+- **Investida:** uma linha no chão segue você e depois para. Se houver uma corrente no caminho, a linha fica dourada: deixe ele correr. A corrente o derruba e abre a execução. Uma corrente quebrada volta depois de 15 s.
+- **Sem corrente no caminho,** ele bate de cabeça na parede, arromba a cela e fica tonto por um instante.
+- **Garras** podem ser aparadas; o salto e a cauda, só esquivados. A pedra que ele atira volta nele se for aparada.
+- **Rugido:** uma onda e círculos vermelhos no chão. Na última fase ele investe três vezes seguidas.
+
+A 10% da vida ele não morre: a energia vermelha da Besta de Kansas toma conta dele e ele foge pelo poço.
+
+**Parte 3, Sombra do Mal.** O elevador desce até uma plataforma suspensa por correntes, e a ponte se recolhe. Ela luta sem o sabre e sem barreira.
+
+- **Borda aberta:** quem cai agarra a escada e sobe de volta, e perde vida. A queda nunca mata.
+- **Chute:** arremessa. Fique com o meio da plataforma nas suas costas, ou apare.
+- **Agarrão:** esquive quando o anel fechar. Se ela pegar seu pescoço, aperte o golpe leve sem parar antes que ela solte você no abismo.
+- **Hammer of Thor:** ela salta e cai com os dois punhos. Saia do círculo e bata enquanto ela está curvada.
+- **Fase 2:** o anel externo da plataforma desaba. **Fase 3:** ela ataca de três lados seguidos.
+
+No fim ela desaparece, como em Kansas.
+
+Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da plataforma, conforme onde caiu.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -391,6 +485,8 @@ O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 | `fighters/` | Um diretório por personagem: `fighter.json`, `model.glb`, `folds.webp`, `splash.webp`, `face.webp` |
 | `forge/` | A oficina que fabrica os modelos. Não vai para o jogo |
 | `src/render/` | Cel shader, sombras e pós-processamento |
+| `src/combat/journey.js`, `src/world/walk.js`, `src/world/roads/` | Caminhadas antes das batalhas: pistas, câmera e um arquivo por estrada |
+| `src/world/vista.js`, `src/world/kit.js` | Fundos grandiosos das arenas e as peças para montá-los |
 | `src/vfx/`, `src/world/`, `src/ui/`, `src/core/` | Efeitos, arena, interface, entrada e áudio |
 
 `lab.html` mostra modelos e poses: `lab.html?items=shinkai:idle:0:20,cronos:A:0:0&d=5`.
@@ -409,7 +505,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

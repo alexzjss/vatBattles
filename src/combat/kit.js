@@ -9,7 +9,7 @@ import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/prop
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
-  resetKit() { this.wind = 0; this.gunCool = 0; this.hookCool = 0; this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
+  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.gunCool = 0; this.hookCool = 0; this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
   get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
@@ -22,9 +22,10 @@ export const Kit = {
 
   // ---- slots ----
   kitKeys(I, S) {
-    if (this.st === 'aim') return this.aimKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
+    if (this.st === 'aim') return this.aimKeys(I); if (this.st === 'beam') return this.rayKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
       const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Empty slot', '#d9cfc4', 1); g.audio.ui(2); return false; }
+      if (this.recast(id)) { I.consume('slot' + i); return true; }
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
@@ -37,7 +38,7 @@ export const Kit = {
     const g = this.g, f = g.fx, B = g.boss, IN = .08, OUT = .30; this.sinceDodge = 0;
     if (k < IN) { this.face(20 * dt); this.vel.multiplyScalar(Math.exp(-14 * dt)); return; }
     if (this.fired < 1) {
-      this.fired = 1; const d = this.toBoss(), D = this.pos.distanceTo(B.pos), lim = g.arenaR - 1.1, big = B.mounted ? 4.2 : 1.85 + B.girth * 1.2; this.from = this.pos.clone(); let to = null;
+      this.fired = 1; const d = this.toBoss(), D = this.pos.distanceTo(B.pos), lim = g.arenaR - 1.1, big = B.mounted ? 4.2 : 1.85 + B.girth * 1.2; this.from = this.pos.clone(); this.fangs(this.from.clone()); let to = null;
       if (this.away) to = [0, .7, -.7, 1.4, -1.4].map(a => this.pos.clone().addScaledVector(d.clone().applyAxisAngle(UP, Math.PI + a), 6)).find(p => Math.hypot(p.x, p.z) < lim); else if (D > 10) to = this.pos.clone().addScaledVector(d, 8); else to = [0, .9, -.9, 1.7, -1.7].map(a => B.pos.clone().addScaledVector(d.clone().applyAxisAngle(UP, a), big)).find(p => Math.hypot(p.x, p.z) < lim);
       this.to = (to || this.pos.clone()).setY(0); for (let i = 0; i < 3; i++) this.fig.ghost(i % 2 ? SHADE.b : SHADE.a, .3 + i * .1); this.smoke(9); f.ring(SHADE.a, this.chest(), 1.7, .1, .2, { up: true, face: d }); g.audio.vanish(); this.fig.group.visible = false; this.gT = 0;
     }
@@ -52,7 +53,7 @@ export const Kit = {
   houndCatch() { if (this.houndHit) return; this.houndHit = 1; this.stats.dodges++; this.perfectDodge(); },
 
   // ---- Dente-de-Leão ----
-  bloom() { const g = this.g, f = g.fx, p = this.chest(); this.wind = I_.dandelion.time; g.audio.noise(.8, .4, 400, 3200, { Q: 1.2, a: .05 }); g.audio.tone(660, 1320, .5, .14, 'triangle', { wet: .7 }); f.tornado(this.pal, this.pos, 1.5, 3.4, .55); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, this.pos, .3, 3 + i * 1.3, .35 + i * .1, { w: .14 }); f.dustRing(this.pos, 2.6); for (let i = 0; i < 26; i++) this.seed(p, 3.2); lights.flash(p, this.pal.a, 12, .5, 1.3); this.fig.flash(this.pal.hot, .3, 8); g.shake(.2); },
+  bloom() { const g = this.g, f = g.fx, p = this.chest(); this.seeds = 0; this.wind = I_.dandelion.time; g.audio.noise(.8, .4, 400, 3200, { Q: 1.2, a: .05 }); g.audio.tone(660, 1320, .5, .14, 'triangle', { wet: .7 }); f.tornado(this.pal, this.pos, 1.5, 3.4, .55); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, this.pos, .3, 3 + i * 1.3, .35 + i * .1, { w: .14 }); f.dustRing(this.pos, 2.6); for (let i = 0; i < 26; i++) this.seed(p, 3.2); lights.flash(p, this.pal.a, 12, .5, 1.3); this.fig.flash(this.pal.hot, .3, 8); g.shake(.2); },
   /** one seed of the dandelion, drifting */
   seed(p, sp = .7) { const c = this.g.fx; c.add.emit({ p: p.clone().add(V(rand(-.1, .1), rand(-.1, .1), rand(-.1, .1))), v: V(rand(-1, 1), rand(-.2, 1.2), rand(-1, 1)).multiplyScalar(sp), life: rand(.6, 1.3), s: rand(.07, .13), s1: .05, g: -.5, d: 1.6, c: Math.random() < .5 ? '#ffffff' : this.pal.a, pow: .9, t: 3 }); },
 
@@ -60,20 +61,22 @@ export const Kit = {
   windBlade() {
     const g = this.g, f = g.fx, W = I_.windblade, P = this, p = this.at(1.2).addScaledVector(yawDir(this.yaw), 1.4), m = f.crescent(this.pal), big = this.wind > 0 ? 1.35 : 1, tilt = -.42; let yaw = this.yaw, t = 0, em = 0;
     g.audio.swing(1); g.audio.noise(.55, .36, 900, 4200, { Q: 2 }); f.arc(this.pal, this.at(1.15), this.yaw, tilt, 3, .24); f.ring(this.pal.a, p, .2, 2.6, .28, { up: true, face: yawDir(yaw), w: .14 }); f.dustRing(this.pos, 1.8); g.shake(.2); this.vel.addScaledVector(yawDir(yaw), -4);
+    let back = 0, bit = 0; const span = .85; // out and home again: it may cut him once on each way
     g.addHaz({ friendly: 1, step: dt => {
-      t += dt; const B = g.boss, want = Math.atan2(B.pos.x - p.x, B.pos.z - p.z); if (Math.abs(wrap(want - yaw)) < 1.3) yaw = turnTo(yaw, want, 1.7 * dt); const d = yawDir(yaw); p.addScaledVector(d, W.speed * dt); p.y = damp(p.y, 1.2 + (B.airborne ? B.alt : 0), 6, dt); m.set(p, yaw, tilt, 2.1 * big * Math.min(1, .45 + t * 6), Math.min(1, t * 14) * clamp((.95 - t) * 8));
+      t += dt; const B = g.boss, goal = back ? P.pos : B.pos, want = Math.atan2(goal.x - p.x, goal.z - p.z); if (back) yaw = turnTo(yaw, want, 9 * dt); else if (Math.abs(wrap(want - yaw)) < 1.3 && !bit) yaw = turnTo(yaw, want, 1.7 * dt); const d = yawDir(yaw); p.addScaledVector(d, W.speed * (back ? Math.min(1, .25 + (t - back) * 3) : 1) * dt); p.y = damp(p.y, 1.2 + (B.airborne ? B.alt : 0), 6, dt); m.set(p, yaw, tilt * (back ? -1 : 1), 2.1 * big * Math.min(1, .45 + t * 6), Math.min(1, t * 14));
       if ((em += dt) > .022) { em = 0; f.speedLines(p, d, P.pal.a, 2); f.puff(p.clone().setY(.05), '#d9cbbd', 1, .7, 1.4, .3, .4); if (Math.random() < .5) P.seed(p, 1.5); }
-      if (B.hittable && Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < (B.mounted ? 2.2 : 1.25 + B.girth)) { const air = B.airborne, q = B.hitPoint(p); P.strike(W.dmg, W.post, { heavy: 1, range: 60, hs: .09 }); B.react(air ? 'pop' : 'light', d, { push: 6 }); f.arc(P.pal, q, yaw + .6, 1.1, 2.4, .3); f.arc(P.pal, q, yaw - .6, -1.1, 2.4, .3, -1); g.impact(.35, P.pal.hot); return false; }
-      return t < .95 && Math.hypot(p.x, p.z) < g.arenaR + 2;
+      if (!bit && B.hittable && Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < (B.mounted ? 2.2 : 1.25 + B.girth)) { bit = 1; const air = B.airborne, q = B.hitPoint(p); P.strike(W.dmg, W.post, { heavy: 1, range: 60, hs: .08 }); B.react(air ? 'pop' : 'light', d, { push: back ? 4 : 6 }); f.arc(P.pal, q, yaw + .6, 1.1, 2.4, .3); f.arc(P.pal, q, yaw - .6, -1.1, 2.4, .3, -1); g.impact(.3, P.pal.hot); if (!back) t = Math.max(t, span - .16); }
+      if (!back && (t > span || Math.hypot(p.x, p.z) > g.arenaR + 1)) { back = t; bit = 0; yaw += Math.PI; f.ring(P.pal.a, p, .3, 2, .28, { up: true, face: d, w: .16 }); g.audio.swing(1); }
+      return !back || t - back < 1.6 && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) > .9;
     }, end: () => m.end() });
   },
 
   // ---- Wakaze: the charge. The cutscene is in duel.js ----
   palmL(o = V()) { const q = this.rig; return o.copy(q.palmL).applyQuaternion(q.q[q.hand.L]).add(q.p[q.hand.L]).applyMatrix4(q.root); },
   endOrb() { this.orb?.end(); this.orb = null; },
-  startWakaze() { const g = this.g, A = I_.wakaze; if (!g.duel.canUlt(R.ult.range + 4)) return false; this.energy -= A.start; this.trail.clear(); this.endOrb(); this.orb = g.fx.rasen(this.pal); this.wk = { ph: 0, s: .05, near: 0 }; this.set('wakaze', 'waForm'); g.hud.call(A.name, this.pal.a); g.audio.noise(.7, .35, 300, 2600, { Q: 1, a: .45 }); g.audio.tone(180, 720, .6, .18, 'sawtooth', { a: .3 }); g.fx.dustRing(this.pos, 2); return true; },
+  startWakaze() { const g = this.g, A = I_[this.kit.ult]; if (!g.duel.canUlt(R.ult.range + 4)) return false; this.energy -= A.start; this.trail.clear(); this.endOrb(); this.wk = { ph: 0, s: .05, near: 0 }; this.set('wakaze', 'waForm'); this.tint(); this.orb = g.fx.rasen(this.pal); g.hud.call(A.name, this.pal.a); g.audio.noise(.7, .35, 300, 2600, { Q: 1, a: .45 }); g.audio.tone(180, 720, .6, .18, 'sawtooth', { a: .3 }); g.fx.dustRing(this.pos, 2); return true; },
   wakazeStep(dt, t) {
-    const g = this.g, f = g.fx, B = g.boss, A = I_.wakaze, W = this.wk, d = this.toBoss(), D = this.pos.distanceTo(B.pos);
+    const g = this.g, f = g.fx, B = g.boss, A = I_[this.kit.ult], W = this.wk, d = this.toBoss(), D = this.pos.distanceTo(B.pos);
     if (W.ph === 0) { this.face(14 * dt); this.vel.multiplyScalar(Math.exp(-14 * dt)); W.s = lerp(.05, .24, clamp(t / A.form)); const p = this.palmL(), q = V(rand(-1, 1), rand(-.6, 1), rand(-1, 1)).normalize().multiplyScalar(rand(.7, 1.4)); if (Math.random() < .5) f.add.emit({ p: p.clone().add(q), v: q.multiplyScalar(-4.5), life: .2, s: .045, c: this.pal.a, pow: 1.8 }); g.shake(.02); if (t >= A.form) { W.ph = 1; this.t = 0; this.an.play(this.clips.waRun, { rate: 1.25 }); f.dustRing(this.pos, 2.6); f.crack(this.pos, 1.6, 3, this.pal.a); this.fig.ghost(this.pal.a, .4); g.audio.dodge(1); g.audio.noise(.9, .34, 700, 2400, { Q: 1 }); g.fov(8); } return; }
     if (W.ph === 1) {
       this.yaw = turnTo(this.yaw, Math.atan2(d.x, d.z), 9 * dt); this.vel.copy(yawDir(this.yaw)).multiplyScalar(A.speed); if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .05; this.fig.ghost(this.pal.b, .28); f.speedLines(this.chest(), d, this.pal.a, 4); f.puff(this.pos, '#c9bdb4', 2, 1, 2.4, .3); }
@@ -96,19 +99,22 @@ export const Kit = {
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-14 * dt)); if (a.shot && t > AIM.after) this.toMove(); },
   /** once per frame: the stick or mouse turns the sight, which drags a little when it crosses him */
-  aimLook(dt) { const a = this.aimAt, L = this.g.input.look, k = AIM.turn * (a.on ? .6 : 1) * dt; if (a.fresh) { a.fresh = 0; this.aimOn(this.g.boss.rig.world('chest')); } const e = this.eye(), c = this.g.boss.rig.world('chest'), b = Math.atan2(c.x - e.x, c.z - e.z), off = Math.abs(wrap(b - a.y)); if (a.b !== undefined && off < .16) a.y += clamp(wrap(b - a.b), -.05, .05) * .8; /* a sight already on him follows most of his step */ a.b = b; a.y = wrap(a.y - L.x * k); a.p = clamp(a.p - L.y * k * .75, ...AIM.pitch); a.on = this.sight()?.part || null; },
+  aimLook(dt) { const a = this.aimAt, L = this.g.input.look, k = AIM.turn * (a.beam && this.ray?.f ? this.ray.R.drag : a.on ? .6 : 1) * dt; if (a.fresh) { a.fresh = 0; this.aimOn(this.g.boss.rig.world('chest')); } const e = this.eye(), c = this.g.boss.rig.world('chest'), b = Math.atan2(c.x - e.x, c.z - e.z), off = Math.abs(wrap(b - a.y)); if (a.b !== undefined && off < .16) a.y += clamp(wrap(b - a.b), -.05, .05) * .8; /* a sight already on him follows most of his step */ a.b = b; const lx = clamp(L.x + (a.beam && this.ray?.f ? this.g.input.move.x : 0), -9, 9); a.y = wrap(a.y - lx * k); /* k is less while a ray pours out */ a.p = clamp(a.p - L.y * k * .75, ...AIM.pitch);
+    // a ray keeps to him by itself while no hand moves the sight: firmly as he gathers, slowly once it burns
+    if (a.beam) { a.hand = Math.abs(lx) + Math.abs(L.y) > .05 ? .6 : Math.max(0, (a.hand || 0) - dt); if (!a.hand) { const v = this.ray?.f ? this.ray.R.drag * .8 : 7, q = wrap(b - a.y), r = Math.atan2(c.y - e.y, Math.hypot(c.x - e.x, c.z - e.z)) - a.p; a.y = wrap(a.y + clamp(q, -v * dt, v * dt)); a.p = clamp(a.p + clamp(r, -v * dt, v * dt), ...AIM.pitch); } }
+    a.on = this.sight()?.part || null; },
   /** point the sight at c; the eye swings with it, so settle in a few turns */
   aimOn(c) { const a = this.aimAt; for (let i = 0; i < 6; i++) { const e = this.eye(); a.y = Math.atan2(c.x - e.x, c.z - e.z); a.p = clamp(Math.atan2(c.y - e.y, Math.hypot(c.x - e.x, c.z - e.z)), ...AIM.pitch); } },
   aimDir(o = V()) { const a = this.aimAt, c = Math.cos(a.p); return o.set(Math.sin(a.y) * c, Math.sin(a.p), Math.cos(a.y) * c); },
   /** where the camera sits while aiming: over the right shoulder */
-  eye() { const y = this.aimAt.y; const e = this.at(1.60).add(V(-Math.cos(y) * .50 - Math.sin(y) * 1.45, 0, Math.sin(y) * .50 - Math.cos(y) * 1.45)), r = Math.hypot(e.x, e.z), m = TUNE.camera.maxRadius - .05; if (r > m) { e.x *= m / r; e.z *= m / r; } return e; },
-  aimCam() { const e = this.eye(); return { pos: e, look: e.clone().addScaledVector(this.aimDir(), 14), fov: this.aimAt.shot ? 44 : 38, kp: this.t < .22 ? 20 : 60 }; },
+  eye() { const y = this.aimAt.y, [s, b, h] = this.aimAt.beam ? [1.75, 3.1, 2.15] : [.50, 1.45, 1.60]; const e = this.at(h).add(V(-Math.cos(y) * s - Math.sin(y) * b, 0, Math.sin(y) * s - Math.cos(y) * b)), r = Math.hypot(e.x, e.z), m = TUNE.camera.maxRadius - .05; if (r > m) { e.x *= m / r; e.z *= m / r; } return e; },
+  aimCam() { const e = this.eye(); return { pos: e, look: e.clone().addScaledVector(this.aimDir(), 14), fov: this.aimAt.beam ? 50 : this.aimAt.shot ? 44 : 38, kp: this.t < .22 ? 20 : 60 }; },
   /** first solid part on the line of sight: { part, p, d } */
   sight() { const a = this.eye(), d = this.aimDir(), far = 45; return this.struck(a, a.clone().addScaledVector(d, far), AIM.near); },
   /** first solid part of him on the line from a to b, further than `from` metres along it */
-  struck(a, b, from = 0) {
+  struck(a, b, from = 0, pad = .035) {
     const B = this.g.boss, far = a.distanceTo(b), d = b.clone().sub(a).normalize(); if (!B.hittable || !B.rig.vol || far < 1e-4) return null; let hit = null; const test = (part, p, q, r) => { near(a, b, p, q, N); const at = N.s * far; if (N.d < r && at > from && (!hit || at < hit.d - (part === 'head' ? .35 : 0) && !(hit.part === 'head' && at > hit.d - .35))) hit = { part, d: Math.max(.5, at - r * .7) }; };
-    for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + .035); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r); if (hit) hit.p = a.clone().addScaledVector(d, hit.d); return hit;
+    for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + pad); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r + pad); if (hit) hit.p = a.clone().addScaledVector(d, hit.d); return hit;
   },
   shoot() {
     const g = this.g, f = g.fx, B = g.boss, G_ = I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; this.gunCool = G_.cool; this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
@@ -171,10 +177,10 @@ export const Kit = {
   endTools() { this.endZip?.(); this.endAxe?.(); },
 
   // ---- every step, every frame ----
-  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (this.st !== 'aim' && this.aimAt) { if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
+  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; this.burstSeeds(); g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (!this.sighting && this.aimAt) { if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
   /** the rifle follows the sight up and down, and the feet keep walking under it */
-  kitPose(P, dt, lx, lz) { const a = this.aimAt; if (!a || this.st !== 'aim') return P; const q = a.p, c = Math.cos(q), n = Math.sin(q), Y = 1.22, tip = v => [v[0], v[1] * c + v[2] * n, v[2] * c - v[1] * n], arm = v => { const r = tip([v[0], v[1] - Y, v[2]]); return [r[0], r[1] + Y, r[2]]; }; // arms, gun and chest lean as one block, so the wrists keep their shape
-    const o = { ...P, w: tip(P.w), e: tip(P.e), R: arm(P.R), L: arm(P.L), Rp: tip(P.Rp), Lp: tip(P.Lp), s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },
+  kitPose(P, dt, lx, lz) { const a = this.aimAt; if (!a || !this.sighting) return P; const q = a.p * (a.beam ? a.k : 1), c = Math.cos(q), n = Math.sin(q), Y = 1.22, tip = v => [v[0], v[1] * c + v[2] * n, v[2] * c - v[1] * n], arm = v => { const r = tip([v[0], v[1] - Y, v[2]]); return [r[0], r[1] + Y, r[2]]; }; // arms, gun and chest lean as one block, so the wrists keep their shape
+    const o = { ...P, w: tip(P.w), e: P.e ? tip(P.e) : P.e, R: arm(P.R), L: arm(P.L), Rp: P.Rp ? tip(P.Rp) : P.Rp, Lp: P.Lp ? tip(P.Lp) : P.Lp, s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },
   kitRender(dt) {
     if (!this.kit) return; const f = this.g.fx, W = this.fig.uW; const Z = this.zip; if (Z) { const h = this.rig.world('haR'), u = clamp(this.t / Z.fly), p = h.clone().lerp(Z.anchor, u), d = p.clone().sub(h), L = d.length() || .001; Z.rope.position.copy(h); Z.rope.scale.set(1, L, 1); Z.rope.quaternion.setFromUnitVectors(UP, d.divideScalar(L)); Z.head.position.copy(p); Z.head.quaternion.copy(Z.rope.quaternion); this.fig.wm.visible = this.fig.wh.visible = false; } this.trail.tint(this.edge); if (this.orb && this.st === 'wakaze') { const p = this.palmL(), s = this.wk.s; this.orb.set(p.addScaledVector(yawDir(this.yaw), s * .35).add(V(0, s * .5, 0)), s * (1 + .06 * Math.sin(this.g.time * 47)), 1); if (dt > 0 && Math.random() < .6) lights.flash(p, this.pal.a, 4, .1, .8); }
     const on = this.wind > 0 ? Math.min(1, this.wind) : 0; W.uAura.value.set(this.pal.a).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13))); if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = this.fig.bare ? this.rig.world(Math.random() < .5 ? 'haL' : 'haR', V()) : V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.fig.bare ? yawDir(this.yaw) : this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }

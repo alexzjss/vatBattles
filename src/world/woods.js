@@ -1,7 +1,7 @@
 // Kansas at night: a forest without branches, eighteen stakes in two rows, a dead tree with a stool, and a house of three floors with its windows covered.
 // The way in is a corridor along -z (Path): it keeps the hero between the trunks, round the tree and through the door. He always stays at height 0.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box } from './arena.js'; import { tongues } from './parlor.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js';
+import { Arena, M4, box } from './arena.js'; import { tongues } from './parlor.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js'; import { farm, twister } from './vista.js';
 const BARK = ['#6a6874', '#5b5a68', '#777480'], WOOD = '#6b5e58', DK = '#26242e', SIDE = ['#8b8c94', '#7f808a', '#969699'], IRON = '#434956', RUST = '#5e4a44', SALT = '#eceef6', CLOTH = '#a9a394', AMBER = '#f0a848';
 /** where things are. FRONT: the face of the house. TREE: the dead tree. HALL: the far wall of the entrance hall */
 export const START = 33, FRONT = -26, PORCH = -21.6, HALL = -38, TREE = V(2.7, 0, -13.2), STOOL = V(1.15, 0, -11.8);
@@ -82,6 +82,7 @@ export class Woods extends Arena {
     { const g = []; for (let i = 0; i < 520; i++) { const a = R() * TAU, d = 2 + R() * 32, x = Math.sin(a) * d, z = Math.cos(a) * d - 2; if (z > FRONT - 13 && z < FRONT + 4 && Math.abs(x) < 6.4) continue; if (Math.abs(x - mid(z)) < half(z) * .75 && R() < .85) continue; const c = R() < .5 ? '#7c745f' : '#676154'; for (let k = 0; k < 4; k++) g.push(put(new THREE.ConeGeometry(.022, .25 + R() * .4, 3), c, 2, x + (R() - .5) * .2, .14, z + (R() - .5) * .2, R() * 6, (R() - .5) * .7, (R() - .5) * .7)); } add(new THREE.Mesh(mergeGeometries(g), mat), false); } // dry grass
     add(new THREE.Mesh(mergeGeometries([...stakes(), ...deadTree()]), mat)); add(new THREE.Mesh(mergeGeometries([...house(), ...hall()]), mat));
     this.door = add(new THREE.Mesh(steel(), mat), false); this.door.layers.enable(2); this.door.position.set(-.92, 0, FRONT - .14);
+    add(new THREE.Mesh(mergeGeometries(farm()), mat), false); scene.add(twister(-34, -104));
     // the one window with a light behind it, and somebody with a wide hat
     const flat = (geo, c, m = 2) => add(new THREE.Mesh(prep((geo.index ? geo.toNonIndexed() : geo), c, m), mat), false), [lx, ly] = LIT; this.lamp = flat(new THREE.PlaneGeometry(1.14, 1.72).translate(lx, ly, FRONT + .17), '#b06a24', 7); flat(new THREE.PlaneGeometry(1.14, 1.72).translate(lx, ly, FRONT + .162), '#15151d');
     { const s = [new THREE.PlaneGeometry(.92, .075).translate(0, .30, 0), new THREE.PlaneGeometry(.40, .30).translate(0, .44, 0), new THREE.CircleGeometry(.155, 14).translate(0, .16, 0), new THREE.PlaneGeometry(.60, .95).translate(0, -.42, 0)].map(q => prep(q.toNonIndexed(), '#08070c', 2)); this.who = add(new THREE.Mesh(mergeGeometries(s), mat), false); this.who.position.set(lx, ly - .05, FRONT + .18); }
@@ -91,7 +92,7 @@ export class Woods extends Arena {
     const quad = (z0, w0, z1, w1) => { const g = new THREE.PlaneGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < 4; i++) { const t = p.getY(i) > 0; p.setXYZ(i, p.getX(i) * 2 * (t ? w0 : w1), .062, t ? z0 : z1); } return g; }; this.moon = glow(quad(FRONT - .5, .85, FRONT - 6.4, 1.5), [.16, .22, .36]); this.spill = glow(quad(HALL + .1, 1.0, HALL + 2.6, 1.9), [.42, .22, .07]);
     { const L = [], F = FRONT + .35; for (let f = 0; f < 3; f++) for (const x of [-4.3, -1.9, 1.9, 4.3]) { if (!f && Math.abs(x) < 2) continue; for (let i = 0; i < 3; i++) L.push([x + (i - 1) * .34, f * FH + .75, F + i * .06, 0, .42, 2.4 + R() * 1.5, .05 + R() * .3]); } for (let i = 0; i < 22; i++) { const u = (i + .5) / 22 * 2 - 1, y = TOP + 4.1 * (1 - Math.abs(u)); L.push([u * W / 2, y - .3, F - R() * 6, 0, .8, 2.4 + R() * 2.8, .15 + R() * .4]); } for (let i = 0; i < 12; i++) L.push([(i - 5.5) * .98, 2.9, FRONT + 3.4 - R() * 2, 0, .6, .9 + R() * 1.3, .3 + R() * .3]); for (let i = -1; i < 2; i++) L.push([i * .5, 0, F - .2, 0, .5, 2.6, .1]); this.flames = tongues(L); scene.add(this.flames);
       const h = new THREE.Shape(); [[-.42, -.95], [-.40, -.12], [-.30, .02], [-.10, .07], [-.135, .20], [-.13, .40], [-.20, .62], [-.10, .46], [-.075, .70], [-.03, .47], [.02, .78], [.05, .47], [.08, .56], [.11, .45], [.19, .66], [.13, .40], [.135, .20], [.10, .07], [.30, .02], [.44, .16], [.40, -.12], [.42, -.95]].forEach(([x, y], q) => h[q ? 'lineTo' : 'moveTo'](x, y)); const s = [prep(new THREE.ShapeGeometry(h).toNonIndexed(), '#000000', 7), prep(new THREE.PlaneGeometry(.030, .26).toNonIndexed().translate(0, .26, .01), '#d0101c', 7)]; this.crown = add(new THREE.Mesh(mergeGeometries(s), mat), false); this.crown.position.set(LIT[0], LIT[1] - .05, FRONT + .62); this.crown.scale.setScalar(1.25); this.crown.visible = false; }
-    this.rub = []; this.sky(); this.smoke(); this.embers(); this.em.fragmentShader = this.em.fragmentShader.replace('vC*vA', 'vec3(.30,.36,.50)*vA'); this.em.vertexShader = this.em.vertexShader.replace('(.05+.05*s.x)', '(.025+.02*s.x)').replace('(.03+s.x*.05)', '(.008+s.x*.012)'); this.t = 0; this.debris = []; this.tw = []; this.floatK = 0; this.track = new Path(); this.resetTower();
+    this.signs(scene, mat, add); this.rub = []; this.sky(); this.smoke(); this.embers(); this.em.fragmentShader = this.em.fragmentShader.replace('vC*vA', 'vec3(.30,.36,.50)*vA'); this.em.vertexShader = this.em.vertexShader.replace('(.05+.05*s.x)', '(.025+.02*s.x)').replace('(.03+s.x*.05)', '(.008+s.x*.012)'); this.t = 0; this.debris = []; this.tw = []; this.floatK = 0; this.track = new Path(); this.resetTower();
   }
   sky() {
     this.skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uTime: G.uTime }, vertexShader: `varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}`,
@@ -102,18 +103,26 @@ export class Woods extends Arena {
         vec2 q=vec2(n.x/(abs(n.z)+.35)*1.3+uTime*.006,y*7.); float c=fbm(q+fbm(q*2.)*.7),cl=smoothstep(.50,.515,c)*smoothstep(.02,.14,y); col=mix(col,mix(vec3(.105,.140,.215),vec3(.045,.062,.115),smoothstep(.57,.585,c)),cl*(.85-.25*mo)); gl_FragColor=vec4(col,1.); }` });
     const m = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 20), this.skyM); m.frustumCulled = false; m.renderOrder = -10; this.scene.add(m);
   }
+  /** the three things on the way that can be examined (combat/kansas.js), each with a pale sign over it */
+  signs(scene, mat, add) {
+    const g = [], R = rng(5); { const z = 14.6, x = mid(z) - 2.6; g.push(limb(V(x, 0, z), V(x + .1, .9, z), .06, .05, WOOD), limb(V(x + 1.7, 0, z - .9), V(x + 1.7, .55, z - .9), .06, .05, WOOD), limb(V(x + .1, .5, z), V(x + 1.7, .42, z - .9), .012, .012, IRON, 2, 4)); for (let i = 0; i < 6; i++) { const t = (i + .5) / 6; g.push(put(new THREE.CylinderGeometry(.065, .065, .17, 9), i % 2 ? '#a7adba' : RUST, 2, lerp(x + .1, x + 1.7, t), .36 - Math.sin(t * 3) * .03, z - .9 * t, 0, R() - .5, R() - .5)); } }
+    { const x = 1.9, z = -4.4; const c = [box(.46, .06, .46, 0, .46, 0, '#7a4a3a', 2), box(.46, .6, .05, 0, .80, -.21, '#7a4a3a', 2), ...[[-.19, -.19], [.19, -.19], [.19, .19]].map(([a, b]) => box(.05, .46, .05, a, .23, b, '#5c3830', 2)), box(.05, .3, .05, .5, .03, .6, '#5c3830', 2, 1, 1.5)], m = M4(x, .30, z, .6, 0, 1.35); c.forEach(q => g.push(q.applyMatrix4(m))); g.push(put(new THREE.CylinderGeometry(.09, .13, .26, 8), '#c79a4c', 2, x - .5, .12, z + .35, 0, 1.3)); for (let i = 0; i < 12; i++) g.push(put(new THREE.TetrahedronGeometry(.05 + R() * .05), '#cfe0f2', 2, x - .2 + (R() - .5) * 1.5, .03, z + (R() - .5) * 1.4, R() * 6)); }
+    { const x = -1.9, z = -16.6; for (const [r, k] of [[.35, 8], [.62, 7], [.90, 5]]) for (let i = 0; i < k; i++) { const a = i / 8 * TAU, b = (i + 1) / 8 * TAU; g.push(...salt(x + Math.sin(a) * r, z + Math.cos(a) * r, x + Math.sin(b) * r, z + Math.cos(b) * r, .045, R, .045)); } }
+    add(new THREE.Mesh(mergeGeometries(g), mat)); this.marks = [[-1.6, 14.4], [1.7, -4.3], [-1.9, -16.6]].map(([x, z]) => { const m = new THREE.Mesh(prep(new THREE.OctahedronGeometry(.11).toNonIndexed().scale(.8, 1.35, .8), '#dfe8ff', 7), mat); m.position.set(x, 1.5, z); scene.add(m); return [m]; });
+  }
   wall() { return false; }
   /** how far the metal door is open, in radians: 0 is shut */
   swing(a) { this.door.rotation.y = a; this.moon.value = clamp(a / 1.1); }
   /** the light upstairs, and who stands in front of it: x from -1 to 1 across the window */
   window(on, x = 9) { this.lamp.visible = on; this.who.visible = on && Math.abs(x) < 1; this.who.position.x = LIT[0] + x * .26; }
-  resetTower() { this.swing(.42); this.window(true); this.inside = 0; this.fire = 0; if (this.crown) this.crown.visible = false; this.under.visible = true; this.track.reset(); }
+  mark(i, on) { for (const m of this.marks[i]) m.visible = on; }
+  resetTower() { this.marks?.forEach((_, i) => this.mark(i, true)); this.swing(.42); this.window(true); this.inside = 0; this.fire = 0; if (this.crown) this.crown.visible = false; this.under.visible = true; this.track.reset(); }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { G.uPhase.value = 0; G.uCrack.value = 0; this.shadowDirty = true; } }
   update(dt) {
     this.t += dt; G.uPhase.value = 0; G.uCrack.value = 0; const k = this.in_ = damp(this.in_ || 0, this.inside, 5, dt), L = (u, a, b) => u.value.setRGB(...a.map((v, i) => lerp(v, b[i], k)));
     L(G.uSunCol, [.50, .62, .90], [.44, .48, .62]); L(G.uShade, [.155, .19, .325], [.25, .24, .35]); L(G.uDeep, [.075, .09, .18], [.14, .12, .20]); L(G.uRimCol, [.85, 1.05, 1.5], [1.3, .9, .6]); L(G.uFogCol, [.070, .100, .168], [.05, .045, .07]);
     const f = this.fire; if (this.flames) { this.flames.visible = f > .01; this.flames.material.uniforms.k.value = f; } if (f > .01) { const q = (u, b) => u.value.lerp(new THREE.Color(...b), f); q(G.uSunCol, [.74, .50, .46]); q(G.uShade, [.26, .16, .24]); q(G.uFogCol, [.20, .085, .075]); q(G.uRimCol, [2.0, .8, .3]); const L = lights.pool[3]; L.life = L.max = 1; L.r = 30; L.pos.set(0, 6, FRONT + 5); L.col.setRGB(1.25, .50, .16).multiplyScalar(f * (.9 + .12 * Math.sin(this.t * 13) * Math.sin(this.t * 5.1))); }
-    this.spill.value = this.under.visible ? .85 + .15 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) : 0;
+    this.marks?.forEach(([m], i) => { m.position.y = 1.5 + Math.sin(this.t * 2 + i) * .06; m.rotation.y = this.t * 1.4 + i; }); this.spill.value = this.under.visible ? .85 + .15 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) : 0;
   }
 }
 /** Keeps a walker on the way to the house. a: how far he has come, from 0 at the edge of the wood to 1 at the door */

@@ -12,7 +12,7 @@ export const RULES = {
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
   clash: { cool: 11, press: .062, push: .27, perPhase: .05, time: 6, win: 190, lose: 20 }, rush: { cool: 24, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },
-  ult: { cost: 100, range: 11, dmg: 560 },
+  ult: { cost: 100, range: 11, dmg: 560, seal: 1.25 }, // seal: the last blow, when the button is struck on the glint
 };
 // ---- what a blow looks like: a cut paints an arc, a poke a line through the air, a fist or a boot only the place it lands ----
 const cut = (tilt, flip = 1, o) => ({ arc: { tilt, flip, ...o } }), poke = (thrust = 1) => ({ thrust }), fist = (punch = 1) => ({ punch }), kick = (tilt, flip, punch, o) => ({ ...cut(tilt, flip, { r: .72, ...o }), punch });
@@ -65,10 +65,8 @@ const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead =
 /** moves that belong to the hero, whatever he carries: names and costs in gear.js. Shinkai's Thunder Step is older than this table and lives in player.js (skillStep) */
 const OWN = {
   shinkai: {
-    area: { special: 1, name: 'Raijin Circle', clip: 'area', reach: 1.5, cancel: .84, inv: [.3, .6], hits: [{ t: .36, dmg: 32, post: 5, react: 'light', range: 5.2, quietArc: 1 }, { t: .46, dmg: 32, post: 5, react: 'light', range: 5.2 }, { t: .58, dmg: 58, post: 10, react: 'trip', heavy: 1, range: 5.4 }],
-      ev: [[.05, (P, g, B, f) => f.ring(P.pal.a, P.pos, 5.4, 5.2, .32, { w: .06 })], ...[.34, .45, .57].map((t, j) => [t, (P, g, B, f) => { const c = P.pos.clone(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + j * .35, q = c.clone().add(V(Math.sin(a) * (3 + j), 0, Math.cos(a) * (3 + j))); f.bolt(q.clone().setY(7), q, i % 3 ? P.pal.a : '#ffffff', .09, .24, .8); f.sparks(q.setY(.2), P.pal.a, 4, 8, { dir: V(0, 1, 0) }); } f.ring(P.pal.a, c, .5, 5.6, .32, { w: .22 }); f.arc(P.pal, c.clone().setY(1.2), P.yaw + j * 2.2, .05, 4.6, .3); lights.flash(c.setY(1.4), P.pal.a, 13, .25, 1.6); g.audio.zap(1); g.shake(.22); }])] },
-    range: { special: 1, name: 'Raijin Lance', clip: 'range', reach: 0, cancel: .82, hits: [{ t: .38, dmg: 40, post: 6, react: 'light', range: 28, line: 1.2 }, { t: .5, dmg: 40, post: 6, react: 'light', range: 28, line: 1.2 }, { t: .64, dmg: 52, post: 10, react: 'break', heavy: 1, range: 28, line: 1.2 }],
-      ev: [[.37, (P, g, B, f) => { const r = f.ray(P.pal), d = yawDir(P.yaw), a = P.tip(), b = a.clone().addScaledVector(d, 26).setY(1.25); r.life(.36, k => { r.set(P.tip(a), b, .42 * (1 - k * k), 1); }); for (let i = 0; i < 6; i++) f.bolt(a, b, i ? P.pal.a : '#ffffff', .07, .3 + i * .03, .7); g.audio.zap(1.3); g.audio.boom(.6); g.impact(.5, P.pal.hot); g.shake(.4); P.vel.addScaledVector(d, -5); lights.flash(a, P.pal.a, 16, .4, 1.8); }]] } },
+    area: { special: 1, name: 'Raijin Circle', clip: 'area', reach: 1.5, cancel: .84, inv: [.3, .6], hits: [{ t: .36, dmg: 32, post: 5, react: 'light', range: 5.2, quietArc: 1 }, { t: .46, dmg: 32, post: 5, react: 'light', range: 5.2 }, { t: .58, dmg: 58, post: 10, react: 'launch', heavy: 1, range: 5.4 }],
+      ev: [[.05, (P, g, B, f) => f.ring(P.pal.a, P.pos, 5.4, 5.2, .32, { w: .06 })], ...[.34, .45, .57].map((t, j) => [t, (P, g, B, f) => { if (j < 2) P.tug(.13, 13, 1.7, P.pos); const c = P.pos.clone(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + j * .35, q = c.clone().add(V(Math.sin(a) * (3 + j), 0, Math.cos(a) * (3 + j))); f.bolt(q.clone().setY(7), q, i % 3 ? P.pal.a : '#ffffff', .09, .24, .8); f.sparks(q.setY(.2), P.pal.a, 4, 8, { dir: V(0, 1, 0) }); } f.ring(P.pal.a, c, .5, 5.6, .32, { w: .22 }); f.arc(P.pal, c.clone().setY(1.2), P.yaw + j * 2.2, .05, 4.6, .3); lights.flash(c.setY(1.4), P.pal.a, 13, .25, 1.6); g.audio.zap(1); g.shake(.22); }])] } },
   mikhail: {
     // equipped skills: names and costs in gear.js, effects in kit.js. named: announced like a special, but never starts a clash
     hound: { clip: 'hound', hits: [], cancel: .44, inv: [0, .46], step: (P, k, dt) => P.houndStep(k, dt) },

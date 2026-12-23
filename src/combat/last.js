@@ -5,7 +5,7 @@
 //   LAST[id]             name, sub: the card. say: his line. clip: what he does while he gathers it. time: length of the attack. run(L, B, g): plans it with L.at(seconds, fn). step(L, B, g, dt): anything that runs all the time
 // While it lasts he is in the state 'scene' and cannot be hurt. Gold can be parried and red has to be dodged, like everywhere else.
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, wrap, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { G, NOISE } from '../render/cel.js'; import { fold } from './crono.js'; import { spot } from './guardian.js'; import { JADE } from '../world/rite.js'; import { ROOM } from '../world/parlor.js';
-const T = () => TUNE.last, RED = '#ff2a3c', GOLD = '#ffd27a', SALT = '#eef2ff', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BUSY = new Set(['phase', 'exec', 'execDown', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'burst', 'roused', 'felled', 'scene', 'yield', 'dying', 'kneel', 'depart']), FREE = new Set(['move', 'attack', 'heavy', 'art', 'dodge', 'cdash', 'parry', 'charge', 'hurt', 'fall', 'skill', 'aim']);
+const T = () => TUNE.last, RED = '#ff2a3c', GOLD = '#ffd27a', SALT = '#eef2ff', flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), BUSY = new Set(['phase', 'exec', 'execDown', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'burst', 'roused', 'felled', 'scene', 'yield', 'dying', 'kneel', 'depart']), FREE = new Set(['move', 'attack', 'heavy', 'art', 'dodge', 'cdash', 'parry', 'charge', 'hurt', 'fall', 'skill', 'aim', 'beam']);
 
 export class Last {
   constructor(g) { this.g = g; this.reset(); }
@@ -80,7 +80,7 @@ export const LAST = {
     },
     step(L, B, g, dt) { if (L.boom) return; const u = clamp(L.t / 5.6), P = g.player, m = L.sun.m, r = P.pos.length(); m.position.set(0, 4.6 + Math.sin(L.t * 2) * .12 + (u > .97 ? -30 * (u - .97) : 0), 0); m.scale.setScalar(.15 + 2.1 * smooth(0, 1, u)); B.an.t = Math.min(B.an.t, 2.6); if (L.t > .8 && r > .5 && r < g.arenaR - 1 && P.st === 'move') P.pos.addScaledVector(P.pos.clone().setY(0).normalize(), (1.3 + 1.2 * u) * dt); if (Math.random() < dt * 50) { const a = rand(TAU), q = V(Math.sin(a) * 9, rand(.2, 3), Math.cos(a) * 9); g.fx.add.emit({ p: q, v: m.position.clone().sub(q).multiplyScalar(1.3), life: .7, s: .1, c: B.pal.a, pow: 1.8 }); } g.shake(dt * u * .6); } },
   // the storm walks after the hero, then falls in a star around him
-  trovao: { who: 'White Thunder', name: 'Judgement of Babel', sub: 'The whole sky, once', say: 'Slash. Give me all of it.', clip: 'judgement', time: 7.4,
+  trovao: { who: 'White Thunder', name: 'Judgement of Babel', sub: 'The whole sky, once', say: 'Charlie. Give me all of it.', clip: 'judgement', time: 7.4,
     run(L, B, g) {
       B.an.play(B.C.clips[B.mounted ? 'judgementRide' : 'judgement'] || B.C.clips.judgement, { t: .6 }); for (let i = 0, t = .3; i < 11; i++, t += .36) L.at(t, () => { const P = g.player; g.rift(P.pos.clone().addScaledVector(P.vel, i % 3 === 2 ? .7 : .2), 1.9, .8, 11); });
       for (const [t, n, o] of [[4.5, 4, 0], [5.6, 4, Math.PI / 8]]) L.at(t, () => { const p = g.player.pos.clone(), a = rand(TAU) + o; g.audio.thunder(.6); if (o) g.hud.call('Stand between the lines', B.pal.a, 1); for (let i = 0; i < n; i++) g.lane(p, a + i * Math.PI / n, 1.3, 1.05, 14); }); L.at(6.7, () => { g.audio.thunder(1.2); g.skybolt(B.pos, 5); g.shake(.6); });

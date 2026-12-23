@@ -67,7 +67,7 @@ Se os braços do chefe saírem da tela, aumente `dist` antes de `fov`.
 
 - `Game.cut()` abre um corte lateral de 0,42 a 0,52 s em lançamentos, arremessos e contragolpes, com 2,2 s entre eles. `Game.threat` o cancela na hora se um ataque estiver vindo.
 - `FORMA` em `src/anim/heroPoses.js` marca a transformação: `look` fim do close, `burst` estouro, `held` pose, `end` fim.
-- Supremos começam em tempo negativo (`u.pre`, 0,95 s; Wakaze 0,62 s) com o close no rosto. `big` diz quando vem a última explosão, vista de longe.
+- Supremos começam em tempo negativo (`u.pre`, 0,95 s; Wakaze 0,62 s) com o close no rosto. `big` diz quando vem a última explosão, vista de longe. `tap`, em cada cena de `src/combat/duel.js`, é a janela do botão no tempo certo, e `ult.seal`, em `arts.js`, quanto ela multiplica o golpe final.
 - `FINALE` em `src/combat/arts.js` guarda dano e efeitos do final de cada herói. Os tempos têm de bater com `finale` em `heroPoses.js`.
 
 ## Ômega
@@ -207,9 +207,13 @@ Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis
 
 ## White Thunder
 
-Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
+Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Charlie. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
 
-### Slash
+### Trent nas ruínas
+
+`TUNE.keep`. `ward`: `cut` é quanto do dano passa pela defesa, `wear` o dano que a gasta inteira, `parry`, `fin` e `choke` o que vale cada um, `open` os segundos em que ele fica aberto e `back` para onde a barra volta se um anel falhar. `aid` são os segundos entre duas ajudas de Cronos, por fase. `crack`, `shade` e `wave` são as três ajudas, e `beat` o anel de cada herói.
+
+### Charlie
 
 Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 
@@ -241,3 +245,24 @@ Em `TUNE.slash`; a lógica está em `src/combat/slash.js`.
 `half` são os números dele com um olho só, `beat` os anéis das cenas (`from` e `to` são a parte do anel que vale) e `hunter` o Caçador. As cenas do olho e do Cataclismo estão em `src/combat/cataclysm.js`, e o Caçador em `src/combat/hunter.js`.
 
 Kaiser é um lutador comum (`fighters/kaiser`), com clipes em `src/anim/kaiserClips.js`.
+
+## The Buried Prison
+
+`prison`, em `tuning.js`: `lunge` é o vulto que ataca (`from` metros de distância, `aim` segundos encarando, `v` velocidade, `dmg` dano), e `dark` é a escuridão: `fill` segundos até ele atacar, `calm` até ele se afastar perto do fogo, `reach` alcance de uma tocha em metros e `burn` quanto ela dura.
+
+`x09` é o Módulo T. Vida e fases usam os mesmos campos de Ômega. `bonds` são as investidas a devolver antes da transformação. Em `ram`: `aim` é o tempo escolhendo a linha em cada fase, `lock` quanto ela fica parada antes de ele correr, `v` a velocidade, `snared` o dano da corrente e `hang` quanto ela demora a voltar. `burst` são os círculos do rugido e `rock` a pedra.
+
+`depths` é a Sombra do Mal na plataforma. `toss` multiplica o arremesso do chute, `crumble` é o aviso em segundos antes de o anel cair e `fall` a vida que a queda custa. Em `grasp`: `delay` é o tempo para esquivar, `tap` quanto cada aperto soma, `slip` quanto se perde por segundo, `hold` quanto ela segura antes de soltar e `drain` a vida perdida por segundo.
+
+## Caminhadas
+
+Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale para ela também.
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `pace` | 0,62 | Velocidade do passo em relação à corrida |
+| `look` | 3,4 | Duração da tomada de abertura |
+| `reach` | 2,1 | Distância para examinar um objeto |
+| `leave` | 3,6 | Distância que fecha o cartão |
+| `read` | 14 | Tempo máximo do cartão aberto |
+| `skip` | 0,9 | Tempo segurando o botão para pular |

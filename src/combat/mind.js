@@ -10,6 +10,7 @@
 import { V, pick, rand, yawDir } from '../core/math.js';
 import { TUNE } from './tuning.js';
 const OMEGA = { keep: [2.8, 4.8], pace: 2.8, riposte: ['step', 'combo', 'pyre'], slips: .6, charge: ['dash', 'waves', 'rifts'], whiff: ['dash', 'combo', 'step'], cast: ['dash', 'waves'], far: ['dash', 'waves', 'step'], wind: ['step', 'pyre'], corner: ['dash', 'waves', 'combo'], wary: ['waves', 'rifts', 'step'], kill: ['flurry', 'dash', 'step'], follow: { rifts: ['dash', 'step'], waves: ['dash'], pyre: ['combo', 'flurry'], dash: ['pyre', 'combo'] }, link: .45 };
+const TRENT = { keep: [2.4, 4], pace: 2.9, riposte: ['step', 'combo', 'surge'], slips: .35, charge: ['lunge', 'arrows', 'step'], whiff: ['lunge', 'combo', 'step'], cast: ['lunge', 'step'], far: ['arrows', 'lunge', 'rain'], wind: ['surge', 'step'], corner: ['lunge', 'held', 'combo'], wary: ['arrows', 'rain', 'surge'], kill: ['lunge', 'held', 'combo'], follow: { arrows: ['lunge', 'step'], rain: ['lunge', 'held'], surge: ['held', 'combo'], step: ['exhale'], lunge: ['combo'] }, link: .4 };
 const AZAZEL = { keep: [3.6, 6.4], pace: 2.2, riposte: ['bloom'], slips: .2, charge: ['choke', 'roots', 'hunt'], whiff: ['claw', 'whip', 'mist'], cast: ['choke', 'mist'], far: ['roots', 'hunt', 'mist'], wind: ['mist', 'bloom'], corner: ['whip', 'choke', 'roots'], wary: ['roots', 'hunt', 'mist'], kill: ['choke', 'mist', 'claw'], follow: { roots: ['choke', 'mist'], hunt: ['mist', 'choke'], whip: ['choke', 'claw'], bloom: ['whip'], mist: ['bloom', 'claw'] }, link: .45 };
 export const MINDS = {
   // a karateka: stays in your face and answers a read string with a counter
@@ -20,9 +21,15 @@ export const MINDS = {
   ritual: { ...OMEGA, keep: [3.4, 5.6], charge: ['serpents', 'dash', 'rifts'], cast: ['dash', 'step'], far: ['serpents', 'dash', 'step'], corner: ['serpents', 'dash'], wary: ['rifts', 'step'], follow: { rifts: ['dash', 'step'], serpents: ['dash', 'step'], dash: ['pyre'], pyre: ['combo', 'flurry'] } },
   // kali: never lets go. On the dragon he strikes and passes
   trovao: { keep: [1.8, 2.8], pace: 3.6, riposte: ['flurry', 'combo', 'tail'], slips: .5, charge: ['rush', 'talon', 'arrows', 'charge', 'breath'], whiff: ['flurry', 'combo', 'charge', 'maul'], cast: ['rush', 'step', 'charge'], far: ['rush', 'arrows', 'charge', 'swoop'], wind: ['step', 'talon', 'tail'], corner: ['rush', 'talon', 'flurry'], wary: ['arrows', 'storm', 'breath', 'swoop'], kill: ['rush', 'flurry', 'hunt'], follow: { arrows: ['rush'], storm: ['step', 'charge'], talon: ['flurry', 'combo'], combo: ['talon'], breath: ['charge', 'hunt'], tail: ['maul'], swoop: ['hunt'] }, link: .5 },
+  // Trent stands tall and lets you come. He breathes before he strikes, and he hates whoever keeps away
+  trent: TRENT, fallen: { ...TRENT, keep: [2, 3.4], pace: 3.4, link: .5 },
   // the reaper: holds you at the length of his whip and closes the ground under you
   azazel: AZAZEL,
   reaper: { ...AZAZEL, charge: ['choke', 'cage', 'chairs', 'rows'], far: ['rows', 'chairs', 'cage', 'mist'], corner: ['whip', 'cage', 'choke'], wary: ['cage', 'rows', 'mist'], whiff: ['claw', 'whip', 'mist'], follow: { cage: ['mist', 'choke'], rows: ['mist', 'cage'], chairs: ['cage', 'rows'], whip: ['claw'], bloom: ['whip'], mist: ['bloom', 'claw'] } },
+  // the beast: everything is a reason to run at you
+  x09: { keep: [3.4, 6.5], pace: 3.2, riposte: ['spin', 'rake'], slips: 0, charge: ['charge', 'hurl', 'maul'], whiff: ['rake', 'spin', 'frenzy'], cast: ['charge', 'hurl'], far: ['charge', 'hurl', 'maul'], wind: ['spin', 'maul'], corner: [], wary: ['roar', 'charge', 'spin'], kill: ['rake', 'charge', 'frenzy'], follow: { roar: ['charge'], hurl: ['charge', 'maul'], rake: ['spin'], maul: ['rake', 'frenzy'] }, link: .35 },
+  // empty hands: it stays close and turns you towards the drop
+  depths: { keep: [1.8, 3.4], pace: 3.4, riposte: ['boot', 'reap', 'claws'], slips: .5, charge: ['behind', 'hammer', 'boot'], whiff: ['claws', 'boot', 'grasp'], cast: ['behind', 'hammer'], far: ['behind', 'hammer'], wind: ['reap', 'behind'], corner: ['hammer', 'claws'], wary: ['behind', 'hammer', 'reap'], kill: ['boot', 'storm', 'grasp'], follow: { reap: ['claws', 'boot'], claws: ['reap', 'grasp'], hammer: ['storm', 'claws'], behind: ['claws', 'storm'] }, link: .4 },
   // chained: he cannot chase, so he punishes whoever stands still
   guardian: { keep: [3.2, 6], pace: 2.4, riposte: [], slips: 0, charge: ['crack', 'fissure', 'whip', 'storm'], whiff: ['swipe', 'slam', 'whip'], cast: ['fissure', 'crack', 'whip'], far: ['fissure', 'storm', 'tide'], wind: ['stomp', 'slam'], corner: [], wary: ['storm', 'stomp', 'tide'], kill: ['whip', 'swipe'], follow: { fissure: ['crack', 'whip'], stomp: ['swipe'], whip: ['fissure'], gale: ['twice'], storm: ['slam', 'crack'] }, link: .4 },
   // the young Cronos: distance is his weapon. Near he leaves, far he writes
@@ -44,7 +51,7 @@ export const Mind = {
   answer(list) { const c = (list || []).filter(k => this.usable(k)), f = c.filter(k => k !== this.last[0]); if (!c.length) return false; this.want = pick(f.length ? f : c); this.wait = Math.min(this.wait, this.t); return true; },
   /** what the hero is doing that asks for an answer */
   threat(P) {
-    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast') return 'cast';
+    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast' || s === 'beam') return 'cast';
     if ((s === 'heavy' && P.fired >= 1 || s === 'art' && P.fired > 0 && P.art.hits.length || s === 'attack' && P.fired) && P.time - P.landT > P.t) return 'whiff';
     return this.dist() > Math.max(6.5, this.mind.keep[1] + 1.5) ? 'far' : null;
   },
