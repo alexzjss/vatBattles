@@ -47,7 +47,7 @@ Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com 
 
 `quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença. `cool` é a espera, em segundos, até usar de novo; `once: 1` limita a um uso por combate.
 
-`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`). Sem `form`, o herói não se transforma. A cena usa a animação `forma` dele, em `src/anim/heroPoses.js`.
 
 ## Chefe
 

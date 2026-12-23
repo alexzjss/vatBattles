@@ -1,14 +1,14 @@
 // What a hero can do beyond the basic string: combo tree, air combo, chase, grab, specials, aura, awakening, stamina, dash.
 // Mixed into Player. Data lives in arts.js, moments shared by both fighters in duel.js.
-import { V, clamp, damp, turnTo, yawDir, rand } from '../core/math.js';
+import { V, clamp, damp, lerp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
-import { CAP, ITEMS } from './gear.js';
+import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
 const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
 export const Techniques = {
-  resetArts() { this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
+  resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
   at(y) { return this.pos.clone().setY(y + this.alt); },
   toBoss() { const b = this.g.boss.pos; return V(b.x - this.pos.x, 0, b.z - this.pos.z).normalize(); },
@@ -40,14 +40,14 @@ export const Techniques = {
     const mod = I.held('charge');
     if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }
     if (free && (I.buffered('ult') || (mod && I.buffered('skill')))) { I.consume('ult'); I.consume('skill'); if (this.kit?.ult === 'wakaze' ? this.startWakaze() : g.duel.ult()) return true; }
-    if (free && (I.buffered('awaken') || (mod && I.buffered('heavy')))) { I.consume('awaken'); I.consume('heavy'); if (this.startAwaken()) return true; }
+    if (free && (I.buffered('awaken') || (mod && this.H.form && I.buffered('heavy')))) { I.consume('awaken'); if (this.H.form) I.consume('heavy'); if (this.startAwaken()) return true; }
     if (busy) return false;
     if (this.canAir > 0 && B.st === 'air' && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { I.consume('dodge'); this.startAir(); return true; }
     if (I.buffered('grab') && g.task?.grab?.(this)) { I.consume('grab'); return true; }
     if (I.buffered('grab')) { I.consume('grab'); if (this.grabCool > 0) { g.hud.call('Grab not ready', '#d9cfc4', 1); g.audio.ui(2); } else { this.grabCool = R.grab.cool; this.startArt('grab'); return true; } }
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
     if (I.buffered('heavy', st === 'attack' ? .34 : undefined)) {
-      I.consume('heavy'); if (n === 1) this.startArt('brk'); else if (n === 2) this.startArt(lean === 'side' || lean === 'back' ? 'sweep' : 'launch'); else if (n === 3) this.startArt(lean === 'back' || lean === 'side' ? 'storm' : 'blast');
+      I.consume('heavy'); if (n === 1) this.startArt('brk'); else if (n === 2) this.startArt(lean === 'side' || lean === 'back' ? 'sweep' : 'launch'); else if (n === 3) this.startArt(lean === 'back' || lean === 'side' ? 'storm' : 'blast'); else if (n === 4 && this.arts.finale) this.startArt('finale');
       else { this.set('heavy', 'heavy', { rate: 1, hits: [this.H.heavy[1]] }); this.cancelT = this.H.heavy[2]; this.lvl = 0; this.ch = 0; g.audio.swing(1); this.combo = 0; } return true;
     }
     if (I.buffered('light')) {
@@ -79,7 +79,7 @@ export const Techniques = {
   blow(h, fin) {
     const g = this.g, B = g.boss, d = this.toBoss(), was = B.st, range = h.range || this.H.range + .35; if (h.line) { const w = V(B.pos.x - this.pos.x, 0, B.pos.z - this.pos.z), y = yawDir(this.yaw), a = w.dot(y); if (a < 0 || w.addScaledVector(y, -a).length() > h.line) return false; }
     const ok = this.strike(h.dmg, h.post, { heavy: h.heavy, range, arc: h.arc, thrust: h.thrust, punch: h.punch, hs: h.hs ?? (h.heavy ? .085 : .035) }); if (!ok) return false;
-    const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
+    const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); g.cut('launch'); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); g.cut('blast'); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
     if (did && h.react === 'break' && was === 'idle') g.hud.call('Guard crushed', this.pal.a, 1); return true;
   },
 
@@ -105,9 +105,43 @@ export const Techniques = {
   // ---- energy ----
   startDash() { this.set('cdash', 'cdash', { rate: 1.3 }); this.fig.ghost(this.pal.a, .4); this.g.audio.dodge(1); this.g.fx.ring(this.pal.a, this.chest(), .2, 2.2, .26, { up: true, face: this.toBoss(), w: .2 }); this.g.fx.dustRing(this.pos, 1.8); this.pending = null; },
   dashStep(dt, t) { const g = this.g, B = g.boss, d = this.toBoss(), D = this.pos.distanceTo(B.pos); this.yaw = Math.atan2(d.x, d.z); this.vel.copy(d).multiplyScalar(R.dash.speed); if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .05; this.fig.ghost(this.pal.b, .3); g.fx.speedLines(this.chest(), d, this.pal.a, 3); g.fx.puff(this.pos, '#c9bdb4', 1, .8, 2, .3); } if (D < R.dash.stop + .2 + B.girth || t > R.dash.time) { this.vel.multiplyScalar(.3); this.toMove(); } },
-  chargeStep(dt, t) { const g = this.g, f = g.fx; this.vel.multiplyScalar(Math.exp(-14 * dt)); this.face(8 * dt); if (t > R.charge.wind) { const was = this.energy; this.energy = Math.min(100, this.energy + R.charge.rate * dt); g.shake(.022); if (Math.random() < .12) f.sparks(this.pos.clone().add(V(rand(-1, 1), .1, rand(-1, 1))), this.pal.a, 2, 5, { dir: V(0, 1.6, 0), life: .5, g: -2 }); if (Math.random() < .05) f.chunks(this.pos.clone().add(V(rand(-1.4, 1.4), 0, rand(-1.4, 1.4))), 2, 4); if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .32; f.ring(this.pal.a, this.pos, 2.4, .4, .4, { w: .1 }); g.audio.noise(.3, .12, 200, 900, { Q: 2 }); } if (was < 100 && this.energy >= 100) { f.ring(this.pal.a, this.pos, .4, 4, .4, { w: .2 }); lights.flash(this.chest(), this.pal.a, 12, .4, 1.4); g.audio.tone(500, 1400, .3, .2, 'triangle', { wet: .5 }); g.hud.call('Full power', this.pal.a, 1); } } if (!g.input.held('charge') || this.energy >= 100 && t > .4) this.toMove(); },
-  startAwaken() { const g = this.g; if (this.awake > 0) return false; const low = this.hp <= R.awake.low && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full energy or low health', '#d9cfc4', 1); g.audio.ui(2); return false; } if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'awaken'); this.inv = 1.4; this.vel.set(0, 0, 0); g.slow(.5, .5); g.hud.cutin(this.id, FORMS[this.H.form]?.name || 'Awakening'); g.audio.noise(.6, .3, 160, 900, { Q: 1, a: .4 }); return true; },
-  awakenStep(dt, t) { const g = this.g, f = g.fx; this.vel.multiplyScalar(Math.exp(-14 * dt)); if (!this.fired && t >= .66) { this.fired = 1; this.awake = R.awake.time; this.tint(); const c = this.chest(), B = g.boss; f.burst(c, this.pal, 2); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, this.pos, .4, 5 + i * 2, .4 + i * .1, { w: .2 }); f.crack(this.pos, 3.4, 6, this.pal.a); f.chunks(this.pos, 24, 11); f.dustRing(this.pos, 4); lights.flash(c, this.pal.a, 22, .8, 2); g.audio.boom(1); g.audio.zap(.8); g.shake(.6); g.impact(1, this.pal.hot, c); if (this.el === 'Lightning') for (let i = 0; i < 4; i++) f.bolt(this.pos.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone(), this.pal.a, .12, .35, 1); if (this.pos.distanceTo(B.pos) < 5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 400); } if (t > 1.35) this.toMove(); },
+  chargeStep(dt, t) { const g = this.g, f = g.fx; this.vel.multiplyScalar(Math.exp(-14 * dt)); this.face(8 * dt); if (t > R.charge.wind) { const was = this.energy; this.energy = Math.min(100, this.energy + R.charge.rate * dt); g.shake(.022); if (Math.random() < .12) f.sparks(this.pos.clone().add(V(rand(-1, 1), .1, rand(-1, 1))), this.pal.a, 2, 5, { dir: V(0, 1.6, 0), life: .5, g: -2 }); if (Math.random() < .05) f.chunks(this.pos.clone().add(V(rand(-1.4, 1.4), 0, rand(-1.4, 1.4))), 2, 4); if ((this.gT = (this.gT || 0) - dt) < 0) { const c = this.chest(), q = rand(6.283), p = this.pos.clone().add(V(Math.sin(q) * 1.7, 0, Math.cos(q) * 1.7)); g.audio.noise(.3, .12, 200, 900, { Q: 2 });
+      if (this.el === 'Lightning') { this.gT = .17; f.bolt(p.setY(.05), c, this.pal.a, .04, .15, .5); f.bolt(c, this.pos.clone().add(V(rand(-1, 1), rand(1.6, 2.6), rand(-1, 1))), '#ffffff', .022, .12, .4); if (rand() < .4) f.ring(this.pal.a, this.pos, 2.4, .4, .3, { w: .1 }); } // in fits and starts
+      else if (this.el === 'Wind') { this.gT = .15; f.arc(this.pal, this.pos.clone().setY(.25 + rand(1.6)), q, rand(-.2, .2), 1.0 + rand(.7), .36); f.add.emit({ p: p.setY(rand(.1, 1.8)), v: V(Math.cos(q) * 4, 1.4, -Math.sin(q) * 4), life: .5, s: .06, d: 1, c: this.pal.a, pow: 1.6 }); } // round and round
+      else { this.gT = .30; f.crack(this.pos, 1.5, 1.4, this.pal.a); f.puff(p, this.pal.a, 2, .9, .8, 2, .8); f.puff(this.pos, this.pal.b, 2, 1.2, 1.2, 1.4, .9); f.chunks(p, 2, 4); f.ring(this.pal.a, this.pos, .3, 2.2, .36, { w: .14 }); g.shake(.07); } } if (was < 100 && this.energy >= 100) { f.ring(this.pal.a, this.pos, .4, 4, .4, { w: .2 }); lights.flash(this.chest(), this.pal.a, 12, .4, 1.4); g.audio.tone(500, 1400, .3, .2, 'triangle', { wet: .5 }); g.hud.call('Full power', this.pal.a, 1); } } if (!g.input.held('charge') || this.energy >= 100 && t > .4) this.toMove(); },
+  get formPal() { return FORMS[this.H.form]?.pal || this.pal; },
+  /** the world holds its breath while he transforms: game.js steps nobody else */
+  get transforming() { return this.st === 'awaken'; },
+  /** only those with a form of their own can transform (form, in fighter.json) */
+  startAwaken() {
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('He has no other form', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full energy or low health', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
+  },
+  /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */
+  awakenStep(dt, t) {
+    const g = this.g, f = g.fx, A = this.formPal, T = FORMA, c = this.chest(), gold = this.el === 'Lightning', I = g.input; this.vel.set(0, 0, 0);
+    if (!this.fired && t > T.look && t < T.burst - .2 && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { this.t = t = this.an.t = T.burst - .1; } I.press = {};
+    if (this.veil && t >= T.look) { this.veil.end(); this.veil = null; g.shake(.25); f.dustRing(this.pos, 2.4); f.ring(A.a, this.pos, .3, 4, .4, { w: .16 }); g.audio.boom(.5); }
+    if (t > T.look && !this.fired) { // it gathers: faster and faster
+      const k = (t - T.look) / (T.burst - T.look); g.shake(.015 + .05 * k); f.storm(A, .35 + .5 * k); if ((this.fs -= dt) <= 0) { this.fs = lerp(.13, .05, k); const q = rand(6.283), r = rand(1.6, 3.4), p = V(this.pos.x + Math.sin(q) * r, rand(.1, 2.4), this.pos.z + Math.cos(q) * r);
+        if (gold) { f.bolt(p, c, rand() < .3 ? '#ffffff' : A.a, .03 + .03 * k, .13, .5); if (rand() < .5) f.chunks(p.setY(0), 1, 3.5); if (rand() < k * .5) f.bolt(p.clone().setY(9), p.clone().setY(.05), A.a, .06, .16, .9); }
+        else { f.arc(A, this.pos.clone().setY(.3 + rand(1.7)), q, rand(-.25, .25), 1.1 + rand(.9), .34); f.add.emit({ p, v: c.clone().sub(p).multiplyScalar(2.2), life: .42, s: .07, c: A.a, pow: 1.8 }); }
+        lights.flash(c, A.a, 5 + 8 * k, .14, .8 + k); g.audio.noise(.09, .10 + .1 * k, 300 + 900 * k, 1400 + 1600 * k, { Q: 2 }); } }
+    if (!this.fired && t >= T.burst) {
+      this.fired = 1; this.awake = R.awake.time; this.tint(); const B = g.boss; f.burst(c, A, 2.4); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : A.a, this.pos, .4, 6 + i * 3, .45 + i * .12, { w: .2 }); f.crack(this.pos, 4.2, 6, A.a); f.chunks(this.pos, 30, 12); f.dustRing(this.pos, 5); f.storm(A, 1, 1.4); lights.flash(c, A.a, 26, 1, 2.2); g.audio.boom(1.2); g.audio.zap(.8); g.shake(.8); g.impact(1, A.a, c, 1); g.hud.stroke(FORMS[this.H.form].name, A);
+      if (gold) for (let i = 0; i < 7; i++) { const q = i * .9; f.bolt(this.pos.clone().setY(13).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone().add(V(Math.sin(q) * i * .35, .05, Math.cos(q) * i * .35)), i % 3 ? A.a : '#ffffff', .13, .4, 1.1); } else { f.tornado(A, this.pos, 2.9, 7, .5); for (let i = 0; i < 7; i++) f.arc(A, this.pos.clone().setY(.4 + i * .32), i * 1.3, rand(-.4, .4), 2 + i * .22, .5, i % 2 ? 1 : -1); }
+      if (this.pos.distanceTo(B.pos) < 5.5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 500);
+    }
+    if (t > T.held && this.fired === 1) { this.fired = 2; f.dustRing(this.pos, 1.8); f.ring(A.a, this.pos, .3, 3, .3, { w: .2 }); }
+    if (t > T.end) { g.hud.cine(false); this.toMove(); }
+  },
+  /** the lens stays on him: eyes, a slow turn round the gathering, then low and wide for the burst */
+  awakenCam() {
+    const t = this.t, T = FORMA, d = yawDir(this.yaw), s = V(d.z, 0, -d.x), h = this.rig.world('head'), p = this.pos;
+    if (t < T.look) { const k = t / T.look; return { pos: h.clone().addScaledVector(d, 1.02 - k * .22).addScaledVector(s, .34 - k * .22).add(V(0, .02, 0)), look: h.clone().add(V(0, .05, 0)), fov: 30, kp: 90 }; }
+    if (t < T.burst) { const k = (t - T.look) / (T.burst - T.look), a = -1 + k * 1.5, r = 2.9 - k * .9; return { pos: p.clone().addScaledVector(d, Math.cos(a) * r).addScaledVector(s, Math.sin(a) * r).setY(.55 + k * .45), look: p.clone().setY(1.02 + k * .2), fov: 44, kp: 60 }; }
+    const k = clamp((t - T.burst) / (T.end - T.burst)); return { pos: p.clone().addScaledVector(d, 1.7 + k * .5).addScaledVector(s, 3.2 + k * .5).setY(.42 + k * .4), look: p.clone().setY(1.4), fov: 54 - k * 8, kp: 60 };
+  },
   // ---- stamina ----
   /** pays for a dodge or a rush. With too little left the button does nothing but say so. */
   tire(n) { n *= this.swift?.tire || 1; if (this.stamina < n) { this.g.hud.winded(); return false; } this.stamina -= n; this.rest = R.stamina.delay; return true; },

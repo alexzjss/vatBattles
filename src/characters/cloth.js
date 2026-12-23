@@ -1,4 +1,5 @@
 // Verlet cloth panels rendered as closed two-sided shells so the ink hull works on them.
+import { blow } from '../vfx/gust.js';
 import * as THREE from 'three';
 import { V, clamp } from '../core/math.js';
 import { BONES } from './rig.js';
@@ -48,10 +49,10 @@ export class Cloth {
   /** a coat skirt hangs outside the legs: along its own outward direction every point stays in front of the leg, so a wide stance opens the skirt instead of slipping through it */
   outside(caps) { const { p, n } = this, S = this.rig.scale, U = this.U; for (const C of caps) { if (!C.an || (C.an[0] !== 't' && C.an.slice(0, 2) !== 'sh')) continue; const dy = C.b.y - C.a.y, hi = Math.max(C.a.y, C.b.y), lo = Math.min(C.a.y, C.b.y); for (let i = this.cols * this.pinRows; i < n; i++) { const k = i * 3, y = p[k + 1]; if (y > hi || y < lo - .04 || hi - lo < .03) continue; const t = clamp((y - C.a.y) / dy), x = p[k] - C.a.x - (C.b.x - C.a.x) * t, z = p[k + 2] - C.a.z - (C.b.z - C.a.z) * t, ux = U[i * 2], uz = U[i * 2 + 1], r = C.r * (1 + C.g * t) * S * this.body, side = x * uz - z * ux; if (Math.abs(side) >= r) continue; const m = Math.sqrt(r * r - side * side) - (x * ux + z * uz); if (m > 0) { const q = Math.min(m, .06); p[k] += ux * q; p[k + 2] += uz * q; } } } }
   step(h, caps) { for (const C of caps) C.R = Math.sqrt(C.l2) * .5 + C.r * (1 + C.g) * this.rig.scale * this.body;
-    const { p, o, n, cols, c } = this, dr = this.drag, wx = Math.sin(this.t * .7) * .5 + .9, S = this.rig.scale; this.t += h;
+    const { p, o, n, cols, c } = this, dr = this.drag, wx = Math.sin(this.t * .7) * .5 + .9, S = this.rig.scale, [bx, by, bz] = blow(this.rig.pos.x, this.rig.pos.z); this.t += h;
     for (let i = 0; i < n; i++) {
       const k = i * 3; if (i < cols * this.pinRows) { this.at(i, _v); p[k] = _v.x; p[k + 1] = _v.y; p[k + 2] = _v.z; o[k] = _v.x; o[k + 1] = _v.y; o[k + 2] = _v.z; continue; }
-      const gust = (Math.sin(this.t * 3.1 + p[k] * 2.3 + p[k + 1] * 1.7) + Math.sin(this.t * 5.3 + p[k + 2] * 3.1)) * .9 * this.wind; const a = [wx * this.wind * 1.1 + gust * .8, -this.grav + gust * .5, -.5 * this.wind + gust];
+      const gust = (Math.sin(this.t * 3.1 + p[k] * 2.3 + p[k + 1] * 1.7) + Math.sin(this.t * 5.3 + p[k + 2] * 3.1)) * .9 * this.wind; const a = [wx * this.wind * 1.1 + gust * .8 + bx, -this.grav + gust * .5 + by, -.5 * this.wind + gust + bz];
       for (let q = 0; q < 3; q++) { let v = (p[k + q] - o[k + q]) * dr; v = clamp(v, -.16, .16); o[k + q] = p[k + q]; p[k + q] += v + a[q] * h * h; }
       if (this.shape > 0) { this.at(i, _v); const s = this.shape; p[k] += (_v.x - p[k]) * s; p[k + 1] += (_v.y - p[k + 1]) * s; p[k + 2] += (_v.z - p[k + 2]) * s; }
     }
