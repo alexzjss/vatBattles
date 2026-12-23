@@ -65,7 +65,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
-| Duel | The Beast of Kansas | até 3 | Duas partes prontas: a Besta gigante no porto, o sofrimento, a queda da cidade e a coluna |
+| Duel | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -416,7 +416,7 @@ Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui rec
 
 ### The Beast of Kansas
 
-Duas das três partes estão prontas. A luta termina a 14% da vida, quando a Besta agarra o herói e o engole. Fora da campanha até a batalha ficar completa.
+São três partes, o capítulo 10 da campanha: o porto, a queda da cidade e o que há dentro da Besta.
 
 A Besta é grande demais para caber no cais: fica do lado de fora e avança com as mãos, a cabeça e as caudas. **Bata no que ela deixar no chão.** Um anel dourado marca a parte ao alcance.
 
@@ -438,6 +438,10 @@ A Besta é grande demais para caber no cais: fica do lado de fora e avança com 
 - **A coluna:** na primeira fase, guarda quebrada abre a execução comum. Depois disso, o golpe pesado lança a corrente de gancho de três pontas. No alto, bata sem parar, esquive ou apare as caudas quando o anel fechar e termine com o golpe pesado. Dois erros derrubam o herói.
 
 O supremo dos três heróis tem uma cena própria contra ela.
+
+**Dentro dela.** A 14% da vida a Besta agarra o herói e o engole. Só se morre por dentro: três raízes seguram o coração. Corte as três (um golpe dourado devolvido corta fundo), bata no coração exposto e, no fim, aperte o golpe pesado quando o anel fechar. Ali dentro ninguém pode ajudar, então não há troca de personagem nem parceiro. Quem perde recomeça de dentro.
+
+**O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
 
 ### The Buried Prison
 

@@ -9,7 +9,7 @@ export const CHAPTERS = [
   { id: 'dragons', foe: 'trent', name: 'Battle of the Dragons', text: 'Snow, ruins, and two dragons above the city.' },
   { id: 'kansas', foe: 'kansas', name: 'The House in Kansas', text: 'Three floors, covered windows, salt on the floor.' },
   { id: 'prison', foe: 'prison', name: 'The Buried Prison', text: 'Seven turns down, under an old temple.', art: 'campaign/prison.webp' },
-  { id: 'beast', foe: null, name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.' },
+  { id: 'beast', foe: 'beast', name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.' },
   { id: 'castle', foe: null, name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.' },
   { id: 'eclipse', foe: null, name: 'Breach of the Eclipse', text: 'Hold the camp until the sun goes out.' },
   { id: 'hour', foe: 'cronos', name: 'The Last Hour', text: 'Akademia. A ruined courtyard, and three hours until time runs out.' },

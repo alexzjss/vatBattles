@@ -205,6 +205,18 @@ Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis
 | `climb` | `time` 6,6 s, `beats` 1,6, 3,6 e 5,4 s, `ring` 1,15 s, `slips` 2, `light` 26, `heavy` 78, `tail` 120, `end` 420, `ease` 0,18 | A coluna: tempo para bater, quando vêm as caudas, duração do anel, erros até cair, danos e quanto o golpe final tira da barra |
 | `cam` | `dist` 9,4, `near` 7,2, `height` 3,5, `look` 5,6, `fov` 62 | Câmera da luta. `near` vale enquanto há algo para bater |
 
+### Dentro da Besta
+
+Em `TUNE.within`; a lógica está em `src/combat/within.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp` | 3000 | Vida do coração |
+| `root`, `share` | 330 e 140 | Vida de cada raiz e quanto cortar uma tira do coração |
+| `open`, `bareDmg` | 8 s e 1 | Quanto tempo o coração fica exposto e o dano nele então |
+| `thrown` | 160 | Dano na raiz quando o último golpe dourado é aparado |
+| `vein`, `tell`, `gap` | 14; 0,55; 0,6 a 1,2 s | Os círculos no chão, o aviso dos golpes e a pausa entre eles |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Charlie. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

@@ -1,7 +1,7 @@
 // What the Beast of Kansas lives on. Harbour: the task of the battle. A second bar rises with everyone it hurts and makes it faster and harder; people caught in the open can be saved; between phases a piece of the town falls.
 // Taught: the Beast's Habit (habit.js). It cannot raise a guard, so a move it has seen too often makes it take the open part back. Kin: the three people it reaches for (BEAST_ATTACKS.reap). Fall: the scenes that bring the town down.
 // The climb on its back and what happens at the end are in spine.js.
-import { V, clamp, damp, lerp, rand, pick, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { lights } from '../vfx/vfx.js'; import { Habit } from './habit.js'; import { Citizen, LOOKS } from './folk.js'; import { Climb, Swallow, Cut } from './spine.js';
+import { V, clamp, damp, lerp, rand, pick, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { lights } from '../vfx/vfx.js'; import { Habit } from './habit.js'; import { Citizen, LOOKS } from './folk.js'; import { Climb, Swallow, Cut } from './spine.js'; import { Within } from './within.js';
 const X = () => TUNE.beast, GOLD = '#ffd27a', DUST = '#8b8794', LIGHT = { a: '#ff2410', b: '#7a0408', hot: '#ff7a48', style: 1 };
 
 export class Taught extends Habit {
@@ -102,8 +102,8 @@ export class Harbour {
   resume(n) { this.g.arena.wreck?.set(n); this.k = .1 * n; }
   won() { const g = this.g, B = g.boss; if (g.over) return; this.climb?.stop(); this.climb = null; B.drop(); B.inv = B.dead = true; B.set('yield'); g.over = 'exit'; g.endT = 0; g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1); g.slow(.3, .8); g.impact(1, '#ffffff'); g.shake(.8); g.audio.roar(); this.cut = new Swallow(this); }
   frame(dt) { return this.cut.frame(dt); }
-  next() { return null; }
-  card() { return { title: 'Swallowed', line: 'End of the second part. What waits inside it is still being written.' }; }
+  /** swallowed: the fight goes on inside it */
+  next() { return { boss: 'heart', arena: 'within', task: Within, retry: 'Try again from inside it' }; }
   cam() { const g = this.g, P = g.player; if (this.sc) return this.sc.cam(); const d = P.toBoss(), r = V(-d.z, 0, d.x), k = Math.min(P.t, 1.3); return { pos: P.pos.clone().addScaledVector(r, 9.5 - k).addScaledVector(d, -2.2 + k * 1.8).setY(1.7 + k * .5), look: P.pos.clone().addScaledVector(d, 3.4).setY(2.3), fov: 54, kp: 12 }; }
   dispose() { this.g.arena.far = this.far; this.climb?.stop(); this.cut?.stop?.(); this.kin.dispose(); if (this.B.fig.u.uSpine) this.B.fig.u.uSpine.value = 0; }
 }
