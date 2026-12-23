@@ -1,6 +1,6 @@
 // A round landing half way along an old stone bridge, high above the city at night, in the snow. North: the ruins on the mountain. South: the bridge is broken. Below: the city and its clock tower.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box, rock } from './arena.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../core/math.js';
+import { Arena, M4, box, rock } from './arena.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../core/math.js'; import { citadel } from './vista.js';
 const S = '#7a8298', D = '#525a72', L = '#98a2b8', DK = '#343b52', SNOW = '#8595b8', LAMP = '#d8862e', EMBER = '#9a0a16', CITY = -58, SN = 21;
 /** R0: where everybody stops. RF: where the landing ends. HALF: half the width of the road */
 const R0 = 12.6, RF = 13.6, HALF = 3.7;
@@ -35,6 +35,8 @@ export function mountain() {
   for (let i = 0; i < 15; i++) { const t = i / 14, a = Math.PI * t; if (t > .56 && t < .8) continue; g.push(box(1.3, 1.2, 1.7, Math.cos(a) * 4.7, 5 + Math.sin(a) * 4.2, -48, i % 3 ? S : L, 0, 0, a)); } for (const s of [-1, 1]) g.push(box(1.7, 5.4, 1.9, s * 4.7, 2.5, -48, D));
   for (let i = 0; i < 10; i++) g.push(box(1.1, 1.4 + R() * 2.4, .9, (i - 4.5) * 1.9 + (Math.abs(i - 4.5) < 1.6 ? 40 : 0), 1, -56, i % 2 ? S : D, 0, R() * .3)); return g;
 }
+/** the citadel behind everything, to the north */
+export const stronghold = (x = -6, y = 0, z = -128) => citadel().map(g => g.translate(x, y, z));
 /** the clock tower: the only thing in the city that reaches the height of the bridge */
 export function clockTower() {
   const g = [], w = 13, { x, y, z } = CLOCK, a = Math.atan2(-x, -z), m = M4(x, 0, z, a), at = (W, H, DD, X, Y, Z, c, k = 2) => g.push(box(W, H, DD, X, Y, Z, c, k)); const base = CITY, top = y + 9; at(w, top - base, w, 0, (top + base) / 2, -w / 2, S); at(w + 2, 1.6, w + 2, 0, y - 9, -w / 2, L); at(w + 2, 1.6, w + 2, 0, top, -w / 2, L); for (const s of [-1, 1]) { at(1.8, top - base, 1.8, s * w / 2, (top + base) / 2, .2, D); g.push(prep(new THREE.ConeGeometry(1.3, 7, 4).toNonIndexed().translate(s * w / 2, top + 4.4, 0), D, 2)); for (let i = 0; i < 5; i++) at(1.5, 5, .4, s * 2.8, y - 16 - i * 9, .1, i % 2 ? '#141828' : LAMP, i % 2 ? 2 : 7); }
@@ -48,7 +50,7 @@ export function city(R) {
 export class Bridge extends Arena {
   build(scene) {
     this.R = R0; this.dust = '#aebbd8'; const mat = this.mat = celEnv(), R = rng(23), add = (m, sh = true) => { if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
-    add(new THREE.Mesh(prep(new THREE.CircleGeometry(RF, 72).toNonIndexed().rotateX(-Math.PI / 2), SNOW, SN), mat)); add(new THREE.Mesh(mergeGeometries([...landing(), ...road(-RF + .5, -45, 3), ...road(RF - .5, 31, 9, 1)]), mat)); add(new THREE.Mesh(mergeGeometries(mountain()), mat), false); add(new THREE.Mesh(mergeGeometries(clockTower()), mat), false);
+    add(new THREE.Mesh(prep(new THREE.CircleGeometry(RF, 72).toNonIndexed().rotateX(-Math.PI / 2), SNOW, SN), mat)); add(new THREE.Mesh(mergeGeometries([...landing(), ...road(-RF + .5, -45, 3), ...road(RF - .5, 31, 9, 1)]), mat)); add(new THREE.Mesh(mergeGeometries(mountain()), mat), false); add(new THREE.Mesh(mergeGeometries(stronghold()), mat), false); add(new THREE.Mesh(mergeGeometries(clockTower()), mat), false);
     { const [g, P] = city(R); add(new THREE.Mesh(mergeGeometries(g), mat), false); this.lights(P); }
     { // drifts against the parapet
       const g = []; for (let i = 0; i < 34; i++) { const a = R() * TAU, d = RF - .5 - R() * .8, w = 1.2 + R() * 2.2; if (Math.abs(Math.sin(a) * d) < HALF + .4) continue; g.push(cap(w, .8 + R() * .9, Math.sin(a) * d, 0, Math.cos(a) * d, a, .14 + R() * .24)); } add(new THREE.Mesh(mergeGeometries(g), mat)); }
