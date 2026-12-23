@@ -338,6 +338,23 @@ Capítulo 14, ainda fora da campanha (`foe: null`): por enquanto só existe a pr
 - **O tiro negro:** na escada da prefeitura, segure a linha e acerte dois de três anéis, um botão para cada.
 
 Quem perde depois da metade da avenida pode recomeçar dali. O cenário é `src/world/kai.js` (a rua corre por baixo do carro), a batalha é `src/combat/parade.js` e os números estão em `TUNE.parade`.
+## O Trickster (oponente secreto)
+
+No Duel há uma carta sem rosto, "???". Ela é revelada quando todos os capítulos da Campanha que têm adversário foram vencidos, e junto com ela o cenário dele, a pequena vila. Ele fica fora do Team Battle e do Boss Rush.
+
+- Salta o tempo todo, inclusive por cima de você e para longe quando você ataca.
+- A cada um ou dois ataques tira outra arma do nada: as dos heróis e dos outros personagens, todas as de `props.js` e o martelo de brinquedo dele. Ouro se apara, círculo vermelho se esquiva; algumas armas são arremessadas, atiram ou puxam você.
+- Entre os golpes, brinca: teleporta você, troca de lugar, congela (aperte ataque para soltar mais cedo) e dá um "boop", inverte os controles, encolhe você, joga cascas de banana e derruba uma bigorna.
+
+Há um código secreto: na tela de título ou no menu principal, cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A (setas e letras no teclado; direcional ou analógico e botões B e A no controle). Vale até a página ser recarregada.
+
+Para testar sem jogar a campanha, no console do navegador:
+
+```js
+localStorage.setItem('vat-campaign', JSON.stringify(['door','ouroboros','babel','hades','one','dragons','kansas','prison','beast','hour']))
+```
+
+Comportamento em `src/combat/trickster.js`, modelo em `forge/fighters/trickster.js`, cenário em `src/world/village.js`.
 
 ## Caminhadas
 
