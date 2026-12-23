@@ -12,7 +12,7 @@ export const TUNE = {
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
   // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
   dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
-  player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
+  player: { hp: 100, run: 7.6, accel: 16, hurtInv: .75, turn: 18 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
@@ -44,7 +44,7 @@ export const TUNE = {
   // The House in Kansas. pace: how fast he walks through the wood, as a part of his run. look: seconds of the first view of the house.
   kansas: { pace: .62, look: 3.6 },
   // The walks before a battle. pace, look: as in Kansas. reach: metres from which a thing can be examined; leave: metres that close the card again; read: seconds it stays; skip: seconds the button is held to go straight to the fight.
-  walk: { pace: .62, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
+  walk: { pace: 1, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
   // The Shadow of Evil. echo: seconds until the ghost of a cut repeats it, its damage. roof: seconds between falling pieces by phase, warning, radius, damage. wall: how near the burning walls hurt, how often, how much. lane: the cuts in the dark.
   // light: driven against the burning walls. near: metres, need: seconds there, time: seconds it stays weak (no echoes, damage x frail), again: seconds before it can burn once more.
   shade: { hp: 7600, winAt: .03, steps: [.72, .40], postureDecay: 2.3, strikePosture: .46, rate: [1, 1.08, 1.16], gap: [[.55, .95], [.4, .7], [.25, .5]], brokenFor: 3.6, tell: .40, rift: { r: 2, delay: .7, dmg: 14 }, lane: { w: 1.5, delay: .86, dmg: 14 }, echo: { delay: .62, dmg: 9 }, roof: { every: [[5, 7], [3.6, 5.2], [2.4, 3.8]], delay: 1.15, r: 1.45, dmg: 13 }, wall: { near: .85, every: .75, dmg: 2 }, light: { near: 1.7, need: .45, time: 9, again: 7, frail: 1.3, posture: 16 } },
@@ -52,7 +52,7 @@ export const TUNE = {
   // dark: first and every = seconds until the lantern goes out, by phase; pace = how fast the hero tiptoes; creak = metres he may walk before a board gives him away; tread, stride = his steps; tell = warning; r = reach of the blow; max = longest. back = bar he gets back from a weak team attack.
   // room: what the hero does with the furniture. chair, lamp: damage thrown; v: speed; burn, fire, r: damage per tick, seconds and radius of a broken lamp; shield: spikes a flipped table stops.
   reaper: { hp: 8800, winAt: .22, steps: [.76, .48], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, back: .36, thorn: { r: 1.2, delay: .7, dmg: 14 }, row: { r: .82, delay: .52, step: .055, gap: 1.35, dmg: 13 }, cage: { r: 2.3, delay: 1.05, dmg: 17 }, chair: { lift: .5, v: 14, dmg: 12 }, room: { chair: 75, lamp: 60, v: 20, posture: 9, burn: 13, fire: 5.5, r: 1.9, shield: 5, cool: .8 },
-    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .42, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
+    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .34, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
   // Breach of the Eclipse, the mine. block: share of a blow from the front that passes the door; dents: heavy blows until it gives; low: seconds it stays down; turn: how fast he turns, waiting and striking, radians per second.
   // run: aim = seconds he chooses a line, per phase, v = speed; crash: damage of the rock. lance: ice out of the floor. breath: len, w = how far and how wide.
   rimeguard: { hp: 4800, winAt: .02, steps: [.52], postureDecay: 1.6, strikePosture: .5, rate: [1, 1.1], gap: [[.7, 1.1], [.45, .8]], brokenFor: 4.4, brokenDmg: 1.3, tell: .5, block: .10, dents: 4, low: 5.2, turn: [1.7, 2.5], crash: 260, run: { aim: [1.15, .95], lock: .34, v: 15.5, w: 2.3, dmg: 18 }, lance: { r: 1.05, delay: .5, dmg: 10 }, breath: { len: 9.5, w: 3.4, time: 1.05, dmg: 7 } },
@@ -64,7 +64,7 @@ export const TUNE = {
   depths: { hp: 7800, winAt: .04, steps: [.68, .36], postureDecay: 2.1, strikePosture: .46, rate: [1, 1.08, 1.15], gap: [[.6, 1], [.42, .75], [.28, .55]], brokenFor: 3.8, tell: .42, toss: 1.45, crumble: 1.9, fall: 13, grasp: { delay: 1.0, reach: 3.6, tap: .125, slip: .22, hold: 3.6, drain: 4, posture: 26 } },
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
-  escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  escape: { pace: .98, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
