@@ -2,7 +2,7 @@ import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, bo
 import { printer } from '../kit/suit.js'; import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
-  skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .12)), { color: skin, mat: 1 });
+  skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .20)), { color: skin, mat: 1 });
   // uniform worn open to the breastbone, scars everywhere
   const vee = prof([1.185, 0], [1.24, .024], [1.36, .058], [1.47, .078]), bare = (x, y, z) => z > 0 && y > 1.185 ? vee(y) - abs(x) : -1; b.mesh(skinPart(A, (x, y, z) => min(bare(x, y, z) + .035, min(y - 1.15, ny + .02 - y))), { color: skin, mat: 1 });
   const { claw, at } = printer(b, body, J); { const K = claw, sc = '#c8745a', S = (ax, s, p, q, w, bend = 0) => K(ax, s, p, q, w, sc, { off: .0022, mat: 1, ends: 1, bend }); S('trunk', 1, [1.405, -22], [1.315, 26], .0055, .006); S('trunk', 1, [1.30, -20], [1.345, 10], .0042); S('trunk', 1, [1.262, -9], [1.232, 11], .0038);
@@ -15,8 +15,8 @@ export default () => {
   b.mesh(waist(A, .982, 1.03, .032), { color: '#f0ebee', th: .012, mat: 5 }); buckle(b, 1.006, .152, '#b9b8c4', '#f0ebee'); for (const x of [-.09, .09, -.14, .14]) loop(b, A, x, 1.006, '#cfc9d0');
   b.mesh(body.clip((x, y) => min(.322 - y, y - .1)).push((x, y) => .008 + .004 * Math.sin(y * 150 + x * 12)), { color: '#e9e2e0', mat: 6 }); boots(b, A, { color: '#265343', sole: '#e8e3e2', top: .118, off: .006, low: 1 });
   // haori: wide sleeves to the elbow, open front, hem over the hips
-  const open = prof([.88, .15], [.95, .135], [1.1, .112], [1.2, .106], [1.38, .098], [1.5, .078]), slv = prof([sx - .02, .018], [sx + .06, .024], [ex - .03, .046], [ex + .05, .060]);
-  b.mesh(span(body.clip((x, y, z) => min(y - .945, ex + .035 - abs(x), ny + .014 - y, z > 0 && abs(x) < .22 ? abs(x) - open(y) : 1)))._relax(20).push((x, y, z, i, nx, ny_) => { const ax = abs(x); return ax > sx + .02 ? [slv(ax), 0, [0, ny_ < 0 ? -.035 * smooth(sx + .03, ex, ax) : 0, 0]] : ax > sx - .02 ? slv(ax) : [.018 + .026 * smooth(1.3, .95, y) + (z < 0 ? .028 * smooth(1.12, .98, y) : 0), 0, [x * .25 * smooth(1.1, .95, y), -.075 * smooth(1.12, .95, y), 0]]; }), { color: wh, th: .008, inner: '#a8a0aa', sim: { grow: (x, y) => abs(x) > sx + .05 ? .06 : .01, pin: (x, y) => abs(x) > sx + .03 ? .30 : .85, soft: (x, y) => abs(x) > sx ? smooth(sx + .02, ex, abs(x)) : smooth(1.32, 1.05, y), frames: 26, len: .013 } });
+  const open = prof([.88, .15], [.95, .135], [1.1, .112], [1.2, .106], [1.38, .098], [1.5, .078]), slv = prof([sx - .02, .018], [sx + .06, .024], [ex - .10, .036], [ex - .03, .046]);
+  b.mesh(span(body.clip((x, y, z) => min(y - .945, ex - .045 - abs(x), ny + .014 - y, z > 0 && abs(x) < .22 ? abs(x) - open(y) : 1)))._relax(20).push((x, y, z, i, nx, ny_) => { const ax = abs(x); return ax > sx + .02 ? [slv(ax), 0, [0, ny_ < 0 ? -.035 * smooth(sx + .03, ex - .07, ax) : 0, 0]] : ax > sx - .02 ? slv(ax) : [.018 + .026 * smooth(1.3, .95, y) + (z < 0 ? .028 * smooth(1.12, .98, y) : 0), 0, [x * .25 * smooth(1.1, .95, y), -.075 * smooth(1.12, .95, y), 0]]; }), { color: wh, th: .008, inner: '#a8a0aa', sim: { grow: (x, y) => abs(x) > sx + .05 ? .06 : .01, pin: (x, y) => abs(x) > sx + .03 ? .30 : .85, soft: (x, y) => abs(x) > sx ? .32 * smooth(sx + .04, ex - .07, abs(x)) : smooth(1.32, 1.05, y), frames: 26, len: .013 } });
   hairFit(b, A.fm.k, () => {
     cap(b, hair, 1.75);
     lay(b, hair, tip, [[96, 13, 50, .038, .60, .010], [74, 13, 58, .042, .78, .020], [50, 12, 60, .044, .80, .030]], { seed: 7, k: 1.15, swirl: 14, tilt: 18 }); // sides and nape fall, only the crown stands

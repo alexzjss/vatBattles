@@ -52,6 +52,15 @@ Roupa solta se mexe no jogo: `soft.js` simula uma malha grossa de pontos, e o ve
 - `TUNE.anim.snap` prolonga a preparação e a pose de contato e acelera o meio do golpe (`snapTime()` em `pose.js`). O instante do impacto não muda, então o parry continua igual.
 - `TUNE.anim.smear` é o tamanho do borrão da mão entre dois desenhos.
 
+## Esqueleto
+
+Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro dos limites de um corpo humano (`JOINT`, em graus). Se um golpe pede o impossível, quem cede é a mão ou a arma, nunca a junta.
+
+- `human()` gira o cotovelo e estica o braço até achar uma posição possível para o ombro e para o punho.
+- `socket()` é a palavra final do braço: alcance do ombro, lado para onde o antebraço dobra e velocidade máxima da junta.
+- `grip()` vira a mão só até onde o antebraço permite, e `slide()` corre a mão de apoio pelo cabo da arma.
+- `node tools/joints.mjs -v` toca todos os golpes dos seis personagens e falha se alguma junta sair do limite. Rode depois de criar ou mudar um golpe. `bladeTurned` avisa quando a arma ficou longe da direção escrita: quase sempre a mão está perto demais do corpo.
+
 ## Vidro
 
 - `fx.pane`: ar que trinca do meio para fora e cai caco a caco (células de Voronoi).

@@ -55,7 +55,7 @@ uniform vec4 uHead;
 #endif
 #ifdef CHAR
 attribute vec2 aArm;
-uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm;
+uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm; uniform vec3 uElbK; uniform highp vec4 uElb; uniform highp float uElbZ;
 #endif
 uniform float uTime,uOut,uLineK; uniform vec3 uSunDir,uKey;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
@@ -81,6 +81,11 @@ void main(){
     sk=bindMatrixInverse*sk*bindMatrix;
     #ifdef CHAR
     if(aMat>2.5&&aMat<3.5){ float s=length(aSN-normal)*0.; p.xz+=vec2(sin(uTime*3.+position.y*30.),cos(uTime*2.3+position.x*30.))*.0025*clamp((length(position-vec3(0.,1.66,0.))-.12)*10.,0.,1.); }
+    #endif
+    #ifdef CHAR
+    { float be=p.x>0.?uElb.z:uElb.w,e=abs(p.x)-uElb.x; vec2 r=vec2(p.y-uElb.y,p.z-uElbZ); float l=length(r); // bending pushes the elbow bone out and bunches the biceps; sleeves follow the arm under them
+      if(be>.01&&e>-.26&&e<.1&&l<.17&&l>.004){ r/=l; float bk=max(0.,-r.y),fr=max(0.,r.y),b=e+.115,T=uElbK.x*exp(-e*e/.0009)*bk*bk,B=uElbK.y*exp(-b*b/.0032)*fr,C=uElbK.z*exp(-e*e/.0012)*fr;
+        p.yz+=r*(T+B-C)*be; float g=(-2.*e/.0009*T-2.*b/.0032*B)*be*(p.x>0.?1.:-1.); n=normalize(n-vec3(g,0.,0.)*.8); } }
     #endif
     p=(sk*vec4(p,1.)).xyz; n=mat3(sk)*n; sn=mat3(sk)*sn;
   #endif
@@ -111,7 +116,7 @@ uniform float uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,u
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; varying vec2 vSm; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki; uniform vec3 uGekiDir; uniform sampler2D uFolds;
+varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -174,9 +179,13 @@ vec2 stk(vec2 p,vec2 A,vec2 B,float bow,float w,float aa){
 // drawn anatomy of arms and neck, all fighters
 vec2 anatomy(){
   float x=abs(vR.x); vec2 f=vec2(0.);
-  if(x>uSho-.06&&vR.y>1.2){ float b=abs(atan(vR.z,-(vR.y-1.405)))*.065; vec2 p=vec2(x-uSho,b); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
-    K(-.02,.03,.105,.125,.016,.0042) K(.105,.125,.045,.185,.010,.0036) K(.105,.066,.205,.082,.010,.0040) K(.115,.150,.195,.140,-.008,.0032)
-    K(.235,.050,.385,.085,-.012,.0040) K(.225,.140,.345,.112,.012,.0036) K(.205,.082,.232,.118,.006,.0036) }
+  if(x>uSho-.06&&vR.y>1.2){ // p.x: 0 shoulder, .25 elbow, then metres down the forearm. p.y: 0 under the arm, .1 facing front or back, .2 on top
+    float b=abs(atan(vR.z-uElbZ,-(vR.y-1.405)))*.065,u=x-uSho,el=uElb.x-uSho; vec2 p=vec2(x<uElb.x?u/el*.25:.25+x-uElb.x,b); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    K(-.01,.035,.118,.135,.018,.0052) K(.118,.135,.050,.192,.012,.0046) // shoulder cap
+    if(vR.z>uElbZ){ K(.112,.066,.226,.078,.014,.0050) K(.128,.150,.222,.128,-.010,.0040) K(.222,.080,.244,.128,.008,.0044) // biceps, crook of the arm
+      K(.215,.158,.360,.108,-.014,.0046) K(.285,.060,.400,.082,-.010,.0040) K(.405,.088,.462,.092,.002,.0034) } // forearm bundle, tendon
+    else { K(.105,.082,.198,.118,.014,.0048) K(.120,.160,.198,.122,-.010,.0042) // triceps horseshoe
+      K(.236,.078,.262,.120,.009,.0048) K(.262,.128,.400,.104,-.012,.0044) } } // elbow bone, back of the forearm
   else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ vec2 p=vec2(x,vR.y); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; K(.058,1.560,.014,1.478,-.004,.0040) }
   return f; }
 #endif
@@ -205,10 +214,10 @@ void main(){
       if(uInkBody>0.)line_=max(line_,muscle(vR)*uInkBody);
       #endif
       #ifndef FACE
-      vec2 an_=anatomy(); ndlBias=-1.1*an_.x; line_=max(line_,an_.y*.8);
+      vec2 an_=anatomy(); ndlBias=-1.1*an_.x; line_=max(line_,an_.y*.92);
       #endif
     } else if(mt==16.){ // skin-tight cloth: the muscles underneath are drawn on it
-      line_=max(line_,muscle(vR)*.7); vec2 an_=anatomy(); ndlBias=-.8*an_.x; line_=max(line_,an_.y*.55);
+      line_=max(line_,muscle(vR)*.7); vec2 an_=anatomy(); ndlBias=-.8*an_.x; line_=max(line_,an_.y*.7);
     } else if(mt>10.5&&mt<14.){ // traced folds: a few chosen shapes, the light only decides the big planes
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
@@ -327,7 +336,7 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
+    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
 export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }

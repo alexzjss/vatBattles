@@ -11,12 +11,14 @@
 | Measure (share of height) | YOUNG | ADULT |
 |---|---|---|
 | Heads tall | 6.9-7.1 | 7.3-7.5 |
-| Arm span | 1.03 | 1.04-1.07 |
+| Arm span | 1.04-1.05 | 1.05-1.09 |
 | Shoulder joints | .23 | .26-.28 |
 | Waist width | .15 | .15-.16 |
 | Crotch height | .50-.51 | .45-.46 (thick thighs touch below the joint) |
 
 **Muscle.** `kit/muscle.js` adds the same anatomical bumps to everybody; `build` in the recipe scales them (YOUNG 1.12, ADULT 1.15).
+
+**Arms.** The upper arm is longer than the forearm (`elbow` in `shaper.arm`), `elbows()` keeps the bend short, and the profile peaks just below the elbow. Sleeves must end clear of the elbow or cover it completely. In the game `uElb` in `cel.js` pushes the elbow bone out when the arm bends.
 
 **Clothes.** Tight cloth: `mat: 16`, a thin push, and the muscles are drawn through it. Loose cloth: `sim.soft: (x, y, z) => 0..1` says how free each spot is (0 = tailored to the body, 1 = hangs and swings). Keep shoulders, waist and belt near 0 and hems, sleeves and shirt tails high. `kit/cage.mjs` turns it into a coarse net of points that `src/characters/soft.js` moves in the game.
 

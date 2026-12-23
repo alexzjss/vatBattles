@@ -3,11 +3,16 @@ import { lerp } from '../../src/core/math.js';
 /** k: 0 soft .. 1 athlete .. 1.5 giant. Returns a push function (x, y, z) -> distance along the normal, in un-lifted pattern space. */
 export function muscles(J, k = 1) {
   const s = J.upL.x, e = J.foL.x, w = J.haL.x, y = J.upL.y, z = J.upL.z, up = t => lerp(s, e, t), fo = t => lerp(e, w, t), hx = J.thL.x, zf = J.foL.z, sh = J.shL, A = [
-    // shoulder cap, biceps, triceps, forearm
-    [s + .02, y + .02, z, .052, .055, .062, .020], [up(.56), y, z + .04, .060, .034, .030, .016], [up(.46), y - .012, z - .04, .070, .034, .030, .015], [fo(.20), y + .006, zf + .03, .055, .036, .034, .012], [fo(.24), y - .006, zf - .03, .055, .036, .030, .010],
-    [up(.98), y, zf, .020, .05, .05, -.003],
+    // shoulder: a round cap that stops in a groove a third of the way down the arm
+    [s + .040, y + .030, z, .046, .050, .062, .028], [s + .030, y + .004, z + .045, .042, .040, .032, .010], [s + .030, y + .004, z - .045, .042, .040, .032, .010], [up(.46), y + .055, z, .030, .036, .055, -.014],
+    // biceps in front with its peak near the elbow, triceps horseshoe behind, the gutter between them
+    [up(.58), y - .004, z + .045, .052, .032, .030, .021], [up(.44), y - .010, z - .045, .062, .036, .032, .018], [up(.62), y + .020, z - .042, .034, .024, .026, .009], [up(.62), y + .046, z + .002, .055, .018, .016, -.006], [up(.60), y - .050, z, .055, .018, .016, -.005],
+    // elbow: narrow above the joint, a bony point behind
+    [up(.92), y, zf, .022, .050, .050, -.006], [e, y, zf - .044, .017, .018, .020, .011],
+    // forearm: thick bundle right below the elbow, then a flat wrist with the bone on its outer side
+    [fo(.17), y + .030, zf + .018, .056, .030, .036, .013], [fo(.22), y - .020, zf + .026, .056, .030, .030, .008], [fo(.24), y - .004, zf - .034, .055, .034, .028, .010], [fo(.93), y + .018, zf - .016, .015, .014, .016, .005],
     // neck to shoulder, chest with a clean lower edge, the line between both sides
-    [s * .55, y + .065, z - .02, .070, .032, .050, .018], [s * .52, y - .058, .12, .070, .050, .06, .022], [s * .50, y - .125, .13, .075, .016, .05, -.007], [0, y - .06, .13, .012, .07, .06, -.009],
+    [s * .48, y + .065, z - .02, .062, .032, .050, .017], [s * .52, y - .058, .12, .070, .050, .06, .022], [s * .50, y - .125, .13, .075, .016, .05, -.007], [0, y - .06, .13, .012, .07, .06, -.009],
     // back: lats spread out, shoulder blades, the furrow of the spine
     [s * .92, y - .13, -.03, .045, .085, .070, .022], [s * .45, y - .05, -.11, .055, .055, .05, .010], [0, y - .16, -.10, .016, .20, .05, -.008], [.035, y - .30, -.09, .024, .09, .04, .006],
     // flanks and hip line
