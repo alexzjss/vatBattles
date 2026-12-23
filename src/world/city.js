@@ -1,12 +1,14 @@
 // The square of a city that belongs to one man: a platform with his banners, his statue, the bell tower, a restaurant that hides people, and streets that lead nowhere else.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box } from './arena.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../core/math.js'; import { emblem } from '../characters/emblem.js';
+import { Arena, M4, box } from './arena.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, wrap, TAU } from '../core/math.js'; import { emblem } from '../characters/emblem.js';
 const A = '#9a9690', D = '#6c6a72', L = '#bdb7aa', DK = '#3c3c48', RED = '#b01c2a', IRON = '#2c2e38', LAMP = '#f2b45a', GLASS = '#2b3448', BRICK = '#8a5a4c', STAT = '#8e9298', GOLD = '#c79a45';
 const cyl = (r0, r1, h, x, y, z, c, m = 0, n = 14) => prep(new THREE.CylinderGeometry(r1, r0, h, n).toNonIndexed().translate(x, y + h / 2, z), c, m);
 const place = (geo, c, m, ...at) => prep((geo.index ? geo.toNonIndexed() : geo).applyMatrix4(M4(...at)), c, m);
 const mark = (r, d, c, m, ...at) => place(emblem(r, d), c, m, ...at);
 /** where the civilians are safe, and the point in front of it they run to first */
 export const DOOR = V(-18.4, 0, 3.2), STEP = V(-13.4, 0, 3.2);
+/** what a dive can crash into, seen from the middle of the square: angle and half width */
+export const MONUMENTS = [{ id: 'statue', a: Math.PI, w: .42 }, { id: 'tower', a: Math.atan2(17.6, -20.5), w: .20 }];
 /** mouths of the streets the guards come from */
 export const STREETS = [V(19, 0, 15), V(-17, 0, -17), V(-13, 0, 20), V(21, 0, -3)];
 const LAMPS = [[-9.5, -14.6], [9.5, -14.6], [15.7, 6.8], [-15.6, 9.6], [6.5, 16.2], [-6.5, 16.2]];
@@ -26,17 +28,17 @@ const flag = (w, h, x, y, z) => { const g = [box(w, h, .07, x, y - h / 2, z, RED
 const turn = (list, x, z, ry) => { const m = M4(x, 0, z, ry); for (const g of list) g.applyMatrix4(m); return list; };
 /** the great master: a long coat, one arm on his heart, the other raised over the square */
 function master(x, z) {
-  const g = [], add = (geo, c = STAT, m = 5) => g.push(prep(geo.index ? geo.toNonIndexed() : geo, c, m)), y0 = 6.2;
+  const g = [], arm = [], add = (geo, c = STAT, m = 5, to = g) => to.push(prep(geo.index ? geo.toNonIndexed() : geo, c, m)), y0 = 6.2;
   g.push(box(8.6, 1, 8, 0, .5, 0, D), box(7.2, 1, 6.8, 0, 1.5, 0, A), box(5.4, 4, 5, 0, 4, 0, A), box(6, .5, 5.6, 0, 6, 0, L), box(3.8, 1.8, .1, 0, 4.2, 2.52, DK, 2), mark(.62, .16, GOLD, 4, 0, 4.2, 2.58)); for (const s of [-1, 1]) g.push(box(.8, 4, .5, s * 2.6, 4, 2.45, L));
   const lathe = (P, sx, sz, n = 18) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n).scale(sx, 1, sz);
   for (const s of [-1, 1]) { add(new THREE.BoxGeometry(.95, .6, 1.8).translate(s * .75, y0 + .3, .35)); add(new THREE.CylinderGeometry(.52, .46, 2.4, 12).translate(s * .72, y0 + 1.6, 0)); }
   add(lathe([[1.95, 1.5], [1.85, 1.5], [1.50, 3.4], [1.22, 5.0], [1.28, 5.4], [1.62, 7.0], [1.70, 7.9], [1.35, 8.5], [.55, 8.8], [.02, 8.85]], 1, .68).translate(0, y0, 0)); add(new THREE.BoxGeometry(.22, 6.2, .2).translate(0, y0 + 4.8, 1.12)); add(new THREE.TorusGeometry(1.20, .16, 8, 26).rotateX(Math.PI / 2).scale(1.05, 1, .74).translate(0, y0 + 5.1, 0), D); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) add(new THREE.SphereGeometry(.13, 8, 6).translate(s * .46, y0 + 5.7 + i * .62, 1.10 - (i > 2 ? .10 : 0)), D);
   for (const s of [-1, 1]) add(new THREE.BoxGeometry(.78, 1.5, .16).rotateZ(s * .42).rotateX(-.10).translate(s * .56, y0 + 7.75, 1.10), D); // lapels
-  const limb = (a, b, r0, r1) => { const d = b.clone().sub(a), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); add(new THREE.CylinderGeometry(r1, r0, l, 12).applyMatrix4(new THREE.Matrix4().compose(a.clone().lerp(b, .5).add(V(0, y0, 0)), q, V(1, 1, 1)))); add(new THREE.SphereGeometry(r1 * 1.05, 12, 8).translate(b.x, b.y + y0, b.z)); };
-  limb(V(1.35, 7.95, 0), V(2.1, 9.7, 1.1), .58, .46); limb(V(2.1, 9.7, 1.1), V(2.5, 11.6, 2.5), .46, .34); add(new THREE.BoxGeometry(.30, .95, .62).rotateX(.45).translate(2.56, y0 + 12.1, 2.85)); limb(V(-1.35, 7.95, 0), V(-2.05, 6.3, .5), .58, .46); limb(V(-2.05, 6.3, .5), V(-.55, 6.9, 1.45), .46, .34); add(new THREE.BoxGeometry(.75, .55, .3).translate(-.35, y0 + 7.0, 1.5));
+  const limb = (a, b, r0, r1, to) => { const d = b.clone().sub(a), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); add(new THREE.CylinderGeometry(r1, r0, l, 12).applyMatrix4(new THREE.Matrix4().compose(a.clone().lerp(b, .5).add(V(0, y0, 0)), q, V(1, 1, 1))), STAT, 5, to); add(new THREE.SphereGeometry(r1 * 1.05, 12, 8).translate(b.x, b.y + y0, b.z), STAT, 5, to); };
+  limb(V(1.35, 7.95, 0), V(2.1, 9.7, 1.1), .58, .46, arm); limb(V(2.1, 9.7, 1.1), V(2.5, 11.6, 2.5), .46, .34, arm); add(new THREE.BoxGeometry(.30, .95, .62).rotateX(.45).translate(2.56, y0 + 12.1, 2.85), STAT, 5, arm); limb(V(-1.35, 7.95, 0), V(-2.05, 6.3, .5), .58, .46); limb(V(-2.05, 6.3, .5), V(-.55, 6.9, 1.45), .46, .34); add(new THREE.BoxGeometry(.75, .55, .3).translate(-.35, y0 + 7.0, 1.5));
   add(new THREE.CylinderGeometry(.46, .55, .8, 12).translate(0, y0 + 9.0, 0)); add(new THREE.SphereGeometry(.86, 18, 14).scale(.88, 1.12, .98).translate(0, y0 + 10.0, .06)); add(new THREE.BoxGeometry(.9, .55, .8).translate(0, y0 + 9.42, .30)); add(new THREE.BoxGeometry(.20, .46, .34).rotateX(-.2).translate(0, y0 + 9.95, .90)); add(new THREE.BoxGeometry(.66, .15, .16).translate(0, y0 + 9.68, .82), D); add(new THREE.BoxGeometry(1.2, .16, .22).translate(0, y0 + 10.28, .78), D);
   add(new THREE.CylinderGeometry(1.06, .88, .55, 20).translate(0, y0 + 10.95, 0)); add(new THREE.CylinderGeometry(1.0, 1.0, .12, 20, 1, false, -1.1, 2.2).translate(0, y0 + 10.66, .42), D); g.push(mark(.26, .1, GOLD, 4, 0, y0 + 10.95, 1.02));
-  return turn(g, x, z, 0);
+  return [turn(g, x, z, 0), turn(arm, x, z, 0)];
 }
 /** the platform he speaks from */
 function platform(z) {
@@ -48,9 +50,9 @@ function platform(z) {
 /** the bell tower; the bell itself swings, so it is a mesh of its own */
 const BELL = V(17.6, 24.2, -20.5);
 function tower() {
-  const g = [], [x, , z] = BELL.toArray(), w = 6; g.push(box(w + 1, 2.2, w + 1, x, 1.1, z, D), box(w, 20, w, x, 11, z, BRICK), box(w + .7, .6, w + .7, x, 21, z, L)); for (const y of [7.5, 14]) g.push(box(w + .4, .4, w + .4, x, y, z, L)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.push(box(.9, 20, .9, x + sx * (w / 2 - .1), 11, z + sz * (w / 2 - .1), '#a06c5a'), box(1.2, 6.2, 1.2, x + sx * (w / 2 - .6), 24.2, z + sz * (w / 2 - .6), BRICK));
+  const g = [], top = [], [x, , z] = BELL.toArray(), w = 6; g.push(box(w + 1, 2.2, w + 1, x, 1.1, z, D), box(w, 20, w, x, 11, z, BRICK), box(w + .7, .6, w + .7, x, 21, z, L)); for (const y of [7.5, 14]) g.push(box(w + .4, .4, w + .4, x, y, z, L)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.push(box(.9, 20, .9, x + sx * (w / 2 - .1), 11, z + sz * (w / 2 - .1), '#a06c5a'), box(1.2, 6.2, 1.2, x + sx * (w / 2 - .6), 24.2, z + sz * (w / 2 - .6), BRICK));
   for (const [dx, dz, r] of [[0, 1, 0], [-1, 0, -Math.PI / 2]]) { const at = (geo, c, m, y, o) => g.push(place(geo, c, m, x + dx * (w / 2 + o), y, z + dz * (w / 2 + o), r)); at(new THREE.CylinderGeometry(1.9, 1.9, .3, 30).rotateX(Math.PI / 2), L, 0, 17.4, .1); at(new THREE.CircleGeometry(1.6, 30), '#efe6d2', 5, 17.4, .28); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; at(new THREE.BoxGeometry(.10, i % 3 ? .22 : .42, .05).translate(0, 1.3, 0).rotateZ(a), IRON, 2, 17.4, .30); } at(new THREE.BoxGeometry(.13, 1.2, .05).translate(0, .5, 0).rotateZ(.35), IRON, 2, 17.4, .34); at(new THREE.BoxGeometry(.16, .8, .05).translate(0, .32, 0).rotateZ(-1.2), IRON, 2, 17.4, .34); at(new THREE.BoxGeometry(1.2, 2.6, .2), GLASS, 2, 10.6, .0); at(new THREE.BoxGeometry(1.7, 3.4, .1), DK, 2, 3.6, .02); }
-  g.push(box(w + .9, .8, w + .9, x, 27.6, z, L), place(new THREE.ConeGeometry(5, 6, 4).rotateY(Math.PI / 4), '#4c5a5e', 0, x, 31, z), cyl(.09, .04, 2.6, x, 33.8, z, GOLD, 4, 6), mark(.62, .12, GOLD, 4, x, 36.8, z)); g.push(box(w - .8, .3, .4, x, 26.7, z, '#4a3a30')); return g;
+  top.push(box(w + .9, .8, w + .9, x, 27.6, z, L), place(new THREE.ConeGeometry(5, 6, 4).rotateY(Math.PI / 4), '#4c5a5e', 0, x, 31, z), cyl(.09, .04, 2.6, x, 33.8, z, GOLD, 4, 6), mark(.62, .12, GOLD, 4, x, 36.8, z)); g.push(box(w - .8, .3, .4, x, 26.7, z, '#4a3a30')); return [g, top];
 }
 function bell() { const g = [place(new THREE.LatheGeometry([[.02, 0], [.45, -.03], [.72, -.25], [.86, -.8], [.98, -1.5], [1.32, -2.05], [1.42, -2.2], [1.22, -2.2]].map(p => new THREE.Vector2(...p)), 26), '#b98c3c', 4, 0, 0, 0), place(new THREE.TorusGeometry(1.24, .07, 6, 26).rotateX(Math.PI / 2), '#8a6426', 4, 0, -1.92, 0), place(new THREE.SphereGeometry(.28, 10, 8), IRON, 4, 0, -2.25, 0), place(new THREE.BoxGeometry(.3, .7, .5), IRON, 4, 0, .3, 0)]; return mergeGeometries(g.map(q => (q.index ? q.toNonIndexed() : q))); }
 /** west side: the owner keeps the door open. Local front faces +z, the door is at x = 0 */
@@ -76,12 +78,12 @@ export class City extends Arena {
   build(scene) {
     this.R = 14.4; this.bare = 1; this.camR = 16.8; const mat = this.mat = celEnv(), R = rng(64), add = (m, sh = true) => { if (sh) m.layers.enable(1); scene.add(m); return m; };
     add(new THREE.Mesh(prep(new THREE.CircleGeometry(95, 60).toNonIndexed().rotateX(-Math.PI / 2), '#98948e', 8), mat)); const g = [];
-    g.push(...platform(-19.4), ...master(0, -29), ...restaurant(), ...street(R));
+    const [man, arm] = master(0, -29), [tow, top] = tower(); g.push(...platform(-19.4), ...man, ...restaurant(), ...street(R));
     // the ministry behind the statue: columns, steps and two banners as tall as the building
     { const z = -43, W = 44, H = 21; g.push(box(W, H, 10, 0, H / 2, z - 5, A), box(W + 2, 2, 13, 0, 1, z - 3.6, D), box(W + 1.6, 1.6, 12, 0, H + .4, z - 4.4, L), box(20, 3.4, 9, 0, H + 2.6, z - 5, A), box(21, .6, 10, 0, H + 4.4, z - 5, L), mark(2.4, .5, GOLD, 4, 0, H + 7.6, z - 2)); for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 3.55; g.push(cyl(.86, .72, 15.6, x, 2, z + 1.2, L, 0, 12), box(2.1, .8, 2.1, x, 18, z + 1.2, L)); if (i % 11) g.push(box(1.4, 9, .2, x + 1.77, 10, z + .05, GLASS, 2)); } for (const x of [-12.4, 12.4]) g.push(...flag(5.4, 15.5, x, 18.6, z + 2.3)); }
     // houses round the square: [x, z, turn, width, height, storeys, colour, banner]
     for (const [x, z, ry, w, h, f, c, b] of [[-19.6, -10.6, 1.25, 10, 13, 4, '#9c8f84', 1], [-20.4, 15.6, 2.0, 11, 12, 4, '#8f8a90', 0], [22.4, 3.6, -1.62, 13.5, 14.5, 4, '#a39a8c', 1], [24.5, -9.6, -1.25, 10, 11, 3, '#8c8790', 0], [18.6, 19.6, -2.42, 9, 13, 4, '#968c80', 0], [3.8, 21.4, Math.PI, 14, 13.5, 4, '#9c958e', 1], [-7.6, 27, 2.85, 9, 12, 4, '#8f8a90', 0], [27, 14.6, -1.9, 10, 15, 5, '#8c8790', 0], [-27, -21, .85, 14, 15, 5, '#8c8790', 0], [-29, 4, 1.57, 14, 17, 5, '#857f86', 0], [31, -20, -.8, 14, 16, 5, '#857f86', 0]]) g.push(...turn(flats(w, h, 8, R, { c, floors: f, banner: b, lit: .34 }), x, z, ry));
-    g.push(...tower()); add(new THREE.Mesh(mergeGeometries(g), mat)); this.bell = add(new THREE.Mesh(bell(), mat), false); this.bell.position.copy(BELL).add(V(0, 2.4, 0)); this.toll = 0; this.bt = 0;
+    g.push(...tow); add(new THREE.Mesh(mergeGeometries(g), mat)); const part = (l, c) => { const q = mergeGeometries(l.map(o => { o.translate(-c.x, -c.y, -c.z); return o; })), m = add(new THREE.Mesh(q, mat)); m.position.copy(c); m.userData.at = c.clone(); return m; }; this.parts = { statue: part(arm, V(1.6, 15.2, -28.2)), tower: part(top, V(BELL.x, 28.5, BELL.z)) }; this.falls = []; this.bell = add(new THREE.Mesh(bell(), mat), false); this.bell.position.copy(BELL).add(V(0, 2.4, 0)); this.toll = 0; this.bt = 0;
     { const q = []; for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + R() * .1, d = 58 + R() * 20, h = 13 + R() * 20, w = 7 + R() * 8, x = Math.sin(a) * d, z = Math.cos(a) * d; q.push(box(w, h, 7, x, h / 2, z, '#2b3048', 2, a)); if (i % 5 === 0) q.push(cyl(1.4, .9, h * 1.5, x + 4, 0, z, '#262a40', 2, 9)); } add(new THREE.Mesh(mergeGeometries(q), mat), false); }
     this.rub = []; this.sky(); this.smoke(); { const b = this.scene.children[this.scene.children.length - 1].geometry.attributes.b; for (let i = 0; i < b.count; i++) b.setY(i, b.getY(i) * .5); } this.embers(); this.em.fragmentShader = this.em.fragmentShader.replace('vC*vA', 'mix(vec3(.45,.44,.42),vec3(2.4,.35,.2),step(2.,vC.r)*0.)*vA'); this.phase = 0; this.floatK = 0; this.t = 0; this.debris = []; this.tw = [];
     // light on the ground under every lamp, and a spill from the restaurant
@@ -100,13 +102,18 @@ export class City extends Arena {
         col+=uFlashS*vec3(.9,.3,.25); gl_FragColor=vec4(col,1.); }` });
     const m = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 20), this.skyM); m.frustumCulled = false; m.renderOrder = -10; this.scene.add(m);
   }
-  resetTower() { this.toll = 0; this.bt = 0; this.door && (this.door.visible = true); }
+  /** what stands at the end of a line that leaves the square at this angle */
+  monument(a) { return MONUMENTS.find(m => Math.abs(wrap(a - m.a)) < m.w); }
+  /** somebody went through it: the raised arm of the statue, or the roof of the bell tower, comes down */
+  topple(id) { const m = this.parts[id]; if (!m || this.falls.some(f => f.m === m)) return false; this.falls.push({ m, t: 0, v: V(id === 'tower' ? -2.4 : 1.2, 2, 3.2), w: id === 'tower' ? V(.5, .1, .55) : V(1.6, .4, -.9), low: id === 'tower' ? 2.4 : .9, d: id === 'tower' ? .5 : .1 }); return true; }
+  resetTower() { this.falls = []; for (const k in this.parts) { const m = this.parts[k]; m.position.copy(m.userData.at); m.rotation.set(0, 0, 0); } this.toll = 0; this.bt = 0; this.door && (this.door.visible = true); }
   /** the bell rings: k = how hard it swings */
   ring(k = 1) { this.toll = k; }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { G.uPhase.value = n; G.uCrack.value = 0; this.shadowDirty = true; } else lights.flash(V(0, 6, -12), '#ff3040', 36, 1.1, 1.6); }
   update(dt) {
     this.t += dt; const P = this.target ?? 0, k = G.uPhase.value = damp(G.uPhase.value, P, 1.1, dt), p1 = clamp(k), p2 = clamp(k - 1), Lp = (u, a, b, c) => u.value.setRGB(...[0, 1, 2].map(i => lerp(lerp(a[i], b[i], p1), c[i], p2))); G.uCrack.value = damp(G.uCrack.value, 0, 2, dt);
     Lp(G.uSunCol, [.62, .70, .96], [.86, .60, .72], [.92, .48, .50]); Lp(G.uShade, [.27, .30, .47], [.30, .22, .35], [.31, .16, .25]); Lp(G.uDeep, [.12, .14, .27], [.14, .09, .19], [.15, .06, .11]); Lp(G.uRimCol, [.9, 1.05, 1.5], [1.6, .6, .7], [1.8, .35, .3]); Lp(G.uFogCol, [.075, .100, .205], [.17, .06, .10], [.25, .04, .07]); G.uCrackA.value.setRGB(3.2, .35, .3); G.uCrackB.value.setRGB(5, 1.6, .9);
+    for (const f of this.falls) { if (f.rest || (f.t += dt) < f.d) continue; f.v.y -= 14 * dt; f.m.position.addScaledVector(f.v, dt); f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; f.m.rotation.z += f.w.z * dt; if (f.m.position.y < f.low) { f.m.position.y = f.low; if (f.v.y < -4) { this.onCrash?.(f.m.position); f.v.multiplyScalar(.25); f.v.y = 2; f.w.multiplyScalar(.4); } else { f.rest = 1; this.shadowDirty = true; } } }
     this.skyM.uniforms.uFlashS.value = damp(this.skyM.uniforms.uFlashS.value, 0, 7, dt); this.toll = damp(this.toll, 0, .35, dt); this.bt += dt; this.bell.rotation.z = Math.sin(this.bt * 2.6) * .62 * this.toll;
   }
 }

@@ -5,8 +5,8 @@ const PAD = { 0: 'dodge', 1: 'parry', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'sk
 const KEY = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'parry', KeyI: 'skill', KeyF: 'parry', KeyE: 'heavy', KeyQ: 'skill', KeyR: 'charge', KeyG: 'grab', KeyV: 'ult', KeyT: 'awaken', KeyC: 'assist0', KeyX: 'assist1', Digit1: 'slot0', Digit2: 'slot1', Digit3: 'slot2', KeyZ: 'aim', Space: 'dodge', ShiftLeft: 'dodge', Tab: 'lock', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** the d-pad also answers in a fight */
 const PAD2 = { 12: 'awaken', 13: 'ult', 14: 'assist0', 15: 'assist1' }, MOUSE = { 0: 'light', 1: 'heavy', 2: 'parry' };
-/** for a hero with equipped skills, the special button held turns these into slots 1 to 3; without them the number keys call partners */
-const SLOT = { light: 'slot0', heavy: 'slot1', parry: 'slot2' }, PLAIN = { slot0: 'assist0', slot1: 'assist1' };
+/** in a fight, the skill button held turns these into slots 1 to 3 */
+const SLOT = { light: 'slot0', heavy: 'slot1', parry: 'slot2' };
 export const LABELS = {
   xbox: { slots: 'RB + X Y B', aim: 'LB', light: 'X', heavy: 'Y', dodge: 'A', parry: 'B', skill: 'RB', lock: 'R3', pause: 'Menu', move: 'LS', look: 'RS', confirm: 'A', back: 'B', charge: 'LT', grab: 'RT', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
   ps: { slots: 'R1 + □ △ ○', aim: 'L1', light: '□', heavy: '△', dodge: '✕', parry: '○', skill: 'R1', lock: 'R3', pause: 'Options', move: 'LS', look: 'RS', confirm: '✕', back: '○', charge: 'L2', grab: 'R2', ult: '▼', awaken: '▲', assist0: '◀', assist1: '▶' },
@@ -28,7 +28,7 @@ export class Input {
   setDevice(d) { if (d !== this.device) { this.device = d; this.onDevice?.(d); } }
   /** equipped set: skills on the held button, and a gun on the left shoulder button (button 4) */
   bind(kit, gun) { this.kit = !!kit; this.lb = gun ? 'aim' : 'parry'; } pad4(i) { return +i === 4 ? this.lb || 'parry' : PAD[i]; }
-  fire(a) { if (this.kit) { if (SLOT[a] && this.held('skill')) a = SLOT[a]; } else a = PLAIN[a] || a; this.press[a] = this.t; for (const f of this.listeners) f(a); }
+  fire(a) { if (this.kit) { if (SLOT[a] && this.held('skill')) a = SLOT[a]; } this.press[a] = this.t; for (const f of this.listeners) f(a); }
   buffered(a, w = TUNE.input.buffer) { return this.press[a] !== undefined && this.t - this.press[a] <= w; }
   /** is any button for this action down right now */
   held(a) { if (this.vheld.has(a) || this.tdown.has(a)) return true; for (const k of this.keys) if (KEY[k] === a) return true; for (const b of this.mouse) if (MOUSE[b] === a) return true; if (this.pad) for (const i in PAD) if (this.pad4(i) === a && this.prev[i]) return true; return false; }

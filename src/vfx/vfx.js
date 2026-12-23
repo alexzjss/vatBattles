@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NOISE, G, lights } from '../render/cel.js';
 import { V, rand, lerp, clamp, TAU } from '../core/math.js';
 export const PAL = {
-  square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
+  one: { a: '#5a9bff', b: '#1238b0', hot: '#eef5ff', style: 3 }, square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ dummy: { a: '#e0b36a', b: '#6b4522', hot: '#fff0d0', style: 0 }, cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
 };
 const VW = `varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
@@ -22,6 +22,7 @@ const palU = () => ({ a: { value: new THREE.Color() }, b: { value: new THREE.Col
 
 export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings still read as arcs
   constructor(scene, pal, N = 18, SUB = 5) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = palU(); setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...add, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime;uniform int s;${NOISE}${STY}void main(){gl_FragColor=styl(v.x,v.y,uTime,s,a,b,hot)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .17; }
+  tint(pal) { setPal(this.m.material.uniforms, pal); }
   update(dt, on, base, tip) {
     for (const x of this.h) x.t += dt; while (this.h.length && this.h[this.h.length - 1].t > this.life) this.h.pop(); if (on && dt > 0) { this.h.unshift({ b: base.clone(), e: tip.clone(), t: 0 }); if (this.h.length > this.N) this.h.pop(); } if (!on && dt > 0 && this.h.length) this.h[0].cut = 1;
     const H = this.h, L = H.length; this.m.visible = L > 1; if (L < 2) return; let k = 0; const cr = (p, a, b, c, d, t) => { const f = i => .5 * ((2 * b[i]) + (-a[i] + c[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (-a[i] + 3 * b[i] - 3 * c[i] + d[i]) * t ** 3); this.P.setXYZ(p, f('x'), f('y'), f('z')); };

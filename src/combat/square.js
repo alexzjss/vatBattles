@@ -45,8 +45,7 @@ export class Square {
   frame(dt) { const g = this.g; this.et += dt; for (const [i, t] of [.7, 2.2, 3.7].entries()) this.once('b' + i, t, () => { g.arena.ring(1); g.audio.bell(); g.shake(.22); }); this.once('sky', 1.6, () => g.arena.setPhase(1)); this.once('card', 2.4, () => g.hud.phaseCard('The bell tolls', 'He has been told')); this.once('dark', 5.2, () => g.hud.dark(true)); return this.et > 6.2; }
   get staged() { return this.g.over === 'exit'; }
   cam() { const u = clamp(this.et / 5.5); return { pos: V(6.5 - u * 2, 1.2 + u * .6, -3.5), look: V(16.4, 19.5 + u * 3.5, -20.5), fov: 46, kp: 3 }; }
-  next() { return null; }
-  card() { const n = this.folk.length; return { title: 'The square is clear', line: this.lost ? 'The bell tolls over the city. Not everyone made it inside.' : 'The bell tolls over the city, and everyone made it inside.', rows: [['Civilians saved', `${this.safe} of ${n}`]], rank: 1 }; }
+  next() { return { boss: 'one', arena: 'city', retry: 'Try again from The One', lost: this.folk.map(c => c.lost) }; }
   render(dt) { const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt); for (const c of this.folk) c.render(dt); if (this.g.arena.door) this.g.arena.door.visible = !this.g.over; }
   dispose() { if (!this.built) return; this.sq.dispose(); for (const c of this.folk) c.fig.group.visible = false; this.built = false; }
 }

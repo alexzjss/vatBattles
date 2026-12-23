@@ -18,13 +18,25 @@ ART=/pasta/dos/desenhos PY=/venv/bin/python npm run forge -- <id>
 
 Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `libopengl0`. A primeira vez leva perto de um minuto. Depois, só as peças alteradas são simuladas de novo.
 
-4. Ponha `portrait.webp` com fundo transparente em `fighters/<id>/` e confira em `lab.html?items=<id>:idle:0:20,<id>:A:0:180`.
+4. Ponha em `fighters/<id>/` a `splash.webp` (recorte com fundo transparente) e a `face.webp` (quadrado no rosto, 192 px). Em `fighter.json`, `focus: [x, y]` diz onde ficam os olhos na splash, de 0 a 1. Confira o modelo em `lab.html?items=<id>:idle:0:20,<id>:A:0:180`.
 
 ## Herói
 
 `fighters/<id>/fighter.json` traz nome, textos, `palette`, `stats` e `moves`: `katana`, `spear` ou `sword`. O campo `tune` troca qualquer número do estilo. Acrescente o id em `heroes`, em `fighters/roster.json`.
 
 O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear` é ácido e `sword` é vento. Um elemento novo exige código em `src/combat/player.js`.
+
+### Skills próprias
+
+`GEAR`, em `src/combat/gear.js`, diz o que cada herói pode equipar e com o que começa. Todo herói precisa de uma entrada. Cada skill é uma entrada em `SKILLS`, em `src/combat/skillset.js`, com nome, ícone (`src/ui/icons.js`), custo e números. O HUD, o toque e a tela de equipamentos leem essas listas sozinhos. Há três tipos:
+
+- **Golpe**: tem `art`, no mesmo formato de `src/combat/arts.js`, mais `pal` (cores próprias), `tick` (efeito a cada passo) e `chill` num acerto (congela).
+- **Reforço**: tem `time` e `clip`, e precisa de `cast_<id>()` em `src/combat/skills.js` com o efeito visual da ativação.
+- **Passo**: tem `dist`, `gone`, `safe` e `next`.
+
+`quick: 1` marca uma defesa, que pode interromper um golpe como a esquiva. Skills com `form` não são equipadas: `slots`, em `FORMS`, diz quais espaços elas ocupam durante a forma. `with` exige heróis na equipe. `sick` soma Doença.
+
+`form`, em `fighter.json`, diz em que forma o despertar transforma o herói (`FORMS`, em `src/combat/skillset.js`).
 
 ## Chefe
 

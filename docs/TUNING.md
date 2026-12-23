@@ -108,3 +108,7 @@ Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira 
 ## The One, a praça
 
 `square`, em `tuning.js`: `phaseHp` é a vida de cada guarda, `guards` quantos são, `block` quanto do golpe leve passa pelo escudo, `calm` a pausa entre ataques a civis, `threat` o tempo para salvar um civil e `shame` os pontos perdidos na nota por civil.
+
+## The One, o voo
+
+`one`, em `tuning.js`: `sky` são os segundos no chão entre dois voos, `beam.aim` e `beam.folk` o tempo que ele encara antes de atirar no herói ou num civil, `beam.back` o dano do raio devolvido, `shelter` a distância em que o herói protege um civil, `dive.aim` e `dive.lock` quanto a faixa segue e quanto fica parada, e `dive.crash` o dano de bater num monumento. A ordem das ações no ar está em `FLIGHTS` (`src/combat/one.js`) e os monumentos em `MONUMENTS` (`src/world/city.js`).
