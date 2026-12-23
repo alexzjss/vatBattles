@@ -1,0 +1,90 @@
+// Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
+import './front.css';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art } from '../characters/roster.js'; import { panel } from './equip.js';
+const $ = s => document.querySelector(s);
+/** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order. */
+export const MODES = {
+  duel: { name: 'Duel', text: 'One hero against one boss.', art: 'shinkai', foe: 'cronos' },
+  team: { name: 'Team Battle', text: 'Take up to three heroes. Partners assist you, and the next one steps in when one falls. Choose up to three opponents.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
+  rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
+  training: { name: 'Training', text: 'Nobody falls and energy refills. Choose whether the opponent fights back.', art: 'shinkai', foe: 'omega' },
+};
+const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel' };
+const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['skill', 'Special, add a direction'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
+export class Front {
+  constructor(g) {
+    this.g = g; this.at = 'load'; this.last = {}; const ui = $('#ui');
+    const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest('#tips,#' + this.at); };
+    ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
+    ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
+    ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b); });
+  }
+  get open() { return this.g.state === 'title' || this.g.state === 'select'; }
+  get mode() { return MODES[this.g.setup.mode]; }
+  /** which figures the 3D scene shows */
+  shows(state) { const f = state !== 'title' && state !== 'load'; return { hero: f, boss: f && !(state === 'select' && this.at === 'equip') }; }
+  say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }
+
+  go(at) {
+    const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
+    if (at === 'menu') $('#mm').innerHTML = [['mode', 'Battle'], ['training', 'Training'], ['controls', 'Controls'], ['options', 'Options']].map(([k, n]) => `<button data-go="${k}">${n}</button>`).join('');
+    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
+    if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.drawControls(); if (at === 'equip') this.drawEquip();
+    this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : to, 1);
+  }
+  /** button hints at the bottom of every screen */
+  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], options: [['back', 'Back']], controls: [['back', 'Back']], chars: [['confirm', 'Choose'], ['skill', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.g.setup.team.length > 1 ? [['skill', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}"><kbd>${L[k]}</kbd>${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
+  device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.drawControls(); }
+
+  // ---- focus: every visible button of the screen, reached by direction ----
+  focus(b, quiet) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.pick && !quiet) this.look(d.pick); }
+  move(dir) {
+    const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
+    const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;
+    for (const b of L) { if (b === this.f) continue; const [u, v] = mid(b), a = (H ? u - x : v - y) * s, c = Math.abs(H ? v - y : u - x); if (a < 4 || (H && c > a * 1.6)) continue; const d = a + c * 2; if (d < bd) { bd = d; best = b; } }
+    if (!best && this.at === 'menu' && !H) best = L[s > 0 ? 0 : L.length - 1]; if (best) this.focus(best);
+  }
+  act(a) {
+    const kb = this.g.input.device === 'kb'; if (this.at === 'title') { if (a === 'confirm' || (!kb && ['light', 'heavy', 'pause'].includes(a))) { this.g.audio.ui(1); this.go('menu'); } return; }
+    if (a === 'back') return this.back(); if (a === 'skill') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
+    if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm' && this.f?.isConnected) this.f.click();
+  }
+  cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
+  back() {
+    const g = this.g; g.audio.ui(2); if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'training' ? 'menu' : 'mode'); } else this.go('menu');
+  }
+  press(b) {
+    const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1);
+    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.begin(); }
+  }
+
+  // ---- characters: first our side, then theirs ----
+  chars() { const S = this.g.setup, M = this.mode; this.side = 0; this.who = 0; if (M.team) S.team = []; if (M.foes) S.foes = M.foes === 'all' ? Object.keys(BOSSES).filter(k => BOSSES[k].name) : []; this.view = { hero: this.g.heroId, boss: M.foes === 'all' ? S.foes[0] : this.g.bossId }; this.drawChars(); }
+  get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
+  get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
+  look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
+  pick(id) {
+    this.look(id); const S = this.g.setup, k = this.side ? 'foes' : 'team'; if (this.max === 1) { S[k] = [id]; return this.next(); }
+    const L = S[k]; if (L.includes(id)) L.splice(L.indexOf(id), 1); else if (L.length < this.max) L.push(id); this.drawPicks(); if (L.length === this.max || L.length === $('#cards').children.length) this.focus($('#next'), 1);
+  }
+  next() { if (!this.picks.length) return; if (!this.side && this.mode.foes !== 'all') { this.side = 1; this.drawChars(); } else { this.who = 0; this.go('equip'); } }
+  drawChars() {
+    const T = this.side ? BOSSES : HEROES, many = this.max > 1; this.at = 'chars'; $('#ch').textContent = this.side ? many ? 'Choose opponents' : 'Choose your opponent' : many ? 'Choose your team' : 'Choose your fighter'; $('#cs').textContent = `${this.mode.name}${many ? `, up to ${this.max}. The first one picked fights first.` : ''}`;
+    $('#cards').innerHTML = Object.keys(T).filter(k => T[k].name).map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${art(k)}" alt=""><b>${T[k].name}</b><u></u></button>`).join(''); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
+  }
+  drawDiff() { $('#diff').innerHTML = Object.keys(DIFF).map(k => `<button data-diff="${k}" class="${k === this.g.diffName ? 's' : ''}">${k}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
+  drawSides() {
+    const H = HEROES[this.view.hero], B = BOSSES[this.view.boss], R = document.documentElement.style; R.setProperty('--me', PAL[this.view.hero].a); R.setProperty('--foe', this.view.boss === 'cronos' ? '#ff4f86' : PAL[this.view.boss].a);
+    $('#pl').innerHTML = `<h2>${H.name}</h2><p>${H.weapon}, ${H.element.toLowerCase()}</p><div class="st">${['Speed', 'Reach', 'Power'].map((n, i) => `<div>${n}<i style="--v:${H.stats[i] * 20}%"></i></div>`).join('')}</div>`;
+    $('#pr').innerHTML = `<h2>${B.name}</h2><p>${B.title}</p><p class="pc">${PLACE[B.arena] || ''}</p>`;
+  }
+  drawPicks() {
+    const S = this.g.setup, M = this.mode, row = (el, ids, n, T) => { el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<span class="${ids[i] ? 'on' : ''}">${ids[i] ? `<img src="${art(ids[i])}" alt="${T[ids[i]].name}">` : i + 1}</span>`).join('') : ''; };
+    row($('#tl'), S.team, M.team || 1, HEROES); row($('#tr'), S.foes, M.foes === 'all' ? S.foes.length : M.foes || 1, BOSSES); const L = this.picks; document.querySelectorAll('#cards .card').forEach(c => { const i = this.max > 1 ? L.indexOf(c.dataset.pick) : -1; c.classList.toggle('in', i >= 0); c.lastChild.textContent = i >= 0 ? i + 1 : ''; }); $('#next').disabled = !L.length;
+  }
+
+  // ---- equipment ----
+  drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
+  drawControls() { const L = LABELS[this.g.hud.dev]; $('#cl').innerHTML = MOVES.map(([k, n]) => `<div><kbd>${L[k]}</kbd>${n}</div>`).join(''); }
+}
