@@ -115,6 +115,11 @@ export const PROPS = {
     face([[.001, .052], [.09, .044], [.17, .028], [.245, .002]], S), face([[.245, -.010], [.17, .012], [.09, .028], [.001, .034]], D), [new THREE.TorusGeometry(.245, .016, 6, 28), D, 4], [new THREE.TorusGeometry(.150, .0075, 5, 28), D, 4, T(0, 0, .034)],
     [new THREE.SphereGeometry(.062, 14, 8), D, 4, T(0, 0, .045, 0, 0, 0, [1, 1, .6])], [new THREE.SphereGeometry(.022, 10, 7), '#c9a24e', 4, T(0, 0, .083)], ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return [new THREE.SphereGeometry(.012, 7, 5), '#c9d2e4', 4, T(Math.cos(a) * .205, Math.sin(a) * .205, .024)]; }),
   ]) }; },
+  // Alkor's wand: a black twist of wood, a silver claw, a small skull that holds a light
+  wand: () => ({ w: { y0: .10, y1: .50 }, hold: { lo: -.12, hi: .50, r: .014, handle: .016 }, geo: build([
+    [cyl(.0165, .012, .24, 8), '#1b1720', 0, T(0, -.02, 0)], ...Array.from({ length: 7 }, (_, i) => [cyl(.0125 - i * .0006, .0135 - i * .0006, .052, 7), i % 2 ? '#3a3144' : '#241f2c', 0, T(Math.sin(i * 1.3) * .005, .125 + i * .046, Math.cos(i * 1.3) * .005, .06 * Math.cos(i), 0, .06 * Math.sin(i))]), ...[-.13, .10].map(y => [new THREE.TorusGeometry(.0175, .005, 5, 12), '#c2cadb', 4, T(0, y, 0, Math.PI / 2)]),
+    [new THREE.SphereGeometry(.036, 12, 9), '#e4dccb', 2, T(0, .478, 0, 0, 0, 0, [.88, 1, 1.05])], [box(.036, .022, .034), '#cfc4b0', 2, T(0, .444, .012)], ...[-1, 1].map(s => [new THREE.SphereGeometry(.0105, 8, 6), '#c58bff', 7, T(s * .0145, .478, .031)]), ...[0, 1, 2].map(i => { const a = i * 2.094; return [new THREE.ConeGeometry(.007, .085, 5), '#c2cadb', 4, T(Math.sin(a) * .034, .435, Math.cos(a) * .034, Math.cos(a) * .35, 0, -Math.sin(a) * .35)]; }),
+  ]) }),
   // Rifle de Caça: bolt action, walnut stock, short scope
   rifle: () => ({ gun: 1, w: { y0: .5, y1: .86 }, hold: { lo: -.03, hi: .84, r: .018, handle: .018 }, geo: build([
     [box(.034, .20, .052), '#6d4023', 0, T(0, -.19, .045, .20)], [box(.036, .10, .086), '#5d351c', 0, T(0, -.285, .064, .06)], [box(.038, .014, .098), '#2a2226', 0, T(0, -.340, .066, .06)], [cyl(.0165, .020, .13, 8), '#6d4023', 0, T(0, -.045, .012, .42)],

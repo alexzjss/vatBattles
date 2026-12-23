@@ -108,6 +108,8 @@ A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `sha
 
 A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
+O Castelo Maquiavel é a batalha com mais trocas: `castle.js` (masmorras), `hall.js` (soldados e Bruce), `alkor.js`, `omen.js` (Agouro e Alice) e `flight.js` (fuga). Os cenários são `dungeon.js`, `dome.js`, `crypt.js` e `gallery.js`. `extras`, no registro do chefe, lista figuras que só entram em cena (Alice, Alice livre, Alkor sem elmo). Alice é um `Actor` com um alvo em `g.things`; `first: 1` faz o golpe do herói preferi-la ao chefe quando ela está mais perto ou na direção do controle.
+
 A Brecha do Eclipse usa `mine.js` (The Icebound e a porta que ele carrega), `camp.js` (soldados, torre, fogueiras e a classe `Frost`, da Mordida Gélida) e `rift.js` (The Hooded One). Os cenários são `world/mine.js` e `world/camp.js`. Em `world/camp.js`, `eTo` move a Lua (0 longe, 1 eclipse total, 2 passou), `tearTo` abre a brecha, `pull` a faz puxar e `run` é a velocidade dos relógios.
 
 `ui/gauges.js` cria barras pequenas extras: `gauges.set('me' ou 'boss', id, { label, text, k, state })`; sem o último argumento a barra some.
