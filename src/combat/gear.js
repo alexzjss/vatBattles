@@ -28,7 +28,7 @@ export const ITEMS = {
   picareta: { kind: 'acc', name: 'Picareta', icon: 'pick', text: 'Aim and throw. It stays where it falls: walk over it to take it back before you can throw again.', prop: 'picareta', cool: 0, walk: 3.2, speed: 30, dmg: 85, head: 140, post: 16, reach: 1.15 },
   // two swords that fight as the katana does; tune: what each changes in its numbers
   retalhadora: { kind: 'weapon', moves: 'katana', name: 'Retalhadora de Nuvens', icon: 'cloudblade', prop: 'retalhadora', text: 'A katana of the wind, clouds along its edge and a dragon for a guard. Reaches farther than a plain blade.', tune: { range: 3.45, stop: 1.9 }, trail: { a: '#7ff2e4', b: '#12706c', hot: '#eafffb', style: 2 } },
-  starkiller: { kind: 'weapon', moves: 'katana', name: 'Starkiller', icon: 'saber', prop: 'starkiller', text: 'A blade of blue energy on a black hilt. The quickest sword there is, a little lighter in the blow.', tune: { rate: 1.26, light: [14, 14, 17, 29] }, trail: { a: '#4aa8ff', b: '#0a2c8a', hot: '#ffffff', style: 2 } },
+  starcutter: { kind: 'weapon', moves: 'katana', name: 'Starcutter', icon: 'saber', prop: 'starcutter', text: 'A blade of blue energy on a black hilt. The quickest sword there is, a little lighter in the blow.', tune: { rate: 1.26, light: [14, 14, 17, 29] }, trail: { a: '#4aa8ff', b: '#0a2c8a', hot: '#ffffff', style: 2 } },
   // worn on the left forearm. guard: seconds before impact that still block, chip: damage that gets through a block, window: width of the perfect parry
   escudo: { kind: 'acc', name: 'Escudo de Metal', icon: 'buckler', worn: 'buckler', text: 'A round steel shield on the left arm. Easier parries, a longer block, and much less gets through it.', guard: .46, chip: .12, window: 1.2 },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
@@ -37,9 +37,9 @@ export const ITEMS = {
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'drill', 'rapier', 'retalhadora', 'starkiller', 'karate', 'escudo'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'verdant', 'hatchet', 'rapier', 'retalhadora', 'starkiller', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'maul', 'rapier', 'retalhadora', 'starkiller', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'dual', 'step', 'circle', 'lance', 'thousand', 'katana', 'drill', 'rapier', 'retalhadora', 'starcutter', 'karate', 'escudo'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'verdant', 'hatchet', 'rapier', 'retalhadora', 'starcutter', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'wakaze', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;

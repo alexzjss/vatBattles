@@ -130,7 +130,7 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
 | Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
-| Starkiller | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
+| Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
 O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
