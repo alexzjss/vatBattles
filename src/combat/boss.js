@@ -88,7 +88,10 @@ export class Boss {
   }
   /** a cut that breaks the air: crescent, a pane of glass where the edge passed, shards along the way */
   slashFx(h, d) {
-    const g = this.g, f = g.fx, k = h.heavy || h.big ? 1.25 : 1, [tilt, flip, pitch = 0] = { l1: [-.65, 1], l2: [.12, -1], l3: [1.05, -1], l4: [1.5, 1], heavy: [.06, 1] }[h.n] || [0, 1], c = this.pos.clone().setY(1.3);
+    const g = this.g, f = g.fx, k = h.heavy || h.big ? 1.25 : 1, [tilt, flip, pitch = 0] = { l1: [-.65, 1], l2: [.12, -1], l3: [1.05, -1], l4: [1.5, 1], heavy: [.06, 1], nuki: [.04, -1], kesa: [-.65, 1], gyaku: [-.65, -1], dou: [.05, 1], kiri: [1.5, 1], a1: [-.6, 1], a2: [.6, -1], a3: [.04, 1], a4: [.04, -1] }[h.n] || [0, 1], c = this.pos.clone().setY(1.3);
+    if (h.n === 'a5') { // a thrust leaves rings along its line, not a crescent
+      const q = c.clone().addScaledVector(d, 1.5); g.audio.swing(1); for (const i of [0, 1, 2]) f.ring(this.pal.a, q.clone().addScaledVector(d, i * .7), .1, .8 - i * .18, .2 + i * .04, { up: true, face: d, w: .2 }); f.speedLines(q.clone().addScaledVector(d, .8), d.clone().multiplyScalar(-1), this.pal.a, 16); f.sparks(q, this.pal.a, 14, 10, { dir: d }); lights.flash(q, this.pal.a, 9, .22, 1); g.audio.glass(.6); g.shake(.18); return;
+    }
     g.audio.swing(1); f.arc(this.pal, c, this.yaw, tilt, 3.3 * k, .26, flip, pitch); f.arc({ ...this.pal, style: 2 }, c, this.yaw, tilt, 2.9 * k, .18, flip, pitch); const q = c.clone().addScaledVector(d, 1.9); f.pane(this.pal, q, this.yaw, (h.heavy ? 1.5 : .8) * k, h.heavy ? .5 : .28); f.glass(q, this.pal, h.heavy ? 20 : 7, h.heavy ? 9 : 6); lights.flash(q, this.pal.a, 8 * k, .22, 1); if (h.heavy || h.big) { g.audio.glass(.8); g.shake(.2); f.crack(this.pos.clone().addScaledVector(d, 1.8), 1.9, 3, this.pal.a); }
   }
   burn(p, r, n) { const f = this.g.fx; if (!this.C.storm) return f.flames(p, r, n); f.sparks(p.clone().setY(.3), this.pal.a, n, 9, { dir: V(0, 1, 0), life: .6 }); this.g.skybolt(p, 1); }

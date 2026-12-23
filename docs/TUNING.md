@@ -52,3 +52,7 @@ Em `TUNE.omega`:
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
+
+## Stamina and dodge
+
+`RULES.stamina` in `src/combat/arts.js`: `dodge` and `dash` are the costs, `delay` the seconds before it starts to come back, `regen` points per second, `idle` the bonus while standing still or awakened, `perfect` what a perfect parry returns. `TUNE.dodge` in `src/combat/tuning.js`: `iEnd` is how long the step is untouchable, `cancel` when you may act again, `slip` how early a blow must be met to slow time.

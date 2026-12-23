@@ -2,7 +2,7 @@
 // kind 'p' = parryable (gold tell), 'r' = red, dodge only. fin = parrying it staggers him and opens the riposte.
 const arc = (r = 3.0, a = 75) => ({ type: 'arc', r, a });
 export const ATTACKS = {
-  jab3: { hits: [{ t: .5, kind: 'p', dmg: 10, hand: 'L', s: arc() }, { t: 1.06, kind: 'p', dmg: 12, hand: 'R', s: arc() }, { t: 1.83, kind: 'p', dmg: 17, hand: 'R', s: arc(3.1, 100), fin: 1, heavy: 1 }], moves: [[.18, .5, 1.75, 9], [.75, 1.06, 1.75, 9], [1.4, 1.83, 1.8, 9]], range: [0, 6], w: [3, 2, 2] },
+  jab3: { hits: [{ t: .5, kind: 'p', dmg: 10, hand: 'L', s: arc() }, { t: 1.06, kind: 'p', dmg: 12, hand: 'R', s: arc() }, { t: 1.83, kind: 'p', dmg: 17, foot: 1, s: arc(3.1, 100), fin: 1, heavy: 1 }], moves: [[.18, .5, 1.75, 9], [.75, 1.06, 1.75, 9], [1.4, 1.83, 1.8, 9]], range: [0, 6], w: [3, 2, 2] },
   lunge: { hits: [{ t: .88, kind: 'p', dmg: 18, hand: 'R', s: arc(3.2, 60), fin: 1, heavy: 1 }], moves: [[.66, .88, 1.8, 60]], range: [4.5, 30], w: [3, 2, 2], dash: 1 },
   volley: { hits: [], proj: [{ t: .54, hand: 'R' }, { t: .94, hand: 'L' }, { t: 1.5, hand: 'R', big: 1 }], range: [5, 30], w: [3, 2, 1] },
   slam: { hits: [{ t: .84, kind: 'r', dmg: 20, s: { type: 'circle', r: 3.0 }, heavy: 1 }], rings: [{ t: .86, v: 10.5, max: 17 }], range: [0, 8], w: [2, 2, 1], tellAt: .25 },

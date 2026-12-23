@@ -1,7 +1,7 @@
 // Plays a whole duel headlessly. FOE=omega HERO=thomas SKILL=.03 (timing error, s) SHOTS=1 node tools/play.mjs tools/bot.mjs
 const BOT = `const B=g.boss,P=g.player,I=g.input,L=window.__log||=[]; const D=Math.hypot(B.pos.x-P.pos.x,B.pos.z-P.pos.z); I.virtual={x:0,y:0}; if(g.state!=='fight')return g.state==='end'?'stop':0;
  I.vheld.clear(); const U=window.__use||={}, use=k=>{U[k]=(U[k]||0)+1;}; if(g.duel.r){ if(g.duel.r.gap<=0&&window.__rk!==g.duel.r.i&&g.duel.r.t>.2+Math.random()*.2){window.__rk=g.duel.r.i;use('rush');I.fire(Math.random()<SKILL*3?'heavy':g.duel.r.key);}return;} window.__rk=-1; if(g.duel.c){if(i%7===0)I.fire('light');U.clash=1;return;}
- if(g.cine)return; if(g.duel.window&&g.duel.window.t>.12&&Math.random()<.25){use('chase');I.fire('dodge');return;} if((P.st==='hurt'||P.st==='fall')&&P.t>.1&&P.t<.3&&P.subs>=1&&Math.random()<.05){use('sub');I.fire('parry');return;}
+ if(g.cine)return; if(g.duel.window&&g.duel.window.t>.12&&Math.random()<.25){use('chase');I.fire('dodge');return;}
  if(P.st==='air'){if(i%10===0){use('air');I.fire('light');}return;} if(P.st==='chase'||P.st==='ult'||P.st==='toss')return;
  const hz=g.haz.find(h=>h.delay&&!h.done&&h.delay-h.t<.09&&h.delay-h.t>-.02&&h.inside(P)); if(hz&&hz!==window.__hz){window.__hz=hz; if(Math.random()>SKILL*3){I.virtual={x:1,y:0};I.fire('dodge');return;}}
  const ev=B.st+':'+B.phase; if(ev!==window.__ev){window.__ev=ev; if(['broken','phase','kneel','dying','exec','yield'].includes(B.st)){L.push([g.fightT.toFixed(1),B.st,B.phase,Math.round(P.hp)]);window.__stop=B.st;}}

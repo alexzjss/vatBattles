@@ -9,7 +9,8 @@ export const TUNE = {
     spamWindow: .50, spamScale: .55,   // re-pressing within spamWindow shrinks the perfect window
     chip: .35, heal: 4, energy: 18, riposteWindow: 1.0,
   },
-  dodge: { time: .42, dist: 3.55, iStart: .0, iEnd: .29, cancel: .25, energy: 14, perfectSlow: .32, perfectSlowFor: .38 },
+  // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time and pays energy
+  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .20, cancel: .36, slip: .12, energy: 10, perfectSlow: .32, perfectSlowFor: .38 },
   player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
   shake: { light: .12, heavy: .32, perfect: .34, slam: .55, hurt: .42, phase: .9 },
