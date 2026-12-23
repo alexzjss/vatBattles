@@ -5,12 +5,12 @@
 //   the arm     his last reach is held by Thomas, and wind, thunder and fire take the arm (Severing)
 // REAPER_ATTACKS: the format of azazel.js. LongTable is a task like Ritual (see ritual.js).
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { AZAZEL_ATTACKS as Z, choke } from './azazel.js'; import { Scene, Actor, Beat, FIRE, WIND, BOLT, ACID } from './cataclysm.js'; import { grains } from './kansas.js';
-import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js';
+import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js'; import { Room } from './room.js';
 const T = () => TUNE.reaper, BLOOD = PAL.azazel, RED = '#ff2a3c', SALT = '#eef2ff', EYES = '#ffd21a', loud = g => (g.task?.loud ?? 1) > .3;
 
 /** blood through the floor at p. Salt under the hero takes the blow for him */
 export function thorn(g, p, { r = T().thorn.r, delay = T().thorn.delay, dmg = T().thorn.dmg, n = 3, h = 2.4, quiet } = {}) {
-  p = p.clone().setY(0); if (!g.arena.inside(p, .1)) return; const f = g.fx; f.ring(RED, p, r, r, delay, { w: .12, pow: 1.6 }); f.ring(RED, p, 0, r, delay, { w: .5, pow: .9 }); if (!quiet) g.audio.tell(1);
+  p = p.clone().setY(0); if (!g.arena.inside(p, .1) || g.task?.room?.stops(p)) return; const f = g.fx; f.ring(RED, p, r, r, delay, { w: .12, pow: 1.6 }); f.ring(RED, p, 0, r, delay, { w: .5, pow: .9 }); if (!quiet) g.audio.tell(1);
   const H = g.addHaz({ t: 0, delay, inside: P => Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < r, step: dt => { const a = H.t, P = g.player; H.t += dt; if (a < delay && H.t >= delay) { if (H.inside(P) && g.task?.ward?.(P)) { H.done = 1; return false; } for (let i = 0; i < n; i++) { const b = i / n * TAU + rand(1), k = i ? .55 * r : 0; f.tentacle(p.clone().add(V(Math.sin(b) * k, 0, Math.cos(b) * k)), i ? h * rand(.55, .75) : h, (i ? .17 : .26) * Math.min(1.4, r), .9, b); } f.splash(p.clone().setY(.5), 14, 8); lights.flash(p.clone().setY(1), BLOOD.a, 8, .3, 1); g.audio.splash(.7); g.audio.boom(.25); g.shake(.10); } if (H.t >= delay && !H.done && H.inside(P) && P.receive({ kind: 'r', dmg, src: p.clone() }) !== 'none') H.done = 1; return H.t < delay + .10; } });
 }
 /** a row of them, from his feet through the whole room. By ear: whoever is quiet sees it go somewhere else */
@@ -57,7 +57,7 @@ class Dark {
 }
 
 export class LongTable {
-  constructor(g, leg) { this.g = g; this.B = g.boss; this.k = this.loud = 0; this.state = 'quiet'; this.label = 'Noise'; this.t = this.et = 0; this.rip = 0; this.stage_ = true; this.done = {}; this.sc = this.beat = this.prompt = null; this.tries = 0; this.next_ = T().dark.first; const A = this.A = g.arena; A.eye = g.camPos; A.on = 0; A.k = 0; A.onCrash = p => { g.fx.puff(p.clone(), '#b09c90', 7, 1.3, 3.4, .5, .9); g.fx.chunks(p.clone(), 10, 7, '#6e4638'); g.audio.noise(.2, .4, 700, 180, { Q: .7 }); g.audio.boom(.25); g.shake(.08); }; }
+  constructor(g, leg) { this.g = g; this.B = g.boss; this.k = this.loud = 0; this.state = 'quiet'; this.label = 'Noise'; this.t = this.et = 0; this.rip = 0; this.stage_ = true; this.done = {}; this.sc = this.beat = this.prompt = null; this.tries = 0; this.room = new Room(this); this.next_ = T().dark.first; const A = this.A = g.arena; A.eye = g.camPos; A.on = 0; A.k = 0; A.onCrash = p => { g.fx.puff(p.clone(), '#b09c90', 7, 1.3, 3.4, .5, .9); g.fx.chunks(p.clone(), 10, 7, '#6e4638'); g.audio.noise(.2, .4, 700, 180, { Q: .7 }); g.audio.boom(.25); g.shake(.08); }; }
   get staged() { return this.stage_ || !!this.sc || !!this.dk; } set staged(v) { this.stage_ = v; }
   get pace() { return this.dk ? T().dark.pace : 1; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -73,14 +73,16 @@ export class LongTable {
     this.t9 = 0;
   }
   step(dt) {
-    const g = this.g, B = this.B, P = g.player; if (this.sc) { this.sc.step(dt); return; } if (g.over) return; if (this.stage_) return this.enter(dt); if (!g.cine) this.hint(dt);
+    const g = this.g, B = this.B, P = g.player; if (this.sc) { this.sc.step(dt); return; } if (g.over) return; if (this.stage_) return this.enter(dt); this.room.step(dt); this.prompt = g.cine || this.dk ? null : this.room.prompt(P); if (!g.cine) this.hint(dt);
     const v = Math.hypot(P.vel.x, P.vel.z), noisy = P.st === 'choked' ? 0 : !['move', 'parry', 'hurt', 'fall'].includes(P.st) || v > (this.dk ? 9 : 1.1) && P.st === 'move'; this.loud = damp(this.loud, noisy ? 1 : 0, noisy ? 26 : 5.5, dt); this.k = this.loud; this.state = this.loud > .3 ? 'heard' : 'quiet';
     if (this.dk) { this.dk.step(dt); if (this.dk.over) this.dk = null; return; }
     const ear = B.st === 'attack' && B.atk?.listen; if (ear && !this.was) g.hud.call('He is listening. Stand still', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
     const D = g.duel; if (!g.cine && (this.next_ -= dt) <= 0 && B.st === 'idle' && B.hittable && P.st === 'move' && !D.u && !D.c && !D.r && !D.p && !D.window) this.dk = new Dark(this);
   }
+  /** the grab button next to something that can be used */
+  grab(P) { return !this.sc && !this.dk && !this.stage_ && this.room.use(P); }
   /** what the room can do, once, when it matters */
-  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.call('The table is in the way. A dodge goes over it', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('Blood cannot cross the salt', SALT, 1), this.t9); }
+  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.call('The table is in the way. A dodge goes over it', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('Blood cannot cross the salt', SALT, 1), this.t9); this.once('h3', 18, () => g.hud.call('Chairs and lamps can be thrown. The table can be turned over', '#e8d8c0', 1), this.t9); }
   hit() { }
   /** the last of his bar: he reaches for a throat */
   won() { const g = this.g, B = this.B; g.over = null; if (this.sc) return; g.duel.p?.end(); g.duel.p = null; g.cine = true; this.prompt = null; this.sc = new Severing(this); }

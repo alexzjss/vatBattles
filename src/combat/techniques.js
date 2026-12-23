@@ -43,6 +43,7 @@ export const Techniques = {
     if (free && (I.buffered('awaken') || (mod && I.buffered('heavy')))) { I.consume('awaken'); I.consume('heavy'); if (this.startAwaken()) return true; }
     if (busy) return false;
     if (this.canAir > 0 && B.st === 'air' && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { I.consume('dodge'); this.startAir(); return true; }
+    if (I.buffered('grab') && g.task?.grab?.(this)) { I.consume('grab'); return true; }
     if (I.buffered('grab')) { I.consume('grab'); if (this.grabCool > 0) { g.hud.call('Grab not ready', '#d9cfc4', 1); g.audio.ui(2); } else { this.grabCool = R.grab.cool; this.startArt('grab'); return true; } }
     const n = st === 'attack' ? this.ci + 1 : this.comboT > 0 ? this.combo : 0;
     if (I.buffered('heavy', st === 'attack' ? .34 : undefined)) {
