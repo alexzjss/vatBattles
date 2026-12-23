@@ -70,7 +70,7 @@ export class JudgeFig {
     const mesh = (geo, parent = this.group) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.layers.enable(2); parent.add(m); return m; };
     this.body = new THREE.Group(); this.group.add(this.body); mesh(torso(), this.body); this.headM = new THREE.Group(); this.group.add(this.headM); mesh(head(), this.headM);
     const W = wing(); this.wings = [1, -1].map(s => { const g = new THREE.Group(); g.position.set(s * 2.6, 9.8, -2.2); const m = mesh(W, g); if (s < 0) { m.scale.x = -1; const c = mat.clone(); c.uniforms = mat.uniforms; c.side = THREE.DoubleSide; m.material = c; } this.body.add(g); return g; });
-    const U = limb(1.5, .85), F = limb(1.0, .72, 1); this.arms = ['L', 'R'].map(s => ({ s, up: mesh(U), fo: mesh(F), hand: mesh(hand(-SIDE(s)).scale(.78, .78, .78)) }));
+    const U = limb(1.15, .68), F = limb(.8, .55, 1); this.arms = ['L', 'R'].map(s => ({ s, up: mesh(U), fo: mesh(F), hand: mesh(hand(-SIDE(s)).scale(.7, .7, .7)) }));
     this.pos = V(0, 0, -24); this.yaw = 0; this.p = { ...STAND }; this.want = { ...STAND }; this.speed = 3; this.t = 0; this.flashK = 8;
     this.headP = V(0, 14, -22); this.headQ = V(0, 14, -22); this.look = V(0, 1, 0); this.headK = 4;
     this.hands = ['L', 'R'].map(s => ({ s, p: V(SIDE(s) * 9, 5, -15), q: V(SIDE(s) * 9, 5, -15), pitch: 0, a: 0, yaw: 0, y: 0, k: 6 })); this.joints = {}; for (const k of ['head', 'chest', 'haL', 'haR', 'foL', 'foR', 'upL', 'upR']) this.joints[k] = V();
@@ -95,7 +95,7 @@ export class JudgeFig {
       const s = SIDE(h.s), A = this.arms[i]; if (hard) { h.p.copy(h.q); h.a = h.pitch; h.y = h.yaw; } else { h.p.lerp(h.q, 1 - Math.exp(-h.k * dt)); h.a = damp(h.a, h.pitch, h.k, dt); h.y = dampAngle(h.y, h.yaw, h.k, dt); }
       const sh = inB(s * 5.1, 10.2, .1), wr = V(h.p.x, h.p.y + .9, h.p.z), wrist = wr.clone().addScaledVector(V(Math.sin(h.y), 0, Math.cos(h.y)), -1.0);
       // two bones that share the reach, the elbow out to the side and up
-      const d = wrist.clone().sub(sh); let D = d.length(); d.divideScalar(D || 1); const k = Math.max(1, D / ((L1 + L2) * .985)), l1 = L1 * k, l2 = L2 * k, x = clamp((l1 * l1 - l2 * l2 + D * D) / (2 * D || 1), -l1, l1), r = Math.sqrt(Math.max(0, l1 * l1 - x * x)), pole = V(Math.cos(this.yaw) * s, .55, -Math.sin(this.yaw) * s); pole.addScaledVector(d, -pole.dot(d)).normalize(); const el = sh.clone().addScaledVector(d, x).addScaledVector(pole, r);
+      const d = wrist.clone().sub(sh); let D = d.length(); d.divideScalar(D || 1); const k = Math.max(1, D / ((L1 + L2) * .985)), l1 = L1 * k, l2 = L2 * k, x = clamp((l1 * l1 - l2 * l2 + D * D) / (2 * D || 1), -l1, l1), r = Math.sqrt(Math.max(0, l1 * l1 - x * x)), pole = V(Math.cos(this.yaw) * s, 1.5, -Math.sin(this.yaw) * s); pole.addScaledVector(d, -pole.dot(d)).normalize(); const el = sh.clone().addScaledVector(d, x).addScaledVector(pole, r);
       const bone = (m, a, b) => { const v = b.clone().sub(a), l = v.length() || 1; m.position.copy(a); m.quaternion.setFromUnitVectors(UP, v.divideScalar(l)); m.scale.set(1, l, 1); };
       bone(A.up, sh, el); bone(A.fo, el, wrist); A.hand.position.copy(wr); A.hand.rotation.set(h.a, h.y, 0, 'YXZ'); this.joints['up' + h.s].copy(sh); this.joints['fo' + h.s].copy(el); this.joints['ha' + h.s].copy(wr);
     });

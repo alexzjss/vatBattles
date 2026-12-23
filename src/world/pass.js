@@ -6,12 +6,12 @@ const S = '#8a86a8', D = '#57547a', L = '#aeaac8', DK = '#353354', ROCK = '#3b38
 export const BRIDGE = { x: 6, z0: -12, z1: 14 }, T = 2; // slabs are 2 x 2
 const NX = 6, NZ = 13;
 /** a rough rock: a cone whose corners were knocked about, painted darker where it is steep */
-function crag(R, x, y, z, r, h, c = ROCK, snow = 0) {
+export function crag(R, x, y, z, r, h, c = ROCK, snow = 0) {
   const g = new THREE.ConeGeometry(r, h, 13, 8), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = p.getX(i).toFixed(1) + p.getY(i).toFixed(1) + p.getZ(i).toFixed(1), q = m[k] ||= [R() - .5, R() - .5, R() - .5], t = .5 - p.getY(i) / h, w = r * .42 * t + .3; p.setXYZ(i, p.getX(i) + q[0] * w, p.getY(i) + q[1] * h * .11 * (t > .02), p.getZ(i) + q[2] * w); }
   const o = g.toNonIndexed(); o.computeVertexNormals(); prep(o.applyMatrix4(M4(x, y + h / 2, z, R() * 6)), c, 2); if (snow) { const N = o.attributes.normal, C = o.attributes.aColor, P = o.attributes.position, s = new THREE.Color(SNOW); for (let i = 0; i < N.count; i += 3) if (N.getY(i) > .36 && P.getY(i) > y + h * .55) for (let q = 0; q < 3; q++) C.setXYZ(i + q, s.r, s.g, s.b); } return o;
 }
-/** the castle that rides the wind: an island of rock, white towers with blue cones, and banners */
-function castle(R) {
+/** the castle that rides the wind (also seen from the road, roads/pilgrim.js): an island of rock, white towers with blue cones, and banners */
+export function castle(R) {
   const g = [], W = '#e8e6f4', W2 = '#c9c5e2', B = '#4a6fd6', B2 = '#2f4a9e', GOLD = '#e8c464', WIN = '#ffe2a0';
   g.push(crag(R, 0, -22, 0, 17, 22, '#4a4670').applyMatrix4(M4(0, -22, 0, 0, Math.PI)));
   g.push(box(30, 2.2, 22, 0, 1, 0, W2), box(27, 7, 19, 0, 5.4, 0, W)); for (let i = -6; i <= 6; i++) { g.push(box(1.1, 1.1, .9, i * 2.1, 9.4, 9.6, W), box(1.1, 1.1, .9, i * 2.1, 9.4, -9.6, W)); }
@@ -76,7 +76,7 @@ export class Pass extends Arena {
   /** one slab gives way under a warning, and comes back after a while */
   hole(t, warn, stay) { if (!t || t.gone) return false; t.gone = 2; t.warn = warn; t.back = stay; t.v = 0; this.busy = 1; return true; }
   /** is there nothing under this point */
-  open(p) { const t = this.tile(p.x, p.z); return !!t && t.gone && t.warn <= 0 && t.y < -.3; }
+  holeAt(p) { const t = this.tile(p.x, p.z); return !!t && t.gone && t.warn <= 0 && t.y < -.3; }
   mend() { this.cut = 0; for (const t of this.tiles) { t.gone = 0; t.back = 0; t.warn = 0; t.y = t.v = t.rx = t.rz = 0; } this.open_ = 0; this.way.visible = false; this.wayM.uniforms.k.value = 0; this.cliffs.forEach(c => c.position.set(0, 0, 0)); this.seat.position.set(0, 0, 0); this.skyM.uniforms.uOpen.value = 0; this.place(); }
   /** the court is over: the mountain parts and the wind builds a road to the castle */
   pass() { this.open_ = 1e-3; this.way.visible = true; }

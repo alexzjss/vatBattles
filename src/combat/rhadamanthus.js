@@ -127,14 +127,14 @@ const ECHO = {
 const BEATEN = { cronos: 'hour', omega: 'door', trovao: 'babel' };
 
 export class Judgement {
-  constructor(g) { this.g = g; this.label = 'Verdict'; this.k = 0; this.state = 'quiet'; this.text = 'The court sits'; this.figs = {}; this.ghosts = []; this.seq = 0; this.et = 0; this.done = {}; this.lesson = null; g.arena.mend(); g.arena.onFall = t => this.fallen(t); this.tb = null; this.built = false; }
+  constructor(g) { this.g = g; this.label = 'Verdict'; this.k = 0; this.state = 'quiet'; this.text = 'The court sits'; this.figs = {}; this.ghosts = []; this.seq = 0; this.et = 0; this.done = {}; this.lesson = null; if (g.arena.way) { g.arena.mend(); g.arena.onFall = t => this.fallen(t); } /* the game also makes a task while it leaves the road that leads here */ this.tb = null; this.built = false; }
   get B() { return this.g.boss; }
   get hush() { return this.g.over === 'exit'; } get staged() { return this.g.over === 'exit'; } get prompt() { return ''; }
   build() { this.built = true; const g = this.g; this.order = Object.keys(ECHO); const won = cleared(), known = this.order.filter(k => won.includes(BEATEN[k])); if (known.length) this.order = known; this.order.sort(() => Math.random() - .5); }
   step(dt) {
     if (!this.built) this.build(); const g = this.g, P = g.player, B = this.B, A = g.arena; if (g.over) return; this.k = clamp(1 - B.hp / B.maxHp); this.state = B.phase > 1 ? 'close' : B.phase ? 'run' : 'quiet'; this.text = ['The court sits', 'The bridge is condemned', 'Final sentence'][B.phase];
     // whoever stands over nothing falls, and is put back on the stone
-    if (A.open(P.pos) && P.alt < .3 && P.st !== 'dead' && !g.cine) this.fell();
+    if (A.holeAt(P.pos) && P.alt < .3 && P.st !== 'dead' && !g.cine) this.fell();
     this.ghostStep(dt);
   }
   fell() { const g = this.g, P = g.player, A = g.arena; const at = P.pos.clone(); g.fx.puff(at, A.dust, 8, 1.4, 3, .6); g.audio.noise(.5, .5, 900, 200, { Q: 1 }); g.hud.call('Over the edge!', '#ff8a90'); g.shake(.6); P.damage(X().fall * g.diff.dmg, true); P.stats.hits++; const [hx, z0, z1] = A.bounds; const safe = A.tiles.filter(t => !t.gone && Math.abs(t.x) < hx && t.z > z0 && t.z < z1).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))[0]; if (safe) P.pos.set(safe.x, 0, safe.z); else P.pos.set(0, 0, 0); P.vel.set(0, 0, 0); P.inv = 1.4; P.fig.ghost(P.pal.a, .5); g.fx.ring(P.pal.a, P.pos, .3, 2.6, .5); if (P.hp <= 0 && P.st !== 'dead') { P.set('dead', 'die'); g.onDeath(); } }
@@ -185,7 +185,7 @@ export class Judgement {
   }
   // ---- the end of the court ----
   hit() { }
-  won() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.clearHazards(); g.duel.shut(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1); g.hud.cine(true); this.et = 0; this.done = {}; const P = g.player; if (P.st !== 'move') P.toMove(); P.vel.set(0, 0, 0); P.alt = 0; const A = g.arena; A.tiles.forEach(t => { if (t.gone === 2) { t.gone = 0; t.y = 0; t.warn = 0; } }); A.place(); for (const q of this.ghosts) q.s.a.hide(); this.ghosts = []; this.tb?.hide(); if (!A.tile(P.pos.x, P.pos.z) || A.open(P.pos)) P.pos.set(0, 0, 0); }
+  won() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.clearHazards(); g.duel.shut(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1); g.hud.cine(true); this.et = 0; this.done = {}; const P = g.player; if (P.st !== 'move') P.toMove(); P.vel.set(0, 0, 0); P.alt = 0; const A = g.arena; A.tiles.forEach(t => { if (t.gone === 2) { t.gone = 0; t.y = 0; t.warn = 0; } }); A.place(); for (const q of this.ghosts) q.s.a.hide(); this.ghosts = []; this.tb?.hide(); if (!A.tile(P.pos.x, P.pos.z) || A.holeAt(P.pos)) P.pos.set(0, 0, 0); }
   once(k, at, fn) { if (this.et >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   frame(dt) {
     const g = this.g, A = g.arena, P = g.player, t = this.et += dt; g.cine = true; P.vel.set(0, 0, 0); P.yaw = Math.PI; P.pos.x = damp(P.pos.x, 0, 1.5, dt);

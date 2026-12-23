@@ -15,7 +15,7 @@ export const CHAPTERS = [
   { id: 'appelkai', foe: null, name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.' },
   { id: 'hudson', foe: null, name: 'Serpent of the Hudson', text: 'A silent forest, a poisoned river, and a Wendigo.' },
   { id: 'hunts', foe: null, name: 'The Hunts', text: 'Five hunts: the mine, the swamp, the cliff, the snow and the storm.' },
-  { id: 'frontier', foe: null, name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.' },
+  { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },
   { id: 'cell', foe: null, name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
   { id: 'gadreel', foe: null, name: 'Gadreel', text: 'A fallen angel in a forest of blood.' },
   { id: 'coliseum', foe: null, name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another.' },

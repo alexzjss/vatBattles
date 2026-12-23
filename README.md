@@ -66,6 +66,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -363,6 +364,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | Trent | The Mountain Trail | A subida da montanha na neve, um acampamento abandonado, a cidade lá embaixo e o dragão negro passando |
 | A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
 | A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
+| Rhadamanthus | The Pilgrims' Path | A trilha dos peregrinos ao lado do abismo, com o juiz sentado na montanha ao fundo |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
@@ -464,6 +466,30 @@ O supremo dos três heróis tem uma cena própria contra ela.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
 
+### The Frontier
+
+Três partes: a ponte, o portão e a sala do trono. Antes da primeira, a caminhada The Pilgrims' Path.
+
+**Parte 1, a ponte.** Rhadamanthus é um colosso alado cravado na montanha. Como a Besta, fica fora da arena: **bata no que ele deixar no chão** (um anel dourado marca).
+
+| Golpe | O que fazer |
+|---|---|
+| Punho (círculo vermelho) | Saia do círculo; a mão fica no chão e pode ser golpeada |
+| Garras de lado (dourado) | Apare; aparar a última derruba a mão |
+| Sentença (colunas que seguem o herói) | Não pare |
+| Lajes que tremem | Saia delas antes que caiam. Quem cai volta à ponte e perde vida |
+| Ecos dos chefes vencidos | Cronos e Ômega: apare. White Thunder: saia dos círculos |
+| "Your own blow": o vulto do próprio herói | Apare |
+| Thunderbird negro | Saia da linha; quando mergulha dourado, apare e ele volta no juiz |
+
+Com a guarda quebrada a cabeça cai na ponte e abre a execução. A cada fase um trecho da ponte desaba de vez. No fim a montanha se abre e o vento faz a estrada até o castelo.
+
+**Parte 2, o portão.** O Guarda Real (espada) e o Carrasco (machado) juntos; só um ataca por vez. O golpe no chão do Carrasco só se evita saindo do círculo.
+
+**Parte 3, Sirius.** Socos e investidas (dourado, aparar), explosão (círculo), lasers mirados pelos olhos (aparar devolve), uma linha vermelha arrastada pelo salão (esquive através dela) e, no fim, uma grade de linhas. Se a mão dele fechar quando o anel se apertar, o herói sai pela janela e volta escalando a parede de fora, um botão por apoio, desviando do laser. Vencido, ele é redimido: o cabelo escurece e cai uma lágrima negra.
+
+Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadamanthus npm run test:duel` (`FROM=royal` ou `FROM=sirius`). Números em `TUNE.judge`, `court`, `headsman` e `sirius`.
+
 ### The Buried Prison
 
 São três partes: a descida, o Módulo T e a Sombra do Mal.
@@ -530,7 +556,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=rhadamanthus` The Frontier (`FROM=royal` no portão, `FROM=sirius` no trono), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

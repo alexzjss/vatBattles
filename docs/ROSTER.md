@@ -118,6 +118,8 @@ O exemplo é a Besta de Kansas.
 - `ult`, em `bosses.js`, troca a cena do supremo (`src/combat/colossus.js`).
 - No cenário, `far` é até onde a câmera pode ir e `leave()` desfaz o que ele mudou nos valores comuns. `src/world/throng.js` desenha uma multidão ao longe em uma só chamada.
 
+A Fronteira (`src/combat/frontier.js`) junta três modelos numa batalha: corpo próprio gigante (`characters/judge.js`, com `JUDGE` em `combat/rhadamanthus.js`), dois chefes diferentes no mesmo `Squad` (`combat/court.js`, quarto argumento do construtor e `who` em cada golpe) e um chefe com cena fora da arena (`combat/sirius.js`: o herói escala uma parede construída acima do salão, porque a câmera nunca desce abaixo do chão). `open` num cenário quer dizer borda aberta: não use o nome para outra coisa.
+
 ## Vários inimigos
 
 `src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.

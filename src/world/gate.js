@@ -48,7 +48,7 @@ export class Gate extends Arena {
   }
   /** ribbons of wind, carried past. Takes the place of the embers of other arenas, whose size the game keeps in this.em */
   wind() { const n = 420, R = rng(13), p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p.set([R(), R(), R()], i * 3); s[i] = R(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 1)); this.em = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: G.uTime, uH: { value: 700 } }, vertexShader: `attribute float s;uniform float uTime,uH;varying float a;void main(){vec3 B=vec3(48.,16.,48.);vec3 p=position*B;p.x=mod(p.x+uTime*(5.+s*7.),B.x)-B.x*.5;p.z-=B.z*.5;p.y+=sin(uTime*(.8+s)+s*30.)*.5;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;a=smoothstep(.8,3.,-m.z)*(.2+.4*s);gl_PointSize=clamp((.04+.07*s*s)*uH/-m.z,1.,16.);}`, fragmentShader: `varying float a;void main(){float r=length((gl_PointCoord-.5)*vec2(1.,5.));gl_FragColor=vec4(vec3(.9,.97,1.)*smoothstep(.5,.2,r)*a,1.);}` }); const m = new THREE.Points(g, this.em); m.frustumCulled = false; m.renderOrder = 6; this.scene.add(m); }
-  open() { this.want = 1; }
+  swing() { this.want = 1; }
   wall() { return false; }
   resetTower() { this.want = this.k = 0; this.leaves?.forEach(l => l.rotation.y = 0); }
   setPhase(n, instant) { this.phase = this.target = n; G.uCrack.value = 0; if (instant) { G.uPhase.value = n; this.shadowDirty = true; } }
