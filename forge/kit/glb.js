@@ -1,12 +1,13 @@
 // Writes the game's fighter format: a normal skinned glTF (opens in Blender) plus three custom attributes.
 //   _HULL outline normal   _MAT material id (docs/SHADERS.md)   _FOLD strand, length, shade bias, ink
-import { Document, NodeIO } from '@gltf-transform/core'; import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'; import { reorder, quantize, prune } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import { BONES, PARENT } from '../../src/characters/rig.js';
+import { Document, NodeIO } from '@gltf-transform/core'; import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions'; import { reorder, quantize, prune } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import { BONES as HUMAN, PARENT as KIN } from '../../src/characters/rig.js';
 export async function io() { await MeshoptEncoder.ready; await MeshoptDecoder.ready; return new NodeIO().registerExtensions([EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); }
 const i8 = a => Int8Array.from(a, x => Math.round(Math.max(-1, Math.min(1, x)) * 127)), pad4 = (a, w, v = 0) => { const n = a.length / w, o = new a.constructor(n * 4).fill(v); for (let i = 0; i < n; i++) for (let k = 0; k < w; k++) o[i * 4 + k] = a[i * w + k]; return o; };
-export async function writeModel(file, { J, meshes, extras }) {
+/** bones, parent, root: another skeleton than the fighters' (forge/beast.mjs) */
+export async function writeModel(file, { J, meshes, extras, bones: BONES = HUMAN, parent: PARENT = KIN, root = 'hips' }) {
   const d = new Document(), buf = d.createBuffer(), sc = d.createScene('fighter').setExtras(extras), nodes = {}; d.getRoot().setDefaultScene(sc);
   for (const b of BONES) { const p = PARENT[b], o = p ? J[p] : [0, 0, 0]; nodes[b] = d.createNode(b).setTranslation(J[b].map((x, i) => x - o[i])); (p ? nodes[p] : sc).addChild(nodes[b]); }
-  const ibm = new Float32Array(BONES.length * 16); BONES.forEach((b, i) => { ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -J[b][0], -J[b][1], -J[b][2], 1], i * 16); }); const skin = d.createSkin('rig').setSkeleton(nodes.hips).setInverseBindMatrices(d.createAccessor().setType('MAT4').setArray(ibm).setBuffer(buf)); for (const b of BONES) skin.addJoint(nodes[b]);
+  const ibm = new Float32Array(BONES.length * 16); BONES.forEach((b, i) => { ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -J[b][0], -J[b][1], -J[b][2], 1], i * 16); }); const skin = d.createSkin('rig').setSkeleton(nodes[root]).setInverseBindMatrices(d.createAccessor().setType('MAT4').setArray(ibm).setBuffer(buf)); for (const b of BONES) skin.addJoint(nodes[b]);
   const acc = (type, a, norm = false) => d.createAccessor().setType(type).setArray(a).setNormalized(norm).setBuffer(buf); const plain = d.createMaterial('cel').setRoughnessFactor(1).setMetallicFactor(0);
   for (const m of meshes) {
     const n = m.P.length / 3, p = d.createPrimitive().setAttribute('POSITION', acc('VEC3', m.P)).setIndices(acc('SCALAR', n < 65536 ? Uint16Array.from(m.I) : m.I)); let mat = plain;

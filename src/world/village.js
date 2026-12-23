@@ -1,4 +1,4 @@
-// The Little Village, the Trickster's home: a tenement courtyard at midday. Painted walls, brown doors, an iron-railed stair, a stone washbasin, a barrel, flower pots and a forgotten ball.
+// The Little Village, the Trickster's home: a tenement courtyard at midday. Painted walls, brown doors, an iron-railed stair, a stone washbasin, a hand cart, flower pots and a forgotten ball.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Arena, M4 } from './arena.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { rng, lerp, clamp, damp, TAU } from '../core/math.js';
 const MAROON = '#94443d', YELLOW = '#e2b257', CREAM = '#eadbb4', ROSE = '#c9786a', BLUE = '#6f93a6', TRIM = '#f1e6c8', DOOR = '#7a4a2a', DARKDOOR = '#53301c', IRON = '#26242a', STONE = '#b7ab99', STEP = '#a89584', TILE = '#b9573a', GLASS = '#5d86a8', WOOD = '#a06c3a', LEAF = '#4f8a45', POT = '#b75f3c';
@@ -22,7 +22,7 @@ export class Village extends Arena {
     const pot = (x, z, s = 1, y = 0, bloom = '#e2404e') => { cyl(.34 * s, .22 * s, .5 * s, x, y + .25 * s, z, POT); cyl(.39 * s, .39 * s, .09 * s, x, y + .5 * s, z, '#c97048'); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .24 * s * Math.sqrt(i / 9); ball((.19 + R() * .07) * s, x + Math.cos(a) * r, y + (.68 + R() * .3) * s, z + Math.sin(a) * r, i % 3 ? LEAF : '#3f7438', .9, 7); } for (let i = 0; i < 5; i++) { const a = i * 2.4 + 1; ball(.07 * s, x + Math.cos(a) * .24 * s, y + (.92 + R() * .2) * s, z + Math.sin(a) * .24 * s, i % 2 ? bloom : '#f6d24a', 1, 7); } };
     const tank = (x, z, c = '#8fa2a8') => { cyl(.36, .36, 1.05, x, .58, z, c, 16, 4); put(new THREE.SphereGeometry(.36, 16, 8, 0, TAU, 0, Math.PI / 2), c, M4(x, 1.1, z, 0, 0, 0, 1, .6, 1), 4); cyl(.27, .27, .1, x, .05, z, IRON, 14, 4); cyl(.19, .19, .2, x, 1.38, z, c, 12, 4); cyl(.05, .05, .16, x, 1.46, z, '#c9a24e', 8, 4); box(.2, .05, .05, x, 1.54, z, '#c2372f'); };
     const crate = (x, y, z, s, ry) => { box(s, s, s, x, y + s / 2, z, WOOD, ry); for (const q of [-.5, .5]) { box(s * 1.04, s * .12, s * 1.04, x, y + s / 2 + q * s * .86, z, '#7b4f28', ry); } box(s * 1.45, s * .1, .04, x + Math.sin(ry) * s * .52, y + s / 2, z + Math.cos(ry) * s * .52, '#7b4f28', ry, .75); };
-    const barrel = (x, z, s = 1) => { const prof = [[0, 0], [.55, 0], [.66, .35], [.72, .75], [.66, 1.15], [.55, 1.5], [.50, 1.5], [.47, 1.40], [0, 1.40]].map(([r, y]) => new THREE.Vector2(r * s, y * s)); put(new THREE.LatheGeometry(prof, 20), WOOD, M4(x, 0, z)); for (const [y, r] of [[.14, .60], [.45, .69], [1.05, .69], [1.36, .60]]) put(new THREE.TorusGeometry(r * s, .035 * s, 6, 24), IRON, M4(x, y * s, z, 0, Math.PI / 2), 4); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; box(.025, 1.3 * s, .04, x + Math.sin(a) * .69 * s, .75 * s, z + Math.cos(a) * .69 * s, '#74481f', a); } };
+    const cart = (x, z, s = 1) => { box(1.5 * s, .5 * s, .9 * s, x, .72 * s, z, '#3f7f86'); box(1.6 * s, .08 * s, 1.0 * s, x, 1.0 * s, z, '#74481f'); for (const k of [-1, 1]) { put(new THREE.TorusGeometry(.42 * s, .06 * s, 6, 20), IRON, M4(x - .35 * s, .48 * s, z + k * .55 * s), 4); box(.9 * s, .07 * s, .07 * s, x + 1.1 * s, .8 * s, z + k * .35 * s, '#74481f'); box(.08 * s, .5 * s, .08 * s, x + .6 * s, .25 * s, z + k * .35 * s, '#74481f'); } };
 
     // ---- the far wall: two homes, door after door
     side(0);
@@ -47,7 +47,7 @@ export class Village extends Arena {
     house(-9, 18, 6.6, ROSE); house(9, 18, 7.2, YELLOW);
     door(-11.5, 0); win(-7.8, 2.3); door(3.0, 0, DARKDOOR); win(7.2, 2.3); win(-9.5, 4.8, 1.4, 1.2, DOOR); win(5.2, 5.0); win(11.5, 2.3);
     { const x = -2.6, z = 1.5; box(2.8, .22, 1.7, x, .92, z, STONE); for (const [w, d, dx, dz] of [[2.8, .2, 0, -.75], [2.8, .2, 0, .75], [.2, 1.3, -1.3, 0], [.2, 1.3, 1.3, 0], [.14, 1.3, .25, 0]]) box(w, .45, d, x + dx, 1.25, z + dz, STONE); box(1.4, .05, 1.3, x - .55, 1.32, z, '#7fc4e0'); for (let i = 0; i < 7; i++) box(.09, .07, 1.2, x + .45 + i * .11, 1.1, z, '#9d917f'); for (const dx of [-1.0, 1.0]) box(.4, .85, 1.4, x + dx, .42, z, '#9d917f'); cyl(.05, .05, .7, x - .55, 1.75, .22, '#8b8f99', 8, 4); cyl(.04, .04, .4, x - .55, 2.08, .4, '#8b8f99', 8, 4, Math.PI / 2); ball(.08, x - .55, 2.13, .2, '#c2372f'); box(.45, .2, .28, x + 1.0, 1.58, z - .75, '#e7d34a'); }
-    barrel(.6, 1.4, 1.05); tank(5.6, .8); crate(-6.2, 0, 1.1, 1.0, .2); crate(-6.0, 1.0, 1.1, .7, -.3); crate(-4.9, 0, .9, .75, .5);
+    cart(.6, 1.4, 1.05); tank(5.6, .8); crate(-6.2, 0, 1.1, 1.0, .2); crate(-6.0, 1.0, 1.1, .7, -.3); crate(-4.9, 0, .9, .75, .5);
     cyl(.03, .03, 1.9, 1.9, 1.05, .45, '#c9a05a', 8, 0, -.22); cyl(.07, .25, .5, 1.9, .28, .66, '#e0c05a', 10, 0, -.22); put(new THREE.TorusGeometry(.13, .025, 5, 14), '#b2402e', M4(1.9, .46, .62, 0, Math.PI / 2), 0);
     for (const x of [1.6, 4.6, 8.8]) pot(x, x === 1.6 ? 2.0 : 1.0, .8 + R() * .3);
     // laundry line between two hooks, sagging
@@ -62,7 +62,7 @@ export class Village extends Arena {
     door(-9, 0); win(-5.6, 2.3); door(9, 0, DOOR); win(5.6, 2.3); win(-9, 4.7); win(9, 4.7); for (const x of [-4, 4, -12, 12]) pot(x, 1.0, .9);
     // ---- what was left lying about (world frame)
     base = new THREE.Matrix4();
-    crate(14.4, 0, 9.5, .9, .7); barrel(-13.6, 11.2, .85); pot(13.8, -10.6, 1.3); pot(-12.6, -12.2, 1.2, 0, '#f08a3c');
+    crate(14.4, 0, 9.5, .9, .7); cart(-13.6, 11.2, .85); pot(13.8, -10.6, 1.3); pot(-12.6, -12.2, 1.2, 0, '#f08a3c');
     { const x = 11.4, z = -9.2, r = .42; ball(r, x, r, z, '#d8343c', 1, 20); put(new THREE.TorusGeometry(r * 1.005, .055, 6, 30), '#f4f0e4', M4(x, r, z, .6, 1.2)); put(new THREE.TorusGeometry(r * 1.006, .03, 6, 30), '#f2c230', M4(x, r, z, -.9, .3)); }
     // roofs and crowns of trees over the walls
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + .2, d = 27 + R() * 9, x = Math.sin(a) * d, z = Math.cos(a) * d; if (i % 2) { const h = 8 + R() * 6, w = 5 + R() * 4; box(w, h, 5, x, h / 2, z, [CREAM, ROSE, YELLOW, BLUE][i % 4], a); put(new THREE.ConeGeometry(w * .78, 2.6, 4), TILE, M4(x, h + 1.3, z, a + Math.PI / 4)); for (const dx of [-.22, .22]) box(.9, 1.1, .1, x - Math.sin(a) * 2.55 + Math.cos(a) * dx * w, h - 1.6, z - Math.cos(a) * 2.55 - Math.sin(a) * dx * w, GLASS, a); } else { cyl(.4, .5, 8, x, 4, z, '#6e4a30', 8); for (let k = 0; k < 6; k++) ball(1.6 + R(), x + (R() - .5) * 3.4, 8.6 + R() * 2.4, z + (R() - .5) * 3.4, k % 2 ? LEAF : '#639c4c', .8, 9); } }

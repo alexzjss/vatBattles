@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NOISE, G, lights } from '../render/cel.js';
 import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js';
 export const PAL = {
-  trickster: { a: '#ffd21f', b: '#c9141c', hot: '#fff8d0', style: 2 },
+  trickster: { a: '#5ef0d0', b: '#6a2fb0', hot: '#eafffa', style: 2 },
   depths: { a: '#ff3a4e', b: '#2a0410', hot: '#ffc8c8', style: 1 }, x09: { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }, prison: { a: '#cfe0ff', b: '#1a2030', hot: '#ffffff', style: 2 }, kaiser: { a: '#ff3a22', b: '#8a0a05', hot: '#ffd0a0', style: 1 }, hunter: { a: '#b9c6d8', b: '#4d5a70', hot: '#ffffff', style: 2 }, one: { a: '#5a9bff', b: '#1238b0', hot: '#eef5ff', style: 3 }, square: { a: '#ff4a52', b: '#7a0f1c', hot: '#ffe0d8', style: 0 }, /* heroes are added from fighters/<id>/fighter.json */ dummy: { a: '#e0b36a', b: '#6b4522', hot: '#fff0d0', style: 0 }, cronos: { a: '#ff4f86', b: '#5a1fd0', hot: '#ffe2c8', style: 3 }, omega: { a: '#4fb8ff', b: '#1238e0', hot: '#eefaff', style: 4 }, trovao: { a: '#ffc23e', b: '#8a4f0c', hot: '#ffe7ac', style: 0, storm: 1 },
 };
 const VW = `varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
@@ -119,8 +119,10 @@ float al=max(body*(.42+.3*r*r+.5*sw),max(core*.85,max(rim,w*.7)));if(al<.01)disc
 }
 Object.assign(VFX.prototype, Power);
 PAL.ritual = PAL.omega; // the same man
+PAL.heart = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the Beast
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 }; PAL.trent = PAL.fallen = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; /* the thunder of White Thunder, gone red */ PAL.wyrm = { a: '#ff3a24', b: '#6a0a12', hot: '#ffd9a8', style: 1 }; PAL.reaper = PAL.azazel; PAL.shade = { a: '#ff2436', b: '#1c0509', hot: '#ffd2c8', style: 3 };
 PAL.crono = { ...PAL.cronos }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };
 PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
+PAL.beast = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the energy that runs away in battle 9
 export { lights };

@@ -15,7 +15,7 @@ export const TOYS = [
   { name: 'Maul', prop: 'maul', mv: 'maul' }, { name: 'Hook', prop: 'hook', mv: 'hatchet', more: 'yank' }, { name: 'Pickaxe', prop: 'picareta', mv: 'hatchet', more: 'toss' }, { name: 'Shredder', prop: 'retalhadora', mv: 'katana' },
   { name: 'Star Cutter', prop: 'starcutter', mv: 'sword' }, { name: 'Rifle', prop: 'rifle', mv: 'rapier', more: 'shoot' },
 ];
-const STYLES = [...new Set(TOYS.map(t => t.mv))], HEAVY = new Set(['maul', 'drill']), CONFETTI = ['#ffd21f', '#ff3b4a', '#4fd0ff', '#6cff6a', '#ff8ad8'];
+const STYLES = [...new Set(TOYS.map(t => t.mv))], HEAVY = new Set(['maul', 'drill']), CONFETTI = ['#5ef0d0', '#ff3b4a', '#4fd0ff', '#6cff6a', '#ff8ad8'];
 
 /* ---------- clips: the heroes' own strikes, slowed until they can be read ---------- */
 /** strikes of a style laid one after another, strike i landing at T[i] */
@@ -66,7 +66,7 @@ export const TRICKSTER = {
   swap() {
     const bag = TOYS.filter(t => t !== this.toy && !this.used?.includes(t)); let toy = pick(bag.length ? bag : TOYS);
     if (!this.draw(toy)) this.draw(toy = TOYS[0]); (this.used ||= []).push(toy); if (this.used.length > 12) this.used.shift(); this.swings = Math.random() < .45 ? 2 : 1;
-    const g = this.g, p = this.rig.world('chest'); g.fx.puff(p, '#f4f0ff', 5, .8, 2.4, .6, .45); g.task?.confetti?.(p, 14); g.audio.tone(220, 760, .18, .22, 'sine'); g.hud.call(toy.name, '#ffd21f', 1);
+    const g = this.g, p = this.rig.world('chest'); g.fx.puff(p, '#f4f0ff', 5, .8, 2.4, .6, .45); g.task?.confetti?.(p, 14); g.audio.tone(220, 760, .18, .22, 'sine'); g.hud.call(toy.name, '#5ef0d0', 1);
   },
   pick() {
     if (!this.toy || --this.swings < 0) this.swap(); const t = this.toy, d = this.dist(), more = t.more;
@@ -108,10 +108,10 @@ export class Mischief {
     g.wave(B.pos.clone().addScaledVector(yawDir(B.yaw), 1.1), B.yaw, 13, false, { dmg: 12, turn: 1.5, turnFor: .8, make: () => ({ set: p => { spin.visible = true; spin.position.copy(p); spin.rotation.y += .22; }, end: () => { g.scene.remove(spin); F.steel(true); } }) });
   }
   yank() {
-    const g = this.g, P = g.player, B = g.boss, to = () => B.pos.clone().addScaledVector(yawDir(B.yaw), 1.8); g.fx.bolt(B.handPos({ hand: 'R' }).clone(), P.pos.clone().setY(1.1), '#ffd21f', .04, .25, 0); g.audio.noise(.25, .4, 500, 2600, { Q: 3 });
+    const g = this.g, P = g.player, B = g.boss, to = () => B.pos.clone().addScaledVector(yawDir(B.yaw), 1.8); g.fx.bolt(B.handPos({ hand: 'R' }).clone(), P.pos.clone().setY(1.1), '#5ef0d0', .04, .25, 0); g.audio.noise(.25, .4, 500, 2600, { Q: 3 });
     if (B.dist() < 16) P.receive({ kind: 'r', dmg: 0, boss: true, by: B, src: B.pos.clone(), grab: Q => { this.poof(Q.pos); Q.pos.copy(to()); Q.vel.set(0, 0, 0); this.say('Come here, you!', 1.2); } });
   }
-  flatten(s) { this.flat = s; this.g.hud.call('Flattened!', '#ffd21f', 1); }
+  flatten(s) { this.flat = s; this.g.hud.call('Flattened!', '#5ef0d0', 1); }
 
   /* --- the pranks of his own --- */
   freeze() { const g = this.g, P = g.player; this.held = 2.6; this.poked = 0; P.set('choked'); P.vel.set(0, 0, 0); P.fig.flash('#9fe4ff', 1, .5); g.fx.ring('#9fe4ff', P.pos, 2.2, .3, .4, { w: .2 }); g.audio.tone(1800, 1800, .5, .2, 'triangle'); g.audio.tone(2400, 1200, .6, .14, 'sine', { at: .08 }); g.hud.call('Frozen! Mash attack', '#9fe4ff'); g.boss.wait = g.boss.t + 3; this.hopNear(P.pos, 1.5); }
@@ -124,7 +124,7 @@ export class Mischief {
   anvil() { const p = this.g.player.pos.clone().setY(0); this.mark(p, 1.4, 1.1); this.things.push({ kind: 'anvil', mesh: this.add(anvil(), p.clone().setY(14)), t: 0, p }); this.g.audio.tone(1900, 300, 1.1, .16, 'sine'); this.say('Heads up!'); }
   prank() {
     const all = ['teleport', 'freeze', 'peel', 'anvil', 'turn', 'shrink', 'trade']; if (!this.deck.length) this.deck = all.map(x => [Math.random(), x]).sort().map(x => x[1]);
-    const id = this.deck.pop(); this.g.boss.an.play(this.g.boss.C.clips.taunt); this.g.fx.star(this.g.boss.rig.world('haR'), '#ffd21f', 1.8, .2); this[id]();
+    const id = this.deck.pop(); this.g.boss.an.play(this.g.boss.C.clips.taunt); this.g.fx.star(this.g.boss.rig.world('haR'), '#5ef0d0', 1.8, .2); this[id]();
   }
 
   /* --- the toon jumps --- */
@@ -172,5 +172,5 @@ export class Mischief {
     if ((this.next -= dt) <= 0 && B.st === 'idle' && !this.hopping && P.st === 'move' && this.held <= 0) { this.next = rand(7, 10) - B.phase * 1.4; B.wait = B.t + 1.1; this.prank(); }
   }
   /** he has you where he wants you, and all he does is bop your nose */
-  poke() { const g = this.g, P = g.player; this.poked = 1; g.boss.an.play(g.boss.C.clips.taunt); g.boss.yaw = g.boss.toPlayer(); g.audio.tone(1300, 1900, .09, .3, 'square'); g.audio.tone(1900, 900, .12, .2, 'square', { at: .1 }); g.fx.star(P.pos.clone().setY(1.55 * P.rig.scale), '#ffd21f', 1.4, .2); this.confetti(P.pos.clone().setY(1.6), 12); g.hud.call('Boop.', '#ffd21f', 1); }
+  poke() { const g = this.g, P = g.player; this.poked = 1; g.boss.an.play(g.boss.C.clips.taunt); g.boss.yaw = g.boss.toPlayer(); g.audio.tone(1300, 1900, .09, .3, 'square'); g.audio.tone(1900, 900, .12, .2, 'square', { at: .1 }); g.fx.star(P.pos.clone().setY(1.55 * P.rig.scale), '#5ef0d0', 1.4, .2); this.confetti(P.pos.clone().setY(1.6), 12); g.hud.call('Boop.', '#5ef0d0', 1); }
 }
