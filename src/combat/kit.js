@@ -8,7 +8,7 @@ import { lights } from '../vfx/vfx.js';
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
-  resetKit() { this.wind = 0; this.gunCool = 0; this.aimAt = null; this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
+  resetKit() { this.wind = 0; this.gunCool = 0; this.aimAt = null; this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
   get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
   get gun() { return this.kit?.acc.find(k => k && I_[k].prop) || null; },
@@ -112,7 +112,7 @@ export const Kit = {
     const o = { ...P, w: tip(P.w), e: tip(P.e), R: arm(P.R), L: arm(P.L), Rp: tip(P.Rp), Lp: tip(P.Lp), s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },
   kitRender(dt) {
     if (!this.kit) return; const f = this.g.fx, W = this.fig.uW; this.trail.tint(this.edge); if (this.orb && this.st === 'wakaze') { const p = this.palmL(), s = this.wk.s; this.orb.set(p.addScaledVector(yawDir(this.yaw), s * .35).add(V(0, s * .5, 0)), s * (1 + .06 * Math.sin(this.g.time * 47)), 1); if (dt > 0 && Math.random() < .6) lights.flash(p, this.pal.a, 4, .1, .8); }
-    const on = this.wind > 0 ? Math.min(1, this.wind) : 0; W.uAura.value.set(this.pal.a).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13))); if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }
+    const on = this.wind > 0 ? Math.min(1, this.wind) : 0; W.uAura.value.set(this.pal.a).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13))); if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = this.fig.bare ? this.rig.world(Math.random() < .5 ? 'haL' : 'haR', V()) : V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.fig.bare ? yawDir(this.yaw) : this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }
   },
 };
 export { CAP };

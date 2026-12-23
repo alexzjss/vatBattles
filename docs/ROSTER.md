@@ -22,9 +22,20 @@ Requer Python com `bpy`, `pymeshlab`, `scipy` e `pillow`; no Linux, também `lib
 
 ## Herói
 
-`fighters/<id>/fighter.json` traz nome, textos, `palette`, `stats` e `moves`: `katana`, `spear` ou `sword`. O campo `tune` troca qualquer número do estilo. Acrescente o id em `heroes`, em `fighters/roster.json`.
+`fighters/<id>/fighter.json` traz nome, textos, `palette`, `stats`, `element` (`Lightning`, `Corrosion` ou `Wind`) e `moves`, o estilo da arma do modelo. O campo `tune` troca qualquer número do estilo. Acrescente o id em `heroes`, em `fighters/roster.json`.
 
-O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear` é ácido e `sword` é vento. Um elemento novo exige código em `src/combat/player.js`.
+Um elemento novo exige código em `src/combat/player.js`.
+
+### Armas
+
+O estilo vem da arma equipada, não do herói. Estilos: `katana`, `sword`, `rapier`, `drill`, `hatchet`, `karate`, `brawl`, `sambo`. Para uma arma nova:
+
+1. O corpo dela em `src/characters/props.js` (`arm: 1` a prende no antebraço; `bare` é não ter arma).
+2. Os números em `MOVES` (`src/combat/tuning.js`) e a forma dos golpes em `SHAPE` (`src/combat/arts.js`).
+3. Os clipes em `src/anim/weaponClips.js` ou `fistClips.js`, ligados em `playerClips.js`. Os tempos de dano são iguais para todos (`AT`, em `strikes.js`).
+4. O item em `ITEMS` e quem pode levá-lo em `GEAR` (`src/combat/gear.js`), com um ícone em `src/ui/icons.js`.
+
+Veja uma pose em `lab.html?items=shinkai:l1:.15:60:drill` e teste os golpes com `HERO=shinkai WEAPON=drill node tools/play.mjs tools/arts.mjs`.
 
 ### Skills próprias
 
@@ -71,3 +82,15 @@ Distorção da imagem: `g.fx.lens.add(ponto, raio, força, duração)` (`src/vfx
 Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao osso `fwR` em `forge/fighters/mamon.js`, sem `weapon`. O rastro e o brilho dele saem de `edgeAt()`, em `src/combat/mamon.js`. `marks`, em `face`, desenha marcas no rosto por cima da pintura.
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
+
+## Vários inimigos
+
+`src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.
+
+1. Registro em `bosses.js` com uma fase só e `shield` se ele tiver escudo (peça em `props.js`).
+2. Na `task`: `new Squad(g, n, { down, hit, hunt })`, com `n` figuras reaproveitadas; `send(de, para)` traz mais um; `drill(dt, golpes)` escolhe quem ataca. `foes`, `render` e `dispose` da `task` são chamados pelo jogo.
+3. Na receita do modelo, `lod: 34000` limita os triângulos do corpo. Figuras assim não têm pano solto.
+
+`src/combat/folk.js` são os civis: dois modelos, `citizen` e `citizena`, tingidos em seis visuais por `LOOKS`.
+
+Aliado de batalha: `task.guest` é o id de quem ocupa o botão do segundo parceiro, e `task.call(i)` responde a ele. O exemplo é `Hunter`. Cenas com botão no tempo certo usam `task.beat`, que o jogo desenha como um anel.

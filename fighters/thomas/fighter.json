@@ -1,15 +1,14 @@
 {
   "name": "Thomas",
-  "moves": "spear",
-  "weapon": "Spear",
+  "moves": "hatchet",
+  "weapon": "Machadinha de Combate",
   "element": "Corrosion",
-  "line": "Long reach. Acid lingers and eats through his guard.",
+  "line": "Close, brutal, heavy. Acid lingers and eats through his guard.",
   "passive": "Heavies leave acid that burns his posture",
-  "skill": "Caustic Bloom",
   "stats": [
+    3,
     2,
-    5,
-    4
+    5
   ],
   "palette": {
     "a": "#9dff4a",

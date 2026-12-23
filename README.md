@@ -24,7 +24,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
-| Mirar com o rifle (segure ou toque); golpe leve atira | LB | L1 | Z |
+| Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar energia (segure) | LT | L2 | R |
 | Supremo (energia cheia) | Direcional ▼ | ▼ | V |
@@ -45,7 +45,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
 | Charge (segure), Grab | Carregar energia e agarrar |
-| Ícones de skill e rifle | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
+| Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Awaken, Partner 1 e 2 | Supremo, despertar e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
@@ -59,6 +59,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
+| The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -82,7 +83,20 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ### Skills e equipamentos
 
-Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. O Rifle de Caça mira com Z ou LB/L1. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
+Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
+
+O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói.
+
+| Arma | Quem usa | Luta |
+|---|---|---|
+| Katana | Shinkai | Rápida e leve |
+| Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
+| Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
+| Espada Rubra | Mikhail | Espada média, equilibrada |
+| Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
+| Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
+
+O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
 
 **Shinkai** (começa com as três primeiras)
 
@@ -96,7 +110,7 @@ Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no tecl
 | Soco da Dualidade | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
 | Thunder Step, Raijin Circle, Raijin Lance | 40 | Os especiais do estilo dele |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55).
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de energia dourada em seis cortes rápidos.
 
 **Thomas** (começa com as três primeiras)
 
@@ -108,7 +122,6 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Suplex | 15 | Agarra e crava no chão. Soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe |
 | Soco da Dualidade | 50 | O mesmo do Shinkai |
-| Caustic Bloom, Ivy Charge, Rain of Lances | 40 | Os especiais do estilo dele |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -117,13 +130,13 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Skill | Energia | Efeito |
 |---|---|---|
 | Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
-| Dente-de-Leão | 40 | Vento na lâmina por 12 s: mais rápido e mais forte |
+| Dente-de-Leão | 40 | Vento na arma ou nos punhos por 12 s: mais rápido e mais forte |
 | Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 20 | Rajada que empurra para longe |
+| Corrente de Vento | 20 | Um giro que solta um redemoinho e o carrega |
 | Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |
-| Wakaze: Estilo Criogênico | 45 | Esfera que congela e estilhaça |
+| Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
 | Canhão de Aura | 35 | Esfera de energia disparada de longe |
-| Canhão de Aura Gélido | 60 | Raio longo que congela |
+| Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
 
@@ -150,6 +163,28 @@ Uma técnica é uma *form* (`src/anim/forms.js`): preparo, impacto, fim. `string
 ## Corpos sólidos
 
 Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12 volumes, mais a arma. O esqueleto resolve braços, mãos, pernas, pés e arma contra eles. A bainha de Ômega (`sheath.js`) é um corpo rígido preso à faixa. `contact.js` impede que dois lutadores ocupem o mesmo espaço, dragão incluído. `node tools/joints.mjs` audita todos os clipes.
+
+### The One
+
+**Parte 1, a praça.** Oito guardas, no máximo três ao mesmo tempo, e só um ataca por vez.
+
+- Aponte o direcional para um guarda para mirar nele. O marcador vermelho mostra o alvo, e um golpe largo também acerta quem está ao lado.
+- O escudo azul segura golpes leves. Um golpe pesado o arranca, e aparar o último golpe da sequência também.
+- De tempos em tempos um guarda vai atrás de um civil, e a barra Civilians fica vermelha. Qualquer golpe nele salva o civil.
+- Cada guarda derrubado solta um civil, que corre para o restaurante. Cada perda baixa a nota; perder todos é derrota.
+
+**Parte 2, o The One.** No chão ele soca, investe, explode em energia vermelha e agarra pela garganta (esquive quando o anel fechar; se ele pegar, aperte os botões sem parar). A partir de 76% de vida os olhos ficam vermelhos e ele voa. Lá em cima as lâminas não o alcançam, e há duas formas de derrubá-lo:
+
+- **Apare o raio dos olhos**, que volta nele. Se ele mirar um civil, fique ao lado dele para receber o raio no lugar.
+- **Guie o mergulho para um monumento.** A faixa no chão segue você e fica dourada quando termina na estátua ou na torre do sino. Esquive, e ele bate sozinho, com a guarda quebrada.
+
+**O Caçador** chega no primeiro voo. O botão do segundo parceiro passa a ser dele até o fim da batalha, a cada 20 s: no ar, ele laça o The One e o puxa para o chão; no chão, abre a guarda com a armadura e injeta uma seringa que o deixa lento e o impede de voar por 10 s.
+
+**O olho.** A 25% de vida ele ergue o herói pela garganta. Aperte o golpe pesado quando o anel fechar para perfurar o olho esquerdo. Errar custa vida, e ele tenta de novo. Com um olho só, ele fica mais rápido, mas parte dos raios sai torta.
+
+**Cataclismo.** Com a vida no fim ele cai de joelhos, e o supremo chama a equipe. Thomas o prende, e Kaiser (fogo), Mikhail (vento) e Shinkai (raio) atacam em sequência, um botão para cada. Dois acertos em três acabam a luta; com menos, ele se levanta com um pouco de vida.
+
+Quem perde recomeça da parte em que caiu.
 
 ## Chefes
 
@@ -249,7 +284,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
