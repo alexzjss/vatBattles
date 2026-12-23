@@ -95,7 +95,7 @@ Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no tecl
 | Soco da Dualidade | 50 | Só com Shinkai e Thomas na equipe: os dois socam juntos |
 | Thunder Step, Raijin Circle, Raijin Lance | 40 | Os especiais do estilo dele |
 
-Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55).
+Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um raio carregado nas duas mãos e disparado com uma; Azrael é uma lâmina de energia dourada em seis cortes rápidos.
 
 **Thomas** (começa com as três primeiras)
 
@@ -118,11 +118,11 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Passo do Cão-de-Caça | 25 | Vira sombra, atravessa qualquer golpe e sai atrás do chefe; para trás, recua. Atravessar um golpe abre a riposta |
 | Dente-de-Leão | 40 | Vento na lâmina por 12 s: mais rápido e mais forte |
 | Lâmina de Vento | 30 | Lâmina atirada que persegue o chefe |
-| Corrente de Vento | 20 | Rajada que empurra para longe |
+| Corrente de Vento | 20 | Um giro que solta um redemoinho e o carrega |
 | Tentáculo de Vento | 25 | Três chicotadas de vento a até 4 m |
-| Wakaze: Estilo Criogênico | 45 | Esfera que congela e estilhaça |
+| Wakaze: Estilo Criogênico | 45 | Esfera lançada em arco que estoura sobre ele, congela e estilhaça |
 | Canhão de Aura | 35 | Esfera de energia disparada de longe |
-| Canhão de Aura Gélido | 60 | Raio longo que congela |
+| Canhão de Aura Gélido | 60 | Salta e arrasta um raio de gelo pelo chão |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da energia volta |
 
