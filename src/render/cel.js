@@ -222,6 +222,9 @@ void main(){
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
+    } else if(mt==17.){ // black leather: baked folds like sewn cloth, plus a hard, broken shine along the creases
+      ndlBias=vFo.z*1.0; line_=max(line_,smoothstep(.42,.62,vFo.w)*.6);
+      float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vR.x*22.+vR.z*14.,vR.y*7.))-.5)*.16,e=fwidth(hl)+.006; spec=smoothstep(.93-e,.93+e,hl)+.35*smoothstep(.82-e,.82+e,hl);
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
       float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); // a few thin strand lines
@@ -298,7 +301,7 @@ void main(){
     if(skin)col+=smoothstep(.955-gw,.955+gw,nh)*lit*uGloss*(mt==2.?vec3(.22):vec3(.42,.36,.30)); // polish on muscle
     #endif
     col=mix(col,mt==1.?base*vec3(.20,.05,.035):col*.16,line_); // skin is inked in red-brown
-    if(mt==3.)col=mix(col,base*1.7+vec3(.07,.08,.12),spec*uGloss*(.45+.55*lit)); else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
+    if(mt==3.)col=mix(col,base*1.7+vec3(.07,.08,.12),spec*uGloss*(.45+.55*lit)); else if(mt==17.)col+=spec*lit*uGloss*(base*2.2+.030); else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif

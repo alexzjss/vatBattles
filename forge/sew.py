@@ -74,7 +74,7 @@ out = []; prev = [] # (P, N) of the pieces already sewn, in rest space
 CA = os.path.join(os.path.dirname(W), 'cache'); os.makedirs(CA, exist_ok=True); SRC = open(os.path.abspath(__file__)).read().split('# ---- normals and drawn')[0]
 chain = hashlib.sha1(SRC.encode() + bodyP.tobytes()).hexdigest()
 def finish(R, I, si, sw, col, p, q, z0):
-    c = obj(f'col{q}', R, I, si, sw); p['mat'] or collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(L=np.clip(avg(adj(len(R), I), xfer(arr(p['P']), z0)(arr(p['soft'])), 3), 0, 1), P=R, I=I, si=si, sw=sw, C=col, mat=p['mat'], inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
+    c = obj(f'col{q}', R, I, si, sw); p['mat'] in (0, 17) and collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(L=np.clip(avg(adj(len(R), I), xfer(arr(p['P']), z0)(arr(p['soft'])), 3), 0, 1), P=R, I=I, si=si, sw=sw, C=col, mat=p['mat'], inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
 for q, p in enumerate(D['sew']):
     chain = hashlib.sha1((chain + json.dumps([p[k] for k in ('stiff', 'frames', 'len', 'drop')])).encode() + b''.join(arr(p[k]).tobytes() for k in ('P', 'I', 'si', 'sw', 'grow', 'pin'))).hexdigest(); hit = f'{CA}/{chain}.npz'; t0 = xfer
     if os.path.exists(hit): z = np.load(hit); finish(z['R'], z['I'], z['si'], z['sw'], xfer(arr(p['P']), z['P'])(arr(p['C'])), p, q, z['P']); log('cached', q); continue

@@ -1,22 +1,13 @@
 import { THREE, Builder, M, prof, total, V, rng, lerp, DEG, smooth, clamp, T, both, avatar, YOUNG, min, max, abs, span, waist, collar, rolled, skull, skinPart, armF, hk, buckle, loop, boots, hairFit, cap, donorHair, keepSide, trousers, near } from '../kit/tailor.js';
-import { printer } from '../kit/suit.js'; import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
+import { hunter, blacks } from '../kit/hunter.js'; import { printer } from '../kit/suit.js'; import { lay, mane, forelock, strandlock, lower } from '../kit/hair.js';
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .94], browS: .4, browY: -.004, browH: 2.4, slant: .12, eye: [1.24, 1.50] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(8), green = '#20463a', wh = '#e6dfdc', skin = '#efb68e', hair = '#36353c', tip = '#45444d';
-  skull(b, A, hair, skin); b.mesh(skinPart(A, armF(ex - .20)), { color: skin, mat: 1 });
-  // uniform worn open to the breastbone, scars everywhere
-  const vee = prof([1.185, 0], [1.24, .024], [1.36, .058], [1.47, .078]), bare = (x, y, z) => z > 0 && y > 1.185 ? vee(y) - abs(x) : -1; b.mesh(skinPart(A, (x, y, z) => min(bare(x, y, z) + .035, min(y - 1.15, ny + .02 - y))), { color: skin, mat: 1 });
-  const { claw, at } = printer(b, body, J); { const K = claw, sc = '#c8745a', S = (ax, s, p, q, w, bend = 0) => K(ax, s, p, q, w, sc, { off: .0022, mat: 1, ends: 1, bend }); S('trunk', 1, [1.405, -22], [1.315, 26], .0055, .006); S('trunk', 1, [1.30, -20], [1.345, 10], .0042); S('trunk', 1, [1.262, -9], [1.232, 11], .0038);
+  skull(b, A, hair, skin, .084);
+  // the light cut: sleeves rolled over the scarred arms, bare breastbone, knee-length skirt
+  const vee = prof([1.17, 0], [1.24, .026], [1.36, .054], [1.47, .072]);
+  const coat = hunter(b, A, blacks('#dfe6ff', .10, .065), skin, { sleeve: 'rolled', vee, open: prof([.96, .098], [1.1, .088], [1.3, .084], [1.42, .076], [1.5, .070]), lapel: .030, collar: { h: .060, out: .030, gap: 44 }, boot: .40, skirt: { front: 34, back: 176, len: .47, flare: .15, tail: q => .10 * q } });
+  const { claw: K } = printer(b, body, J); { const sc = '#c8745a', S = (ax, s, p, q, w, bend = 0) => K(ax, s, p, q, w, sc, { off: .0022, mat: 1, ends: 1, bend }); S('trunk', 1, [1.385, -13], [1.315, 14], .0055, .006); S('trunk', 1, [1.30, -9], [1.335, 7], .0042);
     for (const [s, x, a, d, w] of [[1, .07, 60, 70, .0055], [1, .125, 95, -60, .0045], [1, .155, 40, 60, .004], [-1, .06, 100, -65, .005], [-1, .115, 50, 75, .0055], [-1, .165, 110, -50, .004]]) S('arm', s, [ex + x, a], [ex + x + .035, a + d], w); }
-  b.mesh(body.clip((x, y, z) => min(y - .95, sx - .012 - abs(x), ny + .012 - y, -bare(x, y, z))).push(() => .007), { color: green, th: .004, inner: '#122a22', sim: { grow: (x, y) => .015 * smooth(1.4, 1.2, y), pin: (x, y, z) => max(smooth(1.38, 1.46, y), near(y, .96, .03), z > 0 && abs(x - .01) < .02 ? .9 : 0, smooth(-.03, -.012, bare(x, y, z))) } });
-  b.mesh(body.clip((x, y, z) => min(.0035 - abs(x - .022), z, y - .98, 1.18 - y)).push(() => .0125), { color: '#0e2019', mat: 5, th: .003 }); for (let i = 3; i < 5; i++) { const y = 1.41 - i * .078, z = at('trunk', 1, y, 0, .013).z; b.geo(new THREE.SphereGeometry(.0135, 14, 10), 'chest', '#d9d4dc', 4, T(-.002, y, z + .004, 0, 0, 0, [1, 1, .7])); b.geo(new THREE.TorusGeometry(.0125, .0026, 5, 14), 'chest', '#8b8894', 4, T(-.002, y, z)); }
-  const cg = (y0, y1, r0, c, th) => collar(b, 'neck', c, t => { const a = (180 - 138 * t) * DEG, f = abs(t) ** 3, S = Math.sin(a), C = Math.cos(a); return [[S * (.08 + r0), ny - .016 + y0, C * (.074 + r0) + .004 + f * .006], [S * (.083 + r0) + Math.sign(t) * f * .008, ny - .016 + y1 + f * .006, C * (.077 + r0) + .008 + f * .012]]; }, 30, th, 5); cg(0, .056, 0, green, .006); cg(.05, .064, .001, '#d2cdd6', .009);
-  // baggy trousers gathered into shin wraps
-  b.mesh(trousers(A, { top: 1.0, bot: .3, k: prof([.3, .010], [.36, .042], [.46, .056], [.7, .034], [.88, .013], [1.0, .006]) }), { color: green, th: .005, sim: { grow: (x, y) => .03 + .13 * smooth(.9, .6, y), pin: (x, y) => max(smooth(.965, .985, y), smooth(.325, .31, y)), soft: (x, y) => .55 * smooth(.88, .62, y) * smooth(.32, .40, y), drop: .5 } });
-  b.mesh(waist(A, .982, 1.03, .032), { color: '#f0ebee', th: .012, mat: 5 }); buckle(b, 1.006, .152, '#b9b8c4', '#f0ebee'); for (const x of [-.09, .09, -.14, .14]) loop(b, A, x, 1.006, '#cfc9d0');
-  b.mesh(body.clip((x, y) => min(.322 - y, y - .1)).push((x, y) => .008 + .004 * Math.sin(y * 150 + x * 12)), { color: '#e9e2e0', mat: 6 }); boots(b, A, { color: '#265343', sole: '#e8e3e2', top: .118, off: .006, low: 1 });
-  // haori: wide sleeves to the elbow, open front, hem over the hips
-  const open = prof([.88, .15], [.95, .135], [1.1, .112], [1.2, .106], [1.38, .098], [1.5, .078]), slv = prof([sx - .02, .018], [sx + .06, .024], [ex - .10, .036], [ex - .03, .046]);
-  b.mesh(span(body.clip((x, y, z) => min(y - .945, ex - .045 - abs(x), ny + .014 - y, z > 0 && abs(x) < .22 ? abs(x) - open(y) : 1)))._relax(20).push((x, y, z, i, nx, ny_) => { const ax = abs(x); return ax > sx + .02 ? [slv(ax), 0, [0, ny_ < 0 ? -.035 * smooth(sx + .03, ex - .07, ax) : 0, 0]] : ax > sx - .02 ? slv(ax) : [.018 + .026 * smooth(1.3, .95, y) + (z < 0 ? .028 * smooth(1.12, .98, y) : 0), 0, [x * .25 * smooth(1.1, .95, y), -.075 * smooth(1.12, .95, y), 0]]; }), { color: wh, th: .008, inner: '#a8a0aa', sim: { grow: (x, y) => abs(x) > sx + .05 ? .06 : .01, pin: (x, y) => abs(x) > sx + .03 ? .30 : .85, soft: (x, y) => abs(x) > sx ? .32 * smooth(sx + .04, ex - .07, abs(x)) : smooth(1.32, 1.05, y), frames: 26, len: .013 } });
   hairFit(b, A.fm.k, () => {
     cap(b, hair, 1.75);
     lay(b, hair, tip, [[96, 13, 50, .038, .60, .010], [74, 13, 58, .042, .78, .020], [50, 12, 60, .044, .80, .030]], { seed: 7, k: 1.15, swirl: 14, tilt: 18 }); // sides and nape fall, only the crown stands
@@ -24,5 +15,5 @@ export default () => {
     forelock(b, hair, tip, [[-78, -.128, 1.612, .034, .02], [-52, -.112, 1.665, .044, .05], [-24, -.052, 1.648, .050, .07, -.012], [2, .014, 1.606, .050, .085, .014], [30, .072, 1.662, .048, .07, .012], [54, .118, 1.65, .044, .05], [78, .130, 1.606, .034, .02]]);
     lower(b, 0.74);
   });
-  return { id: 'mikhail', A, b, scale: 0.962, lift: .055, sho: sx + .01, inkBody: .5, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .92, scars: 1 }, cloth: [] };
+  return { id: 'mikhail', A, b, scale: 0.962, lift: .055, sho: sx + .01, inkBody: .5, legScale: 1.2, weapon: 'sword', face: { skin, blush: '#d98d68', lash: '#17131b', brow: '#1f1b22', eye: { col: '#8a63d0', dark: '#39235c', light: '#cfb2ff' }, iris: .92, scars: 1 }, cloth: coat };
 };

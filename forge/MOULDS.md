@@ -22,4 +22,6 @@
 
 **Clothes.** Tight cloth: `mat: 16`, a thin push, and the muscles are drawn through it. Loose cloth: `sim.soft: (x, y, z) => 0..1` says how free each spot is (0 = tailored to the body, 1 = hangs and swings). Keep shoulders, waist and belt near 0 and hems, sleeves and shirt tails high. `kit/cage.mjs` turns it into a coarse net of points that `src/characters/soft.js` moves in the game.
 
+**The heroes' coat.** `hunter()` in `kit/hunter.js` dresses Mikhail, Shinkai and Thomas in the same plain black leather outfit (coat, vest, trousers, boots; no gloves or accessories). The style is one object: sleeve, neck, front opening, collar, lapel, shoulder cape and skirt. `blacks(tint, k, lift)` gives the leather its faint hue. Skirts set `skirt: 1`, which keeps the cloth outside the legs (`outside()` in `src/characters/cloth.js`).
+
 Look: flat colour, one quiet shadow tone, thin outline, few folds, no shine on hair (`src/render/cel.js`).
