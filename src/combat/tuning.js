@@ -64,6 +64,8 @@ export const TUNE = {
   escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
+  // Akademia, the courtyard: the possessed (akademia: scythes), lancers and the hooded (akademia.js, a squad like The One's guards).
+  akademia: { phaseHp: [320], block: .12, beside: .7, parried: 36, postureDecay: 9, rate: [1], gap: [[.25, .6]], tell: .46, brokenFor: 1 }, lancer: { phaseHp: [290], block: .12, beside: .7, parried: 36, postureDecay: 9, rate: [1], gap: [[.25, .6]], tell: .46, brokenFor: 1 }, hooded: { phaseHp: [400], block: .12, beside: .7, parried: 44, postureDecay: 9, rate: [1.05], gap: [[.2, .5]], tell: .44, brokenFor: 1 },
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
   // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
   // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.

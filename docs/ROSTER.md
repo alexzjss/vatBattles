@@ -126,6 +126,8 @@ O exemplo é a Besta de Kansas.
 2. Na `task`: `new Squad(g, n, { down, hit, hunt })`, com `n` figuras reaproveitadas; `send(de, para)` traz mais um; `drill(dt, golpes)` escolhe quem ataca. `foes`, `render` e `dispose` da `task` são chamados pelo jogo.
 3. Na receita do modelo, `lod: 34000` limita os triângulos do corpo. Figuras assim não têm pano solto.
 
+Para misturar tipos (cada um com registro, golpes e clipes próprios), crie os `Boss` antes em `g.boss.pool` e estenda `Squad`: o exemplo é `src/combat/akademia.js`. Uma figura só aceita arma por código (`fig.arm(prop)`) se o modelo já trouxer uma (`weapon` na receita).
+
 `src/combat/folk.js` são os civis: dois modelos, `citizen` e `citizena`, tingidos em seis visuais por `LOOKS`.
 
 Aliado de batalha: `task.guest` é o id de quem ocupa o botão do segundo parceiro, e `task.call(i)` responde a ele. O exemplo é `Hunter`. Cenas com botão no tempo certo usam `task.beat`, que o jogo desenha como um anel.

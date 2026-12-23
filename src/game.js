@@ -77,7 +77,7 @@ export class Game {
   /** title, main menu, modes, options and controls: the arena turns slowly behind them */
   toMenu(at = 'menu') { if (this.state !== 'title') this.leave(); this.state = 'title'; this.front.go(at); }
   /** the modes that tell a story: their battles begin with a walk (combat/journey.js). road: the one to this opponent, if it has not been walked yet */
-  get story() { return ['campaign', 'ritual', 'hades', 'theone', 'kansas'].includes(this.setup.mode); }
+  get story() { return ['campaign', 'ritual', 'hades', 'theone', 'kansas', 'akademia'].includes(this.setup.mode); }
   road(id) { return this.story && !this.walked.has(id) ? ROADS[id] : null; }
   /** to: what comes after the walk */
   stroll(id, to) { const road = ROADS[id]; this.walked.add(id); this.shift({ boss: id, arena: road.arena, task: Journey, road, to, last: 1 }); }

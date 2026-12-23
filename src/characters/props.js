@@ -65,6 +65,23 @@ export const PROPS = {
     ...Array.from({ length: N }, (_, i) => { const a = i / N, b = (i + 1) / N; return [new THREE.CylinderGeometry(r(b) * (i === N - 1 ? .1 : 1), r(a), y(b) - y(a), 14), S, 4, T(0, (y(a) + y(b)) / 2, 0, i % 2 ? .012 : -.012)]; }), ...Array.from({ length: N - 1 }, (_, i) => { const a = (i + 1) / N; return [new THREE.CylinderGeometry(r(a) + .0035, r(a) + .006, .012, 14), i % 3 ? '#8b92a6' : '#5c6275', 4, T(0, y(a), 0, .10)]; }),
     [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 73 }, (_, i) => { const t = i / 72 * .94, a = t * Math.PI * 10; return new THREE.Vector3(Math.sin(a) * (r(t) + .002), y(t), Math.cos(a) * (r(t) + .002)); })), 150, .0058, 4), '#6d7488', 4],
   ]) }; },
+  // Akademia's possessed: a harvest scythe on a black haft, its edge stained violet
+  scythe: () => ({ w: { y0: .80, y1: 1.16 }, hold: { lo: -.50, hi: 1.10, r: .018, handle: .017 }, geo: build([
+    [cyl(.0165, .0185, 1.66, 8), '#2a1f24', 0, T(0, .30, 0)], [new THREE.ConeGeometry(.024, .07, 6), '#4a4a58', 4, T(0, -.565, 0, Math.PI)], ...[-.06, -.02, .02, .42, .46].map(y => [new THREE.TorusGeometry(.0185, .004, 4, 8), '#57305e', 0, T(0, y, 0, Math.PI / 2)]), [cyl(.030, .026, .11, 8), '#4a4a58', 4, T(0, 1.09, 0)],
+    [plate([[-.02, 1.07], [.02, 1.16], [.14, 1.21], [.30, 1.20], [.45, 1.11], [.55, .95], [.58, .80], [.49, .93], [.37, 1.03], [.24, 1.075], [.10, 1.07]], .007, .006), '#4b4658', 4],
+    [plate([[.58, .80], [.49, .93], [.37, 1.03], [.24, 1.075], [.10, 1.07], [.10, 1.045], [.245, 1.045], [.355, 1.005], [.47, .90]], .004, .003), '#c98cff', 7], [new THREE.ConeGeometry(.02, .12, 4), '#4b4658', 4, T(0, 1.14, -.085, -Math.PI / 2 - .2)],
+  ]) }),
+  // the lance: ash haft, a long leaf of iron and a torn violet pennant
+  pike: () => ({ w: { y0: 1.02, y1: 1.50 }, hold: { lo: -.62, hi: 1.45, r: .016, handle: .0155 }, geo: build([
+    [cyl(.0145, .0165, 1.80, 8), '#5a4232', 0, T(0, .28, 0)], [new THREE.ConeGeometry(.02, .09, 6), '#4a4a58', 4, T(0, -.665, 0, Math.PI)], [cyl(.022, .019, .12, 8), '#4a4a58', 4, T(0, 1.17, 0)],
+    [gem([[1.21, .018, .018, .010], [1.30, .058, .058, .012], [1.44, .034, .034, .009], [1.56, .001, .001, .001]]), '#cfd2e0', 4], [gem([[1.23, .004, .004, .0128], [1.44, .007, .007, .0118], [1.52, .001, .001, .004]]), '#c98cff', 7],
+    [plate([[0, 1.14], [.10, 1.11], [.19, 1.14], [.15, 1.06], [.22, .98], [.11, 1.0], [0, 1.02]], .002, .001), '#5a2470', 0],
+  ]) }),
+  // the hooded ones' sword: black steel, one green vein, a hilt like a snake's head
+  nightblade: () => ({ w: { y0: .16, y1: .98 }, hold: { lo: -.18, hi: .98, r: .016, handle: .016 }, geo: build([
+    [gem([[.075, .030, .030, .009], [.30, .026, .026, .009], [.52, .036, .034, .009], [.78, .028, .028, .008], [.90, .018, .018, .006], [1.02, .001, .001, .001]]), '#16121c', 4], [gem([[.10, .004, .004, .0102], [.50, .005, .005, .0102], [.82, .002, .002, .0086]]), '#2dff88', 7],
+    [cyl(.0155, .015, .20, 8), '#0d0b12', 0, T(0, -.045, 0)], [box(.028, .022, .150), '#8f7a3a', 4, T(0, .060, 0)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, .085, .7)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, -.085, -.7)], [new THREE.SphereGeometry(.022, 9, 7), '#8f7a3a', 4, T(0, -.165, 0, 0, 0, 0, [.8, 1.25, 1])], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(.016, -.162, .008)], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(-.016, -.162, .008)],
+  ]) }),
   /** empty hands */
   bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
   // Marreta: a long hickory haft, a block of forged iron banded at both faces
