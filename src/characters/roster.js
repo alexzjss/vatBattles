@@ -17,4 +17,4 @@ const live = new Map();
 /** One instance per fighter, built the first time someone picks it, always wearing its current set. */
 export async function fighter(id) { id = body(id); const D = await loadFighter(id); if (!live.has(id)) { const f = new Fighter(D); f.group.visible = false; live.set(id, f); } dress(live.get(id), id); return live.get(id); }
 /** put the chosen weapon in his hand; the rifle, or else the first tool he carries, is the second set */
-export function dress(f, id) { const L = loadout(id); if (L) f.arm(ITEMS[L.weapon].prop, ITEMS[L.acc.includes('rifle') ? 'rifle' : L.acc.find(k => k && ITEMS[k].prop)]?.prop); }
+export function dress(f, id) { const L = loadout(id); if (L) f.arm(ITEMS[L.weapon].prop, ITEMS[L.acc.includes('rifle') ? 'rifle' : L.acc.find(k => k && ITEMS[k].prop)]?.prop); f.strap(L?.acc.includes('escudo') ? ITEMS.escudo.worn : null); }

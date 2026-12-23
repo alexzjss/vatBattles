@@ -18,7 +18,7 @@ Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cen
 
 `src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe). Os 22 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
 
-A tela de capítulos tem três visuais (`VIEWS`, em `front.js`; o CSS usa `#story[data-view]`), lembrados em `localStorage`, chave `vat-story-view`.
+A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em foco (`#show`, preenchida por `showChapter`). A dificuldade é um medidor de três barras; os nomes na tela são `DIFF[k].name` (Easy, Medium, Hard).
 
 ## Boneco de treino
 
@@ -28,7 +28,7 @@ A tela de capítulos tem três visuais (`VIEWS`, em `front.js`; o CSS usa `#stor
 
 `src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
 
-- Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-view`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
+- Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
 - Se o painel for redesenhado, o botão em foco some: chame `game.front.focus(novoBotao, 1)`.
 - O botão em foco recebe o evento `focused`, que sobe até o painel. `inward()` devolve `true` quando Voltar só saiu da lista de itens.
 - A escolha fica em `gear.js` (`loadout`, `equip`) e é lembrada entre visitas (`localStorage`, chave `vat-gear`).

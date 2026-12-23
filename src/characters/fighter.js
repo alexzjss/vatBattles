@@ -59,6 +59,17 @@ export class Fighter {
   }
   /** another tool takes the place of the one in the second set (the one drawn to aim) */
   tool(id) { if (!this.kit) return; const next = prop(id); if (this.kit[1] === next) return; const w = this.wielding; this.kit[1] = next; this.wielding = -1; this.wield(w); }
+  /** a shield strapped to the left forearm, or none */
+  strap(id) {
+    if (id && !this.sd) { this.sd = [new THREE.Mesh(prop(id).geo, celChar(this.u)), new THREE.Mesh(prop(id).geo, outlineChar({ ...this.u, uOut: { value: .0045 } }))]; for (const m of this.sd) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.sd[0].layers.enable(2); }
+    this.strapped = !!id; if (this.sd) for (const m of this.sd) m.visible = !!id;
+  }
+  /** it lies on the outside of the forearm, turned away from the body and towards the front. Put away while the second set is drawn */
+  carry() {
+    const show = this.wielding !== 1; for (const m of this.sd) m.visible = show; if (!show) return;
+    const a = this.rig.world('foL', V()), b = this.rig.world('haL', V()), axis = b.clone().sub(a).normalize(), mid = a.lerp(b, .55), n = mid.clone().sub(this.rig.world('chest', V())).setY(0).normalize().addScaledVector(V(Math.sin(this.rig.yaw), 0, Math.cos(this.rig.yaw)), .9);
+    n.addScaledVector(axis, -n.dot(axis)).normalize(); const m = this.sd[0].matrix; m.compose(mid.addScaledVector(n, .085), new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n), V(1, 1, 1)); for (const s of this.sd) { s.matrix.copy(m); s.matrixWorldNeedsUpdate = true; }
+  }
   wield(i) {
     if (!this.kit || i === this.wielding || !this.kit[i]) return; this.wielding = i; const a = this.kit[i], b = this.kit[1 - i]; this.w = a.w; this.wm.geometry = this.wh.geometry = a.geo; this.rig.body = { ...this.rig.body, weapon: a.hold }; this.steel(); if (a.spin) for (const m of this.dm) m.geometry = a.spin; const hung = b && !b.bare && (i === 1 || b.gun); /* of the tools, only the rifle is carried in sight */ for (const m of this.bm) { m.visible = !!hung; if (hung) m.geometry = b.geo; } if (this.sm) { this.scab ||= this.rig.sheath; const on = a === this.own; this.rig.sheath = on ? this.scab : null; for (const m of this.sm) m.visible = on; for (const c of this.caps) if (c.sh) c.r = on ? .032 : 0; } if (!hung) return;
     // across the back, butt over the right hip and muzzle over the left shoulder; a sword hangs hilt up
@@ -75,6 +86,7 @@ export class Fighter {
   update(dt, pose) {
     this.rig.dt = dt; if (this.wielding === 1 && this.kit?.[1]?.gun && this.rig.tw?.R > 0) this.rig.tw.R = -1.2; /* the trigger hand turns inwards, whatever sword grip it comes from */ if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { if (this.wielding === 1 && this.kit[1].gun) this.upright(this.rig.weapon.m); this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; if (this.dm?.[0].visible) { this.turn = (this.turn + dt * (this.rev || 0)) % (Math.PI * 2); this.dq.makeRotationY(this.turn); for (const m of this.dm) { m.matrix.multiplyMatrices(this.wm.matrix, this.dq); m.matrixWorldNeedsUpdate = true; } } }
     if (this.sm) for (const m of this.sm) m.matrixWorldNeedsUpdate = true; if (this.bm && this.bm[0].visible) for (const m of this.bm) { m.matrix.multiplyMatrices(this.rig.bones[BI.chest].matrixWorld, this.back); m.matrixWorldNeedsUpdate = true; }
+    if (this.strapped) this.carry();
     this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }
