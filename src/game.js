@@ -72,7 +72,7 @@ export class Game {
   /** the same fight goes on somewhere else, maybe against somebody else. n: { boss, arena, task, drop, ... }, handed to the task. The hero keeps energy and what he was doing well */
   shift(n) {
     const P = this.player, { hp, energy } = P; if (!n.last) this.mark = n; this.leg = n; this.over = null; this.setArena(n.arena); if (n.boss !== this.bossId) this.setBoss(n.boss, this.figs[n.boss]); this.resetWorld(0); if (n.task) { this.arena.resetTower(); this.boss.reset(0); this.task = new n.task(this, n); }
-    P.reset(); P.hp = P.hpGhost = Math.min(TUNE.player.hp, hp + REST); P.energy = energy; P.pos.set(0, 0, 4.5); P.yaw = Math.PI; if (n.drop) { P.alt = 13; P.plunge(1); } this.state = 'fight'; this.cine = true; this.execCam = 0; this.input.flush(); this.input.wantLock = true; this.lock = true; this.camYaw = Math.PI; this.boss.fig.u.uFace.value = 0; this.hud.screen(''); this.hud.cine(true); this.camPos.set(1.8, 2, 9); this.camLook.set(0, 3, 0); for (const c of P.fig.cloths) c.ready = false;
+    P.reset(); P.fig.group.visible = true; P.hp = P.hpGhost = Math.min(TUNE.player.hp, hp + REST); P.energy = energy; P.pos.set(0, 0, 4.5); P.yaw = Math.PI; if (n.drop) { P.alt = 13; P.plunge(1); } this.state = 'fight'; this.cine = true; this.execCam = 0; this.input.flush(); this.input.wantLock = true; this.lock = true; this.camYaw = Math.PI; this.boss.fig.u.uFace.value = 0; this.hud.screen(''); this.hud.cine(true); this.camPos.set(1.8, 2, 9); this.camLook.set(0, 3, 0); for (const c of P.fig.cloths) c.ready = false;
   }
   /** heroes still standing behind the one who fights */
   get reserve() { return this.setup.team.filter(id => id !== this.player.id && !this.down.includes(id)); }
