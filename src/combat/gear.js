@@ -5,7 +5,7 @@
 import { SKILLS, FORMS } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
 const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 40, way, icon, text });
 export const ITEMS = {
-  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, quick: S.quick, icon: S.icon, text: S.note + '.' }])),
+  ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' ? 0 : S.cool, quick: S.quick, icon: S.icon, text: S.note + '.' }])),
   hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Melt into shadow, pass through any attack, even red ones, and come out behind him. Hold back to slip away instead. Pass through a blow and your next light attack is a riposte.' },
   dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits.', time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
   windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 30, icon: 'blade', text: 'Throw a crescent of wind that follows him across the arena.', dmg: 92, post: 9, speed: 27 },

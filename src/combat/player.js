@@ -48,7 +48,7 @@ export class Player {
     if (this.st === 'dodge' && this.iframe) { if (!this.perfDodge) { this.perfDodge = 1; if (this.form?.late && h.boss) this.g.boss.late = this.form.late; if (this.t <= TUNE.dodge.slip * this.reflex) this.perfectDodge(); } return 'dodge'; } if (this.st === 'art' && this.artId === 'hound' && this.iframe) { this.houndCatch(); return 'dodge'; } if (this.iframe || (this.st === 'cdash' && !h.boss) || (this.st === 'wakaze' && this.wk.ph === 1 && h.kind === 'p')) return 'none';
     if (h.kind === 'r' && this.absorbT > 0 && this.g.boss.C.storm) { this.perfect(h); return 'perfect'; }
     const age = this.time - this.parryAt; if (h.kind === 'p' && this.st === 'parry') { if (age <= this.win) { this.perfect(h); return 'perfect'; } if (age <= TUNE.parry.guard) { this.guard(h); return 'guard'; } }
-    if (this.slipFirst()) return 'dodge'; if (!this.pending) this.pending = { ...h, left: TUNE.parry.late }; return 'hit';
+    if (this.slipFirst() || !this.pending && this.astray()) return 'dodge'; if (!this.pending) this.pending = { ...h, left: TUNE.parry.late }; return 'hit';
   }
   perfectDodge() { this.energy = Math.min(100, this.energy + TUNE.dodge.energy); this.g.slow(TUNE.dodge.perfectSlow, TUNE.dodge.perfectSlowFor); this.g.audio.dodge(1); this.fig.ghost('#ffffff', .5); this.g.post.fx.chroma = .5; this.g.hud.call('Slip', '#ffffff', 1); }
   perfect(h) {
