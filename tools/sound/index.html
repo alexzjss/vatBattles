@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opções de som</title>
+<meta name="claude:search" content="Página para ouvir e comparar opções de trilha sonora, efeitos e gritos de golpe em estilo anime para um jogo de luta. Toque nos botões, marque uma opção por grupo e copie o resumo.">
+<style>
+:root{--bg:#f6f2ee;--card:#fff;--ink:#1d1a22;--dim:#6b6472;--acc:#c2263d;--line:#ddd5d0}
+@media(prefers-color-scheme:dark){:root{--bg:#141218;--card:#1e1b24;--ink:#eee9f2;--dim:#a29bab;--acc:#ff5a6e;--line:#332e3b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:20px 14px 150px}
+main{max-width:640px;margin:auto}h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:28px 0 10px}p{color:var(--dim);margin:0 0 8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.c.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+label{display:flex;gap:10px;align-items:center;font-weight:650;cursor:pointer}small{display:block;color:var(--dim);margin:2px 0 8px 28px}
+input{accent-color:var(--acc);width:18px;height:18px}.b{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 11px;cursor:pointer}button:active,button.play{background:var(--acc);border-color:var(--acc);color:#fff}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;text-align:center}
+#pick{font-weight:700;margin-bottom:6px;font-size:.95rem}
+</style></head><body><main>
+<h1>Nova sonoridade: ouça e escolha</h1>
+<p>Toque nos botões para ouvir. Marque uma opção em cada grupo e mande o resumo do rodapé no chat. No celular, confira se o aparelho não está no silencioso.</p>
+<h2>1. Trilha sonora</h2><div id="music"></div><button id="stop">■ Parar música</button>
+<h2>2. Efeitos</h2><p>Dá para ouvir os efeitos por cima da música.</p><div id="sfx"></div>
+<h2>3. Gritos de golpe (kiai)</h2><div id="voice"></div>
+</main><footer><div id="pick"></div><button id="copy">Copiar resumo</button></footer>
+<script type="module" src="./main.js"></script></body></html>
