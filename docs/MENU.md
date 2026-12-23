@@ -12,6 +12,8 @@ A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids], stage }`. O p
 
 Com `anyBoss`, a lista de chefes é tudo o que está em `BOSSES` (`bosses.js`), menos o boneco e as entradas com `part: 1` (trechos de batalha sem chefe próprio: os guardas da cidade e a casa de Kansas). Um chefe novo aparece sozinho. O que ele precisar de figuras (parceiros, civis) vai em `then`. Num duelo, vencer o chefe encerra a luta, mesmo que a batalha dele continue com outro.
 
+Uma entrada com `secret: 1` (o Trickster) só existe no modo com `secret: 1` (Duel): é uma carta "???" até `beaten()` (`campaign.js`) dizer que a campanha foi vencida, e o cenário dela também fica fora da lista até lá.
+
 Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cenário novo aparece sozinho. `setup.stage` troca só o que se vê: as regras continuam na arena do chefe (`game.arena`), e `game.skin` é o cenário mostrado. As peças da arena que a luta usa (sal, cadeiras, estacas, monumentos) são levadas junto, pela lista que a arena devolve em `props()`.
 
 ## Campanha

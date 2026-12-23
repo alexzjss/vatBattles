@@ -335,6 +335,24 @@ Batalha 13, em construção; ainda não está ligada à campanha (o capítulo `h
 
 **O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida devolve 25 de vida e vira ponto de retorno.
 
+## O Trickster (oponente secreto)
+
+No Duel há uma carta sem rosto, "???". Ela é revelada quando todos os capítulos da Campanha que têm adversário foram vencidos, e junto com ela o cenário dele, a pequena vila. Ele fica fora do Team Battle e do Boss Rush.
+
+- Salta o tempo todo, inclusive por cima de você e para longe quando você ataca.
+- A cada um ou dois ataques tira outra arma do nada: as dos heróis e dos outros personagens, todas as de `props.js` e o martelo de brinquedo dele. Ouro se apara, círculo vermelho se esquiva; algumas armas são arremessadas, atiram ou puxam você.
+- Entre os golpes, brinca: teleporta você, troca de lugar, congela (aperte ataque para soltar mais cedo) e dá um "boop", inverte os controles, encolhe você, joga cascas de banana e derruba uma bigorna.
+
+Há um código secreto: na tela de título ou no menu principal, cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A (setas e letras no teclado; direcional ou analógico e botões B e A no controle). Vale até a página ser recarregada.
+
+Para testar sem jogar a campanha, no console do navegador:
+
+```js
+localStorage.setItem('vat-campaign', JSON.stringify(['door','ouroboros','babel','hades','one','dragons','kansas','prison','beast','hour']))
+```
+
+Comportamento em `src/combat/trickster.js`, modelo em `forge/fighters/trickster.js`, cenário em `src/world/village.js`.
+
 ## Caminhadas
 
 Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. No capítulo 7, só a primeira parte (a ponte) tem caminhada: o céu e as ruínas continuam direto da luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
