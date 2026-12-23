@@ -1,10 +1,10 @@
 # Menu
 
-Título, menu principal, capítulo (Campaign) ou modo (Duel), personagens, equipamentos, luta. No Duel há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
+Título, menu principal, capítulo (só na Campaign), personagens, equipamentos, luta. O Duel vai direto para os personagens. Nele há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
 
 ## Modos
 
-`MODES`, em `front.js`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.
+`MODES`, em `front.js`. O menu principal só abre `campaign` (pelos capítulos), `duel` e `training`; as demais entradas são usadas pelas ferramentas de `tools/`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.
 
 A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids], stage }`. O primeiro de cada lista começa. Em luta, `game.reserve` são os heróis de pé que esperam: eles aparecem como parceiros e entram, em ordem, quando o atual cai (`tagIn`). Entre chefes, `enter` mantém a vida e devolve `REST` pontos.
 
