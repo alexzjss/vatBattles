@@ -128,6 +128,18 @@ Em `TUNE.crono`. Vida e fases usam os mesmos campos de Ômega. O dano de cada so
 | `glare` | 11 m/s, dano 10, 2,6 s | Onda da palma e duração da cegueira |
 | `ray` | largura 1,6, atraso 0,85 s, dano 13 | Raios das torres |
 
+## Mamon
+
+Em `TUNE.mamon`. Vida e fases usam os mesmos campos de Ômega. O dano de cada corte está em `src/combat/mamon.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 8200; 0,35; 0,80 e 0,58 | Vida, ponto em que ele some e mudanças de fase |
+| `taunt` | 0,20 a 1,5 s | Quando um golpe na provocação é respondido |
+| `toss` | 17 m/s, dano 9 e 14 | Cortes dos dois dedos, comum e grande |
+| `net` | largura 1,3, `gap` 1,75, aviso 0,85 s, `altar` 0,80 s, dano 13 | Linhas no chão: distância da caixa até o herói e avisos |
+| `flame` | largura 2, `lock` 0,42 s, dano 20, `after` 10 | Flecha de fogo: tempo em que a linha fica parada antes de queimar e dano do fogo que sobra |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

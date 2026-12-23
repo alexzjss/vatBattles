@@ -68,4 +68,6 @@ Chefe gigante: `big` (tamanho dos sinais na mão; ele não pode ser lançado, ag
 
 Distorção da imagem: `g.fx.lens.add(ponto, raio, força, duração)` (`src/vfx/lens.js`) entorta o que está na tela em volta de um ponto do mundo. `Limb` (`src/characters/limb.js`) mostra só um braço de um lutador em outro lugar. Palavras novas entram em `WRIT`, em `src/world/seals.js`, como contornos SVG. Os três são usados em `src/combat/crono.js`.
 
+Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao osso `fwR` em `forge/fighters/mamon.js`, sem `weapon`. O rastro e o brilho dele saem de `edgeAt()`, em `src/combat/mamon.js`. `marks`, em `face`, desenha marcas no rosto por cima da pintura.
+
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.

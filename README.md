@@ -58,7 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
-| Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx e depois Cronos na Cidade da Estrela Cadente. A terceira parte ainda não existe |
+| Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -211,6 +211,15 @@ Na quarta corrente os braços são arrancados e ele cai.
 - **Seis torres:** na última fase cada torre dispara um raio que cruza o chão.
 
 Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recomeça da cidade.
+
+**Mamon** assistia à luta pela fenda do céu e desce quando Cronos foge. O braço direito dele é uma lâmina vermelha:
+
+- **Primeira fase, um braço só:** cortes muito rápidos que sempre terminam num golpe grande. Apare o último e ele fica aberto. Às vezes ele some e corta por trás.
+- **Braços abertos:** ele está esperando o golpe. Quem bate nessa hora é respondido na mesma hora. Espere ele baixar os braços.
+- **Segunda fase, dois dedos:** cortes à distância que podem ser aparados, uma caixa de linhas em volta de você seguida de outra que cruza o meio, e uma flecha de fogo que segue você, para e queima.
+- **Última fase, o altar:** ele crava a lâmina no chão e as linhas cortam o piso uma atrás da outra. Não pare em cima de nenhuma; apare o golpe que vem depois.
+
+Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui recomeça do Mamon.
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
