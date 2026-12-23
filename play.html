@@ -27,4 +27,18 @@
   <section id="pause" class="scr veil"><h1>Paused</h1><div class="menu" id="pm"></div><div id="notes" hidden></div></section>
   <section id="end" class="scr veil"><h1 id="et"></h1><p id="es"></p><dl id="ed"></dl><div class="menu" id="em"></div></section>
 </div>
+<script>
+// Runs on its own, before the game: if loading stops, the page says where, so that a photo of the screen is enough to find out why.
+(function () {
+  var errors = [], note = function (m) { if (errors.length < 3 && m) errors.push(String(m).slice(0, 160)); };
+  addEventListener('error', function (e) { note(e.message); }, true); addEventListener('unhandledrejection', function (e) { note(e.reason && (e.reason.message || e.reason)); });
+  var last, still = 0, timer = setInterval(function () {
+    if (window.ready) return clearInterval(timer);
+    var at = window.__boot || 'program not started'; still = at === last ? still + 1 : 0; last = at;
+    var bar = document.querySelector('#load .bar'), text = document.querySelector('#loadt'); if (bar.hidden || (still < 20 && !errors.length)) return; // already explained, or still moving
+    var browser = (navigator.userAgent.match(/(OPR|Edg|Firefox|Chrome|Version)\/\d+/g) || []).join(' ');
+    text.textContent = 'Loading is stuck. Send a photo of this screen. Stopped at: ' + at + '. ' + browser + '. ' + (errors.join(' | ') || 'No error reported. Try reloading with Ctrl+F5 or turning extensions off.');
+  }, 1000);
+})();
+</script>
 <script type="module" src="/src/main.js"></script></body></html>
