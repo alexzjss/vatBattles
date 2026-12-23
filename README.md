@@ -24,7 +24,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
 | Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
-| Mirar com o rifle, só Mikhail (segure ou toque); golpe leve atira | LB | L1 | Z |
+| Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar aura (segure) | LT | L2 | R |
 | Supremo (aura cheia) | Direcional ▼ | ▼ | V |
@@ -125,10 +125,17 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
+| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça é um acessório só do Mikhail. Mira com Z ou LB/L1.
+O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+
+| Acessório | Efeito |
+|---|---|
+| Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
+| Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
+| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
 
 **Shinkai** (começa com as três primeiras)
 
