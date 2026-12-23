@@ -294,7 +294,7 @@ void main(){
       spec=(gate*(.25+fr)*mix(.18,.75,wet)+smoothstep(.9,.96,dot(R,uSunDir))*.5*wet)*(1.-line_); base*=1.+.14*(smoothstep(.50,.53,vn(q*vec2(.8,2.6)+n*3.))-.5);
       // glowing fissures (phase shifts)
       if(uCrack>0.){ vec2 cq=q*.28; vec2 ic=floor(cq),fc=fract(cq); float d1=9.,d2=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y); vec2 pp=o+h22(ic+o)*.9-fc; float dd=dot(pp,pp); if(dd<d1){d2=d1;d1=dd;}else d2=min(d2,dd);} float e=sqrt(d2)-sqrt(d1)+(n2-.5)*.10;
-        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=smoothstep(w,w*.4,e); emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
+        float w=.055*uCrack*smoothstep(24.,4.,rr+n*10.-8.*uCrack); float g=w>.0005?smoothstep(w,w*.4,e):0.; emi=max(emi,g); emc=mix(uCrackA,uCrackB,smoothstep(w*.5,0.,e))*(.75+.25*sin(uTime*3.+rr)); base*=1.-.6*smoothstep(w*3.,w,e); }
       // Cronos's clock dial
       if(uDial>0.){ vec2 k=q-uDialPos; float dr=length(k),an=atan(k.x,k.y)+uDialRot; float a12=abs(fract(an/6.28318*12.+.5)-.5)/12.*6.28318*dr,a60=abs(fract(an/6.28318*60.+.5)-.5)/60.*6.28318*dr;
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);

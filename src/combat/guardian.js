@@ -84,7 +84,7 @@ export const GUARDIAN = {
     for (const s in this.lost) this.stump(s, dt); this.links(dt);
   },
   links(dt) {
-    const g = this.g, posts = g.arena.posts; if (!posts || dt <= 0) return; const body = { x: this.pos.x, z: this.pos.z, r: this.st === "broken" ? 1 : .9, h: this.st === "broken" ? 2.2 : 3.8 };
+    const g = this.g, posts = g.arena.posts; if (!posts?.length || dt <= 0) return; const body = { x: this.pos.x, z: this.pos.z, r: this.st === "broken" ? 1 : .9, h: this.st === "broken" ? 2.2 : 3.8 };
     this.chains.forEach((c, i) => { const s = i < 2 ? 'R' : 'L', arm = this.lost[s], at = arm ? arm.cuff(i % 2) : this.cuff(i), to = posts[i].at, D = at.distanceTo(to), slack = lerp(1.10, 1.0, Math.max(this.taut, c.pull || 0)); c.lit = damp(c.lit, c.want ?? 0, 5, dt); c.pull = damp(c.pull || 0, c.pullTo || 0, 9, dt); const pin = this.pin?.n === i ? this.pin : null; let L = D * slack; if (pin) L = (at.distanceTo(pin.p) + pin.p.distanceTo(to)) * lerp(1.05, 1, this.pin.k); c.step(dt, at, to, { length: pin ? L : Math.max(L, i % 2 ? 9.4 * (1 - .06 * this.taut) : 0), body: this.taut > .5 || arm ? null : body, pin: pin && { i: clamp(Math.round(at.distanceTo(pin.p) / L * c.n), 2, c.n - 3), p: pin.p }, g: this.taut > .5 ? 6 : 20 }); });
     const A = this.st === 'attack' && this.atk?.lash ? this.atk : null, t = this.at, on = A && (A.lash === 1 ? t > .62 && t < 2.15 : t > .55 && t < 1.5); this.lashK = damp(this.lashK, on ? 1 : 0, on ? 22 : 9, dt); if (this.lost.R) { this.lash.visible = false; return; } const w = this.rig.world('haR', V()); this.lash.lit = damp(this.lash.lit, on ? .55 : 0, 10, dt); this.lash.step(dt, w, null, { length: 8.2, body: this.lashK > .1 ? null : body, pose: (i, o) => this.whip(i, o), sway: A ? this.lashK : 0 });
   },

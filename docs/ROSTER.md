@@ -83,6 +83,8 @@ Arma que é parte do corpo: o braço de lâmina do Mamon é geometria presa ao o
 
 Trecho de caminhada, sem inimigo: `src/combat/kansas.js` e `src/world/woods.js`. `unarmed: 1` na `task` abaixa a arma e deixa só a esquiva, `cold: 1` no registro pula a tela de VS, e `far` no cenário deixa a câmera ir além do raio normal.
 
+Caminhada antes da batalha: um arquivo em `src/world/roads/` e uma linha em `ROADS` (`roads/index.js`), com o id do chefe como chave. A classe é `walk(Cenário)`, que herda o céu, a luz e as cores da arena. `trail()` descreve o caminho (`mid`, `half`, recuos em `nooks`, obstáculos em `solids`, subida em `rise`), `things(T)` lista os objetos com nome, texto e dica, e `lay(add, R, T)` monta o cenário. `pass(P, g, dt)` roda enquanto o herói anda e `live(dt)` a cada quadro. A estrada vai de z = 56 a z = -48. As dicas repetem as de `lose`, em `bosses.js`: mude nos dois lugares.
+
 Sala que não é redonda: `fit(lutador, dt, herói)` no cenário segura os dois dentro das paredes e fora dos móveis, e `eye` esconde a parede que ficar entre a câmera e a luta. `ward(P)` na `task` pode anular golpes de sangue. `post.fx.dark` apaga tudo que não brilha sozinho. O exemplo é `src/world/parlor.js` com `src/combat/reaper.js`.
 
 A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a mais de uma batalha. Com o sabre: `shadeClips` e a guarda `SH` (`src/anim/shadeClips.js`). Sem ele: `fig.steel(false)` e a guarda `SHB`. `seal(id)` na `task` recusa uma skill (devolve o motivo) e `fizzle(id)` mostra a recusa; `dark: 1` no registro troca fogo e faíscas por fuligem. Fogo de cenário: `tongues()`, em `src/world/parlor.js`.

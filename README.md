@@ -259,7 +259,7 @@ Quem perde recomeça da parte em que caiu.
 
 ### The House in Kansas
 
-**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta e esquivar. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
 
 **Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
 
@@ -280,6 +280,21 @@ Quem perde recomeça da parte em que caiu.
 - **O fogo** também a queima. Leve a luta para perto de uma parede em chamas: por 9 s os cortes dela não deixam eco e ela sofre 30% mais dano.
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
+
+## Caminhadas
+
+Na campanha e nos modos de história, cada batalha começa a pé: um trecho de um a dois minutos sem luta, até a arena. Há três ou quatro objetos para examinar com o botão de golpe leve, marcados por um losango que gira. Cada um conta uma coisa do lugar e dá uma pista sobre o chefe. As pistas achadas ficam na tela de pausa. Segurar o botão de carregar aura pula direto para a luta. Duelo, Batalha em Equipe, Boss Rush e Treino não têm caminhada, e quem perde recomeça na luta.
+
+| Antes de | Caminho | O que se vê |
+|---|---|---|
+| Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
+| Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
+| White Thunder | The Nest of Slash | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
+| Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
+| Guardian | The Ferryman's Quay | A caverna das almas na pedra, as moedas e o barco vazio |
+| Cronos jovem | The Avenue | A avenida em ruínas, com a fenda abrindo no céu |
+| The One | The Streets With Eyes | Becos vigiados, alto-falantes e janelas que se apagam quando você chega |
+| Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
 
@@ -365,6 +380,8 @@ O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 | `fighters/` | Um diretório por personagem: `fighter.json`, `model.glb`, `folds.webp`, `splash.webp`, `face.webp` |
 | `forge/` | A oficina que fabrica os modelos. Não vai para o jogo |
 | `src/render/` | Cel shader, sombras e pós-processamento |
+| `src/combat/journey.js`, `src/world/walk.js`, `src/world/roads/` | Caminhadas antes das batalhas: pistas, câmera e um arquivo por estrada |
+| `src/world/vista.js`, `src/world/kit.js` | Fundos grandiosos das arenas e as peças para montá-los |
 | `src/vfx/`, `src/world/`, `src/ui/`, `src/core/` | Efeitos, arena, interface, entrada e áudio |
 
 `lab.html` mostra modelos e poses: `lab.html?items=shinkai:idle:0:20,cronos:A:0:0&d=5`.
