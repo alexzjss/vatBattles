@@ -16,9 +16,14 @@ export async function paintFace(src, o) {
   const ln = hex(o.lash || '#17131c'), br = hex(o.brow || '#1d1a22'); recolor(g, T.FaceEyeline, (r, gg, b, u, v) => { return [...ln]; }); recolor(g, T.FaceEyelash, () => ln); recolor(g, T.FaceBrow, () => br); const wh = hex(o.sclera || '#f7f3f5'), ws = hex(o.scleraShade || '#a9a3bd'); recolor(g, T.EyeWhite, (r, q, b, u, v) => v < .42 ? ws : wh); recolor(g, T.EyeHighlight, () => [255, 255, 255]);
   g.clearRect(...T.EyeIris); for (const x of [1662, 1922]) iris(g, x, 126, 59 * (o.iris || 1), 68 * (o.iris || 1), o.eye);
   if (o.bold) bold(g, o, T); else features(g, o); if (o.veil) veil(g, o);
+  if (o.hairline) hairline(g, o.hairline, T.Face);
   if (o.grin) grin(g); if (o.marks) o.marks(g, ln); return cv.encode('webp', 88);
 }
 const ln = (g, c, w, p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...p[0]); if (p.length === 3) g.quadraticCurveTo(...p[1], ...p[2]); else for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
+/** a lower hairline for a short forehead: the top of the face skin takes the hair colour. y: height in the face tile at the middle; it rises towards the temples */
+function hairline(g, { y, color }, T) {
+  g.save(); g.beginPath(); g.rect(...T); g.clip(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.beginPath(); g.moveTo(0, 0); g.lineTo(1024, 0); g.lineTo(1024, y - 70); g.quadraticCurveTo(512, y + 70, 0, y - 70); g.closePath(); g.fill(); g.restore();
+}
 /** hand-inked detail: lid crease, nose shadow, mouth, bridge hatching, scars */
 function features(g, o) {
   g.save(); g.lineCap = g.lineJoin = 'round'; const ink = o.inkCol || '#4a2420'; for (const s of [1, -1]) { const X = x => 512 + s * x; g.globalAlpha = .75; ln(g, ink, 5, [[X(82), 520], [X(150), 462], [X(236), 500]]); g.globalAlpha = .55; ln(g, ink, 4, [[X(118), 604], [X(168), 618], [X(222), 596]]); if (o.bags) { ln(g, ink, 4, [[X(104), 616], [X(160), 646], [X(214), 628]]); ln(g, ink, 3, [[X(206), 640], [X(226), 634], [X(240), 622]]); } }
