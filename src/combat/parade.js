@@ -146,7 +146,7 @@ export class Parade {
     const g = this.g, M = this.man; this.et += dt; this.drift.set(0, 0, 0); this.once('turn', 1.7, () => this.say('Marksman', 'Not... my hand. Get it out of my head!', 3.2), this.et);
     if (this.et > 2.6) this.flee(this.et - 2.6);
     this.once('she', 4.4, () => this.say('Regent Ysolde', 'He is running for the roofs. Do not kill him. Bring him back to himself.', 4), this.et);
-    return this.et > 7.6;
+    if (this.et > 7.6) g.hud.talk(); return this.et > 7.6;
   }
   /** along the eave, a leap up to the roof of the town hall, and away towards its tower */
   flee(t) {
