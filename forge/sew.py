@@ -74,7 +74,7 @@ out = []; prev = [] # (P, N) of the pieces already sewn, in rest space
 CA = os.path.join(os.path.dirname(W), 'cache'); os.makedirs(CA, exist_ok=True); SRC = open(os.path.abspath(__file__)).read().split('# ---- normals and drawn')[0]
 chain = hashlib.sha1(SRC.encode() + bodyP.tobytes()).hexdigest()
 def finish(R, I, si, sw, col, p, q, z0):
-    c = obj(f'col{q}', R, I, si, sw); p['mat'] in (0, 17) and collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(L=np.clip(avg(adj(len(R), I), xfer(arr(p['P']), z0)(arr(p['soft'])), 3), 0, 1), P=R, I=I, si=si, sw=sw, C=col, mat=p['mat'], inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
+    c = obj(f'col{q}', R, I, si, sw); p['mat'] in (0, 17, 18) and collide(c, .002); prev.append((R.copy(), normals(R, I), .003)); out.append(dict(L=np.clip(avg(adj(len(R), I), xfer(arr(p['P']), z0)(arr(p['soft'])), 3), 0, 1), P=R, I=I, si=si, sw=sw, C=col, mat=p['mat'], inner=p['inner'], th=p['th'], A=adj(len(R), I))); sc.frame_set(1)
 for q, p in enumerate(D['sew']):
     chain = hashlib.sha1((chain + json.dumps([p[k] for k in ('stiff', 'frames', 'len', 'drop')])).encode() + b''.join(arr(p[k]).tobytes() for k in ('P', 'I', 'si', 'sw', 'grow', 'pin'))).hexdigest(); hit = f'{CA}/{chain}.npz'; t0 = xfer
     if os.path.exists(hit): z = np.load(hit); finish(z['R'], z['I'], z['si'], z['sw'], xfer(arr(p['P']), z['P'])(arr(p['C'])), p, q, z['P']); log('cached', q); continue
@@ -91,7 +91,7 @@ for q, p in enumerate(D['sew']):
 for k, p in enumerate(D['cloth']):
     P = arr(p['P']).astype('f8'); nu, nv = p['nu'], p['nv']; hit = f"{CA}/{hashlib.sha1(chain.encode() + P.tobytes()).hexdigest()}.npy"
     if os.path.exists(hit): P = np.load(hit); log('cached', p['name'])
-    elif not p.get('flat'):
+    elif not p.get('flat') and not p.get('press'):
         i = np.arange(nu * nv).reshape(nv, nu); a, b_, c_, d_ = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(); I = np.concatenate([np.stack([a, c_, d_], 1), np.stack([a, d_, b_], 1)]); si = np.zeros((len(P), 4), 'i4'); si[:, 0] = BONES.index(p['bone']); sw = np.zeros((len(P), 4)); sw[:, 0] = 1; o = obj('cape', P, I, si, sw); v = np.repeat(np.linspace(0, 1, nv), nu); pin = np.clip(1 - v / .035, 0, 1); end = 52
         cloth(o, pin, None, 1.3, end, .25); X = toG(run(o, end)); lost = ~np.isfinite(X).all(1); X[lost] = P[lost]; Ac = adj(len(P), I); far = np.linalg.norm(X - avg(Ac, X, 4), axis=1) > .05
         for r in range(30): X[far] = avg(Ac, X)[far] # a point that flew off comes back to its neighbours

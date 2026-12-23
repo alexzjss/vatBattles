@@ -3,8 +3,8 @@ import { hunter, blacks } from '../kit/hunter.js'; import { lay, mane, forelock,
 export default () => {
   const A = avatar({ ...YOUNG, jaw: [.006, .93], browS: .42, browY: -.004, browH: 2.3, slant: .13, eye: [1.26, 1.39] }), { J, body, sx, ex, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(5), skin = '#f2c3a4', white = '#ece6ee', tee = '#2c2a34', navy = '#2d2e40', SH = '#383a44', SH2 = '#454854';
   skull(b, A, SH, skin, .084);
-  // the long cut: tall flared collar, high-necked vest, narrow coat down to the shins with swallow tails
-  const coat = hunter(b, A, blacks('#3f6fe0', .045), skin, { sleeve: 'long', neck: 'high', open: prof([.96, .080], [1.1, .066], [1.3, .070], [1.42, .066], [1.5, .064]), lapel: .046, collar: { h: .125, out: .070, gap: 38 }, skirt: { front: 24, back: 176, len: .70, flare: .19, tail: q => .16 * smooth(.35, 1, q) } });
+  // long coat: tall collar, wide lapels, buttoned vest, tails that fall lower behind
+  const coat = hunter(b, A, blacks('#3f6fe0', .058), skin, { seed: 3, sleeve: 'long', open: prof([.94, .066], [1.08, .048], [1.2, .054], [1.32, .064], [1.42, .066], [1.5, .064]), collar: 'tall', gap: 38, boot: .37, lapel: { y0: 1.10, y1: 1.360, w: .078 }, buttons: 1, skirt: { front: 21, back: 180, len: .60, flare: .16, tail: q => .13 * smooth(.35, 1, q) } });
   hairFit(b, A.fm.k, () => {
     cap(b, SH, 1.75);
     lay(b, SH, SH2, [[96, 12, 52, .041, .70, .014], [74, 12, 60, .046, .92, .026], [50, 11, 62, .048, .95, .038]], { seed: 11, k: 1.16, swirl: 22, tilt: 18 }); // sides and nape fall, only the crown stands
@@ -12,6 +12,6 @@ export default () => {
     forelock(b, SH, SH2, [[-80, -.130, 1.600, .036, .02], [-56, -.108, 1.634, .044, .05], [-32, -.066, 1.622, .046, .065], [-8, -.020, 1.640, .048, .08], [14, .022, 1.604, .046, .08, .01], [38, .072, 1.630, .046, .065], [60, .112, 1.632, .044, .05], [80, .130, 1.596, .036, .02]]);
     lower(b, 0.72);
   });
-  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, legScale: 1.2, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
-    cloth: coat };
+  return { id: 'shinkai', A, b, scale: 0.978, lift: .06, sho: sx + .01, legScale: 1.6, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#1c1b24', eye: { col: '#6d7690', dark: '#1f2130', light: '#b7c0dc' }, iris: .8, hatch: 1, bags: 1 },
+    cloth: coat.cloth, folds: coat.folds };
 };

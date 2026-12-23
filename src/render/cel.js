@@ -132,6 +132,13 @@ float line(float x,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(x)*1.2+1e-4,ab
 #ifdef CHAR
 // The artist's own folds, unrolled round torso / legs / sleeves by forge/trace.py. x = shadow shape, y = ink.
 vec2 strip(float row,float u,float v){ if(v<.004||v>.996)return vec2(0.); return textureLod(uFolds,vec2(u,(row+v)/5.),0.).xy; }
+// Leather work: r = drawn shadow, g = ink, b = light. Rows: torso, legs (mirrored), unused, skirt panel, sleeves
+vec3 hide(float mt){ if(mt==20.)return vec3(0.); float T=6.2831853,x=vR.x,s=x<0.?-1.:1.,row,u,v; float px=length(fwidth(vR));
+  if(mt==19.){ row=3.; u=vFo.x; v=vFo.y; px=max(fwidth(u)*2048.,fwidth(v)*768.)/1500.; }
+  else if(mt==18.){ float t=clamp((.92-vR.y)/.805,0.,1.); row=1.; u=atan(abs(x)-mix(.094,.055,t),vR.z-mix(.006,-.032,t))/T+.5; v=(1.-vR.y)/.92; }
+  else if(abs(x)>uSho+.012){ row=4.; u=atan(vR.z,1.400-vR.y)/T+.5; v=(abs(x)-uSho)/.56; }
+  else { row=0.; u=atan(x,vR.z)/T+.5; v=(1.52-vR.y)/.66; }
+  if(v<.006||v>.994)return vec3(0.); return textureLod(uFolds,vec2(u,(row+v)/5.),clamp(log2(px*1500.),0.,3.)).xyz; }
 vec2 folds(float mt){ float T=6.2831853;
   if(mt==13.)return strip(3.,vFo.x,vFo.y);
   float x=vR.x,s=x<0.?-1.:1.;
@@ -202,7 +209,7 @@ void main(){
     #endif
     oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),1.); return;
   #else
-  float mt=floor(vMat+.5),drawn=0.; float ndlBias=0.; vec3 Ns=N;
+  float mt=floor(vMat+.5),drawn=0.; vec3 hd_=vec3(0.); float ndlBias=0.; vec3 Ns=N;
   #ifdef CHAR
     if(!gl_FrontFacing)Ns=-N;
     #ifdef FACE
@@ -222,9 +229,9 @@ void main(){
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
-    } else if(mt==17.){ // black leather: baked folds like sewn cloth, plus a hard, broken shine along the creases
-      ndlBias=vFo.z*1.0; line_=max(line_,smoothstep(.42,.62,vFo.w)*.6);
-      float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vR.x*22.+vR.z*14.,vR.y*7.))-.5)*.16,e=fwidth(hl)+.006; spec=smoothstep(.93-e,.93+e,hl)+.35*smoothstep(.82-e,.82+e,hl);
+    } else if(mt>16.5&&mt<20.5){ // black leather: painted seams, creases and worn edges (forge/kit/leather.js) over three flat tones
+      hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95); ndlBias=vFo.z*.7;
+      float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vRN.x*5.+vR.y*9.,vRN.z*5.+vR.x*6.))-.5)*.10,e=fwidth(hl)+.008; spec=smoothstep(.955-e,.955+e,hl)+.45*smoothstep(.86-e,.86+e,hl);
     } else if(mt==3.){ // hair: anisotropic band
       float st=vFo.x; float n1=vn(vec2(st*26.,vFo.y*1.5)); ndlBias=(n1-.5)*.10; // strands
       float q_=abs(fract(st*.9+.5)-.5),e_=fwidth(st)*.9; line_=max(line_,(1.-smoothstep(.012,.012+e_,q_))*smoothstep(.12,.3,vFo.y)*(1.-smoothstep(.75,.95,vFo.y))*.30); // a few thin strand lines
@@ -301,7 +308,7 @@ void main(){
     if(skin)col+=smoothstep(.955-gw,.955+gw,nh)*lit*uGloss*(mt==2.?vec3(.22):vec3(.42,.36,.30)); // polish on muscle
     #endif
     col=mix(col,mt==1.?base*vec3(.20,.05,.035):col*.16,line_); // skin is inked in red-brown
-    if(mt==3.)col=mix(col,base*1.7+vec3(.07,.08,.12),spec*uGloss*(.45+.55*lit)); else if(mt==17.)col+=spec*lit*uGloss*(base*2.2+.030); else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
+    if(mt==3.)col=mix(col,base*1.7+vec3(.07,.08,.12),spec*uGloss*(.45+.55*lit)); else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.5+vec3(.034,.036,.042); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi,clamp(spec*uGloss*.75,0.,.8)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif
