@@ -58,6 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Duel | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite. Só a primeira parte: a batalha para quando ele invoca o Dragão Negro |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
@@ -238,6 +239,35 @@ Ele não morre. A 35% começa a derrubar a torre, e resta fugir.
 
 No pé da torre, um portal leva ao bunker, e a porta se fecha. Quem perde recomeça da parte em que caiu.
 
+### Claws of Hades
+
+**O Guardião** é um gigante preso por quatro correntes, cada uma com uma palavra: 雷 (trovão), 水 (água), 風 (vento) e 黒 (negro). Não dá para lançar nem agarrar ele.
+
+1. Quebre a postura dele, com parries e golpes. Ele também cai sozinho a cada quarto da vida.
+2. Aperte o golpe pesado para segurar a corrente e aperte o golpe leve sem parar para puxar. Se demorar 5 s, ela escapa.
+3. A palavra da corrente entra nos golpes dele: raios onde você está, uma onda do rio que atravessa o chão (esquive para dentro dela), um vento que puxa você.
+
+Na quarta corrente os braços são arrancados e ele cai.
+
+**Cronos**, na Cidade da Estrela Cadente, é mais novo e mais fraco que o do pátio:
+
+- **Socos que dobram o espaço:** ele soca o ar e o punho sai por um buraco perto de você. Apare no brilho dourado. Aparar o último de uma sequência leva você pelo buraco até a frente dele.
+- **Punhos de vento:** voltam nele se forem aparados.
+- **Palavras no ar:** 炎 acende o chão, 縛 fecha um círculo que prende (esquive na hora, ou aperte os botões para se soltar) e 刻 deixa um círculo em que você corre devagar. Um golpe pesado enquanto ele escreve quebra a palavra.
+- **Palma:** a onda cega e arremessa. Esquive para dentro dela.
+- **Seis torres:** na última fase cada torre dispara um raio que cruza o chão.
+
+Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recomeça da cidade.
+
+**Mamon** assistia à luta pela fenda do céu e desce quando Cronos foge. O braço direito dele é uma lâmina vermelha:
+
+- **Primeira fase, um braço só:** cortes muito rápidos que sempre terminam num golpe grande. Apare o último e ele fica aberto. Às vezes ele some e corta por trás.
+- **Braços abertos:** ele está esperando o golpe. Quem bate nessa hora é respondido na mesma hora. Espere ele baixar os braços.
+- **Segunda fase, dois dedos:** cortes à distância que podem ser aparados, uma caixa de linhas em volta de você seguida de outra que cruza o meio, e uma flecha de fogo que segue você, para e queima.
+- **Última fase, o altar:** ele crava a lâmina no chão e as linhas cortam o piso uma atrás da outra. Não pare em cima de nenhuma; apare o golpe que vem depois.
+
+Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui recomeça do Mamon.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -266,10 +296,10 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=trent` joga a ponte da Battle of the Dragons, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=trent` a ponte da Battle of the Dragons, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
 O corte do casaco dos três heróis tem como referência visual "Hunter Set | Bloodborne", de vishnevsky.yaroslav no Sketchfab (CC BY-NC 4.0). Nenhuma malha ou textura desse modelo está no jogo: as peças são cortadas em `forge/kit/hunter.js`.
 
-A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
+A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Os quatro kanji das correntes vêm da fonte Yuji Boku (OFL), convertidos em desenho em `src/world/seals.js`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).

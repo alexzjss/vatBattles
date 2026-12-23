@@ -16,7 +16,7 @@ export async function paintFace(src, o) {
   const ln = hex(o.lash || '#17131c'), br = hex(o.brow || '#1d1a22'); recolor(g, T.FaceEyeline, (r, gg, b, u, v) => { return [...ln]; }); recolor(g, T.FaceEyelash, () => ln); recolor(g, T.FaceBrow, () => br); const wh = hex(o.sclera || '#f7f3f5'), ws = hex(o.scleraShade || '#a9a3bd'); recolor(g, T.EyeWhite, (r, q, b, u, v) => v < .42 ? ws : wh); recolor(g, T.EyeHighlight, () => [255, 255, 255]);
   g.clearRect(...T.EyeIris); for (const x of [1662, 1922]) iris(g, x, 126, 59 * (o.iris || 1), 68 * (o.iris || 1), o.eye);
   if (o.bold) bold(g, o, T); else features(g, o); if (o.veil) veil(g, o);
-  if (o.grin) grin(g); return cv.encode('webp', 88);
+  if (o.grin) grin(g); if (o.marks) o.marks(g, ln); return cv.encode('webp', 88);
 }
 const ln = (g, c, w, p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...p[0]); if (p.length === 3) g.quadraticCurveTo(...p[1], ...p[2]); else for (const q of p.slice(1)) g.lineTo(...q); g.stroke(); };
 /** hand-inked detail: lid crease, nose shadow, mouth, bridge hatching, scars */
