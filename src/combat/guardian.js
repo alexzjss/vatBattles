@@ -8,12 +8,12 @@ const rattle = (g, v = 1) => { for (let i = 0; i < 6; i++) g.audio.tone(rand(130
 
 // ---- what comes out of the ground ----
 /** something falls or bursts on a spot after a warning. kind: rock, bolt or black. shared: a record several spots have in common, so that a row of them hurts once */
-export function spot(g, at, { r = 1.6, delay = .8, dmg = 16, kind = 'rock', quiet, shared = {}, track, pal } = {}) {
+export function spot(g, at, { r = 1.6, delay = .8, dmg = 16, kind = 'rock', quiet, shared = {}, track, pal, from } = {}) {
   const p = lim(g, at.clone().setY(0), .3), f = g.fx, S = pal || SEALS[{ bolt: 0, black: 3 }[kind]] || PAL.guardian; const follow = o => { const fn = o.fn; o.fn = (...a) => { fn(...a); a[1].position.set(p.x, .06, p.z); }; }; if (!quiet) { follow(f.ring(RED, p, r, r, delay, { w: .12, pow: 1.6 })); follow(f.ring(RED, p, 0, r, delay, { w: .5, pow: .9 })); }
   const H = g.addHaz({ t: 0, delay, inside: P => Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < r, step: dt => {
     const a = H.t; H.t += dt; if (track && H.t < delay) { if (track(p, H.t) === false) return false; lim(g, p, .3); }
     if (a < delay && H.t >= delay) { const c = p.clone().setY(1); if (kind === 'bolt') { for (let i = 0; i < 3; i++) f.bolt(p.clone().add(V(rand(-2, 2), 16, rand(-2, 2))), p.clone().setY(.05), i ? S.a : '#ffffff', .17 - i * .04, .26, 1.3); f.sparks(p.clone().setY(.2), S.a, 20, 11, { dir: V(0, 1, 0) }); g.audio.thunder(.7); } else if (kind === 'fire') { for (let i = 0; i < 16; i++) { const b = rand(TAU), e = Math.sqrt(Math.random()) * r * .8; f.nrm.emit({ p: p.clone().add(V(Math.sin(b) * e, rand(.05, .4), Math.cos(b) * e)), v: V(Math.sin(b) * .5, rand(3, 8), Math.cos(b) * .5), life: rand(.35, .75), s: rand(.5, 1), s1: .08, d: 1.4, c: ['#ffd27a', '#ff7a2a', '#c21c0c'][i % 3], pow: 1.5, t: 1, w: rand(-2, 2) }); } g.audio.noise(.5, .4, 300, 1400, { Q: .8 }); g.audio.boom(.45); } else if (kind === 'black') { f.burst(c, S, r * .7); f.puff(p, '#12061c', 8, r * .8, 3, 1.4, .8); g.audio.boom(.6); } else { f.chunks(p, 12, 9, ROCK); f.puff(p, '#8d6a66', 5, r * .8, 3.4, .8, .7); for (let i = 0; i < 5; i++) f.nrm.emit({ p: p.clone().add(V(rand(-r, r) * .6, .1, rand(-r, r) * .6)), v: V(0, rand(4, 9), 0), life: .5, s: rand(.4, .8), s1: .2, g: 20, c: ROCK, t: 2, w: rand(-6, 6), floor: true }); g.audio.boom(.4); } f.ring(S.a, p, .3, r * 1.3, .32, { w: .24 }); f.crack(p, r * 1.1, 3, S.a); lights.flash(c, S.a, 11, .3, 1.4); g.shake(.16); }
-    if (H.t >= delay && !shared.done && H.inside(g.player)) { if (g.player.receive({ kind: 'r', dmg, src: p.clone() }) !== 'none') shared.done = 1; } return H.t < delay + .10; } });
+    if (H.t >= delay && !shared.done && H.inside(g.player)) { if (g.player.receive({ kind: 'r', dmg, src: from?.() || p.clone() }) !== 'none') shared.done = 1; } return H.t < delay + .10; } });
   return p;
 }
 /** both fists on the ground in front of him. The spot follows his shoulders until just before the blow */

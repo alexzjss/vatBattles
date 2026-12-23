@@ -117,4 +117,5 @@ PAL.ritual = PAL.omega; // the same man
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 };
 PAL.crono = { ...PAL.cronos }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };
 PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
+PAL.beast = { a: '#ff3a24', b: '#6a0610', hot: '#ffd8b0', style: 1 };
 export { lights };
