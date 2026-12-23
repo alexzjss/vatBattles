@@ -24,7 +24,7 @@ export class Game {
   skinFor(n) { const S = this.setup; return S.mode === 'duel' && S.stage && S.stage !== n ? S.stage : ''; }
   /** n: the stage the fight is played on. In a duel another one may be seen instead (skin): the rules stay with n, and the things on it that the fight uses (props) are carried over */
   setArena(n) {
-    const A = this.arenas, k = this.skinFor(n); this.build(n); if (k) this.build(k);
+    this.arena?.leave?.(); const A = this.arenas, k = this.skinFor(n); this.build(n); if (k) this.build(k);
     if (this.lent) { for (const o of [...this.lent.children]) this.lent.from.add(o); this.scene.remove(this.lent); this.lent = null; }
     for (const i in A) A[i].scene.visible = i === (k || n); this.arena = A[n]; this.skin = k ? A[k] : null; this.shown = k || n; const L = this.arena, V_ = this.skin || L;
     if (k && L.props?.().length) { const G_ = this.lent = new THREE.Group(); G_.from = L.scene; G_.add(...L.props()); this.scene.add(G_); }
@@ -210,17 +210,18 @@ export class Game {
   /** bodies never share space: whoever ends up inside the other is moved out; someone rushing past slides round him */
   contact() {
     const P = this.player, B = this.boss; if (P.st === 'plunge' || !B.fig.group.visible || B.dead || B.airY > 1) return; const out = (A, B_, extra) => { const d = separate(A.fig.rig, B_, extra), L = d.length(); if (L < .004) return; const v = A.vel, w = v ? Math.hypot(v.x, v.z) : 0; if (w > 5) { const x = v.x / w, z = v.z / w, side = d.x * z - d.z * x; const k = (Math.abs(side) > .02 ? Math.sign(side) : 1) * L; d.set(z * k, 0, -x * k); } d.clampLength(0, .22); A.pos.add(d); A.fig.rig.pos.add(d); const R = Math.hypot(A.pos.x, A.pos.z), m = A === P && this.arena.open ? this.arena.rim - .3 : this.arenaR - .3; if (R > m) { const k = 1 - m / R, x = A.pos.x * k, z = A.pos.z * k; A.pos.x -= x; A.pos.z -= z; if (A === P && !B.mounted) { B.pos.x -= d.x; B.pos.z -= d.z; } } };
-    const beast = B.mounted && B.beast ? B.beast.solid() : null; for (const A of [P, this.duel.p]) if (A && A.fig.group.visible) { out(A, B.rig, .01); if (beast) out(A, beast, 0); }
+    const beast = B.mounted && B.beast ? B.beast.solid() : null; for (const A of [P, this.duel.p]) if (A && A.fig.group.visible) { out(A, B.bulk ? B.bulk() : B.rig, .01); if (beast) out(A, beast, 0); }
   }
   camera(dt) {
     const C = TUNE.camera, s = this.state, P = this.player, B = this.boss, c = this.cam, t = this.time; let pos = V(), look = V(), fov = C.fov, kp = C.posStiff;
     if (s === 'title' || s === 'load') { const a = t * .05; pos.set(Math.sin(a) * 9, 2.1 + Math.sin(t * .2) * .4, Math.cos(a) * 9); look.set(-Math.sin(a) * 6, 3.4, -Math.cos(a) * 6); fov = 56; kp = 2.5; }
     else if (s === 'select') { const w = clamp((c.aspect - .8) / 1), z = SPOT.solo.z, sw = Math.sin(t * .25) * .12; if (this.front.at === 'stage') { pos.set(sw * 6, 2.6, z + 8.5); look.set(0, 1.6, 0); } else if (this.front.at === 'equip') { pos.set(sw, 1.25, z + 3.7); look.set(1.0 * w, 1.0, z); } else { pos.set(sw, 1.3, z + 5.1 + (1 - w) * 3); look.set(0, .72, z); } fov = 40; kp = 6; }
+    else if (B.frame) { const q = B.frame(pos, look, dt, s === 'intro' ? this.iT : -1); fov = q.fov; kp = q.kp; }
     else if (s === 'intro') { const q = this.iT; if (q < 2.9) { const k = smooth(1.9, 2.9, q); const w = B.huge ? B.C.wide : 1; pos.set((1.7 - k * .4) * w, .65 + k * .5, B.pos.z + (3.3 + k * .5) * w); look.set(-.2, B.C.eye, B.pos.z); fov = 40; kp = 60; } else { this.fightCam(pos, look); kp = 5; } }
     else this.fightCam(pos, look, dt);
     // the camera orbits an execution, so the painted backdrop rushes by
     if (this.execCam && s === 'fight') { const d = B.pos.clone().sub(P.pos).setY(0).normalize(), r = V(-d.z, 0, d.x).multiplyScalar(this.execSide), m = P.pos.clone().lerp(B.pos, .55); const sw = -.75 + Math.min(P.t, 1.3) * 1.15; pos.copy(m).addScaledVector(r, 4.3 * Math.cos(sw)).addScaledVector(d, 4.3 * Math.sin(sw)).setY(.95); look.copy(m).setY(1.35); fov = 46; kp = 13; }
-    if (s === 'fight' && !this.over) { const q = this.last.cam() || this.duel.cam() || this.shotCam(dt); if (q) { pos.copy(q.pos); look.copy(q.look); fov = q.fov; kp = q.kp; } }
+    if (s === 'fight' && !this.over) { const q = this.last.cam() || this.duel.cam() || !B.frame && this.shotCam(dt); if (q) { pos.copy(q.pos); look.copy(q.look); fov = q.fov; kp = q.kp; } }
     if (this.over === 'win' && s !== 'select' && s !== 'intro') { const a = this.endT * .12 + .6, m = this.endT > 3 ? P.pos : B.pos; pos.copy(m).add(V(Math.sin(a) * 4.6, 1.1, Math.cos(a) * 4.6)); look.copy(m).setY(1.25); kp = 2.6; if (s === 'end') { const d = pos.clone().sub(m).normalize(); look.addScaledVector(V(-d.z, 0, d.x), 1.1); } }
     if (this.task?.staged && (s === 'fight' || s === 'end')) { const q = this.task.cam(); if (q) { pos.copy(q.pos); look.copy(q.look); fov = q.fov; kp = q.kp; } }
     const r = Math.hypot(pos.x, pos.z), far = Math.min(this.arena.far || Math.min(C.maxRadius, this.arena.camR || 99), this.skin?.camR || 999); if (r > far) { pos.x *= far / r; pos.z *= far / r; } if (r > this.arenaR && this.arena.wall?.(Math.atan2(pos.x, pos.z), .17)) { const k = Math.min(1, this.arenaR / Math.hypot(pos.x, pos.z)); pos.x *= k; pos.z *= k; } (this.skin || this.arena).camIn?.(pos); // never inside a turret, nor through the wall of a closed room

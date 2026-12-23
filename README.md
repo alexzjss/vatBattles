@@ -63,6 +63,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
+| Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -414,6 +415,35 @@ Ele não morre: a 12% da vida, foge pela própria dobra. Quem perde aqui recome�
 
 Ele não cai: a 35% da vida se cansa e some no meio da luta. Quem perde aqui recomeça do Mamon.
 
+### The Beast of Kansas
+
+São três partes, o capítulo 10 da campanha: o porto, a queda da cidade e o que há dentro da Besta.
+
+A Besta é grande demais para caber no cais: fica do lado de fora e avança com as mãos, a cabeça e as caudas. **Bata no que ela deixar no chão.** Um anel dourado marca a parte ao alcance.
+
+| Golpe | O que fazer | O que fica aberto |
+|---|---|---|
+| Patada, uma ou várias | Saia do círculo vermelho | A mão |
+| Garras de lado (dourado) | Apare | A mão, se o último for aparado |
+| Mordida | Saia da faixa no chão | A cabeça |
+| Varrida das caudas | Esquive quando o anel fechar em você | |
+| Caudas do céu | Não pare de andar | A última cauda |
+| Salto | Saia dos círculos e esquive através da onda | As duas mãos. Ela muda de lado |
+| Névoa que cerca, da segunda fase em diante | Espere o brilho dourado e apare a mão | A mão |
+| Mão sobre três pessoas cercadas | Fique junto delas e apare a mão (dourado) | A mão |
+| Raio vermelho, da terceira em diante | Esquive através dele quando o anel fechar | A cabeça, por mais tempo |
+
+- **Suffering:** a segunda barra sobe quando a Besta atinge civis e soldados e quando um pedaço da cidade cai. Quanto mais cheia, mais rápida e forte ela fica; cheia, enlouquece por alguns segundos. Salvar as pessoas e golpear a coluna fazem a barra descer.
+- **Ela aprende:** da segunda fase em diante, um golpe repetido demais faz a Besta recolher a parte que estava no chão. Varie.
+- **A cidade cai:** o portão, a torre e o morro do castelo, um a cada troca de fase.
+- **A coluna:** na primeira fase, guarda quebrada abre a execução comum. Depois disso, o golpe pesado lança a corrente de gancho de três pontas. No alto, bata sem parar, esquive ou apare as caudas quando o anel fechar e termine com o golpe pesado. Dois erros derrubam o herói.
+
+O supremo dos três heróis tem uma cena própria contra ela.
+
+**Dentro dela.** A 14% da vida a Besta agarra o herói e o engole. Só se morre por dentro: três raízes seguram o coração. Corte as três (um golpe dourado devolvido corta fundo), bata no coração exposto e, no fim, aperte o golpe pesado quando o anel fechar. Ali dentro ninguém pode ajudar, então não há troca de personagem nem parceiro. Quem perde recomeça de dentro.
+
+**O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
+
 ### The Buried Prison
 
 São três partes: a descida, o Módulo T e a Sombra do Mal.
@@ -480,7 +510,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 
