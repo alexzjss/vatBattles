@@ -24,7 +24,10 @@ export const ITEMS = {
   brawl: { kind: 'weapon', moves: 'brawl', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. A brawl: ribs, elbows, knees and forehead. Heavy on his guard.' },
   sambo: { kind: 'weapon', moves: 'sambo', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', text: 'No weapon. Sambo and boxing: quick hands, a hard right, and throws that hurt more.' },
   rubra: { kind: 'weapon', moves: 'sword', name: 'Espada Rubra', icon: 'sword', text: 'A medium sword with a blade of blood-red ruby.', prop: 'rubra', trail: { a: '#ff2f4e', b: '#7a0418', hot: '#ffd9d2', style: 2 } },
-  maul: { kind: 'weapon', moves: 'maul', name: 'Marreta', icon: 'maul', prop: 'maul', text: 'A sledgehammer held in both hands. Slow and heavy: hits far harder than any blade and crushes his guard.' },
+  maul: { kind: 'weapon', moves: 'maul', name: 'Marreta', icon: 'maul', prop: 'maul', text: 'A sledgehammer held in both hands. Very slow and heavy: hits far harder than any blade and crushes his guard.', tune: { rate: .68, slow: .64 } },
+  cacadora: { kind: 'weapon', moves: 'katana', name: 'Katana Caçadora', icon: 'katana', prop: 'cacadora', text: 'An old hunting katana, rusted over its golden metal. A little slower than a sound blade, and it bites deeper.', tune: { rate: 1.08, light: [16, 16, 20, 33] }, trail: { a: '#e8b84a', b: '#7a3a10', hot: '#fff0c4', style: 2 } },
+  // a great sword swung as the maul is, with a glow of its own
+  saqueadora: { kind: 'weapon', moves: 'maul', name: 'Espada Saqueadora', icon: 'greatsword', prop: 'saqueadora', aura: '#46d672', text: 'A great sword wrapped in green energy, held in both hands. Slow and heavy, with a long reach that crushes his guard.', tune: { rate: .74, slow: .72, range: 3.5, stop: 2.0, light: [25, 25, 31, 50] }, trail: { a: '#5cff9a', b: '#0c5a30', hot: '#e8ffe8', style: 2 } },
   // tools: an accessory with a prop is drawn to aim; walk = how fast he steps meanwhile
   hook: { kind: 'acc', name: 'Corda com Gancho', icon: 'hook', text: 'Aim and fire: the hook bites where the sight is and drags him there, to the floor or right up to the boss.', prop: 'hook', cool: 2.5, walk: 3.4, range: 17, speed: 27 },
   picareta: { kind: 'acc', name: 'Picareta', icon: 'pick', text: 'Aim and throw. It stays where it falls: walk over it to take it back before you can throw again.', prop: 'picareta', cool: 0, walk: 3.2, speed: 30, dmg: 85, head: 140, post: 16, reach: 1.15 },
@@ -45,7 +48,7 @@ export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
   shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'drill', 'rapier', 'karate', 'escudo'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'verdant', 'trio', 'teia', 'sal', 'hatchet', 'rapier', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'verdant', 'trio', 'teia', 'sal', 'hatchet', 'cacadora', 'saqueadora', 'rapier', 'brawl', 'escudo'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
   mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */

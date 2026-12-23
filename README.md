@@ -133,8 +133,10 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Katana | Shinkai | Rápida e leve |
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
+| Katana Caçadora | Thomas | Katana antiga e enferrujada, de metal dourado: um pouco mais lenta que a katana, corta mais fundo |
+| Espada Saqueadora | Thomas | Espada grande envolta em energia verde, nas duas mãos: lenta, pesada, longo alcance |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
-| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
+| Marreta | Mikhail | Duas mãos: ataques muito lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
 | Retalhadora de Nuvens | Mikhail | Katana de vento: luta como a katana, com mais alcance |
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
