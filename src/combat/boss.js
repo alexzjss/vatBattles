@@ -19,7 +19,7 @@ export class Boss {
   get stage() { return this.phase && this.phase === this.final ? 2 : this.phase; }
   /** the dragon only joins from phase C.rideFrom on */
   get ridden() { return !!this.beast && this.phase >= this.C.rideFrom; }
-  /** in the saddle, except when his guard breaks or in attacks marked foot (he fights below while Slash strikes from the air) */
+  /** in the saddle, except when his guard breaks or in attacks marked foot (he fights below while Charlie strikes from the air) */
   get mounted() { return !!this.beast && (this.depart > 0 || this.ridden && !OFF.has(this.st) && !(this.st === 'phase' && !this.ph) && !(this.st === 'attack' && this.atk?.foot)); }
   get rate() { return this.T.rate[this.phase] * (this.cold ? .74 : 1); }
   get hittable() { return !this.dead && !this.inv && this.fig.group.visible; } get solid() { return !this.dead && this.airY < 1 && this.fig.group.visible; }

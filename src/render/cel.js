@@ -300,6 +300,11 @@ void main(){
         float g=line(dr-11.6,.10)+line(dr-10.2,.05)+line(dr-4.,.06)+line(dr-4.3,.03); g+=step(a12,.09)*step(8.6,dr)*step(dr,10.2); g+=step(a60,.03)*step(9.7,dr)*step(dr,10.2); g+=line(dr-7.2,.03);
         vec2 o=vec2(sin(floor(an/6.28318*12.+.5)/12.*6.28318),cos(floor(an/6.28318*12.+.5)/12.*6.28318)); float ca=an; vec2 lp=vec2(sin(ca),cos(ca))*dr-o*10.9; g+=line(length(lp)-.32,.05);
         g=clamp(g,0.,1.)*smoothstep(uDial*14.,uDial*14.-1.,dr); emi=max(emi,g*uDial*.9); emc=mix(emc,vec3(2.6,.55,1.5),g); }
+    } else if(mt==21.){ // snow: soft drifts, a glitter that moves with the eye, and paving that shows through where the ground was walked bare
+      vec2 q=vW.xz; float n=fbm(q*.42+3.),n2=fbm(q*2.1+n*2.),fl=step(abs(vW.y),.03)*step(.9,N.y),fw=length(fwidth(q)),far=1.-smoothstep(14.,46.,length(vW-cameraPosition));
+      float ex=smoothstep(.585,.60+fw,n+(n2-.5)*.16)*fl; vec2 b=q*vec2(1.15,.8); float row=floor(b.y); b.x+=.5*mod(row,2.)+.3*h11(row); vec2 id=floor(b),f=fract(b)-.5; float r=h21(id); vec2 c=abs(f)-vec2(.37,.36); float d=length(max(c,0.))-.10+(vn(q*7.)-.5)*.05;
+      Ns=normalize(N+(vec3(vn(q*1.1+.35),0.,vn(q*1.1+vec2(0.,.35)))-vn(q*1.1))*.75*(1.-ex)); ndlBias=(n2-.5)*.55*(1.-ex)+(r-.5)*.2*ex; base*=.90+.16*smoothstep(.45,.55,n2); base=mix(base,vec3(.115,.135,.205)*(.75+.5*r),ex*(1.-.35*smoothstep(.45,.6,n2))); line_=smoothstep(-.035,fw,d)*.8*ex*far;
+      vec2 g=floor(q*26.); float s=h21(g); spec=step(.972,s)*step(.90,fract(s*91.+dot(Vd,vec3(7.,3.,5.))))*(1.-ex)*far*.8;
     } else if(mt==9.){ // bare earth: broad painted patches and dry leaves
       vec2 q=vW.xz; float n=fbm(q*.5),n2=fbm(q*2.1+7.),far_=1.-smoothstep(10.,34.,length(vW-cameraPosition)); base*=.66+.24*smoothstep(.44,.46,n)+.22*smoothstep(.50,.52,n2*.6+n*.4); ndlBias=(n2-.5)*.5;
       vec2 c=q*2.3,i=floor(c),d=fract(c)-.5-(h22(i)-.5)*.5; float a=h21(i)*6.28,k=h21(i+9.); d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; base=mix(base,base*vec3(1.75,1.45,1.15),step(length(d*vec2(1.,2.4)),.11+.10*k)*step(.45,k)*far_);
@@ -384,7 +389,7 @@ void main(){
     #ifdef CHAR
       col+=min(uPLc[i]*q,vec3(.52+.3*uEnergyK))*(base*.72+.025+.10*uEnergyK*smoothstep(.42,.5,fr)); // blows and auras light the body, most of all along its edge
     #else
-      col+=uPLc[i]*q*(base*.85+.05);
+      col+=uPLc[i]*q*(base*.85+.05)*(mt==21.?.5:1.); // snow is bright already
     #endif
   }
   col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.35+col*.8+smoothstep(.45,.6,fr)*.9),min(uFlash*.4,.24));
