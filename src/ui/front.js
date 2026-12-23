@@ -16,6 +16,7 @@ export const MODES = {
   beast: { name: 'The Beast of Kansas', text: 'A harbour full of people, and something the size of a building.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
   dragons: { name: 'Battle of the Dragons', text: 'Trent holds an old bridge in the snow. After it, the sky, and the ruins where he fell.', art: 'thomas', foe: 'trent', team: 3, foes: ['trent'] },
   prison: { name: 'The Buried Prison', text: 'Seven turns of stair under an old temple, and something chained at the bottom that walked beside you all the way.', art: 'thomas', foe: 'prison', team: 3, foes: ['prison'] },
+  castle: { name: 'Castle Machiavelli', text: 'A prince who keeps an army in his halls, a skull in his crypt, and somebody he should have let go.', art: 'shinkai', foe: 'castle', team: 3, foes: ['castle'] },
   hunts: { name: 'The Hunts', text: 'A wall of open cases at a hunters\' camp. Take them in any order; the storm over Dakota waits for last.', art: 'shinkai', foe: 'hunts', team: 3, foes: ['hunts'] },
   frontier: { name: 'The Frontier', text: 'A judge in the mountain holds the bridge, and a golden son waits in the castle on the wind.', art: 'shinkai', foe: 'rhadamanthus', team: 3, foes: ['rhadamanthus'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
@@ -123,7 +124,7 @@ export class Front {
   showChapter(i) { const b = $(`#chapters [data-ch="${i}"]`), S = $('#show'); if (!b) return; S.style.setProperty('--d', b.style.getPropertyValue('--d')); S.className = b.className.replace(/\bf\b/, ''); S.innerHTML = b.innerHTML; S.querySelector('img')?.removeAttribute('loading'); }
 
   // ---- stage of a duel ----
-  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k]) => k !== own && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
+  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k, a]) => k !== own && !a[2] && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
 
   // ---- equipment ----
   drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }

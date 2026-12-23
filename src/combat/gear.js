@@ -59,5 +59,5 @@ export function equip(id, kind, i, item) {
   const L = loadout(id); if (ROOM[kind]) { const a = L[kind], from = item ? a.indexOf(item) : -1; if (from >= 0) a[from] = a[i]; a[i] = item; } else if (item) L[kind] = item;
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
-/** the hero as he fights now: his own numbers under those of the weapon he carries */
-export function fightingAs(id) { const H = HEROES[id], W = ITEMS[loadout(id)?.weapon], mv = W?.moves || H.moves; return { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv }; }
+/** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js) */
+export function fightingAs(id, empty) { const H = HEROES[id], W = ITEMS[empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : loadout(id)?.weapon], mv = W?.moves || H.moves; return { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv }; }

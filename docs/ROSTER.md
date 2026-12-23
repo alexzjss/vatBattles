@@ -108,6 +108,8 @@ A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `sha
 
 A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
+O Castelo Maquiavel é a batalha com mais trocas: `castle.js` (masmorras), `hall.js` (soldados e Bruce), `alkor.js`, `omen.js` (Agouro e Alice) e `flight.js` (fuga). Os cenários são `dungeon.js`, `dome.js`, `crypt.js` e `gallery.js`. `extras`, no registro do chefe, lista figuras que só entram em cena (Alice, Alice livre, Alkor sem elmo). Alice é um `Actor` com um alvo em `g.things`; `first: 1` faz o golpe do herói preferi-la ao chefe quando ela está mais perto ou na direção do controle.
+
 ## Corpo próprio e criatura colossal
 
 O exemplo é a Besta de Kansas.

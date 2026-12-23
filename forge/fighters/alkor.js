@@ -1,0 +1,40 @@
+import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, rolled, trousers, near, armF, skinPart } from '../kit/tailor.js';
+import { flames, drape, shell } from '../kit/hair.js'; import { printer } from '../kit/suit.js';
+// Prince Alkor: a boy with a crown to inherit and no patience. Black hair with a blue sheen thrown back in long spikes, two bangs that frame the face, a black tunic whose collar hides the chin, white and silver on it, one arm bandaged to the fingers.
+export default () => {
+  const A = avatar({ ...YOUNG, build: .92, wide: .026, neckK: 1.0, headK: 1.02, X: prof([1.0, .95], [1.14, .98], [1.32, 1.16], [1.5, 1.08]), jaw: [.002, .93], browS: .46, browY: -.005, browH: 2.1, slant: .15, eye: [1.24, 1.32] }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
+  const skin = '#f0cdb6', hair = '#15171f', tip = '#262d47', deep = '#10121e', black = '#1a1a24', black2 = '#121219', white = '#e8e5ee', silver = '#b4bccd', silverD = '#7c8498', wrap = '#d9d4d6', wine = '#4a1226';
+  skull(b, A, deep, skin, .080);
+  b.mesh(skinPart(A, (x, y) => min(-x - ex + .10, y - 1.2, wx - .01 + x + .3)), { color: skin, mat: 1 });
+  // the left arm is bandaged to the knuckles, black bands over it
+  b.mesh(body.clip((x, y) => min(x - ex + .10, y - 1.2, wx + .075 - x)).push((x, y, z) => .004 + .0028 * (((x * 46 + Math.atan2(z - J.haL.z, y - J.haL.y) * .16) % 1 + 1) % 1)), { color: wrap, mat: 0 });
+  for (const u of [.190, .150, .110, .070]) rolled(b, 'fwL', wx - u, wx - u + .016, J.haL, 1, [[0, .038], [0, .0555 - (.2 - u) * .05], [1, .0550 - (.2 - u) * .05], [1, .038]], black);
+  both((s, n) => { const e = J['fo' + n]; rolled(b, { ['fo' + n]: .75, ['ut' + n]: .25 }, ex + .004, ex + .105, e, s, [[0, .050], [0, .063], [.15, .071], [.5, .068], [.85, .071], [1, .064], [1, .050]], '#c9c4cc'); for (const [u, a] of [[.030, .7], [.078, .3], [.030, 2.2], [.078, 2.6]]) b.geo(new THREE.CylinderGeometry(.0085, .0085, .006, 12), 'fo' + n, silverD, 4, T(s * (ex + u), e.y + Math.sin(a) * .071, e.z + Math.cos(a) * .071, Math.PI / 2 - a)); });
+  b.mesh(trousers(A, { top: 1.0, bot: .30, k: prof([.30, .008], [.42, .014], [.55, .016], [.75, .018], [.92, .014], [1.0, .012]) }), { color: white, th: .005, sim: { grow: (x, y) => .008 + .03 * near(y, .44, .10), pin: (x, y) => max(smooth(.90, .96, y), smooth(.335, .315, y), .16), drop: .2 } });
+  boots(b, A, { color: black2, sole: '#08080c', top: .46, off: .014 }); b.mesh(body.clip((x, y, z) => min(.480 + (z > 0 ? .020 : 0) - y, y - .452)).push(() => .028), { color: silver, th: .008, mat: 4 });
+  // tunic: black, to the hip, short sleeves with a white lining, a white front panel edged in silver
+  b.mesh(body.clip((x, y, z) => min(y - .885, ex - .030 - abs(x), abs(x) < .15 ? ny + .006 - y : 1))._relax(6).push((x, y) => abs(x) > sx ? .020 + .030 * smooth(sx, ex - .03, abs(x)) : .024 + .020 * smooth(1.04, .89, y)), { color: black, th: .008, inner: white, sim: { grow: (x, y) => abs(x) > sx ? .05 : .010 + .03 * smooth(1.0, .9, y), soft: x => .4 * smooth(sx + .03, sx + .10, abs(x)), pin: (x, y) => max(.42, smooth(ny - .05, ny, y)), drop: .2 } });
+  const P = printer(b, body, J), at = (x, y, o) => P.at('trunk', Math.sign(x) || 1, y, abs(x), o), W = y => prof([.89, 12], [1.02, 17], [1.20, 23], [1.42, 30])(y), O = y => .046 + .012 * smooth(1.02, .89, y);
+  b.strip(Array.from({ length: 27 }, (_, i) => { const y = 1.425 - i * .0202, L = []; for (let k = 0; k < 2; k++) { const p = at((k * 2 - 1) * W(y), y, O(y)); L.push([p.x, p.y, p.z]); } return L; }).reduce((q, r) => { q.push(r); return q; }, []), P.w, white, 0, .004);
+  for (const s of [1, -1]) { b.strip(Array.from({ length: 27 }, (_, i) => { const y = 1.425 - i * .0202, p = at(s * (W(y) - 1.2), y, O(y) + .004), q = at(s * (W(y) + 1.8), y, O(y) + .004), r = s > 0 ? [p, q] : [q, p]; return r.map(v => [v.x, v.y, v.z]); }), P.w, silver, 4, .004); for (let i = 0; i < 5; i++) { const y = 1.385 - i * .075, q = at(s * W(y) * .62, y, O(y) + .012); b.geo(new THREE.SphereGeometry(.0105, 10, 8), y > 1.2 ? 'chest' : 'mid', silver, 4, T(q.x, q.y, q.z)); } }
+  b.mesh(waist(A, 1.010, 1.052, .046), { color: black2, th: .010, mat: 5 }); { const q = at(0, 1.03, .055); b.geo(new THREE.OctahedronGeometry(.026), 'mid', silver, 4, T(q.x, q.y, q.z + .004, 0, 0, 0, [1.1, 1.1, .5])); b.geo(new THREE.OctahedronGeometry(.012), 'mid', '#8e1030', 7, T(q.x, q.y, q.z + .015, 0, 0, 0, [1, 1, .6])); }
+  // the collar: tall, open at the throat, folded once; white inside
+  collar(b, 'neck', black, t => { const a = (180 - 170 * t) * DEG, S = Math.sin(a), C = Math.cos(a), f = max(0, C); return [[S * .112, ny - .040 - .020 * f, C * .104 + .008], [S * .146, ny + .098 - .040 * f, C * .138 + .016]]; }, 36, .010, 0);
+  collar(b, 'neck', white, t => { const a = (180 - 168 * t) * DEG, S = Math.sin(a), C = Math.cos(a), f = max(0, C); return [[S * .100, ny - .036 - .020 * f, C * .092 + .008], [S * .137, ny + .094 - .040 * f, C * .129 + .016]]; }, 36, .006, 0);
+  collar(b, 'neck', silver, t => { const a = (180 - 170 * t) * DEG, S = Math.sin(a), C = Math.cos(a), f = max(0, C); return [[S * .1465, ny + .090 - .040 * f, C * .1385 + .016], [S * .1485, ny + .101 - .040 * f, C * .1405 + .016]]; }, 36, .005, 4);
+  // a silver chain on the shoulder that holds the half cape
+  for (let i = 0; i < 9; i++) { const t = i / 8, a = lerp(-26, 34, t), y = 1.372 - .042 * Math.sin(t * 3.14), q = at(a, y, .060); b.geo(new THREE.TorusGeometry(.0105, .0032, 5, 10), 'chest', silver, 4, T(q.x, q.y, q.z, 0, a * DEG + (i % 2 ? 1.2 : 0), .4)); } for (const a of [-26, 34]) { const q = at(a, 1.372, .058); b.geo(new THREE.CylinderGeometry(.021, .021, .010, 16), 'chest', silver, 4, T(q.x, q.y, q.z, Math.PI / 2, 0, -a * DEG)); }
+  hairFit(b, A.fm.k, () => {
+    cap(b, hair, 1.75); shell(b, deep, { k: 1.06 });
+    flames(b, hair, tip, [
+      { el: -34, az: [120, 240], n: 5, L: .13, w: .034, rise: .35, dir: [0, -.6, -.8], fan: .4 },
+      { el: -14, az: [100, 260], n: 7, L: .20, w: .042, rise: .60, dir: [0, -.1, -1], curl: [0, .15, -.2], fan: .5 },
+      { el: 8, az: [108, 252], n: 7, L: .29, w: .050, rise: .70, dir: [0, .25, -1], curl: [0, .1, -.2], fan: .5 },
+      { el: 28, az: [122, 238], n: 7, L: .36, w: .056, rise: .84, dir: [0, .55, -1], curl: [0, .15, -.3], fan: .55 },
+      { el: 46, az: [146, 214], n: 4, L: .38, w: .058, rise: .84, dir: [0, .8, -1], curl: [0, .05, -.4], fan: .5 }, { el: 22, az: [70, 290], n: 9, L: .19, w: .046, rise: .10, dir: [0, .5, -1], fan: .08 }, { el: 42, az: [50, 310], n: 9, L: .19, w: .048, rise: .12, dir: [0, .5, -1], fan: .1 },
+      { el: 62, az: [40, 320], n: 9, L: .20, w: .050, rise: .16, dir: [0, .5, -1], fan: .12 }, { el: 80, az: [140, 220], n: 3, L: .24, w: .056, rise: .30, dir: [0, .5, -1], curl: [0, 0, -.35], fan: .4 }], { seed: 31 });
+    drape(b, hair, tip, [[88, 40, .134, 1.500, .028, .016, 0, -.006], [74, 46, .122, 1.455, .034, .020, .004, -.008], [58, 54, .100, 1.520, .034, .024, .004, -.006], [44, 60, .078, 1.590, .030, .026, 0, -.008], [-88, 40, -.134, 1.500, .028, .016, 0, .006], [-74, 46, -.122, 1.450, .034, .020, -.004, .008], [-58, 54, -.100, 1.515, .034, .024, -.004, .006], [-44, 60, -.078, 1.585, .030, .026, 0, .008], [24, 68, .040, 1.640, .024, .030, 0, -.008], [-22, 68, -.034, 1.622, .026, .030, 0, .008], [4, 72, .008, 1.648, .024, .034, .004, -.006]]);
+  });
+  const cape = { name: 'cape', cols: 7, rows: 11, colorOut: white, colorIn: black, trim: silver, th: .009, grav: 9, drag: .980, wind: 1.0, stiff: 1.25, body: 1.12, bone: 'chest', pleat: 4, amp: .012, rest: (u, v) => { const q = (u - .30) * 2, w = lerp(sx - .01, .27, Math.pow(v, .8)); return V(q * w * .9 + .03, 1.432 - .030 * q * q * (1 - v) - .74 * v - .10 * v * (1 - u), -.130 + .070 * q * q * (1 - v) - .030 * smooth(0, .12, v) - .07 * v); } };
+  return { id: 'alkor', A, b, scale: .965, lift: .055, sho: sx + .01, legScale: 1.45, weapon: 'princeblade', face: { skin, lash: '#0c0d16', brow: '#14162a', eye: { col: '#a01424', dark: '#2a040c', light: '#ff6a70' }, iris: .82, hatch: 1 }, cloth: [cape] };
+};

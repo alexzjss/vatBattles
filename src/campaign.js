@@ -9,7 +9,7 @@ export const CHAPTERS = [
   { id: 'kansas', foe: 'kansas', name: 'The House in Kansas', text: 'Three floors, covered windows, salt on the floor.', art: 'campaign/azazel.webp' },
   { id: 'prison', foe: 'prison', name: 'The Buried Prison', text: 'Seven turns down, under an old temple.', art: 'campaign/prison.webp' },
   { id: 'beast', foe: 'beast', name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.', art: 'campaign/beast.webp', pos: '35% 75%' },
-  { id: 'castle', foe: null, name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.' },
+  { id: 'castle', foe: 'castle', name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.', art: 'campaign/castle.webp' },
   { id: 'eclipse', foe: null, name: 'Breach of the Eclipse', text: 'Hold the camp until the sun goes out.' },
   { id: 'hour', foe: 'cronos', name: 'The Last Hour', text: 'Akademia. A ruined courtyard, and three hours until time runs out.' },
   { id: 'appelkai', foe: null, name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.' },
