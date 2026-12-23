@@ -1,9 +1,9 @@
-// Everything before the fight: title, main menu, combat mode, characters, equipment, options, controls. See docs/MENU.md.
+// Everything before the fight: title, main menu, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
 import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
-/** fixed: the opponent comes from the chapter and is not chosen. duel: listed on the duel screen. */
+/** fixed: the opponent comes from the chapter and is not chosen. */
 export const MODES = {
   campaign: { name: 'Campaign', team: 3, fixed: true },
   duel: { name: 'Duel', text: 'One hero against any boss, on any stage.', art: 'shinkai', foe: 'cronos', anyBoss: 1, pickStage: 1 },
@@ -21,7 +21,7 @@ export const MODES = {
 /** the opponents a player can meet. any: every boss of the game, those of the fixed battles too. The dummy is for training only */
 const rivals = any => Object.keys(BOSSES).filter(k => { const B = BOSSES[k]; return B.name && !B.still && !B.part && (any || !B.battle); });
 /** main menu: screen or mode, name, what it is */
-const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['mode', 'Duel', 'One on one, teams or every boss in a row'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
+const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['duel', 'Duel', 'One hero against any boss, on any stage'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
 export class Front {
   constructor(g) {
     this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
@@ -46,7 +46,6 @@ export class Front {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = MENU.map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join('');
     if (at === 'story') this.drawStory(); if (at === 'stage') this.drawStages();
-    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual', 'hades', 'theone', 'dragons', 'kansas', 'prison', 'beast'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }
@@ -56,7 +55,7 @@ export class Front {
 
   // ---- focus: every visible button of the screen, reached by direction ----
   /** still: under the mouse, so the screen must not move beneath it */
-  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.mode) this.last.mode = `[data-mode="${d.mode}"]`; if (d.ch) { this.last.story = `[data-ch="${d.ch}"]`; this.showChapter(+d.ch); } if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
+  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.ch) { this.last.story = `[data-ch="${d.ch}"]`; this.showChapter(+d.ch); } if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
   move(dir) {
     const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;
@@ -71,11 +70,11 @@ export class Front {
   cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
   back() {
     const g = this.g; g.audio.ui(2); if (this.over) { this.lent = 0; g.hud.screen('pause'); return; } if (this.at === 'equip' && inward()) return; if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
-    else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu({ training: 'menu', campaign: 'story' }[g.setup.mode] || 'mode'); } else this.go('menu');
+    else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'campaign' ? 'story' : 'menu'); } else this.go('menu');
   }
   press(b) {
     const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1); if (this.at === 'controls') return this.binds.press(d);
-    if (d.go) { if (d.go === 'training') g.toSelect('training'); else this.go(d.go); } else if (d.mode) g.toSelect(d.mode); else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
+    if (d.go) { if (MODES[d.go]) g.toSelect(d.go); else this.go(d.go); } else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
   }
 
   // ---- characters: first our side, then theirs ----

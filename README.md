@@ -57,20 +57,18 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 |---|---|---|---|
 | Campaign | Capítulos, na ordem | até 3 | o do capítulo |
 | Duel | Duel | 1 | 1, qualquer um do jogo (inclusive os das batalhas), no cenário que escolher |
-| Duel | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
-| Duel | Boss Rush | até 3 | os de duelo comum, todos, com a vida mantida e 40 pontos de descanso entre lutas |
-| Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
-| Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
-| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
-| Duel | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
-| Duel | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Duel | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
-| Duel | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
+| Campaign | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
+| Campaign | Battle of the Dragons | até 3 | Trent na ponte, de noite; depois no céu, sobre os dragões; e nas ruínas, com Cronos por trás dele |
+| Campaign | The House in Kansas | até 3 | Floresta, dezoito estacas, Azazel na mesa longa e a Sombra do Mal na casa em chamas |
+| Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
+| Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
+| Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
-O caminho é título, menu, capítulo ou modo, personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+O caminho é título, menu, capítulo (só na campanha), personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Arte
 
