@@ -101,3 +101,30 @@ export function fall(b, color, tip, list, { z = .152, k = 1.09 } = {}) {
 }
 /** Keep the hair and its volume, only bring down how high the points reach: everything above y0 is pressed by k (1 = untouched). Call it after the locks. */
 export function lower(b, k, y0 = 1.77) { const { pos, mat } = b.a; for (let i = 0; i < mat.length; i++) if (mat[i] === 3 && pos[i * 3 + 1] > y0) pos[i * 3 + 1] = y0 + (pos[i * 3 + 1] - y0) * k; }
+/** Hair in big curved locks, the heroes' style. Every lock leaves the skull, follows one flow over it, lifts off and bends into a hook, so neighbours run together and no root line shows.
+ *  rows: { el, az: [from, to], n, L: length, w: half-width, rise: how far it leaves the head, dir: [side, up, forward] it flows to, curl: [side, up, forward] added towards the point, fan: how much it spreads sideways, out: how far over the skull it passes, more than 1.07 to lie on a fringe }
+ *  Azimuth 0 = face, 180 = nape, over 180 goes round. The first rows are covered by the later ones. */
+export function flames(b, color, tip, rows, { seed = 5, k = 1.10 } = {}) {
+  const g = rng(seed), j = () => g() * 2 - 1, C = V(...HC), un = p => V((p.x - HC[0]) / HR[0], (p.y - HC[1]) / HR[1], (p.z - HC[2]) / HR[2]); let id = Math.floor(g() * 9);
+  for (const { el, az: [a0, a1], n, L, w, rise = .5, dir, curl = [0, 0, 0], fan = .6, out = 1.07, c = color, t: ct = tip } of rows) for (let i = 0; i < n; i++) {
+    const a = (lerp(a0, a1, n < 2 ? .5 : i / (n - 1)) + (n > 1 ? j() * (a1 - a0) / n * .16 : 0)) * DEG, e = (el + j() * 4) * DEG, d0 = V(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)), len = L * (1 + j() * .12) * (i % 2 ? .88 : 1.08), S = 9, up = 1 + j() * .15;
+    let p = onSkull(d0, k * .90); const path = [p.clone()]; let side = null, head = null;
+    for (let s = 1; s <= S; s++) {
+      const t = s / S, u = un(p), d = u.clone().normalize(), f = V(dir[0] + d.x * fan, dir[1] * up, dir[2] + d.z * fan * .5), tan = f.addScaledVector(d, -f.dot(d)); if (head) tan.add(head.addScaledVector(d, -head.dot(d)).multiplyScalar(1.1)); /* it keeps its heading where the flow runs straight into the head */ head = tan.normalize().clone(); const lift = rise * smooth(.18, .85, t), v = tan.multiplyScalar(1 - lift * .55).addScaledVector(d, lift).add(V(...curl).multiplyScalar(t * t)).normalize();
+      side ||= V().crossVectors(v, d).normalize(); p = p.clone().addScaledVector(v, len / S); const q = un(p), r = q.length(), floor = k * lerp(.98, out, Math.min(1, t * 2.5)); if (r < floor) p = onSkull(q.divideScalar(r), floor); path.push(p);
+    }
+    b.lock({ path, w: w * (.92 + g() * .18), color: c, tip: ct, c: HC, th: .34, thTip: .5, seg: 20, belly: .38, root: .4, sharp: 1, puff: .72, ridge: .25, side: side.toArray(), st: id++, clean: 1 });
+  }
+}
+/** The fringe that goes with flames(): locks that start high under the crown and fall in one curve. list: [root azimuth, root height in degrees, tip x, tip y, half-width, arch, bend sideways, hook at the point] */
+export function drape(b, color, tip, list, { z = .150, k = 1.08 } = {}) {
+  list.forEach(([az, el, tx, ty, w, arch = .03, sw = 0, hook = 0], i) => {
+    const a = az * DEG, d = (e, r) => onSkull(V(Math.sin(a) * Math.cos(e * DEG), Math.sin(e * DEG), Math.cos(a) * Math.cos(e * DEG)), r), e = V(tx, ty, z - tx * tx * 5), p0 = d(el, k * .92), p1 = d(el - 13, k * 1.01 + arch * .6), p2 = d(el - 28, k * 1.03 + arch * 1.5), m = V(lerp(p2.x, tx, .55) + sw, lerp(p2.y, ty, .52), lerp(p2.z, e.z, .5) + arch * .5), n = V(lerp(p2.x, tx, .86) + sw * .55 - hook * .4, lerp(p2.y, ty, .86), e.z + arch * .12);
+    b.lock({ path: [p0, p1, p2, m, n, e.add(V(hook * .5, 0, 0))], w, color, tip, c: HC, th: .24, thTip: .4, seg: 24, belly: .46, root: .12, sharp: 1.02, puff: .55, ridge: .3, side: [Math.cos(a), 0, -Math.sin(a)], st: 20 + i * 3, clean: 1 });
+  });
+}
+/** A close layer under the locks that hides the skin. brow: lowest height it reaches at the front, on a unit skull */
+export function shell(b, color, { k = 1.05, brow = .60, side = .02, nape = -.66 } = {}) {
+  const s = new THREE.SphereGeometry(1, 28, 20), P = s.attributes.position, I = s.index.array, keep = []; for (let i = 0; i < I.length; i += 3) { let ok = 1; for (let q = 0; q < 3; q++) { const x = P.getX(I[i + q]), y = P.getY(I[i + q]), z = P.getZ(I[i + q]); if (z > .25 ? y < brow : z > -.25 ? y < side : y < nape) ok = 0; } if (ok) keep.push(I[i], I[i + 1], I[i + 2]); }
+  s.setIndex(keep); s.scale(HR[0] * k, HR[1] * k, HR[2] * k); s.translate(...HC); b.geo(s, 'head', color, 3);
+}
