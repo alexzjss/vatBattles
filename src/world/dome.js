@@ -51,7 +51,7 @@ export class Dome extends Arena {
   wall() { return false; } collapse() { } props() { return []; }
   clampIn(p, m = .7) { const r = Math.hypot(p.x, p.z), l = this.R - m; if (r > l) { p.x *= l / r; p.z *= l / r; } return p; }
   /** somebody on the way in through an arch is left alone */
-  fit(A) { if (!A.through) this.clampIn(A.pos); }
+  fit(A) { if (!A.passing) this.clampIn(A.pos); }
   setPhase(n) { this.phase = n; this.dimTo = n ? .55 : 0; this.army.raiseTo = n ? 1 : 0; }
   resetTower() { this.dim = this.dimTo = 0; this.door = this.doorTo = 0; this.army.raise = this.army.raiseTo = 0; for (const f of this.fire) f.on = 1; }
   stomp(v = 1) { this.army.stomp(); }

@@ -47,7 +47,7 @@ export class Dungeon extends Arena {
   /** the camera stays in the room: what it cannot step back it climbs */
   camIn(p) { const x = clamp(p.x, .4 - HALL.x, HALL.x - .4), z = p.z < -HALL.z ? p.z : Math.min(p.z, HALL.z - .3), d = Math.hypot(p.x - x, p.z - z); p.x = x; p.z = z; p.y = Math.min(p.y + d * .55, HALL.h - .7); }
   /** keeps somebody inside the room, except on the way through one of its two doors (A.loose_) */
-  fit(A) { if (A.through) return; const p = A.pos, m = .75, w = A.vel; if (A.st === 'blown' && w && (p.x * w.x > 0 && Math.abs(p.x) > HALL.x - m || p.z * w.z > 0 && Math.abs(p.z) > HALL.z - m)) { this.clampIn(p, m); A.crash?.(); } this.clampIn(p, m); }
+  fit(A) { if (A.passing) return; const p = A.pos, m = .75, w = A.vel; if (A.st === 'blown' && w && (p.x * w.x > 0 && Math.abs(p.x) > HALL.x - m || p.z * w.z > 0 && Math.abs(p.z) > HALL.z - m)) { this.clampIn(p, m); A.crash?.(); } this.clampIn(p, m); }
   setPhase(n, instant) { this.phase = n; }
   resetTower() { this.grate.visible = true; for (const b of this.bits) { b.live = 0; b.m.visible = false; } for (const f of this.fire) { f.on = 1; f.gutter = 0; } this.open_ = 0; this.dim = 0; }
   /** the bars of the last cell fly into the room */

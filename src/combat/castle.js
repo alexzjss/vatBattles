@@ -14,7 +14,7 @@ export const PIKE_ATTACKS = {
 const MOVES = [{ id: 'thrust', from: 4.0, w: 3 }, { id: 'sweep', from: 3.5, w: 3 }, { id: 'chop', from: 2.9, w: 2 }, { id: 'ram', from: 6.4, w: 2 }];
 export const PIKE = {
   handPos(H, o = V()) { return o.set(0, this.fig.w.y1 * .92, 0).applyMatrix4(this.rig.weapon.m); },
-  keep() { if (!this.through) this.g.arena.clampIn?.(this.pos, .75); },
+  keep() { if (!this.passing) this.g.arena.clampIn?.(this.pos, .75); },
   swingFx(H) {
     const g = this.g, f = g.fx, d = yawDir(this.yaw), p = this.handPos(H).clone(), c = this.pos.clone().setY(1.15); if (H.s.type === 'circle') { const q = this.pos.clone().addScaledVector(d, 1.5); f.crack(q, 2.4, 4, this.pal.a); f.ring(this.pal.a, q, .4, 2.8, .3, { w: .22 }); f.dustRing(q, 2.4); f.chunks(q, 10, 7, '#8a8794'); f.sparks(q.setY(.2), '#ffe0b0', 20, 10, { dir: V(0, 1, 0) }); g.audio.boom(.6); g.audio.guard(); g.shake(.28); return; }
     g.audio.swing(1); if (H.line) { f.speedLines(p, d.clone().negate(), this.pal.a, 12); for (const k of [0, .6]) f.ring(this.pal.a, p.clone().addScaledVector(d, -k), .08, .55 - k * .3, .2, { up: true, face: d, w: .22 }); f.sparks(p, this.pal.hot, 6, 8, { dir: d }); } else f.arc(this.pal, c, this.yaw, H.back ? .06 : -.05, 3.5, .24, H.back ? -1 : 1); lights.flash(p, this.pal.a, 5, .2, .8);
@@ -31,7 +31,7 @@ export class Ward {
   down() { this.left--; this.gap = Math.max(this.gap, .5); this.tell(); }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   step(dt) {
-    if (!this.built) this.build(); const g = this.g, S = this.sq, P = g.player; for (const B of S.all) { if (B.st === 'intro' && !g.cine) { B.set('idle'); B.an.stop(.3); } B.through = B.st === 'enter' && B.pos.z > HALL.z - 1; } S.step(dt); for (const B of S.all) if (!B.out && B !== g.boss) g.arena.fit(B); if (g.over || g.cine) return; this.t += dt;
+    if (!this.built) this.build(); const g = this.g, S = this.sq, P = g.player; for (const B of S.all) { if (B.st === 'intro' && !g.cine) { B.set('idle'); B.an.stop(.3); } B.passing = B.st === 'enter' && B.pos.z > HALL.z - 1; } S.step(dt); for (const B of S.all) if (!B.out && B !== g.boss) g.arena.fit(B); if (g.over || g.cine) return; this.t += dt;
     this.once('tip', 1.4, () => g.hud.call('A halberd reaches far. Turn it aside and step in', '#d8d4e6', 1)); S.drill(dt, MOVES);
     if (this.wave === 0 && S.live.length <= 1) { this.wave = 1; this.gap = 1.5; g.audio.noise(.5, .3, 700, 1500, { Q: 5, wet: .7 }); g.audio.tone(392, 392, .7, .16, 'sawtooth', { a: .05, wet: .8 }); g.audio.tone(523, 523, .9, .14, 'sawtooth', { a: .05, at: .35, wet: .8 }); g.hud.call('More of them, on the stair', '#ff9aa4', 1); }
     if (this.wave === 1 && this.queue > 0 && S.live.length < 3 && (this.gap -= dt) < 0) { const to = V(rand(-2.6, 2.6), 0, HALL.z - 2.4), B = S.send(STAIR.clone().add(V(rand(-.6, .6), 0, 0)), to); if (B) { this.queue--; this.gap = C_().gapIn; g.audio.footfall(1); } }
@@ -102,22 +102,22 @@ export class Turnkey {
   forget() { const P = this.owner; this.loot?.end(); this.loot = null; this.owner = null; if (P) { P.empty = 0; dress(P.fig, P.id); if (P === this.g.player) P.restyle(); } }
   /** two hands on the bars */
   cell(dt) {
-    const g = this.g, B = g.boss, P = g.player, A = g.arena, f = g.fx, t = this.t; g.cine = true; B.through = 1; this.once('set', 0, () => { P.pos.set(0, 0, 2.6); P.yaw = g.camYaw = Math.PI; P.toMove(); B.pos.copy(CELL).setZ(-HALL.z - 1.0); B.yaw = 0; B.seize('scene', 'bars'); g.audio.music(-1); g.hud.talk(); g.camPos.set(1.9, 1.3, -6.6); g.camLook.set(0, 1.6, -HALL.z); });
+    const g = this.g, B = g.boss, P = g.player, A = g.arena, f = g.fx, t = this.t; g.cine = true; B.passing = 1; this.once('set', 0, () => { P.pos.set(0, 0, 2.6); P.yaw = g.camYaw = Math.PI; P.toMove(); B.pos.copy(CELL).setZ(-HALL.z - 1.0); B.yaw = 0; B.seize('scene', 'bars'); g.audio.music(-1); g.hud.talk(); g.camPos.set(1.9, 1.3, -6.6); g.camLook.set(0, 1.6, -HALL.z); });
     P.vel.set(0, 0, 0); if (B.st !== 'scene' && t < 3) B.seize('scene', 'bars'); if (t < 2.4) { B.vel.set(0, 0, 0); B.pos.set(0, 0, -HALL.z - 1.0); } for (const [i, s] of [.55, 1.1, 1.65].entries()) this.once('p' + i, s, () => { rattle(g.audio, 1.4, 12); g.audio.boom(.4); g.shake(.3); f.sparks(V(rand(-1, 1), 2, -HALL.z), '#ffc890', 14, 7); });
     this.once('out', 2.4, () => { A.burst(); g.audio.break_(); g.audio.boom(1.3); g.audio.roar(); g.shake(.9); g.impact(.8, B.pal.hot, V(0, 1.6, -HALL.z)); f.chunks(V(0, 1.4, -HALL.z), 30, 12, '#8a8794'); f.puff(V(0, 1, -HALL.z + .6), DUST, 16, 1.7, 5, .6); B.seize('scene', 'pounce'); B.an.t = .5; this.from = B.pos.clone(); });
     if (t > 2.4 && t < 3.05) { const u = smooth(2.4, 3.0, t); B.pos.lerpVectors(this.from, V(0, 0, -6.2), u); B.alt = Math.sin(u * Math.PI) * 1.5; B.vel.set(0, 0, 0); } this.once('land', 3.03, () => { B.alt = 0; f.dustRing(B.pos, 4); f.crack(B.pos, 3, 5, '#2b2833'); g.audio.boom(1); g.shake(.6); A.dimTo = .25; }); this.once('roar', 3.7, () => { B.seize('scene', 'roar'); g.hud.phaseCard(...B.C.phases[0]); }); this.once('cry', 4.45, () => { g.audio.roar(); g.shake(.5); f.ring(B.pal.a, B.pos, .5, 8, .5, { w: .2 }); });
-    this.once('go', 5.4, () => { this.st = 'fight'; B.through = 0; B.alt = 0; g.cine = false; g.hud.cine(false); g.lock = true; g.input.flush(); B.queue = ['rake', 'clutch']; B.recover(.2); g.audio.music(1); });
+    this.once('go', 5.4, () => { this.st = 'fight'; B.passing = 0; B.alt = 0; g.cine = false; g.hud.cine(false); g.lock = true; g.input.flush(); B.queue = ['rake', 'clutch']; B.recover(.2); g.audio.music(1); });
   }
   /** straight into phase n after a defeat: it takes the blade again */
-  resume(n) { this.st = 'fight'; const g = this.g, A = g.arena, B = g.boss; A.grate.visible = false; A.dimTo = .25; B.through = 0; g.cine = false; this.tipT = 0; if (n > 0) { this.snatched = 1; this.take(1); } }
+  resume(n) { this.st = 'fight'; const g = this.g, A = g.arena, B = g.boss; A.grate.visible = false; A.dimTo = .25; B.passing = 0; g.cine = false; this.tipT = 0; if (n > 0) { this.snatched = 1; this.take(1); } }
   won() { const g = this.g; if (g.over) return; if (this.loot) { this.loot.fly = 9; this.regain(); } g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; this.et = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.hud.cine(true); g.audio.music(-1); g.duel.shut(); }
   /** behind its cell the wall is hollow, and there is a stair */
   frame(dt) {
-    const g = this.g, P = g.player, A = g.arena, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); if (!this.leg && this.g.setup.mode === 'duel') return t > 3.6; on('set', 1.6, () => { P.toMove(); P.alt = 0; P.through = 1; P.pos.set(0, 0, -5.4); P.yaw = Math.PI; A.dimTo = .4; }); if (t > 1.7) { P.yaw = Math.PI; P.vel.set(0, 0, -2.6); } if (t < 1.7) P.vel.multiplyScalar(Math.exp(-5 * dt)); on('say', 2.1, () => g.hud.phaseCard('Behind the cell, a stair', 'Up, to the hall')); on('dark', 4.0, () => g.hud.dark(true)); return t > 5;
+    const g = this.g, P = g.player, A = g.arena, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); if (!this.leg && this.g.setup.mode === 'duel') return t > 3.6; on('set', 1.6, () => { P.toMove(); P.alt = 0; P.passing = 1; P.pos.set(0, 0, -5.4); P.yaw = Math.PI; A.dimTo = .4; }); if (t > 1.7) { P.yaw = Math.PI; P.vel.set(0, 0, -2.6); } if (t < 1.7) P.vel.multiplyScalar(Math.exp(-5 * dt)); on('say', 2.1, () => g.hud.phaseCard('Behind the cell, a stair', 'Up, to the hall')); on('dark', 4.0, () => g.hud.dark(true)); return t > 5;
   }
   cam() { const g = this.g, P = g.player; if (this.st === 'cell') { const t = this.t, u = smooth(0, 2.3, t); return t < 2.4 ? { pos: V(lerp(1.7, .8, u), 1.3, lerp(-7.0, -8.4, u)), look: V(0, 1.6, -HALL.z), fov: 46, kp: 5 } : { pos: V(-2.6, 1.0, -.9), look: g.boss.pos.clone().setY(1.6 + g.boss.alt * .6), fov: 52, kp: 9 }; } return { pos: V(1.5, 1.5, P.pos.z + 3.4), look: V(0, 1.5, -HALL.z - 2), fov: 50, kp: 3 }; }
   next() { return !this.leg && this.g.setup.mode === 'duel' ? null : { boss: 'muster', arena: 'dome', retry: 'Try again from the hall' }; }
   card() { return { title: 'The dungeons are open', line: 'Behind the last cell a stair goes up, and there is moonlight on it.', rows: [['Times it took your weapon', this.took]], rank: 1 }; }
   render(dt) { const s = this.g.state; if (this.loot && !this.loot.fly && (s === 'fight' || s === 'end')) this.loot.held(this.g.boss, dt); }
-  dispose() { this.forget(); this.g.arena.dimTo = 0; this.g.player.through = 0; this.g.boss.through = 0; }
+  dispose() { this.forget(); this.g.arena.dimTo = 0; this.g.player.passing = 0; this.g.boss.passing = 0; }
 }
