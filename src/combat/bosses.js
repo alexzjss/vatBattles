@@ -72,7 +72,7 @@ Object.assign(BOSSES, {
 });
 // The Beast of Kansas. figure: a body of its own instead of a fighter's (characters/beast.js). part: it only fits in its own harbour, so the duel lists leave it out. ult: the scene of the heroes' ultimate, for something this large.
 BOSSES.beast = {
-  battle: 1, part: 1, name: 'The Beast', focus: [.5, .4], figure: beastFigure, ult: colossus, own: BEAST, big: 3, task: Harbour, goal: 'Drive it back from the harbour', attacks: BEAST_ATTACKS, clips: {}, stance: DS, style: { freq: 1, stride: .3, lean: 2 }, tune: TUNE.beast, opener: [[], ['mist', 'hammer'], ['ray', 'pounce']], special: 'ray', fallback: 'slam', aura: [1.6, .2, .1], warm: '#ffb07a', eye: 8, arena: 'harbour',
+  battle: 1, part: 1, name: 'The Beast', focus: [.36, .52], figure: beastFigure, ult: colossus, own: BEAST, big: 3, task: Harbour, goal: 'Drive it back from the harbour', attacks: BEAST_ATTACKS, clips: {}, stance: DS, style: { freq: 1, stride: .3, lean: 2 }, tune: TUNE.beast, opener: [[], ['mist', 'hammer'], ['ray', 'pounce']], special: 'ray', fallback: 'slam', aura: [1.6, .2, .1], warm: '#ffb07a', eye: 8, arena: 'harbour',
   title: 'The Beast of Kansas', vs: '#5a0c10', phases: [['It feeds on suffering', 'The Beast of Kansas'], ['It has your scent', 'The Circling Mist'], ['The sky turns red', 'Red Light']], win: ['', ''], lose: ['The harbour is lost', ['Gold claws can be parried. What it puts on the ground can be struck: a hand, its head, a tail.', 'When it circles you, wait for the gold light in the mist and parry the hand.', 'The red light moves. Dodge through it as the ring closes. Its head falls when the fire is spent.']],
 };
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */

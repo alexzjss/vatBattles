@@ -13,7 +13,7 @@ export const MODES = {
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
   kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
-  beast: { name: 'The Beast of Kansas', text: 'Something the size of a building walks into a harbour full of people. Strike whatever it puts on the ground.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
+  beast: { name: 'The Beast of Kansas', text: 'A harbour full of people, and something the size of a building.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
 };
 /** the opponents a player can meet. any: every boss of the game, those of the fixed battles too. The dummy is for training only */

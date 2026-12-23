@@ -8,7 +8,7 @@ const VS = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
 attribute vec3 aColor,aSN; attribute float aMat; attribute vec4 aFold; uniform float uTime,uEdge,uDissolve,uRage;
-varying vec3 vW,vN,vC,vR,vT; varying float vMat,vL,vJ; ${NOISE}
+varying vec3 vW,vN,vC,vR,vT; varying float vL,vJ; flat varying float vMat; ${NOISE}
 void main(){ vec3 p=position,n=normal,sn=aSN,t=aFold.xyz; vR=position; vC=aColor; vMat=aMat; vL=aFold.w; vT=aFold.xyz;
   #include <skinbase_vertex>
   mat4 sk=skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW;
@@ -22,7 +22,7 @@ void main(){ vec3 p=position,n=normal,sn=aSN,t=aFold.xyz; vR=position; vC=aColor
   vN=n; vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const FS = /* glsl */`precision highp float;
 uniform float uNear,uTime,uFlash,uDissolve,uRage,uPulse,uEye; uniform vec3 uKey,uSunDir,uSunCol,uFogCol,uFog,uFlashCol,uHot,uInk; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
-varying vec3 vW,vN,vC,vR,vT; varying float vMat,vL,vJ; ${NOISE}
+varying vec3 vW,vN,vC,vR,vT; varying float vL,vJ; flat varying float vMat; /* flat: between two materials there is no third */ ${NOISE}
 float v3(vec3 p){ float a=vn(p.xy+vec2(0.,floor(p.z)*17.3)),b=vn(p.xy+vec2(0.,floor(p.z)*17.3+17.3)); float f=fract(p.z); return mix(a,b,f*f*(3.-2.*f)); }
 void main(){ float mt=floor(vMat+.5); vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(!gl_FrontFacing)N=-N; float D=length(vW-cameraPosition); bool fur=mt<.5||mt>3.5&&mt<4.5; vec3 T=normalize(vT);
   // mist: it comes apart along the hair, and the ends of the tails are always half gone

@@ -188,6 +188,19 @@ Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância d
 
 `TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
 
+## A Besta de Kansas
+
+Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 9000; 0,4; 0,80 e 0,60 | Vida, ponto em que a primeira parte acaba e mudanças de fase |
+| `keep` | 25 m | Distância que ela mantém do herói |
+| `open` | mão 2,3 s, cabeça 2,4, cauda 2,2, aparada 2,8, depois do raio 4 | Quanto tempo cada parte fica no chão |
+| `far`, `headDmg` | 0,5 e 1,25 | Dano quando nada está ao alcance, e na cabeça |
+| `slam`, `claw`, `bite`, `sweep`, `spear`, `pounce`, `mist`, `ray` | `r` raio, `w` largura, `dmg` dano | Os golpes |
+| `cam` | `dist` 9,4, `near` 7,2, `height` 3,5, `look` 5,6, `fov` 62 | Câmera da luta. `near` vale enquanto há algo para bater |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

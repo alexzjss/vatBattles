@@ -89,6 +89,16 @@ A Sombra do Mal (`fighters/shade`, receita em `forge/fighters/shade.js`) serve a
 
 Trecho de corrida: um cenário com `track` (`src/world/descent.js`) prende o herói a um caminho, e a `task` cuida da câmera, dos perigos e do fim. O herói fica sempre na altura 0 e é o cenário que sobe. O exemplo é `src/combat/escape.js`; `solo: 1` esconde as barras do chefe e `prompt` mostra uma dica de botão.
 
+## Corpo próprio e criatura colossal
+
+O exemplo é a Besta de Kansas.
+
+- `figure`, em `bosses.js`, é uma função que devolve o corpo quando ele não é um lutador da forja. Ele precisa responder aos nomes de um lutador: `u`, `group`, `rig.world`, `rig.vol`. O da Besta é `src/characters/beast.js`: sem clipes, recebe alvos para mãos, cabeça e caudas e se dobra até eles. A malha sai de `node forge/beast.mjs` (`draft` para um rascunho rápido), com o esqueleto de `src/characters/beastbones.js` e o material de `src/render/pelt.js`.
+- O chefe fica fora da arena. `B.pos` não é onde ele está, e sim o chão sob a parte que o herói encara (`B.part`); por isso golpes, avanço e skills funcionam sem mudança. `expose(parte, segundos)` abre uma parte.
+- `frame(pos, look, dt, t)` assume a câmera da luta e da entrada, e `bulk()` devolve as cápsulas em que o herói esbarra.
+- `ult`, em `bosses.js`, troca a cena do supremo (`src/combat/colossus.js`).
+- No cenário, `far` é até onde a câmera pode ir e `leave()` desfaz o que ele mudou nos valores comuns. `src/world/throng.js` desenha uma multidão ao longe em uma só chamada.
+
 ## Vários inimigos
 
 `src/combat/squad.js` põe vários inimigos em cena. `g.boss` continua sendo um só: o que o herói está encarando. `Squad` troca quem é, move e desenha os outros, e dá a vez de atacar a um por vez. O exemplo é `src/combat/square.js`.
