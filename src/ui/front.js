@@ -122,7 +122,7 @@ export class Front {
   showChapter(i) { const b = $(`#chapters [data-ch="${i}"]`), S = $('#show'); if (!b) return; S.style.setProperty('--d', b.style.getPropertyValue('--d')); S.className = b.className.replace(/\bf\b/, ''); S.innerHTML = b.innerHTML; S.querySelector('img')?.removeAttribute('loading'); }
 
   // ---- stage of a duel ----
-  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k]) => k !== own && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
+  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k, a]) => k !== own && !a[2] && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
 
   // ---- equipment ----
   drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
