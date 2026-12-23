@@ -60,7 +60,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio, Azazel dentro dela e uma fuga pela escada |
 | Duel | Claws of Hades | até 3 | O Guardião acorrentado do rio Styx, Cronos na Cidade da Estrela Cadente e Mamon, que desce da fenda do céu |
 | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
-| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite. Só a primeira parte: a batalha para quando ele invoca o Dragão Negro |
+| Duel | Battle of the Dragons | até 3 | Trent na ponte, de noite. e depois no céu, sobre os dragões. Falta a última parte |
 | Training | Treino | 1, não cai e a energia volta sozinha | o boneco, que nunca revida, ou um chefe, parado ou lutando (muda na pausa) |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -196,7 +196,27 @@ Quem perde recomeça da parte em que caiu.
 - **Flechas de energia**: ficam no ar, brilham em dourado e saem uma a uma. Aparada, a flecha volta nele. Na última fase elas cercam o herói.
 - **Círculos vermelhos**: flechas que caem do céu, ou o sabre cravado no chão. Só esquivando.
 
-A 30% de vida ele invoca o Dragão Negro. A luta aérea e a volta às ruínas ainda não existem: a batalha termina aí, com um aviso na tela. O capítulo da campanha segue como "Coming soon".
+A 30% de vida ele invoca o Dragão Negro, e o herói chama Charlie, o Dragão Branco.
+
+**Parte 2, no céu.** O herói monta Charlie e Trent luta de cima do Dragão Negro.
+
+| Botão | No ar |
+|---|---|
+| Mover | Voa para os lados, para cima e para baixo |
+| Leve (segure) | Raios de Charlie |
+| Pesado (segure e solte) | Sopro carregado |
+| Esquiva | Giro no eixo, gasta estamina |
+| Parry | Apara mordida, bolas de fogo e flechas; o que foi aparado volta |
+| Supremo (energia cheia) | Sopro conjunto do herói e de Charlie |
+
+- **Mordida**: ele se ergue e brilha. Aparada, abre a guarda: o golpe leve ou pesado leva o herói até ele, com a própria arma.
+- **Sopro em cone**: a barra Fire enche enquanto ele puxa o ar. Um sopro carregado nessa hora o interrompe. Depois, voe para longe do fogo ou gire através dele.
+- **Rasante**: ele some, e uma linha vermelha cruza o herói. Gire quando o anel fechar e ele passa direto, aberto.
+- **Flechas** de Trent na segunda fase, **colunas de raios** na terceira.
+
+No fim da barra, acerte o golpe pesado quando o anel fechar. Errar devolve um pouco de vida a ele. Quem perde no céu recomeça do céu.
+
+A volta às ruínas ainda não existe: a batalha termina aí, com um aviso na tela. O capítulo da campanha segue como "Coming soon".
 
 ## Chefes
 
@@ -204,7 +224,7 @@ A 30% de vida ele invoca o Dragão Negro. A luta aérea e a volta às ruínas ai
 |---|---|---|
 | Cronos | Pátio em ruínas | Três barras de vida e uma execução final |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
-| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
+| White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Ele se rende |
 
 ### Ritual of Ouroboros
 
@@ -296,7 +316,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=trent` a ponte da Battle of the Dragons, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=hades` o Claws of Hades, `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

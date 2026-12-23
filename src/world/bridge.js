@@ -8,7 +8,7 @@ export const CLOCK = V(-29, 17, -74);
 const cyl = (r0, r1, h, x, y, z, c, m = 0, n = 14, open = false) => prep(new THREE.CylinderGeometry(r1, r0, h, n, 1, open).toNonIndexed().translate(x, y + h / 2, z), c, m);
 /** a cap of snow: a flat lump that lies on whatever is at that height */
 const cap = (w, d, x, y, z, ry = 0, h = .10) => prep(new THREE.SphereGeometry(.5, 9, 5, 0, TAU, 0, Math.PI / 2).toNonIndexed().applyMatrix4(M4(x, y - .015, z, ry, 0, 0, w * 1.12, h * 2, d * 1.16)), SNOW, SN);
-function landing() {
+export function landing() {
   const g = [], R = rng(17), road = (a, r = RF) => Math.abs(Math.sin(a) * r) < HALF + .55;
   g.push(cyl(RF - .3, RF + .5, 1.2, 0, -1.25, 0, L, 0, 72, true), cyl(RF - 1, RF - .3, .9, 0, -2.1, 0, D, 0, 72, true), prep(new THREE.CylinderGeometry(RF - 1, RF - 4.2, 58, 48, 1, true).toNonIndexed().translate(0, -31, 0), S, 0));
   { const s = new THREE.Shape(); s.absarc(0, 0, RF + .5, 0, TAU); const h = new THREE.Path(); h.absarc(0, 0, RF - .05, 0, TAU, true); s.holes.push(h); g.push(prep(new THREE.ShapeGeometry(s, 72).toNonIndexed().rotateX(-Math.PI / 2).translate(0, -.010, 0), SNOW, SN)); }
@@ -20,13 +20,13 @@ function landing() {
   return g;
 }
 /** a stretch of road from z0 to z1 with its walls and the arches that carry it */
-function road(z0, z1, seed, broken) {
+export function road(z0, z1, seed, broken) {
   const g = [], R = rng(seed), n = Math.round(Math.abs(z1 - z0) / 1.9), d = (z1 - z0) / n; for (let i = 0; i < n; i++) { const z = z0 + (i + .5) * d, out = broken ? Math.max(0, i - n + 4) : 0; for (let k = -3; k <= 3; k++) { if (out && R() < out * .24) continue; g.push(box(HALF * 2 / 7 + .02, .9, Math.abs(d) + .02, k * HALF * 2 / 7, -.47 - out * R() * .10, z, k % 2 ? S : D, 0)); } if (!out) g.push(box(HALF * 2 - .1, .05, Math.abs(d) + .04, 0, .0, z, SNOW, SN)); for (const s of [-1, 1]) { if (R() < .14 + out * .3) continue; const h = .6 + R() * .3; g.push(box(.5, h, Math.abs(d) * .98, s * (HALF + .22), h / 2, z, R() < .3 ? L : S), cap(.62, Math.abs(d), s * (HALF + .22), h, z, 0, .12 + R() * .08)); } }
   const L_ = Math.abs(z1 - z0), sg = Math.sign(z1 - z0), P = Math.max(1, Math.round(L_ / 13)); for (let i = 1; i <= P; i++) { const z = z0 + sg * i * L_ / P * (broken ? .72 : 1); g.push(box(HALF * 2 - .4, 56, 2.6, 0, -29, z, S), box(HALF * 2 + .5, .8, 3.3, 0, -5.6, z, L)); }
   if (!broken) for (let i = 0; i < P; i++) { const c = z0 + sg * (i + .5) * L_ / P, w = L_ / P - 2.6; for (let k = 0; k < 13; k++) { const a = Math.PI * k / 12, y = -5.4 + Math.sin(a) * 4.4, z = c + Math.cos(a) * w / 2; g.push(box(HALF * 2 - .2, .95, 1.5, 0, y, z, k % 2 ? L : D, 0, 0, 0, Math.PI / 2 - a)); } } return g;
 }
 /** the mountain to the north and what is left of the stronghold on it */
-function mountain() {
+export function mountain() {
   const g = [], R = rng(5), rk = new THREE.Color('#39415a'), sn = new THREE.Color(SNOW), peak = (x, y, z, r, h) => { // a broken cone: rock where it is steep, snow where a face looks up
     const c = new THREE.ConeGeometry(r, h, 17, 9), p = c.attributes.position, sh = {}; for (let i = 0; i < p.count; i++) { const k = p.getX(i).toFixed(1) + p.getY(i).toFixed(1) + p.getZ(i).toFixed(1), q = sh[k] ||= [R() - .5, R() - .5, R() - .5], t = 1 - (p.getY(i) / h + .5), w = r * .5 * t * (1.2 - t) + .4; p.setXYZ(i, p.getX(i) + q[0] * w * 1.5, p.getY(i) + q[1] * h * .13 * (t > .02), p.getZ(i) + q[2] * w * 1.5); } const o = c.toNonIndexed(); o.computeVertexNormals(); prep(o.applyMatrix4(M4(x, y + h / 2, z, R() * 6)), '#39415a', 2); const N = o.attributes.normal, C = o.attributes.aColor; for (let i = 0; i < N.count; i += 3) { const s = N.getY(i) + (R() - .5) * .22 > .40; for (let q = 0; q < 3; q++) C.setXYZ(i + q, ...(s ? sn : rk).toArray()); } g.push(o); };
   for (const [x, y, z, r, h] of [[-15, -52, -62, 20, 60], [16, -52, -64, 24, 66], [0, -58, -72, 26, 66], [34, -58, -78, 26, 84], [-3, -56, -96, 34, 92], [22, -58, -104, 34, 104], [58, -58, -70, 26, 72]]) peak(x, y, z, r, h);
@@ -36,12 +36,12 @@ function mountain() {
   for (let i = 0; i < 10; i++) g.push(box(1.1, 1.4 + R() * 2.4, .9, (i - 4.5) * 1.9 + (Math.abs(i - 4.5) < 1.6 ? 40 : 0), 1, -56, i % 2 ? S : D, 0, R() * .3)); return g;
 }
 /** the clock tower: the only thing in the city that reaches the height of the bridge */
-function clockTower() {
+export function clockTower() {
   const g = [], w = 13, { x, y, z } = CLOCK, a = Math.atan2(-x, -z), m = M4(x, 0, z, a), at = (W, H, DD, X, Y, Z, c, k = 2) => g.push(box(W, H, DD, X, Y, Z, c, k)); const base = CITY, top = y + 9; at(w, top - base, w, 0, (top + base) / 2, -w / 2, S); at(w + 2, 1.6, w + 2, 0, y - 9, -w / 2, L); at(w + 2, 1.6, w + 2, 0, top, -w / 2, L); for (const s of [-1, 1]) { at(1.8, top - base, 1.8, s * w / 2, (top + base) / 2, .2, D); g.push(prep(new THREE.ConeGeometry(1.3, 7, 4).toNonIndexed().translate(s * w / 2, top + 4.4, 0), D, 2)); for (let i = 0; i < 5; i++) at(1.5, 5, .4, s * 2.8, y - 16 - i * 9, .1, i % 2 ? '#141828' : LAMP, i % 2 ? 2 : 7); }
   g.push(prep(new THREE.ConeGeometry(w * .72, 21, 4).rotateY(Math.PI / 4).toNonIndexed().translate(0, top + 11, -w / 2), D, 2), prep(new THREE.ConeGeometry(w * .38, 10.8, 4).rotateY(Math.PI / 4).toNonIndexed().translate(0, top + 16.6, -w / 2), SNOW, SN), prep(new THREE.CylinderGeometry(.12, .12, 5, 5).toNonIndexed().translate(0, top + 23.5, -w / 2), L, 2)); for (const q of g) q.applyMatrix4(m); return g;
 }
 /** roofs far below, and a point of light for every window that is awake */
-function city(R) {
+export function city(R) {
   const g = [], P = []; for (let i = 0; i < 300; i++) { const a = R() * TAU, d = 24 + Math.pow(R(), .7) * 112, x = Math.sin(a) * d, z = Math.cos(a) * d; if (z < -40 && Math.abs(x - 12) < 44 || Math.hypot(x - CLOCK.x, z - CLOCK.z) < 14) continue; const w = 5 + R() * 8, h = 6 + R() * R() * 26, l = 5 + R() * 8, r = Math.round(R() * 6) * .26; g.push(box(w, h, l, x, CITY + h / 2, z, R() < .5 ? '#2c3450' : '#262c46', 2, r), box(w * .98, .7, l * .98, x, CITY + h + .2, z, '#8b9abc', 2, r)); for (let k = 0; k < 5; k++) { const b = R() * TAU; P.push(x + Math.sin(b) * w * .56, CITY + 1.5 + R() * (h - 2), z + Math.cos(b) * l * .56, .5 + R() * .8); } }
   for (let i = 0; i < 420; i++) { const s = i % 7, t = R(), a = s / 7 * TAU + .4, d = 16 + t * 130, x = Math.sin(a) * d + (R() - .5) * 2, z = Math.cos(a) * d; if (z < -44 && Math.abs(x - 12) < 44) continue; P.push(x, CITY + 1.2, z, .5); } return [g, P];
 }
@@ -49,13 +49,15 @@ export class Bridge extends Arena {
   build(scene) {
     this.R = R0; this.dust = '#aebbd8'; const mat = this.mat = celEnv(), R = rng(23), add = (m, sh = true) => { if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
     add(new THREE.Mesh(prep(new THREE.CircleGeometry(RF, 72).toNonIndexed().rotateX(-Math.PI / 2), SNOW, SN), mat)); add(new THREE.Mesh(mergeGeometries([...landing(), ...road(-RF + .5, -45, 3), ...road(RF - .5, 31, 9, 1)]), mat)); add(new THREE.Mesh(mergeGeometries(mountain()), mat), false); add(new THREE.Mesh(mergeGeometries(clockTower()), mat), false);
-    { const [g, P] = city(R); add(new THREE.Mesh(mergeGeometries(g), mat), false); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 4 < 3), 3)); q.setAttribute('s', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 4 === 3), 1)); this.win = new THREE.Points(q, this.glowM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: G.uTime, uH: { value: 700 } }, vertexShader: `attribute float s;uniform float uTime,uH;varying float k;void main(){vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;k=(.75+.25*sin(uTime*(1.+fract(position.x)*2.)+position.z))*smoothstep(170.,60.,-m.z);gl_PointSize=max(1.6,s*uH/-m.z);}`, fragmentShader: `varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.5,.82,.34)*smoothstep(1.,.0,r)*k,1.);}` })); this.win.frustumCulled = false; scene.add(this.win); }
+    { const [g, P] = city(R); add(new THREE.Mesh(mergeGeometries(g), mat), false); this.lights(P); }
     { // drifts against the parapet
       const g = []; for (let i = 0; i < 34; i++) { const a = R() * TAU, d = RF - .5 - R() * .8, w = 1.2 + R() * 2.2; if (Math.abs(Math.sin(a) * d) < HALF + .4) continue; g.push(cap(w, .8 + R() * .9, Math.sin(a) * d, 0, Math.cos(a) * d, a, .14 + R() * .24)); } add(new THREE.Mesh(mergeGeometries(g), mat)); }
     const sets = [[], [], []]; for (let i = 0; i < 80; i++) { const a = R() * TAU, d = RF - 1 + R() * 1.2, s = .07 + R() * R() * .28; if (Math.abs(Math.sin(a) * d) < HALF) continue; sets[i % 3].push({ x: Math.sin(a) * d, y: s * .3, z: Math.cos(a) * d, s, e: [R() * 6, R() * 6, R() * 6], sx: .8 + R() * .7 }); }
     this.rub = sets.map((s, i) => { const m = add(new THREE.InstancedMesh(rock(i + 41), mat, s.length)), c = new THREE.Color(S), k = m.geometry.attributes.aColor; for (let q = 0; q < k.count; q++) k.setXYZ(q, c.r, c.g, c.b); m.userData.s = s; s.forEach((o, q) => m.setMatrixAt(q, M4(o.x, o.y, o.z, o.e[0], o.e[1], o.e[2], o.s * o.sx, o.s, o.s))); return m; });
     this.sky(); this.dial(); this.mist(); this.halos(); this.snow(); this.smoke(); this.phase = 0; this.t = 0; this.floatK = 0; this.debris = []; this.tw = []; this.gust = 0; this.bolt = 0;
   }
+  /** the windows of the city: [x, y, z, size] for each */
+  lights(P) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 4 < 3), 3)); q.setAttribute('s', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 4 === 3), 1)); this.win = new THREE.Points(q, this.glowM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: G.uTime, uH: { value: 700 } }, vertexShader: `attribute float s;uniform float uTime,uH;varying float k;void main(){vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;k=(.75+.25*sin(uTime*(1.+fract(position.x)*2.)+position.z))*smoothstep(170.,60.,-m.z);gl_PointSize=max(1.6,s*uH/-m.z);}`, fragmentShader: `varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.5,.82,.34)*smoothstep(1.,.0,r)*k,1.);}` })); this.win.frustumCulled = false; this.scene.add(this.win); }
   sky() {
     this.skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uTime: G.uTime, uPhase: G.uPhase, uBolt: { value: 0 }, uRed: { value: 0 } }, vertexShader: `varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}`,
       fragmentShader: `varying vec3 d;uniform float uTime,uPhase,uBolt,uRed;${NOISE}

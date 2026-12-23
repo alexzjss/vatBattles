@@ -2,7 +2,7 @@
 // TRENT_ATTACKS: format of attacks.js with cues, plus breath: [from, to] he fills his lungs for the heavy cut that follows; a heavy blow in that time chokes it.
 // Crossing: the task (names in ritual.js). Its bar is his breath. When his health reaches winAt he calls the Black Dragon, and for now the battle stops there.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { V, clamp, lerp, rand, smooth, yawDir, wrap, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { Wyrm } from '../characters/wyrm.js';
+import { V, clamp, lerp, rand, smooth, yawDir, wrap, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { charlieOf, wyrmOf, saddle, unseat } from './mount.js';
 import { trentClips, TR } from '../anim/trentClips.js';
 const T = () => TUNE.trent, RED = '#ff2a3c', GOLD = '#ffd27a', arc = (r = 3.2, a = 80) => ({ type: 'arc', r, a }), h = (n, t, dmg, o = {}) => ({ t, n, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = { fin: 1, heavy: 1, s: arc(3.5, 70) }, near = (a, stop = 1.95, v = 11) => a.map(([x, y, q]) => [x, y, stop, q || v]);
 
@@ -80,7 +80,7 @@ export class Crossing {
   render(dt) { // in the last phase something black circles the mountain, and passes in front of the moon
     const g = this.g, s = g.state; if (this.staged || s !== 'fight' && s !== 'end' || !this.B.stage || this.B.stage < 2 && this.B.st !== 'phase') return; const W = this.wyrm(); this.wt = (this.wt || 0) + dt; const a = 2.2 + this.wt * .17, r = 62 + Math.sin(a * 2) * 8, y = 27 + Math.sin(this.wt * .4) * 5; W.group.visible = true; W.fly(dt, V(Math.sin(a) * r, y, Math.cos(a) * r), a + Math.PI / 2, { tuck: .9, flap: .8, roll: -18, lift: .1 }, 5, 3.2);
   }
-  wyrm() { if (!this.wy) { const g = this.g; this.wy = g.wyrm ||= new Wyrm(g.scene); this.wy.snap = true; } return this.wy; }
+  wyrm() { if (!this.wy) { const g = this.g; this.wy = wyrmOf(g); this.wy.snap = true; this.wy.ember = 0; } return this.wy; }
 
   // ---- "Henshin, Draco!" ----
   won() { const g = this.g; if (g.over) return; this.et = 0; this.done = {}; this.wt = 0; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.B.clearHaz(); g.clearHazards(); this.B.execReady = false; g.duel.shut?.(); g.audio.music(-1); g.hud.cine(true); this.side = V(this.g.player.pos.x - this.B.pos.x, 0, this.g.player.pos.z - this.B.pos.z).normalize(); }
@@ -99,19 +99,23 @@ export class Crossing {
     }
     for (const [i, a] of [5.7, 6.7, 7.5].entries()) this.once('flap' + i, a, () => { g.audio.noise(.5, .35 + i * .12, 260, 70, { type: 'lowpass', a: .12, wet: .5 }); g.shake(.12 + i * .1); });
     this.once('hush', 6.0, () => g.hud.talk()); this.once('cry', 8.4, () => { this.wy.glow = 1.2; g.audio.roar(); g.audio.tone(120, 46, 1.8, .4, 'sawtooth', { a: .1, wet: .8 }); g.shake(1); g.impact(1, '#ffb0a8', this.wy.at('head')); g.arena.thunder(1); f.ring('#ffd0c8', this.wy.at('head'), .5, 16, .8, { up: true, face: V(0, 0, 1), w: .10 }); }); this.once('name', 10.3, () => g.hud.phaseCard('Henshin, Draco!', 'The Black Dragon'));
-    if (t > 8.4 && t < 10) g.shake(dt * 1.9); this.once('dark', 12.5, () => g.hud.dark(true)); return t > 13.4;
+    if (t > 8.4 && t < 10) g.shake(dt * 1.9);
+    // the hero calls too: Charlie comes in low from behind, he jumps on, and they climb
+    this.once('back', 11.7, () => { g.hud.talk(HEROES[P.id].name, 'Charlie!'); g.audio.noise(1, .4, 180, 900, { Q: 1, a: .6 }); this.sl = charlieOf(g); this.sl.snap = true; });
+    if (this.sl) { const S = this.sl, at = P.pos, path = this.way ||= new THREE.CatmullRomCurve3([V(at.x + 9, 11, 24), V(at.x + 5, 6, 13), V(at.x + 1, 2.7, 5), V(at.x, 2.15, at.z), V(at.x - .5, 4.2, at.z - 7), V(at.x - 2, 11, at.z - 16), V(at.x - 5, 24, at.z - 26)]), u = clamp((t - 11.7) / 3.3), q = path.getPoint(u), d = path.getTangent(u); S.group.visible = true; S.fly(dt, q, Math.atan2(d.x, d.z), { tuck: .6, flap: u > .5 ? 1.5 : .5, lift: .25, pitch: clamp(-d.y * 50, -38, 30), jaw: u > .5 ? .8 : 0, legs: .1 }, 9, 7); if (u > .47) this.once('mount', 0, () => { saddle(P, S); P.fig.ghost(P.pal.a, .4); g.audio.roar(); g.audio.dodge(1); g.shake(.5); f.puff(V(q.x, 0, q.z), '#c9bdb4', 16, 1.6, 6, .5); f.ring('#ffe7ac', V(q.x, 0, q.z), .5, 8, .5, { w: .14 }); }); }
+    this.once('dark', 14.7, () => g.hud.dark(true)); return t > 15.5;
   }
   cam() {
     const t = this.et, B = this.B, P = this.g.player; if (t < 2) return null; const f = yawDir(B.yaw), r = V(f.z, 0, -f.x);
     if (t < 4.75) return { pos: B.pos.clone().addScaledVector(f, 3.6 - (t - 2) * .16).addScaledVector(r, -.9).setY(.75), look: B.pos.clone().setY(1.72), fov: 44, kp: t < 2.3 ? 60 : 5 };
     if (t < 7.35) return { pos: V(1.2, 1.4, 6), look: this.wyrm().pos.clone().multiplyScalar(.9), fov: 56, kp: t < 4.9 ? 60 : 5 };
+    if (t > 11.7) return { pos: V(3.6, 1.4, 7.6), look: this.sl ? this.sl.pos.clone().lerp(V(-.5, 2.2, 0), t < 12.9 ? .75 : .15) : V(0, 2, 0), fov: 60, kp: t < 11.75 ? 60 : 6 };
     return { pos: V(3.4, 1.0, 5.2).lerp(V(2.4, .9, 3.4), smooth(7.4, 11, t)), look: V(-.2, 3.6, -11), fov: 62, kp: t < 7.5 ? 60 : 4 };
   }
-  next() { return null; }
-  card() { return { title: 'The Black Dragon answers', line: 'End of the first part. The fight in the sky is still being built, and the battle will go on from here.', rank: 1 }; }
-  dispose() { this.g.hud.dark(false); if (this.wy) this.wy.group.visible = false; for (const d of [...this.darts]) d.end(); this.g.arena.red = 0; }
+  next() { return { boss: 'wyrm', arena: 'heights', retry: 'Try again from the sky' }; }
+  dispose() { this.g.hud.dark(false); if (this.wy) this.wy.group.visible = false; if (this.sl) this.sl.group.visible = false; unseat(this.g.player); for (const d of [...this.darts]) d.end(); this.g.arena.red = 0; }
 }
 export const TRENT = {
-  battle: 1, task: Crossing, attacks: TRENT_ATTACKS, clips: trentClips, stance: TR, style: { freq: 1.1, stride: .40, lean: 5 }, tune: TUNE.trent, opener: [[], ['step', 'held'], ['hail', 'step']], special: 'hail', fallback: 'lunge', counter: ['surge', 'step', 'exhale'], aura: [1.4, .10, .14], glow: .05, warm: '#ffb8a8', eye: 1.75, arena: 'bridge', blade: 1, storm: 1,
+  battle: 1, then: ['wyrm'], task: Crossing, attacks: TRENT_ATTACKS, clips: trentClips, stance: TR, style: { freq: 1.1, stride: .40, lean: 5 }, tune: TUNE.trent, opener: [[], ['step', 'held'], ['hail', 'step']], special: 'hail', fallback: 'lunge', counter: ['surge', 'step', 'exhale'], aura: [1.4, .10, .14], glow: .05, warm: '#ffb8a8', eye: 1.75, arena: 'bridge', blade: 1, storm: 1,
   title: 'Battle of the Dragons', vs: '#4a0a14', phases: [['On the bridge, in the snow', 'Trent'], ['His breath quickens', 'Red Thunder'], ['Something circles above', 'The Black Shadow']], win: ['', ''], lose: ['The bridge is his', ['Listen to the helmet. A long breath means the heavy cut comes next: strike him hard while he draws it, or parry the cut.', 'Arrows glint gold before they leave. A parry sends them back to him.', 'When arrows surround you, stay calm: they leave one at a time, and each can be parried.']],
 };

@@ -116,6 +116,7 @@ float e=1.-smoothstep(.018,.026,d),m=1.-smoothstep(.085,.095,d);vec3 c=mix(b*.16
 }
 PAL.ritual = PAL.omega; // the same man
 PAL.trent = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; // the thunder of White Thunder, gone red
+PAL.wyrm = { a: '#ff3a24', b: '#6a0a12', hot: '#ffd9a8', style: 1 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 };
 PAL.crono = { ...PAL.cronos }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };
 PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
