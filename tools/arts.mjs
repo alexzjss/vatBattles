@@ -37,7 +37,7 @@ export default async ({ p, step, shot, S }) => {
     await run('chute', 110, [...mod('chute'), seen(90, 'P.sick===1&&P.hp<100&&P.hp>98', 'sick')], ['P:art:chute', 'sick', 'B:blown'], 2.4, { pics: [18, 28, 33, 40] }); await run('suplex', 130, [...mod('suplex'), seen(100, 'P.sick===1&&B.alt===0', 'sick')], ['P:suplex', 'B:held', 'B:down', 'sick'], 2, { pics: [24, 38, 46, 54, 62] });
     await run('esquivaD', 60, [[0, '0,1'], ...mod('esquivaD'), seen(14, 'P.receive({kind:"r",dmg:20,src:B.pos})==="none"', 'untouched'), seen(50, 'P.pos.z<B.pos.z&&P.sick===1', 'behind')], ['P:passo', 'untouched', 'behind'], 3, { pics: [12, 18, 28] });
     await run('sickMax', 90, [[1, '!P.sick=4;P.sickT=8;P.hp=5.01'], ...mod('chute'), seen(80, 'P.sick===5&&P.hp>=5', 'floor')], ['floor'], 2.4);
-    await run('incons', 130, [...mod('incons'), seen(60, 'P.on("incons")&&P.boost(B)===1.4', 'strong'), [70, L]], ['P:cast', 'strong'], 2, { pics: [30, 66, 80] });
+    await run('incons', 130, [...mod('incons'), seen(60, 'P.on("incons")&&P.boost(B)===1.3', 'strong'), [70, L]], ['P:cast', 'strong'], 2, { pics: [30, 66, 80] });
     await run('clareza', 90, [...mod('clareza'), seen(40, 'P.on("clareza")', 'on'), [50, '!if(P.receive({kind:"r",dmg:20,src:B.pos,boss:1})==="dodge")__seen.add("slip")'], seen(80, 'P.hp===100', 'whole')], ['on', 'slip', 'whole'], 3, { pics: [10, 54] });
   }
   if (id === 'mikhail') {

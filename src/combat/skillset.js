@@ -1,5 +1,5 @@
 // The cards, as data. src/combat/skills.js runs them; gear.js says who may equip which.
-//   cost: energy   note: shown on the equipment screen   icon: ui/icons.js   quick: a defence, may cut a swing short like a dodge or a parry
+//   cost: aura   note: shown on the equipment screen   icon: ui/icons.js   quick: a defence, may cut a swing short like a dodge or a parry
 //   form: only while that form lasts   with: heroes who must stand in the team
 //   sick: stages of Doença it adds to the user   time + clip, at, end: a buff   dist, gone...: a step   art: a blow, same format as arts.js
 import { V, yawDir, rand, clamp, lerp } from '../core/math.js';
@@ -69,12 +69,12 @@ export const SKILLS = {
   // run, haste: multipliers on running and attack speed; tire: what a dodge costs; regen: stamina recovery
   manto: { name: 'Manto da Tempestade', icon: 'mantle', cost: 35, time: 14, clip: 'mantle', at: .3, end: .55, run: 1.3, haste: 1.12, tire: .6, regen: 1.4, note: 'Faster running and attacks, cheaper dodges' },
   // gone: when the body turns to lightning and back; safe: untouchable until here; next: when he may act again
-  passo: { name: 'Passo Trovejante', icon: 'bolt', quick: 1, cost: 14, time: .42, dist: 5.6, gone: [.05, .25], hide: 1, safe: .33, next: .3, note: 'Vanish and reappear in any direction, untouchable' },
+  passo: { name: 'Passo Trovejante', icon: 'bolt', quick: 1, cost: 18, time: .42, dist: 5.6, gone: [.05, .25], hide: 1, safe: .33, next: .3, note: 'Vanish and reappear in any direction, untouchable' },
   // reflex: multiplies how long a dodge is untouchable and how early a slip counts
   cintila: { name: 'Cintilação', icon: 'spark', cost: 25, time: 12, clip: 'tense', at: .3, end: .5, reflex: 1.6, note: 'Reflexes: dodges stay untouchable for longer' },
   // window: how long the press absorbs; each blow taken in adds `store` to the next lightning special, up to max blows
   absorve: { name: 'Absorver Carga', icon: 'absorb', quick: 1, cost: 0, cool: 3, window: .3, store: .35, max: 3, note: 'A parry that stores the blow for the next special. Takes in even unblockable lightning' },
-  dual: { name: 'Soco da Dualidade', icon: 'fists', cost: 50, with: ['shinkai', 'thomas'], note: 'Shinkai and Thomas strike together. Both must be in the team',
+  dual: { name: 'Soco da Dualidade', icon: 'fists', cost: 55, with: ['shinkai', 'thomas'], note: 'Shinkai and Thomas strike together. Both must be in the team',
     art: { special: 1, clip: 'dualPunch', reach: 0, cancel: .92, inv: [.2, .56], rushIn: [.24, .5, 26, 1.7], hits: [{ t: .5, dmg: 280, post: 26, react: 'blast', heavy: 1, range: 3.6, hs: .2 }],
       ev: [[0, (P, g) => g.duel.pair(SKILLS.dual.with.find(k => k !== P.id))], [.24, (P, g, B, f) => { f.dustRing(P.pos, 3); f.speedLines(P.chest(), yawDir(P.yaw), P.pal.a, 14); g.audio.dodge(1); }],
         [.49, (P, g, B, f) => { const d = yawDir(P.yaw), s = side(d), q = P.pos.clone().setY(1.3).addScaledVector(d, 1.3), pals = [P.pal, g.duel.p?.pal || P.pal]; pals.forEach((pal, i) => { const o = q.clone().addScaledVector(s, i ? .45 : -.45), r = f.ray(pal), b = o.clone().addScaledVector(d, 9); r.life(.4, k => r.set(o, b, .5 * (1 - k * k), 1)); f.burst(o, pal, 1.8); for (let n = 0; n < 3; n++) f.ring(pal.a, o.clone().addScaledVector(d, n * 1.4), .3, 2.6 - n * .5, .35, { up: true, face: d, w: .2 }); }); f.crack(q.clone().setY(0), 5, 6, P.pal.a); f.chunks(q.clone().setY(0), 26, 12); lights.flash(q, '#ffffff', 22, .5, 2); g.audio.boom(1.4); g.shake(.8); g.impact(1, '#ffffff'); g.fov(10); }]] } },
@@ -82,30 +82,30 @@ export const SKILLS = {
     art: { special: 1, clip: 'kame', reach: 0, cancel: 1.3, bare: 1, hits: ticks(.70, 1.08, 4, 24, { dmg: 80, post: 14, react: 'blast' }).map(h => ({ ...h, range: 18, line: 1.5 })),
       tick: (P, k, f) => { if (k < .68) gather(P, k, f); else kame(P, k, f); },
       ev: [[0, (P, g) => { P.dropProp(); g.audio.noise(.75, .35, 300, 3400, { Q: 1.2, a: .55 }); g.audio.tone(160, 900, .65, .2, 'sawtooth', { a: .4 }); }], [.68, (P, g, B, f) => { P.dropProp(); const d = yawDir(P.yaw), p = hand(P).addScaledVector(d, .3); f.burst(p, P.pal, .8); for (let i = 0; i < 3; i++) f.ring(i ? P.pal.a : '#ffffff', p, .3, 2.6 + i * 1.3, .28 + i * .07, { up: true, face: d, w: .2 }); f.dustRing(P.pos, 3.6); f.crack(P.pos, 2.6, 5, P.pal.a); g.audio.zap(1.5); g.audio.boom(1.3); g.shake(.7); g.impact(.9, P.pal.hot); g.fov(8); lights.flash(p, P.pal.a, 12, .5, 1.6); }]] } },
-  azrael: { name: 'Azrael', icon: 'wing', form: 'dourada', cost: 55, note: 'A blade of golden energy: six cuts in a blur',
+  azrael: { name: 'Azrael', icon: 'wing', form: 'dourada', cost: 55, note: 'A blade of golden aura: six cuts in a blur',
     art: { special: 1, clip: 'azraelCuts', reach: 0, cancel: 1.4, inv: [.3, 1.24], rushIn: [.1, .36, 28, 1.9], hits: SIX.map((t, i) => ({ t, dmg: i === 5 ? 130 : 28, post: i === 5 ? 24 : 3, react: i === 5 ? 'blast' : 'light', heavy: i === 5, range: 4.4, hs: i === 5 ? .2 : .045 })),
       ev: [[0, (P, g, B, f) => { g.audio.zap(.9); g.audio.tone(300, 1400, .3, .2, 'sawtooth'); f.ring(P.pal.a, P.chest(), 2.2, .2, .3, { up: true, face: yawDir(P.yaw), w: .16 }); }], ...SIX.map((_, i) => slash(i))] } },
 
   // ---- Thomas ----
-  chute: { name: 'Chute Doentio', icon: 'boot', cost: 20, sick: 1, note: 'A brutal kick. Adds a stage of Doença',
-    art: { special: 1, clip: 'sickKick', reach: 3.6, cancel: .8, pal: SICK, hits: [{ t: .42, dmg: 165, post: 20, react: 'blast', heavy: 1, range: 3, hs: .15 }],
+  chute: { name: 'Chute Doentio', icon: 'boot', cost: 32, sick: 1, note: 'A brutal kick. Adds a stage of Doença',
+    art: { special: 1, clip: 'sickKick', reach: 3.6, cancel: .8, pal: SICK, hits: [{ t: .42, dmg: 150, post: 16, react: 'blast', heavy: 1, range: 3, hs: .15 }],
       ev: [[.1, (P, g, B, f) => { f.puff(P.pos, '#8f2140', 5, .4, 2.4, .4, .5); g.audio.noise(.3, .3, 200, 1400, { Q: 1 }); }], [.38, (P, g, B, f) => { f.arc(SICK, P.at(1.25), P.yaw, .35, 2.8, .3); f.arc(SICK, P.at(1.2), P.yaw, .2, 2.3, .24); f.speedLines(P.chest(), side(yawDir(P.yaw)), SICK.a, 10); g.audio.punch(); g.shake(.35); }]] } },
-  suplex: { name: 'Suplex', icon: 'throw', cost: 15, sick: 1, note: 'Seizes him and drives him into the ground. Adds a stage of Doença', art: { special: 1, clip: 'grab', hits: [], cancel: .7, reach: 3, grab: 'suplex', pal: SICK } },
-  esquivaD: { name: 'Esquiva Doentia', icon: 'dash', quick: 1, cost: 6, sick: 1, time: .44, dist: 6.4, gone: [.04, .26], safe: .32, next: .32, note: 'A poisoned leap, very fast. Adds a stage of Doença' },
+  suplex: { name: 'Suplex', icon: 'throw', cost: 28, sick: 1, note: 'Seizes him and drives him into the ground. Adds a stage of Doença', art: { special: 1, clip: 'grab', hits: [], cancel: .7, reach: 3, grab: 'suplex', pal: SICK } },
+  esquivaD: { name: 'Esquiva Doentia', icon: 'dash', quick: 1, cost: 12, sick: 1, time: .44, dist: 6.4, gone: [.04, .26], safe: .32, next: .32, note: 'A poisoned leap, very fast. Adds a stage of Doença' },
   // dmg: every blow. The world goes grey and only his foe's aura shows
-  incons: { name: 'Inconsciência', icon: 'shut', cost: 45, time: 12, clip: 'letGo', at: .5, end: .7, dmg: 1.4, note: 'Lets go of his senses: far stronger blows, only his foe\'s aura keeps its colour' },
+  incons: { name: 'Inconsciência', icon: 'shut', cost: 45, time: 12, clip: 'letGo', at: .5, end: .7, dmg: 1.3, note: 'Lets go of his senses: far stronger blows, only his foe\'s aura keeps its colour' },
   // window: parry window; gap: damage while the foe is attacking; also slips the first blow that would land
   clareza: { name: 'Clareza', icon: 'eye', cost: 30, time: 12, clip: 'sense', at: .42, end: .6, window: 1.5, gap: 1.35, note: 'Reads his foe: easier parries, stronger counters, slips the first blow by itself' },
 
   // ---- Mikhail ----
-  corrente: { name: 'Corrente de Vento', icon: 'gust', cost: 20, note: 'A spin that throws a whirlwind, carrying him away',
+  corrente: { name: 'Corrente de Vento', icon: 'gust', cost: 28, note: 'A spin that throws a whirlwind, carrying him away',
     art: { special: 1, clip: 'gale', reach: 0, cancel: .72, hits: [], ev: [[.34, gale]] } },
-  tentaculo: { name: 'Tentáculo de Vento', icon: 'whip', cost: 25, note: 'Three lashes of wind up to 4 metres away',
+  tentaculo: { name: 'Tentáculo de Vento', icon: 'whip', cost: 30, note: 'Three lashes of wind up to 4 metres away',
     art: { special: 1, clip: 'whip', reach: 1.4, cancel: 1.04, hits: [.32, .56, .84].map((t, i) => ({ t, dmg: 38 + i * 8, post: 6, react: i < 2 ? 'light' : 'break', heavy: i > 1, range: 4.2 })),
       ev: [.3, .54, .82].map((t, i) => [t, (P, g, B, f) => { const c = P.at(1.1 + i * .15); for (let q = 0; q < 4; q++) f.arc({ ...P.pal, style: q % 2 ? 2 : 0 }, c.clone().setY(c.y - q * .1), P.yaw, [.28, -.4, 1][i] + q * .05, 4.6 - q * .45, .4 + q * .06, i % 2 ? -1 : 1); const e = P.at(1.2).addScaledVector(yawDir(P.yaw), 2.6); f.ring(P.pal.a, e, .2, 1.8, .3, { up: true, face: yawDir(P.yaw), w: .2 }); f.sparks(e, P.pal.a, 12, 9); g.audio.noise(.3, .35, 700, 3600, { Q: 2 }); g.shake(.14); }]) } },
   wakazeG: { name: 'Wakaze: Estilo Criogênico', icon: 'frost', cost: 45, note: 'A freezing sphere lobbed high: it bursts over him, shatters and slows',
     art: { special: 1, clip: 'lob', reach: 0, cancel: .8, pal: ICE, hits: [], tick: (P, k, f) => { if (k > .06 && k < .46) { P.prop ||= f.orb(P.pal); P.prop.set(hand(P), .2 + k, 1); if (Math.random() < .3) f.glass(hand(P), ICE, 1, 2); } else P.dropProp(); }, ev: [[.02, (P, g) => g.audio.noise(.6, .3, 400, 2800, { Q: 1.2, a: .3 })], [.46, lob]] } },
-  canhao: { name: 'Canhão de Aura', icon: 'shotorb', cost: 35, note: 'A sphere of energy fired from afar',
+  canhao: { name: 'Canhão de Aura', icon: 'shotorb', cost: 35, note: 'A sphere of aura fired from afar',
     art: { special: 1, clip: 'shot', reach: 0, cancel: .74, hits: [], tick: (P, k, f) => { if (k < .4) { P.prop ||= f.orb(P.pal); P.prop.set(hand(P), .2 + k * 1.8, 1); } else P.dropProp(); },
       ev: [[.4, (P, g, B, f) => { const d = yawDir(P.yaw), p = hand(P).addScaledVector(d, .5), o = f.orb(P.pal); let t = 0; f.ring(P.pal.a, p, .2, 2.6, .3, { up: true, face: d, w: .2 }); g.audio.wave(); g.audio.boom(.5); g.shake(.25); P.vel.addScaledVector(d, -5);
         g.addHaz({ friendly: 1, step: dt => { t += dt; const w = B.pos.clone().sub(p).setY(0).normalize(); d.lerp(w, 2 * dt).normalize(); p.addScaledVector(d, 23 * dt); p.y = 1.2; o.set(p, 1.05, 1); if (Math.random() < .3) f.speedLines(p, d, P.pal.a, 1); if (B.hittable && Math.hypot(B.pos.x - p.x, B.pos.z - p.z) < 1.4) { f.burst(p, P.pal, 1.9); f.ring(P.pal.a, p, .3, 4.4, .4, { up: true, face: d, w: .2 }); f.dustRing(p.clone().setY(0), 3); g.audio.boom(1); g.impact(.4, P.pal.hot); P.strike(130, 14, { heavy: 1, range: 99, hs: .1 }); B.react('break', d); return false; } return t < 1.6 && Math.hypot(p.x, p.z) < g.arenaR; }, end: () => o.end() }); }]] } },

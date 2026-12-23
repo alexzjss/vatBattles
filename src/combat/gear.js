@@ -1,15 +1,15 @@
 // What a hero can carry into a duel: three skills, one ultimate, one main weapon and up to three accessories. The same slots and buttons for everyone.
 // The cards come from skillset.js. way: one of the specials that belong to the hero (arts.js).
 // A weapon brings its style with it: moves names an entry of MOVES (tuning.js) and a set of clips (anim/playerClips.js); prop is its body (characters/props.js), or none for the one in his model.
-// Items: name, cost (energy), text (one line for the menu), icon (ui/icons.js). Numbers of each effect sit here too.
+// Items: name, cost (aura), text (one line for the menu), icon (ui/icons.js). Numbers of each effect sit here too.
 import { SKILLS, FORMS } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
-const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 40, way, icon, text });
+const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 35, way, icon, text });
 export const ITEMS = {
   ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, quick: S.quick, icon: S.icon, text: S.note + '.' }])),
   hound: { kind: 'skills', name: 'Passo do Cão-de-Caça', cost: 25, quick: 1, icon: 'hound', text: 'Melt into shadow, pass through any attack, even red ones, and come out behind him. Hold back to slip away instead. Pass through a blow and your next light attack is a riposte.' },
   dandelion: { kind: 'skills', name: 'Dente-de-Leão', cost: 40, icon: 'seed', text: 'Wind wraps his weapon, or his fists, for 12 seconds: faster blows, faster feet, heavier hits.', time: 12, rate: 1.15, dmg: 1.2, run: 1.15 },
-  windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 30, icon: 'blade', text: 'Throw a crescent of wind that follows him across the arena.', dmg: 92, post: 9, speed: 27 },
-  wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Gather a sphere of wind in the palm and charge. If it lands, nothing is left standing. If he slips away, half the energy is lost.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
+  windblade: { kind: 'skills', name: 'Lâmina de Vento', cost: 25, icon: 'blade', text: 'Throw a crescent of wind that follows him across the arena.', dmg: 92, post: 9, speed: 27 },
+  wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Gather a sphere of wind in the palm and charge. If it lands, nothing is left standing. If he slips away, half the aura is lost.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
   // ---- Shinkai's own specials ----
   step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn: lightning strikes all around.'), lance: way('range', 'Raijin Lance', 'ray', 'A straight bolt from the point of his weapon, or his fist, at any distance.'),
   thousand: { kind: 'ult', name: 'Thousandfold Thunder', cost: 100, icon: 'blade', text: 'A storm of cuts too fast to see, closed by one bolt.' },
