@@ -5,8 +5,8 @@ import { TUNE } from './tuning.js';
 import { ARTS, RULES as R, SLOTS } from './arts.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'drop', 'wakaze']);
-export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'drop']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'drop', 'wakaze', 'plunge']);
+export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'drop', 'plunge']);
 export const Techniques = {
   resetArts() { this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = this.awake > 0 ? R.awake.rate : 1; return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },

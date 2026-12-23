@@ -53,6 +53,22 @@ Em `TUNE.omega`:
 | `rift` | raio 2.3, atraso 0.72 s, dano 17 | Vidro sob os pés |
 | `lane` | largura 1.5, atraso 0.82 s, dano 16 | Cortes que cruzam a sala |
 
+## Ritual of Ouroboros
+
+Em `TUNE.ritual`. A vida e as fases usam os mesmos campos de Ômega.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `fill.held`, `free`, `chant` | 1/95, 1/58, 1/16 | Quanto da barra enche por segundo: sob ataque, sozinho e conjurando |
+| `calm` | 2,5 s | Tempo sem apanhar até contar como sozinho |
+| `push` | 1/70000 | Barra perdida por ponto de dano |
+| `snap` | 0,06 | Barra perdida quando o canto quebra |
+| `poise` | 40 | Dano leve somado que quebra o canto; um golpe pesado quebra na hora |
+| `book` | 4,5 a 7 s | Pausa entre as serpentes que o livro solta sozinho, da segunda fase em diante |
+| `serpent` | 11 m/s, dano 11 | Velocidade, dano e quanto a serpente curva (`turn`, por `turnFor` segundos) |
+| `diff` | 0,4 | Quanto da dificuldade chega à barra |
+| `fall` | 12 | Vida perdida na queda |
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Slash. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.

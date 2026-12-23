@@ -57,6 +57,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Duel | 1 | 1 |
 | Team Battle | até 3: os reservas ajudam como parceiros e entram quando o atual cai | até 3, em sequência |
 | Boss Rush | até 3 | todos, com a vida mantida e 40 pontos de descanso entre lutas |
+| Ritual of Ouroboros | até 3 | Ômega no topo de uma torre no céu, contra o relógio (parte 1 de 3) |
 | Training | 1, não cai e a energia volta sozinha | 1, parado ou lutando (muda na pausa) |
 
 O caminho é título, menu, modo, personagens, equipamentos, luta. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
@@ -116,6 +117,17 @@ Cada personagem é medido na própria malha (`src/characters/body.js`) e vira 12
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Slash. Ele se rende |
 
+### Ritual of Ouroboros
+
+Ômega volta para completar uma invocação. Embaixo da vida dele há a barra do ritual, e a serpente desenhada no chão se fecha junto com ela.
+
+- Bater em Ômega segura a barra; derrubado, ele não conjura. Sozinho por 2,5 s, ele acelera.
+- Quando ele conjura no círculo, a barra dispara. Um golpe pesado, ou alguns leves, quebra o canto.
+- O livro verde solta serpentes. Aparar uma manda ela de volta.
+- A borda é aberta: correr não derruba, mas esquivar ou apanhar perto dela sim. As pedras em pé seguram.
+
+A luta sai do topo de três jeitos: barra cheia, queda ou Ômega a 30%. O interior da torre e a fuga ainda não existem, então os três terminam numa tela que diz isso.
+
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
 ## Estrutura
@@ -144,7 +156,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes.
+`TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, e `PACE=24` faz o robô atacar menos.
 
 ## Créditos
 

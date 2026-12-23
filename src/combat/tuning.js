@@ -17,6 +17,9 @@ export const TUNE = {
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.5, tell: .44 },
   // Omega: one bar instead of three. The duel is won when it drops to winAt (0.3 = 30%). steps: bar levels where he changes phase.
   omega: { hp: 11000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, rate: [1.06, 1.14, 1.22], gap: [[.5, .85], [.32, .6], [.16, .4]], brokenFor: 3.6, tell: .38, rift: { r: 2.3, delay: .72, dmg: 17 }, lane: { w: 1.5, delay: .82, dmg: 16 } },
+  // Ritual of Ouroboros. fill: how much of the bar fills per second while he is being hit (held), left alone for `calm` seconds (free) and chanting. push: bar lost per point of damage. snap: lost when a chant breaks,
+  // which takes a heavy blow or `poise` damage. book: seconds between the serpents it sends by itself. diff: how much of the difficulty reaches the bar. fall: health lost going over the rim.
+  ritual: { hp: 9000, winAt: .3, steps: [.78, .54], postureDecay: 2.6, strikePosture: .42, fill: { held: 1 / 95, free: 1 / 58, chant: 1 / 16 }, calm: 2.5, push: 1 / 70000, snap: .06, poise: 40, book: [4.5, 7], diff: .4, fall: 12, serpent: { v: 11, dmg: 11, turn: 1.15, turnFor: 1.2 } },
   // White Thunder: one bar per phase, first on foot, then on the dragon. He yields at the end.
   trovao: { phaseHp: [4700, 5600], postureDecay: 2.4, strikePosture: .44, rate: [1.05, 1.1], gap: [[.45, .8], [.4, .7]], brokenFor: 3.8, tell: .42, rift: { r: 2.1, delay: .78, dmg: 16 }, lane: { w: 1.6, delay: .85, dmg: 16 }, dive: { w: 2.6, delay: 1.05, dmg: 20 }, bolt: { w: 1.5, delay: .62, dmg: 16 } },
   // hold: attack poses are held like drawn frames (0 = fully smooth); running and idling are always smooth.

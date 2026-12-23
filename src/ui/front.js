@@ -2,14 +2,15 @@
 import './front.css';
 import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art } from '../characters/roster.js'; import { panel, inward } from './equip.js';
 const $ = s => document.querySelector(s);
-/** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order. */
+/** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 export const MODES = {
   duel: { name: 'Duel', text: 'One hero against one boss.', art: 'shinkai', foe: 'cronos' },
   team: { name: 'Team Battle', text: 'Take up to three heroes. Partners assist you, and the next one steps in when one falls. Choose up to three opponents.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
   rush: { name: 'Boss Rush', text: 'Every boss in a row with one team. Health carries over, with a short rest between fights.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
+  ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends, and mind the edge.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   training: { name: 'Training', text: 'Nobody falls and energy refills. Choose whether the opponent fights back.', art: 'shinkai', foe: 'omega' },
 };
-const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel' };
+const PLACE = { courtyard: 'Ruined courtyard', bunker: 'Invaded bunker', babel: 'Top of the Tower of Babel', spire: 'Top of a tower adrift in the night sky' };
 const MOVES = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['skill', 'Special, add a direction'], ['slots', 'Equipped skills, for heroes who have them'], ['aim', 'Aim, with a rifle equipped'], ['grab', 'Grab'], ['charge', 'Charge energy, hold'], ['ult', 'Ultimate, full energy'], ['awaken', 'Awaken'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
 export class Front {
   constructor(g) {
@@ -20,6 +21,8 @@ export class Front {
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b); });
   }
   get open() { return this.g.state === 'title' || this.g.state === 'select'; }
+  /** opponents that nobody picks */
+  get fixed() { const f = this.mode.foes; return f === 'all' ? Object.keys(BOSSES).filter(k => BOSSES[k].name && !BOSSES[k].battle) : Array.isArray(f) ? f : null; }
   get mode() { return MODES[this.g.setup.mode]; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load'; return { hero: f, boss: f && !(state === 'select' && this.at === 'equip') }; }
@@ -28,7 +31,7 @@ export class Front {
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = [['mode', 'Battle'], ['training', 'Training'], ['controls', 'Controls'], ['options', 'Options']].map(([k, n]) => `<button data-go="${k}">${n}</button>`).join('');
-    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
+    if (at === 'mode') $('#modes').innerHTML = ['duel', 'team', 'rush', 'ritual'].map(k => { const m = MODES[k]; return `<button data-mode="${k}" style="--c:${PAL[m.art].b};--d:${BOSSES[m.foe].vs}"><i><img src="${art(m.art)}" alt=""></i><i><img src="${art(m.foe)}" alt=""></i><b>${m.name}</b><span>${m.text}</span></button>`; }).join('');
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.drawControls(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || S.querySelector('.pri') || S.querySelector('button'); this.focus(at === 'options' ? null : to, 1);
   }
@@ -51,7 +54,7 @@ export class Front {
   }
   cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'training' ? 'menu' : 'mode'); } else this.go('menu');
   }
   press(b) {
@@ -60,7 +63,7 @@ export class Front {
   }
 
   // ---- characters: first our side, then theirs ----
-  chars() { const S = this.g.setup, M = this.mode; this.side = 0; this.who = 0; if (M.team) S.team = []; if (M.foes) S.foes = M.foes === 'all' ? Object.keys(BOSSES).filter(k => BOSSES[k].name) : []; this.view = { hero: this.g.heroId, boss: M.foes === 'all' ? S.foes[0] : this.g.bossId }; this.drawChars(); }
+  chars() { const S = this.g.setup, M = this.mode; this.side = 0; this.who = 0; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : []; this.view = { hero: this.g.heroId, boss: F ? S.foes[0] : BOSSES[this.g.bossId].fig || this.g.bossId }; this.drawChars(); }
   get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
   get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
   look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
@@ -68,10 +71,10 @@ export class Front {
     this.look(id); const S = this.g.setup, k = this.side ? 'foes' : 'team'; if (this.max === 1) { S[k] = [id]; return this.next(); }
     const L = S[k]; if (L.includes(id)) L.splice(L.indexOf(id), 1); else if (L.length < this.max) L.push(id); this.drawPicks(); if (L.length === this.max || L.length === $('#cards').children.length) this.focus($('#next'), 1);
   }
-  next() { if (!this.picks.length) return; if (!this.side && this.mode.foes !== 'all') { this.side = 1; this.drawChars(); } else { this.who = 0; this.go('equip'); } }
+  next() { if (!this.picks.length) return; if (!this.side && !this.fixed) { this.side = 1; this.drawChars(); } else { this.who = 0; this.go('equip'); } }
   drawChars() {
     const T = this.side ? BOSSES : HEROES, many = this.max > 1; this.at = 'chars'; $('#ch').textContent = this.side ? many ? 'Choose opponents' : 'Choose your opponent' : many ? 'Choose your team' : 'Choose your fighter'; $('#cs').textContent = `${this.mode.name}${many ? `, up to ${this.max}. The first one picked fights first.` : ''}`;
-    $('#cards').innerHTML = Object.keys(T).filter(k => T[k].name).map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${art(k)}" alt=""><b>${T[k].name}</b><u></u></button>`).join(''); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
+    $('#cards').innerHTML = Object.keys(T).filter(k => T[k].name && !T[k].battle).map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${art(k)}" alt=""><b>${T[k].name}</b><u></u></button>`).join(''); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
   }
   drawDiff() { $('#diff').innerHTML = Object.keys(DIFF).map(k => `<button data-diff="${k}" class="${k === this.g.diffName ? 's' : ''}">${k}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
   drawSides() {
@@ -81,7 +84,7 @@ export class Front {
   }
   drawPicks() {
     const S = this.g.setup, M = this.mode, row = (el, ids, n, T) => { el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<span class="${ids[i] ? 'on' : ''}">${ids[i] ? `<img src="${art(ids[i])}" alt="${T[ids[i]].name}">` : i + 1}</span>`).join('') : ''; };
-    row($('#tl'), S.team, M.team || 1, HEROES); row($('#tr'), S.foes, M.foes === 'all' ? S.foes.length : M.foes || 1, BOSSES); const L = this.picks; document.querySelectorAll('#cards .card').forEach(c => { const i = this.max > 1 ? L.indexOf(c.dataset.pick) : -1; c.classList.toggle('in', i >= 0); c.lastChild.textContent = i >= 0 ? i + 1 : ''; }); $('#next').disabled = !L.length;
+    row($('#tl'), S.team, M.team || 1, HEROES); row($('#tr'), S.foes, this.fixed ? S.foes.length : M.foes || 1, BOSSES); const L = this.picks; document.querySelectorAll('#cards .card').forEach(c => { const i = this.max > 1 ? L.indexOf(c.dataset.pick) : -1; c.classList.toggle('in', i >= 0); c.lastChild.textContent = i >= 0 ? i + 1 : ''; }); $('#next').disabled = !L.length;
   }
 
   // ---- equipment ----

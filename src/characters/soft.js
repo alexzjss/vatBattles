@@ -29,7 +29,7 @@ export class Soft {
       if (it !== 1) for (let q = 0; q < near.length; q += 3) { const k = near[q] * 3, c = caps[near[q + 1]], A = c.A, B = c.B, x = p[k] - A[0], y = p[k + 1] - A[1], z = p[k + 2] - A[2], t = clamp((x * B[0] + y * B[1] + z * B[2]) / c.l2), X = x - B[0] * t, Y = y - B[1] * t, Z = z - B[2] * t, d2 = X * X + Y * Y + Z * Z, r = near[q + 2] * this.rig.scale; if (d2 < r * r && d2 > 1e-9) { const m = r / Math.sqrt(d2) - 1; p[k] += X * m; p[k + 1] += Y * m; p[k + 2] += Z * m; } }
       this.outside();
     }
-    for (let i = 0; i < n; i++) { const k = i * 3, r = C.reach * S[i], x = p[k] - T[k], y = p[k + 1] - T[k + 1], z = p[k + 2] - T[k + 2], d = Math.hypot(x, y, z); if (d > r) { const f = r / (d || 1); p[k] = T[k] + x * f; p[k + 1] = T[k + 1] + y * f; p[k + 2] = T[k + 2] + z * f; } if (p[k + 1] < .02) p[k + 1] = .02; }
+    for (let i = 0; i < n; i++) { const k = i * 3, r = C.reach * S[i], x = p[k] - T[k], y = p[k + 1] - T[k + 1], z = p[k + 2] - T[k + 2], d = Math.hypot(x, y, z); if (d > r) { const f = r / (d || 1); p[k] = T[k] + x * f; p[k + 1] = T[k + 1] + y * f; p[k + 2] = T[k + 2] + z * f; } if (p[k + 1] < .02 && !this.rig.adrift) p[k + 1] = .02; }
   }
   reset() { this.last = null; }
   update(dt) {

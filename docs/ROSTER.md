@@ -35,3 +35,13 @@ O estilo também decide a habilidade e o elemento: hoje `katana` é raio, `spear
 Com `hp` e `winAt` no ajuste, o chefe usa uma barra só e a luta termina naquele nível. Sem eles, usa `phaseHp`, uma barra por fase. O número de fases é o de entradas em `phases`; `w`, `rate`, `gap` e `opener` precisam de um valor para cada uma. Com `spared: 1` o chefe se rende em vez de morrer.
 
 Montaria: `beast` liga o dragão (`src/characters/dragon.js`) e `rideFrom` diz em que fase ele chega. Golpes com `foot: 1` tiram o chefe da sela enquanto o dragão ataca do alto. Veja `src/combat/trovao.js`.
+
+## Batalha fixa
+
+Um encontro com regras próprias, fora das listas de chefes. O exemplo é `ritual`:
+
+1. Registro em `src/combat/bosses.js` com `battle: 1` e `fig`, o id do lutador que empresta modelo, nome e retrato. Cor em `PAL`.
+2. Modo em `MODES` (`src/ui/front.js`) com `foes: ['<id>']`, e o nome no cartão de modos em `go()`.
+3. `task`: uma classe com o objetivo além da vida do chefe e as saídas da luta. O cabeçalho de `src/combat/ritual.js` lista os métodos que o jogo chama. A barra aparece sozinha embaixo da vida do chefe.
+
+Um cenário com `open`, `R` (raio da luta), `rim` (onde o piso acaba) e `wall(ângulo)` tem borda aberta: o herói pode cair e o jogo chama `task.fell()`. O exemplo é `src/world/spire.js`.
