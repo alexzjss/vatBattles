@@ -3,7 +3,7 @@
 // What belongs to a hero and not to his weapon is at the end, in OWN.
 import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js'; import { HERO } from './heroPoses.js';
 /** which blow of the string opens from a run: the longest one */
-export const RUN = { drill: 'l1', hatchet: 'l1', sambo: 'l2' };
+export const RUN = { drill: 'l1', hatchet: 'l1', maul: 'l1', sambo: 'l2' };
 /** string existing cuts into one clip, each landing exactly at its time: [name, time, wind-up length, pose override] */
 export function chain(P, S, list, rest = .4, end) {
   const first = clip(S, [K(0, {}), K(1, {})]).K[0], out = []; let last = -1;
@@ -19,6 +19,8 @@ export function chain(P, S, list, rest = .4, end) {
 const AIR = { h: [0, .9, .04], LF: [.14, .20, .20, 0, 26], RF: [-.14, .10, -.26, 0, 52] }, AIR2 = { h: [0, .9, .04], LF: [.14, .08, -.22, 0, 50], RF: [-.14, .24, .18, 0, 22] };
 /** poses every style shares: the free hand grabs, the weapon rests out of the way */
 const REST = { katana: { R: [-.42, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, sword: { R: [-.44, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, rapier: { R: [-.44, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, hatchet: { R: [-.42, 1.02, .06], w: [-.34, .80, -.20], e: [0, 0, 1] },
+  // the maul rides on the shoulder
+  maul: { R: [-.34, 1.16, .16], w: [-.16, .80, -.58], e: [0, .5, .86] },
   // the drill is always carried level: anywhere else it would be in the ground
   drill: { R: [-.36, 1.10, .14], w: [-.20, .22, .95] }, bare: { R: [-.30, 1.14, .18], Rg: [.4, .9, 0], fR: 1 } };
 export const restOf = (mv, S) => REST[mv] || (S.arm ? REST.sword : REST.bare);
@@ -154,6 +156,12 @@ export function artClips(mv, S, P, who) {
     suplex: c([K(0, { ...rest, L: [.22, 1.0, .5], fL: 1, h: [0, .64, .14], hr: [16, 0, 0], s: [22, 0, 0], LF: [.24, 0, .16, 14, 0], RF: [-.24, 0, .02, -18, 0] }), K(.2, { h: [0, .58, .08] }), K(.4, { L: [.26, 1.62, .22], h: [0, .86, .02], hr: [-16, 0, 0], s: [-22, 0, 0], hd: [-14, 0, 0] }, 'in'), K(.58, { L: [.3, 1.12, -.42], h: [0, .62, -.02], hr: [-46, 0, 0], s: [-34, 0, 0], hd: [-24, 0, 0], LF: [.24, 0, .24, 14, 20], RF: [-.24, 0, .16, -18, 20] }, 'in'), K(.76, {}), K(1.05, { ...S })], { blend: .06 }),
     // the rifle: butt in the shoulder, cheek on the stock, front hand under the forend
     aim: c([K(0, { arm: 1, two: 1, grip: .27, R: [-.19, 1.425, .23], L: [-.16, 1.385, .43], w: [0, 0, 1], e: [0, -1, 0], Rp: [-1.45, -.24, -.52], Lp: [.7, -.8, .1], h: [0, .84, -.02], hr: [2, -30, 0], s: [4, -22, 0], hd: [6, 0, -7], LF: [.13, 0, .24, 6, 0], RF: [-.19, 0, -.26, -50, 0] }), K(6, {})], { blend: .11, thrust: 1 }),
+    // the rope: hook held out at arm's length, the coil in the other hand
+    aimHook: c([K(0, { arm: 1, two: 0, R: [-.20, 1.40, .50], w: [0, .10, .99], e: [0, -1, 0], Rp: [-1.2, -.5, -.3], L: [.20, 1.06, .26], Lp: [.8, -.7, -.1], fL: 1, h: [0, .80, -.02], hr: [2, -20, 0], s: [4, -14, 0], hd: [4, 20, 0], LF: [.14, 0, .26, 6, 0], RF: [-.19, 0, -.26, -46, 0] }), K(6, {})], { blend: .10, thrust: 1 }),
+    hookShot: c([K(0, { arm: 1, two: 0, R: [-.10, 1.40, .80], w: [0, .06, 1], e: [0, -1, 0], Rp: [-1.2, -.5, -.3], L: [.14, 1.24, .42], fL: 1, h: [0, .66, .24], hr: [18, 4, 0], s: [20, 6, 0], LF: [.14, .16, .30, 6, 20], RF: [-.16, .20, -.40, -20, 50] }), K(1.2, {})], { blend: .06, thrust: 1 }),
+    // the pickaxe: drawn back beside the ear, and thrown like a hatchet
+    aimThrow: c([K(0, { arm: 1, two: 0, R: [-.46, 1.46, -.04], w: [-.05, .72, -.69], e: [0, .7, .72], Rp: [-1, .1, .1], L: [.14, 1.30, .50], Lp: [.8, -.7, -.1], fL: .2, h: [0, .82, -.04], hr: [0, -30, 0], s: [-4, -18, 0], hd: [4, 20, 0], LF: [.14, 0, .30, 6, 0], RF: [-.19, 0, -.28, -46, 0] }), K(6, {})], { blend: .10, thrust: 1 }),
+    toss1: c([K(0, { arm: 1, two: 0, R: [-.32, 1.62, -.02], w: [-.05, .60, -.80], e: [0, .8, .6], Rp: [-1, .1, .1], L: [.14, 1.30, .50], h: [0, .82, -.04], hr: [0, -32, 0], s: [-6, -20, 0], LF: [.14, 0, .30, 6, 0], RF: [-.19, 0, -.28, -46, 0] }), K(.09, { R: [-.08, 1.28, .70], w: [0, -.10, .99], e: [0, -1, 0], L: [.32, 1.00, .04], h: [0, .72, .20], hr: [14, 22, 0], s: [20, 18, 0] }, 'snap'), K(.24, { R: [.10, 1.00, .50], w: [.2, -.60, .77] }, 'out'), K(.45, {})], { blend: .02 }),
     gunshot: c([K(0, { arm: 1, two: 1, grip: .27, R: [-.19, 1.425, .23], L: [-.16, 1.385, .43], w: [0, 0, 1], e: [0, -1, 0], Rp: [-1.45, -.24, -.52], Lp: [.7, -.8, .1], h: [0, .84, -.02], hr: [2, -30, 0], s: [4, -22, 0], hd: [6, 0, -7], LF: [.13, 0, .24, 6, 0], RF: [-.19, 0, -.26, -50, 0] }), K(.04, { R: [-.19, 1.47, .15], L: [-.16, 1.47, .35], w: [0, .17, .98], s: [-6, -28, 0], h: [0, .83, -.08] }, 'out'), K(.30, { R: [-.19, 1.425, .23], L: [-.16, 1.385, .43], w: [0, 0, 1], s: [4, -22, 0], h: [0, .84, -.02] }), K(1, {})], { blend: .02, thrust: 1 }),
     call: c([K(0, { ...rest, L: [.24, 1.3, .4], fL: 0, h: [0, .84, 0], s: [2, 8, 0] }), K(.1, { L: [.5, 1.5, .3] }, 'out'), K(.26, {}), K(.44, { ...S })], { blend: .06 }),
     fallAir: c([K(0, { ...rest, ...AIR, L: [.5, 1.3, .1], hr: [6, 0, 0], s: [8, 0, 0] }), K(1, {})], { blend: .12 }),
