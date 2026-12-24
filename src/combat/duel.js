@@ -1,7 +1,7 @@
 // Moments that belong to both fighters: combo counter, chase window, clash of powers, fast exchange, ultimates and partner assists.
 import { MUNDO, mundoDe } from '../vfx/tinta.js'; import { V, clamp, damp, lerp, rand, pick, yawDir, smooth } from '../core/math.js';
 import { TUNE, HEROES } from './tuning.js';
-import { rate } from './struggle.js';
+import { rate, might, struggle } from './struggle.js';
 import { RULES as R } from './arts.js';
 import { Animator } from '../anim/pose.js';
 import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
@@ -20,7 +20,7 @@ export class Combo {
 }
 export class Duel {
   constructor(g) { this.g = g; this.cool = {}; this.reset(); }
-  reset() { this.hold = null; this.window = null; this.c?.end?.(); this.c = null; this.r = null; this.g.fx?.veil?.end(); if (this.u) { this.u.S?.end?.(); this.g.cine = false; this.g.hud.cine(false); } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, a0: 0, a1: 0 }; }
+  reset() { this.hold = null; this.window = null; this.c?.end?.(); this.c = null; this.r = null; this.b = null; this.up = null; this.stood = false; this.g.fx?.veil?.end(); if (this.u) { this.u.S?.end?.(); this.g.cine = false; this.g.hud.cine(false); } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, lock: 6, a0: 0, a1: 0 }; }
   get partners() { return this.g.reserve; }
   // ---- chase ----
   open(n) { if (n < 3) this.window = { n, t: 0, max: R.chase.window[n] }; } shut() { this.window = null; }
@@ -28,12 +28,13 @@ export class Duel {
   step(dt) {
     const g = this.g, P = g.player, B = g.boss; for (const k in this.cool) this.cool[k] = Math.max(0, this.cool[k] - dt); g.combo.step(dt); this.holding(dt);
     if (this.window) { this.window.t += dt; if (this.window.t > this.window.max || B.st !== 'blown') this.shut(); }
-    if (g.over) { if (this.c) this.endClash(0, 1); this.r = null; }
+    if (g.over) { if (this.c) this.endClash(0, 1); this.r = null; if (this.b) this.endLock(0, 1); this.up = null; }
+    if (this.up) return this.riseStep(dt); if (this.b) this.lockStep(dt);
     if (this.c) this.clashStep(dt); if (this.r) this.rushStep(dt); if (this.u) this.ultStep(dt); if (this.p) this.p.step(dt);
-    if (!this.c && !this.r && !this.u && !g.cine && !g.over && this.cool.clash <= 0) this.meet(P, B);
+    if (!this.c && !this.r && !this.b && !this.u && !g.cine && !g.over && this.cool.clash <= 0) this.meet(P, B);
   }
   /** button presses while the two are locked together */
-  keys(I) { if (this.c) { for (const a of ['light', 'heavy', 'skill']) if (I.buffered(a, .12)) { I.consume(a); this.c.k += R.clash.press; this.c.kick = 1; this.c.n++; this.g.player.an.impulse(-40, rand(-20, 20), 0); this.g.boss.an.impulse(30, rand(-20, 20), 0); this.g.input.rumble(.3, .4, 60); this.g.audio.tone(150 + 260 * this.c.k, 110 + 200 * this.c.k, .08, .08, 'triangle'); } } else if (this.r) { for (const a of ['light', 'heavy', 'parry', 'dodge']) if (I.buffered(a, .12)) { I.consume(a); this.beat(a === this.r.key); break; } } return false; }
+  keys(I) { if (this.c) { for (const a of ['light', 'heavy', 'skill']) if (I.buffered(a, .12)) { I.consume(a); this.c.k += R.clash.press; this.c.kick = 1; this.c.n++; this.g.player.an.impulse(-40, rand(-20, 20), 0); this.g.boss.an.impulse(30, rand(-20, 20), 0); this.g.input.rumble(.3, .4, 60); this.g.audio.tone(150 + 260 * this.c.k, 110 + 200 * this.c.k, .08, .08, 'triangle'); } } else if (this.b) { for (const a of ['light', 'heavy']) if (I.buffered(a, .12)) { I.consume(a); this.shove(); break; } } else if (this.r) { for (const a of ['light', 'heavy', 'parry', 'dodge']) if (I.buffered(a, .12)) { I.consume(a); this.beat(a === this.r.key); break; } } return false; }
 
   // ---- clash of powers ----
   meet(P, B) {
@@ -60,22 +61,71 @@ export class Duel {
     if (win) { g.hud.call('Sobrepujado', P.pal.a); g.combo.hit(R.clash.win); B.damage(R.clash.win, 20, { heavy: 1 }); if (B.react('blast', C.d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.clash.lose, heavy: 1, src: B.pos.clone() }); }
   }
 
+  // ---- blade lock ----
+  /** called when a heavy blow of the hero lands in the same instant as one of the boss: steel holds steel */
+  lock() {
+    const g = this.g, P = g.player, B = g.boss, X = TUNE.lock; if (this.cool.lock > 0 || this.u || this.c || this.r || this.b || g.cine || g.over || B.huge || B.C.big || B.C.beast || B.mounted || B.st !== 'attack' || !B.atk || B.inv || P.alt > .15) return false; const h = B.atk.hits.find((h, i) => h.kind === 'p' && !B.fired.has('h' + i)); if (!h || Math.abs(h.t - B.at) > X.meet) return false;
+    const d = P.toBoss(), m = P.pos.clone().lerp(B.pos, .5), r = Math.hypot(m.x, m.z), L = g.arenaR - 3; if (r > L && !g.arena.track) m.multiplyScalar(L / r); const clip = B.C.clips[B.aid];
+    g.clearHazards(); B.seize('clash', 'push'); if (clip) B.an.play(clip, { t: Math.max(0, h.t - .04), blend: .05 }); P.set('clash', 'parry', { t: .12, hits: [] }); P.pending = null; P.trail.clear(); this.cool.lock = X.cool;
+    const M = might(g); this.b = { k: .5, t: 0, d, m, u: 0, used: false, n: 0, hit: 0, good: true, might: M, period: X.pulse / (1 + (M - 1) * .6) };
+    const p = m.clone().setY(1.35); g.hud.call('Trava de lâminas', '#ffffff'); g.impact(.8, '#ffffff', p); g.hitstop(.14); g.audio.parry(1); g.audio.glass(.5); g.fx.star(p, '#ffffff', 2.8, .2, 3); g.fx.sparks(p, '#ffd9a0', 36, 13); g.shake(.45); g.input.flush(); return true;
+  }
+  shove() {
+    const b = this.b, g = this.g, X = TUNE.lock; if (!b || b.t < .3) return; const ok = !b.used && b.u >= X.from && b.u <= X.to + (g.diff.dmg < 1 ? .1 : 0); b.used = true; b.n++; b.good = ok; b.k += ok ? X.push : -X.miss;
+    const P = g.player, B = g.boss, p = b.m.clone().setY(1.35), f = g.fx; (ok ? B : P).an.impulse(-90, rand(-40, 40), 0);
+    if (ok) { f.sparks(p, '#ffd9a0', 30, 14); f.sparks(p, P.pal.a, 14, 10); f.ring('#ffffff', p, .2, 2.2, .24, { up: true, face: b.d, w: .12 }); lights.flash(p, P.pal.a, 14, .25, 1.4); g.audio.parry(0); g.audio.tone(200 + 320 * b.k, 150 + 260 * b.k, .1, .12, 'triangle'); g.shake(.3); g.hitstop(.05); g.input.rumble(.7, .5, 110); b.m.addScaledVector(b.d, .12); }
+    else { g.audio.guard(); g.audio.tone(120, 80, .14, .12, 'sawtooth'); g.shake(.12); g.input.rumble(.2, .6, 90); b.m.addScaledVector(b.d, -.08); }
+    g.hud.ink.hit(ok, ok ? P.pal.a : B.pal.a, .81);
+  }
+  lockStep(dt) {
+    const g = this.g, P = g.player, B = g.boss, b = this.b, X = TUNE.lock; if (P.st !== 'clash' || B.st !== 'clash') return this.endLock(0, 1);
+    b.t += dt; b.u += dt / b.period; if (b.u > X.to) { b.u -= X.to; b.used = false; }
+    b.k -= X.drift * b.might * (g.diff.dmg > 1 ? 1.3 : g.diff.dmg < 1 ? .6 : 1) * dt;
+    P.pos.x = damp(P.pos.x, b.m.x - b.d.x * .9, 12, dt); P.pos.z = damp(P.pos.z, b.m.z - b.d.z * .9, 12, dt); B.pos.x = damp(B.pos.x, b.m.x + b.d.x * .9, 12, dt); B.pos.z = damp(B.pos.z, b.m.z + b.d.z * .9, 12, dt); P.yaw = Math.atan2(b.d.x, b.d.z); B.yaw = P.yaw + Math.PI; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); P.an.rate = 0; B.an.rate = 0;
+    if (Math.random() < dt * 26) g.fx.sparks(P.tip().lerp(b.m.clone().setY(1.35), .6), '#ffd9a0', 2, 7, { life: .25, s: .035 }); g.shake(dt * .8); g.fov(-6);
+    if (b.k >= 1 || b.k <= 0 || b.t > X.time) this.endLock(b.k > .5);
+  }
+  endLock(win, quiet) {
+    const g = this.g, P = g.player, B = g.boss, b = this.b, X = TUNE.lock, f = g.fx; this.b = null; P.an.rate = 1; B.an.rate = 1; if (B.st === 'clash') { B.st = 'idle'; B.t = 0; B.an.stop(.1); B.wait = .9; } if (P.st === 'clash') P.toMove(); if (quiet) return;
+    const p = b.m.clone().setY(1.35); g.hud.ink.verdict(win ? P.pal.a : B.pal.a); f.star(p, '#ffffff', 3.6, .25, 3); f.sparks(p, '#ffd9a0', 50, 16); f.dustRing(b.m, 3); g.audio.boom(1); g.audio.glass(.9); g.shake(.6); g.hitstop(.16); g.impact(.9, win ? P.pal.hot : B.pal.hot, p);
+    if (win) { g.hud.call('Guarda aberta', P.pal.a); g.combo.hit(X.dmg); P.riposteT = TUNE.parry.riposteWindow; B.vel.copy(b.d).multiplyScalar(8); B.posture += X.posture; B.damage(X.dmg, 0, { heavy: 1 }); if (B.st !== 'idle') return; if (B.posture >= 100) B.breakGuard(); else { B.set('recoil', 'recoil'); } }
+    else { P.inv = 0; P.takeHit({ dmg: X.lose, heavy: 1, src: B.pos.clone() }); }
+  }
+
+  // ---- getting up ----
+  /** once a fight, where he fell of a blow and not off something */
+  canRise() { const g = this.g, P = g.player; return !this.stood && !this.u && g.state === 'fight' && !g.over && !g.cine && !g.arena.track && !g.task?.noRise && P.alt < .3; }
+  rise() {
+    const g = this.g, P = g.player; this.stood = true; if (this.c) this.endClash(0, 1); if (this.b) this.endLock(0, 1); this.r = null; this.shut(); this.p?.end(); this.p = null; this.hold = null; this.up = { t: 0, k: 0 }; P.set('downed', 'die'); P.hp = 0; P.vel.set(0, 0, 0); P.pending = null; P.combo = 0; P.alt = P.valt = 0; P.inv = 99; g.combo.reset(); g.clearHazards(); g.input.flush();
+    g.slow(.3, .8); g.shake(.5); g.audio.heartbeat(); g.hud.call('Levante-se', '#ff9a8a');
+  }
+  riseStep(dt) {
+    const g = this.g, P = g.player, B = g.boss, U = this.up, X = TUNE.rise; if (P.st === 'dead' || P.st === 'move') P.set('downed', 'die'); P.inv = 99; P.vel.set(0, 0, 0); U.t += dt; B.wait = Math.max(B.wait, B.t + .8); if (B.st === 'attack') B.recover(.8);
+    if ((U.beat = (U.beat || 0) - dt) < 0) { U.beat = .9 - .4 * U.k; g.audio.heartbeat(); }
+    g.post.fx.red = Math.max(g.post.fx.red, .55 * (1 - U.k));
+    if (U.t < X.wait) { g.input.flush(); return; }
+    U.k = struggle(g, U.k, dt, { t: U.t - X.wait, T: X.time, slip: X.slip }); g.struggle.label = 'Levante-se'; g.struggle.down = true;
+    if (U.k >= 1) { this.up = null; P.hp = P.hpGhost = Math.round(P.maxHp * X.hp); P.toMove(); P.inv = X.safe; const c = P.chest(); g.fx.sparks(c, P.pal.a, 18, 7); g.fx.ring(P.pal.a, P.pos, .4, 6, .5, { w: .2 }); g.fx.dustRing(P.pos, 2.4); g.audio.boom(.9); g.impact(.4, P.pal.hot, c); g.shake(.6); g.hud.call('De pé', P.pal.a); if (!B.huge && B.dist() < 5) B.vel.copy(P.toBoss()).multiplyScalar(9); P.fig.flash(P.pal.a, .35, 8); }
+    else if (U.t - X.wait > X.time) { this.up = null; P.set('dead', 'die'); g.onDeath(); }
+  }
+
   // ---- fast exchange ----
   /** called when a blow of the hero lands in the same instant as one of the boss */
   trade() { const g = this.g, P = g.player, B = g.boss; if (this.cool.rush > 0 || this.u || this.c || this.r || g.cine || g.over || B.huge || B.st !== 'attack' || !B.atk || B.inv) return false; const h = B.atk.hits.find((h, i) => h.kind === 'p' && !B.fired.has('h' + i)); if (!h || Math.abs(h.t - B.at) > .15) return false;
-    g.clearHazards(); B.seize('rush', 'push'); P.set('rush', 'l1'); P.pending = null; this.cool.rush = R.rush.cool; this.r = { i: -1, t: 0, max: 1, key: null, gap: .3, m: P.pos.clone().lerp(B.pos, .5) }; g.hud.call('Troca de golpes', '#ffffff'); g.impact(.7, '#ffffff'); g.audio.parry(1); g.fov(6); this.flash(); return true; }
+    g.clearHazards(); B.seize('rush', 'push'); P.set('rush', 'l1'); P.pending = null; this.cool.rush = R.rush.cool; this.r = { i: -1, t: 0, max: 1, key: null, gap: .3, perfect: 0, m: P.pos.clone().lerp(B.pos, .5) }; g.hud.call('Troca de golpes', '#ffffff'); g.impact(.7, '#ffffff'); g.audio.parry(1); g.fov(6); this.flash(); return true; }
   flash() { // both are somewhere else before the sound arrives
     const g = this.g, P = g.player, B = g.boss, f = g.fx, r = this.r; for (const q of [P, B]) { q.fig.ghost(q.pal.a, .35); f.speedLines(q.rig.world('chest'), V(rand(-1, 1), .2, rand(-1, 1)).normalize(), q.pal.a, 8); } const a = rand(6.28), T = g.arena.track, L = T ? 0 : g.arenaR - 6; /* open ground: they stay where they are */ if (T) r.m.copy(P.pos); else r.m.set(Math.sin(a) * rand(1, L), 0, Math.cos(a) * rand(1, L)).lerp(P.pos, .35); const y = rand(6.28), d = yawDir(y); P.pos.copy(r.m).addScaledVector(d, -.95); B.pos.copy(r.m).addScaledVector(d, .95); P.yaw = y; B.yaw = y + Math.PI; P.alt = B.alt = r.i % 2 === 1 ? rand(.8, 2) : 0; P.valt = B.valt = 0; P.trail.clear(); B.trail?.clear();
-    const l = pick(['l1', 'l2', 'l3']); P.an.play(P.clips[l], { t: .06, rate: 1, blend: .03 }); const A = B.C.attacks, id = ['combo', 'jab3'].find(k => A[k]) || Object.keys(A).find(k => A[k].hits.length && B.C.clips[k]), h = A[id].hits[0].t; B.an.play(B.C.clips[id], { t: h - .1, blend: .03 }); const p = r.m.clone().setY(1.35 + P.alt); f.star(p, '#ffffff', 2.6, .16, 3); f.sparks(p, P.pal.a, 16, 12); f.sparks(p, B.pal.a, 16, 12); f.ring('#ffffff', p, .2, 3, .26, { up: true, face: d, w: .12 }); lights.flash(p, '#ffffff', 12, .25, 1.4); g.audio.guard(); g.audio.hit(1, P.el); g.shake(.25); g.hitstop(.05);
+    r.n = (r.n || 0) + 1; const l = ['l1', 'l3', 'l2', 'heavy', 'l4'][(r.n - 1) % 5]; P.an.play(P.clips[l] || P.clips.l1, { t: l === 'heavy' ? Math.max(0, P.H.heavy[1] - .1) : .06, rate: 1, blend: .03 });
+    const V_ = [[1, 4.6, 1.3, -.2, 48], [-1, 3.4, .55, .9, 46], [1, 5.6, 2.6, -1.1, 46], [-1, 3.0, 1.45, -1.6, 40], [1, 3.8, .4, 1.4, 52]][(r.n - 1) % 5]; r.view = { side: V_[0], far: V_[1], high: V_[2], along: V_[3], fov: V_[4] }; const A = B.C.attacks, id = ['combo', 'jab3'].find(k => A[k]) || Object.keys(A).find(k => A[k].hits.length && B.C.clips[k]), h = A[id].hits[0].t; B.an.play(B.C.clips[id], { t: h - .1, blend: .03 }); const p = r.m.clone().setY(1.35 + P.alt); f.star(p, '#ffffff', 2.6, .16, 3); f.sparks(p, P.pal.a, 16, 12); f.sparks(p, B.pal.a, 16, 12); f.ring('#ffffff', p, .2, 3, .26, { up: true, face: d, w: .12 }); lights.flash(p, '#ffffff', 12, .25, 1.4); g.audio.guard(); g.audio.hit(1, P.el); g.shake(.25); g.hitstop(.05);
   }
   rushStep(dt) {
-    const g = this.g, P = g.player, B = g.boss, r = this.r; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); if (r.gap > 0) { r.gap -= dt; if (r.gap <= 0) { r.i++; if (r.i >= R.rush.windows.length) return this.endRush(1); r.key = pick(['light', 'heavy', 'parry', 'dodge'].filter(k => k !== r.key)); r.t = 0; r.max = R.rush.windows[r.i] * (g.diff.dmg < 1 ? 1.35 : 1); } return; } r.t += dt; if (r.t > r.max) this.endRush(0);
+    const g = this.g, P = g.player, B = g.boss, r = this.r; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); if (r.gap > 0) { r.gap -= dt; if (r.gap <= 0) { r.i++; if (r.i >= R.rush.windows.length) return this.endRush(1); r.key = pick(['light', 'heavy', 'parry', 'dodge'].filter(k => k !== r.key)); r.t = 0; r.max = R.rush.windows[r.i] * (g.diff.dmg < 1 ? 1.35 : 1); } return; } r.t += dt; if (r.t > r.max) { g.hud.ink.hit(false); this.endRush(0); }
     P.an.rate = r.gap > 0 ? 1 : .12; B.an.rate = r.gap > 0 ? 1 : .12;
   }
-  beat(ok) { const r = this.r; if (!r || r.gap > 0 || !r.key) return; if (!ok) return this.endRush(0); r.gap = .16; this.g.combo.hit(0); this.flash(); }
+  beat(ok) { const r = this.r; if (!r || r.gap > 0 || !r.key) return; this.g.hud.ink.hit(ok); if (!ok) return this.endRush(0); if (r.t > r.max * R.rush.late) { r.perfect++; this.g.hud.call('Perfeito', this.g.player.pal.a, 1); this.g.audio.parry(1); this.g.hitstop(.08); this.g.shake(.2); } r.gap = .16; this.g.combo.hit(0); this.flash(); }
   endRush(win) {
-    const g = this.g, P = g.player, B = g.boss, f = g.fx; this.r = null; P.alt = B.alt = 0; if (B.st === 'rush') { B.st = 'idle'; B.t = 0; B.wait = .8; B.an.stop(.1); } if (P.st === 'rush') P.toMove(); const d = P.toBoss(), p = (win ? B : P).rig.world('chest'); f.burst(p, win ? P.pal : B.pal, 1.6); g.audio.boom(.8); g.shake(.5); g.hitstop(.12); g.impact(.9, win ? P.pal.hot : B.pal.hot, p);
-    if (win) { P.set('art', 'blast', { t: .4 }); P.art = P.arts.blast; P.artRate = 1; P.fired = 1; P.evI = 0; P.cancelT = .3; g.hud.call('Lento demais', P.pal.a); g.combo.hit(R.rush.win); B.damage(R.rush.win, 18, { heavy: 1 }); if (B.react('blast', d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.rush.lose, heavy: 1, src: B.pos.clone() }); }
+    const g = this.g, P = g.player, B = g.boss, f = g.fx, bonus = 1 + R.rush.bonus * (this.r?.perfect || 0); this.r = null; P.alt = B.alt = 0; if (B.st === 'rush') { B.st = 'idle'; B.t = 0; B.wait = .8; B.an.stop(.1); } if (P.st === 'rush') P.toMove(); const d = P.toBoss(), p = (win ? B : P).rig.world('chest'); f.burst(p, win ? P.pal : B.pal, 1.6); g.audio.boom(.8); g.shake(.5); g.hitstop(.12); g.impact(.9, win ? P.pal.hot : B.pal.hot, p);
+    if (win) { P.set('art', 'blast', { t: .4 }); P.art = P.arts.blast; P.artRate = 1; P.fired = 1; P.evI = 0; P.cancelT = .3; g.hud.call('Lento demais', P.pal.a); g.combo.hit(R.rush.win * bonus); B.damage(R.rush.win * bonus, 18, { heavy: 1 }); if (B.react('blast', d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.rush.lose, heavy: 1, src: B.pos.clone() }); }
   }
 
   // ---- after-blows of an awakened finisher ----
@@ -83,7 +133,7 @@ export class Duel {
 
   // ---- partners ----
   /** a partner's button went down: let go and he strikes and leaves, hold and the player becomes him */
-  press(i) { if (this.g.task?.call?.(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
+  press(i) { if (this.up || this.g.task?.call?.(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
   /** a partner's button in the middle of a finisher that landed: they change places and the newcomer carries the string on.
    *  It costs what a call costs. False: nothing of the sort now, the button does what it always did */
   relay(i) {
@@ -145,8 +195,10 @@ export class Duel {
   cam() {
     const g = this.g, P = g.player, B = g.boss; if (P.st === 'awaken') return P.awakenCam(); if (this.u) { const u = this.u; if (u.t < 0) { /* his eyes first */ const h = P.rig.world('head'), k = 1 + u.t / u.pre; return { pos: h.clone().addScaledVector(u.d, 1.05 - k * .25).addScaledVector(u.side, .5 - k * .28).add(V(0, .03, 0)), look: h.clone().add(V(0, .05, 0)), fov: 30, kp: 90 }; } const q = u.S.cam(u.t, u); if (q && u.last && u.t >= u.last) { /* the last blast is seen from afar */ const w = 1.12 + .5 * smooth(0, 1.1, u.t - u.last); q.pos.sub(q.look).multiplyScalar(w).add(q.look); q.pos.y = Math.max(.9, q.pos.y * (1 + .25 * (w - 1))); q.look.y += (w - 1) * 1.6; } if (q && B.C.big) { q.look.y += .8; q.pos.sub(q.look).multiplyScalar(1.5).add(q.look); q.pos.y = Math.max(.6, q.pos.y); } /* a giant needs more room in the frame */ return q; }
     if (this.c) { const C = this.c, s = V(C.d.z, 0, -C.d.x); return { pos: C.m.clone().addScaledVector(s, 7.4 - Math.min(1.4, C.t * .5)).addScaledVector(C.d, -.8).setY(1.5), look: C.m.clone().setY(1.35), fov: 52, kp: 7 }; }
+    if (this.b) { const b = this.b, s = V(b.d.z, 0, -b.d.x); return { pos: b.m.clone().addScaledVector(s, 3.7 - Math.min(.5, b.t * .12)).addScaledVector(b.d, -.5).setY(1.25), look: b.m.clone().setY(1.25), fov: 44, kp: 14 }; }
+    if (this.up) { const u = this.up, f = P.toBoss(), s = V(f.z, 0, -f.x); return { pos: P.pos.clone().addScaledVector(s, 2.6 - u.k * .5).addScaledVector(f, 1.6).setY(.55 + u.k * .5), look: P.pos.clone().setY(.45 + u.k * .65), fov: 46, kp: 8 }; }
     if (P.sighting) return P.aimCam();
-    if (this.r) { const m = this.r.m, d = B.pos.clone().sub(P.pos).setY(0).normalize(), s = V(d.z, 0, -d.x); return { pos: m.clone().addScaledVector(s, 4.6).setY(1.3 + P.alt * .8), look: m.clone().setY(1.15 + P.alt), fov: 48, kp: 26 }; }
+    if (this.r) { const m = this.r.m, v = this.r.view || { side: 1, far: 4.6, high: 1.3, along: 0, fov: 48 }, d = B.pos.clone().sub(P.pos).setY(0).normalize(), s = V(d.z, 0, -d.x); return { pos: m.clone().addScaledVector(s, v.side * v.far).addScaledVector(d, v.along).setY(v.high + P.alt * .8), look: m.clone().setY(1.15 + P.alt), fov: v.fov, kp: 60 }; }
     if (P.st === 'air' || P.st === 'chase' || B.st === 'air' && P.canAir > 0) { const d = B.pos.clone().sub(P.pos).setY(0).normalize(), s = V(d.z, 0, -d.x), m = P.pos.clone().lerp(B.pos, .5); return { pos: m.clone().addScaledVector(s, 4.9).addScaledVector(d, -1.5).setY(1.0 + B.alt * .75), look: m.clone().setY(1.1 + (P.alt + B.alt) * .5), fov: 52, kp: 9 }; } return null;
   }
 }

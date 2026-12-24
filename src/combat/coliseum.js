@@ -204,7 +204,7 @@ export class Bout {
     if (this.done.bind && !this.done.strike && t >= 8.6) {
       const R = this.ring ||= { i: 0, t: 0, max: 1.15, key: 'heavy', gap: 0 }; if (!this.asked) { this.asked = 1; I.flush(); g.hud.talk('Árbitra', 'Sozinha ela não segura. Ponha-o de volta lá dentro!'); }
       R.t += dt; this.beat = R; if (R.gap > 0) { R.gap -= dt; if (R.gap <= 0) { R.t = 0; R.i++; I.flush(); } }
-      else { const u = R.t / R.max; if (I.buffered(R.key, .1)) { I.consume(R.key); if (u > .62 && u < 1.18) { this.done.strike = t; this.beat = undefined; } else { R.gap = .5; g.audio.ui(2); g.hud.call('Cedo demais', '#d9cfc4', 1); } } else if (u > 1.2) { R.gap = .5; g.audio.ui(2); g.hud.call('De novo', '#d9cfc4', 1); } }
+      else { const u = R.t / R.max; if (I.buffered(R.key, .1)) { I.consume(R.key); const ok = u > .62 && u < 1.18; g.hud.ink.hit(ok); if (ok) { this.done.strike = t; this.beat = undefined; } else { R.gap = .5; g.audio.ui(2); g.hud.call('Cedo demais', '#d9cfc4', 1); } } else if (u > 1.2) { g.hud.ink.hit(false); R.gap = .5; g.audio.ui(2); g.hud.call('De novo', '#d9cfc4', 1); } }
       this.et = Math.min(this.et, 8.7);
     }
     if (this.done.strike) {

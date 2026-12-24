@@ -5,6 +5,10 @@ export const TUNE = {
   // grabs (struggle.js). rate: presses a second it takes on easy, medium and hard before the enemy's strength, never above top. slip: what is lost per second, against each grab's own.
   // tire: the last presses are worth less than the first. squeeze: now and then he tightens: how often, for how long, how much faster it slips and how little a press is worth then.
   struggle: { rate: [4, 5.6, 6.6], top: 7.5, slip: 1.25, tire: .3, squeeze: { every: [.8, 1.5], for: .34, slip: 2.4, press: .55 } },
+  // blade lock (duel.js): a heavy blow that meets one of his. A pulse closes every `pulse` seconds; a press inside from..to (1 = on the mark) pushes, outside it gives ground. drift: what he takes a second.
+  lock: { cool: 14, meet: .22, pulse: .72, from: .76, to: 1.18, push: .18, miss: .08, drift: .06, time: 6, dmg: 80, posture: 45, lose: 16 },
+  // getting up (duel.js): once a fight, on falling. time: seconds to do it, slip: lost per second, hp: share of health he stands up with, safe: seconds untouchable.
+  rise: { wait: .9, time: 5, slip: .2, hp: .3, safe: 2.2 },
   // clash of powers (duel.js). rate: presses a second that hold him, by difficulty, before his strength; stage: more per phase of his; creep: more for each second it lasts; surge: he lunges now and then.
   clash: { rate: [3.8, 5.2, 6.2], top: 7, stage: .25, creep: .012, surge: { every: [1.0, 1.7], for: .34, push: 1.9 } },
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },

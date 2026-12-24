@@ -13,7 +13,7 @@ export const RULES = {
   swap: { hold: .35, cool: 6 },
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
-  clash: { cool: 11, press: .062, time: 6, win: 190, lose: 20 }, rush: { cool: 24, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },
+  clash: { cool: 11, press: .062, time: 6, win: 190, lose: 20 }, rush: { cool: 24, late: .55, bonus: .12, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },
   // zenith: the bar over a full aura that only holding charge fills. fill: seconds to fill it; drain: seconds it takes to run out
   zenith: { fill: 1.5, drain: 10 },
   ult: { cost: 100, range: 11, dmg: 560, seal: 1.25 }, // seal: the last blow, when the button is struck on the glint
