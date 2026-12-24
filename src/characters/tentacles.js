@@ -12,8 +12,8 @@ const R = V(), S = V(), F = V(), H = V(), E = V();
 
 export class Tentacles {
   /** parent: the scene; fig: the Fighter that wears them */
-  constructor(parent, fig, { links = 15, size = .30 } = {}) {
-    this.fig = fig; this.t = 0;
+  constructor(parent, fig, { links = 15, size = .30, spread = 1 } = {}) {
+    this.fig = fig; this.t = 0; this.spread = spread;
     this.arms = ARMS.map((a, i) => ({ ...a, i, rest: V(...a.at), root: V(), chain: new Chain(parent, links, '#ff5a2a', size), lashT: 0, dur: 0, aim: V(), on: true }));
     this.length = links * this.arms[0].chain.pitch;
   }
@@ -24,7 +24,7 @@ export class Tentacles {
   /** lightning cuts an arm off (false) or it grows back (true) */
   set(i, on) { const a = this.arms[i]; a.on = on; a.chain.visible = on; a.chain.ready = false; a.lashT = 0; }
   step(dt) {
-    this.t += dt; const rig = this.fig.rig, s = rig.scale;
+    this.t += dt; const rig = this.fig.rig, s = rig.scale * this.spread;
     rig.carry('chest', E.set(0, 1.3, 0), H); F.copy(rig.carry('chest', E.set(0, 1.3, .3), S)).sub(H).setY(0).normalize(); R.set(F.z, 0, -F.x); // F: where his chest faces, R: his left
     for (const a of this.arms) {
       if (!a.on) continue;

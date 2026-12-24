@@ -12,13 +12,13 @@ export const tail = (name, a0, a1, { y0 = .99, len = .62, r0 = .150, r1 = .260, 
 });
 
 /** A skirt that moves with the legs (no simulation): rings from y0 to y1, open in front when gap > 0 (degrees). hem(a) adds to the hem height. */
-export function skirt(b, { y0 = 1.02, y1 = .45, r0 = .135, r1 = .24, gap = 0, color, inner = color, hem, trim, trimH = .03, pleat = 9, swing = .55 }) {
+export function skirt(b, { y0 = 1.02, y1 = .45, r0 = .135, r1 = .24, gap = 0, color, inner = color, hem, trim, trimH = .03, pleat = 9, swing = .55, paint }) {
   const n = 56, m = 18, a0 = gap / 2 * DEG, a1 = Math.PI * 2 - a0;
   for (const f of [0, 1]) {
     const Q = [], I = [], col = [], c0 = new THREE.Color(f ? inner : color), ct = new THREE.Color(trim || color);
     for (let j = 0; j <= m; j++) { const v = j / m; for (let i = 0; i <= n; i++) {
       const a = lerp(a0, a1, i / n), y = lerp(y0, y1 + (hem ? hem(a) : 0), v), r = lerp(r0, r1, Math.pow(v, .78)) * (1 + .045 * v * Math.sin(a * pleat) + .02 * v * Math.sin(a * pleat * 2.3)) - f * .007;
-      Q.push(Math.sin(a) * r * 1.08, y, Math.cos(a) * r * .95 - .004); const c = trim && !f && (v > 1 - trimH || (gap && (i < 2 || i > n - 2))) ? ct : c0; col.push(c.r, c.g, c.b);
+      Q.push(Math.sin(a) * r * 1.08, y, Math.cos(a) * r * .95 - .004); const c = !f && paint && paint(a > Math.PI ? a - Math.PI * 2 : a, v) || (trim && !f && (v > 1 - trimH || (gap && (i < 2 || i > n - 2))) ? ct : c0); col.push(c.r, c.g, c.b);
     } }
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i, q = p + n + 1; f ? I.push(p, p + 1, q, p + 1, q + 1, q) : I.push(p, q, p + 1, p + 1, q, q + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); const o = b.a.mat.length;
