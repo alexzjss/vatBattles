@@ -298,3 +298,54 @@ Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale p
 | `leave` | 3,6 | Distância que fecha o cartão |
 | `read` | 14 | Tempo máximo do cartão aberto |
 | `skip` | 0,9 | Tempo segurando o botão para pular |
+
+## Gadreel
+
+Em `TUNE.gadreel`. Vida e fases usam os mesmos campos de Ômega. Os golpes, com os tempos, estão em `src/combat/gadreel.js`, e os clipes em `src/anim/gadreelClips.js`. A floresta é `src/world/bloodwood.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 8400; 0,03; 0,70 e 0,38 | Vida, ponto em que ele cai e mudanças de fase |
+| `rate`, `gap` | 1,04 a 1,2; 0,4–0,7 s caindo para 0,14–0,36 s | Velocidade dos golpes e pausa entre eles |
+| `ray` | largura 1,4, aviso 0,8 s, dano 15 | Linha de energia sombria; na última fase são três |
+| `spike` | raio 1,3, aviso 0,72 s, dano 13 | Nó de tentáculos sob os pés |
+| `lash` | aviso 1,25 s, dano 14, `hurt` 70, `posture` 22 | Chicote que vem das árvores; os dois últimos são o que a aparada custa a ele |
+| `snare` | aviso 1,1 s, `tap` 0,14, `hold` 2,6 s | Tentáculos que prendem: quanto cada aperto solta e até quando seguram |
+| `cage` | anel 2,4, aviso 0,95 s, centro 0,55 s depois | Gaiola: fique parado até o anel estourar, depois saia |
+| `wild` | 7–10 e 4,5–7 s | Intervalo dos chicotes que a floresta solta sozinha, nas fases 2 e 3 |
+| `heal` | `n` 3, `at` 8,5, `hp` 3, `rate` 45, `hurt` 120, `dry` 18 | Regeneração, a partir da fase 2: quantas raízes, a que distância do centro, golpes que cada uma aguenta (pesado vale 2), vida por segundo que cada uma devolve (até o começo da fase), dano que cortar uma causa e segundos até brotarem de novo |
+
+Para anular a regeneração, corte as raízes: cortar as três interrompe a cura e quebra a guarda dele. Ele não cai enquanto houver uma raiz viva. O último fôlego é Nothing Left of Heaven (`LAST.gadreel`), e o final está em `Thicket.won` e `frame`. O modelo é `forge/fighters/gadreel.js`; a adaga e o nome `gadreelblade` estão em `src/characters/props.js`.
+
+## Appel-Kai
+
+`parade`, em `tuning.js` (primeira parte, o desfile).
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `speed` | 2,1 | Metros que o carro anda por segundo |
+| `move`, `aim`, `first` | 0,5 / 1,6 / 3,2 | O atirador se posicionando; do anel ao tiro; o mesmo no tiro de aviso |
+| `reach` | 1,35 | Distância do ponto marcado que ainda vale |
+| `shot`, `club`, `black` | 0,15 / 0,10 / 0,34 | Parte da vida da regente que cada golpe tira |
+| `mend` | 0,1 | Quanto ela recupera a cada emboscada vencida |
+| `bullet` | 14 | Dano no herói que leva a bala sem aparar |
+| `threat`, `calm` | 3 / 7 | Tempo para parar quem chegou ao carro; intervalo entre essas investidas |
+| `crossfire` | 9,5 | Segundos entre tiros durante uma emboscada |
+| `ring`, `patience` | 0,95 / 9 | Cada anel do tiro negro; quanto ele segura o tiro |
+
+`chase`, a segunda parte (os telhados).
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `pace` | 1,1 | Velocidade da corrida do herói |
+| `sprint`, `run`, `wait` | 9,4 / 6,2 / 3 | Velocidade do atirador com o herói perto (`near`), no meio e longe (`far`) |
+| `lost` | 46 | Metros em que ele é perdido |
+| `clear`, `blink` | 15 / 19 | Distância mínima para mirar; para onde a fumaça o leva |
+| `reach`, `leap` | 3,8 / 11 | Distância da beirada em que a esquiva salta; velocidade do salto |
+| `aim`, `red`, `blast` | 1,35 / 1,25 / 2,3 | Aviso do tiro dourado e do vermelho; raio do vermelho |
+| `bullet`, `burst`, `pit` | 14 / 18 / 14 | Dano da bala, da explosão e da queda |
+| `stun` | 1,6 | Segundos que a bala devolvida o para |
+| `terrace`, `crossfire` | 5 / 7 | Homens no terraço; segundos entre os tiros durante a briga |
+| `ring` | 1,0 | O anel do grande salto |
+
+`marksman` é o atirador de perto: `hp` 6200, desiste em `winAt` 5% e muda de fase em 55%. `tower`: `bullet` 13 é o dano do tiro dele, `back` 140 e `jolt` 16 o que a bala devolvida faz nele, `ring` 1,0 cada anel da libertação e `lash` 10 o que um erro custa.
