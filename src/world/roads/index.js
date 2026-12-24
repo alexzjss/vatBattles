@@ -2,7 +2,7 @@
 import { RedWay } from './redway.js';
 import { RedRoad } from '../../combat/redroad.js';
 import { Pilgrim } from './pilgrim.js'; import { Festival } from './festival.js'; import { Hill } from './hill.js'; import { Street } from './street.js'; import { Tunnel } from './tunnel.js'; import { Nest } from './nest.js'; import { Isles } from './isles.js'; import { Quay } from './quay.js'; import { Avenue } from './avenue.js'; import { Watch } from './watch.js'; import { Climb } from './climb.js'; import { Temple } from './temple.js'; import { Wake } from './wake.js';
-export const WAYS = { street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, quay: Quay, avenue: Avenue, watch: Watch, climb: Climb, temple: Temple, wake: Wake, pilgrim: Pilgrim, festival: Festival, hill: Hill };
+export const WAYS = { redway: RedWay, street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, quay: Quay, avenue: Avenue, watch: Watch, climb: Climb, temple: Temple, wake: Wake, pilgrim: Pilgrim, festival: Festival, hill: Hill };
 export const ROADS = {
   cronos: { arena: 'street', place: 'Akademia', title: 'The Street That Stopped' },
   omega: { arena: 'tunnel', place: 'Under the mountain', title: 'The Access Tunnel' },
