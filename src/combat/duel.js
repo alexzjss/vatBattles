@@ -21,7 +21,7 @@ export class Combo {
 export class Duel {
   constructor(g) { this.g = g; this.cool = {}; this.reset(); }
   reset() { this.hold = null; this.window = null; this.c?.end?.(); this.c = null; this.r = null; this.b = null; this.up = null; this.stood = false; this.g.fx?.veil?.end(); if (this.u) { this.u.S?.end?.(); this.g.cine = false; this.g.hud.cine(false); } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, lock: 6, a0: 0, a1: 0 }; }
-  get partners() { return this.g.reserve; }
+  get partners() { return this.g.trio?.on ? this.g.trio.ids : this.g.reserve; }
   // ---- chase ----
   open(n) { if (n < 3) this.window = { n, t: 0, max: R.chase.window[n] }; } shut() { this.window = null; }
 
@@ -133,7 +133,7 @@ export class Duel {
 
   // ---- partners ----
   /** a partner's button went down: let go and he strikes and leaves, hold and the player becomes him */
-  press(i) { if (this.up || this.g.task?.call?.(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
+  press(i) { if (this.up || this.g.task?.call?.(i) || this.g.trio?.call(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
   /** a partner's button in the middle of a finisher that landed: they change places and the newcomer carries the string on.
    *  It costs what a call costs. False: nothing of the sort now, the button does what it always did */
   relay(i) {
@@ -154,7 +154,7 @@ export class Duel {
   }
   swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
   async assist(i) {
-    if (this.g.task?.call?.(i)) return;
+    if (this.g.task?.call?.(i) || this.g.trio?.call(i)) return;
     const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return; }
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; const windy = g.player.on('alice'), was = windy && g.player.changePlaces(); this.cool['a' + i] = windy ? SKILLS.alice.swap : R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 0, was);
   }
@@ -166,7 +166,7 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.lack('#ass>span'); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k] && !g.down.includes(k))) { g.hud.lack('#ass>span'); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */

@@ -22,9 +22,9 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Golpe leve | X | □ | Botão esquerdo ou J |
 | Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
 | Parry | B ou LB | ○ ou L1 | Botão direito ou L |
-| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | F (fora do mundo aberto, também Espaço e Shift) |
-| Pular (só no mundo aberto) | L3 | L3 | Espaço |
-| Correr mais rápido, segurando (só no mundo aberto) | segure A | segure ✕ | Shift |
+| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | F |
+| Pular | L3 | L3 | Espaço |
+| Correr mais rápido, segurando | segure A | segure ✕ | Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
 | Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
@@ -105,7 +105,11 @@ Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS 
 
 ## Combate
 
-**Troca de herói.** Um toque em C/X chama o parceiro para um golpe; segurar por um instante passa o controle para ele. Cada um guarda a própria vida, aura, stamina e recargas, a Zênite zera, e há 6 s até a próxima troca. Se quem luta cai, o próximo assume como antes. Vale onde há equipe (campanha); não há troca durante cenas, supremos, golpes recebidos ou quando a batalha tira os parceiros.
+**Troca de herói.** Um toque em C/X chama o parceiro para um golpe; segurar por um instante passa o controle para ele. Cada um guarda a própria vida, aura, stamina e recargas, a Zênite zera, e há 6 s até a próxima troca. Se quem luta cai, o próximo assume como antes. Vale onde há equipe; não há troca durante cenas, supremos, golpes recebidos ou quando a batalha tira os parceiros.
+
+**Os três em campo.** Como no mundo aberto, os dois que não são controlados lutam ao lado em todas as lutas (Duelo e Treino incluídos: as vagas vazias da equipe são preenchidas). Os botões de parceiro (C e X) trocam na hora quem se controla, quem cai dá lugar a outro, e o caído se levanta com o golpe pesado perto dele. Os chefes também miram nos parceiros (como nas grandes lutas do mundo aberto), e o golpe dado num parceiro pega quem mais estiver no alcance. Golpes com roteiro próprio, agarrões, chefes alados e grupos de soldados continuam indo só em quem é controlado. Ficam de fora o Torneio do Coliseu (um contra um) e os trechos de caminhada, perseguição, fuga, voo e prisão.
+
+**Frasco.** Quatro doses por batalha (H, ou View no controle): devolve metade da vida de quem bebe e 30% da dos parceiros em pé. Enche de novo ao recomeçar. **Não há cura automática:** parry perfeito, troca de fase, onda vencida e passagem de uma luta para outra não devolvem vida. Continuam as curas que são escolha do jogador (arma de osso, frasco, acampamento).
 
 **Zênite.** A aura enche sozinha ao atacar e aparar, mas o supremo pede mais: com a aura cheia, segure carregar até encher a barra branca por cima (1,5 s). Ela escoa em 10 s; usado o supremo, zera. Transformação e skills não precisam dela.
 
@@ -399,7 +403,7 @@ No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrot
 
 ### The House in Kansas
 
-**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, pular, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
 
 **Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
 
@@ -427,7 +431,7 @@ Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `
 
 **A subida.** Do rio até o portão da escola, com quatro pistas.
 
-**O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida devolve 25 de vida e vira ponto de retorno.
+**O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida vira ponto de retorno.
 
 **A sala do diretor.** Azazel, a mesma figura do Ritual e de Kansas, numa barra só; a luta acaba a 15%.
 
@@ -441,7 +445,7 @@ Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `
 
 - **Cronos:** os socos que dobram o espaço, engrenagens atiradas (aparadas, voltam nele), uma roda que atravessa o campo pela linha vermelha e uma chuva de engrenagens. Três fases numa barra; a luta acaba a 8%.
 - **O portal** enche o tempo todo. Acertar um para-raios aceso tira 40% da carga. Cheio, ele solta o Juízo: raios no campo inteiro, e Cronos recupera vida por cada torre ainda presa.
-- **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
+- **As torres:** quebre a corrente na base. Cada torre aberta devolve a aura, e os alunos passam a golpear o Cronos sozinhos.
 - **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
 
 ### Gadreel
@@ -462,10 +466,10 @@ Batalha 14, o capítulo `appelkai` da campanha, em três partes mais uma caminha
 
 **Os telhados.** O atirador foge e o herói vai atrás; a barra Marksman diz a distância, e quem fica longe demais o perde.
 
-- **Vãos e muretas:** esquiva na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
+- **Vãos e muretas:** pulo (ou esquiva) na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
 - **Tiros correndo:** o dourado se apara e o faz tropeçar; do vermelho se sai. Perto demais, ele some em fumaça negra e reaparece adiante.
 - **O terraço:** possuídos seguram a passagem enquanto ele atira da casa da frente.
-- **O grande salto:** um anel, esquiva, até a prefeitura.
+- **O grande salto:** um anel, pulo, até a prefeitura.
 
 **Sob o relógio.** O atirador luta de perto com o rifle: coronhadas e baioneta (douradas), giro baixo (vermelho), tiros que se aparam e voltam nele (um golpe pesado enquanto mira estraga o tiro). Na segunda fase vêm as sombras sob os pés e a sala cheia de linhas. Ele não morre: sem forças, três anéis arrancam dele a mão que o segura, e Ilyan volta a si.
 
@@ -693,7 +697,7 @@ Batalha 20, o capítulo `coliseum` da campanha. Oito lutas seguidas, um contra u
 - **Ligamentos:** o agarrão vermelho rasga o braço (golpes mais fracos e lentos) e o chute baixo, a perna (corrida lenta, esquiva cara). Passa em 9 s.
 - **Feitiço de Domínio:** a 10% de vida ele se levanta, a juíza fecha uma cúpula azul sobre ele, e o herói o empurra de volta com o golpe pesado quando o anel fechar (errar só repete). Ele é selado, não morre: volta no fim da história.
 
-- **Entre as lutas:** a vida volta cheia e a aura acumulada passa para a próxima. Perder oferece recomeçar da luta perdida (contra o Azrael, também da parte), ou do começo.
+- **Entre as lutas:** a vida não volta, e a aura acumulada passa para a próxima. Perder oferece recomeçar da luta perdida (contra o Azrael, também da parte), ou do começo.
 - **Mãos nuas:** a arma equipada dá lugar ao estilo desarmado do herói. Ficam fora rifle, picareta, gancho, escudo, sal, Disparo Elétrico, Lâmina da Irmandade e a lâmina Azrael (na Forma Dourada o espaço 1 vira Caça-Relâmpago e o 2 mantém a carta equipada). O equipamento salvo não muda.
 
 Código: `src/combat/coliseum.js` (a `task` `Bout`, a ordem, o agarrão, a ilusão, a água, os ligamentos e o clímax), `src/combat/coliseumFighters.js` (golpes e números), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `col*`. Testar uma luta: `FOE=colray FROM=colazrael npm run test:duel`.
@@ -741,7 +745,7 @@ São seis partes seguidas. Em Duel cada chefe também aparece sozinho.
 - **Cripta, Alkor:** estrelas, varinha e uma katana escondida. Quando a varinha cai, apare. A barra Skull é a caveira bebendo a energia do herói: cada uma das quatro luzes apagada devolve um pouco, as quatro juntas a esvaziam. Cheia, ela explode no meio da sala: corra para a parede.
 - **Príncipe Agouro e Alice:** um fio liga os dois, e enquanto ele existir a vida de Agouro não passa de 35%. Alice não tem vida, só guarda. Quebre a guarda dela e corte os três fios quando cada anel fechar. Um erro devolve parte da guarda. Quando ela ergue as mãos, esquive no fim do anel; se pegar, aperte sem parar. A primeira vez sempre pega, e pega os três heróis juntos.
 - **O último golpe** é um anel. Alice é libertada, não morta.
-- **A fuga:** salte os buracos com a esquiva, saia dos círculos e passe pelo lado livre quando uma coluna tombar.
+- **A fuga:** salte os buracos com o pulo (ou a esquiva), saia dos círculos e passe pelo lado livre quando uma coluna tombar.
 
 ### The Hunts
 

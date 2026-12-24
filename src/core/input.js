@@ -1,7 +1,7 @@
 // Gamepad-first input with buffering. Keyboard/mouse is a full fallback, and touch (ui/touch.js) covers phones and tablets.
 import { TUNE } from '../combat/tuning.js';
 import { clamp } from './math.js';
-import { BINDS, acting, MENU_KEY, MENU_PAD, LABELS, pads } from './binds.js';
+import { BINDS, MENU_KEY, MENU_PAD, LABELS, pads } from './binds.js';
 /** in a fight, the skill button held turns these into slots 1 to 3 */
 const SLOT = { light: 'slot0', heavy: 'slot1', parry: 'slot2' };
 export { LABELS };
@@ -38,10 +38,10 @@ export class Input {
   get inMenu() { return !!this.menu?.(); }
   /** equipped set: skills on the held button, and a gun on the button it shares with another action */
   bind(kit, gun) { this.kit = !!kit; this.gun = !!gun; } padAct(i) { const L = pads(i); return L.length > 1 ? L.find(a => (a === 'aim') === !!this.gun) : L[0]; }
-  fire(a) { a = acting(a); if (this.kit) { if (SLOT[a] && this.held('skill')) a = SLOT[a]; } this.press[a] = this.t; for (const f of this.listeners) f(a); }
+  fire(a) { if (this.kit) { if (SLOT[a] && this.held('skill')) a = SLOT[a]; } this.press[a] = this.t; for (const f of this.listeners) f(a); }
   buffered(a, w = TUNE.input.buffer) { return this.press[a] !== undefined && this.t - this.press[a] <= w; }
   /** is any button for this action down right now */
-  held(a) { if (this.vheld.has(a) || this.tdown.has(a)) return true; for (const k of this.keys) if (acting(BINDS.kbOf[k]) === a) return true; for (const b of this.mouse) if (acting(BINDS.kbOf['Mouse' + b]) === a) return true; if (this.pad) for (let i = 0; i < this.prev.length; i++) if (this.prev[i] && acting(this.padAct(i)) === a) return true; return false; }
+  held(a) { if (this.vheld.has(a) || this.tdown.has(a)) return true; for (const k of this.keys) if (BINDS.kbOf[k] === a) return true; for (const b of this.mouse) if (BINDS.kbOf['Mouse' + b] === a) return true; if (this.pad) for (let i = 0; i < this.prev.length; i++) if (this.prev[i] && this.padAct(i) === a) return true; return false; }
   consume(a) { delete this.press[a]; } flush() { this.press = {}; }
   update(dt) {
     this.t += dt; if (document.pointerLockElement && this.inMenu) document.exitPointerLock?.(); /* a menu always has its cursor */ const k = a => { for (const c of this.keys) if (BINDS.kbOf[c] === a) return 1; for (const b of this.mouse) if (BINDS.kbOf['Mouse' + b] === a) return 1; return 0; }; let x = k('goR') - k('goL'), y = k('goU') - k('goD'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } let lx = this.mdx * .0045 / Math.max(dt, .004) * .12, ly = this.mdy * .0045 / Math.max(dt, .004) * .12; this.mdx = this.mdy = 0;

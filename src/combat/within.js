@@ -81,7 +81,7 @@ class Last extends Cut {
 
 /** the task of the fight inside: what holds the heart */
 export class Within {
-  constructor(g) { this.g = g; this.label = 'O aperto dela'; this.state = 'run'; this.k = 1; this.beat = null; this.hints = 0; this.far = g.arena.far; g.arena.hot = 0; const P = g.player; P.hp = P.hpGhost = Math.max(P.hp, 70); g.down = g.setup.team.filter(id => id !== P.id); g.boss.wait = 2; this.cut = new Wake(this); g.boss.hp = g.boss.hpGhost = g.boss.maxHp; g.audio.music(3); }
+  constructor(g) { this.g = g; this.label = 'O aperto dela'; this.state = 'run'; this.k = 1; this.beat = null; this.hints = 0; this.far = g.arena.far; g.arena.hot = 0; const P = g.player; g.down = g.setup.team.filter(id => id !== P.id); g.boss.wait = 2; this.cut = new Wake(this); g.boss.hp = g.boss.hpGhost = g.boss.maxHp; g.audio.music(3); }
   get B() { return this.g.boss; }
   get idle() { return false; } get hush() { return this.g.over === 'exit'; }
   get sc() { return this.cut; } get staged() { return !!this.cut; }
