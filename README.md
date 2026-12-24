@@ -85,6 +85,10 @@ A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The 
 
 O caminho é título, menu, capítulo (só na campanha), personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
+## Equipamento visual
+
+Na linha **Outfit** da tela de equipamentos cada herói troca entre o traje de sempre, uma armadura gótica e o corpo base. Ver [docs/EQUIPMENT.md](docs/EQUIPMENT.md).
+
 ## Arte
 
 Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS e nos cortes) e `face.webp` (close para cartas e HUD). As artes vêm de imagens de terceiros; a de Cronos é assinada por Ranshiiki e a de White Thunder por @jr_pulse.
