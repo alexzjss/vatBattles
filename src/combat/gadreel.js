@@ -145,7 +145,7 @@ const OWN = {
 LAST.gadreel = { who: 'Gadreel', name: 'Nothing Left of Heaven', sub: 'He gives everything back', say: 'If they will not open the gate, I will not leave here alone.', clip: 'cage', time: 7.8,
   run(L, B, g) {
     g.task.clear(); L.at(.2, () => cage(B, g)); L.at(2.2, () => ray(B, g)); L.at(3.3, () => lash(g)); L.at(3.6, () => lash(g, { delay: 1.5 })); L.at(4.5, () => ray(B, g));
-    L.at(5.8, () => { g.hud.call('Parry', GOLD, 1); L.blow('rush', 0, 1.1, { fin: 1, dmg: 22, r: 4 }); });
+    L.at(5.8, () => { L.blow('rush', 0, 1.1, { fin: 1, dmg: 22, r: 4 }); });
   } };
 
 /** the dummy stance is not needed: every clip is his own */

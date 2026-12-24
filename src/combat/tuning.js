@@ -1,5 +1,7 @@
 // Every number that shapes game feel lives here. See docs/TUNING.md. Times are seconds, distances metres.
 export const TUNE = {
+  // blows announced before they land (closing ring, gold glint, warning sound, red ring round him). Off: they are learnt by watching him
+  tells: false,
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },
   parry: {
     perfect: .15,        // press this long (or less) before impact = Perfect Parry

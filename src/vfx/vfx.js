@@ -1,6 +1,6 @@
 // Pooled effects: particles, weapon trails, slash arcs, shock rings, bolts, decals, waves.
 import * as THREE from 'three';
-import { NOISE, G, lights } from '../render/cel.js';
+import { TUNE } from '../combat/tuning.js'; import { NOISE, G, lights } from '../render/cel.js';
 import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js';
 export const PAL = {
   agouro: { a: '#c9a8ff', b: '#0f0a22', hot: '#ffffff', style: 2 }, alkor: { a: '#d9c8ff', b: '#4a1f9a', hot: '#ffffff', style: 2 }, bruce: { a: '#cfdcff', b: '#33439a', hot: '#ffffff', style: 2 }, muster: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, castle: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, claw: { a: '#ffcf4a', b: '#4a5a2a', hot: '#fff2c0', style: 1 },
@@ -42,13 +42,13 @@ vec4 brush(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot,float sd){ vec4 
  vec2 g=vec2(x*30.-t*16.+sd,y*11.); vec2 id=floor(g),fp=fract(g)-.5; float drop=step(length(fp*vec2(.75,1.)),.34*h21(id+3.))*step(.80,h21(id))*step(out_-.02,y)*step(y,out_+.20)*smoothstep(.05,.3,x)*(1.-body);
  vec3 o=k*al+mix(a*1.5,hot*2.4,step(.93,h21(id+7.)))*drop+c.rgb*step(in_,y)*step(y,out_)*(1.-body)*.3;
  return vec4(o,clamp(max(al,drop),0.,1.)); }`;
+const WARNS = new Set(['#ffd27a', '#ffb24a', '#ff9a3a', '#ff86b0']), mute = () => ({ fn() { }, life: 0, t: 0 }); // the colours a warning glint is drawn in, and what is handed back in place of one
 const TURN = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const setPal = (u, p) => { u.a.value.set(p.a); u.b.value.set(p.b); u.hot.value.set(p.hot); u.s.value = p.style; };
 const palU = () => ({ a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, hot: { value: new THREE.Color() }, s: { value: 0 }, k: { value: 1 }, seed: { value: 0 }, uTime: G.uTime });
 
 export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings still read as arcs
-  constructor(scene, pal, N = 30, SUB = 6) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = palU(); setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...paint, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime;uniform int s;${NOISE}${STY}void main(){gl_FragColor=brush(v.x,v.y,uTime,s,a,b,hot,3.)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .3; }
-  tint(pal) { setPal(this.m.material.uniforms, pal); }
+  constructor(scene, pal, N = 30, SUB = 6) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = { ...palU(), soft: { value: 0 } }; setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...paint, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,soft;uniform int s;${NOISE}${STY}void main(){if(soft>.5){float edge=smoothstep(.56,.76,v.y)*(1.-smoothstep(.80,.86,v.y)),al=edge*v.x*v.x*.42*k;if(al<.01)discard;gl_FragColor=vec4(mix(a,hot,.65)*1.15*al,al);return;}gl_FragColor=brush(v.x,v.y,uTime,s,a,b,hot,3.)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .3; this.quiet = false; }
   /** base and tip: the two ends of whatever is cutting, this frame. The ribbon is what they swept */
   update(dt, on, base, tip) {
     const H = this.h; for (const x of H) x.t += dt; while (H.length && H[H.length - 1].t > this.life) H.pop();
@@ -75,6 +75,8 @@ export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings st
     const go = on && v.length() > .015 && v.length() < 1.6 && side.lengthSq() > 1e-8; if (go) side.setLength(w); else side.set(0, 0, 0);
     this.update(dt, go, at.clone().sub(side), at.clone().add(side));
   }
+  /** quiet: a thin clear streak along the edge, short lived. What a plain blow leaves; the painted stroke is kept for the heavy ones */
+  soft(on) { if (on !== this.quiet) { this.quiet = on; this.life = on ? .14 : .3; this.m.material.uniforms.soft.value = on ? 1 : 0; } }
   clear() { this.h.length = 0; } tint(pal) { if (this.pal !== pal) { this.pal = pal; setPal(this.m.material.uniforms, pal); } }
 }
 class Particles {
@@ -159,9 +161,9 @@ float al=smoothstep(0.,.035,d)*(1.-smoothstep(.5,1.,k+(.5-n)*.8))*.95;if(al<.02)
   /** low ring of dust rolling outwards from the feet */
   dustRing(p, r = 2) { const n = Math.min(22, 8 + r * 4 | 0); for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(.3), d = V(Math.sin(a), 0, Math.cos(a)); this.nrm.emit({ p: p.clone().setY(.12).addScaledVector(d, r * .3), v: d.multiplyScalar(r * rand(3.2, 4.8)).setY(rand(.05, .3)), life: rand(.3, .5), s: .14 + r * .04, s1: (.26 + r * .10) * rand(.7, 1.2), d: 5, c: this.dust || '#d9cbbd', pow: .8, t: 1, w: rand(-1, 1) }); } }
   chunks(p, n = 10, sp = 7, col = '#6b5e57') { for (let i = 0; i < n; i++) this.nrm.emit({ p: p.clone().add(V(rand(-.4, .4), .1, rand(-.4, .4))), v: V(rand(-1, 1), rand(.6, 1.7), rand(-1, 1)).multiplyScalar(sp * rand(.4, 1)), life: rand(.6, 1.2), s: rand(.08, .3), s1: .05, g: 20, d: .4, c: col, t: 2, w: rand(-12, 12), floor: true }); }
-  glint(p, col, s = 1) { const m = this.mesh('glint', this.planeG, `void main(){vec2 p=(v-.5)*2.;float q=k<.5?k*2.:2.-k*2.;float f=max(0.,1.-abs(p.x)*1.05)*smoothstep(.055*q,.0,abs(p.y)-.012*q*(1.-abs(p.x)))+max(0.,1.-abs(p.y)*1.4)*smoothstep(.05*q,.0,abs(p.x)-.012*q*(1.-abs(p.y)));float c=smoothstep(.25*q,.0,length(p));gl_FragColor=vec4((a*2.6*f+vec3(3.)*(c+f*f*.6))*q,1.);}`); m.material.uniforms.a.value.set(col); return this.run(m, .34, (t, m, u) => { u.k.value = t; if (p.x !== undefined) m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(2.4 * s * (.7 + .5 * t)); }); }
+  glint(p, col, s = 1) { if (!TUNE.tells && WARNS.has(col)) return mute(); const m = this.mesh('glint', this.planeG, `void main(){vec2 p=(v-.5)*2.;float q=k<.5?k*2.:2.-k*2.;float f=max(0.,1.-abs(p.x)*1.05)*smoothstep(.055*q,.0,abs(p.y)-.012*q*(1.-abs(p.x)))+max(0.,1.-abs(p.y)*1.4)*smoothstep(.05*q,.0,abs(p.x)-.012*q*(1.-abs(p.y)));float c=smoothstep(.25*q,.0,length(p));gl_FragColor=vec4((a*2.6*f+vec3(3.)*(c+f*f*.6))*q,1.);}`); m.material.uniforms.a.value.set(col); return this.run(m, .34, (t, m, u) => { u.k.value = t; if (p.x !== undefined) m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(2.4 * s * (.7 + .5 * t)); }); }
   /** closing timing ring shown on a parryable strike */
-  tell(p, col, life, r = 1) { const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
+  tell(p, col, life, r = 1) { if (!TUNE.tells) return mute(); const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
   speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
 Object.assign(VFX.prototype, Power);
