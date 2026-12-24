@@ -22,6 +22,7 @@ export const MODES = {
   eclipse: { name: 'Breach of the Eclipse', text: 'Something frozen in the mine, an army on its way up the hill, and a sun that is about to go out.', art: 'shinkai', foe: 'eclipse', team: 3, foes: ['eclipse'] },
   hunts: { name: 'The Hunts', text: 'A wall of open cases at a hunters\' camp. Take them in any order; the storm over Dakota waits for last.', art: 'shinkai', foe: 'hunts', team: 3, foes: ['hunts'] },
   frontier: { name: 'The Frontier', text: 'A judge in the mountain holds the bridge, and a golden son waits in the castle on the wind.', art: 'shinkai', foe: 'rhadamanthus', team: 3, foes: ['rhadamanthus'] },
+  appelkai: { name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'shinkai', foe: 'procession', team: 3, foes: ['procession'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
 };
 /** the opponents a player can meet. any: every boss of the game, those of the fixed battles too. The dummy is for training only */
