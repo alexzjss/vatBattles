@@ -11,7 +11,7 @@ const FIT = { shinkai: { chest: 1.02, waist: .94, hip: .95 }, thomas: { chest: 1
 const WHITE = '#f3efe8', RED = '#b51f2e', DEEP = '#6e0f1c', GREEN = '#1f7a43', PINE = '#12502e', GOLD = '#e8b23c', BLACK = '#1c1a20', BROWN = '#6a432a', TAN = '#a8764a', CREAM = '#e6d3ae', JEANS = '#2c3a5a';
 
 /** what every suit is built from */
-async function kit(H) {
+export async function kit(H) {
   const { A } = H, J = A.J, B = H.body, find = nearest(B), half_ = [1, -1].map(s => { const m = B.filter(a => s * B.P[a * 3] > 0); return { m, near: nearest(m) }; }), p = {}, pc = k => p[k] ||= builder();
   /** the weights of the flesh right under, on the same side of the body */
   const wAt = (x, y, z) => { const h = half_[x > 0 ? 0 : 1]; return h.m.W[h.near(x, y, z).i]; };
