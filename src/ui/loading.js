@@ -13,6 +13,7 @@ const TIPS = [
   L => `${L.light} is the fast attack, ${L.heavy} the heavy one. Combos can mix both.`,
   L => `${L.lock} locks the camera on your opponent, or frees it.`,
   L => `Hold ${L.charge} to charge aura when there is room to breathe.`,
+  L => `The ultimate needs the Zenith: with a full aura, hold ${L.charge}, then strike with ${L.ult} before it runs out.`,
   () => `Every button can be changed under Controls.`,
   () => `Lost a long battle? You can try again from the phase you reached.`,
 ];

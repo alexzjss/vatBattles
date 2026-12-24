@@ -29,7 +29,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
 | Carregar aura (segure) | LT | L2 | R |
-| Supremo (aura cheia) | Direcional ▼ | ▼ | V |
+| Supremo (aura cheia e Zênite: segure carregar) | Direcional ▼ | ▼ | V |
 | Transformação de Shinkai e Mikhail (vida baixa ou aura cheia) | Direcional ▲ | ▲ | T |
 | Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
@@ -90,6 +90,8 @@ O caminho é título, menu, capítulo (só na campanha), personagens, cenário (
 Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS e nos cortes) e `face.webp` (close para cartas e HUD). As artes vêm de imagens de terceiros; a de Cronos é assinada por Ranshiiki e a de White Thunder por @jr_pulse.
 
 ## Combate
+
+**Zênite.** A aura enche sozinha ao atacar e aparar, mas o supremo pede mais: com a aura cheia, segure carregar até encher a barra branca por cima (1,5 s). Ela escoa em 10 s; usado o supremo, zera. Transformação e skills não precisam dela.
 
 | Sequência | Efeito |
 |---|---|
