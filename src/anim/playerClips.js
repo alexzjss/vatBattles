@@ -1,4 +1,4 @@
-import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js';
+import { NEUTRAL, clip } from './pose.js'; import { ULT_CLIPS } from './ultClips.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
@@ -90,7 +90,7 @@ export function playerClips(mv, who) {
     K(.44, { ...S })], { blend: .035 });
   const set = SETS[mv](S), hero = heroStrikes(who, mv, S, set), base = { ...set, ...hero };
   return {
-    ...base, ...artClips(mv, S, base, who, hero, set), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
+    ...base, ...artClips(mv, S, base, who, hero, set), ...ULT_CLIPS[who]?.(S, base, restOf(mv, S, base)), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
 
     dodgeF: dodge(0, 1), dodgeB: dodge(0, -1), dodgeL: dodge(1, 0), dodgeR: dodge(-1, 0),
     hurt: c([K(0, { two: 0, h: [0, .8, -.12], hr: [-18, 10, 6], s: [-20, 14, 6], hd: [-22, 10, 0], R: [-.5, 1.1, .2], L: [.5, 1.2, .25], w: [-.6, .3, .6], RF: [-.2, 0, -.38, -40, 0] }), K(.16, { hr: [-8, 6, 4], s: [2, 8, 4], h: [0, .74, -.06] }), K(.42, { ...S })], { blend: .03 }),
