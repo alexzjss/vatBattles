@@ -11,6 +11,21 @@ Substitui a antiga Campaign e reúne o Open World: atos e capítulos, um seletor
 - **Nunca criar personagem, criatura, cenário ou item sem referência visual ou descrição do mestre.** Faltou, ou ficou dúbio: pare, não invente, e devolva a pergunta a quem orquestra.
 - O seletor deixa todos os capítulos jogáveis abertos.
 
+## Onde a batalha pronta e a bíblia divergem
+
+Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, com as cenas de `scenes.js` no mesmo trecho.
+
+| Capítulo | Vale | O que muda |
+|---|---|---|
+| 1.1 | o jogo | nada: a invasão do Ômega é real |
+| 4.7 | o jogo | nada: Thomas não perde a mão |
+| 6.4 | a bíblia | Kaiser mata Alice e se sacrifica no portal. Três cruzes |
+| 6.5 | a bíblia | Touha e o Feiticeiro se sacrificam e a brecha se abre |
+| 7.3 | a bíblia | a Akademia explode e surge a Chave de Salomão |
+| 7.4 | a bíblia | o Duque no lugar da regente Ysolde, na cidade de Appel-Kai em vez de Velmara |
+| 8.5 | a bíblia | o velho da cabana existe e morre |
+| 9.3 | a bíblia | Gadreel foge com o fragmento |
+
 ## Arquivos
 
 | Arquivo | O que é |
