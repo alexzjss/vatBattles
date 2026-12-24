@@ -2,6 +2,14 @@
 
 Título, menu principal, capítulo (só na Campaign), personagens, equipamentos, luta. O Duel vai direto para os personagens. Nele há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
 
+## Visual
+
+`src/ui/menus.css` é o visual comum: medalhões redondos, roda de brasa, retrato de quem está em questão. Os ícones dos botões e páginas ficam em `src/ui/marks.js` (os de skills e equipamentos continuam em `icons.js`).
+
+`hud.menu(el, items)` monta a pausa, as opções, o fim de luta e as páginas do mundo aberto. Cada item pode ter `icon`, `value`, `meter` (barra de 0 a 1), `cls`, `style` e `html`. Item com `change` é um ajuste (esquerda e direita mudam, as setas na tela também); os outros são medalhões, e esquerda e direita andam entre eles.
+
+As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, o que é pintado atrás deles (`under`: a roda, as ligações da árvore, o mapa) e o texto do item em foco. A posição vem de `--x` e `--y` no `style` do item. A navegação segue a direção na tela. Q ou RB troca de herói.
+
 ## Modos
 
 `MODES`, em `front.js`. O menu principal só abre `campaign` (pelos capítulos), `duel` e `training`; as demais entradas são usadas pelas ferramentas de `tools/`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.

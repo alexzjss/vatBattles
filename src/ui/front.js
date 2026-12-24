@@ -1,7 +1,7 @@
 import { kbd } from './glyph.js';
 // Everything before the fight: title, main menu, characters, equipment, options, controls. See docs/MENU.md.
 import { setOut } from '../combat/wild/jump.js'; import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js'; import { mark } from './marks.js'; import './menus.css';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. */
@@ -64,7 +64,7 @@ export class Front {
 
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
-    if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'The Ending', 'Watch the end of the story again']] : []), ...MENU.slice(4)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join('');
+    if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'The Ending', 'Watch the end of the story again']] : []), ...MENU.slice(4)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}"><i>${mark(k)}</i><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`).join('');
     if (at === 'story') this.drawStory(); if (at === 'stage') this.drawStages();
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
@@ -127,14 +127,21 @@ export class Front {
 
   // ---- campaign ----
   drawStory() {
-    const won = cleared(), next = CHAPTERS.findIndex((c, i) => open(i) && !won.includes(c.id));
+    const won = cleared(), next = CHAPTERS.findIndex((c, i) => open(i) && !won.includes(c.id)), all = CHAPTERS.filter(c => c.foe), done = all.filter(c => won.includes(c.id)).length;
+    $('#story h1').innerHTML = `Campaign<span class="prog"><i style="--v:${done / all.length}"></i>${done} of ${all.length} cleared</span>`;
     $('#chapters').innerHTML = CHAPTERS.map((c, i) => { const state = !c.foe ? 'Coming soon' : won.includes(c.id) ? 'Cleared' : open(i) ? 'Ready' : 'Locked', img = c.art || c.foe && art(c.foe); return `<button data-ch="${i}" class="${c.art ? 'page' : c.foe ? '' : 'blank'}${open(i) || !c.foe ? '' : ' shut'}${i === next ? ' next' : ''}${won.includes(c.id) ? ' won' : ''}" style="--d:${c.foe ? BOSSES[c.foe].vs : '#2a2030'}"><i>${img ? `<img src="${img}" alt="" loading="lazy"${c.pos ? ` style="object-position:${c.pos}"` : ''}>` : ''}<u>${i + 1}</u></i><em>${state}</em><b><s>Chapter ${i + 1}</s>${c.name}</b><span>${c.text}</span></button>`; }).join('');
   }
   /** the large page of the chapter in focus (the one the trail stands on) */
   showChapter(i) { const b = $(`#chapters [data-ch="${i}"]`), S = $('#show'); if (!b) return; S.style.setProperty('--d', b.style.getPropertyValue('--d')); S.className = b.className.replace(/\bf\b/, ''); S.innerHTML = b.innerHTML; S.querySelector('img')?.removeAttribute('loading'); }
 
   // ---- stage of a duel ----
-  drawStages() { const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= ''; $('#stages').innerHTML = [['own', 'His own stage', ARENAS[own]?.[1]], ...Object.entries(ARENAS).filter(([k, a]) => k !== own && !a[2] && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1]])].map(([k, n, t]) => `<button data-stage="${k}">${n}${t ? `<small>${t}</small>` : ''}</button>`).join(''); }
+  drawStages() {
+    const own = BOSSES[this.g.bossId].arena; this.g.setup.stage ||= '';
+    /* a stage is shown by whoever holds it */
+    const holder = a => { const L = rivals(true).filter(k => BOSSES[k].arena === a); return L.find(k => !BOSSES[k].battle) || L[0]; };
+    const list = [['own', 'His own stage', ARENAS[own]?.[1], this.g.bossId], ...Object.entries(ARENAS).filter(([k, a]) => k !== own && !a[2] && (this.revealed || !secrets().some(s => BOSSES[s].arena === k))).map(([k, a]) => [k, a[1], '', holder(k)])];
+    $('#stages').innerHTML = list.map(([k, n, t, who]) => `<button data-stage="${k}" style="--c:${BOSSES[who]?.vs || '#3a2233'}">${who ? `<img src="${face(BOSSES[who].fig || who)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${mark('wild')}<b>${n}${t ? `<small>${t}</small>` : ''}</b></button>`).join('');
+  }
 
   // ---- equipment ----
   drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
