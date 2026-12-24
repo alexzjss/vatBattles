@@ -2,7 +2,7 @@
 // green veins and corrosive grip. SIGNATURE holds the cards (same format as skillset.js, which takes them in); Signature is mixed into Player.
 // Times in every art are clip seconds and must match the clips of the same name in anim/signatureClips.js.
 import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js';
+import { lights } from '../vfx/vfx.js'; import { TINTA } from '../vfx/tinta.js'; import { Quaternion } from 'three';
 
 export const RAI = { a: '#ffd93c', b: '#d98a00', hot: '#fffbe0', style: 0 };
 export const VENOM = { a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
@@ -30,15 +30,28 @@ const facing = (P, d) => { if (d.lengthSq() > 1e-4) P.yaw = Math.atan2(d.x, d.z)
 const after = (P, dt, col, every = .03, life = .22) => { if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = every; P.fig.ghost(col, life); return true; } return false; };
 const bolts = (f, a, b, col, w = .07, life = .26) => { f.bolt(a, b, '#ffffff', w * .7, life * .8, .35); f.bolt(a, b, col, w * 1.6, life, .6); };
 
-// ---- Raijin: the dash that lights him ----
+// ---- Raijin: the dash that lights him. Drawn in ink (vfx/tinta.js) and staged as a scene (combat/cena.js) ----
+/** a branch of lightning that crawls round a body, drawn */
+const galho = (f, P, r = 1.1, life = .22) => { const q = rand(6.283), y = rand(.15, 1.9), c = P.pos.clone().setY(P.alt + y), a = V(Math.sin(q), rand(-.5, .5), Math.cos(q)); const Q = P.g.cena; if (Q?.on && !Q.parte) c.addScaledVector(Q.d, -.75).addScaledVector(Q.s, -.5); /* behind him while the lens is on his face */ f.risca('feixe', TINTA.ouro, c.clone().addScaledVector(a, -r * .35), life, { b: c.clone().addScaledVector(a, r * rand(.6, 1.1)), s: .26, inn: .10, order: Math.random() < .5 ? 10 : 13 }); };
 const raijinStep = (P, k, dt) => {
   const g = P.g, f = g.fx, B = g.boss;
-  if (k < .22) { P.face(22 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); if (Math.random() < .5) P.arcing(['shL', 'shR', 'foL', 'foR', 'chest', 'ftL', 'ftR'], .022); return; }
-  if (!P.run) { const d = P.toBoss(), D = P.pos.distanceTo(B.pos), from = P.pos.clone(), to = inside(g, from.clone().addScaledVector(d, D < 10 ? D + 2.4 : 9)); P.run = { from, to, d, last: P.chest(), lit: 0 }; facing(P, d); P.trail.clear(); g.audio.zap(1.3); g.audio.dodge(1); g.fov(10); f.dustRing(from, 2.6); f.ring(P.pal.a, P.chest(), .2, 2.6, .24, { up: true, face: d, w: .2 }); lights.flash(P.chest(), P.pal.a, 14, .35, 1.6); }
+  if (k < .22) { P.face(22 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = .04; galho(f, P, 1.1); if (Math.random() < .4) f.risca('fagulha', TINTA.ouro, P.chest(), .6, { s: 1.7, dens: 9, order: 14 }); } return; }
+  if (!P.run) {
+    const d = P.toBoss(), D = P.pos.distanceTo(B.pos), from = P.pos.clone(), to = inside(g, from.clone().addScaledVector(d, D < 10 ? D + 2.4 : 9)); P.run = { from, to, d, lit: 0 }; facing(P, d); P.trail.clear(); g.audio.zap(1.3); g.audio.dodge(1); g.fov(10); lights.flash(P.chest(), P.pal.a, 14, .35, 1.6);
+    // the path is drawn before he is seen on it: one great bolt, a thin one beside it, and the floor torn along it
+    const a = from.clone().setY(1.15), b = to.clone().setY(1.05), L = a.distanceTo(b); f.risca('feixe', TINTA.ouro, a, .42, { b, s: .95, inn: .15, order: 11 }); f.risca('feixe', TINTA.raio, a.clone().setY(.5), .45, { b: b.clone().setY(.45), s: .5, inn: .11, order: 10 }); f.risca('chao', TINTA.ouro, from.clone().lerp(to, .5).setY(.42), .55, { s: .34, sx: L * .55, order: 9, face: new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(d.x, d.z) + Math.PI / 2) });
+  }
   const R = P.run;
-  if (k < .38) { put(P, R.from.clone().lerp(R.to, ease(span(k, .22, .38))), 0); facing(P, R.d); const q = P.pos.clone().setY(1.1); if (after(P, dt, P.pal.a, .014, .34)) { bolts(f, R.last, q, P.pal.a, .08, .34); f.speedLines(q, R.d, P.pal.a, 6); f.sparks(q.clone().setY(.1), P.pal.a, 4, 6, { life: .3 }); R.last = q; } return; }
-  if (!R.lit) { R.lit = 1; put(P, R.to, 0); P.fig.flash(P.pal.hot, .5, 9); f.ring(P.pal.a, P.pos, .2, 2.4, .3, { w: .2 }); }
-  P.vel.multiplyScalar(Math.exp(-14 * dt));
+  if (k < .38) { put(P, R.from.clone().lerp(R.to, ease(span(k, .22, .38))), 0); facing(P, R.d); after(P, dt, P.pal.a, .02, .2); return; }
+  if (!R.lit) { R.lit = 1; put(P, R.to, 0); P.fig.flash(P.pal.hot, .3, 12); f.risca('fagulha', TINTA.ouro, P.chest(), .8, { s: 2, dens: 9, order: 14 }); }
+  P.vel.multiplyScalar(Math.exp(-14 * dt)); if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = .06; galho(f, P, .9); }
+};
+/** where it lands: the cross of light, a crescent the size of the blow, bolts let out of him */
+const raijinHit = (P, g, B, f) => {
+  const c = B.pos.clone().setY(1.2 + B.alt), to = V().subVectors(g.cam.position, c).normalize(), q = new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(to.x, to.z)), m = V(1, 0, 0).applyQuaternion(q).dot(P.run?.d || P.toBoss()) < 0; if (g.cena) f.risca('cruz', TINTA.ouro, c.clone().addScaledVector(to, .6), .42, { s: 4.6, rot: .62, order: 17 });
+  const o = { face: m ? q.clone().multiply(new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI)) : q, a0: 2.9, a1: -.85, rot: m ? -.25 : .25 }; f.risca('arco', TINTA.ouro, c.clone().addScaledVector(to, -.5), .62, { ...o, s: 2.7, inn: .5, order: 10 }); if (!f.low) f.risca('arco', TINTA.ouro, c.clone().addScaledVector(to, -.7), .55, { ...o, s: 3, inn: .74, light: 1, order: 9 });
+  for (let i = 0; i < 4; i++) { const a = i * 1.571 + rand(.7); f.risca('feixe', i % 2 ? TINTA.raio : TINTA.ouro, c, rand(.3, .5), { b: c.clone().add(V(Math.sin(a) * rand(1.4, 2.6), rand(-.9, 1.9), Math.cos(a) * rand(1.4, 2.6))), s: .45, inn: .13, order: 13 }); }
+  f.scar('cut', B.pos, 2.6, RAI, P.yaw); g.audio.thunder(.8); g.shake(.4);
 };
 // ---- Raijin, pressed again: off the walls, cut after cut. Legs: up to the first wall, three through him, one that ends in front of him ----
 const LEGS = [[.10, .28], [.32, .50], [.54, .72], [.76, .94], [1.00, 1.14]];
@@ -215,8 +228,8 @@ const punchBlast = (P, g, B, f) => {
 export const SIGNATURE = {
   // ---- Shinkai ----
   raijin: { name: 'Raijin', icon: 'raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Raio dourado enche o corpo: tudo fica mais rápido por 10 s, e ele atravessa o inimigo num corte carregado. Aperte de novo para saltar de parede em parede e cortá-lo várias vezes',
-    art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
-      ev: [[0, (P, g, B, f) => { P.run = null; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; for (let i = 0; i < 4; i++) f.bolt(P.pos.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), P.chest(), i % 2 ? '#ffffff' : RAI.a, .09, .3, .8); f.ring(RAI.a, P.pos, .4, 4, .4, { w: .22 }); P.fig.flash(RAI.hot, .6, 6); g.audio.thunder(.6); }], [.35, (P, g, B, f) => { const c = B.pos.clone().setY(1.2 + B.alt); f.scar('cut', B.pos, 2.6, RAI, P.yaw); for (let i = 0; i < 5; i++) f.bolt(c, c.clone().add(V(rand(-2.4, 2.4), rand(-1, 2), rand(-2.4, 2.4))), i % 2 ? '#ffffff' : RAI.a, .07, .24, .5); g.impact(.6, RAI.hot); }]] },
+    art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, ink: 'ouro', cena: { vai: .22, bate: .345, fim: .50, mundo: 'noite', far: 10 }, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
+      ev: [[0, (P, g, B, f) => { P.run = null; P.gT = 0; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; const o = P.pos.clone().setY(.05); for (let i = 0; i < 2; i++) f.risca('feixe', i ? TINTA.raio : TINTA.ouro, o.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), .4, { b: o, s: .7, inn: .10, order: 10 }); P.fig.flash(RAI.hot, .35, 9); g.audio.thunder(.6); }], [.341, raijinHit]] },
     walls: { name: 'Raijin: parede a parede', special: 1, clip: 'raijinWall', reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep,
       hits: [{ t: .41, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .63, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .85, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: 1.13, dmg: 96, post: 18, react: 'blast', heavy: 1, range: 6, hs: .17 }],
       ev: [[0, P => { P.run = null; }], [.40, zig(0)], [.62, zig(1)], [.84, zig(2)], [1.12, zig(3)]] } },

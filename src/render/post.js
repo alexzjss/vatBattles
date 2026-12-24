@@ -31,7 +31,7 @@ void main(){ vec3 m=texture2D(t,vUv).rgb; float lm=dot(m,vec3(.299,.587,.114));
 export class Post {
   constructor(renderer, w, h) {
     this.r = renderer; this.quad = new FullScreenQuad();
-    this.fx = { chroma: 0, radial: 0, speed: 0, impact: 0, flash: 0, vign: 0, desat: 0, red: 0, glass: 0, dark: 0, tintK: 0, power: 0 }; this.mode = 0; this.reach = 8; this.tint = new THREE.Color(1, 1, 1); this.floor = new THREE.Vector4(); this.center = new THREE.Vector2(.5, .5); this.flashCol = new THREE.Color(1, 1, 1); this.bloomOn = true;
+    this.fx = { chroma: 0, radial: 0, speed: 0, impact: 0, flash: 0, vign: 0, desat: 0, red: 0, glass: 0, dark: 0, tintK: 0, power: 0, mundo: 0, seco: 0 }; this.mode = 0; this.quadro = 0; this.reach = 8; this.tint = new THREE.Color(1, 1, 1); this.floor = new THREE.Vector4(); this.center = new THREE.Vector2(.5, .5); this.flashCol = new THREE.Color(1, 1, 1); this.bloomOn = true;
     this.down = mk(`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float th,mBloom;void main(){if(th>0.){vec3 o=vec3(0.);for(int i=0;i<4;i++){vec4 s=texture2D(t,vUv+px*(vec2(i&1,i>>1)*2.-1.));float m=max(s.r,max(s.g,s.b)),n=min(s.r,min(s.g,s.b));vec3 lit=min(s.rgb,vec3(12.))*smoothstep(th,th+.7,m)*mix(1.,mBloom,clamp(1.-abs(s.a-1.),0.,1.))*(1.-.78*clamp(s.a-1.,0.,1.));float en=(1.-clamp(s.a,0.,1.))*smoothstep(.12,.45,(m-n)/(m+.01)+step(1.25,m));vec3 e=s.rgb*min(1.,1.5/(m+.001))*smoothstep(.45,.95,m)*en;e=max(mix(vec3(dot(e,vec3(.333))),e,1.4),0.);o+=max(lit*(1.-.5*en),e);}gl_FragColor=vec4(o*.25,1.);return;}vec3 c=vec3(0.);c+=texture2D(t,vUv+px*vec2(-1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(-1,1)).rgb;c+=texture2D(t,vUv+px*vec2(1,1)).rgb;c*=.25;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new THREE.Vector2() }, mBloom: { value: 1 }, th: { value: 0 } });
     this.up = mk(`varying vec2 vUv;uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*4.;c+=(texture2D(t,vUv+px*vec2(-1,0)).rgb+texture2D(t,vUv+px*vec2(1,0)).rgb+texture2D(t,vUv+px*vec2(0,1)).rgb+texture2D(t,vUv+px*vec2(0,-1)).rgb)*2.;c+=texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+px*vec2(1,-1)).rgb+texture2D(t,vUv+px*vec2(-1,1)).rgb;gl_FragColor=vec4(texture2D(b,vUv).rgb+c/16.*k,1.);}`, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, k: { value: .85 } });
     this.comp = mk(/* glsl */`varying vec2 vUv;uniform sampler2D tC,tB;uniform highp sampler2D tD;uniform vec2 px;uniform float near,far,uTime,chroma,radial,speed,impact,flash,vign,desat,red,asp,edge;uniform vec2 ctr;uniform vec3 flashCol,uInk;
@@ -40,7 +40,7 @@ float iz(vec2 u){ float d=texture2D(tD,u).r; return (far-d*(far-near))/(near*far
 uniform float sat,glow,contrast,dim,power,uPaint,mSat,mExpo;uniform vec3 mTint;
 // paint stays paint: brightness is compressed on the strongest channel only, so colours keep their hue instead of washing out like film
 vec3 tone(vec3 x){ x=max(x,0.); float m=max(x.r,max(x.g,x.b))+1e-5,k=m<.62?m:.62+.38*(1.-exp(-(m-.62)/.38)); return mix(x*(k/m),vec3(k),smoothstep(1.3,5.,m)*.85); }
-uniform float glass,dark,tintK,reach;uniform vec3 tint;uniform vec4 floor_;uniform int mode;
+uniform float glass,dark,tintK,reach,mundo,calm,seco;uniform vec3 m0,m1,m2,m3,m4;uniform int quadro;uniform vec3 tint;uniform vec4 floor_;uniform int mode;
 // the fighters alone: near enough, and not the floor (whose 1/z is known for every pixel, because it is a plane)
 float body(vec2 u){ float z=iz(u); vec2 n=u*2.-1.; float g=-(floor_.x*n.x+floor_.y*n.y+floor_.z)/floor_.w; return step(1./reach,z)*step(.035,abs(z-g)/z); }
 ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ vec2 w=(vUv-ctr)*vec2(asp,1.); float r=length(w); vec2 p=w*(3.+5.*exp(-r*2.5))+3.7,i=floor(p),f=fract(p),id=i; float A=9.,B=9.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(h21(i+g),h21(i+g+31.))-f;float d=dot(o,o);if(d<A){B=A;A=d;id=i+g;}else if(d<B)B=d;} gl=smoothstep(.05,.0,sqrt(B)-sqrt(A))*smoothstep(0.,.25,glass); u+=(vec2(h21(id+5.),h21(id+9.))-.5)*.07*glass; u=clamp(u,.002,.998); gl+=.10*h21(id+2.)*glass; } vec2 dv=u-ctr; vec3 c;
@@ -52,7 +52,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
   if(edge>0.){ vec2 o=px*edge; float z=iz(u); float z4=iz(u+vec2(o.x,0.))+iz(u-vec2(o.x,0.)); float z5=iz(u+vec2(0.,o.y))+iz(u-vec2(0.,o.y)); float e=max(abs(z4-2.*z),abs(z5-2.*z))/z; float dist=1./z; float ink=smoothstep(.010,.03,e)*(1.-smoothstep(26.,72.,dist)); float lum=dot(c,vec3(.3,.6,.1)); ink*=(1.-smoothstep(.9,2.,lum))*clamp(texture2D(tC,u).a,0.,1.); float far_=1.-.45*uPaint*(1.-step(1.5,texture2D(tC,u).a)); c=mix(c,c*c*.55+uInk*.3,ink*.80*far_*(1.-.75*smoothstep(9.,24.,dist))); }
   { float al=texture2D(tC,u).a,own=max(clamp(al-1.,0.,1.),smoothstep(.35,.9,max(c.r,max(c.g,c.b)))*(1.-clamp(al,0.,1.))),self=smoothstep(.9,1.8,max(c.r,max(c.g,c.b)))*(1.-.55*power); // what the dark leaves alone: fighters, energy, and part of what shines by itself
     c*=mix(.88,1.,max(own,self)); c=mix(c,mix(vec3(dot(c,vec3(.3,.59,.11))),c,.72)*vec3(.24,.25,.36),(1.-max(own,self))*power*dim); }
-  { vec3 g=texture2D(tB,u).rgb*.5*glow; float m=max(g.r,max(g.g,g.b)); c+=g/(1.+.55*m); } // a great light saturates instead of whiting out the screen
+  { vec3 g=texture2D(tB,u).rgb*.5*glow*(1.-seco); float m=max(g.r,max(g.g,g.b)); c+=g/(1.+.55*m); } // a great light saturates instead of whiting out the screen
   if(speed>.01){ vec2 a=dv*vec2(asp,1.); float an=atan(a.y,a.x),r=length(a); float s=floor(uTime*24.); float n=vn(vec2(an*26.+s*7.,s))*vn(vec2(an*61.,s*3.)); float l=smoothstep(.40,.46,n)*smoothstep(.34+n*.25,.85,r); c=mix(c,vec3(1.6),l*speed*.8); }
   c+=vec3(.55,.95,1.5)*gl*min(1.,glass*1.6);
   float hot=smoothstep(1.3,2.4,max(c.r,max(c.g,c.b))); float raw=max(c.r,max(c.g,c.b)),chr=(raw-min(c.r,min(c.g,c.b)))/(raw+.001); c=tone(c*1.28); c=pow(c,vec3(1./2.2));
@@ -74,6 +74,10 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
   float vg=smoothstep(.35,1.05,length((u-.5)*vec2(asp*.75,1.))); c*=1.-vg*(.12+vign*.6); c=mix(c,vec3(.55,.02,.08)*(.4+L),vg*red);
   c*=mix(vec3(1.),mix(vec3(.30,.36,.54),vec3(1.),hot),dark); // the light is out: only what burns by itself is seen
   if(tintK>.01){ vec3 q=tint/max(.001,max(tint.r,max(tint.g,tint.b))); c=mix(c,c*(q*1.25+.12)+q*.04,tintK*.58); }
+  // a painted world in place of the scenery (combat/cena.js): the alpha tells it apart, so fighters and energy stay. quadro: 0 falling streaks, 1 rushing past, 2 thrown out of the blow
+  if(mundo>.01){ float al=texture2D(tC,u).a,T=floor(uTime*12.)/12.,n,l; vec2 e=(u-ctr)*vec2(asp,1.); if(quadro==0){ n=vn(vec2(u.x*asp*7.,u.y*.7-T*3.)); l=vn(vec2(u.x*asp*31.,u.y*1.1-T*6.)); } else if(quadro==1){ n=vn(vec2(u.x*1.1-T*9.,u.y*9.)); l=vn(vec2(u.x*1.6-T*17.,u.y*47.)); } else { float an=atan(e.y,e.x),r=length(e); vec2 q=vec2(cos(an),sin(an)); n=vn(q*(3.4+.25*r)+floor(T*4.)*3.7+20.); l=vn(q*(15.+r)+floor(T*12.)*1.7+60.); }
+    float v=n*.62+l*.38; vec3 m=mix(m0,m1,step(.38,v)); m=mix(m,m2,step(.53,v)); m=mix(m,mix(m3,m2,calm),step(.70,v)); m=mix(m,mix(m4,m2,calm),step(.78,v)); vec3 g=texture2D(tB,u).rgb*.5*glow*(1.-seco); m=pow(m,vec3(1./2.2))+g/(1.+max(g.r,max(g.g,g.b)));
+    c=mix(c,m,clamp(1.-max(0.,al-1.),0.,1.)*clamp(al,0.,1.)*step(1.-mundo,.02+.96*v)); }
   // impact frames: a drawing that replaces the picture for two or three frames, then its opposite
   if(impact>.01){ float inv=step(.55,impact); vec3 m; vec2 e=(u-ctr)*vec2(asp,1.); float r=length(e),an=atan(e.y,e.x);
     if(mode==1){ float s=body(u); float g=step(.5,fract(r*2.2-.1))*.0+step(.62,vn(vec2(an*9.,2.)))*smoothstep(.12,.5,r)*.35; vec3 bg=mix(vec3(1.),flashCol,.35+g); m=mix(bg,vec3(.02,.0,.03),s); m=mix(mix(vec3(.02,.0,.03),flashCol*1.1,s),m,inv); } // two colours, two bodies
@@ -82,7 +86,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
     else { float a=step(.60+.14*vn(u*vec2(9.,60.)),L); m=mix(vec3(.015,.0,.03),mix(vec3(1.),flashCol,.12),1.-a); m=mix(mix(vec3(.02),flashCol,a),m,inv); }
     c=m; }
   c=mix(c,flashCol,flash); c+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,
-      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, uPaint: G.uPaint, mSat: { value: 1 }, mExpo: { value: 1 }, mTint: { value: new THREE.Vector3(1, 1, 1) }, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
+      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, uPaint: G.uPaint, mSat: { value: 1 }, mExpo: { value: 1 }, mTint: { value: new THREE.Vector3(1, 1, 1) }, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, quadro: { value: 0 }, mundo: { value: 0 }, seco: { value: 0 }, calm: { value: 0 }, ...Object.fromEntries([0, 1, 2, 3, 4].map(i => ['m' + i, { value: new THREE.Color() }])), floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
     this.smooth = mk(SMOOTH, { t: { value: null }, px: { value: new THREE.Vector2() }, sharp: { value: 0 } }); this.aa = true; this.samples = 4; this.size(w, h);
   }
   size(w, h) {
@@ -93,6 +97,8 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
   /** how the backdrop of this stage is to be shown (world/moods.js) */
   mood(M) { const c = this.comp.uniforms; c.mSat.value = M.sat; c.mExpo.value = M.expo; c.mTint.value.fromArray(M.tint); this.down.uniforms.mBloom.value = M.bloom; }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.quad.render(this.r); }
+  /** the colours of the painted world (vfx/tinta.js, MUNDO) */
+  mundo(cs, calm = 0) { this.comp.uniforms.calm.value = calm; cs.forEach((c, i) => this.comp.uniforms['m' + i].value.copy(c)); }
   render(scene, cam, out = null) {
     const r = this.r; r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); let src = this.rt.texture, sw = this.w, sh = this.h;
     const d = this.down.uniforms, u = this.up.uniforms;
@@ -102,7 +108,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
       this.comp.uniforms.tB.value = last.texture;
     }
     const c = this.comp.uniforms; c.tC.value = this.rt.texture; c.tD.value = this.rt.depthTexture; c.px.value.set(1 / this.w, 1 / this.h); c.near.value = cam.near; c.far.value = cam.far; c.asp.value = this.w / this.h; c.edge.value = Math.max(1, this.h / 1000);
-    { const e = cam.matrixWorld.elements, h = Math.tan(cam.fov * Math.PI / 360); this.floor.set(e[1] * h * cam.aspect, e[5] * h, -e[9], Math.max(.05, cam.position.y)); c.mode.value = this.mode; c.reach.value = this.reach; } for (const k in this.fx) c[k].value = this.fx[k];
+    { const e = cam.matrixWorld.elements, h = Math.tan(cam.fov * Math.PI / 360); this.floor.set(e[1] * h * cam.aspect, e[5] * h, -e[9], Math.max(.05, cam.position.y)); c.mode.value = this.mode; c.quadro.value = this.quadro; c.reach.value = this.reach; } for (const k in this.fx) c[k].value = this.fx[k];
     if (!this.aa || out) { this.pass(this.comp, out); return; }
     this.pass(this.comp, this.ldr); const s = this.smooth.uniforms, size = r.getDrawingBufferSize(this.screen ||= new THREE.Vector2()); s.t.value = this.ldr.texture; s.px.value.set(1 / this.w, 1 / this.h); s.sharp.value = Math.min(.45, Math.max(0, size.x / this.w - 1) * .9); this.pass(this.smooth, null);
   }

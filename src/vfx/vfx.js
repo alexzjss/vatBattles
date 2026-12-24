@@ -1,7 +1,7 @@
 // Pooled effects: particles, weapon trails, slash arcs, shock rings, bolts, decals, waves.
 import * as THREE from 'three';
 import { TUNE } from '../combat/tuning.js'; import { NOISE, G, lights } from '../render/cel.js';
-import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js';
+import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js'; import { Tinta, TINTA, RISCO, inkU, setInk } from './tinta.js';
 export const PAL = {
   agouro: { a: '#c9a8ff', b: '#0f0a22', hot: '#ffffff', style: 2 }, alkor: { a: '#d9c8ff', b: '#4a1f9a', hot: '#ffffff', style: 2 }, bruce: { a: '#cfdcff', b: '#33439a', hot: '#ffffff', style: 2 }, muster: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, castle: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, claw: { a: '#ffcf4a', b: '#4a5a2a', hot: '#fff2c0', style: 1 },
   trickster: { a: '#5ef0d0', b: '#6a2fb0', hot: '#eafffa', style: 2 },
@@ -48,11 +48,15 @@ const setPal = (u, p) => { u.a.value.set(p.a); u.b.value.set(p.b); u.hot.value.s
 const palU = () => ({ a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, hot: { value: new THREE.Color() }, s: { value: 0 }, k: { value: 1 }, seed: { value: 0 }, uTime: G.uTime });
 
 export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings still read as arcs
-  constructor(scene, pal, N = 30, SUB = 6) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = { ...palU(), soft: { value: 0 } }; setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...paint, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,soft;uniform int s;${NOISE}${STY}void main(){if(soft>.5){float edge=smoothstep(.56,.76,v.y)*(1.-smoothstep(.80,.86,v.y)),al=edge*v.x*v.x*.42*k;if(al<.01)discard;gl_FragColor=vec4(mix(a,hot,.65)*1.15*al,al);return;}gl_FragColor=brush(v.x,v.y,uTime,s,a,b,hot,3.)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .3; this.quiet = false; }
+  constructor(scene, pal, N = 30, SUB = 6) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = { ...palU(), soft: { value: 0 } }; setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...paint, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,soft;uniform int s;${NOISE}${STY}void main(){if(soft>.5){float edge=smoothstep(.56,.76,v.y)*(1.-smoothstep(.80,.86,v.y)),al=edge*v.x*v.x*.42*k;if(al<.01)discard;gl_FragColor=vec4(mix(a,hot,.65)*1.15*al,al);return;}gl_FragColor=brush(v.x,v.y,uTime,s,a,b,hot,3.)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .3; this.quiet = false; this.mats = [this.m.material]; }
+  /** drawn in ink (tinta.js) while a remade special lasts; null puts the plain brush back */
+  ink(ink) { if (ink) this.life = ink.el === 1 ? .18 : .34; /* lightning is gone at once */ if (ink === this.inked) return; this.inked = ink; if (ink) { this.mats[1] ||= new THREE.ShaderMaterial({ ...paint, uniforms: inkU(), vertexShader: VW, fragmentShader: RISCO }); setInk(this.mats[1].uniforms, ink); } this.m.material = this.mats[ink ? 1 : 0]; }
+  dispose() { this.g.dispose(); for (const m of this.mats) m.dispose(); }
   /** base and tip: the two ends of whatever is cutting, this frame. The ribbon is what they swept */
   update(dt, on, base, tip) {
+    if (this.inked) this.m.material.uniforms.t.value = Math.floor((this.age = (this.age || 0) + dt) * 12) / 12;
     const H = this.h; for (const x of H) x.t += dt; while (H.length && H[H.length - 1].t > this.life) H.pop();
-    if (on && dt > 0) { const e = tip.clone().sub(base).multiplyScalar(1.22).add(base), p = H[0]; if (!p || p.cut || p.e.distanceToSquared(e) > 4e-4 || p.b.distanceToSquared(base) > 4e-4) { H.unshift({ b: base.clone(), e, t: 0 }); if (H.length > this.N) H.pop(); } }
+    if (on && dt > 0) { const e = tip.clone().sub(base).multiplyScalar(this.inked ? 1.35 : 1.22).add(base), p = H[0]; if (!p || p.cut || p.e.distanceToSquared(e) > 4e-4 || p.b.distanceToSquared(base) > 4e-4) { H.unshift({ b: base.clone(), e, t: 0 }); if (H.length > this.N) H.pop(); } }
     if (!on && dt > 0 && H.length) H[0].cut = 1;
     const L = H.length; this.m.visible = L > 1; if (L < 2) return; let k = 0;
     // between two poses the edge goes round the hand, not straight across: the direction is turned, the length and the grip are eased
@@ -76,8 +80,8 @@ export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings st
     this.update(dt, go, at.clone().sub(side), at.clone().add(side));
   }
   /** quiet: a thin clear streak along the edge, short lived. What a plain blow leaves; the painted stroke is kept for the heavy ones */
-  soft(on) { if (on !== this.quiet) { this.quiet = on; this.life = on ? .14 : .3; this.m.material.uniforms.soft.value = on ? 1 : 0; } }
-  clear() { this.h.length = 0; } tint(pal) { if (this.pal !== pal) { this.pal = pal; setPal(this.m.material.uniforms, pal); } }
+  soft(on) { if (on !== this.quiet) { this.quiet = on; this.life = on ? .14 : .3; this.mats[0].uniforms.soft.value = on ? 1 : 0; } }
+  clear() { this.h.length = 0; } tint(pal) { if (this.pal !== pal) { this.pal = pal; setPal(this.mats[0].uniforms, pal); } }
 }
 class Particles {
   constructor(scene, n, additive) { this.n = n; this.i = 0; this.p = Array.from({ length: n }, () => ({ l: 0, m: 1, p: V(), v: V(), g: 0, d: 0, s: 1, s1: 0, r: 0, w: 0, c: new THREE.Color(), t: 0, st: 0, fl: 0 })); const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); const A = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.usage = THREE.DynamicDrawUsage; g.setAttribute(k, a); return a; }; this.A = A('A', 4); this.B = A('B', 4); this.C = A('Cc', 4); this.g = g;
@@ -166,7 +170,7 @@ float al=smoothstep(0.,.035,d)*(1.-smoothstep(.5,1.,k+(.5-n)*.8))*.95;if(al<.02)
   tell(p, col, life, r = 1) { if (!TUNE.tells) return mute(); const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
   speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
-Object.assign(VFX.prototype, Power);
+Object.assign(VFX.prototype, Power); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
 PAL.ritual = PAL.omega; // the same man
 PAL.heart = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the Beast
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };

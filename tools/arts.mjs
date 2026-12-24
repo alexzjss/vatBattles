@@ -52,7 +52,7 @@ export default async ({ p, step, shot, S }) => {
   const lucky = [1, '!window.__rnd||=Math.random;Math.random=()=>.3'], unlucky = [90, '!Math.random=window.__rnd'];
   if (id === 'shinkai') {
     await run('raijin', 120, [...mod('raijin'), seen(80, 'P.on("raijin")&&P.pal.a==="#ffd93c"&&B.hp<B.maxHp', 'lit')], ['P:art:raijin', 'lit', 'B:crumple'], 6, { pics: [18, 24, 27, 30, 40, 70] });
-    await run('raijinWalls', 200, [...mod('raijin'), [60, 'slot1'], seen(190, 'P.kicked===1&&B.maxHp-B.hp>280&&P.alt<.05', 'walls')], ['P:art:raijinWalls', 'walls', 'B:blown'], 5, { pics: [70, 80, 90, 100, 110, 120, 130, 140] });
+    await run('raijinWalls', 250, [...mod('raijin'), [105, 'slot1'], seen(240, 'P.kicked===1&&B.maxHp-B.hp>280&&P.alt<.05', 'walls')], ['P:art:raijinWalls', 'walls', 'B:blown'], 5, { pics: [70, 80, 90, 100, 110, 120, 130, 140] });
     await run('raijinS', 170, [...mod('raijinS'), seen(160, 'B.maxHp-B.hp>200&&P.alt<.1', 'nape')], ['P:art:raijinS', 'nape'], 6, { pics: [20, 30, 40, 48, 54, 58, 62, 70, 82] });
   }
   if (id === 'thomas') {

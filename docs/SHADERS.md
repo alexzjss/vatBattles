@@ -68,6 +68,14 @@ O título não mostra lutadores, então os shaders deles ficam fora do `warm()` 
 
 **Quadros de impacto.** `post.mode` escolhe: 0 alto contraste, 1 silhueta em duas cores, 2 traços de tinta, 3 negativo. A silhueta usa a profundidade e retira o chão por conta, porque ele é um plano.
 
+## Efeitos em tinta e cenas dos especiais
+
+- `src/vfx/tinta.js`: os efeitos novos (estilo "misto": corpo em tinta, rastro e impacto em luz). `fx.risca(forma, tinta, ponto, vida, opções)` desenha uma forma: `arco`, `chao`, `feixe`, `choque`, `cruz`, `fagulha`. `TINTA` tem as cores e o elemento (0 fogo, 1 raio, 2 vento, 3 veneno). `pancada()` é o impacto completo. Tudo anda a doze desenhos por segundo.
+- Enquanto há tinta em cena, `post.fx.seco` segura o brilho da tela, senão o contorno some.
+- Um golpe passa para o estilo novo com `ink: 'ouro'` na sua arte: rastro da arma, impacto e aura velhos são trocados. Com `cena: { vai, bate, fim, mundo, far }` (segundos do clipe) ele ganha a cena de `src/combat/cena.js`: olhos, golpe no mundo pintado, volta à arena. Ninguém mais se move até o golpe acertar; qualquer ataque ou esquiva pula os olhos; a opção de cortes de câmera desliga tudo.
+- O mundo pintado fica em `post.js` (`mundo`): troca só os pixels do cenário, pelo alfa. As cores estão em `MUNDO`. Com "Impact flashes" reduzido ele usa só as cores escuras.
+- Feito até agora: Raijin.
+
 ## Dobras desenhadas
 
 Roupas costuradas usam os materiais 11 (tronco e mangas), 12 (pernas) e 13 (capa). O shader desenrola a peça em uma faixa (ângulo em volta do membro por altura) e lê `folds.webp`: vermelho é sombra, verde é traço de nanquim. A cor continua sendo a da peça. A sombra desses materiais é de pintor: pano claro fica cinza, pano escuro fica quase preto.
