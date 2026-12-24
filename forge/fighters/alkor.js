@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, collar, boots, waist, hairFit, cap, skull, trousers, near } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js'; import { printer } from '../kit/suit.js';
 // Prince Alkor: a boy with a crown to inherit and no patience. Black hair with a blue sheen spiked up at the back, pointed bangs down to the chin; dark clothes with silver edges, a high folded collar, a chain across the chest, a wine sash, a short mantle lined in wine, wraps on the shins. The crown is stamped on the plate of his headband.
@@ -56,6 +57,8 @@ export default () => {
     for (const s of [1, -1]) b.lock({ path: [V(s * .014, 1.712, HZ - .130), V(s * .040, 1.680, HZ - .165), V(s * .062, 1.625, HZ - .185), V(s * .070, 1.565, HZ - .190)], w: .018, color: navy, tip: navy, mat: 0, th: .2, seg: 12, belly: .6, root: .6, puff: 0 });
   });
   const mantle = { name: 'mantle', cols: 9, rows: 8, colorOut: wine, colorIn: navyD, trim: silver, th: .008, grav: 9, drag: .980, wind: .8, stiff: 1.35, body: 1.14, bone: 'chest', pleat: 4, amp: .008, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .012, sx + .095, v); return V(q * w, 1.440 - .032 * q * q * (1 - v) - .46 * v + .06 * v * q * q, -.128 + .085 * q * q * (1 - v * .6) - .05 * v); } };
+  // a prince: a signet brooch at the mantle and a gilt-edged bracer on the sword arm
+  { const D = dress(b, A); D.badge('#2a1030', '#c8ccd8', { x: -.085, y: 1.395, r: .026, off: .040 }); D.bracer('#17151c', '#a9b1c4', { side: 'R', from: .42, to: .93, at: [.08, .92] }); }
   return { id: 'alkor', A, b, scale: .965, lift: .055, sho: sx + .01, legScale: 1.25, weapon: 'princeblade', face: { skin, lash: '#0c0d16', brow: '#101226', eye: { col: '#4a2430', dark: '#140810', light: '#96606c' }, iris: .86 }, cloth: [mantle] };
 };
 const HZ = .002;

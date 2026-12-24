@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, rolled, trousers, near } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js'; import { printer } from '../kit/suit.js';
 // Bruce, the prince's sword: a young prodigy. Layered sand-blond hair parted over the brow and tied low, one stray hair on top; a short blue jacket over a white shirt, a black waist guard, long coat tails, white trousers cut below the knee, white boots.
@@ -50,6 +51,8 @@ export default () => {
   // the long tails of the coat: a wide one behind, a longer one on the left
   const tail = (name, u0, u1, len, col, amp) => ({ name, cols: 7, rows: 10, colorOut: col, colorIn: blueL, trim: '#cfe2ee', th: .008, grav: 9, drag: .982, wind: 1.0, stiff: 1.2, body: 1.14, bone: 'hips', skirt: 1, pleat: 3, amp, rest: (u, v) => { const a = lerp(u0, u1, u) * DEG, r = lerp(.165, .245, v); return V(Math.sin(a) * r, .995 - len * v - .07 * v * Math.abs(u - .5), Math.cos(a) * r * .86); } });
   const cloth = [tail('tailB', 140, 220, .55, blue, .012), tail('tailL', 62, 136, .64, blue, .010), tail('tailR', 224, 290, .42, black, .008)];
+  // the prince's sword: a light spaulder on the sword shoulder, the house crest
+  { const D = dress(b, A); D.pauldron('#bcc6d8', '#c9b47a', { side: 'R', r: .078, plates: 2, lift: .012 }); D.knee('#bcc6d8', '#c9b47a', { r: .044, fwd: .022 }); }
   return { id: 'bruce', A, b, scale: .975, lift: .055, sho: sx + .01, legScale: 1.25, weapon: 'katana', face: { skin, lash: '#3a2c1c', brow: '#8c7446', eye: { col: '#c89a3a', dark: '#4a3210', light: '#f4dc92' }, iris: .86 }, cloth };
 };
 const HC0 = [0, 1.7, 0];

@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Gracie, jiu-jitsu (battle 20, the Coliseum): a woman in a white gi, its jacket crossed and bound by a black belt with long ends, a blue rash guard under it, brown hair in a tight braid and a blue headband, bare-soled mat shoes.
@@ -18,5 +19,7 @@ export default () => {
     b.geo(new THREE.TorusGeometry(.112, .0095, 8, 40), 'head', blue, 5, T(0, 1.722, -.008, Math.PI / 2 - .30, 0, 0, V(1.02, 1.12, 1))); });
   for (let i = 0; i < 9; i++) { const u = i / 8, r = .036 - u * .015; b.geo(new THREE.SphereGeometry(1, 12, 9).scale(r, r * 1.3, r * .85), u < .3 ? 'head' : u < .55 ? 'neck' : 'chest', hair, 0, T((i % 2 ? .009 : -.009), 1.61 - u * .30, -.104 - .060 * smooth(0, .5, u), 0, 0, i % 2 ? .5 : -.5)); }
   b.geo(new THREE.CylinderGeometry(.020, .020, .022, 10), 'chest', blue, 5, T(0, 1.305, -.166));
+  // jiu-jitsu: academy patches, stripes on the belt's end, ankle wraps
+  { const D = dress(b, A); D.badge('#2a62b8', '#eeeae0', { x: .085, y: 1.33, r: .028, off: .032 }); D.armband('#2a62b8', { side: 'R', at: .42, h: .05, off: .026, trim: '#1a181e' }); D.shin(null, '#2a62b8', { y0: .14, y1: .19, off: .024, at: [.5] }); }
   return { id: 'colgracie', A, b, scale: .955, lift: .02, sho: sx + .01, weapon: null, face: { skin, blush: '#d08068', lash: '#24120a', brow: hair, eye: { col: '#4a8a5a', dark: '#163a20', light: '#a0e0a8' }, iris: .90 }, cloth: [] };
 };

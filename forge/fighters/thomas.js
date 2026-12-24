@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { Builder, prof, avatar, YOUNG, skull, hairFit, cap } from '../kit/tailor.js';
 import { hunter, blacks } from '../kit/hunter.js'; import { shell, strandlock } from '../kit/hair.js';
 import { spike, curl, bang, cover, swirl, arc, blade, sheetHair } from '../kit/sheet.js'; import { V } from '../../src/core/math.js';
@@ -53,5 +54,7 @@ export default () => {
   const C = { ...blacks('#2fa860', .032), lining: '#1f6e40', trim: '#a3a9b6', belt: '#4a3428', crest: '#2a8a50' };
   const coat = hunter(b, A, C, skin, { seed: 9, sleeve: 'long', open: null, collar: 'high', gap: 26, mantle: .185, mould: { chest: 1.13, waist: 1.03, hip: 1.0, deep: 1.10 }, pad: .012, limb: 1.13, piping: 1, belt: 1.0, crest: 1, skirt: { front: 3, lap: 12, back: 178, len: .57, flare: .21, tail: () => .02, trim: '#a3a9b6' } });
   hairFit(b, A.fm.k, () => sheetHair(b, () => { cap(b, deep, 1.75); hair_(b, hair, deep); paint_(b, '#262833', '#8f94a8'); }));
+  // the strong one: a dress spaulder on his left, a medal and heavy gauntlet cuffs
+  { const D = dress(b, A); D.pauldron('#2a3a2e', '#d8dcd4', { side: 'L', r: .086, plates: 2, lift: .022 }); D.badge('#c8ccd8', '#1f7a55', { x: .085, y: 1.30, r: .019, off: .058, ribbon: '#1f7a55' }); D.bracer('#14201a', '#c8ccd8', { from: .66, to: .95, off: .024, at: [.1, .9] }); }
   return { id: 'thomas', A, b, scale: 0.992, lift: .066, sho: sx + .01, legScale: 1.6, weapon: 'spear', face: { skin, blush: '#eab4a0', lash: '#2e2a33', brow: '#72718a', eye: { col: '#bc9f4a', dark: '#5a4a22', light: '#f2e3a0' }, iris: .94, sheet: 1 }, cloth: coat.cloth, folds: coat.folds };
 };

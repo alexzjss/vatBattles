@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, rolled } from '../kit/tailor.js';
 // What comes out of the serpent statues: a long black habit, a deep hood with the face lost in it, two green eyes, and a serpent in old gold that goes round the shoulders.
 export default () => {
@@ -17,5 +18,7 @@ export default () => {
   // the hood: a deep shell that stands out past the face, open in front
   hairFit(b, A.fm.k, () => { for (const [k, c, m] of [[1, habit, 0], [.955, lining, 5]]) { const g = new THREE.SphereGeometry(1, 44, 26, Math.PI / 2 + .70, 6.2832 - 1.40, 0, 2.30); g.scale(.163 * k, .178 * k, .190 * k); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), z = P.getZ(i); if (z > 0) P.setZ(i, z * (1.10 + .48 * Math.max(0, y / .178))); if (z < 0 && y > 0) P.setY(i, y * (1 + .18 * -z / .19)); } if (k < 1) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; } g.computeVertexNormals(); b.geo(g, 'head', c, m, T(0, 1.680, -.018, -.20)); }
     for (const s of [-1, 1]) b.geo(new THREE.SphereGeometry(.009, 8, 6), 'head', green, 7, T(s * .033, 1.668, .118, 0, 0, s * .4, [1.6, .55, .5])); });
+  // the serpent's habit: bone prayer beads and a hanging stole
+  { const D = dress(b, A); D.pendant('#8a6a20', '#2ae07a', { shape: 'tooth', y: 1.22, off: .050, mat: 7 }); D.hang('stoleL', .075, { z: .165, len: .55, w: .055, color: '#4a3a14', inner: '#2a200c', y: 1.02 }); D.hang('stoleR', -.075, { z: .165, len: .55, w: .055, color: '#4a3a14', inner: '#2a200c', y: 1.02 }); }
   return { id: 'cultist', A, b, scale: 1.04, lift: .03, sho: sx + .01, weapon: 'baton', lod: 26000, face: { skin, blush: '#4a4450', lash: '#06040a', brow: '#06040a', sclera: '#1a3a2a', scleraShade: '#08140e', eye: { col: '#2dff88', dark: '#063a1c', light: '#d8ffe8' }, iris: .7, calm: 1, veil: '#0c0912', veilInk: '#000' }, cloth: [] };
 };

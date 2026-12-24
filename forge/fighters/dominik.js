@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, T, both, avatar, ADULT, smooth, min, max, abs, hairFit, skull, armF, skinPart } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js';
 import { squadUniform, surf, boneAt, bolt } from '../kit/prologo.js';
@@ -21,5 +22,7 @@ export default () => {
     ], { seed: 61 });
     drape(b, hair, sheen, [[-76, 44, -.118, 1.610, .028, .024, 0, .016], [-34, 62, -.084, 1.640, .032, .050, -.02, .022], [10, 66, -.050, 1.625, .028, .060, -.03, .020], [72, 46, .118, 1.640, .028, .028, .01, -.016]]);
   });
+  // thunder, worn loose: a bead string, a purple armband, an off-kilter strap
+  { const D = dress(b, A); D.pendant('#17151c', '#c9a0ff', { shape: 'tooth', y: 1.28, mat: 7 }); D.armband('#7a3fd8', { side: 'L', at: .58, trim: '#c9a0ff' }); D.strap('#2a2038', { dir: -1, y: 1.14, off: .040, buckle: '#c8ccd8' }); }
   return { id: 'dominik', A, b, scale: 1.03, lift: .05, sho: sx + .01, weapon: null, face: { skin, blush: '#c4887a', lash: '#160f1c', brow: '#231a30', eye: { col: '#b06cff', dark: '#3a146a', light: '#f0dcff' }, iris: .72, mouth: 'smirk', bags: 1 }, cloth: [] };
 };

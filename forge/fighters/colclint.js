@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Clint, a heavy (battle 20, the Coliseum): the biggest man on the sand. Shaved head, a brown walrus moustache and short beard, a cut-off denim jacket open over the chest, black jeans, a rodeo buckle, square boots, leather bands on the wrists.
@@ -16,5 +17,7 @@ export default () => {
     // the moustache, two thick wings, and the chin
     both(s => strandlock(b, beard, '#7a4a2a', [V(s * .004, 1.562, .116), V(s * .024, 1.566, .120), V(s * .044, 1.556, .112), V(s * .056, 1.536, .100), V(s * .060, 1.510, .092)], .024, { th: .8, seg: 16 }));
     b.geo(new THREE.SphereGeometry(1, 20, 14).scale(.040, .030, .026), 'head', beard, 5, T(0, 1.496, .086)); });
+  // the biggest man on the sand: a chain across the chest, a studded armband, stitched boot straps
+  { const D = dress(b, A); D.armband('#4a2c1c', { side: 'L', at: .55, h: .06, trim: '#c8ccd8' }); D.pendant('#5a5a62', '#c8ccd8', { shape: 'tooth', y: 1.30, off: .020 }); D.shin(null, '#4a2c1c', { y0: .12, y1: .22, off: .052, at: [.5] }); D.pouch('#4a2c1c', '#2c1c14', { x: .15, w: .085 }); }
   return { id: 'colclint', A, b, scale: 1.09, lift: .05, sho: sx + .01, weapon: null, face: { skin, blush: '#c06a48', lash: '#2a160c', brow: beard, eye: { col: '#5a6a7a', dark: '#222a34', light: '#a8b8c8' }, iris: .70 }, cloth: [] };
 };

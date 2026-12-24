@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, trousers, near, rolled } from '../kit/tailor.js';
 // The armoured creature of the mine: something broad that wears the mine itself. Rusted boiler plate, pit rails and rivets, blue ice pushed out through every seam, a furnace door for a face with cold light behind the bars.
 export default () => {
@@ -25,5 +26,7 @@ export default () => {
     for (const s of [-1, 1]) { b.lock({ path: [V(s * .120, cy + .07, cz - .02), V(s * .225, cy + .10, cz - .02), V(s * .285, cy + .22, cz + .02), V(s * .262, cy + .345, cz + .075)], w: .040, color: ice2, tip: ice, mat: 4, c: [0, cy, 0], th: .9, seg: 12, belly: .1, root: 1, puff: 0, ridge: .4 }); } shards(V(-.08, cy + .15, cz - .06), V(-.2, 1, -.4), 5, .17, 'head', .10); for (let i = 0; i < 7; i++) H(new THREE.ConeGeometry(.013, .06 + (i % 2) * .05, 5), i % 2 ? ice : ice2, 4, -.078 + i * .026, cy - .140 - (i % 2) * .02, cz + .135, Math.PI);
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .6; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .6; F[i * 3 + 2] *= .5; } }
+  // a miner's lamp still strapped to it
+  { const D = dress(b, A); D.badge('#8a6a34', '#ffd27a', { x: -.12, y: 1.28, r: .040, off: .11 }); }
   return { id: 'rimeguard', A, b, scale: 1.32, lift: .05, sho: sx + .02, legScale: 1.35, weapon: 'maul', lod: 60000, face: { skin: '#20202a', lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [] };
 };

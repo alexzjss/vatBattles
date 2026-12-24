@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, trousers, near, rolled } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // Prince Agouro, what Alkor puts on when the crypt fails him: plate split in black and white down the middle, a raven's skull for a helm with two red slits, and a mantle of raven feathers to the ground.
@@ -40,5 +41,7 @@ export default () => {
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .74; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .74; F[i * 3 + 2] *= .70; } }
   const cape = { name: 'cape', cols: 10, rows: 14, colorOut: '#4a1022', colorIn: '#20223a', trim: '#0d0e18', th: .010, grav: 8, drag: .982, wind: 1.1, stiff: 1.2, body: 1.15, bone: 'chest', pleat: 11, amp: .020, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .02, .46, Math.pow(v, .8)); return V(q * w, 1.440 - .030 * q * q * (1 - v) - 1.25 * v + .045 * v * ((u * 9 % 1) > .5 ? 1 : 0), -.135 + .070 * q * q * (1 - v) - .030 * smooth(0, .12, v) - .12 * v); } };
+  // a prince still: the crown's seal hanging at the waist
+  { const D = dress(b, A); D.badge('#c9a24a', '#8a1a24', { x: 0, y: .985, r: .038, off: .075 }); }
   return { id: 'agouro', A, b, scale: 1.07, lift: .06, sho: sx + .01, weapon: 'princeblade', lod: 60000, face: { skin: '#c99a7a', lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [cape] };
 };

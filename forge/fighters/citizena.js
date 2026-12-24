@@ -1,3 +1,4 @@
+import { dress as fitKit } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // A woman of the city: long dress, short coat, headscarf. Same flat colours for the game to change.
@@ -12,5 +13,7 @@ export default () => {
   collar(b, 'chest', scarf, t => { const a = (180 - 176 * t) * DEG, S = Math.sin(a), C = Math.cos(a), f = abs(t); return [[S * .080, ny + .010 - .03 * f ** 3, C * .076 + .006], [S * .128, ny - .040 - .045 * f ** 3, C * .118 + .012]]; }, 34, .012, 5);
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.738); lay(b, hair, '#74462f', [[96, 14, 54, .034, .30, -.004], [118, 13, 60, .036, .34, -.010], [140, 10, 60, .036, .36, -.014], [64, 11, 52, .038, .36, .006]], { seed: 4, k: 1.05, brow: .44, side: -.75, nape: -1.05 });
     const g = new THREE.SphereGeometry(1, 40, 20, Math.PI / 2 + .74, 6.2832 - 1.48, 0, 2.25); g.scale(.152, .146, .166); b.geo(g, 'head', scarf, 5, T(0, 1.688, -.012, -.62)); });
+  // a woman of the city: a belt over the dress and a market purse
+  { const D = fitKit(b, A); D.belt(boot, { y: 1.0, h: .026, off: .048 }); D.pouch(boot, boot, { x: -.14, w: .085, y: .92, off: .085 }); }
   return { id: 'citizena', A, b, scale: .95, lift: .02, sho: sx + .01, weapon: null, lod: 26000, face: { skin, blush: '#e09a88', lash: '#2a1814', brow: hair, eye: { col: '#4a6a4a', dark: '#1a2a1a', light: '#8ab08a' }, iris: 1.0 }, cloth: [] };
 };

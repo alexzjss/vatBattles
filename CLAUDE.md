@@ -20,7 +20,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
 - Rosto e proporções: não mexer sem pedido.
-- Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Feitos: Mikhail e Cronos.
+- Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
 ## Como propor mudanças visuais
 
@@ -43,4 +43,4 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Conferir se o figurino novo atravessa corpo ou arma nos golpes (`node tools/joints.mjs -v`); o Mikhail tem contatos de arma e braço.
 - Textos de caçadas, Fronteira e outros que ainda falam em brilho dourado.
 - Manchas tipo camuflagem na pintura do couro dos casacos escuros.
-- Figurino dos outros lutadores e clima das outras arenas.
+- Figurino das criaturas sem receita (`beast`, `horseman`, `wendigo` etc.) e clima das outras arenas.
