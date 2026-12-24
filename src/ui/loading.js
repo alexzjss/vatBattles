@@ -18,13 +18,13 @@ const TIPS = [
   () => `Lost a long battle? You can try again from the phase you reached.`,
 ];
 /** the page stays up at least this long, in seconds: less than that is a flicker */
-const LEAST = 1.4;
+const LEAST = .6;
 export class Loading {
   constructor(g) { this.g = g; this.on = false; this.n = Math.random() * TIPS.length | 0; this.jobs = {}; }
   /** the full page: hero on the left, opponent on the right */
   async open(hero, foe) {
     this.sign(); const v = $('#wait'), B = BOSSES[foe], S = v.style, set = (q, id, name) => { splash($(q + ' img'), id); $(q + ' b').textContent = name; }; set('#wait .p', hero, HEROES[hero].name); set('#wait .c', foe, B.name); S.setProperty('--me', PAL[hero].b); S.setProperty('--vs', B.vs); S.setProperty('--vsk', Math.min(1, 7.5 / B.name.length));
-    const dev = LABELS[this.g.hud.dev] ? this.g.hud.dev : 'kb', L = dev === 'touch' ? LABELS.touch : Object.fromEntries(Object.entries(LABELS[dev]).map(([k, n]) => [k, kbd(n, dev)])); $('#waitp').innerHTML = TIPS[this.n++ % TIPS.length](L); this.step(0, 'Loading'); v.classList.remove('off'); v.classList.add('on'); this.on = true; this.since = performance.now(); await sleep(420); await paint();
+    const dev = LABELS[this.g.hud.dev] ? this.g.hud.dev : 'kb', L = dev === 'touch' ? LABELS.touch : Object.fromEntries(Object.entries(LABELS[dev]).map(([k, n]) => [k, kbd(n, dev)])); $('#waitp').innerHTML = TIPS[this.n++ % TIPS.length](L); this.step(0, 'Loading'); v.classList.remove('off'); v.classList.add('on'); this.on = true; this.since = performance.now(); await sleep(240); await paint();
   }
   /** k: 0..1 */
   async step(k, text) { if (text) $('#waitt').textContent = text; $('#waitb').style.transform = `scaleX(${k})`; $('#wait .bar').setAttribute('aria-valuenow', Math.round(k * 100)); if (this.on) await paint(); }
