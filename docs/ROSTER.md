@@ -108,6 +108,12 @@ A Sombra de mãos vazias é `depths` (`src/combat/depths.js`): usa o modelo `sha
 
 A paleta `x09`, em `vfx.js`, é o vermelho da energia da Besta de Kansas; use a mesma onde ela aparecer.
 
+O Castelo Maquiavel é a batalha com mais trocas: `castle.js` (masmorras), `hall.js` (soldados e Bruce), `alkor.js`, `omen.js` (Agouro e Alice) e `flight.js` (fuga). Os cenários são `dungeon.js`, `dome.js`, `crypt.js` e `gallery.js`. `extras`, no registro do chefe, lista figuras que só entram em cena (Alice, Alice livre, Alkor sem elmo). Alice é um `Actor` com um alvo em `g.things`; `first: 1` faz o golpe do herói preferi-la ao chefe quando ela está mais perto ou na direção do controle.
+
+A Brecha do Eclipse usa `mine.js` (The Icebound e a porta que ele carrega), `camp.js` (soldados, torre, fogueiras e a classe `Frost`, da Mordida Gélida) e `rift.js` (The Hooded One). Os cenários são `world/mine.js` e `world/camp.js`. Em `world/camp.js`, `eTo` move a Lua (0 longe, 1 eclipse total, 2 passou), `tearTo` abre a brecha, `pull` a faz puxar e `run` é a velocidade dos relógios.
+
+`ui/gauges.js` cria barras pequenas extras: `gauges.set('me' ou 'boss', id, { label, text, k, state })`; sem o último argumento a barra some.
+
 ## Corpo próprio e criatura colossal
 
 O exemplo é a Besta de Kansas.
@@ -117,6 +123,14 @@ O exemplo é a Besta de Kansas.
 - `frame(pos, look, dt, t)` assume a câmera da luta e da entrada, e `bulk()` devolve as cápsulas em que o herói esbarra.
 - `ult`, em `bosses.js`, troca a cena do supremo (`src/combat/colossus.js`).
 - No cenário, `far` é até onde a câmera pode ir e `leave()` desfaz o que ele mudou nos valores comuns. `src/world/throng.js` desenha uma multidão ao longe em uma só chamada.
+
+## Criaturas sem Blender
+
+`forge/creatures.mjs` monta humanoides (Wendigo, Frogman, Cavaleiro) direto no esqueleto dos lutadores, com formas simples, como o boneco. Eles usam os clipes, as quedas e os arremessos de qualquer chefe.
+
+O que não tem forma de gente é um `Creature` (`src/characters/hunts/creature.js`): o corpo é feito em código, responde aos nomes de um lutador (`rig.world`, `rig.vol`) e se move lendo o estado do chefe em `animate()`. No registro: `figure`, `own: BODY` e clipes `stills({ golpe: duração })`, só para marcar o tempo (`src/combat/hunts/kit.js`).
+
+A Fronteira (`src/combat/frontier.js`) junta três modelos numa batalha: corpo próprio gigante (`characters/judge.js`, com `JUDGE` em `combat/rhadamanthus.js`), dois chefes diferentes no mesmo `Squad` (`combat/court.js`, quarto argumento do construtor e `who` em cada golpe) e um chefe com cena fora da arena (`combat/sirius.js`: o herói escala uma parede construída acima do salão, porque a câmera nunca desce abaixo do chão). `open` num cenário quer dizer borda aberta: não use o nome para outra coisa.
 
 ## Vários inimigos
 

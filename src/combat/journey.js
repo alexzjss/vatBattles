@@ -25,7 +25,8 @@ export class Journey {
   place() {
     const g = this.g, P = g.player, A = g.arena; g.cine = true; g.hud.cine(true); g.lock = false; P.pos.copy(this.path.point(START)); P.yaw = g.camYaw = this.path.yaw(START); P.vel.set(0, 0, 0); A.lift(START); g.audio.music(-1); this.guard = ease(P); this.seek = new Seeker(g, A.finds, this.leg.boss, (i, on) => A.mark(i, on)); A.voice = (who, line) => { if (this.seek.on === undefined) { g.hud.talk(who, line); this.hush_ = 3.2; } }; const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); g.hud.phaseCard(this.leg.road.place, this.leg.road.title);
   }
-  use() { if (!this.g.cine) this.seek?.use(); }
+  /** a press of the light attack. Not `use`: that one is asked every frame of a fight (see techniques.js) */
+  examine() { if (!this.g.cine) this.seek?.use(); }
   step(dt) {
     const g = this.g, P = g.player, B = g.boss; this.once('place', 0, () => this.place()); const t = this.t += dt; B.gone = true; if (B.st !== 'scene') B.seize('scene'); if (g.over) return; B.pos.copy(this.path.point(this.path.of(P.pos) - 3)); B.alt = 0; g.lock = false; if (this.hush_ > 0 && (this.hush_ -= dt) <= 0) g.hud.talk();
     if (this.at !== undefined) return this.leave(dt); if (this.seek.step(dt)) return this.exit(); if (t < T().look) return; this.once('go', 0, () => { g.cine = false; g.hud.cine(false); g.input.flush(); });

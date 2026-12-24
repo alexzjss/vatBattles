@@ -59,7 +59,7 @@ const FINALE = {
   thomas: (k, S) => ({ ki: 1, clip: 'finale', name: 'Rotten ground', reach: 3, cancel: 1.10, hits: [{ t: .60, dmg: 50 * k, post: 11, react: 'break', heavy: 1, hs: .15, ...S.l4 }, { t: .82, dmg: 40 * k, post: 6, react: 'blast', heavy: 1, hs: .08, range: 5 }], ev: [
     [.20, (P, g, B, f) => { f.ring(P.pal.a, P.pos, 3, .3, .34, { w: .12 }); f.puff(P.pos, P.pal.b, 4, .9, 1.2, 1.6); }],
     [.59, (P, g, B, f) => { const c = B.pos.clone(); f.crack(c, 4, 6, P.pal.a); f.dustRing(c, 3.6); f.chunks(c, 18, 9); g.audio.boom(1); g.shake(.5); }],
-    [.80, (P, g, B, f) => { const c = B.pos.clone(); f.burst(c.clone().setY(1), P.pal, 1.8); f.pillar(c, P.pal, 1.1, 8, .6); for (let i = 0; i < 26; i++) f.nrm.emit({ p: c.clone().setY(.1), v: V(rand(-3.4, 3.4), rand(6, 14), rand(-3.4, 3.4)), life: rand(.6, 1.1), s: rand(.10, .26), s1: .04, g: 19, d: .4, c: i % 3 ? P.pal.a : P.pal.b, t: 1, floor: true }); g.addPool(c, 2.2, 4.5); g.audio.noise(.7, .35, 1800, 300, { Q: 1 }); }]] }),
+    [.80, (P, g, B, f) => { const c = B.pos.clone(); f.burst(c.clone().setY(1), P.pal, 1.8); f.pillar(c, P.pal, 1.1, 8, .6); for (let i = 0; i < 26; i++) f.nrm.emit({ p: c.clone().setY(.1), v: V(rand(-3.4, 3.4), rand(6, 14), rand(-3.4, 3.4)), life: rand(.6, 1.1), s: rand(.10, .26), s1: .04, g: 19, d: .4, c: i % 3 ? P.pal.a : P.pal.b, t: 1, floor: true }); g.addPool(c, 2.2, 4.5 * P.H.attr.hold); g.audio.noise(.7, .35, 1800, 300, { Q: 1 }); }]] }),
 };
 const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead = (P, d) => P.pos.clone().addScaledVector(yawDir(P.yaw), d);
 /** moves that belong to the hero, whatever he carries: names and costs in gear.js. Shinkai's Thunder Step is older than this table and lives in player.js (skillStep) */

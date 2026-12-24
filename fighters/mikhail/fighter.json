@@ -3,14 +3,10 @@
   "moves": "sword",
   "weapon": "Espada Rubra",
   "element": "Wind",
-  "line": "A ruby blade, a borrowed wind and a rifle on his back.",
+  "line": "Fights with his head: ray, rifle and wind from afar, the blade when he must.",
   "passive": "Second dodge is free of recovery",
   "form": "prateada",
-  "stats": [
-    4,
-    3,
-    5
-  ],
+  "attr": { "strength": 2, "vigor": 2, "agility": 2, "range": 5, "control": 4 },
   "palette": {
     "a": "#9effe6",
     "b": "#3fb8b0",
