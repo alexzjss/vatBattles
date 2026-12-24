@@ -129,6 +129,6 @@ Low quality turns off the near tufts, the flowers, the shafts and what drifts in
 
 A regra: cada arena é marcada pela hora e pelo tempo que faz nela, mas o cenário nunca disputa atenção com os golpes e os poderes. Cada arena já acende a própria luz; por cima, `src/world/moods.js` define o quanto o cenário (só ele) perde cor, luz e brilho em `post.js`, e quanto brilho os lutadores têm ali. `padrao` vale para todas; `sombrio` (escuro, seco, sem brilho) está no pátio em ruínas. Um clima novo entra em `MOODS` e é ligado à arena em `OF`.
 
-## Lutadores mais cheios (em teste: Mikhail e Cronos)
+## Lutadores
 
-`REAL` em `cel.js` lista quem usa: sombra do próprio corpo (um mapa por lutador, `shadows.js`), passagem suave de luz para sombra, cor do cenário na luz e na sombra, pouco brilho, contorno fino e materiais pintados (pele, couro, pano sujo de baixo para cima). A sombra de contato e o brilho menor ao redor do corpo estão em `post.js` e valem para todos. Para estender a outro lutador, acrescente o id em `REAL`.
+Todo `Fighter` usa: sombra do próprio corpo (um mapa por lutador, `shadows.js`), passagem suave de luz para sombra, cor do cenário na luz e na sombra, pouco brilho, contorno fino e materiais pintados (pele, couro, pano sujo de baixo para cima). A sombra de contato e o brilho menor ao redor do corpo estão em `post.js` e valem para todos. Até 4 lutadores em cena recebem sombra própria ao mesmo tempo (os mais perto do centro da luta).

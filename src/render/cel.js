@@ -53,10 +53,10 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
 export { NOISE };
-/** Fighters drawn the fuller way (their own shadow, soft ramps, painted stuff, little shine), one slot each for its shadow map. */
-export const REAL = ['mikhail', 'cronos'];
-export const SELF = REAL.map(() => ({ map: { value: null }, m: { value: new THREE.Matrix4() }, who: null }));
-export function realLook(u, f) { const i = REAL.indexOf(f.id); if (i < 0) return; SELF[i].who = f; Object.assign(u, { uReal: { value: 1 }, uSelf: SELF[i].map, uSelfM: SELF[i].m, uGloss: { value: .22 }, uRimK: { value: .55 }, uRim2K: { value: .35 } }); }
+/** Every fighter is drawn the full way (own shadow, soft ramps, painted stuff, little shine). `map`/`m` are his window on the shadow maps that
+ *  shadows.js lends to whoever is on stage; without one he reads the blank map, far outside its square. */
+export const FIGURES = new Set(), NOSELF = { map: null, m: new THREE.Matrix4().set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1) };
+export function realLook(u, f) { f.self = { map: { value: NOSELF.map }, m: { value: NOSELF.m.clone() } }; FIGURES.add(f); Object.assign(u, { uReal: { value: 1 }, uSelf: f.self.map, uSelfM: f.self.m, uGloss: { value: .22 }, uRimK: { value: .55 }, uRim2K: { value: .35 } }); }
 // The same noise for the cel shader, its four corners read from a texture in one go. vn() is called dozens of times here, and
 // Windows' shader compiler copies the whole of it at every call: written out in arithmetic it took seconds of loading per shader.
 const CEL_NOISE = 'uniform highp sampler2D uNoise;' + NOISE.replace(/float vn\(vec2 p\)\{.*\}\n/, 'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=texelFetch(uNoise,ivec2(i)&255,0);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}\n');
@@ -380,7 +380,7 @@ void main(){
     // painted stuff, fixed to the body: skin is mottled, leather creased and scuffed, cloth grained and dirtied from the ground up
     if(mt!=3.&&mt!=8.&&mt!=9.){ vec3 q=vR; float big=vn(q.xy*9.+q.z*7.+3.)-.5,mid=vn(q.zy*34.+q.x*23.)-.5,fine=(vn(q.xy*170.+q.z*130.)-.5)*clamp(1.6-fwidth(q.x+q.y)*200.,0.,1.);
       if(mt==1.||mt==2.){ base*=1.+big*.12+mid*.07+fine*.05; base*=mix(vec3(1.),vec3(1.05,.93,.90),smoothstep(.05,.35,vn(q.xy*21.+q.z*17.)-.45)); }
-      else if(mt>16.5&&mt<20.5){ base*=1.+big*.16+mid*.10+fine*.10; base+=vec3(.028,.024,.020)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); }
+      else if(mt>16.5&&mt<20.5){ base*=1.+big*.05+mid*.06+fine*.10; base+=vec3(.014,.012,.010)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); }
       else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
         float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
   #endif
