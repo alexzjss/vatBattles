@@ -6,14 +6,14 @@ import { Mine as IceMine } from './mine.js'; import { Camp as WarCamp } from './
 import { Bloodwood } from './bloodwood.js'; import { Coliseum } from './coliseum.js';
 import { Wild } from './wild/wild.js';
 export const ARENAS = {
-  wild: [Wild, 'The open world', 1],
-  bloodwood: [Bloodwood, 'Forest of the blood tentacles'],
-  oubliette: [Oubliette, 'Cell under the trapdoor', 1],
-  redcoliseum: [RedColiseum, 'Coliseum of the red world', 1],
-  dungeon: [Dungeon, 'Dungeons of Castle Machiavelli'], dome: [Dome, 'Hall of the glass dome'], crypt: [Crypt, 'Crypt of the giant skull'], gallery: [Gallery, 'Falling gallery', 1],
-  courtyard: [Arena, 'Ruined courtyard'], bunker: [Bunker, 'Invaded bunker'], babel: [Babel, 'Top of the Tower of Babel'], spire: [Spire, 'Tower adrift in the night sky'], hall: [Hall, 'Hall inside the tower'], descent: [Descent, 'Stair of the tower'],
-  summit: [Summit, 'Summit of the dark kingdom'], blackwood: [Blackwood, 'The black wood'], hexspire: [Hexspire, 'Roof of the Black Tower'],
-  styx: [Styx, 'Cavern of the river Styx'], starfall: [Starfall, 'City of the Falling Star'], city: [City, 'Square of the one party'], woods: [Woods, 'Forest in Kansas, at night'], parlor: [Parlor, 'Room of the long table'], blaze: [Blaze, 'The burning house'], prison: [Prison, 'Prison under an old temple'], den: [Den, 'Bottom of the buried prison'], abyss: [Abyss, 'Platform over the abyss'],
-  colosseum: [Coliseum, 'The Coliseum of five arenas'],
-  icemine: [IceMine, 'Disused mine under the camp'], warcamp: [WarCamp, 'The resistance camp, in the snow'], bridge: [Bridge, 'Bridge above the city, in the snow'], heights: [Heights, 'The sky over the bridge'], keep: [Keep, 'Ruins of the stronghold, at night'], harbour: [Harbour, 'A harbour in the rain'], kai: [Kai, 'The avenue at Appel-Kai', 1], roofs: [Roofs, 'The roofs of Velmara', 1], belfry: [Belfry, 'Under the clock of Velmara'], within: [Within, 'Inside the Beast'], village: [Village, 'The Little Village'], camp: [Camp, "Hunters' camp"], hudson: [Hudson, 'The Hudson, behind the mill'], mine: [Mine, 'The Hemlock mine'], swamp: [Swamp, 'The swamp of the Frogman'], cliffs: [Cliffs, 'The cliffs of the Piasa'], snow: [Snow, 'Snow out of season'], dakota: [Dakota, 'A village in Dakota'], pass: [Pass, 'Bridge of the judge'], gate: [Gate, 'Gate of the Castle of the Wind'], throne: [Throne, 'Throne of the Castle of the Wind'], akademia: [Akademia, 'Akademia, the school on the hill'], study: [Study, 'The headmaster’s room'], stadium: [Stadium, 'The stadium under the open gate'],
+  wild: [Wild, 'O mundo aberto', 1],
+  bloodwood: [Bloodwood, 'Floresta dos tentáculos de sangue'],
+  oubliette: [Oubliette, 'Cela sob o alçapão', 1],
+  redcoliseum: [RedColiseum, 'Coliseu do mundo vermelho', 1],
+  dungeon: [Dungeon, 'Masmorras do Castelo Machiavelli'], dome: [Dome, 'Salão da cúpula de vidro'], crypt: [Crypt, 'Cripta da caveira gigante'], gallery: [Gallery, 'Galeria desabando', 1],
+  courtyard: [Arena, 'Pátio em ruínas'], bunker: [Bunker, 'Bunker invadido'], babel: [Babel, 'Topo da Torre de Babel'], spire: [Spire, 'Torre à deriva no céu noturno'], hall: [Hall, 'Salão dentro da torre'], descent: [Descent, 'Escadaria da torre'],
+  summit: [Summit, 'Cume do reino sombrio'], blackwood: [Blackwood, 'O bosque negro'], hexspire: [Hexspire, 'Telhado da Torre Negra'],
+  styx: [Styx, 'Caverna do rio Estige'], starfall: [Starfall, 'Cidade da Estrela Cadente'], city: [City, 'Praça do partido único'], woods: [Woods, 'Floresta no Kansas, à noite'], parlor: [Parlor, 'Sala da mesa comprida'], blaze: [Blaze, 'A casa em chamas'], prison: [Prison, 'Prisão sob um templo antigo'], den: [Den, 'Fundo da prisão enterrada'], abyss: [Abyss, 'Plataforma sobre o abismo'],
+  colosseum: [Coliseum, 'O Coliseu das cinco arenas'],
+  icemine: [IceMine, 'Mina abandonada sob o acampamento'], warcamp: [WarCamp, 'O acampamento da resistência, na neve'], bridge: [Bridge, 'Ponte sobre a cidade, na neve'], heights: [Heights, 'O céu sobre a ponte'], keep: [Keep, 'Ruínas da fortaleza, à noite'], harbour: [Harbour, 'Um porto na chuva'], kai: [Kai, 'A avenida de Appel-Kai', 1], roofs: [Roofs, 'Os telhados de Velmara', 1], belfry: [Belfry, 'Sob o relógio de Velmara'], within: [Within, 'Dentro da Besta'], village: [Village, 'A Vilazinha'], camp: [Camp, 'Acampamento dos caçadores'], hudson: [Hudson, 'O Hudson, atrás do moinho'], mine: [Mine, 'A mina de Hemlock'], swamp: [Swamp, 'O pântano do Homem-Sapo'], cliffs: [Cliffs, 'Os penhascos do Piasa'], snow: [Snow, 'Neve fora de época'], dakota: [Dakota, 'Um vilarejo em Dakota'], pass: [Pass, 'Ponte do juiz'], gate: [Gate, 'Portão do Castelo do Vento'], throne: [Throne, 'Trono do Castelo do Vento'], akademia: [Akademia, 'Akademia, a escola na colina'], study: [Study, 'A sala do diretor'], stadium: [Stadium, 'O estádio sob o portão aberto'],
 };
