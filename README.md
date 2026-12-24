@@ -72,6 +72,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
 | Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
+| Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão, e depois o aliado que desce doente (batalha 18) |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -549,6 +550,34 @@ O supremo dos três heróis tem uma cena própria contra ela.
 **Dentro dela.** A 14% da vida a Besta agarra o herói e o engole. Só se morre por dentro: três raízes seguram o coração. Corte as três (um golpe dourado devolvido corta fundo), bata no coração exposto e, no fim, aperte o golpe pesado quando o anel fechar. Ali dentro ninguém pode ajudar, então não há troca de personagem nem parceiro. Quem perde recomeça de dentro.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
+
+### The Beast in the Cell
+
+Batalha 18, o capítulo `cell` da campanha e o modo de mesmo nome. A entrada é o alçapão: um olho abre lá embaixo.
+
+**Parte 1, a Besta.**
+
+A besta é a de Kansas, contida: pequena, amarela e acorrentada, num porão redondo em que não há para onde ir.
+
+| Golpe | O que fazer |
+|---|---|
+| Patadas e mordida (dourado) | Apare; aparar a última abre a riposta |
+| Investida (círculo que corre com ela) e salto | Esquive |
+| Caudas em volta | Saia do círculo ou esquive quando o anel fechar |
+| Choro | Um anel de som varre a sala: atravesse-o com a esquiva. Um golpe pesado enquanto ela puxa o ar corta o choro. Quem é pego fica atordoado: aperte os ataques para se soltar antes, porque a investida vem em seguida |
+
+A 55% da vida a corrente arrebenta e ela passa a saltar e a chorar duas vezes. A 6% ela se encolhe num canto.
+
+**Parte 2, o aliado doente.** Desce pelo alçapão o próximo herói do time (sozinho: Thomas, ou Shinkai se o jogador for o Thomas), tosse, abre um olho verde e puxa o machado. Enquanto está doente ele sai dos parceiros; os outros continuam valendo. A Besta fica no canto, só olhando.
+
+| Golpe | O que fazer |
+|---|---|
+| Cortes e gancho de machado (dourado) | Apare; o último abre a riposta |
+| Soco de energia verde (investida) | Saia da frente ou esquive |
+| Soco no chão | Saia do círculo e atravesse a onda |
+| Tosse | Não é golpe: é a abertura. Cada acerto vale 35% mais |
+
+Vencido, ele não morre: ajoelha, o verde sai dele e a Besta para de chorar. Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=cell npm run test:duel`, ou `play.html?cell` (`&hero=thomas`). Código em `src/combat/cell.js` e `turned.js`, corpo em `src/characters/caged.js`, cela em `src/world/oubliette.js`, números em `TUNE.cell` e `TUNE.turned`.
 
 ### Breach of the Eclipse
 
