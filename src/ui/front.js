@@ -45,6 +45,8 @@ const secrets = () => Object.keys(BOSSES).filter(k => BOSSES[k].secret);
 const SEEN = 'vat-trickster';
 /** main menu: screen or mode, name, what it is */
 const MENU = [['story', 'História', 'Capítulo por capítulo, do prólogo ao fim'], ['duel', 'Duelo', 'Um herói contra qualquer chefe, em qualquer cenário'], ['training', 'Treino', 'Pratique no boneco'], ['gear', 'Equipamento', 'Todos os heróis, armas e habilidades'], ['controls', 'Controles'], ['options', 'Opções']];
+/** the options stand round the rim of a clock face, its centre off the screen to the left; the hand points at the one in focus (--x, --y in vh) */
+const dialled = list => list.map(([k, n, t], i) => { const a = -29 + i * 56 / (list.length - 1), r = a * Math.PI / 180; return `<button data-go="${k}" data-a="${a.toFixed(1)}" style="--x:${(-29 + 61 * Math.cos(r)).toFixed(2)};--y:${(60 + 61 * Math.sin(r)).toFixed(2)}"><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`; }).join('');
 export class Front {
   constructor(g) {
     this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
@@ -78,7 +80,7 @@ export class Front {
 
   go(at) {
     const back = this.at; if (at !== 'atlas') this.shutAtlas(); this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
-    if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'O fim', 'Veja de novo o fim da história']] : []), ...MENU.slice(4)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}"><i>${mark(k)}</i><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`).join('');
+    if (at === 'menu') $('#mm').innerHTML = dialled([...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'O fim', 'Veja de novo o fim da história']] : []), ...MENU.slice(4)]);
     if (at === 'story') { if (back === 'chars') this.ato = CAPITULOS[this.g.setup.chapter]?.ato; this.drawStory(); const c = this.pending; if (c?.foe) this.g.foresee([c.foe]); } if (at === 'stage') this.drawStages(); if (at === 'atlas') this.openAtlas();
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('#chapters .next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); if (at !== 'atlas') this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
@@ -89,7 +91,7 @@ export class Front {
 
   // ---- focus: every visible button of the screen, reached by direction ----
   /** still: under the mouse, so the screen must not move beneath it */
-  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) this.last.menu = `[data-go="${d.go}"]`; if (d.ch) { this.last.story = `[data-ch="${d.ch}"]`; this.showChapter(+d.ch); } if (d.ato && !still) this.showAct(+d.ato); if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
+  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) { this.last.menu = `[data-go="${d.go}"]`; $('#menu').style.setProperty('--a', d.a + 'deg'); } if (d.ch) { this.last.story = `[data-ch="${d.ch}"]`; this.showChapter(+d.ch); } if (d.ato && !still) this.showAct(+d.ato); if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
   move(dir) {
     const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;

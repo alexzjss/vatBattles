@@ -23,6 +23,12 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Rosto e proporções: não mexer sem pedido.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
+## Menus
+
+- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo. Menu principal: mostrador de relógio à esquerda. Os dois sobre o cume de `src/ui/palco.js`, trocando os três em contraluz. Desenho próprio, inspirado na composição do *Storm 4*.
+- **Parado, o personagem fica em pé, com os braços soltos e esticados**, nunca com o cotovelo dobrado (`hang` na pose).
+- Falta refazer no mesmo estilo: seleção de personagens, campanha, cenários, equipamento, opções e controles.
+
 ## Como propor mudanças visuais
 
 - Mostre antes e depois em imagem, tiradas do jogo.
