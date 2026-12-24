@@ -101,3 +101,13 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - `edges()` em `pose.js` vira o fio da lâmina para onde o corte vai (hasuji). Uma chave com `e` próprio manda mais.
 - Escolas: Shinkai usa kenjutsu/iaidō, Mikhail usa Messer alemão, Thomas usa machadinha de combate (guarda fechada, mão livre que agarra e empurra). Todos podem usar rapieira ou lutar de mãos nuas. Uma arma `arm: 1` (a Perfuradora) segue o antebraço: `gauntlet()` aponta o braço inteiro.
 - `node tools/joints.mjs -v` mostra quanto (cm) uma parte entra na outra: `armInBody`, `weaponInBody`, `armInArm`, `gripGap`… `--body` lista os volumes medidos.
+
+## The look of the open world
+
+- **Hours** (`wild/sky.js`, `DAYS`): bright blue by day, gold and green in the evening, violet at night. The clouds are painted in layers, with thin streaks above and a lit edge towards the light.
+- **The great tree**: boughs of light far wider than its leaves, and shafts falling from them. Both, and the halo, add light with `LIGHT`, which leaves the alpha the last pass reads untouched (plain additive blending with alpha 0 draws nothing).
+- **Sea of cloud**: seen from high up (camera over 24 m), the low land far away is veiled (`fogged` in `render/cel.js`).
+- **In the air** (`airborne`): golden leaves round the tree, embers at the farm and castle, petals by day and fireflies by night.
+- **Land**: meadow flowers and bushes (`wild/flora.js`), golden trees round the tree, rock split into columns (`crag`), and on the horizon an aqueduct, keeps on rock pillars and lone towers (`wild/vistas.js`).
+
+Low quality turns off the near tufts, the flowers, the shafts and what drifts in the air.
