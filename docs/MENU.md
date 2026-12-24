@@ -8,7 +8,7 @@ Título, menu principal, capítulo (só na História), personagens, equipamentos
 
 `hud.menu(el, items)` monta a pausa, as opções, o fim de luta e as páginas do mundo aberto. Cada item pode ter `icon`, `value`, `meter` (barra de 0 a 1), `cls`, `style` e `html`. Item com `change` é um ajuste (esquerda e direita mudam, as setas na tela também); os outros são medalhões, e esquerda e direita andam entre eles.
 
-As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, o que é pintado atrás deles (`under`: o quadro de almas da fogueira, as ligações da árvore, o mapa) e o texto do item em foco. A posição vem de `--x` e `--y` no `style` do item. A fogueira (`rest`) e a espera (`time`) são uma coluna de texto à esquerda, no jeito dos soulslikes, com o cenário à vista. A navegação segue a direção na tela. Q ou RB troca de herói. O frasco e as almas da HUD ficam junto do mostrador do herói (`#vial` e `#souls`).
+As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, o que é pintado atrás deles (`under`: o quadro de almas da fogueira, as ligações da árvore, o mapa) e o texto do item em foco. Só a árvore e os heróis dela usam `--x` e `--y` no `style` do item para a posição. Todas as páginas são uma coluna de texto à esquerda, no jeito dos soulslikes, com um painel ao lado para o item em foco; na fogueira (`rest`) e na espera (`time`) não há painel, e o cenário fica à vista. Linhas usam a classe `row`; as abas (heróis, comprar e vender), `tab`. A navegação segue a direção na tela. Q ou RB troca de herói. O frasco e as almas da HUD ficam junto do mostrador do herói (`#vial` e `#souls`).
 
 ## Modos
 
