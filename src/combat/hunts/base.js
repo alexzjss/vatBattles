@@ -8,7 +8,7 @@ export const GOLD = '#ffd27a', RED = '#ff2a3c', PALE = '#eef2ff';
 export class Hunt {
   constructor(g, leg) { this.g = g; this.B = g.boss; this.leg = leg || {}; this.k = 1; this.label = ''; this.state = 'run'; this.text = ''; this.t = 0; this.done = {}; this.et = 0; this.spots = []; this.own = []; this.later_ = []; this.orb = [0, 0]; this.lines_ = []; this.solo = true; }
   /** walking, only the walking keys are on the screen */
-  get keys() { return this.roaming ? [['move', 'Walk'], ['light', 'Examine, use'], ['dodge', 'Dodge']] : null; }
+  get keys() { return this.roaming ? [['move', 'Andar'], ['light', 'Examinar, usar'], ['dodge', 'Esquiva']] : null; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   later(s, fn) { this.later_.push([this.t + s, fn]); }
   hero() { return HEROES[this.g.player.id].name; }

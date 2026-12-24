@@ -23,13 +23,13 @@ export function lash(g, { delay = X().lash.delay } = {}) {
       if (t < delay - .16) { const k = smooth(0, .7, t); tip.lerpVectors(base, rear, k).y = lerp(.3, rear.y, k); L.set(base, tip, 2.6 * k, .46 * clamp(t * 3), told, .5); return true; }
       if (!locked) { locked = 1; aim.copy(Q.chest()); rear.copy(tip); g.audio.swing(1); }
       if (t < delay) { tip.lerpVectors(rear, aim, ((t - delay + .16) / .16) ** 2); L.set(base, tip, 2.0, .46, 1, .28); return true; }
-      if (!hit) { hit = 1; tip.copy(aim); if (H.inside(Q)) { const res = Q.receive({ kind: 'p', dmg: T.dmg, heavy: 1, src: base.clone().lerp(aim, .85), onParry: () => { cut = 1; H.done = 1; g.fx.sparks(aim, GOLD, 30, 12); const B = g.boss; if (B.hittable) B.damage(T.hurt, T.posture, { quiet: 1 }); g.hud.call('The forest recoils', GOLD, 1); } }); if (res !== 'dodge' && res !== 'none') g.audio.splash(.9); } else { g.fx.chunks(aim.clone().setY(.2), 8, 6, '#3a201c'); g.shake(.1); } }
+      if (!hit) { hit = 1; tip.copy(aim); if (H.inside(Q)) { const res = Q.receive({ kind: 'p', dmg: T.dmg, heavy: 1, src: base.clone().lerp(aim, .85), onParry: () => { cut = 1; H.done = 1; g.fx.sparks(aim, GOLD, 30, 12); const B = g.boss; if (B.hittable) B.damage(T.hurt, T.posture, { quiet: 1 }); g.hud.call('A floresta recua', GOLD, 1); } }); if (res !== 'dodge' && res !== 'none') g.audio.splash(.9); } else { g.fx.chunks(aim.clone().setY(.2), 8, 6, '#3a201c'); g.shake(.1); } }
       after += dt; const k = clamp((after - .08) / (cut ? .3 : .55)); tip.lerpVectors(aim, base, k * k); if (cut) tip.y += Math.sin(k * Math.PI) * 3.5; L.set(base, tip, 2.0 * (1 - k), .46 * (1 - k * .6), 0, cut ? 1.2 : .35); return k < 1;
     }, end: () => L.end() });
 }
 /** a ring follows the hero; when it shuts, the ground takes hold of him. Dodge as it closes, or tear free */
 function snare(B, g) {
-  const T = X().snare, f = g.fx, delay = T.delay / B.rate; let done = 0; g.audio.tell(1); g.hud.call('The ground reaches for you', '#ff8a90', 1);
+  const T = X().snare, f = g.fx, delay = T.delay / B.rate; let done = 0; g.audio.tell(1); g.hud.call('O chão tenta agarrar você', '#ff8a90', 1);
   for (const [r0, r1, w, pw] of [[1.3, 1.3, .12, 1.6], [3.0, .4, .16, 1.5]]) { const o = f.ring(RED, g.player.pos, r0, r1, delay, { w, pow: pw }), fn = o.fn; o.fn = (...a) => { fn(...a); a[1].position.set(g.player.pos.x, .06, g.player.pos.z); }; }
   const H = g.addHaz({ t: 0, delay, inside: () => true, step: dt => {
     H.t += dt; const P = g.player; if (H.t < delay) return B.st === 'attack' && B.aid === 'snare'; if (done === 2) { seize(g, B); return false; }
@@ -38,7 +38,7 @@ function snare(B, g) {
 function seize(g, B) {
   const T = X().snare, P = g.player, f = g.fx, holds = [0, 1, 2].map(i => ({ L: new Lash(g.scene), a: i / 3 * TAU + rand(1) })); let t = 0, k = 0;
   P.set('choked', 'choked'); P.vel.set(0, 0, 0); P.combo = 0; g.combo.reset(); g.duel.shut(); g.input.flush(); g.audio.hurt(); g.audio.splash(1); g.shake(.4); g.input.rumble(.8, .6, 300); P.stats.hits++; B.wait = B.t + T.hold + .5; B.queue = [];
-  const free = ok => { if (P.st === 'choked') { P.toMove(); P.inv = .9; } P.hold = 0; if (ok) { f.splash(P.chest(), 16, 8); f.ring(P.pal.a, P.chest(), .3, 3.4, .35, { up: true, face: P.toBoss(), w: .16 }); g.audio.break_(); g.shake(.4); g.hud.call('Broke free', P.pal.a); } };
+  const free = ok => { if (P.st === 'choked') { P.toMove(); P.inv = .9; } P.hold = 0; if (ok) { f.splash(P.chest(), 16, 8); f.ring(P.pal.a, P.chest(), .3, 3.4, .35, { up: true, face: P.toBoss(), w: .16 }); g.audio.break_(); g.shake(.4); g.hud.call('Você se soltou', P.pal.a); } };
   g.addHaz({ friendly: 1, step: dt => {
     if (P !== g.player || P.st !== 'choked') return false; if (g.over || B.st === 'phase' || B.st === 'broken' || B.dead) { free(1); return false; } t += dt; const n = P.chest(); P.hp = Math.max(1, P.hp - T.drain * g.diff.dmg * dt);
     holds.forEach(({ L, a }, i) => { const from = P.pos.clone().add(V(Math.sin(a) * 1.5, -.1, Math.cos(a) * 1.5)), grab = clamp(t * 5), to = P.pos.clone().add(V(Math.sin(a + 3.6) * .28, .5 + i * .38, Math.cos(a + 3.6) * .28)); L.set(from, from.clone().lerp(to, grab), .9 + .1 * Math.sin(t * 12 + i), .17, 0, .06 + P.shakeT); });
@@ -47,7 +47,7 @@ function seize(g, B) {
     end: () => { holds.forEach(h => h.L.end()); if (P.st === 'choked') P.toMove(); P.hold = 0; } });
 }
 /** a ring of them around the hero, and then one in the middle of it: stand, then leave */
-function cage(B, g) { const c = g.player.pos.clone(), T = X().cage; g.hud.call('Stand, then get out', '#ff8a90', 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; spike(g, c.clone().add(V(Math.sin(a) * T.ring, 0, Math.cos(a) * T.ring)), { r: T.r, delay: T.delay }); } spike(g, c, { r: T.core, delay: T.delay + T.after }); }
+function cage(B, g) { const c = g.player.pos.clone(), T = X().cage; g.hud.call('Parado, depois saia', '#ff8a90', 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; spike(g, c.clone().add(V(Math.sin(a) * T.ring, 0, Math.cos(a) * T.ring)), { r: T.r, delay: T.delay }); } spike(g, c, { r: T.core, delay: T.delay + T.after }); }
 const roots = (B, g) => { const P = g.player, D = X().spike.delay; spike(g, P.pos.clone().addScaledVector(P.vel, D * .8)); if (B.phase) for (const s of [-1, 1]) { const f = yawDir(B.yaw); spike(g, P.pos.clone().add(V(f.z * s * 2.6, 0, -f.x * s * 2.6)), { r: 1.0, delay: D + .14 }); } };
 const whip = (B, g) => { lash(g); if (B.phase === 2) lash(g, { delay: X().lash.delay + .3 }); };
 
@@ -76,7 +76,7 @@ export const GADREEL_ATTACKS = {
 /** The fight around him. From the second phase on the forest strikes on its own, and it feeds him: hearts of roots come up in the clearing and while any of them beats he heals.
  *  Cut them all and the healing stops, his guard goes, and the wood needs a while to grow them back. He cannot fall while one of them is alive. When he does, the task ends the story (won, frame, card) */
 export class Thicket {
-  constructor(g) { this.g = g; this.state = 'close'; this.label = 'Regeneration'; this.k = 0; this.wild = 5; this.t = 0; this.fume = 0; this.knots = []; this.dry = 2.5; this.done = {}; this.out = null; this.staged = false; g.boss.fig.steel?.(true); }
+  constructor(g) { this.g = g; this.state = 'close'; this.label = 'Regeneração'; this.k = 0; this.wild = 5; this.t = 0; this.fume = 0; this.knots = []; this.dry = 2.5; this.done = {}; this.out = null; this.staged = false; g.boss.fig.steel?.(true); }
   /** no bar until the forest starts to feed him */
   get idle() { return !this.g.boss.phase || !!this.out; }
   /** where the bot and the hero are wanted: the nearest heart */
@@ -85,21 +85,21 @@ export class Thicket {
   sprout() {
     const g = this.g, P = g.player, H = X().heal, a0 = rand(TAU); let n = 0;
     for (let i = 0; i < H.n; i++) { let a = a0 + i / H.n * TAU, p = V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(H.at); if (p.distanceTo(P.pos) < 3) p = V(Math.sin(a + .7), 0, Math.cos(a + .7)).multiplyScalar(H.at); const k = new Knot(g.scene, p); k.hp = H.hp; k.hit = (Q, dmg, heavy) => this.cut(k, heavy); g.things.add(Object.assign(k, { r: .7, y: 1.0, first: 1 })); this.knots.push(k); g.fx.splash(p.clone().setY(.5), 22, 8); g.fx.chunks(p.clone().setY(.2), 10, 6, '#3a201c'); g.fx.crack(p, 1.8, 2, BLOOD); n++; }
-    g.audio.splash(1.2); g.audio.boom(.5); g.shake(.3); g.arena.surge = 1; g.hud.call('The forest feeds him. Cut the roots', '#ff8a90'); if (!this.told) { this.told = 1; g.hud.talk('Gadreel', 'Cut me all you like. The wood keeps me whole.'); this.quiet = this.t + 4; }
+    g.audio.splash(1.2); g.audio.boom(.5); g.shake(.3); g.arena.surge = 1; g.hud.call('A floresta o alimenta. Corte as raízes', '#ff8a90'); if (!this.told) { this.told = 1; g.hud.talk('Gadreel', 'Corte o quanto quiser. A mata me mantém inteiro.'); this.quiet = this.t + 4; }
   }
   /** a blow on a heart: heavy ones count double */
   cut(k, heavy) {
     const g = this.g, B = g.boss, H = X().heal; if (!this.knots.includes(k)) return; k.hp -= heavy ? 2 : 1; k.shake = .25; g.audio.splash(.7); g.fx.splash(k.core.position, 12, 7); if (k.hp > 0) return;
     this.knots.splice(this.knots.indexOf(k), 1); g.things.drop(k); const p = k.core.position.clone(); g.fx.splash(p, 40, 10); g.fx.ring(GOLD, p, .3, 2.6, .35, { up: true, face: g.player.toBoss(), w: .2 }); lights.flash(p, '#ff6040', 14, .4, 1.4); k.end(); g.audio.break_(); g.shake(.35); g.hitstop(.08);
     if (B.hittable) B.damage(H.hurt, 0, { quiet: 1 });
-    if (this.knots.length) return g.hud.call(this.knots.length > 1 ? 'Two more' : 'One more', GOLD, 1);
-    this.dry = H.dry; this.warned = 0; g.hud.call('Cut off from the forest', GOLD); if (B.hittable && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
+    if (this.knots.length) return g.hud.call(this.knots.length > 1 ? 'Faltam duas' : 'Falta uma', GOLD, 1);
+    this.dry = H.dry; this.warned = 0; g.hud.call('Separado da floresta', GOLD); if (B.hittable && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
   }
   step(dt) {
     const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt; const H = X().heal;
-    this.once('a', 1.4, () => g.hud.talk('Gadreel', 'Do you smell that? It is all that is left of heaven on me.'), this.t); this.once('b', 5.4, () => g.hud.talk(), this.t); if (this.quiet && this.t > this.quiet) { this.quiet = 0; g.hud.talk(); }
+    this.once('a', 1.4, () => g.hud.talk('Gadreel', 'Sente esse cheiro? É tudo que sobrou do céu em mim.'), this.t); this.once('b', 5.4, () => g.hud.talk(), this.t); if (this.quiet && this.t > this.quiet) { this.quiet = 0; g.hud.talk(); }
     if ((this.fume -= dt) <= 0 && !B.gone && !B.dead) { this.fume = .07; g.fx.add.emit({ p: B.pos.clone().add(V(rand(-.5, .5), rand(.05, .5), rand(-.5, .5))), v: V(rand(-.2, .2), rand(.5, 1.1), rand(-.2, .2)), life: rand(.7, 1.3), s: rand(.025, .06), c: SULFUR, pow: 1.3, g: -.4 }); }
-    const n = this.knots.length; this.state = n ? 'close' : 'run'; this.k = n ? n / H.n : clamp(1 - this.dry / H.dry); this.text = n ? (n > 1 ? `Cut ${n} roots` : 'Cut 1 root') : 'Cut off';
+    const n = this.knots.length; this.state = n ? 'close' : 'run'; this.k = n ? n / H.n : clamp(1 - this.dry / H.dry); this.text = n ? (n > 1 ? `Corte ${n} raízes` : 'Corte 1 raiz') : 'Separado';
     if (!B.phase || g.cine || g.last.on) return;
     if (B.lasted) { this.clear(); return; } /* after the last breath nothing feeds him any more */
     if (!n && B.st !== 'phase' && (this.dry -= dt) <= 0) this.sprout();
@@ -120,14 +120,14 @@ export class Thicket {
   }
   frame(dt) {
     const g = this.g, B = g.boss, t = this.et += dt, once = (k, at, fn) => this.once('x' + k, at, fn, t);
-    once('ask', 1.6, () => g.hud.talk('Gadreel', 'He said that with this they would have to take me back.'));
+    once('ask', 1.6, () => g.hud.talk('Gadreel', 'Ele disse que, com isto, teriam de me aceitar de volta.'));
     once('crack', 4.4, () => { const p = B.rig.world('haR'); B.fig.steel(false); g.hud.talk(); g.fx.glass(p, B.pal, 30, 7); g.fx.star(p, '#ffffff', 2.2, .2); lights.flash(p, B.pal.a, 20, .6, 2); g.audio.glass(1.4); g.audio.break_(); g.shake(.5); g.impact(.8, '#e8d0ff', p); });
     once('loose', 5.4, () => { g.arena.calm = 1; g.audio.bell(); g.audio.vanish(); });
-    once('clean', 7.6, () => g.hud.talk('Gadreel', '...Oh. It only smells of rain.'));
+    once('clean', 7.6, () => g.hud.talk('Gadreel', '...Ah. Só tem cheiro de chuva.'));
     once('dark', 11, () => { g.hud.talk(); g.hud.dark(true); }); return t > 11.8;
   }
   next() { return null; }
-  card() { return { title: 'The forest lets go', line: 'The gift of Azazel breaks in his hand. Gadreel stays on his knees, and for the first time in a long while he does not smell of sulfur.' }; }
+  card() { return { title: 'A floresta solta', line: 'O presente de Azazel se parte na mão dele. Gadreel fica de joelhos e, pela primeira vez em muito tempo, não cheira a enxofre.' }; }
   cam() {
     const g = this.g, B = g.boss, d = this.from, s = V(-d.z, 0, d.x), t = this.et;
     if (t < 3.6) return { pos: B.pos.clone().addScaledVector(d, 3.0 - t * .12).addScaledVector(s, .9).setY(1.0), look: B.pos.clone().setY(.95), fov: 42, kp: 4 };
@@ -138,20 +138,20 @@ export class Thicket {
 
 /** he cannot fall while the forest holds him up; and when he does, he stays where he fell */
 const OWN = {
-  lastHold(end) { const T = this.g.task; if (T?.knots?.length) { this.hp = end + 1; if (!T.warned) { T.warned = 1; this.g.hud.call('The forest holds him up. Cut the roots', '#ff8a90'); } return true; } if (!this.g.last.wants(this)) return false; this.hp = end + 1; this.lasted = 1; return true; },
+  lastHold(end) { const T = this.g.task; if (T?.knots?.length) { this.hp = end + 1; if (!T.warned) { T.warned = 1; this.g.hud.call('A floresta o mantém de pé. Corte as raízes', '#ff8a90'); } return true; } if (!this.g.last.wants(this)) return false; this.hp = end + 1; this.lasted = 1; return true; },
   leave() { },
 };
 /** the last breath (combat/last.js): the cage, the dark, the trees from both sides, and then himself */
-LAST.gadreel = { who: 'Gadreel', name: 'Nothing Left of Heaven', sub: 'He gives everything back', say: 'If they will not open the gate, I will not leave here alone.', clip: 'cage', time: 7.8,
+LAST.gadreel = { who: 'Gadreel', name: 'Nada Sobrou do Céu', sub: 'Ele devolve tudo', say: 'Se não vão abrir o portão, não saio daqui sozinho.', clip: 'cage', time: 7.8,
   run(L, B, g) {
     g.task.clear(); L.at(.2, () => cage(B, g)); L.at(2.2, () => ray(B, g)); L.at(3.3, () => lash(g)); L.at(3.6, () => lash(g, { delay: 1.5 })); L.at(4.5, () => ray(B, g));
-    L.at(5.8, () => { g.hud.call('Parry', GOLD, 1); L.blow('rush', 0, 1.1, { fin: 1, dmg: 22, r: 4 }); });
+    L.at(5.8, () => { g.hud.call('Apare', GOLD, 1); L.blow('rush', 0, 1.1, { fin: 1, dmg: 22, r: 4 }); });
   } };
 
 /** the dummy stance is not needed: every clip is his own */
 export const GADREEL = {
   gadreel: {
-    battle: 1, name: 'Gadreel', focus: [.52, .15], figure: gadreelFigure, own: OWN, goal: 'Cut him off from the forest', blade: 1, task: Thicket, attacks: GADREEL_ATTACKS, clips: gadreelClips, stance: GD, style: { freq: 1.9, stride: .36, lean: 13 }, tune: TUNE.gadreel, opener: [[], ['lash', 'snare'], ['cage', 'flurry']], special: 'cage', fallback: 'rush', counter: ['step', 'burst', 'step'], aura: [.65, .12, 1.1], glow: .12, warm: '#e2b4ff', eye: 1.45, arena: 'bloodwood',
-    title: 'Gadreel', vs: '#2a0a3a', phases: [['He kept the gift', 'Gadreel'], ['The forest answers him', 'The Red Thicket'], ['No heaven will take him back', 'Fallen']], win: ['The forest lets go', 'The gift of Azazel breaks in his hand. Gadreel stays on his knees, and for the first time in a long while he does not smell of sulfur.'], lose: ['Taken by the wood', ['Gold can be parried: the last cut of a chain leaves him open. Red circles cannot.', 'A tentacle from the trees glints before it strikes. Parry it and Gadreel feels it. Dark lines on the floor burn a moment later.', 'The roots in the clearing feed him. Cut all of them, heavy blows count twice, and his guard goes. He cannot fall while one beats.']],
+    battle: 1, name: 'Gadreel', focus: [.52, .15], figure: gadreelFigure, own: OWN, goal: 'Separe-o da floresta', blade: 1, task: Thicket, attacks: GADREEL_ATTACKS, clips: gadreelClips, stance: GD, style: { freq: 1.9, stride: .36, lean: 13 }, tune: TUNE.gadreel, opener: [[], ['lash', 'snare'], ['cage', 'flurry']], special: 'cage', fallback: 'rush', counter: ['step', 'burst', 'step'], aura: [.65, .12, 1.1], glow: .12, warm: '#e2b4ff', eye: 1.45, arena: 'bloodwood',
+    title: 'Gadreel', vs: '#2a0a3a', phases: [['Ele guardou o presente', 'Gadreel'], ['A floresta responde a ele', 'O Matagal Vermelho'], ['Nenhum céu o aceita de volta', 'Caído']], win: ['A floresta solta', 'O presente de Azazel se parte na mão dele. Gadreel fica de joelhos e, pela primeira vez em muito tempo, não cheira a enxofre.'], lose: ['Levado pela mata', ['O dourado se apara: o último corte de uma sequência o deixa aberto. Círculos vermelhos, não.', 'Um tentáculo das árvores brilha antes de atacar. Apare e Gadreel sente. Linhas escuras no chão queimam logo depois.', 'As raízes na clareira o alimentam. Corte todas, golpes pesados valem por dois, e a guarda dele cai. Ele não cai enquanto uma pulsar.']],
   },
 };

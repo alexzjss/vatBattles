@@ -10,7 +10,7 @@ export function paint(cv, c, state) {
   g.fillStyle = '#2a1c12'; g.textAlign = 'center'; g.font = '700 30px "Grenze Gotisch", serif'; const words = c.name.split(' '), rows = []; for (const w of words) { const q = rows.length && rows[rows.length - 1] + ' ' + w; if (q && g.measureText(q).width < W - 30) rows[rows.length - 1] = q; else rows.push(w); } rows.forEach((r, i) => g.fillText(r, W / 2, 46 + i * 32));
   g.font = '600 20px "Barlow Condensed", sans-serif'; g.fillStyle = '#6a4a34'; g.fillText(c.place, W / 2, 50 + rows.length * 32);
   g.save(); g.translate(W / 2, H * .64); g.fillStyle = state === 'shut' ? '#2a2420' : '#31211a'; g.strokeStyle = g.fillStyle; g.lineCap = 'round'; c.draw(g); g.restore();
-  if (state === 'done' || state === 'spared') { g.save(); g.translate(W / 2, H * .66); g.rotate(-.34); g.strokeStyle = g.fillStyle = state === 'done' ? '#a3202a' : '#1f6a4a'; g.lineWidth = 6; g.strokeRect(-92, -30, 184, 60); g.font = '700 40px "Barlow Condensed", sans-serif'; g.fillText(state === 'done' ? 'CLOSED' : 'SPARED', 0, 14); g.restore(); }
+  if (state === 'done' || state === 'spared') { g.save(); g.translate(W / 2, H * .66); g.rotate(-.34); g.strokeStyle = g.fillStyle = state === 'done' ? '#a3202a' : '#1f6a4a'; g.lineWidth = 6; g.strokeRect(-92, -30, 184, 60); g.font = '700 40px "Barlow Condensed", sans-serif'; g.fillText(state === 'done' ? 'ENCERRADO' : 'POUPADO', 0, 14); g.restore(); }
   if (state === 'shut') { g.fillStyle = '#4a1018'; g.font = '700 90px "Grenze Gotisch", serif'; g.fillText('?', W / 2, H * .72); }
 }
 export class Camp extends Wild {
