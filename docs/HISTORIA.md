@@ -41,6 +41,11 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - 7.3: a Akademia explode numa cena depois da vitória; o trio acha a Chave nos escombros.
 - 7.4: o Duque sobrevive ao tiro e some depois da luta na torre, sem explicação.
 
+- 6.5: o Feiticeiro cai durante a última fase (a barreira dele some); Touha, numa cena final com as falas narradas.
+- 7.4: o Duque é o garoto de 10 a 12 anos dentro da carruagem; o adulto não leva o título. O jornal é fictício.
+- Feiticeiro: velho, capa de inverno pesada, capuz, varinha longa. Chave de Salomão: é um livro de couro escuro, selos originais de metal, fecho em espada. Velho da cabana: lenhador de uns 70 anos, barba branca, morto no porão. Fragmento de Gadreel: cristal vermelho longo e rachado com símbolo em brasa.
+- Referências de terceiros: só clima e silhueta, modelos originais, imagens fora do repositório.
+
 ## Arquivos
 
 | Arquivo | O que é |
