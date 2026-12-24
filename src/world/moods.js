@@ -11,3 +11,14 @@ export const MOODS = {
 /** arena id -> mood */
 const OF = { courtyard: 'sombrio' };
 export const moodOf = id => MOODS[OF[id] || 'padrao'];
+// Ato I, 1.4 e 1.5 (world/ato1b): a hora e o clima de cada cenário
+const P = MOODS.padrao;
+Object.assign(MOODS, {
+  alvorada: { ...P, sat: .74, expo: .84, tint: [.99, .99, 1.02], bloom: .40, gloss: .5 },
+  ocaso: { ...P, sat: .74, expo: .90, tint: [1.02, .97, .99], bloom: .40, gloss: .45 },
+  luar: { ...P, sat: .62, expo: .84, tint: [.93, .97, 1.06], bloom: .42, gloss: .4, line: 1.15, dust: '#5e5c5e' },
+  brasa: { ...P, sat: .80, expo: .94, tint: [1.03, .98, .95], bloom: .45 },
+  nevada: { ...P, sat: .62, expo: .80, tint: [.95, .98, 1.05], bloom: .30, gloss: .4, dust: '#b4bccc' },
+  alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
+});
+Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
