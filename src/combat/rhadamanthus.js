@@ -127,7 +127,7 @@ const ECHO = {
 const BEATEN = { cronos: 'hour', omega: 'door', trovao: 'babel' };
 
 export class Judgement {
-  constructor(g) { this.g = g; this.label = 'Veredito'; this.k = 0; this.state = 'quiet'; this.text = 'A corte está reunida'; this.figs = {}; this.ghosts = []; this.seq = 0; this.et = 0; this.done = {}; this.lesson = null; if (g.arena.way) { g.arena.mend(); g.arena.onFall = t => this.fallen(t); } /* the game also makes a task while it leaves the road that leads here */ this.tb = null; this.built = false; }
+  constructor(g) { this.g = g; this.label = 'Veredito'; this.k = 0; this.state = 'quiet'; this.text = 'A corte está reunida'; this.figs = {}; this.ghosts = []; this.seq = 0; this.et = 0; this.done = {}; this.lesson = null; if (g.arena.way) { g.arena.mend(); g.arena.onFall = t => this.slabFell(t); } /* the game also makes a task while it leaves the road that leads here */ this.tb = null; this.built = false; }
   get B() { return this.g.boss; }
   get hush() { return this.g.over === 'exit'; } get staged() { return this.g.over === 'exit'; } get prompt() { return ''; }
   build() { this.built = true; const g = this.g; this.order = Object.keys(ECHO); const won = cleared(), known = this.order.filter(k => won.includes(BEATEN[k])); if (known.length) this.order = known; this.order.sort(() => Math.random() - .5); }
@@ -138,7 +138,7 @@ export class Judgement {
     this.ghostStep(dt);
   }
   fell() { const g = this.g, P = g.player, A = g.arena; const at = P.pos.clone(); g.fx.puff(at, A.dust, 8, 1.4, 3, .6); g.audio.noise(.5, .5, 900, 200, { Q: 1 }); g.hud.call('Pela beirada!', '#ff8a90'); g.shake(.6); P.damage(X().fall * g.diff.dmg, true); P.stats.hits++; const [hx, z0, z1] = A.bounds; const safe = A.tiles.filter(t => !t.gone && Math.abs(t.x) < hx && t.z > z0 && t.z < z1).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))[0]; if (safe) P.pos.set(safe.x, 0, safe.z); else P.pos.set(0, 0, 0); P.vel.set(0, 0, 0); P.inv = 1.4; P.fig.ghost(P.pal.a, .5); g.fx.ring(P.pal.a, P.pos, .3, 2.6, .5); if (P.hp <= 0 && P.st !== 'dead') { P.set('dead', 'die'); g.onDeath(); } }
-  fallen(t) { const g = this.g; if (g.state !== 'fight') return; const p = V(t.x, 0, t.z); g.fx.chunks(p, 4, 5, '#8a86a8'); g.fx.puff(p, g.arena.dust, 3, 1, 2); if (Math.random() < .3) g.audio.boom(.35); g.shake(.06); }
+  slabFell(t) { const g = this.g; if (g.state !== 'fight') return; const p = V(t.x, 0, t.z); g.fx.chunks(p, 4, 5, '#8a86a8'); g.fx.puff(p, g.arena.dust, 3, 1, 2); if (Math.random() < .3) g.audio.boom(.35); g.shake(.06); }
   /** the bridge loses a stretch with every phase */
   collapse(n) { const g = this.g, A = g.arena; A.drop(n); g.hud.call(n === 1 ? 'A outra ponta da ponte está caindo' : 'As laterais da ponte estão caindo', '#cbb0ff'); g.audio.noise(2, .5, 120, 50, { type: 'lowpass', wet: .4 }); const [hx, z0, z1] = A.bounds, P = g.player.pos; P.x = clamp(P.x, -hx + .5, hx - .5); P.z = clamp(P.z, z0 + .5, z1 - .5); }
   resume(n) { this.g.arena.drop(n, true); this.g.arena.setPhase(n, true); }
