@@ -154,9 +154,11 @@ export const TUNE = {
   // snap: how long, in seconds, the wind-up and the contact pose linger around each blow. The blow itself lands on the same instant.
   // smear: metres of painted blur per metre a hand travels in a thirtieth of a second.
   // drag: the most, in metres, a dash may pull the figure's back edge.
-  anim: { hold: 0, snap: .13, smear: .42, drag: .16 },
+  anim: { hold: 0, snap: .13, smear: .42, drag: .16,
+    // weight of a blow (heroes). lead: how far ahead the hips are of the shoulders, seconds. twist: share of that turn they take, most: its limit in degrees. sink/back: loading, drop/fwd: driving, metres. bend, heel: degrees.
+    weight: { lead: .06, twist: .5, most: 26, sink: .05, back: .06, drop: .06, fwd: .1, bend: 7, heel: 30 } },
   // clothes. weight: how hard loose cloth falls. hold: pull back to the tailored shape, 0..1 per step. drag: speed kept. reach: farthest a loose edge may stray, in metres. follow: how much it travels with the body.
-  cloth: { weight: 9, hold: .022, drag: .955, reach: .26, follow: .80, wind: 2.2 },
+  cloth: { weight: 9, hold: .022, drag: .955, reach: .15, stretch: 1.18, tether: 1.05, hang: .42, follow: .86, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
   // shadow: depth of the painted shadow. line: width of the pen line. saturation: colour of the whole picture.
   // deep: the second, darker tone at the core of a shadow (0 = one shadow only). rim2: the cooler light on the side of the key. energy: how strongly blows and auras light the body.

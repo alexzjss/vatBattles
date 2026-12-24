@@ -38,15 +38,46 @@ export function snapTime(t, hits, w) {
   for (let i = 0; i < hits.length; i++) { const h = hits[i], a = Math.min(w, (h - (i ? hits[i - 1] : 0)) * .45), b = i + 1 < hits.length ? Math.min(w, (hits[i + 1] - h) * .45) : w; if (t > h - a && t <= h) return h - a * ((h - t) / a) ** .62; if (t > h && t < h + b) return h + b * ((t - h) / b) ** 1.9; }
   return t;
 }
+/** Weight in a blow, laid over the drawn keys: the hips turn before the shoulders, the body loads back and low, then drives through, and the rear heel leaves the floor.
+ *  The blow keeps its drawing (the arms ride with the hips) and the times of its hits. */
+function weigh(P, c, t, hits) {
+  if (P.y > .02 || P.LF[1] > .08 || P.RF[1] > .08) return P; // in the air there is nothing to push from
+  const W = TUNE.anim.weight, bump = (x, a, b) => x <= a || x >= b ? 0 : Math.sin((x - a) / (b - a) * Math.PI) ** 2;
+  let load = 0, drive = 0; for (const h of hits) { const u = t - h; load = Math.max(load, bump(u, -.24, -.02)); drive = Math.max(drive, bump(u, -.07, .2)); }
+  const A = sample(c, snapTime(t + W.lead, hits, TUNE.anim.snap)), d = clamp((A.hr[1] + A.s[1] - P.hr[1] - P.s[1]) * W.twist, -W.most, W.most);
+  if (!load && !drive && Math.abs(d) < .5) return P;
+  const o = { ...P, hr: [P.hr[0] + drive * W.bend, P.hr[1] + d, P.hr[2]], s: [P.s[0], P.s[1] - d, P.s[2]] }; // the chest ends where it was drawn
+  o.h = [P.h[0], Math.max(Math.min(P.h[1], .58), P.h[1] - load * W.sink - drive * W.drop), P.h[2] - load * W.back + drive * W.fwd];
+  for (const k of ['R', 'L']) o[k] = P[k].map((v, i) => v + o.h[i] - P.h[i]); // the arms ride with the body, so the blow keeps its shape
+  const rear = P.LF[2] < P.RF[2] ? 'LF' : 'RF', F = P[rear].slice(); F[4] = (F[4] || 0) + drive * W.heel; F[3] = (F[3] || 0) + d * .4; o[rear] = F; return o;
+}
+/** What keeps a fighter from looking like a statue or a wind-up toy. At rest the weight passes from leg to leg, the chest and
+ *  shoulders breathe, the eyes wander and the point of the weapon is never quite still. On the move the hips ride over the leg
+ *  that holds him and the body leans out of a start, back into a stop and into a turn. Planted feet are never moved. */
+function alive(P, t, ph, k, pull, side) {
+  const rest = clamp(1 - k * 4), go = clamp(k * 2), a = Math.sin(t * .37), b = Math.sin(t * .23 + 1.7), br = Math.sin(t), late = Math.sin(t - .7), sn = Math.sin(ph);
+  const h = [P.h[0] + rest * a * .026 - go * sn * .028, P.h[1] - rest * (a * a * .012 + br * .004) - Math.abs(pull) * .045, P.h[2] + rest * b * .012 - pull * .03];
+  const hr = [P.hr[0] + pull * 11, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 - side * 9];
+  const s = [P.s[0] + rest * br * 1.6 + pull * 5, P.s[1] - rest * b * 1.6, P.s[2] - rest * a * 2.2 - go * sn * 2.5 - side * 3];
+  const hd = [P.hd[0] - rest * late * 1.2 - pull * 7, P.hd[1] + rest * Math.sin(t * .19) * 5, P.hd[2] + side * 4];
+  const move = (v, x, y, z) => [v[0] + x, v[1] + y, v[2] + z], dx = h[0] - P.h[0];
+  const R = move(P.R, dx * .5 + rest * b * .006, rest * late * .012, rest * a * .008), L = P.two > .5 ? move(P.L, dx * .5 + rest * b * .006, rest * late * .012, rest * a * .008) : move(P.L, dx * .5 - rest * a * .008, rest * Math.sin(t - 1.2) * .016, rest * b * .012);
+  const w = P.w && rest ? [P.w[0] + rest * Math.sin(t * .53) * .035, P.w[1] + rest * late * .03, P.w[2]] : P.w;
+  return { ...P, h, hr, s, hd, R, L, w };
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
   /** what is on screen keeps moving while the next action takes over */
   carry() { this.from = clone(this.cur); this.from.sp -= 360 * Math.round(this.from.sp / 360); /* a turn already made is not unwound */ this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
-  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
-  stop(blend = .16) { if (!this.clip) return; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
+  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { if (this.weight && this.clip && this.hits && hits && blend === undefined) blend = Math.max(c.blend ?? .07, Math.min(.11, hits[0] / rate * .8)); /* from blow to blow without passing through the guard, and done before the hit */ this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
+  stop(blend = .16) { if (!this.clip) return; if (this.weight && this.hits && blend > .1) blend = .26; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
+  /** feet have just met the floor: the knees take it, more for a longer fall */
+  land(k) { this.dip = clamp(k, .25, 1); this.dipT = 0; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
+    let pull = 0, side = 0; // a body has mass: it takes a moment to get going and to stop, and leans into both
+    if (this.weight && dt > 0) { const m = this.sv ||= [vx, vz], q = 1 - Math.exp(-13 * dt), ox = m[0], oz = m[1]; m[0] += (vx - m[0]) * q; m[1] += (vz - m[1]) * q; const a = this.acc ||= [0, 0], r = 1 - Math.exp(-9 * dt); a[0] += ((m[0] - ox) / dt - a[0]) * r; a[1] += ((m[1] - oz) / dt - a[1]) * r; vx = m[0]; vz = m[1]; pull = clamp(a[1] / maxV / 6, -1, 1); side = clamp(a[0] / maxV / 6, -1, 1); }
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
     P.h = [S.h[0], S.h[1] + br * .006 - k * .03, S.h[2]]; P.s = [S.s[0] + br * 1.2, S.s[1], S.s[2]]; P.R = [S.R[0], S.R[1] + br * .010, S.R[2]]; P.L = [S.L[0], S.L[1] + br * .012, S.L[2]];
     if (k > .02) {
@@ -64,12 +95,13 @@ export class Animator {
         if (r > .5) P.two = 0;
       }
     }
-    return P;
+    return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
-    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    let P; if (this.clip) { this.t += dt * this.rate; const at = this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t; P = sample(this.clip, at); if (this.weight && this.hits) P = weigh(P, this.clip, at, this.hits); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
+    if (this.dip) { this.dipT += dt; const u = this.dipT / .34; if (u >= 1) this.dip = 0; else { const e = Math.sin(Math.PI * Math.min(1, u ** .6)) * this.dip; out = P = { ...P, h: [P.h[0], Math.max(.5, P.h[1] - .24 * e), P.h[2]], hr: [P.hr[0] + 9 * e, P.hr[1], P.hr[2]], s: [P.s[0] + 12 * e, P.s[1], P.s[2]], R: [P.R[0], P.R[1] - .16 * e, P.R[2]], L: [P.L[0], P.L[1] - .16 * e, P.L[2]] }; } }
     { // overlap: chest, then head, then the free hand arrive a beat after the hips
       const a = P.hr[1], b = P.hr[0], l = this.lag ||= [a, b, a]; l[0] = lerp(l[0], a, 1 - Math.exp(-20 * dt)); l[1] = lerp(l[1], b, 1 - Math.exp(-16 * dt)); l[2] = lerp(l[2], a, 1 - Math.exp(-11 * dt)); const c = (x, m) => clamp(x, -m, m), d0 = c(a - l[0], 40), d1 = c(b - l[1], 30), d2 = c(a - l[2], 50);
       if (Math.abs(d0) + Math.abs(d1) + Math.abs(d2) > .1) out = P = { ...P, s: [P.s[0] - d1 * .4, P.s[1] - d0 * .38, P.s[2] + d0 * .06], hd: [P.hd[0] - d1 * .3, P.hd[1] - d2 * .16, P.hd[2]], L: P.two > .5 ? P.L : [P.L[0] - d2 * .0022, P.L[1] - Math.abs(d1) * .001, P.L[2]] }; } // springy hit reaction layered on top

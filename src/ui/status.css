@@ -55,13 +55,13 @@
 #slots{position:absolute;right:0;bottom:0;width:0;height:0;display:none}#slots.on{display:block}
 #slots div{position:absolute;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#14101a 0 56%,var(--hi) 57% 62%,var(--br) 63%);color:var(--me);transition:transform .1s;right:calc(var(--d)/2 - 16px + var(--x));bottom:calc(var(--d)/2 - 16px + var(--y))}
 #slots div:before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(var(--br) 0 20deg,transparent 20deg 40deg)}
-#slots div:nth-of-type(1){--x:42px;--y:61px}#slots div:nth-of-type(2){--x:0px;--y:74px}#slots div:nth-of-type(3){--x:-42px;--y:61px}#slots div:nth-of-type(4){--x:80px;--y:40px}
+#slots div:nth-of-type(1){--x:42px;--y:61px}#slots div:nth-of-type(2){--x:0px;--y:74px}#slots div:nth-of-type(3){--x:-42px;--y:61px}#slots div:nth-of-type(4){--x:80px;--y:62px}
 #slots div>svg{position:absolute;inset:7px;width:18px;height:18px}
 #slots div.off{color:rgba(243,233,218,.36)}
 #slots.held div:not(.gun){transform:scale(1.14)}
 #slots div:after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(18,12,20,.82);transform-origin:50% 0;transform:scaleY(var(--w,0))}
 #slots div.live{box-shadow:0 0 0 2px var(--me),0 0 14px var(--me)}#slots div.live:after{background:var(--me);opacity:.28;transform-origin:50% 100%}
-#ui #slots div kbd.g{position:absolute;--gh:14px;right:-5px;bottom:-5px;z-index:1}#slots>kbd{position:absolute;right:calc(var(--d)/2 + 66px);bottom:calc(var(--d)/2 + 62px);height:22px}
+#ui #slots div kbd.g{position:absolute;--gh:14px;right:-5px;bottom:-5px;z-index:1}#slots>kbd{position:absolute;right:calc(var(--d)/2 + 40px);bottom:calc(var(--d)/2 + 94px);height:22px}
 
 /* the others: medallions hooked on the two lower corners of the dial */
 #kit{position:absolute;right:0;bottom:0;width:var(--d);height:var(--d);pointer-events:none;z-index:2}

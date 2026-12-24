@@ -13,7 +13,7 @@ export class Player {
     this.g = game; this.id = id; this.pal = PAL[id]; this.el = HEROES[id].element; this.fig = fig; this.rig = this.fig.rig; this.restyle(); this.trail = new Trail(game.scene, this.pal); game.scene.add(this.fig.group); this.pos = V(); this.vel = V(); this.yaw = Math.PI; this.stats = { parries: 0, perfect: 0, hits: 0, dodges: 0, ripostes: 0 }; this.reset();
   }
   /** takes up the style of the weapon in his hand (gear.js). el, his element, never changes */
-  restyle() { const H = this.H = fightingAs(this.id, this.empty); if (this.mv === H.moves) return; const mv = this.mv = H.moves; this.shape = SHAPE[mv]; this.arts = artsOf(this.id, mv); this.clips = playerClips(mv, this.id); this.an = new Animator(STANCES[mv], { ...STYLE[mv], run: 1 }); }
+  restyle() { const H = this.H = fightingAs(this.id, this.empty); if (this.mv === H.moves) return; const mv = this.mv = H.moves; this.shape = SHAPE[mv]; this.arts = artsOf(this.id, mv); this.clips = playerClips(mv, this.id); this.an = new Animator(STANCES[mv], { ...STYLE[mv], run: 1 }); this.an.weight = true; }
   dispose() { this.endTools(); this.resetSkills(); this.g.scene.remove(this.fig.group, this.trail.m); }
   /** full health: his Vigor over the common number */
   get maxHp() { return Math.round(TUNE.player.hp * this.H.attr.vigor); }

@@ -20,7 +20,7 @@ export const Techniques = {
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
   stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
-  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'fallAir'); this.valt = 9.2; this.alt = .02; this.g.fx.dustRing(p, .9); this.g.audio.noise(.1, .1, 600, 1400, { Q: 1 }); },
+  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'jumpUp'); this.falling = false; this.valt = 9.2; this.alt = .02; this.g.fx.dustRing(p, .9); this.g.audio.noise(.1, .1, 600, 1400, { Q: 1 }); },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -159,6 +159,6 @@ export const Techniques = {
   artTimers(dt) {
     const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
-    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.alt <= 0) { this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
+    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.an.land(-this.valt / 11); this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
 };

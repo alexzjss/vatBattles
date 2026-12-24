@@ -2,7 +2,7 @@
 import { blow } from '../vfx/gust.js';
 import * as THREE from 'three';
 import { V, clamp } from '../core/math.js';
-import { BONES } from './rig.js';
+import { BONES } from './rig.js'; import { TUNE } from '../combat/tuning.js';
 import { celChar, outlineChar } from '../render/cel.js';
 const _v = V(), _w = V(), _c0 = V(0, 1.3, 0), _c1 = V(0, 1.3, .3);
 export class Cloth {
@@ -66,12 +66,24 @@ export class Cloth {
         for (const C of caps) { const ax = C.a.x, ay = C.a.y, az = C.a.z, bx = C.b.x - ax, by = C.b.y - ay, bz = C.b.z - az; const px = p[k] - ax, py = p[k + 1] - ay, pz = p[k + 2] - az; const mx = px - bx * .5, my = py - by * .5, mz = pz - bz * .5, R = C.R; if (mx * mx + my * my + mz * mz > R * R) continue; const t = clamp((px * bx + py * by + pz * bz) / C.l2); const ex = px - bx * t, ey = py - by * t, ez = pz - bz * t, d2 = ex * ex + ey * ey + ez * ez, r = C.r * (1 + C.g * t) * S * this.body; if (d2 < r * r && d2 > 1e-9) { const m = r / Math.sqrt(d2) - 1; p[k] += ex * m; p[k + 1] += ey * m; p[k + 2] += ez * m; } } }
     }
   }
+  /** nothing sewn on may come away: a point is never farther from the pin above it than the cloth between them is long, and no thread stretches past its limit */
+  leash() {
+    const { p, o, n, cols, c, rest } = this, S = this.rig.scale, pin = cols * this.pinRows, K = TUNE.cloth, up = (this.pinRows - 1) * cols;
+    if (!this.reach) { this.reach = new Float32Array(n); for (let q = pin; q < n; q++) this.reach[q] = this.reach[q - cols] + rest[q].distanceTo(rest[q - cols]); }
+    for (let it = 0; it < 3; it++) {
+      for (let q = 0; q < c.length; q++) { const [a, b, L] = c[q], wa = a < pin ? 0 : 1, wb = b < pin ? 0 : 1; if (!(wa + wb)) continue; const i = a * 3, j = b * 3, dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], dz = p[j + 2] - p[i + 2], d = Math.hypot(dx, dy, dz), max = L * K.stretch; if (d <= max) continue; const f = (d - max) / d / (wa + wb); if (wa) { p[i] += dx * f; p[i + 1] += dy * f; p[i + 2] += dz * f; o[i] += dx * f * .7; o[i + 1] += dy * f * .7; o[i + 2] += dz * f * .7; } if (wb) { p[j] -= dx * f; p[j + 1] -= dy * f; p[j + 2] -= dz * f; o[j] -= dx * f * .7; o[j + 1] -= dy * f * .7; o[j + 2] -= dz * f * .7; } }
+      for (let q = pin; q < n; q++) { const k = q * 3, a = (up + q % cols) * 3, max = (this.reach[q] - this.reach[up + q % cols]) * S * K.tether, dx = p[k] - p[a], dy = p[k + 1] - p[a + 1], dz = p[k + 2] - p[a + 2], d = Math.hypot(dx, dy, dz); if (d <= max) continue; const f = (d - max) / d; p[k] -= dx * f; p[k + 1] -= dy * f; p[k + 2] -= dz * f; o[k] -= dx * f * .7; o[k + 1] -= dy * f * .7; o[k + 2] -= dz * f * .7; }
+      // a coat tail flares but never stands out flat from the hips, where it reads as a stick come loose
+      if (this.skirt && !this.rig.adrift) for (let q = pin; q < n; q++) { const k = q * 3, a = (up + q % cols) * 3, top = p[a + 1] - (this.reach[q] - this.reach[up + q % cols]) * S * K.hang; if (p[k + 1] > top) { const f = (top - p[k + 1]) * .6; p[k + 1] += f; o[k + 1] += f; } }
+    }
+  }
   update(dt, caps) {
     if (!this.ready) this.reset(); _w.copy(this.rig.pos); if (this.last) { const d = _w.clone().sub(this.last), k = d.length() > 1.2 ? 1 : .72; for (let i = 0; i < this.n; i++) { const e = i * 3; for (let q = 0; q < 3; q++) { const m = d.getComponent(q) * k; this.p[e + q] += m; this.o[e + q] += m; } } } // the cloth travels with the body; only the rest is left to drag
     this.turn(); this.last = _w.clone();
     this.acc = Math.min(this.acc + dt, .05); const h = 1 / 60; if (this.acc >= h) { const p = this.p; let x0 = 9e9, x1 = -9e9, y0 = 9e9, y1 = -9e9, z0 = 9e9, z1 = -9e9; for (let k = 0; k < p.length; k += 3) { const x = p[k], y = p[k + 1], z = p[k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } const far = (a, b, lo, hi, r) => Math.max(a, b) + r < lo || Math.min(a, b) - r > hi; caps = caps.filter(({ a, b, r }) => { r = r * 1.6 + .08; return !(far(a.x, b.x, x0, x1, r) || far(a.y, b.y, y0, y1, r) || far(a.z, b.z, z0, z1, r)); }); } while (this.acc >= h) { this.step(h, caps); this.acc -= h; } // limbs far from the cloth are left out
     // even when no step ran, keep pins glued
     for (let i = 0; i < this.cols * this.pinRows; i++) { this.at(i, _v); this.p.set([_v.x, _v.y, _v.z], i * 3); }
+    this.leash();
     if (this.cage) { this.frames(this.p); this.spread(this.p, this.rig.scale); } const { fp: p, P, N, N_: n, nu: cols, nv: rows, th } = this, T = th * this.rig.scale;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const k = (j * cols + i) * 3, l = (j * cols + Math.max(0, i - 1)) * 3, r = (j * cols + Math.min(cols - 1, i + 1)) * 3, u = (Math.max(0, j - 1) * cols + i) * 3, d = (Math.min(rows - 1, j + 1) * cols + i) * 3;
       const ax = p[r] - p[l], ay = p[r + 1] - p[l + 1], az = p[r + 2] - p[l + 2], bx = p[d] - p[u], by = p[d + 1] - p[u + 1], bz = p[d + 2] - p[u + 2]; let x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax; const L = Math.hypot(x, y, z) || 1; x /= L; y /= L; z /= L; const m = k + n * 3;
