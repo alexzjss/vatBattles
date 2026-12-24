@@ -1,11 +1,8 @@
-// John, the Ghost Rider: the fire on his skull and cuffs, and the way he sits a horse. The model (fighters/john) is bare bone;
+// John, the Ghost Rider: the fire on his skull and cuffs,. His horse is characters/ato1/horse.js. The model (fighters/john) is bare bone;
 // this lights it. The flames are soft, additive and drawn in the shader, rising in the world whatever the body does.
 //   const fire = new Blaze(scene).on(fig); fire.step(dt, camera) every frame he is drawn; fire.off(); fire.dispose()
 import * as THREE from 'three';
-import { V, rng } from '../core/math.js'; import { G, LIT_ADD } from '../render/cel.js'; import { NEUTRAL } from '../anim/pose.js';
-
-/** astride: pelvis on the saddle, legs out and down round the barrel, one hand on the reins. Start with rig.pos = seat - (0, .58, 0) and tune it on the horse */
-export const RIDE = { ...NEUTRAL, two: 0, h: [0, .66, 0], hr: [0, 0, 0], s: [8, 0, 0], hd: [2, 0, 0], R: [-.27, .66, .20], L: [.05, .80, .36], Rp: [-.8, -.5, -.3], Lp: [.8, -.5, -.3], RF: [-.34, .06, .20, -14, 0], LF: [.34, .06, .20, 14, 0] };
+import { V, rng } from '../core/math.js'; import { G, LIT_ADD } from '../render/cel.js';
 
 const VERT = 'attribute vec3 at;attribute vec3 s;varying vec2 v;varying float e;uniform vec3 uRight,uUp;uniform float uTime;void main(){v=uv;e=s.z;float sw=sin(uTime*2.3+s.z*23.)*.012*uv.y;vec3 p=at+uRight*((uv.x*2.-1.)*s.x+sw)+uUp*((uv.y-.18)*s.y);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}';
 const FRAG = `varying vec2 v;varying float e;uniform float uTime,k;
@@ -26,6 +23,8 @@ const TONGUES = (() => {
   for (let i = 0; i < 12; i++) L.push(['head', [(R() - .5) * .18, .18 + R() * .07, -.05 - R() * .07], .026 + R() * .022, .20 + R() * .18]);
   for (let i = 0; i < 8; i++) L.push(['neck', [(R() - .5) * .14, .02 + R() * .05, -.07 - R() * .03], .028 + R() * .018, .13 + R() * .10]);
   for (const s of ['L', 'R']) for (let i = 0; i < 5; i++) L.push(['ha' + s, [(R() - .5) * .06, (R() - .5) * .04, (R() - .5) * .08], .016 + R() * .014, .07 + R() * .08]);
+  // along the blade: [height on the weapon, half width, height of the flame]
+  for (let i = 0; i < 18; i++) L.push(['blade', [0, .12 + i / 17 * .88, (R() - .5) * .03], .024 + R() * .018, .14 + R() * .12]);
   return L;
 })();
 
@@ -43,7 +42,11 @@ export class Blaze {
   step(dt, camera, k = .85) {
     const fig = this.fig; if (!fig) return; const rig = fig.rig, A = this.geo.attributes.at; this.mesh.visible = fig.group.visible; this.mat.uniforms.k.value = k;
     this.mat.uniforms.uRight.value.setFromMatrixColumn(camera.matrixWorld, 0);
-    TONGUES.forEach(([bone, o], i) => { const j = rig.J[bone]; rig.carry(bone, this.q.set(j.x + o[0], j.y + o[1], j.z + o[2]), this.p); for (let q = 0; q < 6; q++) A.setXYZ(i * 6 + q, this.p.x, this.p.y, this.p.z); });
+    const drawn = fig.wm && fig.wm.visible;
+    TONGUES.forEach(([bone, o], i) => {
+      if (bone !== 'blade') { const j = rig.J[bone]; rig.carry(bone, this.q.set(j.x + o[0], j.y + o[1], j.z + o[2]), this.p); }
+      else if (drawn) this.p.set(o[0], o[1], o[2]).applyMatrix4(rig.weapon.m); else this.p.set(0, -50, 0); // no sword in hand: nothing to burn
+      for (let q = 0; q < 6; q++) A.setXYZ(i * 6 + q, this.p.x, this.p.y, this.p.z); });
     A.needsUpdate = true;
   }
   dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }
