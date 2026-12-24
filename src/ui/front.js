@@ -73,7 +73,9 @@ export class Front {
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
   /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
-  get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CAPITULOS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : M; }
+  get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CAPITULOS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : this.cast ? { ...M, team: Math.min(M.team, this.cast.length) } : M; }
+  /** the heroes a chapter of the story allows (absent = any) */
+  get cast() { return this.g.setup.mode === 'campaign' && CAPITULOS[this.g.setup.chapter]?.heroes || null; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load', one = state === 'select' && this.at === 'chars'; /* there, only whoever is being chosen */ return { hero: f && !(one && this.side), boss: f && !(state === 'select' && this.at === 'equip') && !(one && !this.side) }; }
   say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }
@@ -133,7 +135,7 @@ export class Front {
   shutAtlas() { if (this.at === 'atlas') this.atlas?.close(); }
 
   // ---- characters: first our side, then theirs ----
-  chars() { this.shutAtlas(); const S = this.g.setup, M = this.mode; this.say(''); this.side = 0; this.who = 0; S.stage = ''; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : M.foes === 'all' ? rivals() : []; if (M.fixed) S.foes = [CAPITULOS[S.chapter].foe]; const R = [...rivals(M.anyBoss), ...(M.secret && this.revealed ? secrets() : [])], here = BOSSES[this.g.bossId].fig || this.g.bossId, boss = M.fixed ? rivalOf(CAPITULOS[S.chapter]) : F || M.foes === 'all' ? S.foes[0] : R.includes(here) ? here : R[0]; this.view = { hero: this.g.heroId, boss }; this.drawChars(); }
+  chars() { this.shutAtlas(); const S = this.g.setup, M = this.mode; this.say(''); this.side = 0; this.who = 0; S.stage = ''; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : M.foes === 'all' ? rivals() : []; if (M.fixed) S.foes = [CAPITULOS[S.chapter].foe]; const R = [...rivals(M.anyBoss), ...(M.secret && this.revealed ? secrets() : [])], here = BOSSES[this.g.bossId].fig || this.g.bossId, boss = M.fixed ? rivalOf(CAPITULOS[S.chapter]) : F || M.foes === 'all' ? S.foes[0] : R.includes(here) ? here : R[0]; this.view = { hero: this.cast && !this.cast.includes(this.g.heroId) ? this.cast[0] : this.g.heroId, boss }; this.drawChars(); }
   get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
   get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
   look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
@@ -145,7 +147,7 @@ export class Front {
   drawChars() {
     const T = this.side ? BOSSES : HEROES, many = this.max > 1; this.at = 'chars'; $('#ch').textContent = this.side ? many ? 'Escolha os adversários' : 'Escolha o adversário' : many ? 'Escolha a equipe' : 'Escolha o lutador'; const C = CAPITULOS[this.g.setup.chapter]; $('#cs').textContent = `${this.mode.fixed ? `Capítulo ${C.cod}: ${C.nome}` : this.mode.name}${many ? `, até ${this.max}. O primeiro escolhido luta primeiro.` : ''}`;
     const hidden = this.side && this.mode.secret ? secrets() : [], known = hidden.length && this.revealed, locked = known ? 0 : hidden.length;
-    const ids = this.side ? [...rivals(this.mode.anyBoss), ...(known ? hidden : [])] : Object.keys(T).filter(k => T[k].name && (!this.mode.fixed || k === (BOSSES[CAPITULOS[this.g.setup.chapter]?.foe]?.only || k)) /* a chapter that is one hero's alone */), twice = k => ids.some(o => o !== k && T[o].name === T[k].name); /* two of a name: say which */
+    const ids = this.side ? [...rivals(this.mode.anyBoss), ...(known ? hidden : [])] : Object.keys(T).filter(k => T[k].name && (!this.cast || this.cast.includes(k))), twice = k => ids.some(o => o !== k && T[o].name === T[k].name); /* two of a name: say which */
     $('#cards').classList.toggle('many', ids.length + locked > 6); $('#cards').innerHTML = ids.map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${face(k)}" alt=""><b>${T[k].name}${twice(k) ? `<small>${T[k].title}</small>` : ''}</b><u></u></button>`).join('') + '<button class="card secret" data-locked="1" style="--c:#2a2030" aria-label="Adversário oculto"><i>?</i><b>???</b><u></u></button>'.repeat(locked); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.g.stage(); this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
     if (known && beaten()) { try { if (!localStorage.getItem(SEEN)) { localStorage.setItem(SEEN, '1'); this.say('Um novo adversário se revela: o Trickster!'); } } catch { } }
   }

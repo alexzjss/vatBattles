@@ -107,10 +107,10 @@ export class Game {
   /** to: what comes after the walk */
   stroll(id, to) { const road = ROADS[id]; this.walked.add(id); this.shift({ boss: id, arena: road.arena, task: road.task || Journey, road, to, last: 1 }); }
   /** character screen for the current mode */
-  toSelect(mode = this.setup.mode) { this.leave(); this.setup.mode = mode; this.state = 'select'; this.front.chars(); this.choose(this.heroId, 1); this.chooseBoss(this.front.view.boss); }
+  toSelect(mode = this.setup.mode) { this.leave(); this.setup.mode = mode; this.state = 'select'; this.front.chars(); this.choose(this.front.view.hero, 1); this.chooseBoss(this.front.view.boss); }
   /** preview of a hero on the character screen; in one-on-one modes this is also the pick */
   async choose(id, quiet) {
-    if (this.state !== 'select') return; const only = this.setup.mode === 'campaign' && BOSSES[CAPITULOS[this.setup.chapter]?.foe]?.only; if (only) id = only; /* a chapter that is one hero's alone */ const n = this.pick = (this.pick || 0) + 1; if (this.solo) this.setup.team = [id];
+    if (this.state !== 'select') return; const n = this.pick = (this.pick || 0) + 1; if (this.solo) this.setup.team = [id];
     try { const f = await this.fetch('hero', HEROES[id].name, id, () => n === this.pick && this.state === 'select'); if (!f) return; const other = id !== this.player.id || !quiet || f !== this.player.fig /* Prologue A leaves a smaller one behind */; if (other) this.mkPlayer(id, f); this.player.set('intro', 'pick'); this.stage(); this.flashIn(this.player); } catch (e) { console.error(e); if (n === this.pick) { this.wait.sign('hero'); this.front.say('Não foi possível carregar ' + HEROES[id].name); } }
   }
   /** the equipment of a hero changed: put it on, and show it off if he is the one standing there */

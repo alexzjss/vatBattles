@@ -237,7 +237,7 @@ const lose = (title, ...tips) => [title, tips];
 const PLAIN = { battle: 1, part: 1, clips: {}, stance: NSB, style: STYLE.nsblade, opener: [[]], aura: [0, 0, 0], tune: {}, phases: [['', '']], attacks: {}, arena: 'arvore' };
 export const PROLOGO_A = {
   nightslasher: {
-    ...tune(creature({ name: 'Nightslasher', figure: undefined, clips: nightslasherClips, stance: NF, style: STYLE.nightslasher, attacks: {}, arena: 'domino', title: 'A floresta sob a cúpula', phases: [['Prólogo A', 'A floresta sob a cúpula']] }), [3000]), art: undefined, solo: 1, only: 'shinkai', task: Opening,
+    ...tune(creature({ name: 'Nightslasher', figure: undefined, clips: nightslasherClips, stance: NF, style: STYLE.nightslasher, attacks: {}, arena: 'domino', title: 'A floresta sob a cúpula', phases: [['Prólogo A', 'A floresta sob a cúpula']] }), [3000]), art: undefined, solo: 1, task: Opening,
     then: ['pro_shinkai14', 'ekklai', 'mizu', 'musashi', 'redcloak', 'golem', 'voidwolf', 'redfury', 'nsblade', 'nswolf'], legs: ['domino', 'dominoStreet', 'ponte', 'trilhaCogumelos', 'subidaArvore', 'cogumelos', 'cachoeira', 'arvore'],
   },
   voidwolf: tune(creature({ name: 'Lobo do Void', title: 'Prólogo A', phases: [['Ele fareja vocês', 'Lobo do Void']], figure: PROLOGUE_BODIES.voidwolf, own: BODY, clips: stills({ orb: 2, rush: 1.7, sniff: 1.7 }), attacks: WOLF_ATTACKS, fallback: 'orb', special: 'orb', arena: 'cogumelos', art: undefined, eye: 1.3, wide: 1.4, aura: [0, .5, .25], task: Meet, lose: lose('O faro dele é melhor', 'As esferas se dividem em três e perseguem: apare uma a uma ou role para o lado.', 'A investida dele pode ser aparada.') }), [1700], { gap: [[.7, 1.2]] }),

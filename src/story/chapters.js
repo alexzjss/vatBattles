@@ -8,7 +8,7 @@ export const ATOS = [
 ];
 const hunt = (cod, id, key, nome, texto, local) => ({ id, ato: 8, cod, nome, texto, foe: 'hunts', from: { hunt: key }, art: 'campaign/hunts.webp', local });
 export const CAPITULOS = [
-  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', art: 'campaign/prologo.webp', local: 'A-01' },
+  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', heroes: ['shinkai'], art: 'campaign/prologo.webp', local: 'A-01' },
   { id: 'pro-mikhail', ato: 0, cod: 'B', nome: 'A cidade sem cor', texto: 'O sino leva Mikhail de Saint Mundus para a floresta.', local: 'N-23' },
   { id: 'pro-thomas', ato: 0, cod: 'C', nome: 'O descendente', texto: 'Na cidade subterrânea de Battoran, o elevador despenca com o sino.', local: 'N-24' },
 
@@ -56,7 +56,7 @@ export const CAPITULOS = [
   { id: 'beast', ato: 6, cod: '6.2', nome: 'A Besta de Kansas', texto: 'Ela se alimenta de sofrimento, e o porto está cheio de gente.', foe: 'beast', art: 'campaign/beast.webp', pos: '35% 75%', local: 'V-K02' },
   { id: 'encriptorium', ato: 6, cod: '6.3', nome: 'Kian e o Encriptorium', texto: 'Um arquivo de segredos numa cidade coberta de névoa.' },
   { id: 'castle', ato: 6, cod: '6.4', nome: 'Castelo Maquiavel', texto: 'Um príncipe, uma cripta e uma caveira gigante.', foe: 'castle', art: 'campaign/castle.webp', local: 'V-K01' },
-  { id: 'eclipse', ato: 6, cod: '6.5', nome: 'A visão dos três anos', texto: 'Segurem o acampamento até o sol apagar.', foe: 'eclipse', art: 'campaign/eclipse.webp' },
+  { id: 'eclipse', ato: 6, cod: '6.5', nome: 'A visão dos três anos', texto: 'Segurem o acampamento até o sol apagar.', foe: 'eclipse', heroes: ['mikhail', 'thomas'], art: 'campaign/eclipse.webp' },
   { id: 'coma', ato: 6, cod: '6.6', nome: 'O coma e a luz', texto: 'Uma criança sem nome numa igreja e uma estrela caindo.', local: ['V-N08', 'V-N12', 'V-N14'] },
 
   { id: 'trem', ato: 7, cod: '7.1', nome: 'O porto e o trem', texto: 'A caminho da Akademia, na Nação do Metal.', local: ['M-01', 'M-02'] },
