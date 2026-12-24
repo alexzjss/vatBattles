@@ -190,13 +190,16 @@ export const CENAS = {
   },
   appelkai: {
     antes: [
-      n('A Akademia está em obras e o mundo está sob a Lei Marcial de Sirius.'),
-      n('Em Appel-Kai, a cidade se enfeita para um desfile. Há um plano para matar quem desfila.'),
-      n('O atirador não age por vontade própria: tem os olhos negros de quem é controlado.'),
+      n('A Akademia está em obras, e o governo de Sirius decretou a Lei Marcial.'),
+      n('Em Appel-Kai, a cidade se enfeita para um desfile. O aviso diz que vão atentar contra o Duque.'),
+      f('duque', 'Tenho que passar na frente de toda essa gente?'),
+      n('Quem vai atirar não age por vontade própria: tem os olhos negros de quem é controlado.'),
       f('shinkai', 'Olho nos telhados. Um tiro basta.'),
     ],
     depois: [
-      n('Alguém moveu aquela mão, e não foi o dono dela.'),
+      n('No dia seguinte, os jornais de Appel-Kai só falam de uma coisa.'),
+      { quem: 'Jornal de Appel-Kai', texto: 'DUQUE ESCAPA DE ATENTADO E DESAPARECE. O menino sobreviveu ao tiro no desfile. Depois da luta na torre, ninguém mais o viu.' },
+      f('mikhail', 'A gente segurou aquele tiro. Então para onde ele foi?'),
       n('Dante e o padre Matias recrutam o trio para caçar na América.'),
       n('O lobo Fubuki fica para trás. O navio de Jack Ward segue para Nova York.'),
     ],

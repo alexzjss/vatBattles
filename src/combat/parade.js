@@ -1,12 +1,16 @@
-// Appel-Kai, first part: the parade. The regent stands in an open car that creeps down the avenue, a marksman fires from the eaves, and men with black eyes come out of the crowd. Nobody here is killed: they are knocked out, and wake up.
-// Parade is a task like Square (see ritual.js for the names Game calls). The street runs under the car (world/kai.js). A shot is turned by standing on its mark and parrying as the ring closes. The numbers are in TUNE.parade.
-import { V, clamp, lerp, rand, smooth, turnTo } from '../core/math.js'; import { TUNE } from './tuning.js'; import { Squad } from './squad.js'; import { Citizen, LOOKS } from './folk.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips, guardClips } from '../anim/guardClips.js'; import { STANCES } from '../anim/playerClips.js'; import { rifle, tip, MOVES } from './marksman.js'; import { Chase } from './chase.js'; import { lights } from '../vfx/vfx.js'; import { ROUTE, ROOF, CAR, HALL_Z } from '../world/kai.js';
-const T = () => TUNE.parade, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff', SEAT = V(0, .72, 1.05), HIT = V(0, 1.85, 1.05);
-/** the cheering of the crowd and the wave of the regent, in the civilians' stance */
-const wave = clip(CS, [K(0, { R: [-.46, 1.62, .16], fR: 0, Rg: [0, 1, .2], hd: [-4, -10, 0] }), K(.35, { R: [-.30, 1.70, .18] }), K(.7, { R: [-.48, 1.60, .16], hd: [-4, 12, 0] }), K(1.05, { R: [-.30, 1.70, .18] }), K(1.4, { R: [-.46, 1.62, .16], hd: [-4, -10, 0] })], { loop: true, blend: .2 });
+// Appel-Kai, first part: the parade. The Duke, a boy, sits in a carriage that creeps down the avenue, a marksman fires from the eaves, and men with black eyes come out of the crowd. Nobody here is killed: they are knocked out, and wake up.
+// Parade is a task like Square (see ritual.js for the names Game calls). The street runs under the carriage (world/kai.js). A shot is turned by standing on its mark and parrying as the ring closes. The numbers are in TUNE.parade.
+import { V, clamp, lerp, rand, smooth, turnTo } from '../core/math.js'; import { TUNE } from './tuning.js'; import { Squad } from './squad.js'; import { Citizen, LOOKS } from './folk.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips, guardClips } from '../anim/guardClips.js'; import { NEUTRAL } from '../anim/pose.js'; import { STANCES } from '../anim/playerClips.js'; import { rifle, tip, MOVES } from './marksman.js'; import { Chase } from './chase.js'; import { lights } from '../vfx/vfx.js'; import { ROUTE, ROOF, CAR, HALL_Z } from '../world/kai.js';
+const T = () => TUNE.parade, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff', SEAT = V(0, .815, 1.86), HIT = V(0, 1.75, 1.86);
+/** the Duke on the rear bench (characters/carruagem.js): at ease, waving through the window, ducking, and slumped */
+const SAT = { ...NEUTRAL, h: [0, .53, 0], R: [-.14, .66, .24], L: [.14, .66, .24], RF: [-.13, .10, .36, -4, 0], LF: [.13, .10, .36, 4, 0] };
+const wave = clip(SAT, [K(0, { R: [-.40, 1.18, .18], fR: 0, Rg: [0, 1, .2], hd: [-4, -14, 0] }), K(.35, { R: [-.26, 1.26, .20] }), K(.7, { R: [-.42, 1.16, .18], hd: [-4, 14, 0] }), K(1.05, { R: [-.26, 1.26, .20] }), K(1.4, { R: [-.40, 1.18, .18], hd: [-4, -14, 0] })], { loop: true, blend: .2 });
+const duck = clip(SAT, [K(0, { s: [34, 0, 0], hd: [22, 0, 0], R: [-.17, 1.02, .24], L: [.17, 1.02, .24] }), K(.5, { s: [38, 3, 0] }), K(1.0, { s: [34, 0, 0] })], { loop: true, blend: .18 });
+const slump = clip(SAT, [K(0, {}), K(.6, { s: [30, 0, 22], hd: [30, 0, 20], R: [-.22, .60, .24], L: [.06, .58, .24] }), K(9, { s: [30, 0, 22], hd: [30, 0, 20], R: [-.22, .60, .24], L: [.06, .58, .24] })], { blend: .2 });
+/** the cheering of the crowd, in the civilians' stance */
 const cheer = clip(CS, [K(0, { R: [-.34, 1.66, .12], L: [.34, 1.50, .14], fR: 0, fL: 0, h: [0, .92, 0] }), K(.3, { R: [-.40, 1.80, .10], L: [.40, 1.70, .12], h: [0, .95, 0] }), K(.6, { R: [-.34, 1.66, .12], L: [.34, 1.50, .14], h: [0, .91, 0] })], { loop: true, blend: .2 });
 export class Parade {
-  constructor(g, leg) { this.g = g; this.label = 'Regente'; this.from = leg?.from || 0; this.k = leg?.regent ?? 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.dist = this.from; this.halt = false; this.shots = []; this.queue = []; this.turned = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = V(); this.built = false; this.orb = [0, 0]; this.hurtT = 0; this.ambush = null; g.arena.setPhase(0, true); g.arena.drive?.(this.dist); /* Game makes one before a later part takes its place */ }
+  constructor(g, leg) { this.g = g; this.label = 'Duque'; this.from = leg?.from || 0; this.k = leg?.duke ?? 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.dist = this.from; this.halt = false; this.shots = []; this.queue = []; this.turned = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = V(); this.built = false; this.orb = [0, 0]; this.hurtT = 0; this.ambush = null; g.arena.setPhase(0, true); g.arena.drive?.(this.dist); /* Game makes one before a later part takes its place */ }
   get foes() { return this.sq?.live || []; }
   /** no bar for the enemy while there is none */
   get solo() { return !this.sq?.live.length; }
@@ -17,41 +21,41 @@ export class Parade {
   build() {
     const g = this.g; this.built = true; this.sq = new Squad(g, T().pool, { down: B => this.down(B), hit: B => this.struck(B), hunt: (B, dt, go) => this.hunt(B, dt, go) });
     const man = id => { const fig = g.figs[id]; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; return fig; };
-    this.regent = { fig: man('regent'), an: new Animator(CS, { freq: 1.6, stride: .3, lean: 4 }), pos: SEAT.clone(), yaw: Math.PI, t: 0 }; this.regent.an.play(wave);
+    this.duke = { fig: man('duque'), an: new Animator(SAT, { freq: 1.6, stride: .3, lean: 4 }), pos: SEAT.clone(), yaw: Math.PI, t: 0 }; this.duke.an.play(wave);
     const M = this.man = { fig: man('marksman'), an: new Animator(STANCES.katana, { freq: 1.9, stride: .4, lean: 14 }), pos: V(ROOF.x, ROOF.y, -12), to: -12, yaw: -Math.PI / 2, aim: null }; M.fig.arm('rifle'); M.an.play(rifle);
     this.folk = g.kaiFolk ||= LOOKS.map(l => new Citizen(g, l)); this.folk.forEach((c, i) => { const s = i % 2 ? 1 : -1, z = -14 + i * 4.6; c.place(V(s > 0 ? 7.75 : -7.75, 0, z), -s * Math.PI / 2); c.away = false; c.do('stand'); c.an.play(cheer, { rate: c.k }); c.an.t = rand(1); c.fig.u.uFace.value = 0; c.fear = 0; });
     const P = g.player; P.pos.set(3.2, 0, .6); P.yaw = Math.PI; g.camYaw = Math.PI; g.lock = false; this.park(); this.plan();
-    if (!this.from) { this.say('Regente Ysolde', 'Fiquem ao meu lado. Vieram me ver, e não vou me esconder deles.', 5); g.hud.phaseCard('Velmara, o dia do desfile', 'Escolte a regente até a prefeitura'); } else g.hud.phaseCard('Velmara, a avenida', 'O segundo trecho');
+    if (!this.from) { this.say('Duque', 'Vocês vão ficar do meu lado, não vão? Tem tanta gente.', 5); g.hud.phaseCard('Appel-Kai, o dia do desfile', 'Escolte o Duque até a prefeitura'); } else g.hud.phaseCard('Appel-Kai, a avenida', 'O segundo trecho');
     g.audio.bell(); this.cam(0, true);
   }
   /** what happens along the route: [metres the car has come, what] */
   plan() {
     const S = (n, o = {}) => () => { for (let i = 0; i < n; i++) this.queue.push({ wait: i ? o.gap || 1.3 : 0, aim: o.aim || T().aim }); };
-    this.events = [[6, S(1, { aim: T().first })], [15, S(1, { aim: 2.0 })], [23, S(1)], [31, () => this.raid(3, 3, 0, 'Eles não têm olhos. Só preto.')], [39, S(2, { gap: 1.5 })], [46, () => this.raid(5, 3, T().crossfire, 'Mais deles. E ele ainda está lá em cima!')],
-      [56, S(3, { gap: 1.25 })], [65, S(2, { gap: .85, aim: 1.4 })], [74, () => this.raid(5, 3, T().crossfire - 1, 'A prefeitura está logo ali. Segurem-nos!')], [86, S(3, { gap: 1.1, aim: 1.4 })]].filter(([at]) => at > this.from);
+    this.events = [[6, S(1, { aim: T().first })], [15, S(1, { aim: 2.0 })], [23, S(1)], [31, () => this.raid(3, 3, 0, 'Eles não têm olhos. Só preto.')], [39, S(2, { gap: 1.5 })], [46, () => this.raid(5, 3, T().crossfire, 'Mais deles! E ele ainda está lá em cima!')],
+      [56, S(3, { gap: 1.25 })], [65, S(2, { gap: .85, aim: 1.4 })], [74, () => this.raid(5, 3, T().crossfire - 1, 'A prefeitura é logo ali. Por favor, segurem eles!')], [86, S(3, { gap: 1.1, aim: 1.4 })]].filter(([at]) => at > this.from);
     this.tutor = !this.from;
   }
   say(who, line, time = 3.5) { this.g.hud.talk(who, line); this.talk = time; }
   /** the marksman and the hero's mark, when nobody else gives the hero somebody to face */
   park() { const B = this.g.boss, M = this.man; if (!this.sq.live.length && B.out) { B.pos.set(ROOF.x - 1, 0, M.pos.z); B.vel.set(0, 0, 0); } }
   // ---- the men out of the crowd ----
-  raid(n, atOnce, fire, line) { this.ambush = { left: n, atOnce, fire, next: fire * .6, gap: 0, calm: 4.5 }; this.halt = true; this.say('Regente Ysolde', line); this.g.hud.call('Parem o carro!', '#ffd890'); this.g.audio.tell(1); this.g.arena.setPhase(0); for (let i = 0; i < Math.min(atOnce, n); i++) this.send(i); }
+  raid(n, atOnce, fire, line) { this.ambush = { left: n, atOnce, fire, next: fire * .6, gap: 0, calm: 4.5 }; this.halt = true; this.say('Duque', line); this.g.hud.call('Parem a carruagem!', '#ffd890'); this.g.audio.tell(1); this.g.arena.setPhase(0); for (let i = 0; i < Math.min(atOnce, n); i++) this.send(i); }
   send(i = 0) {
     const s = (i + this.ambush.left) % 2 ? 1 : -1, z = rand(-9, 6), from = V(s > 0 ? 8.6 : -8.6, 0, z), to = V(s * rand(3.4, 5.2), 0, z + rand(-1, 1)); const B = this.sq.send(from, to); if (!B) return; this.ambush.left--; this.g.fx.puff(V(from.x, 1.2, from.z), '#1a1024', 8, 1.2, 1.6, .5);
   }
   raids(dt) {
     const A = this.ambush, S = this.sq; if (!A) return; const P = this.g.player.pos; if (A.left > 0 && S.live.length < A.atOnce && (A.gap -= dt) < 0) { A.gap = 2.2; this.send(); }
     if (A.fire && !this.shots.length && !this.queue.length && (A.next -= dt) < 0) { A.next = A.fire; this.queue.push({ wait: 0, aim: T().aim + .7 }); }
-    if (this.prey) { if (this.prey.by.st !== 'hunt') this.release(); } else if ((A.calm -= dt) < 0 && S.live.length > 1) { const B = S.live.filter(b => b.st === 'idle' && b !== S.token && b !== this.g.boss).sort((a, b) => b.pos.distanceTo(P) - a.pos.distanceTo(P))[0]; if (B) { this.prey = { by: B, t: -1, x: (B.pos.x > 0 ? 1 : -1) * (CAR.x + .75), z: rand(.4, 1.6) }; B.st = 'hunt'; B.t = 0; this.state = 'close'; this.g.hud.call('Um deles está indo para o carro', '#ff8a90', 1); this.g.audio.tell(1); } }
-    if (!A.left && !S.live.length) { this.ambush = null; this.halt = false; this.k = Math.min(1, this.k + T().mend); this.say('Regente Ysolde', 'Estão respirando. Ótimo. Sigam em frente.'); }
+    if (this.prey) { if (this.prey.by.st !== 'hunt') this.release(); } else if ((A.calm -= dt) < 0 && S.live.length > 1) { const B = S.live.filter(b => b.st === 'idle' && b !== S.token && b !== this.g.boss).sort((a, b) => b.pos.distanceTo(P) - a.pos.distanceTo(P))[0]; if (B) { this.prey = { by: B, t: -1, x: (B.pos.x > 0 ? 1 : -1) * (CAR.x + .75), z: rand(1.3, 2.3) }; B.st = 'hunt'; B.t = 0; this.state = 'close'; this.g.hud.call('Um deles está indo para a carruagem', '#ff8a90', 1); this.g.audio.tell(1); } }
+    if (!A.left && !S.live.length) { this.ambush = null; this.halt = false; this.k = Math.min(1, this.k + T().mend); this.say('Duque', 'Eles estão respirando? Que bom. Podemos continuar.'); }
   }
   hunt(B, dt, go) {
     const q = this.prey, g = this.g; if (!q || q.by !== B || g.over) { B.st = 'idle'; B.t = 0; B.an.stop(.2); return; } const d = Math.hypot(q.x - B.pos.x, q.z - B.pos.z); B.yaw = turnTo(B.yaw, Math.atan2(-B.pos.x, q.z - B.pos.z), 8 * dt);
-    if (q.t < 0) { if (d > .5) go(q.x, q.z, 3.2); else { q.t = 0; B.an.play(guardClips.threat); const w = T().threat; g.fx.ring(RED, B.pos, 1.5, 1.5, w, { w: .12, pow: 1.6 }); g.fx.ring(RED, B.pos, 0, 1.5, w, { w: .5, pow: .9 }); g.audio.tell(1); this.regent.an.play(folkClips.cower); } return; }
-    B.vel.multiplyScalar(Math.exp(-9 * dt)); q.t += dt; if (q.t > T().threat && !q.hit) { q.hit = 1; B.an.play(guardClips.strike); g.audio.swing(1); } if (q.t > T().threat + .12) { this.prey = null; this.ambush && (this.ambush.calm = T().calm); this.wound(T().club, 'A regente foi atingida'); B.st = 'recoil'; B.t = .5; this.state = 'run'; }
+    if (q.t < 0) { if (d > .5) go(q.x, q.z, 3.2); else { q.t = 0; B.an.play(guardClips.threat); const w = T().threat; g.fx.ring(RED, B.pos, 1.5, 1.5, w, { w: .12, pow: 1.6 }); g.fx.ring(RED, B.pos, 0, 1.5, w, { w: .5, pow: .9 }); g.audio.tell(1); this.duke.an.play(duck); } return; }
+    B.vel.multiplyScalar(Math.exp(-9 * dt)); q.t += dt; if (q.t > T().threat && !q.hit) { q.hit = 1; B.an.play(guardClips.strike); g.audio.swing(1); } if (q.t > T().threat + .12) { this.prey = null; this.ambush && (this.ambush.calm = T().calm); this.wound(T().club, 'O Duque foi atingido'); B.st = 'recoil'; B.t = .5; this.state = 'run'; }
   }
   struck(B) { if (B.st === 'hunt') { B.set('stagger', 'stagA'); if (this.prey?.by === B) { this.release(); this.g.hud.call('Contido', GOLD, 1); } } }
-  release() { this.prey = null; if (this.ambush) this.ambush.calm = T().calm; this.state = 'run'; this.regent.an.play(wave); }
+  release() { this.prey = null; if (this.ambush) this.ambush.calm = T().calm; this.state = 'run'; this.duke.an.play(wave); }
   /** what rode him leaves by the eyes */
   down(B) { const g = this.g, p = B.rig.world('head'); g.fx.puff(p, '#12081c', 12, 1.1, 2.2, 1.6); g.fx.ring(DARK, p, .1, 1.5, .4, { up: true, w: .2 }); g.audio.noise(.6, .3, 900, 200, { Q: 2, wet: .7 }); if (this.prey?.by === B) this.release(); }
   // ---- the shots ----
@@ -82,7 +86,7 @@ export class Parade {
     const g = this.g, P = g.player, at = s.spot.clone().setY(1.25); this.bang(m); const mine = Math.hypot(P.pos.x - s.spot.x, P.pos.z - s.spot.z) < T().reach && P.st !== 'dead';
     let got = false; if (mine) { P.yaw = Math.atan2(ROOF.x - P.pos.x, s.z - P.pos.z); const q = P.receive({ kind: 'p', dmg: T().bullet, src: V(ROOF.x, 1.6, s.z), onParry: () => this.turnBack(P.rig.world('chest'), s) }); got = q !== 'dodge'; if (q === 'guard') g.hud.call('Bloqueado', '#ffcf8a', 1); if (q === 'none') { g.fx.sparks(at, '#ffcf8a', 16, 8); g.audio.guard(); } }
     this.tracer(m, got ? P.rig.world('chest') : HIT.clone());
-    if (!got) { this.regent.an.play(folkClips.cower); this.regent.t = 1.6; if (s.first) { g.hud.call('Um tiro de aviso', '#ffcf8a'); g.fx.sparks(HIT.clone().setY(1.4), '#ffd890', 20, 8); this.say('Regente Ysolde', 'Esse era para errar. O próximo não será.'); this.tutor = true; } else this.wound(T().shot, 'A regente foi atingida'); }
+    if (!got) { this.duke.an.play(duck); this.duke.t = 1.6; if (s.first) { g.hud.call('Um tiro de aviso', '#ffcf8a'); g.fx.sparks(HIT.clone().setY(1.4), '#ffd890', 20, 8); this.say('', 'O primeiro tiro passou por cima. O próximo não vai errar.'); this.tutor = true; } else this.wound(T().shot, 'O Duque foi atingido'); }
   }
   /** parried: the bullet goes back where it came from, and the hero's element rides with it */
   turnBack(p, s) {
@@ -92,17 +96,17 @@ export class Parade {
   wound(d, line) {
     if (this.g.over || this.lost) return; this.k = Math.max(0, this.k - d); this.hurtT = 1.2; this.state = 'close'; const g = this.g; g.fx.star(HIT, '#ff5a6e', 2, .16); g.audio.hurt(); g.shake(.4); g.hud.call(line, '#ff5a6e'); g.post.fx.red = .8; if (this.k <= .001) this.fail();
   }
-  fail() { const g = this.g; this.lost = 1; this.regent.an.play(folkClips.fall); g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['A regente caiu', 'Fique no anel dourado entre o atirador e o carro, e apare quando ele fechar. Quem se aproxima do carro é detido por qualquer golpe.']; this.reached = `${Math.round(this.dist / ROUTE * 100)}% da avenida`; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
+  fail() { const g = this.g; this.lost = 1; this.duke.an.play(slump); this.duke.fig.u.uFace.value = 4; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['O Duque caiu', 'Fique no anel dourado entre o atirador e a carruagem, e apare quando ele fechar. Quem se aproxima da carruagem é detido por qualquer golpe.']; this.reached = `${Math.round(this.dist / ROUTE * 100)}% da avenida`; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
   quiet() { for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.prompt = null; this.beat = null; this.g.hud.talk(); }
   // ---- the black shot, at the steps of the town hall ----
   blackShot() {
-    const g = this.g, M = this.man; this.halt = true; M.to = M.pos.z = -16; const spot = V(3.1, 0, HIT.z + (-16 - HIT.z) * 3.1 / ROOF.x); this.last = { t: 0, spot, ph: 'call', i: 0, good: 0, line: null, tries: 0 }; g.arena.setPhase(1); g.audio.music(3); g.hud.phaseCard('O atirador para de correr', 'O tiro negro'); this.say('Regente Ysolde', 'Olhem o cano. Nenhuma arma deveria carregar uma bala dessas.', 4);
+    const g = this.g, M = this.man; this.halt = true; M.to = M.pos.z = -16; const spot = V(3.1, 0, HIT.z + (-16 - HIT.z) * 3.1 / ROOF.x); this.last = { t: 0, spot, ph: 'call', i: 0, good: 0, line: null, tries: 0 }; g.arena.setPhase(1); g.audio.music(3); g.hud.phaseCard('O atirador para de correr', 'O tiro negro'); this.say('Duque', 'Olhem o cano da arma. Está ficando tudo escuro em volta.', 4);
   }
   finale(dt) {
     const L = this.last, g = this.g, P = g.player, f = g.fx; if (!L) return; L.t += dt; const m = this.muzzle();
     if (L.ph === 'call') { L.line ||= f.ray({ a: DARK, b: '#14062a', hot: '#e0c8ff', style: 1 }); L.line.set(m, m.clone().lerp(HIT, clamp((L.t - .6) / .4)), .03 + .02 * Math.sin(L.t * 14), 1); if (Math.random() < dt * 40) { const d = V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(1.6); f.add.emit({ p: m.clone().add(d), v: d.multiplyScalar(-3), life: .5, s: .12, c: DARK, pow: 2.2 }); }
       if ((L.ring = (L.ring || 0) - dt) < 0) { L.ring = .7; f.ring(DARK, L.spot, 2.2, .7, .7, { w: .12, pow: 2.4 }); f.ring(GOLD, L.spot, .75, .75, .72, { w: .14, pow: 1.4 }); f.ring(DARK, m, 1.6, .2, .6, { up: true, face: V(-1, 0, 0), w: .2 }); g.audio.tone(70 + L.t * 12, 90 + L.t * 14, .5, .2, 'sawtooth', { a: .1, wet: .5 }); }
-      const near = Math.hypot(P.pos.x - L.spot.x, P.pos.z - L.spot.z) < T().reach; this.prompt = near ? null : 'move|Fique entre o tiro negro e o carro';
+      const near = Math.hypot(P.pos.x - L.spot.x, P.pos.z - L.spot.z) < T().reach; this.prompt = near ? null : 'move|Fique entre o tiro negro e a carruagem';
       if (L.t > 2.6 && near && P.st === 'move') { L.ph = 'hold'; L.t = 0; this.prompt = null; this.sc = 1; g.cine = true; g.hud.cine(true); g.input.flush(); P.pos.copy(L.spot); P.vel.set(0, 0, 0); P.yaw = Math.atan2(ROOF.x - L.spot.x, -16 - L.spot.z); P.set('choked', 'parry'); this.bang(m); g.slow(.4, .5); g.hud.talk(); L.i = 0; L.good = 0; this.ask(); }
       else if (L.t > T().patience) { this.bang(m); this.tracer(m, HIT.clone(), DARK); this.wound(T().black, 'O tiro negro acerta'); L.t = 0; }
     } else if (L.ph === 'hold') {
@@ -117,7 +121,7 @@ export class Parade {
   verdict(m) {
     const L = this.last, g = this.g, P = g.player, f = g.fx; this.beat = null; this.sc = null; L.line.end(); L.line = null; g.cine = false; g.hud.cine(false); P.toMove(); const at = P.rig.world('haR');
     if (L.good >= 2) { this.last = null; for (let i = 0; i < 7; i++) f.bolt(V(at.x + rand(-3, 3), 15, at.z + rand(-3, 3)), at, i % 2 ? P.pal.a : P.pal.hot, .2 - i * .018, .4, 1.4); this.turnBack(at, {}); f.ring(P.pal.a, P.pos, .4, 9, .6, { w: .2 }); g.impact(1, P.pal.hot, at); g.audio.boom(1); g.hitstop(.18); g.shake(.8); g.slow(.3, .9); g.hud.stroke?.('O tiro se desfaz', P.pal); this.win(); return; }
-    this.tracer(m, HIT.clone(), DARK); this.wound(T().black, 'O tiro negro acerta'); if (!g.over) { L.ph = 'call'; L.t = 0; this.say('Regente Ysolde', 'Eu continuo de pé. Vocês também. De novo!'); }
+    this.tracer(m, HIT.clone(), DARK); this.wound(T().black, 'O tiro negro acerta'); if (!g.over) { L.ph = 'call'; L.t = 0; this.say('Duque', 'Ainda estou aqui. Não saiam de perto!'); }
   }
   win() { const g = this.g; if (g.over) return; this.quiet(); g.over = 'exit'; g.endT = 0; g.cine = true; g.hud.cine(true); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(4); this.man.an.stop(.25); this.man.flee = 0; }
   // ---- the frame of it ----
@@ -128,11 +132,11 @@ export class Parade {
     if (g.over) return; g.lock = S.live.length > 0; if (this.shots.length) S.rest = Math.max(S.rest, .6); /* they hold back while he aims: the hero is given the time to get there */ S.drill(dt, MOVES);
     const moving = !this.halt && !this.shots.some(s => s.first), v = moving ? T().speed : 0; this.speed = lerp(this.speed || 0, v, 1 - Math.exp(-2.5 * dt)); this.dist = Math.min(ROUTE, this.dist + this.speed * dt); this.drift.set(0, 0, P.st === 'move' ? this.speed : 0); if (this.speed > .02) this.carry(this.speed * dt);
     g.arena.drive(this.dist); if (this.events.length && this.dist >= this.events[0][0] && !this.ambush && !this.shots.length && !this.queue.length) this.events.shift()[1]();
-    this.once('mark', 50, () => { g.mark = { boss: 'procession', arena: 'kai', from: 50, regent: Math.max(.6, this.k), retry: 'Tentar de novo a partir do meio da avenida' }; this.say('Regente Ysolde', 'Metade do caminho. Não parem de olhar os telhados.'); });
+    this.once('mark', 50, () => { g.mark = { boss: 'procession', arena: 'kai', from: 50, duke: Math.max(.6, this.k), retry: 'Tentar de novo a partir do meio da avenida' }; this.say('Duque', 'Já é a metade? Não parem de olhar os telhados.'); });
     if (this.dist >= ROUTE && !this.events.length && !this.ambush && !this.shots.length && !this.queue.length && !this.last && !this.done.black) { this.done.black = 1; this.blackShot(); }
     this.raids(dt); this.shooting(dt); this.finale(dt);
-    this.hurtT -= dt; if (this.hurtT <= 0 && !this.prey && this.state === 'close') this.state = 'run'; this.text = this.halt ? (S.live.length ? 'O carro parou' : 'Na prefeitura') : `Prefeitura: ${Math.max(0, Math.round(ROUTE - this.dist))} m`;
-    this.regent.t -= dt; if (this.regent.t <= 0 && this.regent.an.clip === folkClips.cower && !this.prey) this.regent.an.play(wave);
+    this.hurtT -= dt; if (this.hurtT <= 0 && !this.prey && this.state === 'close') this.state = 'run'; this.text = this.halt ? (S.live.length ? 'A carruagem parou' : 'Na prefeitura') : `Prefeitura: ${Math.max(0, Math.round(ROUTE - this.dist))} m`;
+    this.duke.t -= dt; if (this.duke.t <= 0 && this.duke.an.clip === duck && !this.prey) this.duke.an.play(wave); this.duke.fig.u.uFace.value = this.lost ? 4 : this.duke.an.clip === duck ? 7 : 0;
     if (this.shots.some(s => s.first && s.t > 0)) this.prompt = 'parry|Fique no anel dourado. Apare quando fechar'; else if (this.prompt?.startsWith('parry')) this.prompt = null;
   }
   /** the street carries along whatever stands on it and is not the car */
@@ -143,7 +147,7 @@ export class Parade {
   frame(dt) {
     const g = this.g, M = this.man; this.et += dt; this.drift.set(0, 0, 0); this.once('turn', 1.7, () => this.say('O Atirador', 'Não é... a minha mão. Tirem isso da minha cabeça!', 3.2), this.et);
     if (this.et > 2.6) this.flee(this.et - 2.6); if (this.et > 6.9) g.hud.dark(true);
-    this.once('she', 4.4, () => this.say('Regente Ysolde', 'Ele está fugindo para os telhados. Não o matem. Tragam-no de volta a si.', 4), this.et);
+    this.once('boy', 4.4, () => this.say('Duque', 'Ele está fugindo pelos telhados! Não matem ele. Tem alguma coisa errada.', 4), this.et);
     if (this.et > 7.6) g.hud.talk(); return this.et > 7.6;
   }
   /** along the eave, a leap up to the roof of the town hall, and away towards its tower */
@@ -167,9 +171,9 @@ export class Parade {
     const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt);
     for (const c of this.folk) { if (c.fear > 0) { if (c.st !== 'cower') c.do('cower'); if ((c.fear -= dt) <= 0) { c.do('stand'); c.an.play(cheer, { rate: c.k }); } } c.fig.u.uFace.value = c.fear > 0 ? 2 : 0; c.t += dt; c.render(dt); }
     const draw = (a, floor, lean = null) => { const F = a.fig; F.group.visible = !a.gone; F.rig.pos.copy(a.pos); if (floor) F.rig.pos.y = floor; F.rig.yaw = a.yaw; F.act = false; F.rdt = this.g.rdt; let pose = a.an.update(dt, 0, a.run || 0, 5); if (lean) pose = lean(pose); F.update(dt, pose); };
-    draw(this.regent, SEAT.y);
+    draw(this.duke, SEAT.y);
     const M = this.man, moving = Math.abs(M.to - M.pos.z) > .05; if (this.g.over !== 'exit') { if (moving) { const d = M.to - M.pos.z, step = Math.sign(d) * Math.min(Math.abs(d), 14 * dt); M.pos.z += step; M.run = 7; M.yaw = d > 0 ? 0 : Math.PI; if (M.an.clip) M.an.stop(.1); } else { M.run = 0; M.yaw = turnTo(M.yaw, Math.atan2(HIT.x - M.pos.x, HIT.z - M.pos.z), 12 * dt); if (!M.an.clip) M.an.play(rifle); } } else if (!M.run) M.yaw = Math.atan2(HIT.x - M.pos.x, HIT.z - M.pos.z);
     const q = -Math.atan2(ROOF.y + 1.4 - HIT.y, Math.hypot(ROOF.x, M.pos.z - HIT.z)); draw(M, M.pos.y, M.an.clip === rifle ? P => tip(P, q) : null);
   }
-  dispose() { this.quiet(); this.last?.line?.end(); this.last = null; this.g.cine = false; this.g.hud.cine(false); if (!this.built) return; this.sq.dispose(); for (const c of this.folk) c.fig.group.visible = false; this.regent.fig.group.visible = this.man.fig.group.visible = false; this.built = false; }
+  dispose() { this.quiet(); this.last?.line?.end(); this.last = null; this.g.cine = false; this.g.hud.cine(false); if (!this.built) return; this.sq.dispose(); for (const c of this.folk) c.fig.group.visible = false; this.duke.fig.group.visible = this.man.fig.group.visible = false; this.built = false; }
 }

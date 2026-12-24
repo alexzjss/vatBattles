@@ -16,7 +16,7 @@ export class Chase {
     const fig = g.figs.marksman; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; fig.arm('rifle'); const M = this.man = { fig, an: new Animator(STANCES.katana, { freq: 1.9, stride: .42, lean: 16 }), pos: V(1.2, 0, -10), yaw: Math.PI, st: 'run', run: 6, stun: 0 };
     g.arena.holder = p => this.hold(p); this.roof = 0; this.leap = null; this.pit = null; this.list = script(); this.safe = 0; P.pos.set(0, 0, 3); P.yaw = Math.PI; g.camYaw = Math.PI; g.lock = false;
     if (this.from === 'terrace') { this.roof = TERRACE; const r = ROOFS[TERRACE]; P.pos.set(r.x, 0, r.z1 + 3); M.pos.set(ROOFS[TERRACE + 1].x + 1, 0, ROOFS[TERRACE + 1].z0 - 7); this.list = this.list.filter(([z]) => z < r.z1); this.fought = 1; g.hud.phaseCard('Depois do terraço', 'Atrás dele'); }
-    else { g.hud.phaseCard('Os telhados de Velmara', 'Não o perca de vista'); this.say('O Atirador', 'Fiquem longe! Não consigo parar!', 3); }
+    else { g.hud.phaseCard('Os telhados de Appel-Kai', 'Não o perca de vista'); this.say('O Atirador', 'Fiquem longe! Não consigo parar!', 3); }
     g.cine = false; g.hud.cine(false); g.input.flush(); this.was = P.pos.z; g.audio.music(3); this.cam(0, true);
   }
   say(who, line, time = 3.5) { this.g.hud.talk(who, line); this.talk = time; }
