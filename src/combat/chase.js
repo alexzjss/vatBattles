@@ -1,7 +1,7 @@
 // Appel-Kai, second part: the marksman runs across the roofs and the hero goes after him. Leaps over the streets, stacks and low walls, shots turned or dodged, a terrace held by the possessed, and a last great leap to the town hall.
 // Chase is a task like Parade (see ritual.js for the names Game calls). The course is world/roofs.js; the hero is held to it by hold(), handed to the arena's track. The numbers are in TUNE.chase.
 import { V, clamp, lerp, damp, rand, turnTo } from '../core/math.js'; import { TUNE } from './tuning.js'; import { Squad } from './squad.js'; import { Animator } from '../anim/pose.js'; import { STANCES } from '../anim/playerClips.js'; import { lights } from '../vfx/vfx.js'; import { ROOFS, CHIMNEYS, WALLS, TERRACE, LAST } from '../world/roofs.js'; import { rifle, tip, MOVES } from './marksman.js';
-const T = () => TUNE.chase, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff', JUMPS = ['dodge', 'cdash'];
+const T = () => TUNE.chase, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff', JUMPS = ['hop', 'dodge', 'cdash'];
 /** how far down the course, in metres of z, the hero has to be for each thing he does: [z, shots] */
 const script = () => [[ROOFS[1].z0 - 2, 'g'], [ROOFS[3].z0 - 2, 'gg'], [ROOFS[4].z0 - 3, 'r'], [ROOFS[6].z0 - 2, 'gr'], [ROOFS[7].z0 - 6, 'rr'], [ROOFS[8].z0 - 3, 'ggg']];
 export class Chase {
@@ -12,7 +12,7 @@ export class Chase {
   get entering() { return this.t < .1; }
   once(k, at, fn, t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   build() {
-    const g = this.g, P = g.player; this.built = true; this.lesson = ['Os telhados ficam com você', 'Esquive para fora dos círculos vermelhos, apare os tiros e salte as ruas com uma esquiva na beirada.']; this.sq = new Squad(g, T().pool, { down: B => this.down(B), hit: () => { } });
+    const g = this.g, P = g.player; this.built = true; this.lesson = ['Os telhados ficam com você', 'Esquive para fora dos círculos vermelhos, apare os tiros e salte as ruas na beirada.']; this.sq = new Squad(g, T().pool, { down: B => this.down(B), hit: () => { } });
     const fig = g.figs.marksman; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; fig.arm('rifle'); const M = this.man = { fig, an: new Animator(STANCES.katana, { freq: 1.9, stride: .42, lean: 16 }), pos: V(1.2, 0, -10), yaw: Math.PI, st: 'run', run: 6, stun: 0 };
     g.arena.holder = p => this.hold(p); this.roof = 0; this.leap = null; this.pit = null; this.list = script(); this.safe = 0; P.pos.set(0, 0, 3); P.yaw = Math.PI; g.camYaw = Math.PI; g.lock = false;
     if (this.from === 'terrace') { this.roof = TERRACE; const r = ROOFS[TERRACE]; P.pos.set(r.x, 0, r.z1 + 3); M.pos.set(ROOFS[TERRACE + 1].x + 1, 0, ROOFS[TERRACE + 1].z0 - 7); this.list = this.list.filter(([z]) => z < r.z1); this.fought = 1; g.hud.phaseCard('Depois do terraço', 'Atrás dele'); }
@@ -45,9 +45,9 @@ export class Chase {
     P.damage(T().pit * g.diff.dmg); g.post.fx.red = 1; if (P.hp <= 0) { P.set('dead', 'die'); g.onDeath(); }
   }
   /** the street in front of the town hall: one great leap, taken when the ring closes */
-  great() { const g = this.g, P = g.player; for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.sc = 1; g.cine = true; g.hud.cine(true); P.vel.set(0, 0, 0); P.yaw = Math.PI; P.set('choked'); g.input.flush(); g.slow(.35, 1.2); this.beat = { key: 'dodge', i: 0, t: 0, max: T().ring, gap: .25 }; this.say('', 'Largo demais para passar correndo. Salte quando o anel fechar.', 2); }
+  great() { const g = this.g, P = g.player; for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.sc = 1; g.cine = true; g.hud.cine(true); P.vel.set(0, 0, 0); P.yaw = Math.PI; P.set('choked'); g.input.flush(); g.slow(.35, 1.2); this.beat = { key: 'jump', i: 0, t: 0, max: T().ring, gap: .25 }; this.say('', 'Largo demais para passar correndo. Salte quando o anel fechar.', 2); }
   greatStep(dt) {
-    const g = this.g, P = g.player, b = this.beat; if (!b) return; if (b.gap > 0) { if ((b.gap -= dt) <= 0) g.input.flush(); return; } b.t += dt; const hit = g.input.buffered('dodge', .1); if (hit) g.input.consume('dodge'); if (!hit && b.t < b.max + .18) return;
+    const g = this.g, P = g.player, b = this.beat; if (!b) return; if (b.gap > 0) { if ((b.gap -= dt) <= 0) g.input.flush(); return; } b.t += dt; const hit = g.input.buffered('jump', .1) || g.input.buffered('dodge', .1); if (hit) { g.input.consume('jump'); g.input.consume('dodge'); } if (!hit && b.t < b.max + .18) return;
     const ok = hit && b.t > b.max * .55; this.beat = null; this.sc = null; g.cine = false; g.hud.cine(false); g.hud.talk(); P.toMove(); if (!ok) { P.pos.z = ROOFS[this.roof].z1 - .3; this.fall(); return; }
     const hr = ROOFS[LAST]; this.leap = { from: P.pos.z, to: hr.z0 - 4, x0: P.pos.x, x1: hr.x, y: 2.8, v: 11 }; g.audio.dodge(1); g.audio.zap(.5); g.fx.dustRing(P.pos, 2.4); g.slow(.45, .8);
   }
@@ -114,7 +114,7 @@ export class Chase {
     const d = this.ahead; this.reached = `Telhado ${this.roof + 1} de ${LAST + 1}`; this.k = clamp(1 - (d - 12) / (T().lost - 12)); this.state = this.ambush || d < T().far ? 'run' : 'close'; this.text = this.ambush ? 'Esperando por você' : this.roof === LAST ? 'Encurralado' : `${Math.max(1, Math.round(d))} m à frente`;
     if (!this.ambush && d > T().lost) this.fail(); if (this.roof === LAST && !this.leap && M_DONE(this)) this.win();
   }
-  fail() { const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['Ele sumiu', 'Continue correndo. Esquive para saltar as ruas e pular os muros, e apare os tiros: uma bala devolvida o faz tropeçar.']; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
+  fail() { const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['Ele sumiu', 'Continue correndo. Pule para saltar as ruas e os muros, e apare os tiros: uma bala devolvida o faz tropeçar.']; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
   quiet() { for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.prompt = null; this.beat = null; this.sc = null; this.g.hud.talk(); }
   win() { const g = this.g, P = g.player; this.quiet(); g.over = 'exit'; g.endT = 0; g.cine = true; this.et = 0; g.hud.cine(true); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.audio.bell(); P.vel.set(0, 0, 0); P.toMove(); P.yaw = Math.atan2(this.man.pos.x - P.pos.x, this.man.pos.z - P.pos.z); }
   hit() { } won() { }

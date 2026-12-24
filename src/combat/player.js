@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { Signature } from './signature.js';
-import { BINDS } from '../core/binds.js';
 import { V, clamp, lerp, damp, turnTo, yawDir, wrap, rand, DEG } from '../core/math.js';
 import { TUNE, HEROES, FAR } from './tuning.js';
 import { Animator, plant } from '../anim/pose.js';
@@ -95,7 +94,7 @@ export class Player {
   }
 
   /** how much faster than a walk: held shift (or the dodge held on, on a pad or a touch screen). In a fight it costs breath */
-  sprint(dt) { const I = this.g.input, on = BINDS.roam && this.wish.lengthSq() > .3 && (I.held('sprint') || I.device !== 'kb' && I.held('dodge')), fight = this.g.task?.battle || this.g.task?.fighting; if (!on || fight && this.stamina <= 1) return this.running = 1; if (fight) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.rest = Math.max(this.rest || 0, .4); } return this.running = 1.65; }
+  sprint(dt) { const I = this.g.input, on = this.wish.lengthSq() > .3 && (I.held('sprint') || I.device !== 'kb' && I.held('dodge')), T_ = this.g.task, fight = T_ ? T_.battle ?? T_.fighting ?? !T_.hush : true; /* running costs breath in a fight, never on a walk */ if (!on || fight && this.stamina <= 1) return this.running = 1; if (fight) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.rest = Math.max(this.rest || 0, .4); } return this.running = 1.65; }
   step(dt) { // fixed 120 Hz
     this.time += dt; this.t += dt; this.artTimers(dt); this.inv = Math.max(0, this.inv - dt); this.comboT -= dt; this.riposteT = Math.max(0, this.riposteT - dt); const g = this.g, I = g.input, B = g.boss, T = TUNE;
     const cy = g.camYaw, f = yawDir(cy), r = V(-f.z, 0, f.x); this.wish = f.multiplyScalar(I.move.y).addScaledVector(r, I.move.x); if (g.cine) this.wish.set(0, 0, 0); if (this.pending && (this.pending.left -= dt) <= 0) { const h = this.pending; this.pending = null; this.takeHit(h); }

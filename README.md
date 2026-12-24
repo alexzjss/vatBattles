@@ -22,9 +22,9 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Golpe leve | X | □ | Botão esquerdo ou J |
 | Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
 | Parry | B ou LB | ○ ou L1 | Botão direito ou L |
-| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | F (fora do mundo aberto, também Espaço e Shift) |
-| Pular (só no mundo aberto) | L3 | L3 | Espaço |
-| Correr mais rápido, segurando (só no mundo aberto) | segure A | segure ✕ | Shift |
+| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | F |
+| Pular | L3 | L3 | Espaço |
+| Correr mais rápido, segurando | segure A | segure ✕ | Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
 | Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
@@ -389,7 +389,7 @@ No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrot
 
 ### The House in Kansas
 
-**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
+**Parte 1, a chegada.** Uma caminhada curta à noite, sem luta: só mover, olhar em volta, pular, esquivar e examinar três coisas no caminho. A porta de metal bate com o vento até o herói chegar, e fecha sozinha atrás dele.
 
 **Parte 2, a mesa longa.** Azazel espera sentado, com dezoito cadeiras em volta.
 
@@ -452,10 +452,10 @@ Batalha 14, o capítulo `appelkai` da campanha, em três partes mais uma caminha
 
 **Os telhados.** O atirador foge e o herói vai atrás; a barra Marksman diz a distância, e quem fica longe demais o perde.
 
-- **Vãos e muretas:** esquiva na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
+- **Vãos e muretas:** pulo (ou esquiva) na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
 - **Tiros correndo:** o dourado se apara e o faz tropeçar; do vermelho se sai. Perto demais, ele some em fumaça negra e reaparece adiante.
 - **O terraço:** possuídos seguram a passagem enquanto ele atira da casa da frente.
-- **O grande salto:** um anel, esquiva, até a prefeitura.
+- **O grande salto:** um anel, pulo, até a prefeitura.
 
 **Sob o relógio.** O atirador luta de perto com o rifle: coronhadas e baioneta (douradas), giro baixo (vermelho), tiros que se aparam e voltam nele (um golpe pesado enquanto mira estraga o tiro). Na segunda fase vêm as sombras sob os pés e a sala cheia de linhas. Ele não morre: sem forças, três anéis arrancam dele a mão que o segura, e Ilyan volta a si.
 
@@ -731,7 +731,7 @@ São seis partes seguidas. Em Duel cada chefe também aparece sozinho.
 - **Cripta, Alkor:** estrelas, varinha e uma katana escondida. Quando a varinha cai, apare. A barra Skull é a caveira bebendo a energia do herói: cada uma das quatro luzes apagada devolve um pouco, as quatro juntas a esvaziam. Cheia, ela explode no meio da sala: corra para a parede.
 - **Príncipe Agouro e Alice:** um fio liga os dois, e enquanto ele existir a vida de Agouro não passa de 35%. Alice não tem vida, só guarda. Quebre a guarda dela e corte os três fios quando cada anel fechar. Um erro devolve parte da guarda. Quando ela ergue as mãos, esquive no fim do anel; se pegar, aperte sem parar. A primeira vez sempre pega, e pega os três heróis juntos.
 - **O último golpe** é um anel. Alice é libertada, não morta.
-- **A fuga:** salte os buracos com a esquiva, saia dos círculos e passe pelo lado livre quando uma coluna tombar.
+- **A fuga:** salte os buracos com o pulo (ou a esquiva), saia dos círculos e passe pelo lado livre quando uma coluna tombar.
 
 ### The Hunts
 

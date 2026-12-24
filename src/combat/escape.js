@@ -1,7 +1,7 @@
 // Last part of the Ritual of Ouroboros: down the falling tower with the blood at his heels, through the portal and into the bunker. Nobody to fight, only a way to run.
 // Escape and Refuge are tasks like Ritual (see ritual.js). solo: the boss's bars are hidden, only the task's own bar stays. prompt: a hint over the HUD, "action|text". pace: how much faster the hero runs.
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, yawDir, smooth, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { STAIR, END, GAPS, portalM } from '../world/descent.js'; import { rock } from '../world/arena.js'; import { celEnv, prep } from '../render/cel.js';
-const T = () => TUNE.escape, BLOOD = PAL.azazel, RED = '#ff2a3c', JUMPS = ['dodge', 'cdash'], M = STAIR.mid;
+const T = () => TUNE.escape, BLOOD = PAL.azazel, RED = '#ff2a3c', JUMPS = ['hop', 'dodge', 'cdash'], M = STAIR.mid;
 /** bars of tentacles that shut one side of the stair: [angle, 1 = the wall side, -1 = the open side] */
 export const BARS = [[4.6, 1], [7.4, -1], [9.9, 1], [10.35, -1], [12.4, -1], [14.5, 1], [16.4, -1], [16.8, 1], [18.4, 1]];
 export class Escape {
@@ -20,7 +20,7 @@ export class Escape {
     this.once('call', .1, () => { g.hud.talk('Azazel', 'Corram, cordeirinhos.'); g.audio.roar(); g.shake(.7); g.audio.music(3); }); this.once('go', 1.5, () => { g.cine = false; g.hud.cine(false); g.input.flush(); g.hud.phaseCard('A torre está desabando', 'Corra'); }); this.once('hush', 3.4, () => g.hud.talk());
     if (this.pit) return this.pitStep(dt);
     // gaps: a dodge or a rush carries him over, anything else drops him
-    const G = GAPS.find(([a, w]) => tr.a < a + w + .02 && tr.a > a - .55), jump = JUMPS.includes(P.st) || P.st === 'art' && (P.artId === 'hound' || P.artId === 'ventania'); this.prompt = null; if (G) { const [a, w] = G, near = (a - tr.a) * M; if (near < 4.6 && near > -.1 && !jump) this.prompt = 'dodge|Saltar'; if (jump && near < 2.4 || this.leap) { if (!this.leap && (P.vel.dot(tr.dir()) > 0 || P.st === 'cdash')) { this.leap = { from: tr.a, to: Math.max(a + w + .06, tr.a + .12) }; g.audio.dodge(1); } } if (!this.leap && tr.a > a + .012 && tr.a < a + w - .012) return this.fall(a + w); }
+    const G = GAPS.find(([a, w]) => tr.a < a + w + .02 && tr.a > a - .55), jump = JUMPS.includes(P.st) || P.st === 'art' && (P.artId === 'hound' || P.artId === 'ventania'); this.prompt = null; if (G) { const [a, w] = G, near = (a - tr.a) * M; if (near < 4.6 && near > -.1 && !jump) this.prompt = 'jump|Saltar'; if (jump && near < 2.4 || this.leap) { if (!this.leap && (P.vel.dot(tr.dir()) > 0 || P.st === 'cdash')) { this.leap = { from: tr.a, to: Math.max(a + w + .06, tr.a + .12) }; g.audio.dodge(1); } } if (!this.leap && tr.a > a + .012 && tr.a < a + w - .012) return this.fall(a + w); }
     if (this.leap) { const L = this.leap, u = clamp((tr.a - L.from) / (L.to - L.from)); if (u >= 1) { this.leap = null; P.alt = P.valt = 0; g.fx.dustRing(P.pos, 1.8); g.shake(.12); } else { const v = tr.dir().multiplyScalar(E.leap); P.pos.addScaledVector(v, dt); if (P.vel.dot(v) > 0) P.vel.multiplyScalar(.2); tr.hold(P); P.alt = Math.sin(u * Math.PI) * .95; P.valt = 0; P.inv = Math.max(P.inv, .05); if (P.st === 'move') P.vel.copy(v); } }
     this.k = clamp(tr.a / END); this.chase(dt); this.rain(dt); this.shut(dt); if (tr.a > END + .34) this.through();
   }
