@@ -99,7 +99,7 @@ export class Thicket {
     const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt; const H = X().heal;
     this.once('a', 1.4, () => g.hud.talk('Gadreel', 'Do you smell that? It is all that is left of heaven on me.'), this.t); this.once('b', 5.4, () => g.hud.talk(), this.t); if (this.quiet && this.t > this.quiet) { this.quiet = 0; g.hud.talk(); }
     if ((this.fume -= dt) <= 0 && !B.gone && !B.dead) { this.fume = .07; g.fx.add.emit({ p: B.pos.clone().add(V(rand(-.5, .5), rand(.05, .5), rand(-.5, .5))), v: V(rand(-.2, .2), rand(.5, 1.1), rand(-.2, .2)), life: rand(.7, 1.3), s: rand(.025, .06), c: SULFUR, pow: 1.3, g: -.4 }); }
-    const n = this.knots.length; this.state = n ? 'close' : 'run'; this.k = n ? n / H.n : clamp(1 - this.dry / H.dry); this.text = n ? (n > 1 ? `Fed by ${n} roots: cut them` : 'Fed by one root: cut it') : 'Cut off';
+    const n = this.knots.length; this.state = n ? 'close' : 'run'; this.k = n ? n / H.n : clamp(1 - this.dry / H.dry); this.text = n ? (n > 1 ? `Cut ${n} roots` : 'Cut 1 root') : 'Cut off';
     if (!B.phase || g.cine || g.last.on) return;
     if (B.lasted) { this.clear(); return; } /* after the last breath nothing feeds him any more */
     if (!n && B.st !== 'phase' && (this.dry -= dt) <= 0) this.sprout();
