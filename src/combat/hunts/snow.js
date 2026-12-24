@@ -32,7 +32,7 @@ export class SnowHunt extends Hunt {
     const g = this.g, P = g.player, B = this.B; g.huntSeen.snow = 1; this.mode = 'fight'; this.spots = []; this.text = 'O couro desvia lâminas'; this.fight('O Wendigo Primordial', 'O primeiro inverno'); this.loose(V(-4, 0, -7), undefined, 2.4); g.audio.roar(); g.audio.tone(70, 36, 1.6, .5, 'sawtooth', { a: .2, wet: .8 }); g.shake(.8); g.arena.setPhase(1); g.fx.puff(B.pos.clone().setY(1), '#e4ecf6', 30, 2.2, 8, 1, 1.4); this.say('', again ? 'Primeiro o frio. Depois o peito.' : 'Esse não é filhote. Preciso de algo mais frio que ele.', 2.6); this.troopT = T().first; this.herdT = 99;
     ORES.forEach((p, i) => this.spot({ at: V(p.x, 0, p.z + .3), r: 1.8, h: 1.4, label: 'Pegar uma pedra fria 冷', when: () => !this.stone && !(this.spent?.[i] > 0), go: () => this.take(i) }));
   }
-  take(i) { const g = this.g; this.stone = true; (this.spent ||= [0, 0, 0])[i] = T().regrow; g.arena.ores[i].visible = false; g.audio.tone(1400, 2200, .25, .2, 'triangle', { wet: .6 }); g.fx.glass(g.player.chest(), ICEPAL, 10, 4); g.hud.call('Uma pedra de frio. Agarrar arremessa', ICE, 1); }
+  take(i) { const g = this.g; this.stone = true; (this.spent ||= [0, 0, 0])[i] = T().regrow; g.arena.ores[i].visible = false; g.audio.tone(1400, 2200, .25, .2, 'triangle', { wet: .6 }); g.fx.glass(g.player.chest(), ICEPAL, 10, 4); g.hud.hint('Uma pedra de frio. Agarrar arremessa', ICE, 1); }
   use(I) {
     if (this.stone && I?.buffered('grab') && !this.g.cine && ['move', 'dodge', 'attack', 'parry'].includes(this.g.player.st)) { I.consume('grab'); this.throw_(); return true; }
     return super.use(I);
@@ -51,7 +51,7 @@ export class SnowHunt extends Hunt {
     g.audio.noise(D.warn + 1.4, .4, 90, 420, { Q: 1.2, a: D.warn });
   }
   herd() {
-    if (this.stampede > 0) return; const g = this.g, H = T().herd, f = g.fx; const dir = this.hdir = pick([-1, 1]); this.stampede = H.warn + 3.2; this.hHit = false; this.hBoss = false; g.audio.noise(H.warn + 2.5, .7, 60, 260, { Q: 1, a: H.warn, wet: .4 }); g.hud.call('A manada! Atrás de um rochedo', '#ff8a90'); this.say('', 'Búfalos! Atrás de uma pedra!', 2.2);
+    if (this.stampede > 0) return; const g = this.g, H = T().herd, f = g.fx; const dir = this.hdir = pick([-1, 1]); this.stampede = H.warn + 3.2; this.hHit = false; this.hBoss = false; g.audio.noise(H.warn + 2.5, .7, 60, 260, { Q: 1, a: H.warn, wet: .4 }); g.hud.hint('A manada! Atrás de um rochedo', '#ff8a90'); this.say('', 'Búfalos! Atrás de uma pedra!', 2.2);
     for (let z = -13; z <= 13; z += 2.2) { const ln = f.beam({ a: '#ff2a3c', b: '#7a0010', hot: '#ffd0d0', style: 3 }); ln.set(V(-17, 0, z), Math.PI / 2, 34, .5, .2); this.later(H.warn, () => ln.end()); } for (const [x, z, r] of BOULDERS) { const c = V(x + dir * (r + 1.1), 0, z); f.ring(GOLD, c, 1.2, 1.2, H.warn + 1.6, { w: .14, pow: 1.4 }); f.ring(GOLD, c, .1, 1.2, H.warn + 1.6, { w: .5, pow: .7 }); }
     this.cows.forEach((c, i) => { c.on = true; c.group.visible = true; let z = -12.6 + i * 2.8 + rand(-.3, .3); for (const [bx, bz, r] of BOULDERS) if (Math.abs(z - bz) < r + .5) c.around = [bx, bz, r, z < bz ? -1 : 1]; c.z0 = z; c.x = -dir * (18 + H.v * H.warn + rand(0, 4)); c.vx = dir * H.v * rand(.94, 1.08); });
   }
@@ -75,4 +75,4 @@ export class SnowHunt extends Hunt {
   render(dt) { for (const r of this.riders) if (r.on) { r.rig.pos.set(r.x, 0, r.z); r.rig.yaw = Math.sign(r.vx) * Math.PI / 2; r.update(dt); } for (const c of this.cows) if (c.on) { c.rig.pos.set(c.x, 0, c.z); c.rig.yaw = Math.sign(c.vx) * Math.PI / 2; c.update(dt); } }
 }
 /** the old one: blades barely mark it, until the cold has it; then every blow finds the chest */
-export const HIDE = { damage(d, post, o) { const T_ = TUNE.hunts.snow; Object.getPrototypeOf(this).damage.call(this, this.chillT > 0 ? d * T_.chest : d * T_.hide, post, o); if (!(this.chillT > 0) && this.st === 'idle' && Math.random() < .08) this.g.hud.call('O couro está duro de gelo. Precisa do 冷', '#d9cfc4', 1); } };
+export const HIDE = { damage(d, post, o) { const T_ = TUNE.hunts.snow; Object.getPrototypeOf(this).damage.call(this, this.chillT > 0 ? d * T_.chest : d * T_.hide, post, o); if (!(this.chillT > 0) && this.st === 'idle' && Math.random() < .08) this.g.hud.hint('O couro está duro de gelo. Precisa do 冷', '#d9cfc4', 1); } };

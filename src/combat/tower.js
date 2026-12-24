@@ -22,7 +22,7 @@ export const MARKSMAN_ATTACKS = {
   volley: { hits: [], cues: [shot(.28, 1.10), shot(1.14, 1.80), shot(1.84, 2.50)], range: [5, 30], w: [1.4, 2.6] },
   step: { hits: [h(.9, 13), h(1.7, 19, fin)], blinks: [.45, 1.28], moves: near([[.62, .9], [1.45, 1.7]], 1.9, 15), range: [0, 30], w: [1.4, 2.4] },
   shades: { hits: [], rifts: [.55, .9, 1.25], range: [0, 30], w: [0, 2.2] },
-  ricochet: { hits: [], center: 1, inv: [0, 3.5], cues: [[.3, (B, g) => g.hud.call('Os tiros enchem o ar: fique fora das linhas', '#c8a0ff', 1)]], lanes: { t: .6, n: 6, gap: .46 }, break: 3.5, range: [0, 30], w: [0, 0] },
+  ricochet: { hits: [], center: 1, inv: [0, 3.5], cues: [[.3, (B, g) => g.hud.hint('Os tiros enchem o ar: fique fora das linhas', '#c8a0ff', 1)]], lanes: { t: .6, n: 6, gap: .46 }, break: 3.5, range: [0, 30], w: [0, 0] },
 };
 /** down on one knee with nothing left, and the regent standing by */
 const KNEEL = { ...NEUTRAL, h: [0, .50, -.06], hr: [10, 0, 0], s: [24, 0, 0], hd: [20, 0, 0], R: [-.30, .46, .22], L: [.20, .66, .34], fR: .5, fL: .5, RF: [-.14, 0, -.40, -8, 54], LF: [.16, 0, .26, 8, 0] };

@@ -130,7 +130,7 @@ export const Techniques = {
   get transforming() { return this.st === 'awaken'; },
   /** only those with a form of their own can transform (form, in fighter.json) */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('Ele não tem outra forma', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Aura cheia ou vida baixa', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.lack('#me .en'); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
     if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.audio.ultimate(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
   },
   /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */

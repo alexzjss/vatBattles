@@ -19,7 +19,7 @@ const stab = (g, B, delay, dmg) => {
   const P = g.player, at = behind(g, 2.0, rand(-.5, .5)), f = g.fx; f.glint(at.clone().setY(1.6), '#ffb24a', 1.3); f.ring(GOLD, at, 1.2, .2, delay, { w: .14 }); g.audio.tell(0); breath(g, .8); let t = 0;
   g.addHaz({ t: 0, delay, gold: 1, inside: P => P.pos.distanceTo(at) < 3.6, step: dt => { t += dt; if (t < delay) { if (Math.random() < dt * 30) f.puff(at.clone().setY(rand(.2, 1.8)), SOOT, 1, .5, .6, .5); return B.st === 'attack' || B.st === 'scene'; } const Q = g.player; if (B.st === 'attack' || B.st === 'scene') { B.sunk = 0; B.gone = false; B.pos.copy(at); B.yaw = B.toPlayer(); B.an.play(B.C.clips.lunge, { t: .92, blend: .02 }); } f.arc(B.pal, at.clone().setY(1.3), Math.atan2(Q.pos.x - at.x, Q.pos.z - at.z), rand(-.5, .5), 3.0, .26, 1); g.audio.swing(1); if (Q.pos.distanceTo(at) < 3.6) Q.receive({ kind: 'p', dmg, heavy: 1, src: at.clone() }); return false; } });
 };
-const eclipse = (B, g) => { g.task.dim = 1; g.audio.bell(); g.hud.call('As luzes se apagam. Cuide das costas', '#ff8a90'); };
+const eclipse = (B, g) => { g.task.dim = 1; g.audio.bell(); g.hud.hint('As luzes se apagam. Cuide das costas', '#ff8a90'); };
 /** from the box on his chest: a straight red line */
 const beam = (B, g) => { const T = X().beam, P = g.player, p = B.pos.clone(), a = B.toPlayer(), n = B.phase > 1 ? 1 : 0; g.audio.noise(T.delay, .3, 300, 1800, { Q: 1.4, a: T.delay * .8 }); g.fx.glint(B.rig.world('chest'), RED, 1.4); for (let i = -n; i <= n; i++) g.lane(p.clone().addScaledVector(yawDir(a + i * .42), 8), a + i * .42, T.w, T.delay / B.rate, T.dmg); };
 
@@ -48,7 +48,7 @@ export const DARK = {
 const BEHIND = { who: 'Inimigo Sombrio', name: 'Sempre Atrás de Você', sub: 'A respiração para', say: 'Vire-se.', clip: 'night', time: 7.6,
   run(L, B, g) {
     g.task.dim = 1; L.keep({ end: () => { B.gone = false; B.sunk = 0; g.task.dim = 0; } }); let t = .3; for (let i = 0; i < 5; i++, t += 1.0 - i * .06) L.at(t, () => { smoke(g.fx, B.pos); B.blink(behind(g, 2.5, rand(-.7, .7))); breath(g, .8); L.blow('combo', i % 3, .66 - i * .03, { dmg: 10, run: 0 }); });
-    L.at(5.4, () => { g.task.dim = 0; B.blink(V(0, 0, 0)); g.hud.call('Saia de perto dele', '#ff9a9a', 1); L.circle(V(), 5.2, 1.0, 18, q => { g.fx.burst(q.clone().setY(1), B.pal, 2); g.fx.crack(q, 6, 8, RED); g.audio.boom(1.2); g.shake(.6); }); });
+    L.at(5.4, () => { g.task.dim = 0; B.blink(V(0, 0, 0)); g.hud.hint('Saia de perto dele', '#ff9a9a', 1); L.circle(V(), 5.2, 1.0, 18, q => { g.fx.burst(q.clone().setY(1), B.pal, 2); g.fx.crack(q, 6, 8, RED); g.audio.boom(1.2); g.shake(.6); }); });
   } };
 
 export class Summons {
