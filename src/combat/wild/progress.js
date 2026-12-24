@@ -54,5 +54,5 @@ const has = k => load().items.includes(k);
 /** the tools each one walks into the open world with */
 const TOOLS = { shinkai: ['rifle', null, null], thomas: ['teia', 'sal', null], mikhail: ['rifle', 'hook', 'picareta'] };
 export function lend() { const S = load(); for (const id of TEAM) S.gear[id] ||= { skills: [GEAR[id].start.skills[0], null, null], ult: GEAR[id].start.ult, weapon: GEAR[id].start.weapon, acc: [...TOOLS[id]] };
-  if (!S.flags.tools) { S.flags.tools = 1; for (const id of TEAM) { const acc = S.gear[id].acc ||= []; for (const k of TOOLS[id]) if (k && !acc.includes(k)) { const i = [0, 1, 2].find(i => !acc[i]); if (i !== undefined) acc[i] = k; } } save(); } /* an older save gets them in its empty places */ Object.assign(BOON, { attr, has, gear: S.gear, save }); }
-export function take() { Object.assign(BOON, { attr: null, has: null, gear: null, save: null }); }
+  if (!S.flags.tools) { S.flags.tools = 1; for (const id of TEAM) { const acc = S.gear[id].acc ||= []; for (const k of TOOLS[id]) if (k && !acc.includes(k)) { const i = [0, 1, 2].find(i => !acc[i]); if (i !== undefined) acc[i] = k; } } save(); } /* an older save gets them in its empty places */ Object.assign(BOON, { forge: plus, open: arts, attr, has, gear: S.gear, save }); }
+export function take() { Object.assign(BOON, { attr: null, has: null, gear: null, save: null, forge: null, open: null }); }
