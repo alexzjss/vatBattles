@@ -1,7 +1,7 @@
 // Pooled effects: particles, weapon trails, slash arcs, shock rings, bolts, decals, waves.
 import * as THREE from 'three';
 import { TUNE } from '../combat/tuning.js'; import { NOISE, G, lights } from '../render/cel.js';
-import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js'; import { Formas } from './formas.js'; import { Tinta, TINTA, RISCO, inkU, setInk } from './tinta.js';
+import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js'; import { Formas } from './formas.js'; import { Tinta, TINTA, RISCO, inkU, setInk } from './tinta.js'; import { Real } from './real.js';
 export const PAL = {
   agouro: { a: '#c9a8ff', b: '#0f0a22', hot: '#ffffff', style: 2 }, alkor: { a: '#d9c8ff', b: '#4a1f9a', hot: '#ffffff', style: 2 }, bruce: { a: '#cfdcff', b: '#33439a', hot: '#ffffff', style: 2 }, muster: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, castle: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, claw: { a: '#ffcf4a', b: '#4a5a2a', hot: '#fff2c0', style: 1 },
   trickster: { a: '#5ef0d0', b: '#6a2fb0', hot: '#eafffa', style: 2 },
@@ -140,7 +140,7 @@ export class VFX {
   tell(p, col, life, r = 1) { if (!TUNE.tells) return mute(); const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
   speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
-Object.assign(VFX.prototype, Power, Formas); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
+Object.assign(VFX.prototype, Power, Formas, Real); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
 PAL.ritual = PAL.omega; // the same man
 PAL.heart = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the Beast
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
