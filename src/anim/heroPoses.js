@@ -33,7 +33,7 @@ export const HERO = {
     };
   },
   thomas(S, P, rest, mv, chain) {
-    const c = (k, o) => clip(S, k, o), wide = { h: [0, .80, 0], hr: [0, 0, 0], s: [3, 0, 0], hd: [28, 0, 0], L: [.45, .77, .34], R: [-.45, .77, .34], Lp: [1, -.1, -.45], Rp: [-1, -.1, -.45], Lg: [1, .25, 0], Rg: [-1, .25, 0], fL: 1, fR: 1, two: 0, w: [-.45, -.6, .65], LF: [.34, 0, .02, 28, 0], RF: [-.34, 0, .02, -28, 0] };
+    const c = (k, o) => clip(S, k, o), wide = { h: [0, .80, 0], hr: [0, 0, 0], s: [3, 0, 0], hd: [28, 0, 0], L: [.36, 1.0, .46], R: [-.36, 1.0, .46], Lp: [-.4, -1, 0], Rp: [.4, -1, 0], Lg: [1, 0, 0], Rg: [-1, 0, 0], fL: 1, fR: 1, two: 0, w: [-.45, -.6, .65], LF: [.34, 0, .02, 28, 0], RF: [-.34, 0, .02, -28, 0] };
     return {
       // ibuki: feet wide and planted, both fists clenched low outside the hips, elbows flared, head down; the whole body shakes with it
       charge: c([K(0, { ...rest, ...wide }), ...shiver(.08, .92, { ...wide, h: [0, .79, 0], s: [5, 0, 0] }, .012).map(k => ({ ...k, R: [-k.L[0], k.L[1], k.L[2]] })), K(1, { ...wide })], { loop: true, blend: .14 }),
