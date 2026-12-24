@@ -65,6 +65,9 @@ export const THEMES = {
   reaper: theme([92, 108, 132], [45, 46, 45, 51, 45, 46, 44, 45], [3, 4, 3, 3, 3, 4, 3, 3], { drums: 'heart', tune: 'lull', lead: 'box', pad: 'choir' }),
   azazel: theme([120, 132, 148], [43, 49, 43, 44, 43, 49, 51, 44], [3, 3, 3, 4, 3, 3, 3, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', chant: 1 }),
   shade: theme([134, 146, 158], [47, 48, 47, 45, 47, 48, 50, 48], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', echo: 1 }),
+  // The open world: walking, fighting, the Hollow
+  wild: theme([72, 72, 72], [45, 48, 41, 43, 45, 50, 48, 40], [3, 4, 4, 4, 3, 3, 4, 3], { drums: 'heart', tune: 'lull', lead: 'flute', calm: 1 }), wildfight: theme([124, 132, 144], [45, 41, 43, 40, 45, 48, 43, 44], [3, 4, 4, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'proud', lead: 'brass' }), wildhollow: theme([84, 84, 84], [42, 43, 42, 45, 42, 49, 48, 43], [3, 4, 3, 3, 3, 3, 4, 4], { drums: 'heart', tune: 'chant', lead: 'organ', calm: 1, chant: 1 }),
+  sata: theme([138, 150, 164], [42, 43, 45, 43, 42, 49, 48, 43], [3, 4, 3, 4, 3, 3, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', chant: 1 }), mamonwild: theme([134, 146, 160], [40, 41, 40, 46, 40, 43, 41, 47], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', chant: 1 }),
   // The Hunts: a quiet camp, then one theme for each creature
   hunts: theme([80, 80, 80], [45, 53, 48, 43, 45, 53, 50, 52], [3, 4, 4, 4, 3, 4, 3, 4], { drums: 'heart', tune: 'lull', lead: 'harp', calm: 1 }),
   wendigo: theme([128, 138, 150], [43, 44, 43, 41, 43, 44, 46, 44], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'tribal', tune: 'devil', lead: 'flute', chant: 1 }),
