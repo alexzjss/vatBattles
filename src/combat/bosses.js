@@ -4,6 +4,7 @@ import { TRICKSTER, TRICKSTER_ATTACKS, tricksterClips, Mischief } from './tricks
 import { RIME_ATTACKS, RIME, Pit } from './mine.js'; import { TROOP_ATTACKS, Camp } from './camp.js'; import { HOOD_ATTACKS, HOOD, Rift } from './rift.js'; import { hoodClips, HOS } from '../anim/hoodClips.js'; import { trooperClips, TRS } from '../anim/trooperClips.js'; import { rimeClips, RS } from '../anim/rimeClips.js';
 import { Judgement, ENGINE_ATTACKS } from './judgement.js'; import { cronoClips as engineClips } from '../anim/cronoClips.js'; import { HEADMASTER_ATTACKS, Tyranny } from './headmaster.js'; import { Assault } from './akademia.js'; import { PUPIL_ATTACKS, LANCER_ATTACKS, HOODED_ATTACKS } from './pupils.js'; import { scytheClips, SS, lanceClips, LS, nightClips, NS } from '../anim/pupilClips.js';
 import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from './tower.js'; import { marksmanClips, MS as MKS } from '../anim/marksmanClips.js';
+import { GADREEL } from './gadreel.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -180,6 +181,8 @@ BOSSES.heart = {
 Object.assign(BOSSES, HUNTS);
 /** The Frontier: combat/frontier.js */
 Object.assign(BOSSES, FRONTIER);
+/** Gadreel: combat/gadreel.js */
+Object.assign(BOSSES, GADREEL);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
