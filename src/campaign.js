@@ -12,7 +12,7 @@ export const CHAPTERS = [
   { id: 'castle', foe: 'castle', name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.', art: 'campaign/castle.webp' },
   { id: 'eclipse', foe: 'eclipse', name: 'Breach of the Eclipse', text: 'Hold the camp until the sun goes out.', art: 'campaign/eclipse.webp' },
   { id: 'hour', foe: 'akademia', name: 'The Last Hour', text: 'Akademia. The school on the hill has been taken, and time is running out.', art: 'campaign/akademia.webp' },
-  { id: 'appelkai', foe: null, name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.' },
+  { id: 'appelkai', foe: 'procession', name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'campaign/appelkai.webp' },
   { id: 'hunts', foe: 'hunts', name: 'The Hunts', text: 'A wall of open cases: a river, a mine, a swamp, a cliff, the snow and a black storm.', art: 'campaign/hunts.webp' },
   { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },
   { id: 'cell', foe: null, name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
