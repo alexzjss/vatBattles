@@ -195,6 +195,7 @@ Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis
 | Campo | Valor | Efeito |
 |---|---|---|
 | `hp`, `winAt`, `steps` | 9000; 0,14; 0,80, 0,56 e 0,34 | Vida, ponto em que a segunda parte acaba e mudanças de fase |
+| `power` | 0,92; 0,92; 0,88 e 0,8 | Quanto valem os golpes dela em cada fase, antes do que o sofrimento soma |
 | `keep` | 25 m | Distância que ela mantém do herói |
 | `open` | mão 2,3 s, cabeça 2,4, cauda 2,2, aparada 2,8, depois do raio 4 | Quanto tempo cada parte fica no chão |
 | `far`, `headDmg` | 0,5 e 1,25 | Dano quando nada está ao alcance, e na cabeça |

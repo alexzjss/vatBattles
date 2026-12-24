@@ -85,7 +85,7 @@ export const BEAST = {
   get girth() { return this.opened ? { head: 2.3, tail: 1.2 }[this.part] ?? 1.7 : 2; }, get solid() { return false; }, get movable() { return false; },
   get hittable() { return !this.dead && !this.inv && !this.hidden && this.fig.group.visible && !(this.fig.air > 4); },
   /** what it has eaten makes it faster, and its blows heavier */
-  get fury() { return this.g.task?.fury || 0; }, get rate() { return this.T.rate[this.phase] * (this.cold ? .74 : 1) * (1 + X().feed.rate * this.fury); }, get harm() { return 1 + X().feed.harm * this.fury; },
+  get fury() { return this.g.task?.fury || 0; }, get rate() { return this.T.rate[this.phase] * (this.cold ? .74 : 1) * (1 + X().feed.rate * this.fury); }, get harm() { return X().power[this.phase] * (1 + X().feed.harm * this.fury); },
   pick() { return this.queue?.length ? up(this).pick.call(this) : this.g.task?.choose?.() || up(this).pick.call(this); },
   /** it takes back the part it had left within reach */
   deny() { const k = this.part; delete this.open_[k]; if (this.st === 'attack') this.over_ = 1; else if (this.st === 'limp') this.recover(.2); if (k.startsWith('hand')) { const h = this.hand(k.slice(-1)); h.mode = 'gait'; h.was = 1; } },
