@@ -111,7 +111,7 @@ export class Game {
   /** preview of a hero on the character screen; in one-on-one modes this is also the pick */
   async choose(id, quiet) {
     if (this.state !== 'select') return; const n = this.pick = (this.pick || 0) + 1; if (this.solo) this.setup.team = [id];
-    try { const f = await this.fetch('hero', HEROES[id].name, id, () => n === this.pick && this.state === 'select'); if (!f) return; const other = id !== this.player.id || !quiet; if (other) this.mkPlayer(id, f); this.player.set('intro', 'pick'); this.stage(); this.flashIn(this.player); } catch (e) { console.error(e); if (n === this.pick) { this.wait.sign('hero'); this.front.say('Não foi possível carregar ' + HEROES[id].name); } }
+    try { const f = await this.fetch('hero', HEROES[id].name, id, () => n === this.pick && this.state === 'select'); if (!f) return; const other = id !== this.player.id || !quiet || f !== this.player.fig /* Prologue A leaves a smaller one behind */; if (other) this.mkPlayer(id, f); this.player.set('intro', 'pick'); this.stage(); this.flashIn(this.player); } catch (e) { console.error(e); if (n === this.pick) { this.wait.sign('hero'); this.front.say('Não foi possível carregar ' + HEROES[id].name); } }
   }
   /** the equipment of a hero changed: put it on, and show it off if he is the one standing there */
   wear(id) { const P = this.player; if (P.id !== id) return; dress(P.fig, id); P.resetKit(); P.set('intro', 'intro'); this.fx.ring(P.edge.a, P.pos, .3, 2.6, .45); }

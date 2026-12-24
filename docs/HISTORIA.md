@@ -79,7 +79,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 | Código | id | Usa |
 |---|---|---|
-| A, B, C | `pro-shinkai`, `pro-mikhail`, `pro-thomas` | em produção |
+| A | `pro-shinkai` | `nightslasher` (o capítulo inteiro: `combat/prologoA.js`) |
+| B, C | `pro-mikhail`, `pro-thomas` | em produção |
 | 1.1 | `door` | `omega` |
 | 1.2 a 1.5 | `norte`, `sol`, `vale`, `pecado` | em produção |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |
