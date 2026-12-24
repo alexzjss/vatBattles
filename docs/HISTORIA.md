@@ -53,6 +53,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 6.4, depois da primeira entrega: as falas do Kaiser ficam (a bíblia não tem originais); no portal ele ergue um braço com o punho fechado, em homenagem, e entra no portal (no lugar do clarão de fogo); a cruz da Alice fica.
 
+- 6.5: o Shinkai também não pode ser usado no modo avulso "A brecha do eclipse".
+
 ## Arquivos
 
 | Arquivo | O que é |
