@@ -36,7 +36,18 @@ A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em
 
 ## Tela de equipamentos
 
-`src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
+É a única tela de equipamento do jogo, aberta em quatro lugares:
+
+| De onde | Como | O que faz |
+|---|---|---|
+| Menu principal, **Equipment** | `front.armory()` | Os três heróis, sem adversário |
+| Antes da luta | `front.go('equip')` | Escolhe e começa |
+| Pausa de qualquer modo, **View equipment** | `front.lend('equip', { view: true })` | Só consulta e compara |
+| Fogueira do Open World | `front.lend('equip', { change, done })` | Escolhe, com o equipamento e a forja daquele modo |
+
+No Open World, `BOON.open` fecha as skills que a árvore não abriu, `BOON.forge` dá o `+N` das armas e `BOON.has` esconde as não achadas. O equipamento desse modo continua salvo à parte.
+
+`src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game, o)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
 
 - Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
 - Se o painel for redesenhado, o botão em foco some: chame `game.front.focus(novoBotao, 1)`.

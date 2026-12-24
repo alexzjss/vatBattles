@@ -1,8 +1,9 @@
 // The pages of the open world, over the paused game: the camp, the forge, the tree, equipment, the map that fills in as the land is walked, the pack. And the small things the HUD shows only here: souls, flask, what was just picked up.
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
-import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, choices, equip, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, arts, MATS, MAKE, make, temper, step, plus, price, afford, weaponName } from '../combat/wild/progress.js'; import { HALF, ground, road, region, cold, wood, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js'; import { KIND, slotCard, optionCard, detail } from './gearcards.js';
-const $ = q => document.querySelector(q), CELL = 36, SIZE = 280;
+import { weaponCard } from './stats.js';
+import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
+const $ = q => document.querySelector(q), CELL = 36, SIZE = 280, TALL = NZ;
 const HOURS = [['morning', 'Wait for morning', .32], ['dusk', 'Wait for dusk', .74], ['night', 'Wait for night', .92]];
 const at = (x, y, more = '') => `--x:${x};--y:${y};${more}`;
 const coin = id => `<img src="${face(id)}" alt="" style="--c:${PAL[id].a}">`;
@@ -15,20 +16,20 @@ function build() {
 }
 /** the land from above, painted once: height, water of mist, woods, snow, roads */
 function chartOf() {
-  if (chart) return chart; const c = chart = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'), I = x.createImageData(SIZE, SIZE), D = I.data, m = HALF * 2 / SIZE;
-  for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) { const wx = (i + .5) * m - HALF, wz = (j + .5) * m - HALF, h = ground(wx, wz), s = ground(wx - 5, wz - 5) - h, k = cold(wx, wz), w = wood(wx, wz), r = road(wx, wz); let v = [196, 178, 146]; const mix = (c, a) => { v = v.map((q, n) => q + (c[n] - q) * a); }; if (w > .25) mix([112, 122, 92], Math.min(.75, w)); mix([232, 234, 238], k * .85); if (h > 60) mix([226, 220, 214], Math.min(.6, (h - 60) / 80)); mix(s > 0 ? [60, 46, 50] : [250, 242, 226], Math.min(.55, Math.abs(s) * .11)); if (h % 12 < 1.0) mix([110, 88, 78], .35); if (h < 0) mix([70, 62, 84], Math.min(1, -h / 14)); if (r.d < 3.4) mix([120, 74, 48], .8); const n = (j * SIZE + i) * 4; D[n] = v[0]; D[n + 1] = v[1]; D[n + 2] = v[2]; D[n + 3] = 255; }
+  if (chart) return chart; const c = chart = document.createElement('canvas'); c.width = SIZE; c.height = TALL; const x = c.getContext('2d'), I = x.createImageData(SIZE, TALL), D = I.data, m = HALF * 2 / SIZE;
+  for (let j = 0; j < TALL; j++) for (let i = 0; i < SIZE; i++) { const wx = (i + .5) * m - HALF, wz = (j + .5) * m - HALF, h = ground(wx, wz), s = ground(wx - 5, wz - 5) - h, k = cold(wx, wz), w = wood(wx, wz), r = road(wx, wz); let v = [196, 178, 146]; const mix = (c, a) => { v = v.map((q, n) => q + (c[n] - q) * a); }; if (w > .25) mix([112, 122, 92], Math.min(.75, w)); mix([232, 234, 238], k * .85); if (h > 60) mix([226, 220, 214], Math.min(.6, (h - 60) / 80)); mix(s > 0 ? [60, 46, 50] : [250, 242, 226], Math.min(.55, Math.abs(s) * .11)); if (h % 12 < 1.0) mix([110, 88, 78], .35); if (h < 0) mix([70, 62, 84], Math.min(1, -h / 14)); if (wet(wx, wz) > 0 && h < WATER + .4) mix([92, 138, 170], .9); if (beyond(wx, wz) > -6) mix([128, 74, 190], beyond(wx, wz) < 8 ? .95 : .45); if (r.d < 3.4) mix([120, 74, 48], .8); const n = (j * SIZE + i) * 4; D[n] = v[0]; D[n + 1] = v[1]; D[n + 2] = v[2]; D[n + 3] = 255; }
   x.putImageData(I, 0, 0); return c;
 }
 export class Panel {
   constructor(task) { build(); this.T = task; this.g = task.g; this.at = null; this.who = task.g.player.id; this.feed = []; hud.hidden = false; document.body.classList.add('wild'); }
   // ---- opening and closing ----
-  open(page, o = {}) { const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) { this.mi = null; this.slot = null; } this.up = o.up; if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
-  close() { this.at = null; this.slot = null; el.classList.remove('on'); }
-  back() { const g = this.g; if (this.slot) return this.unslot(); if (this.up) { const u = this.up; return this.open(u, { up: u === 'rest' ? null : 'rest' }); } this.at = null; if (this.world) g.pause(false); else { g.state = g.ps; g.pause(true); } }
+  open(page, o = {}) { if (page === 'gear') return this.equipment(); const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) this.mi = null; this.up = o.up; if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
+  close() { this.at = null; el.classList.remove('on'); }
+  back() { const g = this.g; if (this.up) { const u = this.up; return this.open(u, { up: u === 'rest' ? null : 'rest' }); } this.at = null; if (this.world) g.pause(false); else { g.state = g.ps; g.pause(true); } }
   act(a) {
     if (!this.at) return false; const H = this.g.hud;
     if (a === 'back' || a === 'pause' || a === 'map' && this.at === 'map') { this.g.audio.ui(0); this.back(); }
-    else if (a === 'tab') { if (this.heroPage) { this.who = TEAM[(TEAM.indexOf(this.who) + 1) % TEAM.length]; this.g.audio.ui(0); if (this.slot) this.unslot(); else this.redo(); } }
+    else if (a === 'tab') { if (this.heroPage) { this.who = TEAM[(TEAM.indexOf(this.who) + 1) % TEAM.length]; this.g.audio.ui(0); this.redo(); } }
     else if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm') H.act(1, true);
     return true;
   }
@@ -42,13 +43,15 @@ export class Panel {
   }
   /** moves the highlight without drawing again, so nothing moves under the mouse */
   focus(i, mouse) { const H = this.g.hud, L = el.querySelectorAll('#wm button'); if (i === H.mi) return; L[H.mi]?.classList.remove('f'); H.mi = this.mi = i; L[i].classList.add('f'); this.info(); if (!mouse) { L[i].scrollIntoView({ block: 'nearest' }); this.g.audio.ui(0); } }
+  /** the equipment screen of the whole game (ui/equip.js), laid over the camp */
+  equipment() { const g = this.g; g.front.lend('equip', { change: () => this.T.suit(), done: () => { g.hud.screen('wild'); this.redo(); } }); }
   sub(page) { this.open(page, { up: this.at }); }
   draw() {
     const P = this['p_' + this.at](), S = load(), H = this.g.hud; this.heroPage = !!P.heroes; el.dataset.p = this.at; el.querySelector('h1').textContent = P.title;
     el.querySelector('.pur').innerHTML = `<span>${mark('souls')}<b>${S.souls}</b> souls</span><span>${mark('tree')}<b>${S.pts}</b> ${S.pts === 1 ? 'point' : 'points'}</span>`;
-    const heroes = P.heroes ? TEAM.map((id, i) => ({ cls: 'hero' + (id === this.who ? ' on' : ''), style: at(0, i), html: `${coin(id)}<b>${HEROES[id].name}<small>Level ${level(id)}</small></b>`, go: () => { this.who = id; if (this.slot) this.unslot(); else queueMicrotask(() => this.redo()); }, info: P.heroInfo })) : [];
-    const items = heroes.concat(P.items, { cls: 'out', html: `<i>${mark('back')}</i><b>${this.up || this.slot ? 'Back' : this.at === 'rest' ? 'Get up' : 'Close'}</b>`, go: () => this.back() }); this.items = items;
-    const mi = Math.min(this.mi ?? heroes.length + Math.max(0, P.focusOn ?? 0), items.length - 1); el.querySelector('#wm').className = this.at !== 'gear' ? '' : this.slot ? `ggrid k-${this.slot.R[0]}` : 'gboard'; el.querySelector('.info').className = 'info gdetail'; el.querySelector('.under').replaceChildren(); const u = typeof P.under === 'function' ? P.under() : P.under; if (u instanceof Node) el.querySelector('.under').append(u); else el.querySelector('.under').innerHTML = u || '';
+    const heroes = P.heroes ? TEAM.map((id, i) => ({ cls: 'hero' + (id === this.who ? ' on' : ''), style: at(0, i), html: `${coin(id)}<b>${HEROES[id].name}<small>Level ${level(id)}</small></b>`, go: () => { this.who = id; queueMicrotask(() => this.redo()); }, info: P.heroInfo })) : [];
+    const items = heroes.concat(P.items, { cls: 'out', html: `<i>${mark('back')}</i><b>${this.up ? 'Back' : this.at === 'rest' ? 'Get up' : 'Close'}</b>`, go: () => this.back() }); this.items = items;
+    const mi = Math.min(this.mi ?? heroes.length, items.length - 1); el.querySelector('.under').replaceChildren(); const u = typeof P.under === 'function' ? P.under() : P.under; if (u instanceof Node) el.querySelector('.under').append(u); else el.querySelector('.under').innerHTML = u || '';
     H.menu('#wm', items); H.mi = this.mi = mi; H.draw(); this.text = P.info; this.info();
     el.querySelector('.keys').textContent = H.dev === 'touch' || !P.heroes ? '' : `${H.dev === 'kb' ? 'Q' : 'RB'}: next hero`;
     $('#wm').onmouseover = e => { const b = e.target.closest('button'); if (b) this.focus(+b.dataset.i, 1); };
@@ -89,26 +92,28 @@ export class Panel {
       under: `<svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none">${N.filter(k => TREE[k].need).map(k => { const p = TREE[k].need[0], m = (py(p) + py(k)) / 2; return `<path class="${knows(id, k) ? 'got' : knows(id, p) ? 'can' : ''}" d="M${px(p)} ${py(p)}V${m}H${px(k)}V${py(k)}"/>`; }).join('')}</svg>`,
       items: N.map(k => ({ cls: 'node ' + state(k), style: at(px(k).toFixed(2), py(k)), html: `<i>${mark(state(k) === 'shut' && TREE[k].need && !knows(id, TREE[k].need[0]) ? 'lock' : sign[k])}</i><b>${TREE[k].name}</b><em>${knows(id, k) ? '✓' : TREE[k].cost}</em>`, info: () => card(TREE[k].name, `<p>${TREE[k].text}</p><p class="cost${state(k) === 'shut' ? ' short' : ''}">${mark('tree')}<b>${closed(id, k) || `${TREE[k].cost} of ${load().pts} points`}</b></p>`), go: () => { if (learn(id, k)) { this.T.suit(); this.ok(); } else this.no(); this.redo(); } })) };
   }
-  /** a board of what he carries; a slot opens everything that fits it */
-  p_gear() {
-    const id = this.who, L = loadout(id), open = arts(id), name = k => k ? weaponName(k) : 'Empty';
-    const list = [['weapon', 0, 'Weapon', 'weapon'], ['outfit', 0, 'Outfit', 'outfit'], ...[0, 1, 2].map(i => ['skills', i, 'Skill ' + (i + 1), 's' + i]), ['ult', 0, 'Ultimate', 'ult'], ...(choices(id, 'acc').length ? [0, 1, 2].map(i => ['acc', i, 'Tool ' + (i + 1), 'a' + i]) : [])];
-    const worn = ([kind, i]) => Array.isArray(L[kind]) ? L[kind][i] : L[kind], shut = ([kind, i]) => kind === 'skills' && i >= open;
-    const P = { title: 'Equipment', heroes: 1 };
-    if (!this.slot) return { ...P, heroInfo: detail(id, 'weapon', L.weapon, name(L.weapon)), items: list.map((R, n) => { const [kind, , label, area] = R, k = worn(R), no = shut(R); return { cls: `gs k-${kind} a-${area}${no ? ' shut' : k ? '' : ' empty'}`, html: slotCard(id, kind, k, { label, name: no ? 'Closed' : name(k) }), info: () => no ? '<h3>Closed</h3><p>Opened in the skill tree.</p>' : detail(id, kind, k, k && name(k)), go: () => { if (no) return this.no(); this.slot = { n, R }; this.mi = null; this.pick = k; queueMicrotask(() => this.draw()); } }; }) };
-    const [kind, i, label] = this.slot.R, cur = worn(this.slot.R), used = kind === 'skills' ? L.skills : kind === 'acc' ? L.acc : [], C = [...choices(id, kind), ...(kind === 'acc' || kind === 'skills' && i ? [null] : [])];
-    return { ...P, title: label, heroInfo: detail(id, kind, cur, cur && name(cur)), focusOn: C.indexOf(cur ?? null), items: C.map(k => { const at = k && used.includes(k) && used.indexOf(k) !== i; return { cls: `go k-${kind}${k === (cur ?? null) ? ' on' : ''}`, html: optionCard(id, kind, k, k === (cur ?? null) ? 'Equipped' : at ? `In ${KIND[kind].toLowerCase()} ${used.indexOf(k) + 1}` : '', name(k)), info: () => detail(id, kind, k, k && name(k)), go: () => { equip(id, kind, i, k); save(); this.T.suit(); this.g.audio.bell(); this.unslot(); } }; }) };
-  }
-  unslot() { this.mi = TEAM.length + this.slot.n; this.slot = null; queueMicrotask(() => this.draw()); }
   /** what is carried, as tiles; with a price, what is missing is marked */
   mats(c) { const S = load(), sign = { souls: 'souls', steel: 'gear', bone: 'note', frost: 'spirit', horn: 'power', amber: 'ending' }, keys = c ? Object.keys(c) : Object.keys(MATS); return `<ul class="mats">${keys.map(k => { const have = k === 'souls' ? S.souls : S.mats[k]; return `<li class="${c ? have < c[k] ? 'short' : 'full' : have ? '' : 'none'}">${mark(sign[k])}<b>${c ? `${have}/${c[k]}` : have}</b><span>${MATS[k] || 'Souls'}</span></li>`; }).join('')}</ul>`; }
   p_forge() {
     const S = load(), W = TEAM.map(id => [id, loadout(id).weapon]).filter(([, k], i, a) => a.findIndex(q => q[1] === k) === i), others = S.items.filter(k => ITEMS[k]?.kind === 'weapon' && !W.some(w => w[1] === k)), mats = this.mats(), big = k => `<div class="big">${icon(ITEMS[k].icon)}</div>`;
-    const up = (k, id) => ({ cls: 'ware' + (step(k) && afford(step(k)) ? ' ready' : ''), html: `<i>${icon(ITEMS[k].icon)}</i><b>${ITEMS[k].name}${pips(plus(k), 5)}</b>${id ? coin(id) : ''}`, info: () => big(k) + card(weaponName(k), step(k) ? `<p>Next: <b>+${plus(k) + 1}</b>. It hits 8% harder, for whoever holds it.</p>${this.mats(step(k))}` : '<p>There is nothing left to add.</p>') + mats, go: () => { if (temper(k)) { this.T.suit(); this.hammer(); } else this.no(); this.redo(); } });
-    return { title: 'The forge', info: mats, items: [...W.map(([id, k]) => up(k, id)), ...others.map(k => up(k)), ...Object.keys(MAKE).filter(k => !S.items.includes(k)).map(k => ({ cls: 'ware new' + (afford(MAKE[k]) ? ' ready' : ''), html: `<i>${icon(ITEMS[k].icon)}</i><b>${ITEMS[k].name}<small>Forge it</small></b>`, info: () => big(k) + card(ITEMS[k].name, `<p>${ITEMS[k].text || ITEMS[k].desc || ''}</p><p title="${price(MAKE[k]).replace(/"/g, '')}">It takes:</p>${this.mats(MAKE[k])}`), go: () => { if (make(k)) this.hammer(); else this.no(); this.redo(); } }))] };
+    const up = (k, id) => ({ cls: 'ware' + (step(k) && afford(step(k)) ? ' ready' : ''), html: `<i>${icon(ITEMS[k].icon)}</i><b>${ITEMS[k].name}${pips(plus(k), 5)}</b>${id ? coin(id) : ''}`, info: () => big(k) + card(weaponName(k), step(k) ? `${weaponCard(id || this.who, k, { against: k, forge: plus(k) + 1, was: plus(k) })}<p>Next: <b>+${plus(k) + 1}</b>. It hits 8% harder, for whoever holds it.</p>${this.mats(step(k))}` : '<p>There is nothing left to add.</p>') + mats, go: () => { if (temper(k)) { this.T.suit(); this.hammer(); } else this.no(); this.redo(); } });
+    return { title: 'The forge', info: mats, items: [...W.map(([id, k]) => up(k, id)), ...others.map(k => up(k)), ...Object.keys(MAKE).filter(k => !S.items.includes(k)).map(k => ({ cls: 'ware new' + (afford(MAKE[k]) ? ' ready' : ''), html: `<i>${icon(ITEMS[k].icon)}</i><b>${ITEMS[k].name}<small>Forge it</small></b>`, info: () => big(k) + card(ITEMS[k].name, `${weaponCard(this.who, k, { against: loadout(this.who).weapon, was: plus(loadout(this.who).weapon) })}<p>${ITEMS[k].text || ITEMS[k].desc || ''}</p><p title="${price(MAKE[k]).replace(/"/g, '')}">It takes:</p>${this.mats(MAKE[k])}`), go: () => { if (make(k)) this.hammer(); else this.no(); this.redo(); } }))] };
+  }
+  /** the sorcerer of the tower buys and sells */
+  p_shop() {
+    const S = load(), mats = this.mats(), seed = seedPrice(), sign = { steel: 'gear', bone: 'note', frost: 'spirit', horn: 'power', amber: 'ending' };
+    const done = (ok, suit) => { if (ok) { if (suit) this.T.suit(); this.coin(); } else this.no(); this.redo(); };
+    const ware = (name, tag, sym, title, text, go, cls = '', k) => ({ cls: 'ware' + cls, html: `<i>${sym}</i><b>${name}<small>${tag}</small></b>`, info: k ? () => card(title, `${weaponCard(this.who, k, { against: loadout(this.who).weapon, was: plus(loadout(this.who).weapon), forge: plus(k) })}<p>${text}</p>`) + mats : card(title, `<p>${text}</p>`) + mats, go });
+    return { title: 'The keeper of the tower', info: card('Buying and selling', '<p>"Souls on the table. What you have no use for, I have."</p>') + mats, items: [
+      ...Object.keys(STOCK).map(k => S.items.includes(k) ? ware(ITEMS[k].name, `Sell +${Math.round(STOCK[k] / 3)}`, icon(ITEMS[k].icon), 'Sell ' + ITEMS[k].name, 'Whoever was holding it goes back to his own weapon.', () => done(sellWeapon(k), 1), '', k) : ware(ITEMS[k].name, `${STOCK[k]} souls`, icon(ITEMS[k].icon), 'Buy ' + ITEMS[k].name, ITEMS[k].text, () => done(buyWeapon(k)), ' new' + (S.souls >= STOCK[k] ? ' ready' : ''), k)),
+      ...Object.keys(WARES).filter(k => !S.relics.includes(k)).map(k => ware(k, `${WARES[k]} souls`, mark('ending'), 'Buy ' + k, 'A relic: everybody is harder to kill.', () => done(buyRelic(k), 1), S.souls >= WARES[k] ? ' ready' : '')),
+      ...(seed ? [ware('Golden seed', `${seed} souls`, mark('vigor'), 'Golden seed', 'The flask holds one more.', () => done(buySeed()), S.souls >= seed ? ' ready' : '')] : []),
+      ...Object.keys(MATS).map(k => ware(MATS[k], `Buy ${PRICE[k]}`, mark(sign[k]), 'Buy ' + MATS[k], 'For the forge in the mountain.', () => done(buyMat(k)))),
+      ...Object.keys(MATS).map(k => ware(MATS[k], `Sell +${worth(k)} (${S.mats[k]})`, mark(sign[k]), 'Sell ' + MATS[k], 'One at a time.', () => done(sellMat(k)), S.mats[k] ? '' : ' dim')),
+    ] };
   }
   /** where a place of the land falls on the chart, in percent */
-  spot(p) { return at(((p.x + HALF) / (HALF * 2) * 100).toFixed(2), ((p.z + HALF) / (HALF * 2) * 100).toFixed(2)); }
+  spot(p) { return at(((p.x + HALF) / (HALF * 2) * 100).toFixed(2), ((p.z + HALF) / (ZMAX + HALF) * 100).toFixed(2)); }
   /** the camps are chosen on the map itself */
   p_travel() {
     const S = load();
@@ -123,18 +128,19 @@ export class Panel {
   p_again() { return { title: 'Begin again', info: card('From the top of the mountain', '<p>Souls, levels, weapons, relics and everything found so far will be lost. This cannot be undone.</p>'), items: [{ cls: 'danger', html: `<i>${mark('restart')}</i><b>Lose everything</b>`, go: async () => { const g = this.g, lead = load().lead; this.at = null; g.pause(false); wipe(); await g.toSelect('wild'); const { setOut } = await import('../combat/wild/jump.js'); setOut(g, lead); } }] }; }
   // ---- the map ----
   map(lit, pins) {
-    const S = load(), c = this.cv ||= document.createElement('canvas'), n = SIZE * 3; c.width = c.height = n; const x = c.getContext('2d'), k = n / (HALF * 2), at = (wx, wz) => [(wx + HALF) * k, (wz + HALF) * k], F = S.flags; x.fillStyle = '#c9b594'; x.fillRect(0, 0, n, n);
-    const m = document.createElement('canvas'); m.width = m.height = n; const y = m.getContext('2d'); y.fillStyle = '#000'; y.filter = 'blur(14px)'; for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, b] = at(i * CELL, j * CELL); y.fillRect(a - 4, b - 4, CELL * k + 8, CELL * k + 8); } y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.imageSmoothingEnabled = true; y.drawImage(chartOf(), 0, 0, n, n); x.drawImage(m, 0, 0);
+    const S = load(), c = this.cv ||= document.createElement('canvas'), n = SIZE * 3, t = TALL * 3; c.width = n; c.height = t; const x = c.getContext('2d'), k = n / (HALF * 2), at = (wx, wz) => [(wx + HALF) * k, (wz + HALF) * k], F = S.flags; x.fillStyle = '#c9b594'; x.fillRect(0, 0, n, t);
+    const m = document.createElement('canvas'); m.width = n; m.height = t; const y = m.getContext('2d'); y.fillStyle = '#000'; y.filter = 'blur(14px)'; for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, b] = at(i * CELL, j * CELL); y.fillRect(a - 4, b - 4, CELL * k + 8, CELL * k + 8); } y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.imageSmoothingEnabled = true; y.drawImage(chartOf(), 0, 0, n, t); x.drawImage(m, 0, 0);
     x.textAlign = 'center'; x.lineJoin = 'round'; const word = (t, wx, wz, s = 30) => { const [a, b] = at(wx, wz); x.font = `600 ${s}px 'Grenze Gotisch',serif`; x.lineWidth = 7; x.strokeStyle = 'rgba(243,233,218,.85)'; x.strokeText(t, a, b); x.fillStyle = '#22161f'; x.fillText(t, a, b); };
     // the tree is seen from everywhere
     { const [a, b] = at(0, -140), g = x.createRadialGradient(a, b, 0, a, b, 70); g.addColorStop(0, 'rgba(255,214,110,.95)'); g.addColorStop(.4, 'rgba(255,190,70,.5)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(a - 70, b - 70, 140, 140); }
-    for (const [r, px, pz] of [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292]]) if (F['r_' + r]) word(NAMES[r], px, pz);
+    for (const [r, px, pz] of [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292], ['tower', -165, 668], ['oak', 80, 648], ['shrine', -30, 935], ['hunt', -20, 590], ['ravines', 250, 590], ['rift', -210, 1200], ['meadow', 140, 1120]]) if (F['r_' + r]) word(NAMES[r], px, pz);
     for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id].at, [a, b] = at(C.x, C.z), s = id === lit ? 17 : 11; x.beginPath(); x.moveTo(a, b - s); x.lineTo(a + s * .8, b + s * .7); x.lineTo(a - s * .8, b + s * .7); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = id === lit ? '#ff7a2a' : '#f3e9da'; x.fill(); }
     if (S.drop) { const [a, b] = at(S.drop.x, S.drop.z); x.beginPath(); x.arc(a, b, 9, 0, 7); x.fillStyle = '#ffd27a'; x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fill(); }
     const z = this.T.A.zone.id, P = this.g.player; if (z === 'land') { const [a, b] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, b); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -19); x.lineTo(12, 13); x.lineTo(0, 6); x.lineTo(-12, 13); x.closePath(); x.lineWidth = 6; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); } c.className = 'map'; void region; return c;
   }
   // ---- sounds ----
   ok() { const A = this.g.audio; A.tone(392, 392, .3, .12, 'sine', { wet: .5 }); A.tone(587, 587, .5, .12, 'sine', { at: .08, wet: .6 }); }
+  coin() { const A = this.g.audio; A.tone(1480, 1480, .08, .1, 'triangle'); A.tone(1975, 1975, .22, .09, 'triangle', { at: .06, wet: .4 }); }
   hammer() { const A = this.g.audio; for (let i = 0; i < 3; i++) { A.tone(1900 - i * 160, 1500, .22, .14, 'triangle', { at: i * .17, wet: .4 }); A.tone(420, 380, .12, .14, 'square', { at: i * .17 }); } }
   // ---- on the screen while walking ----
   news(t) { const li = document.createElement('li'); li.textContent = t; hud.lastChild.append(li); setTimeout(() => li.remove(), 4200); while (hud.lastChild.children.length > 5) hud.lastChild.firstChild.remove(); }

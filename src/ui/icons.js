@@ -27,6 +27,8 @@ const P = {
   veins: '<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 46V30l-9-9V8M24 30l10-8 1-12M15 21 6 17M17 34l-9-1M34 22l9 3M30 36l9 2M24 24V4"/></g>',
   melt: '<path d="M6 6h8v22c0 4-8 4-8 0zM34 6h8v16c0 4-8 4-8 0z"/><path d="M4 12h40v6H4z"/><path d="M20 18h8v10c0 5-8 5-8 0z"/><circle cx="24" cy="39" r="4"/><circle cx="10" cy="39" r="3"/><circle cx="38" cy="34" r="3"/><path d="M6 46h36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   indra: '<path d="M43 4 38 19 21 33l-7-7L28 9z"/><path d="m9 27 12 12-3 3-5-4-5 5-4-4 5-6-3-4z"/><path d="M33 24l6 4-7 4 8 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  tricorne: '<path d="M2 30c8-2 10-6 12-12 3-8 17-8 20 0 2 6 4 10 12 12-6 7-14 6-22 4-8 2-16 3-22-4z"/><path d="m33 18 5-13 2 9 5-5-5 14z"/>',
+  santa: '<path d="M10 33c1-13 8-25 20-25 8 0 12 7 12 17l-5-1c-1-5-3-7-5-7 4 5 5 10 5 16z"/><circle cx="40" cy="28" r="5"/><rect x="6" y="34" width="34" height="8" rx="4"/>',
   mantle: '<path d="M17 6h14l4 6 6 30-9-4-8 5-8-5-9 4 6-30z"/><path d="m27 14-9 13h6l-3 11 10-14h-6z" fill="var(--ink)"/>',
   spark: '<path d="m24 3 4 16 16 5-16 5-4 16-4-16-16-5 16-5z"/>',
   absorb: '<circle cx="24" cy="24" r="6"/><path d="M24 4v9M20 10l4 4 4-4M24 44v-9M20 38l4-4 4 4M4 24h9M10 20l4 4-4 4M44 24h-9M38 20l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',

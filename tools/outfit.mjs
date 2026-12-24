@@ -9,6 +9,10 @@ export default async ({ p, step, shot, S }) => {
     await choose('Armadura'); const plate = await look(); ok(id + ': armour is on', plate.tris !== own.tris && !plate.cloths && !plate.soft && !plate.rags && plate.same); await pic(id + '_menu_plate');
     await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(3); ok(id + ': and stays on in the fight', (await look()).tris === plate.tris); await pic(id + '_fight_plate');
     await ev(() => __game.input.fire('light')); await step(14); await pic(id + '_blow_plate'); await step(40); await ev(() => __game.input.fire('heavy')); await step(22); await pic(id + '_heavy_plate'); await step(60);
+    await open(id); await choose('Natal'); const xmas = await look(); ok(id + ': Christmas clothes are on', xmas.tris !== own.tris && xmas.tris !== plate.tris && !xmas.cloths && !xmas.soft && !xmas.rags && xmas.same); await pic(id + '_menu_xmas');
+    await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(30); ok(id + ': and worn in the fight', (await look()).tris === xmas.tris); await pic(id + '_fight_xmas');
+    await open(id); await choose('Vestes'); const garb = await look(); ok(id + ': hunter garb is on', garb.tris !== own.tris && garb.tris !== xmas.tris && !garb.cloths && !garb.soft && !garb.rags && garb.same); await pic(id + '_menu_hunter');
+    await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(30); ok(id + ': and worn in the fight', (await look()).tris === garb.tris); await pic(id + '_fight_hunter');
     await open(id); await choose('Corpo'); const base = await look(); ok(id + ': base body', base.tris !== plate.tris && !base.cloths && base.same); await pic(id + '_menu_base');
     await choose('Traje'); const back = await look(); ok(id + ': own clothes back, cloth and all', back.tris === own.tris && back.cloths === own.cloths && back.soft === own.soft && back.rags && back.same);
     await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(30); await pic(id + '_fight_own');

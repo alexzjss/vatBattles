@@ -7,7 +7,7 @@ import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HERO
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
 export class Field {
   constructor(g, leg) {
-    setRoam(true); this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenC = 0; this.seenP = 0; this.pace = 1;
+    setRoam(true); this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenP = 0; this.pace = 1;
   }
   // ---- small things ----
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -72,7 +72,7 @@ export class Field {
     if (g.lock && !this.lockable) g.lock = false; this.horses?.step(dt);
     // what the tree gives in a fight
     const N = g.player; if (N.stats.perfect > this.seenP) { this.seenP = N.stats.perfect; if (knows(N.id, 'thunder')) for (const B of this.targets) if (near(B.pos, N.pos) < 7) { g.fx.bolt(B.pos.clone().setY(9), B.pos.clone().setY(B.lift || 0), '#8fd0ff', .1, .24, 1); B.damage(34 * N.H.attr.power, 6, { quiet: 1 }); g.audio.zap(.6); } } else this.seenP = N.stats.perfect;
-    const c = g.combo.n; if (c > this.seenC && N.kit?.weapon === 'osso') N.hp = Math.min(N.maxHp, N.hp + N.maxHp * .008 * (c - this.seenC)); this.seenC = c; return true;
+    return true;
   }
   /** souls, materials, and what his nodes give when an enemy goes down */
   reap(B) {

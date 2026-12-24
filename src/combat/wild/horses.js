@@ -2,7 +2,7 @@
 import { V, clamp, rand, turnTo, yawDir, TAU } from '../../core/math.js'; import { ground } from '../../world/wild/land.js'; import { Horse3D } from '../../world/wild/horse.js'; import { RIDE } from '../travel.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** where they were lost: beside the roads, one in sight of the first camp */
-export const LOST = [[12, 402], [-20, 322], [6, 228], [-96, 202], [-226, 206], [112, 160], [228, 132], [-12, 74], [-282, 56], [-176, -82], [252, -72], [180, -104], [-86, -240], [92, -236]];
+export const LOST = [[34, 350], [-20, 322], [6, 228], [-96, 202], [-226, 206], [112, 160], [228, 132], [-12, 74], [-282, 56], [-176, -82], [252, -72], [180, -104], [-86, -240], [92, -236], [10, 618], [-92, 712], [150, 724], [-12, 940]];
 
 export class Horses {
   constructor(task) {

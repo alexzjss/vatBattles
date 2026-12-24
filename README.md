@@ -174,6 +174,30 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
+**Atributos da arma.** Cinco barras de 0 a 100: Damage (golpe leve), Speed, Reach, Guard break e Charged (golpe pesado). Elas são lidas dos mesmos números que a luta usa (`weaponStats`, em `src/combat/weapons.js`). Aparecem na escolha de personagem e em Equipment; destacar outra arma compara com a equipada, ganho em verde e perda em vermelho. A tela Equipment é uma só: abre pelo menu principal, antes da luta, pela pausa (**View equipment**, só consulta) e na fogueira do Open World. A forja mostra também o que o próximo nível acrescenta.
+
+**Traço.** Cada arma tem um, que vale só para golpes da arma ou do corpo (não para skills, supremos, tiros nem para o parceiro controlado pelo jogo).
+
+| Arma | Traço | Efeito |
+|---|---|---|
+| Katana | Iaijutsu | Primeiro golpe até 3 s depois de um parry ou esquiva perfeitos: +40% |
+| Perfuradora de Montanhas | Grinding | Cada golpe da sequência: +6% de quebra de postura, até 48% |
+| Machadinha de Combate | Cull | +30% contra chefe com menos de 30% de vida |
+| Katana Caçadora | Rust Bite | Golpe pesado deixa uma ferida: 30 de dano em 3 s |
+| Espada Saqueadora | Plunder | Golpe pesado devolve 8 de aura a mais |
+| Espada Rubra | Ruby Edge | Cada nível do golpe carregado: +12% |
+| Marreta | Earthbreaker | Golpe carregado quebra o dobro de postura |
+| Rapieira | Point | +25% no último terço do alcance |
+| Retalhadora de Nuvens | Tailwind | +25% até 1,5 s depois de esquivar |
+| Starcutter | Overdrive | +20% com 80 de aura ou mais |
+| Mãos Nuas (Shinkai) | Flow | 40% mais aura por golpe |
+| Mãos Nuas (Thomas) | No Rules | +35% com a postura do chefe quebrada |
+| Mãos Nuas (Mikhail) | Thrower | Arremessos 35% mais fortes |
+| Espada de Osso | Marrow | Cada golpe cura 0,8% da vida |
+| Lança de Geada | Frostbite | Golpe pesado gela o chefe por 3 s: ele demora mais entre os ataques |
+| Machado de Chifre | Gore | +50% de quebra de postura contra chefe no meio de um ataque |
+| Noite de Satã | Last Night | +25% com menos de metade da vida |
+
 A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira. No Open World a mira procura o inimigo mais perto de onde a câmera aponta, ou fica reta à frente.
 
 | Acessório | Efeito |
@@ -733,7 +757,7 @@ Código em `src/combat/hunts/` (uma `task` por caçada sobre `base.js`; as entra
 
 ### Open World
 
-Os três começam no alto da montanha, num acampamento com uma forja. Nenhum caminho é marcado: a Árvore dourada, a fumaça da fazenda e as torres do castelo servem de guia, e o mapa (M) só mostra por onde já se andou. O progresso fica em `localStorage`, chave `vat-wild`; **Begin again**, na pausa, apaga tudo.
+Os três começam dentro da montanha, num acampamento com uma forja, numa passagem que a atravessa: a boca norte dá para a terra da Árvore, a sul para o outro lado. Nenhum caminho é marcado: a Árvore dourada, a fumaça da fazenda e as torres do castelo servem de guia, e o mapa (M) só mostra por onde já se andou. O progresso fica em `localStorage`, chave `vat-wild`; **Begin again**, na pausa, apaga tudo.
 
 **Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
 
@@ -755,9 +779,19 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 | Cidade murada | **Bloqueada por enquanto.** Uma cidade de fronteira abandonada: rua de lama, casas de madeira escura, uma casa alta e clara no fundo e uma roda de ferro quebrada, vista pelas grades do portão. A história já escrita (um fica preso, dois são jogados longe, **Mamon**) volta com `CITY_LOCKED = false` em `src/world/wild/walled.js` |
 | A Árvore | Vista de toda parte; dá para andar pelas ruínas em volta, mas o portão ainda não abre |
 
+**O sul.** Pela boca sul da passagem, uma trilha desce a montanha para o lado oposto ao resto do mapa. A barreira roxa e as ravinas fecham as bordas.
+
+| Lugar | O que se faz |
+| --- | --- |
+| Torre do Feiticeiro | A torre gigante. O mercador na porta compra e vende materiais, armas, relíquias e sementes douradas |
+| Floresta dos Caçadores | Acampamentos, torres de vigia e armadilhas. No meio, numa clareira, a árvore velha com a marca de um corte no tronco |
+| Pedra Azul | O pedestal cercado de pedras. Tocar na luz leva ao **Castelo Infinito**: demônios desde a primeira sala e o Senhor do Castelo no fim |
+| Ravinas | Rachaduras na rocha, com uma única ponte de pedra |
+| Barreira roxa | Uma parede de energia de distorção no ar, a sudoeste. Ninguém passa |
+
 Há dia, noite e clima (à noite aparecem mais sombras), segredos fora do caminho e três chefes errantes: Gravekeeper, Frozen Knight e Antlered One, este só à noite.
 
-`play.html?wild=1` vai direto; `wild=farm`, `castle`, `snow`, `city`, `tree`, `sata` ou `mamonwild` começa em cada lugar, com `hero=thomas` e `reset=1`. O modo está em `src/combat/wild/` (regras, chefes, progresso), `src/world/wild/` (terreno e lugares) e `src/ui/wild.js` (telas).
+`play.html?wild=1` vai direto; `wild=farm`, `castle`, `snow`, `city`, `tree`, `tower`, `hunt`, `shrine`, `infinity`, `sata` ou `mamonwild` começa em cada lugar, com `hero=thomas` e `reset=1`. O modo está em `src/combat/wild/` (regras, chefes, progresso), `src/world/wild/` (terreno e lugares) e `src/ui/wild.js` (telas).
 
 ## Estrutura
 

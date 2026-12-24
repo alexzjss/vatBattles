@@ -12,6 +12,8 @@ export const KINDS = {
   w_frozen: { body: 'soldier', tint: [.42, .74, 1.10, .82], mist: '#9fe4ff', souls: 48, moves: PIKE, rush: 'ram', drop: [['frost', .5, 1], ['steel', .4, 1]] },
   w_fiend: { body: 'soldier', tint: [.80, .13, .07, .86], mist: '#ff5a1c', souls: 58, moves: PIKE, rush: 'ram', drop: [['horn', .5, 1], ['steel', .4, 1]] },
   w_butcher: { body: 'headsman', tint: [.72, .16, .10, .5], mist: '#ff5a1c', souls: 160, moves: [['held', 2.8, 2], ['exhale', 4.5, 2], ['surge', 2.6, 2]], rush: 'held', drop: [['horn', 1, 2], ['steel', 1, 2]] },
+  w_demon: { body: 'claw', tint: [.55, .05, .09, .8], mist: '#ff2a4a', souls: 120, moves: [['rake', 2.9, 3], ['frenzy', 2.9, 2], ['slam', 2.8, 1], ['pounce', 7, 2]], rush: 'pounce', drop: [['horn', .7, 1], ['bone', .5, 1]] },
+  w_lord: { body: 'royal', tint: [.46, .10, .62, .8], mist: '#ff3a6a', great: 1, souls: 2000, moves: [['combo', 2.8, 3], ['lunge', 5.5, 2], ['step', 3.6, 3]], rush: 'lunge', drop: [['amber', 1, 3], ['horn', 1, 4]] },
   // the ones who roam: one of each, stronger than anything round them, with something nobody else has
   w_keeper: { body: 'headsman', tint: [.92, .74, .38, .42], mist: '#ffd27a', great: 1, souls: 700, moves: [['held', 2.8, 2], ['exhale', 4.5, 2], ['surge', 2.6, 2]], rush: 'held', drop: [['amber', 1, 2], ['steel', 1, 4]] },
   w_knight: { body: 'royal', tint: [.50, .78, 1.12, .55], mist: '#c8f0ff', great: 1, souls: 800, moves: [['combo', 2.8, 3], ['lunge', 5.5, 2], ['step', 3.6, 2]], rush: 'lunge', drop: [['amber', 1, 1], ['frost', 1, 4]] },
