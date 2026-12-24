@@ -66,11 +66,9 @@ const FINALE = {
     [.80, (P, g, B, f) => { const c = B.pos.clone(); f.burst(c.clone().setY(1), P.pal, 1.8); f.pillar(c, P.pal, 1.1, 8, .6); for (let i = 0; i < 26; i++) f.nrm.emit({ p: c.clone().setY(.1), v: V(rand(-3.4, 3.4), rand(6, 14), rand(-3.4, 3.4)), life: rand(.6, 1.1), s: rand(.10, .26), s1: .04, g: 19, d: .4, c: i % 3 ? P.pal.a : P.pal.b, t: 1, floor: true }); g.addPool(c, 2.2, 4.5 * P.H.attr.hold); g.audio.noise(.7, .35, 1800, 300, { Q: 1 }); }]] }),
 };
 const near = (P, B) => Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z), ahead = (P, d) => P.pos.clone().addScaledVector(yawDir(P.yaw), d);
-/** moves that belong to the hero, whatever he carries: names and costs in gear.js. Shinkai's Thunder Step is older than this table and lives in player.js (skillStep) */
+/** moves that belong to the hero, whatever he carries: names and costs in gear.js */
 const OWN = {
-  shinkai: {
-    area: { special: 1, name: 'Raijin Circle', clip: 'area', reach: 1.5, cancel: .84, inv: [.3, .6], hits: [{ t: .36, dmg: 32, post: 5, react: 'light', range: 5.2, quietArc: 1 }, { t: .46, dmg: 32, post: 5, react: 'light', range: 5.2 }, { t: .58, dmg: 58, post: 10, react: 'launch', heavy: 1, range: 5.4 }],
-      ev: [[.05, (P, g, B, f) => f.ring(P.pal.a, P.pos, 5.4, 5.2, .32, { w: .06 })], ...[.34, .45, .57].map((t, j) => [t, (P, g, B, f) => { if (j < 2) P.tug(.13, 13, 1.7, P.pos); const c = P.pos.clone(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + j * .35, q = c.clone().add(V(Math.sin(a) * (3 + j), 0, Math.cos(a) * (3 + j))); f.bolt(q.clone().setY(7), q, i % 3 ? P.pal.a : '#ffffff', .09, .24, .8); f.sparks(q.setY(.2), P.pal.a, 4, 8, { dir: V(0, 1, 0) }); } f.ring(P.pal.a, c, .5, 5.6, .32, { w: .22 }); f.arc(P.pal, c.clone().setY(1.2), P.yaw + j * 2.2, .05, 4.6, .3); lights.flash(c.setY(1.4), P.pal.a, 13, .25, 1.6); g.audio.zap(1); g.shake(.22); }])] } },
+  shinkai: {},
   mikhail: {
     // equipped skills: names and costs in gear.js, effects in kit.js. named: announced like a special, but never starts a clash
     hound: { clip: 'hound', hits: [], cancel: .44, inv: [0, .46], step: (P, k, dt) => P.houndStep(k, dt) },

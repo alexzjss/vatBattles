@@ -72,8 +72,8 @@ export const Techniques = {
 
   // ---- arts: every data-driven move ----
   startArt(id, own) { const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
-  /** a special of his own: Thunder Step (adv, in player.js), or an entry of arts.js */
-  startSpecial(k) { const up = this.stored * SKILLS.absorve.store; if (k === 'adv') this.startSkill(); else this.startArt(k); this.surge = up; this.stored = 0; },
+  /** a special of his own: an entry of arts.js */
+  startSpecial(k) { const up = this.stored * SKILLS.absorve.store; this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
     const A = this.art, r = this.artRate, g = this.g, B = g.boss, f = g.fx, h0 = A.hits[0] ? A.hits[0].t / r : A.grab ? .2 / r : .3, d = this.toBoss(), k = t * r;
     if (A.step) A.step(this, k, dt); else if (A.rushIn && k >= A.rushIn[0] && k < A.rushIn[1]) { this.face(16 * dt); const D = this.pos.distanceTo(B.pos); this.vel.copy(d).multiplyScalar(clamp((D - A.rushIn[3] - B.girth) * 14, 0, A.rushIn[2])); if (Math.random() < .3) f.puff(this.pos, '#c9bdb4', 1, .9, 2, .3); if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .06; this.fig.ghost(this.pal.b, .28); } }

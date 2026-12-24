@@ -12,8 +12,6 @@ export const ITEMS = {
   wakaze: { kind: 'ult', name: 'Wakaze', cost: 100, icon: 'orb', text: 'Junte uma esfera de vento na palma e invista. Se acertar, nada fica de pé. Se ele escapar, metade da aura se perde. Golpeie no brilho para um final mais forte.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
   // the same charge and scene as Wakaze. cold: seconds the boss stays frozen
   wakazeG: { kind: 'ult', name: 'Wakaze: Estilo Criogênico', cost: 100, icon: 'frost', pal: ICE, cold: 12, text: 'O Wakaze feito de gelo: junte, invista e crave nele. Um pouco menos de dano, mas ele sai congelado por 12 s. Se escapar, metade da aura se perde.', start: 50, form: .55, rush: 1.25, speed: 23, slip: [.2, .3, .4] },
-  // ---- Shinkai's own specials ----
-  step: way('adv', 'Thunder Step', 'dash', 'Suma e atravesse o chefe cortando com o raio. Aperte de novo no fim para voltar cortando, de graça.'), circle: way('area', 'Raijin Circle', 'circle', 'Um giro completo: o raio puxa o chefe e depois o joga para o alto.'),
   thousand: { kind: 'ult', name: 'Mil Trovões', cost: 100, icon: 'blade', text: 'Uma tempestade de cortes rápidos demais para ver, fechada por um raio. Golpeie no brilho para um final mais forte.' },
   doentio: { kind: 'ult', name: 'Soco Doentio', cost: 100, icon: 'venom', text: 'Todo o veneno do corpo num só punho: ele entra e estoura do outro lado. Feche a mão no brilho para um final mais forte.' },
   katana: { kind: 'weapon', moves: 'katana', name: 'Katana', icon: 'katana', text: 'A lâmina dele, rápida e leve.' },
@@ -60,7 +58,7 @@ export const BOON = { attr: null, has: null, gear: null, save: null, forge: null
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'raijin', 'raijinS', 'thousand', 'trio', 'traje', 'natal', 'vestes', 'armadura', 'corpo', 'rifle', 'katana', 'osso', 'geada', 'chifre', 'noite', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'raijin', 'raijinS', 'thousand', 'trio', 'traje', 'natal', 'vestes', 'armadura', 'corpo', 'rifle', 'katana', 'osso', 'geada', 'chifre', 'noite', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
   thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'shukoudan', 'socoaura', 'rastro', 'veneno', 'derreter', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'traje', 'natal', 'vestes', 'armadura', 'corpo', 'teia', 'sal', 'hatchet', 'osso', 'geada', 'chifre', 'noite', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
   mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'spin', 'cinetico', 'genjutsu', 'ventania', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'traje', 'natal', 'vestes', 'armadura', 'corpo', 'rubra', 'osso', 'geada', 'chifre', 'noite', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };

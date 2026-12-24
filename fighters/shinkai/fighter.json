@@ -5,7 +5,7 @@
   "element": "Lightning",
   "line": "Mãos e pés mais rápidos. Golpes mais leves, muitos deles, e nunca onde o inimigo mira.",
   "passive": "Aparadas perfeitas chamam um raio",
-  "skill": "Thunder Step",
+  "skill": "Raijin",
   "form": "dourada",
   "attr": { "strength": 4, "vigor": 4, "agility": 5, "range": 3, "control": 3 },
   "palette": {

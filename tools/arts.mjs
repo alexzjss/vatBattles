@@ -20,11 +20,8 @@ export default async ({ p, step, shot, S }) => {
   if (!only || only.includes('kit')) { const n = await p.evaluate(() => __game.player.kit.skills.filter(Boolean).length); console.log((n === 3 ? 'ok   ' : 'FAIL ') + 'kit        three skills equipped'); }
   const seen = (f, js, tag) => [f, `!if(${js})__seen.add('${tag}')`], mod = (k, at = 6) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [at, 'slot1']], gold = i => [[1, '!P.awake=9'], [6, 'slot' + i]];
   const spec = async (k, want, n, d) => run(k, n, mod(k), want, d, { pics: [32] });
-  if (id === 'shinkai') { await spec('step', ['P:skill'], 100, 5); await spec('circle', ['P:art:area', 'B:air'], 110, 2.6);
-    await run('stepBack', 130, [...mod('step'), [8, '!window.__e=P.energy'], [38, 'slot1'], seen(62, 'P.went===1&&P.st==="skill"&&P.energy>=window.__e', 'free')], ['P:skill', 'free'], 5);
-    await run('lance', 190, mod('lance'), ['P:beam', 'B:crumple'], 7, { pics: [20, 30, 40, 70, 100] }); }
   // rays: hold to charge, let go to fire, drag with the stick; a dodge before firing gives the aura back
-  const ray = id === 'mikhail' ? 'canhao' : id === 'shinkai' ? 'lance' : null, damage = {}; const held = (k, f) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [6, '+slot1'], [6, 'slot1'], [f, '-slot1']];
+  const ray = id === 'mikhail' ? 'canhao' : null, damage = {}; const held = (k, f) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [6, '+slot1'], [6, 'slot1'], [f, '-slot1']];
   if (ray) {
     await run('rayTap', 220, [...mod(ray), seen(210, '(window.__tap=B.maxHp-B.hp)>60', 'hurt')], ['P:beam', 'hurt'], 7);
     await run('rayFull', 260, [...held(ray, 95), seen(70, 'P.ray?.ph===0&&P.ray.c>.8', 'gathers'), seen(250, 'B.maxHp-B.hp>(window.__tap||240)*1.2', 'heavier')], ['P:beam', 'gathers', 'heavier'], 7, { pics: [40, 80, 110, 120, 130] });
@@ -45,7 +42,7 @@ export default async ({ p, step, shot, S }) => {
     await run('passoLow', 60, [...mod('passo'), seen(40, 'P.energy===5&&P.st==="move"', 'denied')], ['denied'], 3, { energy: 5 });
     await run('fade', 90, [[1, '!P.buff.indra=.4;P.buff.manto=.4'], seen(80, '!P.on("indra")&&!P.on("manto")&&(P.fig.bare||P.fig.wm.visible)', 'steel')], ['steel'], 4);
     await run('cintila', 110, [...mod('cintila'), seen(60, 'P.on("cintila")&&P.reflex===1.6&&P.awake===0', 'reflex')], ['P:cast', 'reflex'], 4, { pics: [26, 50] });
-    await run('absorve', 150, [...mod('absorve'), [9, '!P.receive({kind:"p",dmg:10,src:B.pos})'], seen(12, 'P.stored===1&&P.hp===100', 'stored'), [58, `!P.kit={...P.kit,skills:['lance',null,null]}`], [60, 'slot0'], seen(66, 'P.surge>.3&&!P.stored&&P.st==="beam"', 'spent')], ['stored', 'spent'], 3, { pics: [12] });
+    await run('absorve', 150, [...mod('absorve'), [9, '!P.receive({kind:"p",dmg:10,src:B.pos})'], seen(12, 'P.stored===1&&P.hp===100', 'stored'), [58, `!P.kit={...P.kit,skills:['raijinS',null,null]}`], [60, 'slot0'], seen(66, 'P.surge>.3&&!P.stored&&P.st==="art"', 'spent')], ['stored', 'spent'], 3, { pics: [12] });
     await run('absorveRed', 40, [[0, '!B.C.storm_=B.C.storm;B.C.storm=1'], ...mod('absorve'), [9, '!if(P.receive({kind:"r",dmg:10,src:B.pos})==="perfect")__seen.add("red")'], [30, '!B.C.storm=B.C.storm_']], ['red'], 3);
     await run('gold', 130, [[1, '!P.awake=9'], [10, L], seen(40, 'P.pal.a==="#ffd03c"&&g.combo.n>=2', 'twice'), seen(100, 'P.slot(0)==="caca"&&P.slot(1)==="azrael"&&P.slot(2)===P.kit.skills[2]', 'swap')], ['twice', 'swap'], 2, { pics: [30, 70] });
     await run('caca', 130, gold(0), ['P:beam', 'B:blown'], 8, { pics: [30, 46, 54, 70] }); await run('azrael', 170, gold(1), ['P:art:azrael', 'B:blown'], 3, { pics: [36, 60, 80, 88] });

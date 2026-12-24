@@ -77,7 +77,6 @@ export const Skills = {
   /** a skill pressed again while it runs, at no cost. True when that did something; pressed a moment too soon, it is kept for later */
   recast(id) {
     const g = this.g, f = g.fx, B = g.boss; if (this.recastSignature(id)) return true; if (id === 'dandelion' && this.wind > 0 && this.seeds > 0) { this.wind = 0; return this.burstSeeds(); }
-    if (id === 'step' && this.st === 'skill' && !this.went) { if (!(this.sk >= 4 && this.t > .4)) { this.back = 1; return true; } this.back = 0; this.went = 1; this.set('skill', 'skill', { t: .16 }); this.t = .16; g.hud.call('E volta', this.pal.a, 1); return true; }
     if (id !== 'dente' || !this.on('dente')) return false; const c = this.field.clone(), S = SKILLS.dente, near = B.pos.distanceTo(c) < S.r + 1; this.buff.dente = 0; for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, c, S.r, .3, .28 + i * .06, { w: .16 }); g.audio.noise(.5, .45, 2600, 300, { Q: 1 }); g.hud.call('O campo se fecha', this.pal.a, 1); if (near) this.tug(.26, 26, .3, c);
     this.after(.28, () => { f.tornado(this.pal, c, 2.2, 6, .7); f.dustRing(c, 4); for (let i = 0; i < 24; i++) this.seed(c.clone().setY(1), 5); g.audio.boom(1); g.shake(.5); if (!near || !B.hittable || B.pos.distanceTo(c) > S.r) return; this.sting(S.close, 12, { heavy: 1, hs: .1 }); if (B.react('launch', this.toBoss(), { force: 1 })) { B.valt *= 1.2; this.canAir = 1.1; } }); return true;
   },

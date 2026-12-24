@@ -93,9 +93,6 @@ export const SKILLS = {
   // ray: a ray he aims himself. What each number means: ray.js
   caca: { name: 'Caça-Relâmpago', icon: 'beam', form: 'dourada', cost: 35, note: 'Segure para juntar raio dourado nas mãos, solte para disparar e mire o feixe enquanto ele queima',
     ray: { clip: 'kame', hold: .56, go: .68, keep: .9, bare: 1, lit: GOLD, charge: .9, time: [.5, .95], w: [.44, .74], drag: .38, every: .1, dmg: 19, post: 2.4, more: .5, end: { dmg: 74, post: 14, react: 'blast' } } },
-  // rod: the bolts it calls afterwards
-  lance: { name: 'Raijin Lance', icon: 'ray', cost: 35, note: 'Segure para mirar e solte: um raio da ponta da arma, ou do punho, atravessa tudo. Ele fica no corpo do alvo e chama mais três do céu',
-    ray: { clip: 'range', hold: .28, go: .36, keep: .6, tip: 1, charge: .8, time: [.26, .34], w: [.32, .46], drag: .1, every: .12, dmg: 28, post: 4, more: 1, end: { dmg: 46, post: 9, react: 'break' }, rod: { n: 3, every: .5, dmg: 20 } } },
   azrael: { name: 'Azrael', icon: 'wing', form: 'dourada', cost: 55, extra: 4, note: 'Uma lâmina de aura dourada: seis cortes num borrão. Continue apertando Leve para até mais quatro antes do último',
     art: { special: 1, clip: 'azraelCuts', reach: 0, cancel: 1.4, inv: [.3, 1.24], rushIn: [.1, .36, 28, 1.9], hits: SIX.map((t, i) => ({ t, dmg: i === 5 ? 130 : 28, post: i === 5 ? 24 : 3, react: i === 5 ? 'blast' : 'light', heavy: i === 5, range: 4.4, hs: i === 5 ? .2 : .045 })),
       // one more: the clock of the move goes back to just before the fifth cut
