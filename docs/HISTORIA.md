@@ -56,6 +56,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 6.5: o Shinkai também não pode ser usado no modo avulso "A brecha do eclipse".
 
+- Ato I (1.2 a 1.5): Rei Yamanaka é mulher, sem máscara (Rainha Yamanaka); Kamui é o de casaco azul e branco e Kei o de capuz; a filha da Yae é outra pessoa que não a Alice Maquiavel e se chama Ayame; o chefe do 1.5 é o Mikhail possuído, sem matar.
+
 ## Arquivos
 
 | Arquivo | O que é |
