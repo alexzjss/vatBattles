@@ -33,7 +33,7 @@ export async function kit(H) {
     const m = sheet(10, n, (u, v) => { const i = Math.round(v * n), a = u * 2 * PI, j = closed ? i % n : i, rr = r * taper(v) * (1 + lumpy * (sin(j * 2.6 + a * 3) * .6 + sin(j * 4.1 - a * 5) * .4)); return at(i).addScaledVector(F.normals[j], cos(a) * rr).addScaledVector(F.binormals[j], sin(a) * rr).toArray(); }, typeof w === 'function' ? w : () => w, q => { let best = 0, d = 9e9; for (let i = 0; i <= n; i += 2) { const e = at(i).distanceToSquared(V(...q)); if (e < d) { d = e; best = i; } } return at(best).toArray(); }, true);
     pc(k).mesh(m, { color, mat });
   };
-  const ball = (k, q, r, color, w, mat = 0, lumpy = 0) => { const g = new THREE.IcosahedronGeometry(r, lumpy ? 3 : 2), P = g.attributes.position; if (lumpy) { for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = 1 + lumpy * sin(x * 410 + y * 290) * sin(z * 370 - y * 210); P.setXYZ(i, x * s, y * s, z * s); } g.computeVertexNormals(); } pc(k).geo(g.translate(...q), typeof w === 'string' ? w : weights(w), color, mat); };
+  const ball = (k, q, r, color, w, mat = 0, lumpy = 0) => { const g = new THREE.IcosahedronGeometry(r, lumpy ? 3 : 2), P = g.attributes.position; if (lumpy) { for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = 1 + lumpy * sin(x * 410 + y * 290) * sin(z * 370 - y * 210); P.setXYZ(i, x * s, y * s, z * s); } g.computeVertexNormals(); } pc(k).geo(g.translate(...q), w, color, mat); };
   /** a little bell: gold, with its dark mouth */
   const bell = (k, q, r, w) => { ball(k, q, r, GOLD, w, 4); ball(k, [q[0], q[1] - r * .75, q[2]], r * .38, '#4a3410', w, 4); };
   /** points round a limb or the trunk, `gap` over the body. axis: 0 along x (arms), 1 along y */
