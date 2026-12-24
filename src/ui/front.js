@@ -16,7 +16,7 @@ export const MODES = {
   campaign: { name: 'História', team: 3, fixed: true },
   duel: { name: 'Duelo', text: 'Um herói contra qualquer chefe, em qualquer cenário.', art: 'shinkai', foe: 'cronos', anyBoss: 1, pickStage: 1, secret: 1 },
   team: { name: 'Batalha em equipe', text: 'Até três heróis contra até três chefes. Os parceiros ajudam e entram quando um cai.', art: 'thomas', foe: 'omega', team: 3, foes: 3 },
-  rush: { name: 'Maratona de chefes', text: 'Todos os chefes em sequência com uma só equipe. A vida passa de uma luta para a outra, com um breve descanso.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
+  rush: { name: 'Maratona de chefes', text: 'Todos os chefes em sequência com uma só equipe. A vida e o frasco passam de uma luta para a outra, sem descanso.', art: 'mikhail', foe: 'trovao', team: 3, foes: 'all' },
   ritual: { name: 'O Ritual de Ouroboros', text: 'O Ômega chama alguma coisa no alto de uma torre no céu. Vença antes que o ritual termine.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   shadow: { name: 'O Inimigo Sombrio', text: 'Mamon espera num cume do reino das trevas, e alguém espera atrás dele.', art: 'mikhail', foe: 'mamonfury', team: 3, foes: ['mamonfury'] },
   hades: { name: 'Garras de Hades', text: 'Quatro correntes prendem um gigante à margem do Styx, e Cronos espera numa cidade em chamas.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },

@@ -5,7 +5,7 @@ import { Haunt, rattle } from './haunt.js'; import { Unbound } from './x09.js'; 
 const T = () => TUNE.prison, COLD = '#cfe0ff', SHADE = '#0d0a12', DUST = '#4a443e', [HALL, LAIR] = ROOMS, NAME = { sun: 'o sol', moon: 'a lua', eye: 'o olho' }, COUNT = ['', 'Um traço', 'Dois traços', 'Três traços'];
 export class Descend extends Haunt {
   constructor(g, leg) {
-    super(g); this.leg = leg; this.solo = true; this.staged = true; this.state = 'run'; this.label = 'Volta 1 de 7'; this.text = ''; this.k = 0; this.t = 0; this.off = 0; this.still = 9; this.fear = 0; this.beat_ = 4; this.drip = 1; this.lesson = null;
+    super(g); this.leg = leg; this.solo = true; this.alone = true; this.staged = true; this.state = 'run'; this.label = 'Volta 1 de 7'; this.text = ''; this.k = 0; this.t = 0; this.off = 0; this.still = 9; this.fear = 0; this.beat_ = 4; this.drip = 1; this.lesson = null;
     const N = ['sun', 'moon', 'eye'].sort(() => Math.random() - .5); this.order = N; g.arena.tally(Object.fromEntries(N.map((s, i) => [s, i + 1]))); this.pulled = []; this.bolts = [1, 0, 0]; this.maiden = 0; this.crank = 0; this.rushIn = 7; this.tr = g.arena.track; this.place(leg?.at || 0);
   }
   /** where he starts: 0 the top, or the angle of a checkpoint with everything above it already done */

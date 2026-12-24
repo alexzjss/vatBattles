@@ -32,6 +32,14 @@ function chartOf() {
   for (let j = 0; j < TALL; j++) for (let i = 0; i < SIZE; i++) { const wx = (i + .5) * m - HALF, wz = (j + .5) * m - HALF, h = ground(wx, wz), s = ground(wx - 5, wz - 5) - h, k = cold(wx, wz), w = wood(wx, wz), r = road(wx, wz); let v = [196, 178, 146]; const mix = (c, a) => { v = v.map((q, n) => q + (c[n] - q) * a); }; if (w > .25) mix([112, 122, 92], Math.min(.75, w)); mix([232, 234, 238], k * .85); if (h > 60) mix([226, 220, 214], Math.min(.6, (h - 60) / 80)); mix(s > 0 ? [60, 46, 50] : [250, 242, 226], Math.min(.55, Math.abs(s) * .11)); if (h % 12 < 1.0) mix([110, 88, 78], .35); if (h < 0) mix([70, 62, 84], Math.min(1, -h / 14)); if (wet(wx, wz) > 0 && h < WATER + .4) mix([92, 138, 170], .9); if (beyond(wx, wz) > -6) mix([128, 74, 190], beyond(wx, wz) < 8 ? .95 : .45); if (r.d < 3.4) mix([120, 74, 48], .8); const n = (j * SIZE + i) * 4; D[n] = v[0]; D[n + 1] = v[1]; D[n + 2] = v[2]; D[n + 3] = 255; }
   x.putImageData(I, 0, 0); return c;
 }
+/** the flask beside the hero's ribbons: of the open world, and of every other battle (combat/trio.js) */
+export function paintVial(flask, n, dev) {
+  build(); const k = [flask, n, dev].join(); if (vial.dataset.shown === k) return; vial.dataset.shown = k;
+  const q = c => vial.querySelector(c); vial.classList.toggle('empty', !flask); vial.setAttribute('aria-label', `Frasco: ${flask} de ${n}`); q('b').textContent = flask;
+  q('.liq').style.transform = `translateY(${(flask ? (1 - flask / n) * 80 : 90).toFixed(1)}px)`;
+  q('.marks').innerHTML = Array.from({ length: n - 1 }, (_, i) => { const y = (106 - (i + 1) * 80 / n).toFixed(1); return `<path d="M5 ${y}h9M26 ${y}h9"/>`; }).join('');
+  paintKbd(q('kbd'), LABELS[dev].flask, dev);
+}
 export class Panel {
   constructor(task) { build(); this.T = task; this.g = task.g; this.at = null; this.who = task.g.player.id; this.feed = []; hud.hidden = false; document.body.classList.add('wild'); }
   // ---- opening and closing ----
@@ -171,10 +179,7 @@ export class Panel {
   hud(dt) {
     const S = load(), T = this.T, dev = this.g.hud.dev, k = [S.souls, S.flask, S.flasks, T.gainT > 0 ? T.gain : 0, dev].join(); if (T.gainT > 0 && (T.gainT -= dt) <= 0) T.gain = 0; if (k === this.hk) return; this.hk = k;
     purse.children[0].textContent = T.gain ? `+${T.gain}` : ''; purse.children[1].textContent = S.souls;
-    const q = c => vial.querySelector(c), n = S.flasks; vial.classList.toggle('empty', !S.flask); vial.setAttribute('aria-label', `Frasco: ${S.flask} de ${n}`); q('b').textContent = S.flask;
-    q('.liq').style.transform = `translateY(${(S.flask ? (1 - S.flask / n) * 80 : 90).toFixed(1)}px)`;
-    q('.marks').innerHTML = Array.from({ length: n - 1 }, (_, i) => { const y = (106 - (i + 1) * 80 / n).toFixed(1); return `<path d="M5 ${y}h9M26 ${y}h9"/>`; }).join('');
-    paintKbd(q('kbd'), LABELS[dev].flask, dev);
+    paintVial(S.flask, S.flasks, dev);
   }
   dispose() { this.close(); hud.hidden = true; hud.lastChild.innerHTML = ''; document.body.classList.remove('wild'); }
 }

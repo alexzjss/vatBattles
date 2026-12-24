@@ -63,7 +63,7 @@ export class HudsonWoods extends Hunt {
   /** beaten, it drags itself home. It will heal there unless the nest is closed */
   won() {
     const g = this.g, B = this.B; if (this.mode !== 'fight') return; this.mode = 'seal'; B.dead = false; B.execReady = false; this.away(); B.fig.group.visible = false; this.boss_ = 0; this.solo = true; g.audio.music(1);
-    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); g.player.hp = Math.min(g.player.maxHp, g.player.hp + 30); this.nextCall = 6; this.label = 'Sal'; this.k = 0; this.text = '0 de 4'; this.lines([['', 'Voltou para o ninho. Ao amanhecer vai estar inteiro de novo.', 2.6], ['', 'Sal em volta de tudo. Depois o selo.', 2.4]]);
+    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); this.nextCall = 6; this.label = 'Sal'; this.k = 0; this.text = '0 de 4'; this.lines([['', 'Voltou para o ninho. Ao amanhecer vai estar inteiro de novo.', 2.6], ['', 'Sal em volta de tudo. Depois o selo.', 2.4]]);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .8, at = NEST.clone().add(V(Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5)); const s = this.spot({ at, r: 1.3, h: 1.3, label: 'Jogar sal', go: () => { this.spots.splice(this.spots.indexOf(s), 1); this.pour(at, a); } }); }
   }
   pour(at, a) {

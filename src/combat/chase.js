@@ -5,7 +5,7 @@ const T = () => TUNE.chase, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff',
 /** how far down the course, in metres of z, the hero has to be for each thing he does: [z, shots] */
 const script = () => [[ROOFS[1].z0 - 2, 'g'], [ROOFS[3].z0 - 2, 'gg'], [ROOFS[4].z0 - 3, 'r'], [ROOFS[6].z0 - 2, 'gr'], [ROOFS[7].z0 - 6, 'rr'], [ROOFS[8].z0 - 3, 'ggg']];
 export class Chase {
-  constructor(g, leg) { this.g = g; this.label = 'O Atirador'; this.from = leg?.from || ''; this.k = 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.built = false; this.orb = [0, 0]; this.pace = T().pace; this.shots = []; this.queue = []; this.turned = 0; this.falls = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = null; g.arena.setPhase(0, true); g.arena.follow(0); }
+  constructor(g, leg) { this.g = g; this.label = 'O Atirador'; this.alone = true; this.from = leg?.from || ''; this.k = 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.built = false; this.orb = [0, 0]; this.pace = T().pace; this.shots = []; this.queue = []; this.turned = 0; this.falls = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = null; g.arena.setPhase(0, true); g.arena.follow(0); }
   get foes() { return this.sq?.live || []; }
   get solo() { return !this.sq?.live.length; }
   get staged() { return true; }

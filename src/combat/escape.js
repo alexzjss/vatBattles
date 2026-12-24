@@ -6,7 +6,7 @@ const T = () => TUNE.escape, BLOOD = PAL.azazel, RED = '#ff2a3c', JUMPS = ['hop'
 export const BARS = [[4.6, 1], [7.4, -1], [9.9, 1], [10.35, -1], [12.4, -1], [14.5, 1], [16.4, -1], [16.8, 1], [18.4, 1]];
 export class Escape {
   constructor(g, leg) {
-    this.g = g; this.leg = leg; this.solo = true; this.label = 'Fuga'; this.k = 0; this.state = 'run'; this.pace = T().pace; this.t = 0; this.c = .1 - 9 / M; this.next_ = 2.2; this.done = {}; this.lift = []; this.bars = BARS.map(([a, s]) => ({ a, s })); this.k_ = 0; this.stones = 0; this.hurtT = 0; this.lesson = ['Soterrado', 'Continue correndo. Esquive para saltar os vãos, fique fora dos círculos e siga pelo lado livre quando o sangue fechar o outro.'];
+    this.g = g; this.leg = leg; this.solo = true; this.alone = true; this.label = 'Fuga'; this.k = 0; this.state = 'run'; this.pace = T().pace; this.t = 0; this.c = .1 - 9 / M; this.next_ = 2.2; this.done = {}; this.lift = []; this.bars = BARS.map(([a, s]) => ({ a, s })); this.k_ = 0; this.stones = 0; this.hurtT = 0; this.lesson = ['Soterrado', 'Continue correndo. Esquive para saltar os vãos, fique fora dos círculos e siga pelo lado livre quando o sangue fechar o outro.'];
     const B = g.boss, P = g.player; B.gone = true; B.inv = true; B.seize('scene'); g.lock = false; this.tr = g.arena.track; this.tr.reset(); P.alt = 0; this.tr.at(.1, M, P.pos); const d = this.tr.dir(); P.yaw = Math.atan2(d.x, d.z); g.camYaw = P.yaw;
   }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -55,7 +55,7 @@ export class Escape {
 }
 /** The bunker. He stumbles out of the portal, something follows him, and the vault door ends it. */
 export class Refuge {
-  constructor(g) { this.g = g; this.solo = true; this.hush = true; this.t = 0; this.done = {}; this.staged = true; this.et = 0; const B = g.boss, P = g.player; B.gone = true; B.seize('scene'); this.z = -26; P.pos.set(0, 0, this.z); P.yaw = 0; const m = this.gate = g.arena.portal ||= (() => { const o = new THREE.Mesh(new THREE.CircleGeometry(3.6, 44), portalM()); o.position.set(0, 4.1, -27.5); g.arena.scene.add(o); return o; })(); m.visible = true; m.scale.setScalar(1); g.arena.vault(0); }
+  constructor(g) { this.g = g; this.solo = true; this.hush = true; this.alone = true; this.t = 0; this.done = {}; this.staged = true; this.et = 0; const B = g.boss, P = g.player; B.gone = true; B.seize('scene'); this.z = -26; P.pos.set(0, 0, this.z); P.yaw = 0; const m = this.gate = g.arena.portal ||= (() => { const o = new THREE.Mesh(new THREE.CircleGeometry(3.6, 44), portalM()); o.position.set(0, 4.1, -27.5); g.arena.scene.add(o); return o; })(); m.visible = true; m.scale.setScalar(1); g.arena.vault(0); }
   once(k, at, fn) { if (this.t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   step(dt) {
     const g = this.g, P = g.player, B = g.boss, t = this.t += dt, f = g.fx; B.gone = true; B.pos.set(0, 0, 9); if (g.over) { this.place(); return; } const z = t < 2.1 ? lerp(-26, -12.5, t / 2.1) : lerp(-12.5, -11, smooth(2.1, 2.7, t)); P.vel.set(0, 0, t < 2.1 ? 6.2 : 1.5 * (1 - smooth(2.1, 2.7, t))); this.z = z; if (P.st !== 'move' && P.st !== 'win') P.toMove(); P.yaw = t < 2.7 ? 0 : lerp(0, Math.PI, smooth(2.7, 3.1, t)); this.place();

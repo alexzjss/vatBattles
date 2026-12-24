@@ -46,7 +46,7 @@ export class Assault {
     if (!this.queue.length && !S.live.length && S.all.every(B => B.dead || B.out)) { if (this.wave === WAVES.length - 1) { if ((this.rest += dt) > .6) this.clear(); } else if ((this.rest += dt) > 1.8) this.next_(); }
   }
   /** the next wave: a breath, some health back, and a place to start again from */
-  next_() { const g = this.g, P = g.player; this.wave++; this.rest = 0; this.gap = 1.6; this.queue = [...WAVES[this.wave].list]; P.hp = Math.min(100, P.hp + 25); g.mark = { boss: 'akademia', arena: 'akademia', task: Assault, wave: this.wave, bout: g.bout, retry: `Tentar de novo a partir ${WAVES[this.wave].name}` }; this.announce(); g.audio.sting('phase'); if (this.wave === 2) { g.arena.setPhase(1); g.shake(.4); } }
+  next_() { const g = this.g, P = g.player; this.wave++; this.rest = 0; this.gap = 1.6; this.queue = [...WAVES[this.wave].list]; g.mark = { boss: 'akademia', arena: 'akademia', task: Assault, wave: this.wave, bout: g.bout, retry: `Tentar de novo a partir ${WAVES[this.wave].name}` }; this.announce(); g.audio.sting('phase'); if (this.wave === 2) { g.arena.setPhase(1); g.shake(.4); } }
   down(B) { this.killed++; this.gap = Math.max(this.gap, .9); this.tell(); if (B.id === 'cultist') this.g.fx.puff(B.pos.clone().setY(1), '#0d1a14', 10, 1.2, 2, .8); }
   hit() { } won() { }
   sweep(P, dmg, post, heavy, range) { this.sq?.sweep(P, dmg, post, heavy, range); }
