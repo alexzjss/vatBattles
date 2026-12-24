@@ -160,6 +160,8 @@ export const LOCAIS = [
     ['N-22', 'Base da expedição dos dragões', 'O acampamento de Kian.', 0, 71, 13, 1],
     ['N-23', 'Saint Mundus', 'Uma cidade em preto e branco, de sol sem cor e sino dobrando.', 0, 89, 19, 1],
     ['N-24', 'Battoran', 'A cidade subterrânea de Salazar, em andares, fria e vazia.', 0, 72, 93, 1],
+    ['N-25', 'Castelo do Sol Primordial', 'Um mestre de cabelos brancos espera no topo.', 0, 58, 8, 1],
+    ['N-26', 'Vale do Amanhecer', 'Onde o Yaksha do Sol cresceu. Demônios não entram.', 0, 63, 17, 1],
   ]),
 ];
 
