@@ -3,10 +3,10 @@
 export const PLACES = { kb: 3, pad: 2 };
 const DEF = {
   kb: {
-    goU: ['KeyW', 'ArrowUp'], goD: ['KeyS', 'ArrowDown'], goL: ['KeyA', 'ArrowLeft'], goR: ['KeyD', 'ArrowRight'], light: ['Mouse0', 'KeyJ'], heavy: ['KeyE', 'KeyK', 'Mouse1'], parry: ['Mouse2', 'KeyF', 'KeyL'], dodge: ['Space', 'ShiftLeft'], skill: ['KeyQ', 'KeyI'], slot0: ['Digit1'], slot1: ['Digit2'], slot2: ['Digit3'],
+    goU: ['KeyW', 'ArrowUp'], goD: ['KeyS', 'ArrowDown'], goL: ['KeyA', 'ArrowLeft'], goR: ['KeyD', 'ArrowRight'], jump: ['Space'], sprint: ['ShiftLeft'], light: ['Mouse0', 'KeyJ'], heavy: ['KeyE', 'KeyK', 'Mouse1'], parry: ['Mouse2', 'KeyL'], dodge: ['KeyF'], skill: ['KeyQ', 'KeyI'], slot0: ['Digit1'], slot1: ['Digit2'], slot2: ['Digit3'],
     aim: ['KeyZ'], grab: ['KeyG'], charge: ['KeyR'], ult: ['KeyV'], awaken: ['KeyT'], assist0: ['KeyC'], assist1: ['KeyX'], lock: ['Tab'], pause: ['KeyP'], flask: ['KeyH'], map: ['KeyM'],
   },
-  pad: { light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
+  pad: { jump: [10], sprint: [], light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
 };
 /** menus always answer to these, whatever the fight uses. tab: difficulty, next hero */
 export const MENU_KEY = { Enter: ['confirm'], Space: ['confirm'], Escape: ['back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], KeyQ: ['tab'], Delete: ['clear'] };
@@ -15,7 +15,10 @@ export const MENU_PAD = { 0: 'confirm', 1: 'back', 2: 'clear', 5: 'tab', 12: 'up
 const TAKEN = /^(Escape|F5|F11|F12|Meta.*|ContextMenu|PrintScreen)$/, KEY = 'vat-binds', copy = o => JSON.parse(JSON.stringify(o));
 const valid = { kb: c => typeof c === 'string' && /^\w{1,24}$/.test(c) && !TAKEN.test(c), pad: b => Number.isInteger(b) && b >= 0 && b < 20 };
 /** kb, pad: action -> its places, null for an empty one. kbOf: code -> action */
-export const BINDS = { kb: {}, pad: {}, kbOf: {} };
+export const BINDS = { kb: {}, pad: {}, kbOf: {}, roam: false };
+/** Jumping and running belong to the open world. Anywhere else their keys dodge, as they always did */
+export const acting = a => !BINDS.roam && (a === 'jump' || a === 'sprint') ? 'dodge' : a;
+export function setRoam(v) { if (BINDS.roam !== !!v) { BINDS.roam = !!v; refresh(); } }
 /** actions on a gamepad button. Two only when the rifle's sight shares one, and only while a rifle is carried does the sight win */
 export const pads = i => Object.keys(BINDS.pad).filter(a => BINDS.pad[a].includes(i));
 
@@ -29,14 +32,17 @@ export const nameOf = (v, dev) => v == null ? '' : dev === 'kb' ? keyName(v) : p
 
 const MENU = { xbox: { confirm: 'A', back: 'B', tab: 'RB', clear: 'X', move: 'LS', look: 'RS' }, ps: { confirm: '✕', back: '○', tab: 'R1', clear: '□', move: 'LS', look: 'RS' }, kb: { confirm: 'Enter', back: 'Esc', tab: 'Q', clear: 'Del', look: 'Mouse' } };
 /** what every hint on screen says, by device. Rewritten in place whenever a binding changes */
-export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { slots: 'Skills', aim: 'Aim', light: 'Light', heavy: 'Heavy', dodge: 'Dodge', parry: 'Parry', skill: 'Special', lock: 'Lock', pause: 'Pause', move: 'Stick', look: 'Drag', confirm: '', back: '', tab: '', clear: '', charge: 'Charge', grab: 'Grab', ult: 'Ultimate', awaken: 'Awaken', assist0: '1', assist1: '2', flask: 'Flask', map: 'Map' } };
+export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { jump: 'Jump', sprint: 'Run', slots: 'Skills', aim: 'Aim', light: 'Light', heavy: 'Heavy', dodge: 'Dodge', parry: 'Parry', skill: 'Special', lock: 'Lock', pause: 'Pause', move: 'Stick', look: 'Drag', confirm: '', back: '', tab: '', clear: '', charge: 'Charge', grab: 'Grab', ult: 'Ultimate', awaken: 'Awaken', assist0: '1', assist1: '2', flask: 'Flask', map: 'Map' } };
 function refresh() {
   BINDS.kbOf = {}; for (const a in BINDS.kb) for (const c of BINDS.kb[a]) if (c) BINDS.kbOf[c] = a;
   for (const d of ['xbox', 'ps', 'kb']) { const B = BINDS[d === 'kb' ? 'kb' : 'pad'], L = LABELS[d]; Object.assign(L, MENU[d]); for (const a in B) L[a] = nameOf(B[a].find(v => v != null), d) || '–'; }
+  if (!BINDS.roam) for (const d of ['xbox', 'ps', 'kb']) LABELS[d].dodge = LABELS[d].jump;
   const k = LABELS.kb, dirs = [k.goU, k.goL, k.goD, k.goR]; k.move = dirs.join(dirs.every(s => s.length === 1) ? '' : ' '); k.slots = [k.slot0, k.slot1, k.slot2].join(' '); if (k.pause === '–') k.pause = 'Esc'; for (const d of ['xbox', 'ps']) { const L = LABELS[d]; L.slots = `${L.skill} + ${L.light} ${L.heavy} ${L.parry}`; }
 }
 /** the player's layout over the defaults. Anything odd in storage is dropped */
 function load(saved) {
+  if (saved?.kb && !saved.kb.jump) { // saved before jumping existed: space and shift leave the dodge, F leaves the parry
+    const kb = saved.kb, d = (kb.dodge || []).filter(v => v && v !== 'Space' && v !== 'ShiftLeft'); kb.dodge = d.length ? d : null; if (!kb.dodge) delete kb.dodge; if (kb.parry) kb.parry = kb.parry.map(v => v === 'KeyF' ? null : v); }
   for (const s of ['kb', 'pad']) { const own = saved?.[s] || {}, used = new Set(); BINDS[s] = {}; for (const a in DEF[s]) { const L = Array.isArray(own[a]) ? own[a] : DEF[s][a]; BINDS[s][a] = Array.from({ length: PLACES[s] }, (_, i) => { const v = L[i]; if (!valid[s](v) || s === 'kb' && used.has(v)) return null; used.add(v); return v; }); } }
   refresh();
 }

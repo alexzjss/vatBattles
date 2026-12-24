@@ -21,8 +21,10 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Mover / câmera | LS / RS | LS / RS | WASD / mouse |
 | Golpe leve | X | □ | Botão esquerdo ou J |
 | Golpe pesado, executar (segure: 3 níveis) | Y | △ | E ou K |
-| Parry | B ou LB | ○ ou L1 | Botão direito, F ou L |
-| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | Espaço ou Shift |
+| Parry | B ou LB | ○ ou L1 | Botão direito ou L |
+| Esquiva; duas vezes, avanço (gastam estamina) | A | ✕ | F (fora do mundo aberto, também Espaço e Shift) |
+| Pular (só no mundo aberto) | L3 | L3 | Espaço |
+| Correr mais rápido, segurando (só no mundo aberto) | segure A | segure ✕ | Shift |
 | Skills equipadas 1, 2 e 3 | segure RB + X, Y ou B | segure R1 + □, △ ou ○ | 1, 2, 3 |
 | Mirar com o rifle, a corda ou a picareta, só Mikhail (segure ou toque); golpe leve usa, golpe pesado troca | LB | L1 | Z |
 | Agarrão | RT | R2 | G |
@@ -48,6 +50,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Arrastar na metade esquerda | Mover (o joystick nasce onde o dedo toca) |
 | Arrastar em qualquer outro espaço livre | Girar a câmera |
 | Light, Heavy, Parry, Dodge | Ações de combate; segure Heavy para carregar |
+| Jump; segurar Dodge (só no mundo aberto) | Pular; correr mais rápido |
 | Charge (segure), Grab | Carregar aura e agarrar |
 | Ícones de skill e rifle (só Mikhail) | Usam as skills equipadas. Arraste o dedo a partir do rifle para mover a mira e toque em Light para atirar |
 | Ultimate, Transform, Partner 1 e 2 | Supremo, transformação (Shinkai e Mikhail) e parceiros |
@@ -715,6 +718,8 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 
 **Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
 
+**Andar.** Espaço pula (passa por cercas e muretas), Shift segurado corre mais rápido (dentro de um combate, gasta estamina) e F esquiva.
+
 **Crescer.** Almas compram níveis (Strength, Vigor, Agility, Spirit); pontos encontrados pelo mundo abrem a árvore de habilidades de cada um; a forja melhora qualquer arma e cria duas (Lança de Geada, Machado de Chifre); relíquias aumentam a vida. As armas deste modo só valem nele.
 
 | Lugar | O que se faz |
@@ -722,7 +727,7 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 | Fazenda Snape | Casas abandonadas e sombras. Remexer os túmulos até achar o túnel, onde está a Espada de Osso. O celeiro abre para outro mundo, com a casa ao fundo; a porta expulsa os três e o fogo começa no centro da vila. Tocar nele leva ao Hollow, a dimensão roxa, e à plataforma de **Satã** |
 | Castelo Salazar | O pátio tem três mecanismos que obedecem a uma ordem (as notas dizem qual) e um elevador sem energia. Por enquanto termina aí |
 | Cidade na neve | Inimigos de gelo e quatro braseiros para acender; o Cavaleiro Congelado anda por perto |
-| Cidade murada | Um dos três fica preso lá dentro e os outros dois são jogados em pontos ao acaso. Achar um ao outro, erguer o portão juntos, soltar quem ficou e enfrentar **Mamon** na praça |
+| Cidade murada | **Bloqueada por enquanto.** Uma cidade de fronteira abandonada: rua de lama, casas de madeira escura, uma casa alta e clara no fundo e uma roda de ferro quebrada, vista pelas grades do portão. A história já escrita (um fica preso, dois são jogados longe, **Mamon**) volta com `CITY_LOCKED = false` em `src/world/wild/walled.js` |
 | A Árvore | Vista de toda parte; dá para andar pelas ruínas em volta, mas o portão ainda não abre |
 
 Há dia, noite e clima (à noite aparecem mais sombras), segredos fora do caminho e três chefes errantes: Gravekeeper, Frozen Knight e Antlered One, este só à noite.
