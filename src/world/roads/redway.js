@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/
 import { walk, along, deck, START, END } from '../walk.js'; import { RedColiseum, coliseum, ground, dune, relic, SAND2, STONE, DARK, PALE, BONE, IRON, GILT } from '../redwaste.js'; import { lance, burn, LANCE } from '../lance.js';
 import { box, bit, cyl, ball, cone, bar, pools, stones } from '../kit.js'; import { M4 } from '../arena.js'; import { lights } from '../../vfx/vfx.js'; import { V, clamp, lerp, smooth, rand, TAU } from '../../core/math.js';
 /** the bridge over the chasm runs between these, the top of the hill, and where the coliseum stands */
-const SPAN = 13, TOP = 8, RING = { z: -104, r: 29 };
+const SPAN = 13, TOP = 8, RING = { z: -108, r: 32 };
 const climb = z => TOP * smooth(-15, -40, z);
 const meander = z => 3.6 * Math.sin((z - 14) * .075) * smooth(SPAN, SPAN + 9, Math.abs(z));
 /** the gates of the bridge, and what rings in each: the notes it gives, low to high */

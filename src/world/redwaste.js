@@ -32,11 +32,11 @@ export function coliseum(cx, cz, r, seed = 5, gap = () => false, y = 0) {
 export const relic = (x, y, z, s, tilt, ry) => [box(.09 * s, 2.0 * s, .09 * s, 0, .9 * s, 0, IRON, 4), box(.5 * s, .09 * s, .1 * s, 0, 1.6 * s, 0, GILT, 4), box(.13 * s, .3 * s, .13 * s, 0, 2.0 * s, 0, DARK, 2)].map(g => g.applyMatrix4(M4(x, y - .2, z, ry, tilt, tilt * .6)));
 export class RedColiseum extends Arena {
   build(scene) {
-    this.R = 18; this.camR = 23; this.dust = '#c8705a'; const mat = this.mat = celEnv(), R = rng(83), add = (m, sh = true) => { if (Array.isArray(m)) m = new THREE.Mesh(mergeGeometries(m), mat); if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
-    add(ground(mat, -90, 90, -90, 90, (x, z) => { const d = Math.hypot(x, z); return Math.max(0, Math.min(1, (d - 37) / 18)) * dune(x, z) - .001; }, 120, 120));
-    add(coliseum(0, 0, 29, 5));
-    add(Array.from({ length: 70 }, () => { const a = R() * TAU, d = 19 + R() * 5; return relic(Math.sin(a) * d, 0, Math.cos(a) * d, .7 + R() * .7, (R() - .5) * .9, R() * TAU); }).flat());
-    this.rub = stones(R, 160, DARK, mat, () => { const a = R() * TAU, d = 18.4 + R() * 6; return [Math.sin(a) * d, .08, Math.cos(a) * d, .1 + R() * R() * .7]; }).map(m => add(m)); this.rub.forEach(m => m.userData.s = []);
+    this.R = 21; this.camR = this.far = 27; /* far: past the usual camera limit, the sand is wider than most */ this.dust = '#c8705a'; const mat = this.mat = celEnv(), R = rng(83), add = (m, sh = true) => { if (Array.isArray(m)) m = new THREE.Mesh(mergeGeometries(m), mat); if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
+    add(ground(mat, -90, 90, -90, 90, (x, z) => { const d = Math.hypot(x, z); return Math.max(0, Math.min(1, (d - 40) / 18)) * dune(x, z) - .001; }, 120, 120));
+    add(coliseum(0, 0, 32, 5));
+    add(Array.from({ length: 70 }, () => { const a = R() * TAU, d = 22 + R() * 5; return relic(Math.sin(a) * d, 0, Math.cos(a) * d, .7 + R() * .7, (R() - .5) * .9, R() * TAU); }).flat());
+    this.rub = stones(R, 160, DARK, mat, () => { const a = R() * TAU, d = 21.4 + R() * 6; return [Math.sin(a) * d, .08, Math.cos(a) * d, .1 + R() * R() * .7]; }).map(m => add(m)); this.rub.forEach(m => m.userData.s = []);
     this.standLance(mat, add); this.sky(); this.embers(); this.smoke(); Object.assign(this, { phase: 0, t: 0, floatK: 0, debris: [], tw: [] });
   }
   /** the pieces of this place that the fight uses, carried to another stage in a duel */
@@ -50,7 +50,7 @@ export class RedColiseum extends Arena {
   }
   /** the lance, planted at the edge of the sand where it can be run to. carry(): a smaller copy for the hand that takes it */
   standLance(mat, add) {
-    const foot = this.foot = V(-11.5, 0, -11.5), lean = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.16, 0, .14)), up = V(0, 1, 0).applyQuaternion(lean), geo = mergeGeometries(lance()), L = this.lance = add(new THREE.Mesh(geo, mat)); L.position.copy(foot).addScaledVector(up, -.5); L.quaternion.copy(lean);
+    const foot = this.foot = V(-13.5, 0, -13.5), lean = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.16, 0, .14)), up = V(0, 1, 0).applyQuaternion(lean), geo = mergeGeometries(lance()), L = this.lance = add(new THREE.Mesh(geo, mat)); L.position.copy(foot).addScaledVector(up, -.5); L.quaternion.copy(lean);
     this.lanceAt = k => L.position.clone().addScaledVector(up, LANCE * k); this.carry = () => { const h = new THREE.Mesh(geo, mat); h.scale.setScalar(.55); h.frustumCulled = false; return h; };
     add(Array.from({ length: 9 }, (_, i) => bit(new THREE.IcosahedronGeometry(.45, 0), i % 2 ? '#4a2024' : '#5a2a2a', 2, foot.x + Math.sin(i * 2.4) * .8, .1, foot.z + Math.cos(i * 2.4) * .8, i, i * 2, 0)));
     const m = this.mark = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.1, 40).rotateX(-Math.PI / 2).translate(foot.x, .08, foot.z), new THREE.MeshBasicMaterial({ color: '#ffb040', transparent: true, opacity: .8, depthWrite: false })); m.visible = false; this.scene.add(m);
