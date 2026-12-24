@@ -9,7 +9,7 @@ const open = async (w, h, q) => { await p.setViewportSize({ width: w, height: h 
 const save = (file, url) => writeFileSync(root + file, Buffer.from(url.split(',')[1], 'base64'));
 for (const id of ids) {
   // the whole figure, cut out: the same instant on two backgrounds, with and without him
-  const tall = id === 'john' ? 'd=5.0&y=1.05' : 'd=4.6&y=.96';
+  const tall = id === 'john' ? 'd=5.6&y=1.00' : 'd=4.6&y=.96';
   await open(864, 1152, `items=${id}:ease:18&${tall}&fov=26&up=.22&bg=%23000000`);
   const [{ x, y }] = await p.evaluate(() => window.headAt());
   save(`fighters/${id}/splash.webp`, await p.evaluate(async () => {
