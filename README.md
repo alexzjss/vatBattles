@@ -734,9 +734,19 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 | Cidade murada | **Bloqueada por enquanto.** Uma cidade de fronteira abandonada: rua de lama, casas de madeira escura, uma casa alta e clara no fundo e uma roda de ferro quebrada, vista pelas grades do portão. A história já escrita (um fica preso, dois são jogados longe, **Mamon**) volta com `CITY_LOCKED = false` em `src/world/wild/walled.js` |
 | A Árvore | Vista de toda parte; dá para andar pelas ruínas em volta, mas o portão ainda não abre |
 
+**O sul.** Atrás do acampamento, uma trilha desce a montanha para o lado oposto ao resto do mapa. A barreira roxa e as ravinas fecham as bordas.
+
+| Lugar | O que se faz |
+| --- | --- |
+| Torre do Feiticeiro | A torre gigante. O mercador na porta compra e vende materiais, armas, relíquias e sementes douradas |
+| Floresta dos Caçadores | Acampamentos, torres de vigia e armadilhas. No meio, numa clareira, a árvore velha com a marca de um corte no tronco |
+| Pedra Azul | O pedestal cercado de pedras. Tocar na luz leva ao **Castelo Infinito**: demônios desde a primeira sala e o Senhor do Castelo no fim |
+| Ravinas | Rachaduras na rocha, com uma única ponte de pedra |
+| Barreira roxa | Uma parede de energia de distorção no ar, a sudoeste. Ninguém passa |
+
 Há dia, noite e clima (à noite aparecem mais sombras), segredos fora do caminho e três chefes errantes: Gravekeeper, Frozen Knight e Antlered One, este só à noite.
 
-`play.html?wild=1` vai direto; `wild=farm`, `castle`, `snow`, `city`, `tree`, `sata` ou `mamonwild` começa em cada lugar, com `hero=thomas` e `reset=1`. O modo está em `src/combat/wild/` (regras, chefes, progresso), `src/world/wild/` (terreno e lugares) e `src/ui/wild.js` (telas).
+`play.html?wild=1` vai direto; `wild=farm`, `castle`, `snow`, `city`, `tree`, `tower`, `hunt`, `shrine`, `infinity`, `sata` ou `mamonwild` começa em cada lugar, com `hero=thomas` e `reset=1`. O modo está em `src/combat/wild/` (regras, chefes, progresso), `src/world/wild/` (terreno e lugares) e `src/ui/wild.js` (telas).
 
 ## Estrutura
 

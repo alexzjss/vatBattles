@@ -1,6 +1,6 @@
 // How the three grow in the open world: attributes bought with souls, a tree of nodes bought with points, weapons made better or made from nothing at the forge, relics that everybody feels.
 // Nothing here reaches the other modes: the numbers go through BOON (combat/gear.js), which the task fills in while it runs and empties when it ends.
-import { BOON, GEAR, ITEMS, loadout } from '../gear.js'; import { load, save, TEAM } from './save.js';
+import { BOON, GEAR, ITEMS, loadout, equip } from '../gear.js'; import { load, save, TEAM } from './save.js';
 export const ATTR = {
   power: { name: 'Strength', text: 'Every blow hits 4% harder and wears the guard down faster.' },
   vigor: { name: 'Vigor', text: '7% more health.' },
@@ -42,6 +42,19 @@ const pay = c => { const S = load(); for (const k in c) if (k === 'souls') S.sou
 export const price = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'souls' ? 'souls' : MATS[k]} (${k === 'souls' ? load().souls : load().mats[k]})`).join(', ');
 export function temper(k) { const c = step(k); if (!c || !afford(c)) return false; pay(c); load().plus[k] = plus(k) + 1; save(); return true; }
 export function make(k) { if (load().items.includes(k) || !afford(MAKE[k])) return false; pay(MAKE[k]); load().items.push(k); save(); return true; }
+// ---- the keeper of the tower: he buys and sells ----
+export const PRICE = { steel: 60, bone: 80, frost: 150, horn: 190, amber: 340 };
+export const worth = k => Math.round(PRICE[k] / 3);
+export function buyMat(k) { const S = load(); if (S.souls < PRICE[k]) return false; S.souls -= PRICE[k]; S.mats[k]++; save(); return true; }
+export function sellMat(k) { const S = load(); if (!S.mats[k]) return false; S.mats[k]--; S.souls += worth(k); save(); return true; }
+/** weapons he will sell ready made, and take back */
+export const STOCK = { geada: 1600, chifre: 2100 };
+export function buyWeapon(k) { const S = load(); if (S.items.includes(k) || S.souls < STOCK[k]) return false; S.souls -= STOCK[k]; S.items.push(k); save(); return true; }
+export function sellWeapon(k) { const S = load(); if (!S.items.includes(k)) return false; for (const id of TEAM) if (loadout(id).weapon === k) equip(id, 'weapon', 0, GEAR[id].start.weapon); S.items.splice(S.items.indexOf(k), 1); S.souls += Math.round(STOCK[k] / 3); save(); return true; }
+export const WARES = { 'Sorcerer\'s ward': 900, 'Charm of the hunt': 650 };
+export function buyRelic(k) { const S = load(); if (S.relics.includes(k) || S.souls < WARES[k]) return false; S.souls -= WARES[k]; S.relics.push(k); save(); return true; }
+export const seedPrice = () => [800, 1600][load().flags.seeds || 0];
+export function buySeed() { const S = load(), c = seedPrice(); if (!c || S.souls < c) return false; S.souls -= c; S.flags.seeds = (S.flags.seeds || 0) + 1; S.flasks++; S.flask++; save(); return true; }
 export const weaponName = k => ITEMS[k].name + (plus(k) ? ' +' + plus(k) : '');
 
 // ---- what the rest of the game feels of it ----
