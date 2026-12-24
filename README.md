@@ -559,12 +559,22 @@ Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadaman
 
 ### Tournament of the Coliseum
 
-Batalha 20 (capítulo `coliseum`), em construção. Lutas curtas, um contra um, só com as mãos nuas dos dois lados. Hoje tem a primeira: **Ray Dux**, campeão do Vento, no primeiro dos cinco ringues. O capítulo da campanha só será ligado quando a batalha estiver completa; até lá, abre por `play.html?coliseum` e aparece no Duel.
+Batalha 20 (capítulo `coliseum`), em construção. Lutas curtas, um contra um, só com as mãos nuas dos dois lados, cada uma num dos cinco ringues, com juíza e plateia. O capítulo da campanha só será ligado quando a batalha estiver completa (falta Azrael); até lá, abre por `play.html?coliseum` e cada lutador aparece também no Duel.
 
+| Luta | Adversário | Como luta |
+|---|---|---|
+| 1 | Ray Dux, campeão do Vento | Palmas, chutes e uma rajada que volta se aparada; vermelhos: calcanhar em salto e ciclone |
+| 2 | Kung Lee, kung fu | Palmas, rasteira e chute da garça. **Ilusão:** atravessar um golpe dele com a esquiva o faz atacar a sombra, aberto |
+| 3 | Allan Vance, boxe | Sequências rápidas; o golpe no fígado é vermelho |
+| 4 | Connor, briga de rua | Soco pesado, cotovelo e joelho; cabeçada e investida são vermelhas |
+| 5 | Bowie Wick, dança | Chutes girando; rasteira e estrela são vermelhas |
+| 6 | Clint, o grandalhão | Lento e pesado, difícil de quebrar. **Abraço de urso:** aperte um ataque sem parar para sair |
+| 7 | Gracie, jiu-jitsu | Mergulho nas pernas e **chave de braço**: esquive, ou aperte um ataque sem parar |
+
+- **Entre as lutas:** a vida volta cheia e a aura acumulada passa para a próxima. Perder oferece recomeçar da luta perdida, ou do começo.
 - **Mãos nuas:** a arma equipada dá lugar ao estilo desarmado do herói. Ficam fora rifle, picareta, gancho, escudo, sal, Disparo Elétrico, Lâmina da Irmandade e a lâmina Azrael (na Forma Dourada o espaço 1 vira Caça-Relâmpago e o 2 mantém a carta equipada). O equipamento salvo não muda.
-- **Ray Dux:** sequências de palmas e chutes (douradas, apare; o último golpe abre a riposta), rajada de vento que volta se aparada, e dois golpes vermelhos: o calcanhar em salto e o ciclone.
 
-Código: `src/combat/coliseum.js` (a `task` `Bout`, golpes e números), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `colray` e `colref` (a juíza).
+Código: `src/combat/coliseum.js` (a `task` `Bout`, a ordem, o agarrão e a ilusão), `src/combat/coliseumFighters.js` (golpes e números dos seis), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `col*`. Testar uma luta: `FOE=colray FROM=colclint npm run test:duel`.
 
 ### The Buried Prison
 
