@@ -12,7 +12,7 @@ export const TUNE = {
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
   // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
   dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
-  player: { hp: 100, run: 6.1, accel: 16, hurtInv: .75, turn: 18 },
+  player: { hp: 100, run: 7.6, accel: 16, hurtInv: .75, turn: 18 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
@@ -44,7 +44,7 @@ export const TUNE = {
   // The House in Kansas. pace: how fast he walks through the wood, as a part of his run. look: seconds of the first view of the house.
   kansas: { pace: .62, look: 3.6 },
   // The walks before a battle. pace, look: as in Kansas. reach: metres from which a thing can be examined; leave: metres that close the card again; read: seconds it stays; skip: seconds the button is held to go straight to the fight.
-  walk: { pace: .62, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
+  walk: { pace: 1, look: 3.4, reach: 2.1, leave: 3.6, read: 14, skip: .9 },
   // The Shadow of Evil. echo: seconds until the ghost of a cut repeats it, its damage. roof: seconds between falling pieces by phase, warning, radius, damage. wall: how near the burning walls hurt, how often, how much. lane: the cuts in the dark.
   // light: driven against the burning walls. near: metres, need: seconds there, time: seconds it stays weak (no echoes, damage x frail), again: seconds before it can burn once more.
   shade: { hp: 7600, winAt: .03, steps: [.72, .40], postureDecay: 2.3, strikePosture: .46, rate: [1, 1.08, 1.16], gap: [[.55, .95], [.4, .7], [.25, .5]], brokenFor: 3.6, tell: .40, rift: { r: 2, delay: .7, dmg: 14 }, lane: { w: 1.5, delay: .86, dmg: 14 }, echo: { delay: .62, dmg: 9 }, roof: { every: [[5, 7], [3.6, 5.2], [2.4, 3.8]], delay: 1.15, r: 1.45, dmg: 13 }, wall: { near: .85, every: .75, dmg: 2 }, light: { near: 1.7, need: .45, time: 9, again: 7, frail: 1.3, posture: 16 } },
@@ -52,7 +52,16 @@ export const TUNE = {
   // dark: first and every = seconds until the lantern goes out, by phase; pace = how fast the hero tiptoes; creak = metres he may walk before a board gives him away; tread, stride = his steps; tell = warning; r = reach of the blow; max = longest. back = bar he gets back from a weak team attack.
   // room: what the hero does with the furniture. chair, lamp: damage thrown; v: speed; burn, fire, r: damage per tick, seconds and radius of a broken lamp; shield: spikes a flipped table stops.
   reaper: { hp: 8800, winAt: .22, steps: [.76, .48], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.4, .75], [.25, .5]], brokenFor: 3.6, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, back: .36, thorn: { r: 1.2, delay: .7, dmg: 14 }, row: { r: .82, delay: .52, step: .055, gap: 1.35, dmg: 13 }, cage: { r: 2.3, delay: 1.05, dmg: 17 }, chair: { lift: .5, v: 14, dmg: 12 }, room: { chair: 75, lamp: 60, v: 20, posture: 9, burn: 13, fire: 5.5, r: 1.9, shield: 5, cool: .8 },
-    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .42, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
+    dark: { first: 20, every: [[24, 30], [20, 26], [16, 22]], pace: .34, creak: 3.4, tread: .62, stride: 1.25, tell: .62, r: 1.5, dmg: 20, max: 9 } },
+  // Breach of the Eclipse, the mine. block: share of a blow from the front that passes the door; dents: heavy blows until it gives; low: seconds it stays down; turn: how fast he turns, waiting and striking, radians per second.
+  // run: aim = seconds he chooses a line, per phase, v = speed; crash: damage of the rock. lance: ice out of the floor. breath: len, w = how far and how wide.
+  rimeguard: { hp: 4800, winAt: .02, steps: [.52], postureDecay: 1.6, strikePosture: .5, rate: [1, 1.1], gap: [[.7, 1.1], [.45, .8]], brokenFor: 4.4, brokenDmg: 1.3, tell: .5, block: .10, dents: 4, low: 5.2, turn: [1.7, 2.5], crash: 260, run: { aim: [1.15, .95], lock: .34, v: 15.5, w: 2.3, dmg: 18 }, lance: { r: 1.05, delay: .5, dmg: 10 }, breath: { len: 9.5, w: 3.4, time: 1.05, dmg: 7 } },
+  // The camp. waves: soldiers of each wave; at: how many at once; span: seconds of each; fast: how much faster the sky moves over an empty field; gang: how many may leave the hero at once; calm: seconds between two of them.
+  // tower.blow: share of the tower one stroke takes. zone: a circle of cold (fill = bar per second). air: cold without a circle, per wave. bite: a full bar. fire: warm = metres it reaches, melt = bar it empties per second, near, light = to light it again, stamp = seconds to put one out.
+  camp: { phaseHp: [250], waves: [5, 6, 7], at: [3, 3, 4], span: [44, 48, 52], fast: 5, gang: [1, 1, 2], calm: 7, gapIn: 1.6, tower: { blow: .05 }, zone: { r: 2.7, life: 9, fill: .30 }, air: [.006, .013, .021], bite: { pace: .62, drain: 1.6, until: .3, least: 6 }, fire: { warm: 3.6, melt: .34, near: 2.0, light: 1.5, stamp: 2.6 }, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1.02], gap: [[.35, .8]], tell: .46, brokenFor: 1 },
+  // The Hooded One. still: the stopped second (n splinters, r = where they land). many: four of him (spin = seconds they circle, gap = between two, r = distance). slit: n runs, aim, run = seconds of each.
+  // hostage: every = seconds between two, time = how long the guard must stay down, grace = to let go of a blow already started, near = metres, price = health. pull: v = metres per second. air: as in camp, per phase.
+  hooded: { hp: 6600, winAt: .03, steps: [.68, .36], postureDecay: 2.1, strikePosture: .5, rate: [1, 1.07, 1.13], gap: [[.6, 1.0], [.45, .8], [.35, .65]], brokenFor: 3.8, tell: .42, beat: 1.15, still: { n: 9, r: 1.9, delay: .95, dmg: 15 }, many: { spin: 1.3, gap: .62, r: 4.6, dmg: 15, posture: 34 }, slit: { n: 3, aim: 1.0, run: .55, dmg: 13, posture: 16 }, hostage: { every: [34, 44], time: 3.0, grace: .9, near: 2.6, price: 6 }, pull: { every: [10, 15], time: 3.6, v: 2.6, near: 1.9, dmg: 12 }, air: [.004, .007, .011] },
   // The Buried Prison. lunge: what comes out of the dark. from: metres away; aim: how long the eyes watch; v: speed. dark: seconds in the dark until it comes (fill), until it leaves by a torch (calm), how far a torch keeps it away (reach) and how long one burns.
   prison: { lunge: { from: 9, aim: .7, v: 13, dmg: 13 }, dark: { fill: 4.4, calm: 1.6, reach: 4.6, burn: 26 } },
   // Module T, the beast. bonds: rushes to turn back before he changes. winAt: where he runs away. ram: aim = seconds he chooses a line, per phase; lock = how long the line stands still; v = speed; snared = damage of the chains; hang = seconds until a broken chain is back. burst: red light out of the floor. rock: what he throws.
@@ -61,7 +70,21 @@ export const TUNE = {
   depths: { hp: 7800, winAt: .04, steps: [.68, .36], postureDecay: 2.1, strikePosture: .46, rate: [1, 1.08, 1.15], gap: [[.6, 1], [.42, .75], [.28, .55]], brokenFor: 3.8, tell: .42, toss: 1.45, crumble: 1.9, fall: 13, grasp: { delay: 1.0, reach: 3.6, tap: .125, slip: .22, hold: 3.6, drain: 4, posture: 26 } },
   // The escape. pace: how much faster he runs. chase: speed of the blood behind him, metres per second; lead: the most it may fall back; lash: health it takes; back: metres it yields after that.
   // every: seconds between stones, at the top and at the foot. pit, bar: health lost in a gap and against shut tentacles. leap: speed over a gap.
-  escape: { pace: 1.22, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  escape: { pace: .98, chase: 6.3, lead: 10, lash: 14, back: 6, every: [1.5, .8], stone: { r: 1.5, delay: 1.0, dmg: 11 }, pit: 14, bar: 11, leap: 8.6 },
+  // Castle Machiavelli, the guards. groups: how many wait in the dungeon and how many come down the stair. gapIn: seconds between two of them. The rest as in square.
+  castle: { phaseHp: [270], groups: [3, 3], gapIn: 1.8, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1], gap: [[.35, .8]], tell: .46, brokenFor: 1 },
+  // The Turnkey. clutch: the hands that take the weapon (at: metres in front of it, r, dmg). grip: damage that makes it let go; back: seconds the weapon takes to return; loosen: posture that costs it.
+  claw: { phaseHp: [1500, 1900], postureDecay: 1.8, strikePosture: .55, rate: [1, 1.08], gap: [[.65, 1.05], [.45, .8]], brokenFor: 4, tell: .44, clutch: { at: 1.5, r: 2.3, dmg: 7 }, grip: 170, back: .42, loosen: 24 },
+  // The hall. all: soldiers sent in, first: how many wait inside, at: how many at once (all others stay outside as a crowd). The rest as in castle.
+  muster: { phaseHp: [240], all: 6, first: 2, at: 3, gapIn: 1.5, block: 1, beside: .7, parried: 34, postureDecay: 9, rate: [1.04], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
+  // Bruce. from: metres at which he comes out of the smoke. knife: speed and damage of one. volley: three spears across the floor (w: width, delay: warning in seconds, gap: between two).
+  // agouro.alice: her guard is a bar from 1 to 0. light, heavy = what one blow takes, mend = back per second, again = after a missed ring, drift = m/s, rush = seconds between the times he runs to her. grip: first, every = when she strangles everybody, delay = time to leave the ring, tap = one press, hold = seconds until she throws, after = her guard when the hero breaks loose. recoil: a missed ring.
+  agouro: { hp: 5600, winAt: .03, steps: [.35], postureDecay: 2.2, strikePosture: .5, rate: [1.0, 1.12], gap: [[.55, .95], [.3, .6]], brokenFor: 3.8, tell: .42, quill: 9, lane: { w: .9, delay: 1.0, dmg: 13 }, alice: { light: .055, heavy: .12, mend: .03, again: .55, drift: 1.5, rush: 7 }, vine: { r: 1.35, delay: 1.0, gap: .28, every: [6.5, 9.5], dmg: 11 }, grip: { first: 13, every: [21, 28], delay: 1.25, tap: .13, hold: 5.5, drain: 3.2, slam: 14, after: .7 }, beat: 1.0, recoil: 7 },
+  flight: { pace: .98, chase: 6.0, lead: 9.5, lash: 11, back: 6, every: [1.5, .85], stone: { r: 1.4, delay: 1.0, dmg: 9 }, pit: 10, leap: 8.6, column: { see: 13, delay: 1.05, dmg: 9 } },
+  // alkor.skull: idle, drink = share of the bar per second with all four lights burning. take = what one light gives back, dark = seconds it stays out, starved = after all four. blast: r = radius, delay = time to run
+  alkor: { hp: 5000, winAt: .03, steps: [.55], postureDecay: 2.0, strikePosture: .5, rate: [1.0, 1.08], gap: [[.6, 1.0], [.4, .75]], brokenFor: 3.8, tell: .42, star: { v: 17, dmg: 8 }, moon: { time: 1.9, dmg: 13 }, bolt: { v: 15, turn: .9, dmg: 9 }, sigil: { r: 1.5, delay: .95, gap: .24, dmg: 13 },
+    skull: { first: 9, every: [15, 21], idle: .022, drink: .16, take: .15, dark: 13, starved: 11, energy: 7, back: 30, posture: 34 }, blast: { r: 9.4, delay: 2.7, dmg: 34 } },
+  bruce: { hp: 4300, winAt: .03, steps: [.54], postureDecay: 2.2, strikePosture: .5, rate: [1.02, 1.1], gap: [[.5, .9], [.35, .65]], brokenFor: 3.6, tell: .40, from: 5.4, knife: { v: 19, dmg: 9 }, volley: { w: 1.3, delay: 1.0, gap: .42, dmg: 14 } },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
   // Akademia, the courtyard: the possessed (akademia: scythes), lancers and the hooded (akademia.js, a squad like The One's guards).
@@ -119,6 +142,26 @@ export const TUNE = {
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
   look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
+  // The Frontier, first part: Rhadamanthus in the mountain. far: share of the damage that arrives when nothing of him is within reach. open: seconds each part stays on the stone. echo: a spirit's blow (lead = seconds to see it coming). fall: health lost going over the edge.
+  judge: { hp: 8200, winAt: .02, steps: [.66, .34], postureDecay: 1.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.7, 1.1], [.5, .85], [.35, .65]], brokenFor: 6, brokenDmg: 1.35, tell: .5, far: .5, headDmg: 1.25, open: { hand: 2.6, parry: 3 }, slam: { r: 2.5, dmg: 18 }, claw: { r: 3.6 }, sentence: { r: 1.5, delay: .95, dmg: 13 }, quake: { back: 5 }, echo: { lead: 1.25, reach: 3.4, hit: 16, self: 18, bolt: 13, dmg: 260, posture: 22 }, bird: { lead: 1.5, w: 2.4, dmg: 17, dmgBack: 420 }, fall: 14, cam: { dist: 6.4, near: 5.0, height: 3.3, look: 3.7, fov: 60 } },
+  // The Frontier, the gate: the Royal Guard and the Executioner (squad.js), one bar each. parried: health a parry takes. beside: share of a blow that reaches the other one.
+  court: { phaseHp: [2100], block: .12, beside: .7, parried: 70, postureDecay: 9, rate: [1.05], gap: [[.35, .75]], tell: .46, brokenFor: 1 },
+  headsman: { phaseHp: [2900], block: .12, beside: .7, parried: 80, postureDecay: 9, rate: [.95], gap: [[.35, .75]], tell: .5, brokenFor: 1 },
+  // The Frontier, the throne room: Sirius. beam: aimed shots of his eyes, back = damage of one sent back. sweep: the line dragged across the floor, arc = radians to each side. cross: lines burnt across the room. throw: out of the window; slip and laser: health lost on the wall.
+  sirius: { hp: 10400, winAt: .02, steps: [.66, .34], postureDecay: 2.4, strikePosture: .42, rate: [1.04, 1.12, 1.2], gap: [[.5, .85], [.32, .6], [.2, .45]], brokenFor: 3.8, tell: .42, beam: { v: 24, dmg: 12, back: 260 }, sweep: { wind: .85, run: 1.0, arc: 1.25, dmg: 17 }, cross: { n: 5, gap: .34, w: 1.3, delay: .9, dmg: 15 }, throw: { dmg: 14, slip: 6, laser: 12 } },
+  // The Hunts. hp: each creature's single bar. brood: the young of the Wendigo (every: seconds between calls, most: alive at once). horse: seconds between rides of the Horseman, what his cut does.
+  hunts: { gap: [[.55, .95]], tell: .46, posture: .46,
+    wendigo: { hp: 5200, brood: { every: 13, most: 2, hp: 34, dmg: 7, speed: 4.6 }, tree: 2.6 }, serpent: { hp: 6200, horse: { first: 7, every: 15, dmg: 260, post: 34 }, regen: 9 },
+    // sorrow, calm: how fast the tears fill and leave; sleep: seconds on the floor
+    mine: { bird: 5600, sorrow: .34, calm: .14, sleep: 2.4 },
+    // frog: his bar; shock: what the water does; wade: share of the walking speed in it; young: the tadpoles; cocoon: blows to open one
+    swamp: { frog: 6000, shock: 18, wade: .72, every: 14, cocoon: 3, young: { hp: 24, dmg: 6, speed: 5.0 } },
+    // piasa: its bar; scales, soft: what a blow keeps on its hide and once it is down; stand: seconds a rod stays lit; shot: what the long shot takes; down: seconds it stays on the ground
+    piasa: { bird: 5000, scales: .55, soft: 1.25, stand: 13, shot: 700, down: 7 },
+    // snow: hp of the old one; hide, chest: what a blow keeps before and under the cold; frost: seconds a stone holds; regrow: until a stone can be taken again. rider, herd: seconds of warning, speed, width, damage (boss: what the herd takes from it)
+    snow: { hp: 6400, hide: .35, chest: 1.9, frost: 9, regrow: 12, first: 14, troopEvery: 26, herdEvery: 30, rider: { warn: 1.1, v: 19, w: 1.3, gap: 1.7, dmg: 15 }, herd: { warn: 2.0, v: 15, dmg: 24, boss: 320 } },
+    // storm: hp of the black bird; half: share of the bar at which the golden one comes; hide, eye: what a blow keeps with the eye shut and open. sky: speed and room of the flight, seconds between bolts, len: seconds of a dive, window: share of it from which a press counts, zap: the golden bird's own shot
+    storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
 export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
@@ -138,5 +181,17 @@ export const MOVES = {
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
   sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
+/** What sets the heroes apart, on top of any weapon they carry: five attributes from 1 to 5 ("attr" in fighter.json), 15 points each.
+ *  3 changes nothing; every point above or below moves the numbers in attrOf. The bars on the selection screen are these points. */
+export const ATTRS = { strength: 'Strength', vigor: 'Vigor', agility: 'Agility', range: 'Range', control: 'Control' };
+/** the points as multipliers.
+ *  power, post: close damage and guard damage   vigor: health   speed: attacks   run: feet   dodge: stamina a dodge costs   window: width of the perfect parry
+ *  ranged: rays, shots and whatever strikes from afar   reach: how far a blow reaches   hold: how long ice, fields and pools last   aura: aura gained   reload: seconds a tool takes to come back */
+export function attrOf(points) {
+  const d = k => (points?.[k] ?? 3) - 3, s = d('strength'), a = d('agility'), r = d('range'), c = d('control');
+  return { power: 1 + .08 * s, post: 1 + .08 * s, vigor: 1 + .1 * d('vigor'), speed: 1 + .05 * a, run: 1 + .06 * a, dodge: 1 - .08 * a, window: 1 + .05 * a, ranged: 1 + .12 * r, reach: 1 + .04 * r, hold: 1 + .15 * c, aura: 1 + .07 * c, reload: 1 - .1 * c };
+}
+/** from this reach on, a blow counts as struck from afar: it takes `ranged` and pays no aura */
+export const FAR = 28;
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};

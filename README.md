@@ -33,6 +33,8 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
 
+Os heróis correm por padrão e viram para onde andam, mesmo com a mira travada; parados, voltam a encarar o oponente. O aviso de interação das trilhas também aceita clique ou toque.
+
 Estes são os padrões. Em **Controls**, no menu principal ou na pausa, dá para trocar qualquer botão do teclado, do mouse e do controle. Se o botão já tinha dono, os dois trocam de lugar e a tela avisa. A escolha fica salva no navegador, os nomes mudam também durante a luta, e **Restore defaults** desfaz tudo. Esc sempre pausa.
 
 Brilho **dourado** pode ser aparado. Círculo **vermelho** só pode ser esquivado. Aparar o golpe final de uma sequência abre a riposta; encher a barra de postura abre a execução.
@@ -64,6 +66,10 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | Castle Machiavelli | até 3 | Guardas e a Turnkey nas masmorras, soldados e Bruce no salão do domo, Alkor na cripta, Príncipe Agouro com Alice, e a fuga do castelo que cai |
+| Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
+| Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
+| Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -119,6 +125,18 @@ Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a ab
 
 Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
+**Atributos.** Cinco, de 1 a 5, com 15 pontos para cada herói (`attr` em `fighters/<id>/fighter.json`). Valem por cima de qualquer arma, e são as barras da tela de seleção. O 3 não muda nada; cada ponto acima ou abaixo muda o combate (`attrOf`, em `src/combat/tuning.js`).
+
+| Atributo | Cada ponto | Thomas | Shinkai | Mikhail |
+|---|---|---|---|---|
+| Força (Strength) | 8% de dano de perto e de quebra de postura | 5 | 2 | 2 |
+| Vigor | 10% de vida máxima | 5 | 2 | 2 |
+| Agilidade (Agility) | 5% nos golpes e no parry perfeito, 6% na corrida, 8% no custo da esquiva | 2 | 5 | 2 |
+| Alcance (Range) | 12% de dano à distância, 4% de alcance da arma | 1 | 3 | 5 |
+| Controle (Control) | 15% na duração de gelo, poças, Campo de Dente-de-Leão e sal; 7% de aura; 10% na recarga das ferramentas | 2 | 3 | 4 |
+
+Supremos e o golpe do parceiro não mudam com Força nem Alcance.
+
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
 O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói.
@@ -128,22 +146,35 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Katana | Shinkai | Rápida e leve |
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
+| Katana Caçadora | Thomas | Katana antiga e enferrujada, de metal dourado: um pouco mais lenta que a katana, corta mais fundo |
+| Espada Saqueadora | Thomas | Espada grande envolta em energia verde, nas duas mãos: lenta, pesada, longo alcance |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
-| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
+| Marreta | Mikhail | Duas mãos: ataques muito lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
-| Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
-| Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
+| Retalhadora de Nuvens | Mikhail | Katana de vento: luta como a katana, com mais alcance |
+| Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
 
 | Acessório | Efeito |
 |---|---|
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
 | Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+| Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
+| Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
 O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
+
+**Cartas do trio**
+
+| Carta | Quem usa | Efeito |
+|---|---|---|
+| Mundo do Tsukuyomi (skill, 60) | Os três | Uma vez por luta, 24 s no Reino das Trevas: o chefe fica 20% mais lento, leva 30% mais dano e quebra mais cedo, a aura enche sozinha, ele deixa rastro, a barreira dele cai, golpes vermelhos podem ser aparados, os relógios do ritual e do eclipse param e as ferramentas voltam à mão |
+| Ataque de Trio (supremo) | Os três | Só com a equipe completa: os três atacam de três lados e terminam juntos |
+
+Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.
 
 **Shinkai** (começa com as três primeiras)
 
@@ -154,7 +185,7 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 | Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável. Atravessar o chefe o corta |
 | Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo. Desviar no último instante ou aparar com perfeição responde com um raio e soma 1,5 s |
 | Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com 3, aperte de novo para a **Descarga**: tudo explode em volta dele |
-| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Disparo Elétrico | 40 | Só com o Rifle de Caça equipado. Mire e aperte golpe leve: tiro muito forte, com a corrente saltando dentro do chefe. Sair sem atirar devolve a aura |
 | Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
 | Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
 | Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
@@ -170,7 +201,8 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Esquiva Doentia | 12 | Salto muito rápido que deixa uma poça ácida e infecta o chefe se passar por ele. Soma 1 de Doença |
 | Suplex | 28 | Agarra e crava no chão. Golpe leve na queda emenda outro, até 3. Cada um soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
-| Soco da Dualidade | 55 | O mesmo do Shinkai |
+| Soco da Dualidade | 55 | Só com Thomas e Mikhail na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Lâmina da Irmandade | 45 | O mesmo par, com as armas: dois cortes cruzados e um final. Golpe leve no último: +40% |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -386,6 +418,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
 | A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
 | Akademia | The Hill Road | A ponte sobre o rio, a encosta com corujas e o portão da escola |
+| Rhadamanthus | The Pilgrims' Path | A trilha dos peregrinos ao lado do abismo, com o juiz sentado na montanha ao fundo |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
@@ -487,6 +520,43 @@ O supremo dos três heróis tem uma cena própria contra ela.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
 
+### Breach of the Eclipse
+
+São três partes seguidas. Em Duel, The Icebound e The Hooded One também aparecem sozinhos.
+
+- **A mina, The Icebound:** lento, com uma porta de mina no braço. De frente ela segura quase tudo. Ela baixa quando você apara o último golpe de uma sequência, bate nas costas, faz a investida dele acabar na rocha ou acerta quatro golpes fortes.
+- **O acampamento:** aguente até o Sol sumir. A barra Eclipse e a Lua no céu andam juntas; com o campo vazio, o céu anda mais depressa. Alguns soldados largam você para cortar a torre do telescópio ou apagar as fogueiras, e qualquer golpe os interrompe. Se a torre cair, a batalha acaba.
+- **Mordida Gélida:** o frio enche a barra Cold. Cheia, ela deixa o herói lento e tira vida aos poucos, sem matar. Perto de uma fogueira acesa a barra esvazia. Fogueira apagada: fique um segundo e meio ao lado dela.
+- **The Hooded One:** quando os relógios andam, ele vai usar o tempo. Conte três batidas: ou ele está nas suas costas (apare), ou lâminas de gelo param no ar em volta de você (saia do círculo).
+- **As cópias:** só o verdadeiro tem brilho dourado e som. Aparado, ele perde boa parte da postura.
+- **O refém:** não ataque, não defenda e não chegue perto. Ele solta a pessoa e aparece atrás de você depois de três batidas; aparar esse golpe quebra a guarda dele.
+- **A brecha aberta:** na última fase ela puxa tudo; corra para longe. Uma faixa dourada mostra de qual fenda ele sai.
+- **O último golpe** é um anel, e pode ser repetido até acertar.
+
+### The Frontier
+
+Três partes: a ponte, o portão e a sala do trono. Antes da primeira, a caminhada The Pilgrims' Path.
+
+**Parte 1, a ponte.** Rhadamanthus é um colosso alado cravado na montanha. Como a Besta, fica fora da arena: **bata no que ele deixar no chão** (um anel dourado marca).
+
+| Golpe | O que fazer |
+|---|---|
+| Punho (círculo vermelho) | Saia do círculo; a mão fica no chão e pode ser golpeada |
+| Garras de lado (dourado) | Apare; aparar a última derruba a mão |
+| Sentença (colunas que seguem o herói) | Não pare |
+| Lajes que tremem | Saia delas antes que caiam. Quem cai volta à ponte e perde vida |
+| Ecos dos chefes vencidos | Cronos e Ômega: apare. White Thunder: saia dos círculos |
+| "Your own blow": o vulto do próprio herói | Apare |
+| Thunderbird negro | Saia da linha; quando mergulha dourado, apare e ele volta no juiz |
+
+Com a guarda quebrada a cabeça cai na ponte e abre a execução. A cada fase um trecho da ponte desaba de vez. No fim a montanha se abre e o vento faz a estrada até o castelo.
+
+**Parte 2, o portão.** O Guarda Real (espada) e o Carrasco (machado) juntos; só um ataca por vez. O golpe no chão do Carrasco só se evita saindo do círculo.
+
+**Parte 3, Sirius.** Socos e investidas (dourado, aparar), explosão (círculo), lasers mirados pelos olhos (aparar devolve), uma linha vermelha arrastada pelo salão (esquive através dela) e, no fim, uma grade de linhas. Se a mão dele fechar quando o anel se apertar, o herói sai pela janela e volta escalando a parede de fora, um botão por apoio, desviando do laser. Vencido, ele é redimido: o cabelo escurece e cai uma lágrima negra.
+
+Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadamanthus npm run test:duel` (`FROM=royal` ou `FROM=sirius`). Números em `TUNE.judge`, `court`, `headsman` e `sirius`.
+
 ### The Buried Prison
 
 São três partes: a descida, o Módulo T e a Sombra do Mal.
@@ -521,6 +591,36 @@ Quem perde recomeça da câmara, da escuridão, do Módulo T, da besta ou da pla
 
 O limite de Ômega é `TUNE.omega.winAt` em `src/combat/tuning.js`.
 
+### Castle Machiavelli
+
+São seis partes seguidas. Em Duel cada chefe também aparece sozinho.
+
+- **Masmorras:** grupos de guardas com alabarda e, no fim, a Turnkey. Quando ela abre os braços, saia do círculo: ela prende a sua arma. De mãos vazias você ainda luta, e um golpe que acerte a criatura devolve a arma.
+- **Salão do domo:** o exército fica do lado de fora do vidro e alguns soldados entram por vez. Depois vem **Bruce**, rápido, com katana de perto e facas de longe. Dentro da fumaça ele some: um brilho e uma nota avisam de onde vem o golpe. Uma faca aparada volta para ele.
+- **Cripta, Alkor:** estrelas, varinha e uma katana escondida. Quando a varinha cai, apare. A barra Skull é a caveira bebendo a energia do herói: cada uma das quatro luzes apagada devolve um pouco, as quatro juntas a esvaziam. Cheia, ela explode no meio da sala: corra para a parede.
+- **Príncipe Agouro e Alice:** um fio liga os dois, e enquanto ele existir a vida de Agouro não passa de 35%. Alice não tem vida, só guarda. Quebre a guarda dela e corte os três fios quando cada anel fechar. Um erro devolve parte da guarda. Quando ela ergue as mãos, esquive no fim do anel; se pegar, aperte sem parar. A primeira vez sempre pega, e pega os três heróis juntos.
+- **O último golpe** é um anel. Alice é libertada, não morta.
+- **A fuga:** salte os buracos com a esquiva, saia dos círculos e passe pelo lado livre quando uma coluna tombar.
+
+### The Hunts
+
+O capítulo `hunts` é um acampamento de caçadores. No mural há seis casos; o herói anda até uma folha, lê (golpe leve) e parte (de novo). Os cinco primeiros em qualquer ordem, o último depois deles. O progresso fica salvo (`localStorage`, chave `vat-hunts`) até a tempestade cair; aí o mural é limpo e o capítulo fica vencido. Com um time, a outra barraca troca quem vai na frente, e todos descansam no acampamento. Perder oferece recomeçar da caçada (no Hudson, também do rio; na tempestade, também do voo, na mesma sessão).
+
+Cada caçada tem um lugar, pistas (andando, com o golpe leve) e uma criatura. Na luta, o golpe pesado mexe no que estiver perto (marcado em dourado).
+
+| Caso | O que se faz |
+| --- | --- |
+| Wendigo e Serpente do Hudson | Ler os rastros e atravessar para o Reino das Trevas (preto e branco, a água parada), onde a trilha leva ao ninho. O Wendigo chama as crias; o golpe nas costelas (vermelho) pode prendê-lo num tronco morto. Vencido, volta ao ninho: quatro montes de sal e o selo 封. No rio, a Serpente, com o Cavaleiro Sem Cabeça ao lado (2º parceiro). Ela pode morrer, ou ser salva quebrando as três estacas que seguram a fábrica |
+| Mina de Hemlock | Expulsar o Squonk (três vezes), que chora: nas poças a tristeza enche até o herói dormir. Depois levar o ovo ao ninho com o Thunderbird atacando; um golpe derruba o ovo. Balas não o afetam. Ninguém morre |
+| Frogman | Quatro tablados sobre a água. Quando ela zumbe, suba num deles; aparar a vara enquanto ele está na água devolve a descarga. Três casulos para abrir, sacos de sangue com girinos |
+| Piasa | As escamas seguram a lâmina. Acenda os dois para-raios e atire através deles (com o rifle de caça montado, ou o do Mikhail) enquanto o Piasa cruza por trás: ele cai e fica vulnerável. Ele derruba a torre |
+| Wendigo Primordial | Pegue uma pedra azul (golpe pesado) e jogue (agarrão): 冷 abre o peito. O frio das skills também serve. A Tropa do Shogun cruza em três ondas de seis (fique entre as faixas) e os bisões só não passam atrás das rochas, e atropelam o chefe |
+| Thunderbird corrompido | Na vila, o olho abre quando ele cambaleia (apare o último golpe); os raios derrubam as caixas d'água. A meia vida o Thunderbird dourado da mina volta e leva o herói: desviar dos anéis vermelhos, aparar o mergulho no anel e cravar três vezes no olho |
+
+Atalho para testar uma etapa: `play.html?hunt=hudson&hero=thomas` (`camp`, `hudson`, `mine`, `swamp`, `piasa`, `snow`, `storm`; `team=thomas,mikhail`; `reset=1` limpa o mural). Vale também no jogo publicado.
+
+Código em `src/combat/hunts/` (uma `task` por caçada sobre `base.js`; as entradas de `BOSSES` em `index.js`), cenários em `src/world/hunts/`, corpos feitos em código em `src/characters/hunts/`, e os humanoides em `forge/creatures.mjs` (`node forge/creatures.mjs`, sem Blender). Números em `TUNE.hunts`.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -553,7 +653,7 @@ Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de 
 FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 ```
 
-`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos.
+`node tools/play.mjs tools/prison.mjs` joga The Buried Prison com os enigmas (`AT=49` começa na escuridão, `DEN=1` no Módulo T, `RIM=1` na plataforma). `TEAM=thomas,mikhail` leva um time e `FOES=cronos,omega` põe vários chefes. `FOE=ritual` joga o Ritual of Ouroboros, `FOE=kansas` atravessa a floresta de Kansas e luta com Azazel (`FROM=reaper` começa na mesa), `FOE=trent` a Battle of the Dragons (`FROM=wyrm` começa no céu, `FROM=fallen` nas ruínas), `FOE=hades` o Claws of Hades, `FOE=beast` a Besta de Kansas, `FOE=castle` o Castle Machiavelli (`FROM=claw`, `muster`, `bruce`, `alkor`, `agouro` ou `flight`), `FOE=eclipse` a Breach of the Eclipse (`FROM=camp` ou `hooded`), `FOE=rhadamanthus` The Frontier (`FROM=royal` no portão, `FROM=sirius` no trono), `FOE=square` joga The One (`FROM=one` começa na parte 2), e `PACE=24` faz o robô atacar menos. `HUNT=mine node tools/play.mjs tools/hunts.mjs` abre uma etapa das Caçadas.
 
 ## Créditos
 

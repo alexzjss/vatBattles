@@ -18,7 +18,7 @@ export const Techniques = {
   cancel() { if (this.awake <= 0 && !this.spend(R.cost.cancel)) return false; const f = this.g.fx; f.ring('#ffffff', this.chest(), .2, 1.9, .24, { up: true, face: this.toBoss(), w: .14 }); this.fig.ghost('#ffffff', .3); this.g.audio.tone(700, 1500, .12, .16, 'triangle'); this.g.hud.call('Cancel', '#ffffff', 1); return true; },
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
-  stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.use?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
+  stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -79,7 +79,7 @@ export const Techniques = {
   blow(h, fin) {
     const g = this.g, B = g.boss, d = this.toBoss(), was = B.st, range = h.range || this.H.range + .35; if (h.line) { const w = V(B.pos.x - this.pos.x, 0, B.pos.z - this.pos.z), y = yawDir(this.yaw), a = w.dot(y); if (a < 0 || w.addScaledVector(y, -a).length() > h.line) return false; }
     const ok = this.strike(h.dmg, h.post, { heavy: h.heavy, range, arc: h.arc, thrust: h.thrust, punch: h.punch, hs: h.hs ?? (h.heavy ? .085 : .035) }); if (!ok) return false;
-    h.then?.(this, g, B); const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); g.cut('launch'); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); g.cut('blast'); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
+    h.then?.(this, g, B); const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill * this.H.attr.hold); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); g.cut('launch'); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); g.cut('blast'); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
     if (did && h.react === 'break' && was === 'idle') g.hud.call('Guard crushed', this.pal.a, 1); return true;
   },
 
@@ -114,7 +114,7 @@ export const Techniques = {
   get transforming() { return this.st === 'awaken'; },
   /** only those with a form of their own can transform (form, in fighter.json) */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('He has no other form', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full aura or low health', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('He has no other form', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full aura or low health', '#d9cfc4', 1); g.audio.ui(2); return false; }
     if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.audio.ultimate(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
   },
   /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */

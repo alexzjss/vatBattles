@@ -20,7 +20,7 @@ export class Ritual {
   get helpless() { return ['broken', 'exec', 'execDown', 'stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'clash', 'rush', 'recoil', 'phase', 'yield'].includes(this.g.boss.st); }
   step(dt) {
     const g = this.g, B = g.boss, R = T(); if (g.over) return; this.since += dt; const ch = this.chanting; this.state = ch ? 'chant' : this.helpless ? 'stopped' : this.since > R.calm ? 'free' : 'held';
-    this.k = Math.min(1, this.k + dt * (this.state === 'stopped' ? 0 : R.fill[this.state]) * (1 + (g.diff.dmg - 1) * R.diff)); this.rite.show(this.k, { chant: 1, free: .45, held: .1, stopped: 0 }[this.state], ch ? .16 : 0);
+    this.k = Math.min(1, this.k + dt * (this.state === 'stopped' || g.player.on('tsukuyomi') ? 0 : R.fill[this.state]) * (1 + (g.diff.dmg - 1) * R.diff)); this.rite.show(this.k, { chant: 1, free: .45, held: .1, stopped: 0 }[this.state], ch ? .16 : 0);
     if (ch) { if (!this.was) { this.poke = 0; g.audio.bell(); g.hud.call('He is chanting. Strike him!', JADE.a, 1); } if ((this.hum -= dt) < 0) { this.hum = .42; g.audio.tone(98, 104, .5, .12, 'sawtooth', { a: .12, wet: .6 }); g.audio.tone(147, 155, .5, .08, 'triangle', { a: .12, wet: .6 }); g.fx.ring(JADE.a, V(), .6, 4.4, .7, { w: .08, pow: 1.2 }); } if (Math.random() < dt * 40) { const a = rand(6.283), q = V(Math.sin(a) * 4, .1, Math.cos(a) * 4); g.fx.add.emit({ p: q, v: this.rite.heart.clone().sub(q).multiplyScalar(.9), life: .9, s: .11, c: JADE.a, pow: 1.8 }); } } this.was = ch;
     // from the second phase on the book also strikes by itself, but only while his sword rests
     if (B.phase > 0 && (B.st === 'idle' || ch) && !g.cine) { if ((this.book -= dt) < 0) { this.book = rand(...R.book) / (ch ? 1.6 : 1); if (B.dist() > 3) B.tome?.spit(g); } }

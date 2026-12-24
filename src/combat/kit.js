@@ -9,16 +9,16 @@ import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/prop
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
-  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.gunCool = 0; this.hookCool = 0; this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
+  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.gunCool = 0; this.hookCool = 0; this.saltCool = 0; this.endSalt(); this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
   get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
   get tools() { return this.kit?.acc.filter(k => k && I_[k].prop) || []; },
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
-  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' ? this.hookCool : this.gunCool) / I_[k].cool || 0; },
+  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.gunCool) / (I_[k].cool * (k === 'sal' ? 1 : this.H.attr.reload)) || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
-  sealed(k) { const t = this.g.task; if (k === 'hook' || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
+  sealed(k) { const t = this.g.task; if (k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
 
   // ---- slots ----
   kitKeys(I, S) {
@@ -29,7 +29,7 @@ export const Kit = {
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Reloading' : this.gun === 'picareta' ? 'Take the pickaxe back' : 'Not ready', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Reloading' : this.gun === 'picareta' ? 'Take the pickaxe back' : 'Not ready', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -89,13 +89,15 @@ export const Kit = {
 
   // ---- Rifle de Caça ----
   startAim() { const g = this.g, c = g.boss.rig.world('chest'), y = Math.atan2(c.x - this.pos.x, c.z - this.pos.z); this.set('aim', this.aimClip); this.trail.clear(); this.fig.tool(I_[this.gun].prop); this.fig.wield(1); this.aimAt = { y, p: 0, on: null, shot: 0, fresh: 1 }; this.yaw = y; g.audio.noise(.05, .3, 1800, 900, { Q: 3 }); g.audio.noise(.05, .3, 2600, 1200, { Q: 3, at: .09 }); },
-  get aimClip() { return { hook: 'aimHook', picareta: 'aimThrow' }[this.gun] || 'aim'; },
+  get aimClip() { return { hook: 'aimHook', teia: 'aimHook', picareta: 'aimThrow' }[this.gun] || 'aim'; },
+  /** Disparo Elétrico: the rifle comes to the shoulder and stays there until Light, a dodge, or the aim button */
+  startVolt(id) { const k = this.stored; this.stored = 0; this.toolAt = this.tools.indexOf(SKILLS[id].gun); this.startAim(); Object.assign(this.aimAt, { stay: 1, volt: id, kept: k }); this.g.hud.call(SKILLS[id].name, this.pal.a); this.g.audio.zap(1); },
   /** heavy, while aiming: the next tool that is ready */
   swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(I_[k].name, this.pal.a, 1); g.audio.ui(0); return true; } return false; },
   aimKeys(I) {
-    if (I.buffered('heavy') && !this.aimAt.shot) { I.consume('heavy'); this.swapTool(); return true; }
+    if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
-    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'hook') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
+    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-14 * dt)); if (a.shot && t > AIM.after) this.toMove(); },
   /** once per frame: the stick or mouse turns the sight, which drags a little when it crosses him */
@@ -117,34 +119,57 @@ export const Kit = {
     for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + pad); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r + pad); if (hit) hit.p = a.clone().addScaledVector(d, hit.d); return hit;
   },
   shoot() {
-    const g = this.g, f = g.fx, B = g.boss, G_ = I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; this.gunCool = G_.cool; this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
+    const g = this.g, f = g.fx, B = g.boss, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
     const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
-    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1), dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.gain(TUNE.aura.shot);
+    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
     f.star(end, '#ffe0b0', head ? 2.8 : 1.8, .14); f.sparks(end, '#ffcf8a', head ? 30 : 16, 13, { dir: d, spread: .9 }); B.fig.geki(dir, head ? 1 : .7); g.audio.hit(1); g.hitstop(head ? .14 : .07); if (head) { g.hud.call('Headshot', '#ffd27a', 1); g.impact(.6, '#fff0d8', end); f.ring('#ffd9a0', end, .2, 2.8, .3, { up: true, face: d, w: .14 }); }
   },
 
-  // ---- Corda com gancho ----
+  /** the bullet's trail of lightning */
+  volt(a, b) { const g = this.g, f = g.fx; for (let i = 0; i < 4; i++) f.bolt(a, b.clone(), i % 2 ? '#ffffff' : this.pal.a, i ? .09 : .2, .3 + i * .06, .5 + i * .2); const r = f.ray(this.pal); r.life(.35, k => r.set(a, b, .16 * (1 - k * k), 1 - k)); for (let i = 1; i < 4; i++) f.ring(this.pal.a, a.clone().lerp(b, i / 4), .2, 1.4, .26, { up: true, face: this.aimDir(), w: .2 }); g.audio.thunder(1); g.audio.zap(1.4); g.shake(.6); g.impact(.8, this.pal.hot, a); g.fov(9); },
+  /** and what it leaves running through him */
+  spread() { const g = this.g, B = g.boss, f = g.fx; for (let i = 0; i < 5; i++) this.after(.12 + i * .14, () => { if (B !== g.boss || !B.hittable) return; const c = B.rig.world('chest'); for (let k = 0; k < 3; k++) f.bolt(c, c.clone().add(V(rand(-2.2, 2.2), rand(-1.2, 1.4), rand(-2.2, 2.2))), k ? this.pal.a : '#ffffff', .06, .22, .5); this.sting(12, 3); g.audio.zap(.8 + i * .1); }); },
+
+  // ---- Corda com gancho, and Teia de Aura ----
   /** where the sight rests: on him, else on the floor, else the far end of the rope */
   aimPoint(range) { const e = this.eye(), d = this.aimDir(), h = this.sight(); if (h) return { p: h.p, boss: 1 }; let t = d.y < -.03 ? e.y / -d.y : range; t = Math.min(t, range); const p = e.addScaledVector(d, t), r = Math.hypot(p.x, p.z), lim = this.g.arenaR - .7; if (r > lim) { p.x *= lim / r; p.z *= lim / r; } p.y = Math.max(0, p.y); return { p }; },
   throwHook() {
-    const g = this.g, A = I_.hook, B = g.boss, t = this.aimPoint(A.range), to = t.p.clone().setY(0);
+    const g = this.g, web = this.gun === 'teia', A = I_[this.gun], B = g.boss, t = this.aimPoint(A.range), to = t.p.clone().setY(0);
     if (t.boss) { const back = this.pos.clone().sub(B.pos).setY(0).normalize(); to.copy(B.pos).addScaledVector(back, 1.7 + B.girth).setY(0); }
     const r = Math.hypot(to.x, to.z), lim = g.arenaR - .7; if (r > lim) { to.x *= lim / r; to.z *= lim / r; }
-    const d = to.clone().sub(this.pos).setY(0), L = d.length(); if (L > .1) this.yaw = Math.atan2(d.x, d.z);
-    this.aimAt.shot = 1; this.hookCool = A.cool; this.set('zip', 'hookShot'); this.airSteps = 0;
-    const rope = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 5, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: '#8a7048' })), head = this.thrown('hook'); rope.frustumCulled = false; g.scene.add(rope);
-    this.zip = { from: this.pos.clone(), to, anchor: t.p.clone().setY(Math.max(.05, t.p.y)), fly: clamp(t.p.distanceTo(this.pos) / 90, .06, .16), go: clamp(L / A.speed, .08, .6), rope, head };
+    /* the web: a foe off his balance is the light end of the strand, and he is the one who moves */
+    const pull = web && t.boss && B.movable && !B.C.big && !B.huge && (B.airborne || ['stagger', 'recoil', 'crumple', 'broken', 'blown', 'down'].includes(B.st)); if (pull) to.copy(this.pos).setY(0);
+    const d = (pull ? B.pos : to).clone().sub(this.pos).setY(0), L = to.distanceTo(this.pos.clone().setY(0)); if (d.length() > .1) this.yaw = Math.atan2(d.x, d.z);
+    this.aimAt.shot = 1; this.hookCool = A.cool * this.H.attr.reload; this.set('zip', 'hookShot'); this.airSteps = 0;
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 5, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: web ? '#dff6ff' : '#8a7048' })), head = web ? new THREE.Group() : this.thrown('hook'); if (web) g.scene.add(head); rope.frustumCulled = false; g.scene.add(rope);
+    this.zip = { from: this.pos.clone(), to, anchor: t.p.clone().setY(Math.max(.05, t.p.y)), fly: clamp(t.p.distanceTo(this.pos) / 90, .06, .16), go: clamp(L / A.speed, .08, .6), rope, head, web, pull, boss: t.boss && B };
     g.audio.noise(.3, .4, 900, 3600, { Q: 2 }); g.audio.swing(1);
   },
   zipStep(dt, t) {
     const g = this.g, f = g.fx, Z = this.zip; if (!Z) return this.toMove(); this.vel.set(0, 0, 0);
-    if (t < Z.fly) return; if (!Z.bit) { Z.bit = 1; f.sparks(Z.anchor, '#ffcf8a', 12, 7); f.ring('#d9cbbd', Z.anchor, .1, 1, .2, { up: true, face: yawDir(this.yaw), w: .2 }); g.audio.noise(.08, .6, 3000, 900, { Q: 4 }); g.input.rumble(.5, .5, 90); g.fov(7); }
+    if (t < Z.fly) return; if (!Z.bit) { Z.bit = 1; const B = Z.boss; if (Z.web && B && B === g.boss && B.hittable) { B.damage(I_.teia.shock, 6, { quiet: 1 }); f.bolt(this.chest(), Z.anchor, this.pal.a, .1, .3, .5); g.audio.zap(1); if (Z.pull) { this.tug(.4, 24, 1.7 + B.girth, this.pos); if (B.airborne) B.react('pop', this.toBoss().negate(), { push: 0 }); } } f.sparks(Z.anchor, '#ffcf8a', 12, 7); f.ring('#d9cbbd', Z.anchor, .1, 1, .2, { up: true, face: yawDir(this.yaw), w: .2 }); g.audio.noise(.08, .6, 3000, 900, { Q: 4 }); g.input.rumble(.5, .5, 90); g.fov(7); }
     const u = clamp((t - Z.fly) / Z.go); this.pos.lerpVectors(Z.from, Z.to, u * u * (3 - 2 * u)); this.alt = Math.sin(u * Math.PI) * Math.min(.9, Z.from.distanceTo(Z.to) * .08);
     if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .05; this.fig.ghost(this.pal.b, .22); f.speedLines(this.chest(), Z.to.clone().sub(Z.from).normalize(), this.pal.a, 3); }
     if (u >= 1) { this.alt = 0; f.dustRing(this.pos, 1.6); g.audio.dodge(); this.toMove(); }
   },
   endZip() { const Z = this.zip; if (!Z) return; this.zip = null; this.alt = 0; this.g.scene.remove(Z.rope); Z.rope.geometry.dispose(); Z.rope.material.dispose(); this.g.scene.remove(Z.head); },
+
+  // ---- Pedra de Sal ----
+  pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
+  cast_sal() {
+    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); this.endSalt(); this.saltCool = S.cool;
+    const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', transparent: true, opacity: .92, depthWrite: false }), flat = (a, b) => new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2);
+    for (const [a, b] of [[S.r - .14, S.r], [S.r * .62, S.r * .62 + .05]]) G.add(new THREE.Mesh(flat(a, b), mat));
+    const grain = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055), mat, 150), M = new THREE.Matrix4(); for (let i = 0; i < 150; i++) { const a = rand(6.283), r = i < 110 ? S.r + rand(-.28, .14) : rand(S.r); grain.setMatrixAt(i, M.makeTranslation(Math.sin(a) * r, .03, Math.cos(a) * r)); } G.add(grain);
+    G.position.copy(p).setY(.04); g.scene.add(G); this.salt = { p, t: S.time * this.H.attr.hold, arena: g.arena, m: G, mat, e: 0 };
+    g.hud.call(S.name, '#ffffff', 1); f.ring('#ffffff', p, .3, S.r, .45, { w: .16 }); f.dustRing(p, S.r); f.glass(p.clone().setY(.3), this.pal, 14, 6); lights.flash(p.clone().setY(1), '#ffffff', 8, .4, 1.4); g.audio.glass(.9); g.audio.bell(); g.shake(.2);
+  },
+  saltStep(dt) {
+    const g = this.g, C = this.salt; if (C.arena !== g.arena || (C.t -= dt) <= 0) return this.endSalt(); C.mat.opacity = .92 * Math.min(1, C.t / 2);
+    if ((C.e -= dt) < 0) { C.e = .08; const a = rand(6.283), r = I_.sal.r * (this.salted && Math.random() < .5 ? rand(.15, .4) : 1), o = this.salted && r < I_.sal.r ? g.boss.pos : C.p; g.fx.add.emit({ p: V(o.x + Math.sin(a) * r, .05, o.z + Math.cos(a) * r), v: V(0, rand(.8, 2), 0), life: .7, s: .06, c: '#ffffff', pow: 1.2 }); }
+  },
+  endSalt() { const C = this.salt; if (!C) return; this.salt = null; this.g.scene.remove(C.m); C.m.traverse(o => o.geometry?.dispose()); C.mat.dispose(); },
 
   // ---- Picareta ----
   /** a tool loose in the world, drawn with the fighter's own paint and ink. Its origin is the middle of the haft */
@@ -161,7 +186,7 @@ export const Kit = {
     if (X.mode === 'fly') {
       const h = this.struck(a, X.p);
       if (h) {
-        const head = h.part === 'head', dmg = (head ? A.head : A.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1), dir = X.v.clone().setY(0).normalize(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? A.post * 1.6 : A.post, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.gain(TUNE.aura.shot);
+        const head = h.part === 'head', dmg = (head ? A.head : A.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * this.H.attr.ranged, dir = X.v.clone().setY(0).normalize(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? A.post * 1.6 : A.post, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.gain(TUNE.aura.shot);
         f.star(h.p, this.pal.a, head ? 2.6 : 1.8, .14); f.sparks(h.p, '#ffcf8a', head ? 30 : 18, 12, { dir: dir.clone().negate(), spread: .9 }); B.fig.geki(dir, 1); g.audio.hit(1); g.hitstop(head ? .14 : .09); g.shake(.25);
         // it comes off him and falls short, where it can be reached
         X.mode = 'drop'; X.p.copy(h.p); X.v.copy(dir).multiplyScalar(-(3.6 + B.girth * 2)); X.v.y = 5;
@@ -174,16 +199,17 @@ export const Kit = {
     X.m.position.copy(X.p); X.m.rotation.set(X.spin, X.yaw, 0);
   },
   endAxe() { if (!this.axe) return; this.g.scene.remove(this.axe.m); this.axe = null; },
-  endTools() { this.endZip?.(); this.endAxe?.(); },
+  endTools() { this.endZip?.(); this.endAxe?.(); this.endSalt?.(); },
 
   // ---- every step, every frame ----
-  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; this.burstSeeds(); g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (!this.sighting && this.aimAt) { if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
+  kitTimers(dt) { const g = this.g; if (!this.kit) return; this.gunCool = Math.max(0, this.gunCool - dt); this.hookCool = Math.max(0, this.hookCool - dt); this.saltCool = Math.max(0, this.saltCool - dt); if (this.salt && !g.cine) this.saltStep(dt); if (this.zip && this.st !== 'zip') this.endZip(); if (this.axe && !g.cine) this.axeStep(dt); if (this.wind > 0 && !g.cine && (this.wind -= dt) <= 0) { this.wind = 0; this.burstSeeds(); g.fx.ring(this.pal.a, this.pos, 1.6, .2, .4); for (let i = 0; i < 10; i++) this.seed(this.tip(), 1.4); } if (!this.sighting && this.aimAt) { const a = this.aimAt; if (a.volt && !a.shot && this.st !== 'dead') this.energy = Math.min(100, this.energy + SKILLS[a.volt].cost); if (!g.cine) g.camYaw = this.aimAt.y; this.aimAt = null; this.fig.wield(0); this.trail.clear(); } if (this.orb && this.st !== 'wakaze' && this.st !== 'ult') this.endOrb(); if (this.st !== 'art' && this.st !== 'ult' && !this.fig.group.visible) this.fig.group.visible = true; },
   /** the rifle follows the sight up and down, and the feet keep walking under it */
   kitPose(P, dt, lx, lz) { const a = this.aimAt; if (!a || !this.sighting) return P; const q = a.p * (a.beam ? a.k : 1), c = Math.cos(q), n = Math.sin(q), Y = 1.22, tip = v => [v[0], v[1] * c + v[2] * n, v[2] * c - v[1] * n], arm = v => { const r = tip([v[0], v[1] - Y, v[2]]); return [r[0], r[1] + Y, r[2]]; }; // arms, gun and chest lean as one block, so the wrists keep their shape
     const o = { ...P, w: tip(P.w), e: P.e ? tip(P.e) : P.e, R: arm(P.R), L: arm(P.L), Rp: P.Rp ? tip(P.Rp) : P.Rp, Lp: P.Lp ? tip(P.Lp) : P.Lp, s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },
   kitRender(dt) {
-    if (!this.kit) return; const f = this.g.fx, W = this.fig.uW; const Z = this.zip; if (Z) { const h = this.rig.world('haR'), u = clamp(this.t / Z.fly), p = h.clone().lerp(Z.anchor, u), d = p.clone().sub(h), L = d.length() || .001; Z.rope.position.copy(h); Z.rope.scale.set(1, L, 1); Z.rope.quaternion.setFromUnitVectors(UP, d.divideScalar(L)); Z.head.position.copy(p); Z.head.quaternion.copy(Z.rope.quaternion); this.fig.wm.visible = this.fig.wh.visible = false; } this.trail.tint(this.edge); if (this.orb && this.st === 'wakaze') { const p = this.palmL(), s = this.wk.s; this.orb.set(p.addScaledVector(yawDir(this.yaw), s * .35).add(V(0, s * .5, 0)), s * (1 + .06 * Math.sin(this.g.time * 47)), 1); if (dt > 0 && Math.random() < .6) lights.flash(p, this.pal.a, 4, .1, .8); }
-    const on = this.wind > 0 ? Math.min(1, this.wind) : 0; W.uAura.value.set(this.pal.a).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13))); if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = this.fig.bare ? this.rig.world(Math.random() < .5 ? 'haL' : 'haR', V()) : V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.fig.bare ? yawDir(this.yaw) : this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }
+    if (!this.kit) return; const f = this.g.fx, W = this.fig.uW; const Z = this.zip; if (Z?.web && dt > 0) f.bolt(this.rig.world('haR'), Z.anchor, Math.random() < .4 ? '#ffffff' : this.pal.a, .03, .08, .25); if (Z) { const h = this.rig.world('haR'), u = clamp(this.t / Z.fly), p = h.clone().lerp(Z.anchor, u), d = p.clone().sub(h), L = d.length() || .001; Z.rope.position.copy(h); Z.rope.scale.set(1, L, 1); Z.rope.quaternion.setFromUnitVectors(UP, d.divideScalar(L)); Z.head.position.copy(p); Z.head.quaternion.copy(Z.rope.quaternion); this.fig.wm.visible = this.fig.wh.visible = false; } this.trail.tint(this.edge); if (this.orb && this.st === 'wakaze') { const p = this.palmL(), s = this.wk.s; this.orb.set(p.addScaledVector(yawDir(this.yaw), s * .35).add(V(0, s * .5, 0)), s * (1 + .06 * Math.sin(this.g.time * 47)), 1); if (dt > 0 && Math.random() < .6) lights.flash(p, this.pal.a, 4, .1, .8); }
+    const on = this.wind > 0 ? Math.min(1, this.wind) : 0, own = this.fig.wielding !== 1 && I_[this.kit.weapon].aura; W.uAura.value.set(on || !own ? this.pal.a : own).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13)) || (own ? .5 + .2 * Math.sin(this.g.time * 6) : 0));
+    /* a weapon with a light of its own gives off wisps of it */ if (own && dt > 0 && this.fig.group.visible && this.st !== 'aim' && Math.random() < .4) { const p = V(rand(-.03, .03), rand(this.fig.w.y0, this.fig.w.y1), rand(-.1, .1)).applyMatrix4(this.rig.weapon.m); f.add.emit({ p, v: V(rand(-.2, .2), rand(.4, 1.1), rand(-.2, .2)), life: rand(.35, .7), s: .06, s1: .01, c: own, pow: 1.6 }); } if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = this.fig.bare ? this.rig.world(Math.random() < .5 ? 'haL' : 'haR', V()) : V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.fig.bare ? yawDir(this.yaw) : this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }
   },
 };
 export { CAP };
