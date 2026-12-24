@@ -7,7 +7,9 @@ export const body = id => BOSSES[id]?.fig || id;
 export const art = id => `fighters/${BOSSES[id]?.art || body(id)}/splash.webp`;
 export const face = id => `fighters/${BOSSES[id]?.art || body(id)}/face.webp`;
 /** the close-up the fight HUD wears: the three heroes have one of their own (icon.webp) */
-export const portrait = id => ['shinkai', 'thomas', 'mikhail'].includes(id) ? `fighters/${id}/icon.webp` : face(id);
+// the form each of them has a second portrait for
+const FORM_ICON = { shinkai: 'dourada', mikhail: 'prateada' };
+export const portrait = (id, form) => ['shinkai', 'thomas', 'mikhail'].includes(id) ? `fighters/${id}/icon${form && FORM_ICON[id] === form ? '-form' : ''}.webp` : face(id);
 /** where the eyes are in each splash art, as fractions of it: crops keep them in frame */
 export const FOCUS = {};
 /** put a splash art in an <img>, telling the stylesheet where its eyes are */

@@ -56,8 +56,10 @@ export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
   /** what is on screen keeps moving while the next action takes over */
   carry() { this.from = clone(this.cur); this.from.sp -= 360 * Math.round(this.from.sp / 360); /* a turn already made is not unwound */ this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
-  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
-  stop(blend = .16) { if (!this.clip) return; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
+  play(c, { rate = 1, blend, t = 0, hits = null } = {}) { if (this.weight && this.clip && this.hits && hits && blend === undefined) blend = Math.max(c.blend ?? .07, Math.min(.11, hits[0] / rate * .8)); /* from blow to blow without passing through the guard, and done before the hit */ this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
+  stop(blend = .16) { if (!this.clip) return; if (this.weight && this.hits && blend > .1) blend = .26; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
+  /** feet have just met the floor: the knees take it, more for a longer fall */
+  land(k) { this.dip = clamp(k, .25, 1); this.dipT = 0; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
@@ -83,6 +85,7 @@ export class Animator {
     let P; if (this.clip) { this.t += dt * this.rate; const at = this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t; P = sample(this.clip, at); if (this.weight && this.hits) P = weigh(P, this.clip, at, this.hits); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
+    if (this.dip) { this.dipT += dt; const u = this.dipT / .34; if (u >= 1) this.dip = 0; else { const e = Math.sin(Math.PI * Math.min(1, u ** .6)) * this.dip; out = P = { ...P, h: [P.h[0], Math.max(.5, P.h[1] - .24 * e), P.h[2]], hr: [P.hr[0] + 9 * e, P.hr[1], P.hr[2]], s: [P.s[0] + 12 * e, P.s[1], P.s[2]], R: [P.R[0], P.R[1] - .16 * e, P.R[2]], L: [P.L[0], P.L[1] - .16 * e, P.L[2]] }; } }
     { // overlap: chest, then head, then the free hand arrive a beat after the hips
       const a = P.hr[1], b = P.hr[0], l = this.lag ||= [a, b, a]; l[0] = lerp(l[0], a, 1 - Math.exp(-20 * dt)); l[1] = lerp(l[1], b, 1 - Math.exp(-16 * dt)); l[2] = lerp(l[2], a, 1 - Math.exp(-11 * dt)); const c = (x, m) => clamp(x, -m, m), d0 = c(a - l[0], 40), d1 = c(b - l[1], 30), d2 = c(a - l[2], 50);
       if (Math.abs(d0) + Math.abs(d1) + Math.abs(d2) > .1) out = P = { ...P, s: [P.s[0] - d1 * .4, P.s[1] - d0 * .38, P.s[2] + d0 * .06], hd: [P.hd[0] - d1 * .3, P.hd[1] - d2 * .16, P.hd[2]], L: P.two > .5 ? P.L : [P.L[0] - d2 * .0022, P.L[1] - Math.abs(d1) * .001, P.L[2]] }; } // springy hit reaction layered on top

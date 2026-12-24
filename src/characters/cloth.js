@@ -73,6 +73,8 @@ export class Cloth {
     for (let it = 0; it < 3; it++) {
       for (let q = 0; q < c.length; q++) { const [a, b, L] = c[q], wa = a < pin ? 0 : 1, wb = b < pin ? 0 : 1; if (!(wa + wb)) continue; const i = a * 3, j = b * 3, dx = p[j] - p[i], dy = p[j + 1] - p[i + 1], dz = p[j + 2] - p[i + 2], d = Math.hypot(dx, dy, dz), max = L * K.stretch; if (d <= max) continue; const f = (d - max) / d / (wa + wb); if (wa) { p[i] += dx * f; p[i + 1] += dy * f; p[i + 2] += dz * f; o[i] += dx * f * .7; o[i + 1] += dy * f * .7; o[i + 2] += dz * f * .7; } if (wb) { p[j] -= dx * f; p[j + 1] -= dy * f; p[j + 2] -= dz * f; o[j] -= dx * f * .7; o[j + 1] -= dy * f * .7; o[j + 2] -= dz * f * .7; } }
       for (let q = pin; q < n; q++) { const k = q * 3, a = (up + q % cols) * 3, max = (this.reach[q] - this.reach[up + q % cols]) * S * K.tether, dx = p[k] - p[a], dy = p[k + 1] - p[a + 1], dz = p[k + 2] - p[a + 2], d = Math.hypot(dx, dy, dz); if (d <= max) continue; const f = (d - max) / d; p[k] -= dx * f; p[k + 1] -= dy * f; p[k + 2] -= dz * f; o[k] -= dx * f * .7; o[k + 1] -= dy * f * .7; o[k + 2] -= dz * f * .7; }
+      // a coat tail flares but never stands out flat from the hips, where it reads as a stick come loose
+      if (this.skirt && !this.rig.adrift) for (let q = pin; q < n; q++) { const k = q * 3, a = (up + q % cols) * 3, top = p[a + 1] - (this.reach[q] - this.reach[up + q % cols]) * S * K.hang; if (p[k + 1] > top) { const f = (top - p[k + 1]) * .6; p[k + 1] += f; o[k + 1] += f; } }
     }
   }
   update(dt, caps) {
