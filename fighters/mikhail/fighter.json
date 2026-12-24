@@ -6,7 +6,7 @@
   "line": "Fights with his head: ray, rifle and wind from afar, the blade when he must.",
   "passive": "Second dodge is free of recovery",
   "form": "prateada",
-  "attr": { "strength": 2, "vigor": 2, "agility": 2, "range": 5, "control": 4 },
+  "attr": { "strength": 3, "vigor": 3, "agility": 3, "range": 5, "control": 4 },
   "palette": {
     "a": "#9effe6",
     "b": "#3fb8b0",
