@@ -66,7 +66,12 @@ function messer(S) {
 export function playerClips(mv, who) {
   // the drill is worn, so the arm that carries it keeps it level through everything it does not strike with
   const S = STANCES[mv], hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
-  const dodge = (dx, dz) => c([K(0, { two: 0, h: [dx * .1, .66, dz * .12], hr: [dz * 26, 0, -dx * 24], s: [dz > 0 ? 16 : 4, 0, -dx * 8], R: [-.38, .92, -.08], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.36, .95, -.1], LF: [.14 - dx * .12, .06, .12 - dz * .5, 0, 34], RF: [-.14 - dx * .12, .05, -.1 - dz * .36, 0, 44] }), K(.16, { h: [dx * .06, .6, dz * .05] }), K(.27, { h: [0, .7, 0], hr: [dz * 6, 0, -dx * 5], LF: [.17 + dx * .15, 0, .1 + dz * .22, 6, 0], RF: [-.17 + dx * .15, 0, -.12 + dz * .22, -30, 0] }, 'out'), K(.44, { ...S })], { blend: .035 });
+  const dodge = (dx, dz) => c([
+    K(0, { two: 0, h: [-dx * .06, .63, -dz * .07], hr: [-dz * 6, 0, dx * 8], s: [16, 0, dx * 4], R: [-.36, .90, .02], w: [-.4, .1, .9], L: [.34, .92, .06], LF: [.19, 0, .14, 8, 0], RF: [-.19, 0, -.15, -28, 0] }), // the legs load away from where he goes
+    K(.06, { h: [dx * .13, .66, dz * .15], hr: [dz * 28, 0, -dx * 26], s: [dz > 0 ? 18 : 2, 0, -dx * 10], R: [-.40, .92, -.10], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.38, .95, -.12], LF: [.14 - dx * .14, .07, .12 - dz * .55, 0, 36], RF: [-.14 - dx * .14, .05, -.1 - dz * .4, 0, 46] }, 'out'),
+    K(.18, { h: [dx * .05, .58, dz * .04] }),
+    K(.29, { h: [-dx * .09, .56, -dz * .11], hr: [-dz * 13, 0, dx * 12], s: [12, 0, dx * 6], R: [-.46, .86, .12], L: [.46, .90, .10], LF: [.19 + dx * .24, 0, .12 + dz * .3, 8, 0], RF: [-.19 + dx * .24, 0, -.12 + dz * .3, -32, 0] }, 'out'), // and digs in against it
+    K(.44, { ...S })], { blend: .035 });
   const base = SETS[mv](S);
   return {
     ...base, ...artClips(mv, S, base, who), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
