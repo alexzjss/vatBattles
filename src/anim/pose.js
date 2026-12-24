@@ -51,6 +51,20 @@ function weigh(P, c, t, hits) {
   for (const k of ['R', 'L']) o[k] = P[k].map((v, i) => v + o.h[i] - P.h[i]); // the arms ride with the body, so the blow keeps its shape
   const rear = P.LF[2] < P.RF[2] ? 'LF' : 'RF', F = P[rear].slice(); F[4] = (F[4] || 0) + drive * W.heel; F[3] = (F[3] || 0) + d * .4; o[rear] = F; return o;
 }
+/** What keeps a fighter from looking like a statue or a wind-up toy. At rest the weight passes from leg to leg, the chest and
+ *  shoulders breathe, the eyes wander and the point of the weapon is never quite still. On the move the hips ride over the leg
+ *  that holds him and the body leans out of a start, back into a stop and into a turn. Planted feet are never moved. */
+function alive(P, t, ph, k, pull, side) {
+  const rest = clamp(1 - k * 4), go = clamp(k * 2), a = Math.sin(t * .37), b = Math.sin(t * .23 + 1.7), br = Math.sin(t), late = Math.sin(t - .7), sn = Math.sin(ph);
+  const h = [P.h[0] + rest * a * .026 - go * sn * .028, P.h[1] - rest * (a * a * .012 + br * .004) - Math.abs(pull) * .045, P.h[2] + rest * b * .012 - pull * .03];
+  const hr = [P.hr[0] + pull * 11, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 - side * 9];
+  const s = [P.s[0] + rest * br * 1.6 + pull * 5, P.s[1] - rest * b * 1.6, P.s[2] - rest * a * 2.2 - go * sn * 2.5 - side * 3];
+  const hd = [P.hd[0] - rest * late * 1.2 - pull * 7, P.hd[1] + rest * Math.sin(t * .19) * 5, P.hd[2] + side * 4];
+  const move = (v, x, y, z) => [v[0] + x, v[1] + y, v[2] + z], dx = h[0] - P.h[0];
+  const R = move(P.R, dx * .5 + rest * b * .006, rest * late * .012, rest * a * .008), L = P.two > .5 ? move(P.L, dx * .5 + rest * b * .006, rest * late * .012, rest * a * .008) : move(P.L, dx * .5 - rest * a * .008, rest * Math.sin(t - 1.2) * .016, rest * b * .012);
+  const w = P.w && rest ? [P.w[0] + rest * Math.sin(t * .53) * .035, P.w[1] + rest * late * .03, P.w[2]] : P.w;
+  return { ...P, h, hr, s, hd, R, L, w };
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
@@ -62,6 +76,8 @@ export class Animator {
   land(k) { this.dip = clamp(k, .25, 1); this.dipT = 0; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
   loco(dt, vx, vz, maxV) { // velocity in local space
+    let pull = 0, side = 0; // a body has mass: it takes a moment to get going and to stop, and leans into both
+    if (this.weight && dt > 0) { const m = this.sv ||= [vx, vz], q = 1 - Math.exp(-13 * dt), ox = m[0], oz = m[1]; m[0] += (vx - m[0]) * q; m[1] += (vz - m[1]) * q; const a = this.acc ||= [0, 0], r = 1 - Math.exp(-9 * dt); a[0] += ((m[0] - ox) / dt - a[0]) * r; a[1] += ((m[1] - oz) / dt - a[1]) * r; vx = m[0]; vz = m[1]; pull = clamp(a[1] / maxV / 6, -1, 1); side = clamp(a[0] / maxV / 6, -1, 1); }
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
     P.h = [S.h[0], S.h[1] + br * .006 - k * .03, S.h[2]]; P.s = [S.s[0] + br * 1.2, S.s[1], S.s[2]]; P.R = [S.R[0], S.R[1] + br * .010, S.R[2]]; P.L = [S.L[0], S.L[1] + br * .012, S.L[2]];
     if (k > .02) {
@@ -79,7 +95,7 @@ export class Animator {
         if (r > .5) P.two = 0;
       }
     }
-    return P;
+    return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
     let P; if (this.clip) { this.t += dt * this.rate; const at = this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t; P = sample(this.clip, at); if (this.weight && this.hits) P = weigh(P, this.clip, at, this.hits); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
