@@ -3,13 +3,14 @@
   "moves": "hatchet",
   "weapon": "Machadinha de Combate",
   "element": "Corrosion",
-  "line": "Close, brutal, heavy. Acid lingers and eats through his guard.",
+  "line": "Has to be on top of the foe. Short, brutal and heavy: every blow counts.",
   "passive": "Heavies leave acid that burns his posture",
   "stats": [
-    3,
     2,
+    1,
     5
   ],
+  "attr": { "speed": 0.93, "run": 0.96, "reach": 0.92, "power": 1.22, "post": 1.2 },
   "palette": {
     "a": "#9dff4a",
     "b": "#2f9a2a",
