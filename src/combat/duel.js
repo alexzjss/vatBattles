@@ -90,12 +90,13 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Needs the three of them', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Needs the three of them', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
     const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('Aura must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    if (!paid && !P.zenReady) { g.hud.call(P.zen > 0 ? 'Zenith not full yet' : 'Hold charge to fill the Zenith', '#d9cfc4', 1); g.audio.ui(2); return false; }
     if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Too far', '#d9cfc4', 1); return false; } return true;
   }
   scene(make, name, gap) {
