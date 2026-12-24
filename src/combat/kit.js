@@ -153,7 +153,7 @@ export const Kit = {
     if ((this.gT = (this.gT || 0) - dt) < 0) { this.gT = .05; this.fig.ghost(this.pal.b, .22); f.speedLines(this.chest(), Z.to.clone().sub(Z.from).normalize(), this.pal.a, 3); }
     if (u >= 1) { this.alt = 0; f.dustRing(this.pos, 1.6); g.audio.dodge(); this.toMove(); }
   },
-  endZip() { const Z = this.zip; if (!Z) return; this.zip = null; this.alt = 0; this.g.scene.remove(Z.rope); Z.rope.geometry.dispose(); Z.rope.material.dispose(); this.g.scene.remove(Z.head); },
+  endZip() { const Z = this.zip; if (!Z) return; this.zip = null; this.alt = 0; this.g.scene.remove(Z.rope); Z.rope.geometry.dispose(); Z.rope.material.dispose(); this.g.scene.remove(Z.head); this.fig.steel(); /* the strand kept the weapon out of sight */ },
 
   // ---- Pedra de Sal ----
   pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
