@@ -461,6 +461,16 @@ void main(){
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif
+  #if defined(REAL)&&!defined(FACE)
+    if(mt==3.){ // the finish on hair, paint alone: the shape is the model's. Strands run down the head, a broken band of shine circles it, the under layers sit darker
+      float a=atan(vR.x,vR.z+.004),fade=clamp(1.5-fwidth(a)*70.,0.,1.),n1=vn(vec2(a*34.,vR.y*7.))-.5,n2=(vn(vec2(a*105.+7.,vR.y*15.))-.5)*fade,pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15)));
+      col*=1.+(n1*.30+n2*.26)*(1.-.45*pale);
+      col*=1.-.30*smoothstep(.22,.34,n2*.9+n1*.3)*fade; // a few dark partings between bundles
+      col=mix(col,col*vec3(.66,.69,.84),pale*fade*max(smoothstep(.04,.24,n2),.8*smoothstep(.14,.30,n1))); // pale hair has no shine to show: its strands are drawn in the grey-blue of its shade
+      vec3 T=normalize(vec3(0.,1.,0.)-Ns*Ns.y+1e-4),H=normalize(uKey+Vd); float th=dot(T,H)+n1*.34+n2*.22,ring=1.-smoothstep(.03,.17,abs(th-.06)); ring*=smoothstep(-.12,.10,n2+n1*.4);
+      col=mix(col,col+(base*1.1+vec3(.085,.10,.15))*(1.-.75*pale),ring*(.20+.65*lit)*(1.-line_));
+      col*=mix(.74,1.,smoothstep(1.52,1.76,vR.y)); }
+  #endif
   // rim: hard-edged, biased to the light side and to the top
   float fr=1.-max(dot(Ns,Vd),0.); 
   #ifdef CHAR

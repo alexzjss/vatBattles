@@ -132,3 +132,5 @@ A regra: cada arena é marcada pela hora e pelo tempo que faz nela, mas o cenár
 ## Lutadores
 
 Todo `Fighter` usa: sombra do próprio corpo (um mapa por lutador, `shadows.js`), passagem suave de luz para sombra, cor do cenário na luz e na sombra, pouco brilho, contorno fino e materiais pintados (pele, couro, pano sujo de baixo para cima). A sombra de contato e o brilho menor ao redor do corpo estão em `post.js` e valem para todos. Até 4 lutadores em cena recebem sombra própria ao mesmo tempo (os mais perto do centro da luta).
+
+O cabelo é acabado só por pintura, a forma é a do modelo: fios que descem pela cabeça, uma faixa de brilho quebrada em volta dela, camadas de baixo mais escuras e, no cabelo claro, fios no cinza-azulado da sombra.

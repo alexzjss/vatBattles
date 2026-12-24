@@ -67,7 +67,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
       for(int i=0;i<6;i++){ float a=float(i)*.5236; vec2 o=vec2(cos(a)/asp,sin(a))*rad*(i<3?1.:.55);
         float dm=((iz(u+o)+iz(u-o))*.5-w0)*z*z; // metres this pixel lies behind the line between its two neighbours
         ao+=smoothstep(.006,.035,dm)*(1.-smoothstep(.10,.22,dm)); }
-      c*=1.-min(.55,ao*.20); } }
+      c*=1.-min(.42,ao*.16)*vec3(.72,1.,.96); } } // darkened towards warm: skin must not turn grey-green
   // the stage's mood (world/moods.js), on the scenery alone: light that a blow adds over it is bright and coloured, and is let through
   { float al=texture2D(tC,u).a,keep=max(smoothstep(.9,1.4,raw)*smoothstep(.2,.55,chr),smoothstep(3.,5.,raw)),w=clamp(1.-abs(al-1.),0.,1.)*(1.-keep);
     vec3 d=mix(vec3(dot(c,vec3(.3,.59,.11))),c,mSat)*mExpo*mTint; d-=max(d-.66,0.)*.45*step(mExpo,.8); c=mix(c,d,w); }
