@@ -1,5 +1,7 @@
 // Flat one-colour marks for skills and equipment. 48 x 48, drawn with currentColor.
 const P = {
+  armor: '<path d="M14 5l5 4h10l5-4 10 8-5 9-4-2v11l-11 4-11-4V20l-4 2-5-9zm9 9v19h2V14z"/><path d="m13 35 11 4 11-4 2 9-9-2-4-3-4 3-9 2z"/>',
+  body: '<circle cx="24" cy="9" r="6"/><path d="M15 18h18l8 16-5 2-5-9-1 8 3 11h-7l-2-9-2 9h-7l3-11-1-8-5 9-5-2z"/>',
   hound: '<path d="M5 30 13 15l3-9 6 7 12 4 9 9-3 5-10 1-3 5-9 1-4 6H9l3-8z"/><path d="m27 21 5 1-3 3z" fill="var(--ink)"/>',
   seed: '<path d="M23 25h2l2 19h-4z"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M24 24V6M24 24 12 10M24 24 36 10M24 24 6 20M24 24l18-4M24 24 11 31M24 24l13 7"/></g><circle cx="24" cy="5" r="3"/><circle cx="11" cy="9" r="3"/><circle cx="37" cy="9" r="3"/><circle cx="5" cy="20" r="3"/><circle cx="43" cy="20" r="3"/><circle cx="24" cy="24" r="4.5"/>',
   blade: '<path d="M6 41C30 38 42 26 43 5c-6 14-16 22-31 25 5 0 9-1 13-3-5 6-11 10-19 14z"/><path d="M4 26c9-1 16-5 20-13-6 5-12 8-20 9z" opacity=".7"/>',
