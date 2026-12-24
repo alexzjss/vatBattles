@@ -2,9 +2,19 @@
 import * as THREE from 'three';
 import { TUNE } from '../combat/tuning.js';
 
+/** every cell of a 256x256 lattice and its three neighbours, hashed as h21() does, one texel each */
+function noiseTexture() {
+  const N = 256, f = Math.fround, fr = x => f(x - Math.floor(x)), D = new Uint8Array(N * N * 4);
+  const h = (x, y) => { let a = fr(f(x * .1031)), b = fr(f(y * .1031)), c = a; const d = f(a * f(b + 33.33) + b * f(c + 33.33) + c * f(a + 33.33)); a = f(a + d); b = f(b + d); c = f(c + d); return Math.round(fr(f(f(a + b) * c)) * 255); };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) D.set([h(x, y), h((x + 1) % N, y), h(x, (y + 1) % N), h((x + 1) % N, (y + 1) % N)], (y * N + x) * 4);
+  const t = new THREE.DataTexture(D, N, N); t.needsUpdate = true; return t;
+}
+
 /** Uniforms shared by reference across all cel materials: change once, everything follows. */
 export const G = {
   uTime: { value: 0 },
+  uFour: { value: 4 }, // a loop bound the shader compiler cannot see through
+  uNoise: { value: noiseTexture() }, // the noise lattice of the painted surfaces (see CEL_NOISE)
   uSunDir: { value: new THREE.Vector3(-.62, .66, .42).normalize() },
   uKey: { value: new THREE.Vector3(-.5, .6, .6).normalize() },   // the fighters' own light: always up and to one side of the camera, so the shadow edge is always in view
   uSunCol: { value: new THREE.Color(1.04, .9, .73) },
@@ -40,6 +50,9 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
 export { NOISE };
+// The same noise for the cel shader, its four corners read from a texture in one go. vn() is called dozens of times here, and
+// Windows' shader compiler copies the whole of it at every call: written out in arithmetic it took seconds of loading per shader.
+const CEL_NOISE = 'uniform highp sampler2D uNoise;' + NOISE.replace(/float vn\(vec2 p\)\{.*\}\n/, 'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=texelFetch(uNoise,ivec2(i)&255,0);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}\n');
 
 const VERT = /* glsl */`
 #include <common>
@@ -137,7 +150,7 @@ uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
+varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -146,7 +159,7 @@ varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWil
 #ifdef WILD
 varying vec4 vLay;
 #endif
-${NOISE}
+${CEL_NOISE}
 float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   if(uFlat>.5)return 1.;
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
@@ -197,7 +210,7 @@ float tattoo(vec3 p){
   m=max(m,step(1.205,c)*step(c,1.224)*step(.092,x)); m=max(m,step(1.135,c)*step(c,1.155)*step(.082,x)); m=max(m,step(1.065,c)*step(c,1.085)*step(.09,x));
   if(p.z<0.){ m=max(m,step(abs(x-.06),.012)*step(1.0,p.y)); }
   return m; }
-float tattooAA(vec3 p){ vec3 a=dFdx(p)*.33,b=dFdy(p)*.33; return .25*(tattoo(p+a*.4+b)+tattoo(p-a*.4-b)+tattoo(p+a-b*.4)+tattoo(p-a+b*.4)); }
+float tattooAA(vec3 p){ vec3 a=dFdx(p)*.33,b=dFdy(p)*.33; vec3 o0=a*.4+b,o1=a-b*.4; float m=0.; for(int i=0;i<uFour;i++){ vec3 o=i<2?o0:o1; m+=tattoo(i==0||i==2?p+o:p-o); } return .25*m; }
 float ell(vec2 p,vec2 c,vec2 r,float w){ return 1.-smoothstep(w*.5,w*.5+.0012,abs(length((p-c)/r)-1.)*min(r.x,r.y)); }
 // inked anatomy for the bare torso
 float muscle(vec3 p){
@@ -213,18 +226,17 @@ vec2 stk(vec2 p,vec2 A,vec2 B,float bow,float w,float aa){
   vec2 d=B-A; float L=length(d); d/=L; vec2 q=p-A; float t=dot(q,d)/L; if(t<0.||t>1.)return vec2(0.);
   float n=d.x*q.y-d.y*q.x-bow*4.*t*(1.-t),s=sign(bow); n*=s; float th=w*smoothstep(0.,.10,t)*(1.-.88*t); float sw=w*4.2*smoothstep(0.,.25,t)*(1.-t);
   return vec2(smoothstep(-aa,aa,n)*(1.-smoothstep(sw-aa,sw+aa,n))*step(.0008,sw),(1.-smoothstep(th*.5,th*.5+aa,abs(n)))*smoothstep(1.,.93,t)); }
-#define K(ax,ay,bx,by,bw,w) f=max(f,stk(p,vec2(ax,ay),vec2(bx,by),bw,w,aa));
 // drawn anatomy of arms and neck, all fighters
+const vec4 ANA[13]=vec4[13](vec4(-0.01,0.035,0.118,0.135),vec4(0.118,0.135,0.050,0.192),vec4(0.112,0.066,0.226,0.078),vec4(0.128,0.150,0.222,0.128),vec4(0.222,0.080,0.244,0.128),vec4(0.215,0.158,0.360,0.108),vec4(0.285,0.060,0.400,0.082),vec4(0.405,0.088,0.462,0.092),vec4(0.105,0.082,0.198,0.118),vec4(0.120,0.160,0.198,0.122),vec4(0.236,0.078,0.262,0.120),vec4(0.262,0.128,0.400,0.104),vec4(0.058,1.560,0.014,1.478));
+const vec2 ANW[13]=vec2[13](vec2(0.018,0.0052),vec2(0.012,0.0046),vec2(0.014,0.0050),vec2(-0.010,0.0040),vec2(0.008,0.0044),vec2(-0.014,0.0046),vec2(-0.010,0.0040),vec2(0.002,0.0034),vec2(0.014,0.0048),vec2(-0.010,0.0042),vec2(0.009,0.0048),vec2(-0.012,0.0044),vec2(-0.004,0.0040)); // bow, width
+// shoulder cap 0-1; front of the arm 2-7 (biceps, crook, forearm bundle, tendon); back 8-11 (triceps horseshoe, elbow bone, forearm); neck 12
 vec2 anatomy(){
-  float x=abs(vR.x); vec2 f=vec2(0.);
+  float x=abs(vR.x),aa=0.; vec2 f=vec2(0.),p=vec2(0.); int from=0,to=0,skip=0;
   if(x>uSho-.06&&vR.y>1.2){ // p.x: 0 shoulder, .25 elbow, then metres down the forearm. p.y: 0 under the arm, .1 facing front or back, .2 on top
-    float b=abs(atan(vR.z-uElbZ,-(vR.y-1.405)))*.065,u=x-uSho,el=uElb.x-uSho; vec2 p=vec2(x<uElb.x?u/el*.25:.25+x-uElb.x,b); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
-    K(-.01,.035,.118,.135,.018,.0052) K(.118,.135,.050,.192,.012,.0046) // shoulder cap
-    if(vR.z>uElbZ){ K(.112,.066,.226,.078,.014,.0050) K(.128,.150,.222,.128,-.010,.0040) K(.222,.080,.244,.128,.008,.0044) // biceps, crook of the arm
-      K(.215,.158,.360,.108,-.014,.0046) K(.285,.060,.400,.082,-.010,.0040) K(.405,.088,.462,.092,.002,.0034) } // forearm bundle, tendon
-    else { K(.105,.082,.198,.118,.014,.0048) K(.120,.160,.198,.122,-.010,.0042) // triceps horseshoe
-      K(.236,.078,.262,.120,.009,.0048) K(.262,.128,.400,.104,-.012,.0044) } } // elbow bone, back of the forearm
-  else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ vec2 p=vec2(x,vR.y); float aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; K(.058,1.560,.014,1.478,-.004,.0040) }
+    float b=abs(atan(vR.z-uElbZ,-(vR.y-1.405)))*.065,u=x-uSho,el=uElb.x-uSho; p=vec2(x<uElb.x?u/el*.25:.25+x-uElb.x,b); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4;
+    if(vR.z>uElbZ)to=8; else { to=6; skip=6; } } // the back of the arm: the shoulder cap, then jump over the front strokes
+  else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ p=vec2(x,vR.y); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; from=12; to=13; }
+  for(int i=from;i<to;i++){ int k=skip>0&&i>1?i+skip:i; f=max(f,stk(p,ANA[k].xy,ANA[k].zw,ANW[k].x,ANW[k].y,aa)); }
   return f; }
 #endif
 void main(){
@@ -255,16 +267,13 @@ void main(){
     #ifdef FACE
       vec4 ft=texture2D(uFaceTex,vUv); if(ft.a<.45)discard; base=ft.rgb;
     #endif
-    if(mt==1.||mt==2.){
+    bool bare=mt==1.||mt==2.,tight=mt==16.; // bare skin, and skin-tight cloth with the muscles underneath drawn on it
+    if(bare||tight){
       if(mt==2.)base=mix(base,vec3(.035,.07,.22),tattooAA(vR));
       #ifndef FACE
-      if(uInkBody>0.)line_=max(line_,muscle(vR)*uInkBody);
+      float mk=tight?.7:uInkBody; if(mk>0.)line_=max(line_,muscle(vR)*mk);
+      vec2 an_=anatomy(); ndlBias=(tight?-.8:-1.5)*an_.x; line_=max(line_,an_.y*(tight?.7:1.));
       #endif
-      #ifndef FACE
-      vec2 an_=anatomy(); ndlBias=-1.5*an_.x; line_=max(line_,an_.y);
-      #endif
-    } else if(mt==16.){ // skin-tight cloth: the muscles underneath are drawn on it
-      line_=max(line_,muscle(vR)*.7); vec2 an_=anatomy(); ndlBias=-.8*an_.x; line_=max(line_,an_.y*.7);
     } else if(mt>10.5&&mt<14.){ // traced folds: a few chosen shapes, the light only decides the big planes
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
