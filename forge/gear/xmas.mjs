@@ -1,4 +1,4 @@
-// Christmas clothes, one suit each: Shinkai is Santa, Thomas an elf, Mikhail wears a reindeer sweater and antlers.
+// Christmas clothes, one suit each: Mikhail is Santa, Thomas an elf, Shinkai wears a reindeer sweater and antlers.
 // Clothes are shells cut from the hero's own body; hats, fur, bells and antlers are built here. Coordinates as in plate.mjs
 // (before the legs are stretched, arms out in a T). A hat also says where to cut the hair under it: extras.hat (outfit.js).
 import { builder, weights, nearest, clear, fighterBody, write, THREE, M } from './lib.mjs';
@@ -12,8 +12,9 @@ const WHITE = '#f3efe8', RED = '#b51f2e', DEEP = '#6e0f1c', GREEN = '#1f7a43', P
 
 /** what every suit is built from */
 async function kit(H) {
-  const { A } = H, J = A.J, B = H.body, find = nearest(B), side = [1, -1].map(s => nearest(B.filter(a => s * B.P[a * 3] > 0))), p = {}, pc = k => p[k] ||= builder();
-  const wAt = (x, y, z) => B.W[(x > 0 ? side[0] : side[1])(x, y, z).i];
+  const { A } = H, J = A.J, B = H.body, find = nearest(B), half_ = [1, -1].map(s => { const m = B.filter(a => s * B.P[a * 3] > 0); return { m, near: nearest(m) }; }), p = {}, pc = k => p[k] ||= builder();
+  /** the weights of the flesh right under, on the same side of the body */
+  const wAt = (x, y, z) => { const h = half_[x > 0 ? 0 : 1]; return h.m.W[h.near(x, y, z).i]; };
   const neck = (x, y) => min(y - (A.ny - .025), (y < A.ny + .035 ? .072 : .13) - abs(x));
   const fine = B.loop();
   /** a piece of clothing: the body inside `region` (>0), relaxed and held `off` above the skin */
@@ -68,7 +69,7 @@ async function kit(H) {
   return { H, A, J, B, fine, find, wAt, neck, pc, p, shell, sheet, tube, ball, bell, arm, leg, cuffRing, legRing, ring, skirt, skirtAt, skirtW, flesh, cap };
 }
 
-/* ---------- Shinkai: Santa, the long red coat ---------- */
+/* ---------- Mikhail: Santa, the long red coat ---------- */
 async function santa(K) {
   const { H, A, J, B, fine, find, wAt, neck, pc, p, shell, sheet, tube, ball, bell, cuffRing, legRing, ring, skirt, skirtAt, skirtW, flesh, cap } = K, wx = A.wx, sx = A.sx;
   flesh(false);
@@ -143,7 +144,7 @@ async function elf(K) {
   return { hat: [y0 + H.lift, tilt] };
 }
 
-/* ---------- Mikhail: the reindeer sweater ---------- */
+/* ---------- Shinkai: the reindeer sweater ---------- */
 async function reindeer(K) {
   const { H, A, J, B, fine, find, neck, pc, shell, sheet, tube, ball, cuffRing, legRing, ring, flesh, wAt } = K, wx = A.wx, sx = A.sx, ny = A.ny;
   flesh(true);
@@ -192,5 +193,5 @@ async function reindeer(K) {
   return {};
 }
 
-const SUIT = { shinkai: santa, thomas: elf, mikhail: reindeer };
+const SUIT = { shinkai: reindeer, thomas: elf, mikhail: santa };
 export async function xmas(H) { const K = await kit(H), extras = await SUIT[H.id](K); await write(H, 'xmas', K.p, [], extras); }

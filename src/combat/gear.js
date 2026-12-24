@@ -44,7 +44,7 @@ export const ITEMS = {
   // what he wears: wear names a file of fighters/<id>/gear (characters/outfit.js), none for the clothes of his model
   traje: { kind: 'outfit', name: 'Traje de Caçador', icon: 'mantle', text: 'His own coat and boots.' },
   armadura: { kind: 'outfit', name: 'Armadura Gótica', icon: 'armor', wear: 'plate', text: 'Full plate in the German manner, without the helmet. It changes how he looks, not how he fights.' },
-  natal: { kind: 'outfit', name: 'Traje de Natal', icon: 'santa', wear: 'xmas', text: 'Dressed for Christmas: Shinkai as Santa, Thomas as an elf, Mikhail in a knitted sweater and antlers.' },
+  natal: { kind: 'outfit', name: 'Traje de Natal', icon: 'santa', wear: 'xmas', text: 'Dressed for Christmas: Mikhail as Santa, Thomas as an elf, Shinkai in a knitted sweater and antlers.' },
   corpo: { kind: 'outfit', name: 'Corpo Base', icon: 'body', wear: 'base', text: 'No clothes or armour, only compression shorts. To see the body the equipment is fitted on.' },
   // found or forged in the open world only (found: 1): nobody can pick them anywhere else
   osso: { kind: 'weapon', found: 1, moves: 'sword', name: 'Espada de Osso', icon: 'sword', prop: 'osso', text: 'A jaw and a spine, sharpened by somebody who had time. It bites deep.', tune: { rate: 1.0, light: [19, 19, 24, 38], range: 3.3, post: 1.2 }, trail: { a: '#f1e6c8', b: '#6a4a2a', hot: '#ffffff', style: 2 } },
