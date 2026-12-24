@@ -1,7 +1,7 @@
 // The end of the story. The list of chapters rolls by; the three heroes shine and show who made them; "Fim?"; then the whole world, seen from above, burns (world/worldmap.js),
 // and the two lines. Run by the finale (combat/finale.js) and again from the main menu. It draws on a canvas of its own, over the game, which stops drawing meanwhile.
 //   new Epilogue(game, { menu, done })   update(dt) is what a frame does: it calls it by itself, except under test (?test), where whoever drives the game does
-import * as THREE from 'three'; import { CHAPTERS } from '../campaign.js'; import { face } from '../characters/roster.js'; import { buildWorld, LENGTH } from '../world/worldmap.js'; import { clamp, smooth } from '../core/math.js';
+import * as THREE from 'three'; import { CAPITULOS } from '../campaign.js'; import { face } from '../characters/roster.js'; import { buildWorld, LENGTH } from '../world/worldmap.js'; import { clamp, smooth } from '../core/math.js';
 
 /** the three, and who made each of them at the table */
 const MAKERS = [['thomas', 'Thomas', 'Felipe', '#7dff5a'], ['mikhail', 'Mikhail', 'Pedro', '#cdd6ff'], ['shinkai', 'Shinkai', 'Davi', '#6fb4ff']];
@@ -26,7 +26,7 @@ const CSS = `#epilogue{position:fixed;inset:0;z-index:40;overflow:hidden;color:#
 export class Epilogue {
   constructor(g, { menu = false, done } = {}) {
     this.g = g; this.menu = menu; this.done = done; this.t = 0; this.stage = 'credits'; this.st = 0; this.did = {}; this.world = null; this.renderer = null; g.epilogue = this; g.input.flush(); document.exitPointerLock?.();
-    const el = this.el = document.createElement('div'); el.id = 'epilogue'; const names = CHAPTERS.map(c => `<div style="font-size:clamp(20px,3.4vmin,30px);margin:1.1vmin 0">${c.name}</div>`).join('');
+    const el = this.el = document.createElement('div'); el.id = 'epilogue'; const names = CAPITULOS.filter(c => c.foe).map(c => `<div style="font-size:clamp(20px,3.4vmin,30px);margin:1.1vmin 0">${c.nome}</div>`).join('');
     el.innerHTML = `<style>${CSS}</style><canvas></canvas><div class="roll"><div class="h" style="font-size:clamp(34px,8vmin,72px);line-height:1.05;margin:0 4vw">Vínculos Além do Tempo</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:6vmin 0 2vmin;letter-spacing:.2em">O CAMINHO ATÉ ESTA MANHÃ</div>${names}
       <div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:12vmin 0 0;letter-spacing:.2em">OS TRÊS, E QUEM OS CRIOU</div>
       <div class="trio">${MAKERS.map(([id, name, who, col]) => `<div class="one" style="--c:${col}"><div class="pic"><img alt="${who}" src="campaign/maker-${who.toLowerCase()}.webp"><img alt="${name}" src="${face(id)}"></div><div class="name"><b>${name}</b><i style="opacity:0">${who}</i></div></div>`).join('')}</div>

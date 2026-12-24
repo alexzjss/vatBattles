@@ -1,0 +1,13 @@
+/* the scenes of the story: over every screen */
+#scene{position:absolute;inset:0;z-index:40;pointer-events:auto;cursor:pointer;background:var(--ink);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:brightness(.32) saturate(.8)}
+#scene .who{position:absolute;left:0;bottom:0;width:46vw;height:92%;object-fit:cover;object-position:var(--fx,50%) var(--fy,20%);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 68%,transparent);mask-image:linear-gradient(90deg,#000 68%,transparent);filter:drop-shadow(0 10px 30px rgba(18,12,20,.8))}
+#scene .box{position:relative;margin:0 4vw 4vh;padding:18px 28px 14px;min-height:min(27vh,220px);display:flex;flex-direction:column;gap:6px;background:linear-gradient(rgba(18,12,20,.86),rgba(18,12,20,.96));border-radius:16px;box-shadow:inset 0 0 0 2px #8a6a50}
+#scene b{font:600 clamp(24px,5vh,36px)/1 'Grenze Gotisch',serif;color:var(--ember)}#scene b:empty{display:none}
+#scene p{margin:0;max-width:60ch;font-size:clamp(18px,3.6vh,27px);line-height:1.3;white-space:pre-line}
+#scene.told p{margin:auto;text-align:center;font-style:italic}
+#scene footer{display:flex;justify-content:flex-end;gap:10px;margin-top:auto}
+#scene button{position:relative;overflow:hidden;min-height:44px;padding:0 22px;font-size:19px}
+#scene button i{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--ember);transform:scaleX(0);transform-origin:0 50%}
+@media(max-width:760px){#scene .who{height:62%;width:80vw;opacity:.8}}
+@media(max-height:560px){#scene .box{margin:0 3vw 2vh;padding:10px 18px 8px;min-height:36vh}#scene .who{width:36vw}}
