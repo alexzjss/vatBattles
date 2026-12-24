@@ -298,3 +298,19 @@ Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale p
 | `leave` | 3,6 | Distância que fecha o cartão |
 | `read` | 14 | Tempo máximo do cartão aberto |
 | `skip` | 0,9 | Tempo segurando o botão para pular |
+
+## Gadreel
+
+Em `TUNE.gadreel`. Vida e fases usam os mesmos campos de Ômega. Os golpes, com os tempos, estão em `src/combat/gadreel.js`, e os clipes em `src/anim/gadreelClips.js`. A floresta é `src/world/bloodwood.js`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `winAt`, `steps` | 8400; 0,03; 0,70 e 0,38 | Vida, ponto em que ele cai e mudanças de fase |
+| `rate`, `gap` | 1,04 a 1,2; 0,4–0,7 s caindo para 0,14–0,36 s | Velocidade dos golpes e pausa entre eles |
+| `ray` | largura 1,4, aviso 0,8 s, dano 15 | Linha de energia sombria; na última fase são três |
+| `spike` | raio 1,3, aviso 0,72 s, dano 13 | Nó de tentáculos sob os pés |
+| `lash` | aviso 1,25 s, dano 14, `hurt` 70, `posture` 22 | Chicote que vem das árvores; os dois últimos são o que a aparada custa a ele |
+| `snare` | aviso 1,1 s, `tap` 0,14, `hold` 2,6 s | Tentáculos que prendem: quanto cada aperto solta e até quando seguram |
+| `cage` | anel 2,4, aviso 0,95 s, centro 0,55 s depois | Gaiola: fique parado até o anel estourar, depois saia |
+| `wild` | 7–10 e 4,5–7 s | Intervalo dos chicotes que a floresta solta sozinha, nas fases 2 e 3 |
+
