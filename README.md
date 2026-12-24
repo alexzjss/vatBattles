@@ -330,7 +330,7 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 ### Akademia
 
-Batalha 13, em construção; ainda não está ligada à campanha (o capítulo `hour` segue com Cronos). Modo `akademia` em `MODES`.
+Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `akademia` em `MODES`. O Cronos antigo, do pátio, continua no Duel.
 
 **A subida.** Do rio até o portão da escola, com quatro pistas.
 
@@ -342,7 +342,14 @@ Batalha 13, em construção; ainda não está ligada à campanha (o capítulo `h
 - **Golpes novos:** a serpente de fogo (aparada, volta nele), a mão que sai do chão e arremessa (saia do círculo) e a chuva de sangue.
 - **A 70% os selos falham:** ele toma os dons (nenhuma skill, supremo, transformação ou parceiro) e apaga as cinco velas da estrela. Agarrar perto de uma vela a acende; com as cinco, tudo volta e a guarda dele quebra.
 - **A 42% o telhado já se foi:** duas serpentes de uma vez e a chuva.
-- **O fim** mostra os três perigos (as torres com alunos, o portal e a silhueta do Cronos máquina). A parte 3 continua daí.
+- **O fim** mostra os três perigos (as torres com alunos, o portal e o Cronos) e leva ao estádio.
+
+**O estádio.** Os três perigos ao mesmo tempo, num campo só. O chefe é o Cronos meio máquina (`forge/fighters/engine.js`): cabeça, sorriso, olhos de relógio e punho direito são dele; o braço esquerdo, o coração, o pé esquerdo e a roda nas costas são engrenagem.
+
+- **Cronos:** os socos que dobram o espaço, engrenagens atiradas (aparadas, voltam nele), uma roda que atravessa o campo pela linha vermelha e uma chuva de engrenagens. Três fases numa barra; a luta acaba a 8%.
+- **O portal** enche o tempo todo. Acertar um para-raios aceso tira 40% da carga. Cheio, ele solta o Juízo: raios no campo inteiro, e Cronos recupera vida por cada torre ainda presa.
+- **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
+- **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
 
 ## O Trickster (oponente secreto)
 
@@ -368,7 +375,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 
 | Antes de | Caminho | O que se vê |
 |---|---|---|
-| Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
+| Cronos (antigo; fora da campanha desde a batalha 13) | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
 | Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
 | White Thunder | The Nest of Charlie | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
 | Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
@@ -385,7 +392,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Cronos (Duel) | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 

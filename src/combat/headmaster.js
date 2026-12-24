@@ -95,8 +95,8 @@ export class Tyranny {
     once('t1', 4.6, () => g.hud.talk('Azazel', 'Your pupils, up in the towers.')); once('t2', 6.6, () => { g.hud.talk('Azazel', 'The Hands of the Last Judgement, open over the city.'); g.audio.thunder(1); this.A.thunder(1); }); once('t3', 9.0, () => { g.hud.talk('Azazel', 'And an old friend who never runs out of time.'); g.audio.bell(); g.shake(.5); }); once('bye', 11.0, () => { B.leave(); g.fx.splash(B.pos.clone().setY(1), 50, 9); g.hud.talk(); }); once('dark', 12.4, () => g.hud.dark(true));
     return t > 13.4;
   }
-  /** the third part (the machine) will be handed on from here */
-  next() { return null; }
+  /** on to the stadium, where the machine is (judgement.js) */
+  next() { return { boss: 'engine', arena: 'stadium', retry: 'Try again from the stadium' }; }
   card() { return { title: 'Three at once', line: 'Azazel is gone from the room. The towers, the gate and Cronos are still out there.', rank: 1 }; }
   cam() {
     const g = this.g, B = this.B, P = g.player; if (!this.out) { const t = this.t, d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z).normalize(), s = V(-d.z, 0, d.x); if (t < 3.4) return { pos: V(5.2 - t * .5, 2.4, 7.4 - t * 1.1), look: V(0, 1.3, -7.6), fov: 50, kp: t < .1 ? 60 : 5 }; return { pos: B.pos.clone().addScaledVector(d, 3.1 - .08 * (t - 3.4)).addScaledVector(s, .8).setY(1.5), look: B.pos.clone().setY(1.62), fov: 42, kp: 6 }; }
