@@ -35,14 +35,14 @@ export class Parade {
   /** the marksman and the hero's mark, when nobody else gives the hero somebody to face */
   park() { const B = this.g.boss, M = this.man; if (!this.sq.live.length && B.out) { B.pos.set(ROOF.x - 1, 0, M.pos.z); B.vel.set(0, 0, 0); } }
   // ---- the men out of the crowd ----
-  raid(n, atOnce, fire, line) { this.ambush = { left: n, atOnce, fire, next: fire * .6, gap: 0, calm: 4.5 }; this.halt = true; this.say('Regente Ysolde', line); this.g.hud.call('Parem o carro!', '#ffd890'); this.g.audio.tell(1); this.g.arena.setPhase(0); for (let i = 0; i < Math.min(atOnce, n); i++) this.send(i); }
+  raid(n, atOnce, fire, line) { this.ambush = { left: n, atOnce, fire, next: fire * .6, gap: 0, calm: 4.5 }; this.halt = true; this.say('Regente Ysolde', line); this.g.hud.hint('Parem o carro!', '#ffd890'); this.g.audio.tell(1); this.g.arena.setPhase(0); for (let i = 0; i < Math.min(atOnce, n); i++) this.send(i); }
   send(i = 0) {
     const s = (i + this.ambush.left) % 2 ? 1 : -1, z = rand(-9, 6), from = V(s > 0 ? 8.6 : -8.6, 0, z), to = V(s * rand(3.4, 5.2), 0, z + rand(-1, 1)); const B = this.sq.send(from, to); if (!B) return; this.ambush.left--; this.g.fx.puff(V(from.x, 1.2, from.z), '#1a1024', 8, 1.2, 1.6, .5);
   }
   raids(dt) {
     const A = this.ambush, S = this.sq; if (!A) return; const P = this.g.player.pos; if (A.left > 0 && S.live.length < A.atOnce && (A.gap -= dt) < 0) { A.gap = 2.2; this.send(); }
     if (A.fire && !this.shots.length && !this.queue.length && (A.next -= dt) < 0) { A.next = A.fire; this.queue.push({ wait: 0, aim: T().aim + .7 }); }
-    if (this.prey) { if (this.prey.by.st !== 'hunt') this.release(); } else if ((A.calm -= dt) < 0 && S.live.length > 1) { const B = S.live.filter(b => b.st === 'idle' && b !== S.token && b !== this.g.boss).sort((a, b) => b.pos.distanceTo(P) - a.pos.distanceTo(P))[0]; if (B) { this.prey = { by: B, t: -1, x: (B.pos.x > 0 ? 1 : -1) * (CAR.x + .75), z: rand(.4, 1.6) }; B.st = 'hunt'; B.t = 0; this.state = 'close'; this.g.hud.call('Um deles está indo para o carro', '#ff8a90', 1); this.g.audio.tell(1); } }
+    if (this.prey) { if (this.prey.by.st !== 'hunt') this.release(); } else if ((A.calm -= dt) < 0 && S.live.length > 1) { const B = S.live.filter(b => b.st === 'idle' && b !== S.token && b !== this.g.boss).sort((a, b) => b.pos.distanceTo(P) - a.pos.distanceTo(P))[0]; if (B) { this.prey = { by: B, t: -1, x: (B.pos.x > 0 ? 1 : -1) * (CAR.x + .75), z: rand(.4, 1.6) }; B.st = 'hunt'; B.t = 0; this.state = 'close'; this.g.hud.hint('Um deles está indo para o carro', '#ff8a90', 1); this.g.audio.tell(1); } }
     if (!A.left && !S.live.length) { this.ambush = null; this.halt = false; this.k = Math.min(1, this.k + T().mend); this.say('Regente Ysolde', 'Estão respirando. Ótimo. Sigam em frente.'); }
   }
   hunt(B, dt, go) {
@@ -90,7 +90,7 @@ export class Parade {
     g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 26, 12); g.fx.ring(P.pal.a, m, .2, 2.6, .35, { up: true, face: V(-1, 0, 0), w: .18 }); lights.flash(m, P.pal.a, 12, .35, 1.6); this.man.an.impulse(-260, 120); g.audio.zap(.7); if (this.turned === 1) g.hud.call('Devolvido contra ele', P.pal.a, 1);
   }
   wound(d, line) {
-    if (this.g.over || this.lost) return; this.k = Math.max(0, this.k - d); this.hurtT = 1.2; this.state = 'close'; const g = this.g; g.fx.star(HIT, '#ff5a6e', 2, .16); g.audio.hurt(); g.shake(.4); g.hud.call(line, '#ff5a6e'); g.post.fx.red = .8; if (this.k <= .001) this.fail();
+    if (this.g.over || this.lost) return; this.k = Math.max(0, this.k - d); this.hurtT = 1.2; this.state = 'close'; const g = this.g; g.fx.star(HIT, '#ff5a6e', 2, .16); g.audio.hurt(); g.shake(.4); g.hud.hint(line, '#ff5a6e'); g.post.fx.red = .8; if (this.k <= .001) this.fail();
   }
   fail() { const g = this.g; this.lost = 1; this.regent.an.play(folkClips.fall); g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['A regente caiu', 'Fique no anel dourado entre o atirador e o carro, e apare o tiro. Quem se aproxima do carro é detido por qualquer golpe.']; this.reached = `${Math.round(this.dist / ROUTE * 100)}% da avenida`; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
   quiet() { for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.prompt = null; this.beat = null; this.g.hud.talk(); }
