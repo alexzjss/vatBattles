@@ -74,7 +74,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
 | Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão, e depois o aliado que desce doente (batalha 18) |
 | Campaign | The Red Giant | até 3 | Deserto, ponte e colina; o Gigante Vermelho no coliseu, e a lança em chamas atirada no rosto |
-| Campaign | The Dark Enemy | até 3 | Mamon no cume e na floresta em chamas, com Azrael como aliado; no alto da Torre Negra, o Inimigo Sombrio, a Forma Dourada do Shinkai e o encerramento do jogo |
+| Campaign | The Dark Enemy | até 3 | Mamon no cume e na floresta em chamas, com Azrael como aliado; no alto da Torre Negra, o Inimigo Sombrio, a Forma Dourada do Shinkai e o encerramento do jogo: créditos com os criadores dos três, "The End?", o mundo em chamas visto de cima (`src/ui/epilogue.js`, `src/world/worldmap.js`). Depois disso o Trickster aparece no Duel e o menu ganha **The Ending** |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.

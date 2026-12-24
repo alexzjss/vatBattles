@@ -72,7 +72,7 @@ export class Summons {
     if (t < 4.2) return { pos: V(lerp(2.4, 1.4, t / 4.2), 1.7, lerp(3.5, -.5, smooth(0, 4.2, t))), look: V(0, lerp(2.4, 1.9, t / 4.2), -9), fov: 46, kp: t < .1 ? 400 : 4 }; if (t < 6.6) return { pos: V(2.3, 1.7, 2.3), look: P.pos.clone().setY(1.45), fov: 36, kp: t < 4.3 ? 60 : 4 }; return { pos: B.pos.clone().add(V(-1.1, 1.5, 3.0)), look: B.pos.clone().setY(1.55), fov: 38, kp: t < 6.7 ? 60 : 3 };
   }
   frame() { return true; } next() { return null; }
-  card() { return { title: 'The End', line: 'The tower is silent. A ring of black metal, and a name that was not supposed to be on it.', rank: 1 }; }
+  card() { return { title: 'The End?', line: 'They are coming. A new opponent waits in the Duel: the Trickster.', rank: 1 }; }
   render(dt) { const f = this.g.post.fx, on = this.g.state === 'fight'; f.dark = damp(f.dark, on && this.dim ? .8 : 0, 7, this.g.rdt); this.fin?.render(dt); }
   dispose() { this.g.post && (this.g.post.fx.dark = 0); this.g.hud.cine(false); this.fin?.end(); this.fin = null; const B = this.B; B.sunk = 0; B.gone = false; }
 }

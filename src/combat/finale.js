@@ -1,7 +1,7 @@
 // The end of the game. The Dark Enemy goes down but does not stop; Shinkai takes what Azrael left him, turns gold, and finishes it with a cannon of light.
-// What is left is a heap of machine and a ring of black metal with a name cut into it. Then the morning, and the list of everything that happened on the way here.
+// What is left is a heap of machine and a ring of black metal with a name cut into it. Then the morning, and the epilogue (ui/epilogue.js).
 // Finale is run by Tower (combat/blackring.js) while the fight is still "on", so the prompt to fire can be shown.
-import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { CHAPTERS } from '../campaign.js'; import { azraelClips } from '../anim/angelClips.js';
+import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { Epilogue } from '../ui/epilogue.js'; import { azraelClips } from '../anim/angelClips.js';
 const G = '#ffd03c', GOLD = { a: '#ffd03c', b: '#ff8a10', hot: '#fff7d2', style: 0 }, SPARK = '#9fd8ff', UP = V(0, 1, 0);
 
 /** the cannon: a barrel of gold light along +z, the grip at the origin */
@@ -22,17 +22,9 @@ function ring() {
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const g = new THREE.Group(), R = .17, W = .12, dark = new THREE.MeshBasicMaterial({ color: '#1c1b23', side: THREE.BackSide }), rim = new THREE.MeshBasicMaterial({ color: '#6a6678' });
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, W, 48, 1, true), new THREE.MeshBasicMaterial({ map: t })), new THREE.Mesh(new THREE.CylinderGeometry(R - .006, R - .006, W, 48, 1, true), dark)); for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.TorusGeometry(R - .003, .007, 6, 48).rotateX(Math.PI / 2), rim); o.position.y = s * W / 2; g.add(o); } g.traverse(o => { o.frustumCulled = false; }); return g;
 }
-/** the list of where the hero has been, rolling over the morning */
-function credits() {
-  const d = document.createElement('div'); d.id = 'the-end'; d.style.cssText = 'position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none;text-align:center;color:#fff4e0;font-family:"Barlow Condensed",system-ui,sans-serif;text-shadow:0 2px 8px #000,0 0 3px #000;background:linear-gradient(#0000 0,#1a0c1455 50%,#0000 100%)';
-  const names = CHAPTERS.map(c => `<div style="font-size:clamp(20px,3.4vmin,30px);margin:1.1vmin 0">${c.name}</div>`).join('');
-  d.innerHTML = `<div style="position:absolute;left:0;right:0;top:100%;will-change:transform"><div style="font-family:'Grenze Gotisch',Georgia,serif;font-size:clamp(34px,8vmin,72px);line-height:1.05;margin:0 4vw">Vínculos Além do Tempo</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:6vmin 0 2vmin;letter-spacing:.2em">THE ROAD TO THIS MORNING</div>${names}<div style="margin:8vmin 0 2vmin;font-size:clamp(20px,3.4vmin,30px)">Shinkai &middot; Thomas &middot; Mikhail</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px)">and Azrael, who did not finish his sentence</div><div style="font-family:'Grenze Gotisch',Georgia,serif;font-size:clamp(46px,11vmin,110px);margin:14vmin 0 40vh">The End</div></div>`;
-  document.body.append(d); return d;
-}
-
 export class Finale {
   constructor(g, task) {
-    this.g = g; this.task = task; this.B = g.boss; this.t = 0; this.done = {}; this.step_ = 'down'; this.st = 0; this.bits = []; this.cannon = null; this.ring = null; this.roll = null; this.ch = 0;
+    this.g = g; this.task = task; this.B = g.boss; this.t = 0; this.done = {}; this.step_ = 'down'; this.st = 0; this.bits = []; this.cannon = null; this.ring = null; this.epi = null; this.ch = 0;
     const B = this.B; g.duel.reset(); g.last.reset(); g.clearHazards(); g.duel.p?.end(); g.duel.p = null; g.cine = true; g.execCam = 0; g.hud.cine(true); g.input.flush(); g.audio.music(-1); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.combo.reset(); const P = g.player; if (P.st !== 'move') P.toMove(); P.vel.set(0, 0, 0); P.alt = 0; P.pending = null; P.inv = 99;
     B.pos.set(0, 0, -3.2); B.yaw = 0; B.seize('scene', 'broken'); P.pos.set(0, 0, 4.2); P.yaw = Math.PI; g.slow(.3, 1); g.impact(1, '#ffffff', B.rig.world('chest')); g.shake(.7); g.audio.break_(); g.fx.chunks(B.pos.clone().setY(1.2), 24, 9, '#2a2834');
     this.shinkai = P.id === 'shinkai';
@@ -85,16 +77,16 @@ export class Finale {
     this.once('tick', 3.6, () => { g.audio.glass(.5); g.audio.tone(900, 500, .25, .18, 'triangle', { wet: .6 }); }); this.once('look', 4.6, () => { P.st = 'cannon'; P.an.play(azraelClips.kneel); }); this.once('s1', 5.6, () => this.say(HEROES[P.id].name, '"Black."')); this.once('s2', 8.2, () => this.say(HEROES[P.id].name, 'That is my name. Why was it wearing my name?')); this.once('s3', 11.6, () => this.say(HEROES[P.id].name, '...Keep the answer. I will come and ask.')); this.once('end', 14.8, () => { g.hud.talk(); this.to('dawn'); });
   }
   dawnStep(dt) {
-    const g = this.g, P = g.player, t = this.st; this.once('sun', 0, () => { g.arena.dawnTo = 1; P.an.stop(.4); P.toMove(); P.yaw = Math.PI; g.audio.music(4); g.audio.bell(); }); this.once('roll', 4.0, () => { this.roll = credits(); this.rollT = 0; });
-    if (this.roll) { const el = this.roll.firstElementChild, H = el.offsetHeight, V_ = innerHeight, T = TUNE.blackring.credits; this.rollT += dt; const skip = this.rollT > 1.5 && ['light', 'heavy', 'parry', 'dodge'].some(a => g.input.buffered(a, .15)); const u = skip ? 1 : clamp(this.rollT / T); el.style.transform = `translateY(${-u * (V_ + H - V_ * .62)}px)`; if (skip || this.rollT > T + 2.5) this.finish(); }
+    const g = this.g, P = g.player; this.once('sun', 0, () => { g.arena.dawnTo = 1; P.an.stop(.4); P.toMove(); P.yaw = Math.PI; g.audio.music(4); g.audio.bell(); });
+    this.once('roll', 4.0, () => { this.epi = new Epilogue(g, { done: () => this.finish() }); });
   }
-  finish() { const g = this.g; this.roll?.remove(); this.roll = null; g.input.flush(); this.task.prompt = null; g.over = 'exit'; g.endT = 0; this.to('over'); }
+  finish() { const g = this.g; if (this.step_ === 'over') return; this.epi = null; g.input.flush(); this.task.prompt = null; g.over = 'exit'; g.endT = 0; this.to('over'); }
   physics(dt) {
     for (const b of this.bits) { if (b.rest) continue; b.v.y -= 16 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += b.w.x * dt; b.m.rotation.y += b.w.y * dt; b.m.rotation.z += b.w.z * dt; const l = Math.hypot(b.m.position.x, b.m.position.z), L = this.g.arenaR; if (l > L) { b.m.position.x *= L / l; b.m.position.z *= L / l; b.v.x *= -.3; b.v.z *= -.3; }
       if (b.m.position.y < .05) { b.m.position.y = .05; if (b.v.y < -2) { b.v.y *= -.3; b.v.x *= .55; b.v.z *= .55; b.w.multiplyScalar(.5); if (Math.random() < .2) this.g.audio.noise(.05, .1, 2600, 900, { Q: 3 }); } else { b.rest = 1; b.m.rotation.x = Math.PI / 2; } } }
   }
-  render() {
-    const c = this.cannon; if (!c?.visible) return; const P = this.g.player, a = P.rig.world('haL'), b = P.rig.world('haR'), d = this.aimDir(); c.position.copy(a.lerp(b, .5)); c.quaternion.setFromUnitVectors(V(0, 0, 1), d); c.scale.setScalar(damp(c.scale.x, 1, 6, this.g.rdt));
+  render(dt) {
+    if (this.g.headless) this.epi?.update(dt); const c = this.cannon; if (!c?.visible) return; const P = this.g.player, a = P.rig.world('haL'), b = P.rig.world('haR'), d = this.aimDir(); c.position.copy(a.lerp(b, .5)); c.quaternion.setFromUnitVectors(V(0, 0, 1), d); c.scale.setScalar(damp(c.scale.x, 1, 6, this.g.rdt));
   }
   cam() {
     const g = this.g, P = g.player, B = this.B, t = this.st, S = this.step_, d = this.aimDir(), s = V(-d.z, 0, d.x);
@@ -107,5 +99,5 @@ export class Finale {
     if (S === 'ring') { const o = this.ring?.position || B.pos; if (t < 4.4) return { pos: o.clone().add(V(1.0, .55, 1.0)), look: o.clone(), fov: 36, kp: t < .1 ? 60 : 6 }; if (t < 8) return { pos: o.clone().add(V(0, .34, .66)), look: o.clone(), fov: 30, kp: 3 }; return { pos: P.pos.clone().add(V(1.3, 1.1, -2.3)), look: P.pos.clone().setY(1.0), fov: 40, kp: t < 8.1 ? 60 : 3 }; }
     const u = smooth(0, 14, t); return { pos: P.pos.clone().add(V(lerp(1.8, 4.2, u), lerp(1.2, 3.4, u), lerp(2.8, 6.5, u))), look: V(0, lerp(1.8, 3.2, u), -10), fov: 46, kp: S === 'over' ? 2 : 3 };
   }
-  end() { this.roll?.remove(); this.roll = null; this.ray?.end(); this.orb?.end(); this.orb = null; if (this.cannon) this.cannon.visible = false; if (this.ring) this.g.scene.remove(this.ring); this.ring = null; for (const b of this.bits) this.g.scene.remove(b.m); this.bits = []; }
+  end() { const e = this.epi; if (e) { this.step_ = 'over'; this.epi = null; e.close(); } this.ray?.end(); this.orb?.end(); this.orb = null; if (this.cannon) this.cannon.visible = false; if (this.ring) this.g.scene.remove(this.ring); this.ring = null; for (const b of this.bits) this.g.scene.remove(b.m); this.bits = []; }
 }

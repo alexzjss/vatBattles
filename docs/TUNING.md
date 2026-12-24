@@ -217,7 +217,6 @@ Em `TUNE.blackring` (o Inimigo Sombrio; `src/combat/blackring.js`, e a finaliza�
 | `hp`, `steps` | 9400; 0,68 e 0,36 | Vida e mudanças de fase |
 | `beam` | largura 1,3, aviso 0,85 s, dano 16 | A linha vermelha da caixa do peito |
 | `stab` | 14 | Dano de cada golpe pelas costas no escuro |
-| `credits` | 30 s | Quanto a lista final leva para passar (qualquer botão de ataque ou esquiva pula) |
 
 ## A Besta de Kansas
 
