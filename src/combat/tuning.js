@@ -12,11 +12,35 @@ export const TUNE = {
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
   // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
   dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
-  player: { hp: 100, run: 7.6, accel: 16, hurtInv: .75, turn: 18 },
+  // accel, brake: how quickly he gets to speed and how quickly he stops. turn: radians per second.
+  player: { hp: 100, run: 7.6, accel: 9, brake: 11, hurtInv: .75, turn: 12 },
+  // coil: seconds crouched before he leaves the floor. up: speed of take-off. rise, fall: gravity going up and coming down. cap: fastest he falls.
+  jump: { coil: .07, up: 9.7, rise: 28, fall: 44, cap: 30 },
+  // a landing, from 0 (a hop) to 1 (a long fall). soft, hard: falling speeds at those ends. slow: share of speed lost. drag: seconds he stays heavy. sag: how far the camera drops, metres.
+  land: { soft: 4, hard: 18, slow: .55, drag: .2, sag: .16 },
+  // a blow that lands throws the lens along it, metres. thud: the camera drops.
+  jolt: { light: .075, heavy: .19, hurt: .14, fov: 1.4 },
+  // how far he is thrown when hit (speed, metres per second) by a light and by a heavy blow
+  knock: { light: 9, heavy: 15.5 },
+  // how an enemy gives under an ordinary blow, on top of whatever he is doing (spring speed, about 40 to a degree). big: share a giant still takes. back: how far the hero is thrown off a giant.
+  flinch: { light: 240, heavy: 440, big: .22, back: 2.4 },
+  // the blade meets something. seconds the drawing is held back and for how long: in flesh, and off a guard.
+  bite: { light: [.035, .13], heavy: [.06, .2], block: [.1, .24] },
+  // the ground under a giant's step: how far the view drops and how much it trembles
+  stomp: { sag: .04, shake: .09 },
+  // tired: below this stamina, or this share of health, it shows on him
+  tired: { stamina: 45, hp: .35 },
+  // a turn about at a run: faster than this, he plants a foot for that long before he goes back
+  pivot: { speed: 5.2, time: .17, brake: 16 },
+  // a heavy blow into nothing: seconds more before he recovers
+  whiff: .24,
+  // feet on the floor stay where they were put. most: metres a foot may trail before it lets go. fast: speed above which nothing is planted
+  plant: { most: .26, fast: 9 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
-  hitstop: { light: .045, heavy: .10, perfect: .115, perfectFinisher: .17, hurt: .09, riposte: .15, exec: .20 },
-  shake: { light: .12, heavy: .32, perfect: .34, slam: .55, hurt: .42, phase: .9 },
+  // given: stretches the stops written on particular blows
+  hitstop: { light: .065, heavy: .15, perfect: .14, perfectFinisher: .2, hurt: .125, riposte: .15, exec: .20, given: 1.3 },
+  shake: { light: .2, heavy: .42, perfect: .34, slam: .55, hurt: .42, phase: .9 },
   // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
   // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
@@ -156,7 +180,9 @@ export const TUNE = {
   // drag: the most, in metres, a dash may pull the figure's back edge.
   anim: { hold: 0, snap: .13, smear: .42, drag: .16,
     // weight of a blow (heroes). lead: how far ahead the hips are of the shoulders, seconds. twist: share of that turn they take, most: its limit in degrees. sink/back: loading, drop/fwd: driving, metres. bend, heel: degrees.
-    weight: { lead: .06, twist: .5, most: 26, sink: .05, back: .06, drop: .06, fwd: .1, bend: 7, heel: 30 } },
+    weight: { lead: .06, twist: .5, most: 26, sink: .05, back: .06, drop: .06, fwd: .1, bend: 7, heel: 30 },
+    // after contact the weapon runs on past the drawn pose and is hauled back. time: seconds it lasts. arm, blade: share of the last movement carried on. most: metres the hand may stray. heavy: how much more for a heavy blow.
+    follow: { time: .3, arm: .55, blade: .5, most: .14, heavy: 1.7 } },
   // clothes. weight: how hard loose cloth falls. hold: pull back to the tailored shape, 0..1 per step. drag: speed kept. reach: farthest a loose edge may stray, in metres. follow: how much it travels with the body.
   cloth: { weight: 9, hold: .022, drag: .955, reach: .15, stretch: 1.18, tether: 1.05, hang: .42, follow: .86, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.

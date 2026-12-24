@@ -47,6 +47,8 @@ export class Audio {
   /** the flash of steel when a portrait cuts across the screen */
   cut() { this.noise(.16, .35, 1500, 9000, { Q: 2.5, a: .12 }); ping(this, [[4186, .08], [6272, .05]], 1, .6, { at: .12, wet: .8 }); this.tone(90, 35, .3, .5, 'sine', { at: .12 }); }
   footfall(v = 1) { this.noise(.07, .42 * v, rand(500, 800), 160, { Q: .8 }); this.tone(rand(90, 110), 45, .07, .3 * v); }
+  /** weight coming down: k from a hop to a long fall */
+  land(k = .5) { this.noise(.1 + k * .14, .3 + k * .4, 700, 110, { type: 'lowpass' }); this.tone(105, 32, .11 + k * .16, .3 + k * .5); }
   heartbeat() { this.tone(70, 40, .16, .6); this.tone(62, 36, .18, .45, 'sine', { at: .2 }); }
   /** short orchestral phrases over the score: 'vs', 'phase', 'win' or 'lose' */
   sting(k) {

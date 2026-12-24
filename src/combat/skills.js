@@ -2,17 +2,17 @@
 import { V, clamp, yawDir, rand } from '../core/math.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { StormBlade } from '../vfx/stormblade.js';
-import { SKILLS, FORMS, ILL, SICK, GALE } from './skillset.js'; import { HEROES } from './tuning.js'; import { ITEMS } from './gear.js';
+import { SKILLS, FORMS, ILL, SICK, GALE } from './skillset.js'; import { RAI, VENOM } from './signature.js'; import { HEROES } from './tuning.js'; import { ITEMS } from './gear.js';
 export { SKILLS, FORMS, ILL };
 const AZRAEL = { core: 'vec3(1.05,.55,.0),vec3(1.5,1.15,.12)', glow: 'vec3(.95,.34,.0)', long: 1.05, wide: 1.9, solid: 1 };
 const SHADOW = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 }, TRACE = { a: '#ff4a5a', b: '#5a0018', hot: '#ffd0d0', style: 3 };
 export const Skills = {
-  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.curT = 0; this.cools = {}; this.gust = 0; this.ray = null; this.boltT = 0; this.foresee = 0; this.clone = null; this.plague = 0; this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
+  resetSkills() { this.buff = Object.fromEntries(Object.keys(SKILLS).filter(k => SKILLS[k].time && !SKILLS[k].dist).map(k => [k, 0])); this.unhide(); this.fx2 = 0; this.steel(); this.dropProp(); this.sick = 0; this.sickT = 0; this.stored = 0; this.surge = 0; this.absorbT = 0; this.coolA = 0; this.curT = 0; this.cools = {}; this.gust = 0; this.ray = null; this.boltT = 0; this.foresee = 0; this.clone = null; this.plague = 0; this.resetSignature(); this.tint(); this.g.fx?.aura('trace', TRACE, this.pos, 0); },
   has(id) { return !!this.kit?.skills.includes(id); },
   on(id) { return this.buff?.[id] > 0; },
   /** the form he is in, if any */
   get form() { return this.awake > 0 && this.H.form ? FORMS[this.H.form] : null; },
-  get swift() { const m = this.on('manto') ? SKILLS.manto : null, f = this.form; return m || (f?.run ? f : null); },
+  get swift() { const m = this.on('raijin') ? SKILLS.raijin : this.on('manto') ? SKILLS.manto : null, f = this.form; return m || (f?.run ? f : null); },
   get reflex() { return Math.max(this.on('cintila') ? SKILLS.cintila.reflex : 1, this.form?.reflex || 1); },
   get inField() { return this.on('dente') && this.g.boss.pos.distanceTo(this.field) < SKILLS.dente.r; },
   /** the salt circle under the foe, if he is standing in it */
@@ -20,9 +20,9 @@ export const Skills = {
   /** what weighs on the foe: rate, how fast he moves; hurt and post, what he takes; weak, what his blows are worth */
   get hex() { const D = this.on('tsukuyomi') ? SKILLS.tsukuyomi : null, S = this.salted ? ITEMS.sal : null; return { rate: (D?.rate || 1) * (S?.rate || 1), hurt: (D?.hurt || 1) * (S?.hurt || 1), post: (D?.post || 1) * (S?.post || 1), weak: S?.weak || 1 }; },
   /** what the running skills do to one of his blows */
-  boost(B) { return (this.on('incons') ? SKILLS.incons.dmg : 1) * (this.on('clareza') && B.st === 'attack' ? SKILLS.clareza.gap : 1) * (this.st === 'art' && this.artId === 'chute' ? 1 + SKILLS.chute.per * this.sick : 1) * (this.surge && (this.st === 'skill' || this.st === 'beam' || this.st === 'art' && this.art.special) ? 1 + this.surge : 1); },
+  boost(B) { return (this.on('incons') ? SKILLS.incons.dmg : 1) * (this.on('veneno') ? SKILLS.veneno.dmg : 1) * (this.on('clareza') && B.st === 'attack' ? SKILLS.clareza.gap : 1) * (this.st === 'art' && this.artId === 'chute' ? 1 + SKILLS.chute.per * this.sick : 1) * (this.surge && (this.st === 'skill' || this.st === 'beam' || this.st === 'art' && this.art.special) ? 1 + this.surge : 1); },
   /** his colours now: those of the blow, of the form, or his own */
-  tint() { const p = this.st === 'art' && this.art?.pal || this.st === 'beam' && this.ray?.pal || (this.st === 'wakaze' || this.st === 'ult') && ITEMS[this.kit?.ult]?.pal || this.form?.pal || PAL[this.id]; if (p !== this.pal) { this.pal = p; } },
+  tint() { const p = this.st === 'art' && this.art?.pal || this.st === 'beam' && this.ray?.pal || (this.st === 'wakaze' || this.st === 'ult') && ITEMS[this.kit?.ult]?.pal || this.form?.pal || (this.on('raijin') ? RAI : this.on('veneno') ? VENOM : PAL[this.id]); if (p !== this.pal) { this.pal = p; } },
   unhide() { if (this.hidden) { this.hidden = false; this.fig.group.visible = true; } },
   dropProp() { this.prop?.end(); this.prop = null; },
   /** puts the real weapon back in his hand */
@@ -35,11 +35,11 @@ export const Skills = {
   /** what slot i does now: a form may lend it another skill */
   slot(i) { return this.form?.slots?.[i] || this.kit?.skills[i] || null; },
   /** why this skill cannot start now, or nothing */
-  refuse(id) { const S = SKILLS[id], D = this.g.duel; const shut = !this.on('tsukuyomi') && this.g.task?.seal?.(S?.gun || id); if (shut) return shut; if (!S) return ''; if (S.gun && !this.kit?.acc.includes(S.gun)) return 'Needs the ' + ITEMS[S.gun].name; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; if (S.once && this.used?.has(id)) return S.name + ': once per fight'; if (this.cools[id] > 0) return S.name + ' is not ready'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
+  refuse(id) { const S = SKILLS[id], D = this.g.duel; const shut = !this.on('tsukuyomi') && this.g.task?.seal?.(S?.gun || id); if (shut) return shut; if (!S) return ''; if (S.gun && !this.kit?.acc.includes(S.gun)) return 'Needs the ' + ITEMS[S.gun].name; if (S.with && !S.with.every(k => k === this.id || this.g.reserve.includes(k))) return 'Needs ' + S.with.filter(k => k !== this.id).map(k => HEROES[k].name).join() + ' in the team'; if (S.with && (D.p || !this.g.figs[S.with.find(k => k !== this.id)])) return 'His partner is busy'; if (this.on(id)) return S.name + ' is already active'; if (S.breath && this.stamina < S.breath) return 'Not enough breath'; if (S.once && this.used?.has(id)) return S.name + ': once per fight'; if (this.cools[id] > 0) return S.name + ' is not ready'; return id === 'absorve' && this.coolA > 0 ? S.name + ' is not ready' : ''; },
   /** already paid for: see kitKeys in kit.js */
   castSkill(id) {
     const S = SKILLS[id], g = this.g; if (S.once) (this.used ||= new Set()).add(id); if (S.inv) this.inv = Math.max(this.inv, S.inv); this.fall_ill(S); if (S.dist) return this.startStep(id); if (id === 'absorve' && this.stored >= S.max) { this.stored = 0; this.surge = 0; return this.startArt('descarga', S.full); } if (id === 'absorve') { this.absorbT = S.window; this.coolA = S.cool; return this.startParry(); }
-    if (S.cool) this.cools[id] = S.cool; if (S.gun) return this.startVolt(id); if (S.ray) { const k = this.stored; this.surge = k * SKILLS.absorve.store; this.stored = 0; this.startRay(id); this.ray.kept = k; return; } if (S.art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; return this.startArt(id, { name: S.name, ...S.art }); }
+    if (S.cool) this.cools[id] = S.cool; if (S.gun) return this.startVolt(id); if (S.ray) { const k = this.stored; this.surge = k * SKILLS.absorve.store; this.stored = 0; this.startRay(id); this.ray.kept = k; return; } const art = S.pick?.(this) || S.art; if (art) { this.surge = this.stored * SKILLS.absorve.store; this.stored = 0; return this.startArt(id, { name: S.name, ...art }); }
     this.set('cast', S.clip); this.casting = id; g.hud.call(S.name, this.pal.a); g.audio.tone(180, 820, .35, .2, 'sawtooth'); g.fx.ring(this.pal.a, this.pos, 2.2, .3, .3);
   },
   fall_ill(S) { if (!S.sick) return; this.sick = Math.min(ILL.max, this.sick + S.sick); this.sickT = ILL.heal; this.g.fx.puff(this.chest(), '#7a1a3a', 4, .3, 1.8, 1, .5); },
@@ -52,7 +52,7 @@ export const Skills = {
   tug(s, v, stop, to) { const g = this.g, B = g.boss; let t = 0; g.addHaz({ friendly: 1, step: dt => { t += dt; const d = V(to.x - B.pos.x, 0, to.z - B.pos.z), L = d.length(); if (B !== g.boss || !B.movable || g.cine) return false; if (L > stop + B.girth) B.pos.addScaledVector(d, Math.min(v * dt, L - stop - B.girth) / L); return t < s; } }); },
   /** a plain blow of his has landed */
   onBlow(heavy) {
-    const g = this.g, f = g.fx, I = SKILLS.indra; if (this.wind > 0) this.seeds = Math.min(ITEMS.dandelion.seeds, (this.seeds || 0) + (heavy ? 2 : 1));
+    const g = this.g, f = g.fx, I = SKILLS.indra; this.venomBlow(heavy); if (this.wind > 0) this.seeds = Math.min(ITEMS.dandelion.seeds, (this.seeds || 0) + (heavy ? 2 : 1));
     if (heavy && this.on('indra') && this.boltT <= 0) { this.boltT = I.rest; this.after(.14, () => { const B = g.boss; if (!B.hittable) return; const p = B.hitPoint(this.pos); f.bolt(p.clone().setY(11), p.clone().setY(.1), '#ffffff', .1, .24, 1); f.bolt(p.clone().setY(11), p.clone().setY(.1), this.pal.a, .14, .3, 1.2); f.crack(B.pos, 1.6, 3, this.pal.a); lights.flash(p, this.pal.a, 12, .3, 1.5); g.audio.thunder?.(.4); this.sting(I.bolt, 4); }); }
   },
   /** Cintilação: whatever he slips or parries at the last instant is answered by lightning, and his reflexes last longer */
@@ -76,7 +76,7 @@ export const Skills = {
   fangs(p) { const g = this.g, f = g.fx, H = ITEMS.hound; f.puff(p.clone().setY(.4), '#150a26', 7, .7, 1.2, .6, .9); this.after(.5, () => { const B = g.boss; if (!B.hittable || p.distanceTo(B.pos) > H.far) return; const q = B.hitPoint(p), a = p.clone().setY(.5), y = Math.atan2(q.x - p.x, q.z - p.z); for (let i = 0; i < 8; i++) f.puff(a.clone().lerp(q, i / 8), '#150a26', 1, .6, .8, .4, .45); for (const s of [1, -1]) f.arc(SHADOW, q, y, s * 1.1, 1.7, .28, s); f.sparks(q, SHADOW.a, 14, 8); g.audio.punch(); this.sting(H.bite, 6); B.react('light', B.pos.clone().sub(p).setY(0).normalize()); }); },
   /** a skill pressed again while it runs, at no cost. True when that did something; pressed a moment too soon, it is kept for later */
   recast(id) {
-    const g = this.g, f = g.fx, B = g.boss; if (id === 'dandelion' && this.wind > 0 && this.seeds > 0) { this.wind = 0; return this.burstSeeds(); }
+    const g = this.g, f = g.fx, B = g.boss; if (this.recastSignature(id)) return true; if (id === 'dandelion' && this.wind > 0 && this.seeds > 0) { this.wind = 0; return this.burstSeeds(); }
     if (id === 'step' && this.st === 'skill' && !this.went) { if (!(this.sk >= 4 && this.t > .4)) { this.back = 1; return true; } this.back = 0; this.went = 1; this.set('skill', 'skill', { t: .16 }); this.t = .16; g.hud.call('And back', this.pal.a, 1); return true; }
     if (id !== 'dente' || !this.on('dente')) return false; const c = this.field.clone(), S = SKILLS.dente, near = B.pos.distanceTo(c) < S.r + 1; this.buff.dente = 0; for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : this.pal.a, c, S.r, .3, .28 + i * .06, { w: .16 }); g.audio.noise(.5, .45, 2600, 300, { Q: 1 }); g.hud.call('The field closes', this.pal.a, 1); if (near) this.tug(.26, 26, .3, c);
     this.after(.28, () => { f.tornado(this.pal, c, 2.2, 6, .7); f.dustRing(c, 4); for (let i = 0; i < 24; i++) this.seed(c.clone().setY(1), 5); g.audio.boom(1); g.shake(.5); if (!near || !B.hittable || B.pos.distanceTo(c) > S.r) return; this.sting(S.close, 12, { heavy: 1, hs: .1 }); if (B.react('launch', this.toBoss(), { force: 1 })) { B.valt *= 1.2; this.canAir = 1.1; } }); return true;
@@ -139,7 +139,7 @@ export const Skills = {
 
   // ---- every step of the clock ----
   skillTimers(dt) {
-    const g = this.g, B = g.boss, f = g.fx; if (this.hidden && this.st !== 'passo') this.unhide(); if (this.lifted && !(this.st === 'beam' && this.ray?.R.lift)) { this.alt = Math.max(0, this.alt - 9 * dt); if (!this.alt) this.lifted = 0; } if (this.prop && this.st !== 'art' && this.st !== 'beam') this.dropProp(); this.tint(); this.boltT = Math.max(0, this.boltT - dt); this.absorbT = Math.max(0, this.absorbT - dt); this.coolA = Math.max(0, this.coolA - dt); for (const k in this.cools) this.cools[k] = Math.max(0, this.cools[k] - dt); if (g.cine || g.over) return;
+    this.signatureTimers(); const g = this.g, B = g.boss, f = g.fx; if (this.hidden && this.st !== 'passo') this.unhide(); if (this.lifted && !(this.st === 'beam' && this.ray?.R.lift)) { this.alt = Math.max(0, this.alt - 9 * dt); if (!this.alt) this.lifted = 0; } if (this.prop && this.st !== 'art' && this.st !== 'beam') this.dropProp(); this.tint(); this.boltT = Math.max(0, this.boltT - dt); this.absorbT = Math.max(0, this.absorbT - dt); this.coolA = Math.max(0, this.coolA - dt); for (const k in this.cools) this.cools[k] = Math.max(0, this.cools[k] - dt); if (g.cine || g.over) return;
     for (const id in this.buff) if (this.buff[id] > 0 && (this.buff[id] -= dt) <= 0) { this.buff[id] = 0; if (this.st === 'dead' || this.st === 'exec') continue; g.hud.call(SKILLS[id].name + ' fades', '#d9cfc4', 1); f.sparks(id === 'indra' ? this.tip() : this.chest(), this.pal.a, 12, 5); }
     if (this.on('tsukuyomi') && !g.cine) this.gain(SKILLS.tsukuyomi.regen * dt);
     if (this.sick) { if (this.hp > ILL.floor) this.hp = Math.max(ILL.floor, this.hp - ILL.drain * this.sick * dt); if ((this.sickT -= dt) <= 0) { this.sick--; this.sickT = ILL.heal; } }
@@ -152,6 +152,7 @@ export const Skills = {
   arcing(n, w) { const a = this.rig.world(n[Math.random() * n.length | 0], V()), b = this.rig.world(n[Math.random() * n.length | 0], V()), o = V(rand(-.3, .3), rand(-.1, .3), rand(-.3, .3)); this.g.fx.bolt(a.add(o), b.addScaledVector(o, -1), this.pal.a, w, .14, .3); },
   /** what the running skills look like, once per drawn frame */
   skillRender(dt) {
+    this.signatureRender(dt);
     const bare = this.st === 'art' && this.art?.bare || this.st === 'beam' && this.ray?.R.bare, f = this.g.fx, live = dt > 0 && this.fig.group.visible, art = this.st === 'art' && this.art, angel = art && this.artId === 'azrael', B = this.indraBlade(), G = this.goldBlade(angel);
     if (B) B.show(this.st === 'aim' || angel || bare ? 0 : clamp(B.k + (this.storm ? 6 : -7) * dt, 0, 1), this.g.time); if (G) G.show(angel ? clamp(G.k + 9 * dt, 0, 1) : 0);
     if (B || G || bare || this.stowed) { this.stowed = !!bare; this.fig.steel(!this.stowed && !(B?.k >= .05) && !(G?.k >= .05)); }
