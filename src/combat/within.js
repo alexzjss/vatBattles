@@ -30,12 +30,12 @@ export const HEART = {
   attackStep(dt) { BEAST.attackStep.call(this, dt); },
   drop() { this.S = {}; this.atk = null; this.set('idle'); }, recover(x = 0) { this.drop(); const [a, b] = this.T.gap[0]; this.wait = rand(a, b) * (this.hp < this.maxHp * .5 ? .7 : 1) + x + this.late; this.late = 0; },
   cut() { this.drop(); }, clearHaz() { }, stand(x) { this.recover(x); }, seize(st) { this.drop(); this.set(st); }, beginExec() { }, endExec() { }, toPhase() { },
-  breakGuard() { this.posture = 0; this.g.clearHazards(); this.drop(); this.set('limp'); this.g.hud.call('It falters', GOLD); this.g.audio.break_(); this.g.hitstop(.12); this.fig.flash('#ffffff', 1, 5); },
+  breakGuard() { this.posture = 0; this.g.clearHazards(); this.drop(); this.set('limp'); this.g.hud.call('Ela vacila', GOLD); this.g.audio.break_(); this.g.hitstop(.12); this.fig.flash('#ffffff', 1, 5); },
   parried(h) { this.posture += h.fin ? 34 : 16; if (h.fin && this.bare <= 0) this.wound(this.target_, X().thrown); if (this.posture >= 100) this.breakGuard(); },
   /** root i takes d; cut through, it falls away, and with the last of them the heart is bare */
   wound(i, d) {
     if (this.bare > 0 || this.roots[i] <= 0 || this.dead) return; const g = this.g, R = this.fig.roots[i]; this.roots[i] -= d; this.fig.flash('#ffffff', .4, 10); if (this.roots[i] > 0) return; const p = ROOTS[i].clone().setY(1.1); g.fx.burst(p, this.pal, 3.5); g.fx.sparks(p, '#ff7a3a', 50, 16, { life: .8 }); g.fx.ring(GOLD, p, .3, 5, .4, { w: .2 }); lights.flash(p, '#ff5a2a', 26, .6, 2); g.audio.break_(); g.audio.roar(); g.hitstop(.14); g.shake(.6); this.share(X().share);
-    if (this.roots.every(r => r <= 0)) { this.bare = X().open; this.fig.p.set(AT.x, 1.55, AT.z + 2.2); g.hud.call('The heart is bare', GOLD); g.slow(.4, .4); } else g.hud.call('A root gives way', GOLD, 1);
+    if (this.roots.every(r => r <= 0)) { this.bare = X().open; this.fig.p.set(AT.x, 1.55, AT.z + 2.2); g.hud.call('O coração está exposto', GOLD); g.slow(.4, .4); } else g.hud.call('Uma raiz cede', GOLD, 1);
   },
   /** what reaches the heart itself */
   share(d, post = 0, o) { up(this).damage.call(this, d, post, o); },
@@ -44,7 +44,7 @@ export const HEART = {
   hitPoint(from) { const c = this.pos, d = V(from.x - c.x, 0, from.z - c.z), l = d.length() || 1; d.divideScalar(l); return c.clone().addScaledVector(d, Math.min(l * .6, this.bare > 0 ? 1.7 : .5)).setY(rand(.9, 1.7)); },
   step(dt) {
     const g = this.g, P = g.player; this.t += dt; this.habit.fade(dt); this.chillT = Math.max(0, this.chillT - dt); this.vel.set(0, 0, 0); this.alt = this.valt = this.airY = 0; this.posture = Math.max(0, this.posture - this.T.postureDecay * dt); if (g.over && this.st === 'attack') this.drop();
-    if (this.bare > 0 && !g.cine && !this.dead && this.st !== 'scene') { this.bare -= dt; if (this.bare <= 0) { this.bare = 0; this.roots.fill(X().root); this.fig.p.copy(AT); g.hud.call('It closes again', '#ff8a7a', 1); g.audio.noise(.6, .4, 200, 900, { Q: 1, a: .4 }); } }
+    if (this.bare > 0 && !g.cine && !this.dead && this.st !== 'scene') { this.bare -= dt; if (this.bare <= 0) { this.bare = 0; this.roots.fill(X().root); this.fig.p.copy(AT); g.hud.call('Ela se fecha de novo', '#ff8a7a', 1); g.audio.noise(.6, .4, 200, 900, { Q: 1, a: .4 }); } }
     if (this.st === 'idle') { if (!g.cine && !g.over && this.t > this.wait) this.start(this.pick()); } else if (this.st === 'attack') this.attackStep(dt); else if (this.st === 'limp' && this.t > this.T.brokenFor) this.recover(.2);
     // what can be struck: the nearest root still standing, or the heart
     if (this.bare > 0) this.pos.set(AT.x, 0, AT.z + 2.2); else { let best = this.target_, bd = 1e9; ROOTS.forEach((q, i) => { const d = flat(q, P.pos) - (i === this.target_ ? .8 : 0); if (this.roots[i] > 0 && d < bd) { bd = d; best = i; } }); this.target_ = best; this.pos.copy(ROOTS[best]); }
@@ -61,7 +61,7 @@ export const HEART = {
 /** the hero comes to inside it */
 class Wake extends Cut {
   constructor(task) { super(task); const P = this.g.player; P.pos.set(0, 0, 8); }
-  step(dt) { this.t += dt; const g = this.g, P = g.player; P.yaw = Math.PI; this.once('card', .5, () => { g.hud.phaseCard('Inside it', 'It dies only from within'); g.audio.bell(); }); this.once('beat', 1.6, () => { g.audio.boom(1); g.shake(.4); g.hud.talk(); }); if (this.t > 3.4) this.end(); }
+  step(dt) { this.t += dt; const g = this.g, P = g.player; P.yaw = Math.PI; this.once('card', .5, () => { g.hud.phaseCard('Dentro dela', 'Ela só morre por dentro'); g.audio.bell(); }); this.once('beat', 1.6, () => { g.audio.boom(1); g.shake(.4); g.hud.talk(); }); if (this.t > 3.4) this.end(); }
   end() { super.end(); this.task.cut = null; this.B.wait = this.B.t + 1.2; }
   cam() { const k = smooth(0, 3.4, this.t), P = this.g.player; return { pos: V(2.4 - k * 1.2, 1.1 + k * 1.7, P.pos.z + 3.6 + k * 2), look: V(0, 2.8, AT.z), fov: 56, kp: this.t < .05 ? 300 : 6 }; }
 }
@@ -81,14 +81,14 @@ class Last extends Cut {
 
 /** the task of the fight inside: what holds the heart */
 export class Within {
-  constructor(g) { this.g = g; this.label = 'Its hold'; this.state = 'run'; this.k = 1; this.beat = null; this.hints = 0; this.far = g.arena.far; g.arena.hot = 0; const P = g.player; P.hp = P.hpGhost = Math.max(P.hp, 70); g.down = g.setup.team.filter(id => id !== P.id); g.boss.wait = 2; this.cut = new Wake(this); g.boss.hp = g.boss.hpGhost = g.boss.maxHp; g.audio.music(3); }
+  constructor(g) { this.g = g; this.label = 'O aperto dela'; this.state = 'run'; this.k = 1; this.beat = null; this.hints = 0; this.far = g.arena.far; g.arena.hot = 0; const P = g.player; P.hp = P.hpGhost = Math.max(P.hp, 70); g.down = g.setup.team.filter(id => id !== P.id); g.boss.wait = 2; this.cut = new Wake(this); g.boss.hp = g.boss.hpGhost = g.boss.maxHp; g.audio.music(3); }
   get B() { return this.g.boss; }
   get idle() { return false; } get hush() { return this.g.over === 'exit'; }
   get sc() { return this.cut; } get staged() { return !!this.cut; }
-  get text() { return this.B.bare > 0 ? 'The heart is bare' : 'Cut what holds it'; }
-  get prompt() { const g = this.g, B = this.B, P = g.player; if (this.cut || g.over || P.st !== 'move' || this.hints > 0 || B.st === 'attack') return ''; return flat(B.pos, P.pos) > 3 ? 'light|Cut the roots' : ''; }
+  get text() { return this.B.bare > 0 ? 'O coração está exposto' : 'Corte o que o sustenta'; }
+  get prompt() { const g = this.g, B = this.B, P = g.player; if (this.cut || g.over || P.st !== 'move' || this.hints > 0 || B.st === 'attack') return ''; return flat(B.pos, P.pos) > 3 ? 'light|Cortar as raízes' : ''; }
   /** no one can follow him in here */
-  call() { this.g.hud.call('You are alone in here', '#ff8a7a', 1); this.g.audio.ui(2); return true; }
+  call() { this.g.hud.call('Você está sozinho aqui', '#ff8a7a', 1); this.g.audio.ui(2); return true; }
   hit() { this.hints++; }
   step(dt) { const B = this.B; if (this.cut && !this.g.over) this.cut.step(dt); this.k = B.bare > 0 ? clamp(B.bare / X().open) : B.roots.reduce((s, r) => s + Math.max(0, r), 0) / (3 * X().root); this.state = B.bare > 0 ? 'close' : 'run'; }
   render() { }
@@ -133,7 +133,7 @@ export class Farewell {
     P.st = 'move'; P.vel.set(0, 0, 0); P.alt = 0; P.pos.set(3.4, 0, -7.4); P.yaw = Math.atan2(this.at.x - P.pos.x, this.at.z - P.pos.z);
     F.u.uRage.value = 0; F.u.uDissolve.value = smooth(1.2, 7.5, t); if (t < 7.5) this.motes(dt, F); B.smoke(t < 6 ? .25 : 0); this.once('gone', 7.8, () => { B.hidden = 1; });
     A.target = 0; A.phase = 0; this.rain.value = 1 - smooth(10.5, 15, t);
-    this.once('card', 5.2, () => { g.hud.phaseCard('It was only a boy', 'Martie'); g.audio.bell(); }); this.turn(smooth(6.4, 10.5, t));
+    this.once('card', 5.2, () => { g.hud.phaseCard('Era só um menino', 'Martie'); g.audio.bell(); }); this.turn(smooth(6.4, 10.5, t));
     this.once('up', 8.6, () => { this.an.play(BOY.up); this.fig.u.uFace.value = 0; }); this.once('smile', 10.2, () => { this.fig.u.uFace.value = 5; }); this.once('rest', 12.2, () => { this.an.play(BOY.rest); this.fig.u.uFace.value = 6; });
     if (t > 8 && t < 12 && Math.random() < dt * 14) g.fx.add.emit({ p: this.at.clone().add(V(rand(-1.4, 1.4), rand(.2, 3), rand(-1, 1))), v: V(0, rand(.3, .8), 0), life: 2, s: rand(.04, .09), c: '#fff0c8', pow: 1.8, g: -.5 });
     this.once('dark', 17, () => g.hud.dark(true)); return t > 19;
@@ -145,6 +145,6 @@ export class Farewell {
     const k = smooth(11.6, 18, t); return { pos: a.clone().add(V(-1.0 - k * 1.6, 1.1 + k * 2.6, 2.4 + k * 5)), look: a.clone().setY(.95 - k * .3), fov: 42, kp: 2 };
   }
   next() { return null; }
-  card() { return { title: 'The rain stops', line: 'What fed on the harbour was a boy who could not leave his chair. His name was Martie.' }; }
+  card() { return { title: 'A chuva para', line: 'Quem se alimentava do porto era um menino que não podia sair da cadeira. Ele se chamava Martie.' }; }
   dispose() { const g = this.g, A = g.arena; g.scene.remove(this.fig.group, this.chair); this.chair.geometry.dispose(); this.fig.u.uFace.value = 0; if (A.rainM) { this.rain.value = 1; A.folk.m.visible = true; A.far = this.far; } this.an = null; }
 }

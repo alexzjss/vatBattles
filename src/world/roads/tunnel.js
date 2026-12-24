@@ -5,9 +5,9 @@ export class Tunnel extends walk(Bunker) {
   get seed() { return 44; }
   trail() { return { mid: z => z > 30 ? 0 : 1.5 * Math.sin((z - 30) * .07), half: z => z > MOUTH ? 3.6 : 2.7, nooks: [[21, -1, 4.6, 8], [-1, 1, 4.4, 8], [-23, -1, 4.8, 9]], solids: [[1.6, 12, .75], [-1.2, -34, .7]] }; }
   things(T) { this.accent = '#7fd0ff'; return [
-    { at: [T.edge(21, -1) + 2.3, 21.6], h: 1.5, name: 'A bunk still warm', text: 'Six beds, five of them made. On the sixth, a notebook: "He counts his cuts out loud. He always stops for breath after the last."', hint: 'Gold glints can be parried. His last cut of a chain leaves him open.' },
-    { at: [T.edge(-1, 1) - 1.9, -1.6], h: 1.8, name: 'The empty rack', text: 'They took every rifle and left the glass. It is all over the floor, and it is still humming.', hint: 'Glass on the floor breaks a moment after it appears. Dodge as it bursts.' },
-    { at: [T.edge(-23, -1) + 2.6, -22.4], h: 1.9, name: 'A cage for a dragon', text: 'The bars are bent from the outside. Whoever opened it knelt in the middle first: the floor is cut in lines all around.', hint: 'When he kneels in the centre, watch the floor lines and dodge across them.' }]; }
+    { at: [T.edge(21, -1) + 2.3, 21.6], h: 1.5, name: 'Um beliche ainda quente', text: 'Seis camas, cinco arrumadas. Na sexta, um caderno: "Ele conta os cortes em voz alta. Sempre para para respirar depois do último."', hint: 'Brilhos dourados podem ser aparados. O último corte de uma sequência o deixa aberto.' },
+    { at: [T.edge(-1, 1) - 1.9, -1.6], h: 1.8, name: 'O suporte vazio', text: 'Levaram todos os rifles e deixaram o vidro. Está por todo o chão, e ainda zumbe.', hint: 'O vidro no chão estoura um instante depois de surgir. Esquive quando estourar.' },
+    { at: [T.edge(-23, -1) + 2.6, -22.4], h: 1.9, name: 'Uma jaula para um dragão', text: 'As grades foram entortadas por fora. Quem a abriu antes se ajoelhou no meio: o chão está riscado em linhas por toda a volta.', hint: 'Quando ele se ajoelhar no centro, observe as linhas no chão e esquive atravessando-as.' }]; }
   lay(add, R, T) {
     this.ground(add, '#8b94a6'); const g = [], P = [], roof = []; this.lamp_ = [];
     add([...peaks(5, { n: 18, d: 118, h: 74 }), ...turn(mast(), 34, -40, .4, 14)], false);

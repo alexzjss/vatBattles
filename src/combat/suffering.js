@@ -10,7 +10,7 @@ export class Taught extends Habit {
   fade(dt) { for (const k in this.n) this.n[k] = Math.max(0, this.n[k] - X().forget * dt); }
   get free() { const B = this.B; return B.opened && !B.inv && (B.st === 'attack' || B.st === 'limp'); }
   aside(P, again) {
-    const B = this.B, g = B.g, f = g.fx, p = B.hitPoint(P.pos), d = P.toBoss(); g.hud.call(this.told ? 'It knows that move' : 'It has learned that move. Change it', '#cfd6e6', 1); this.told = 1; f.ring('#cfd6e6', p, .1, 3, .25, { up: true, face: d, w: .2 }); f.sparks(p, '#ffe6b0', 22, 11, { dir: d.clone().negate(), spread: .8 }); lights.flash(p, '#cfd6e6', 10, .2, 1.2); g.audio.guard(); g.hitstop(.06); g.shake(.3, d); g.input.rumble(.6, .3, 120); P.vel.addScaledVector(d, -9); g.task.count.read++; B.deny(); return 0;
+    const B = this.B, g = B.g, f = g.fx, p = B.hitPoint(P.pos), d = P.toBoss(); g.hud.call(this.told ? 'Ela conhece esse golpe' : 'Ela aprendeu esse golpe. Mude', '#cfd6e6', 1); this.told = 1; f.ring('#cfd6e6', p, .1, 3, .25, { up: true, face: d, w: .2 }); f.sparks(p, '#ffe6b0', 22, 11, { dir: d.clone().negate(), spread: .8 }); lights.flash(p, '#cfd6e6', 10, .2, 1.2); g.audio.guard(); g.hitstop(.06); g.shake(.3, d); g.input.rumble(.6, .3, 120); P.vel.addScaledVector(d, -9); g.task.count.read++; B.deny(); return 0;
   }
 }
 
@@ -22,7 +22,7 @@ class Kin {
   come() { const g = this.g, B = g.boss, d = yawDir(B.th), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1])); this.at = d.clone().multiplyScalar(rand(4, 7)).addScaledVector(s, rand(6.5, 8.5)); this.out = s; this.set = [0, 1, 2].map(i => this.all[(this.turn * 3 + i) % 6]); this.turn++; this.set.forEach((c, i) => { const a = i / 3 * 6.28 + .6; c.goal = this.at.clone().add(V(Math.sin(a) * .85, 0, Math.cos(a) * .85)); c.place(this.at.clone().addScaledVector(s, 13 + i * 1.3).addScaledVector(d, i - 1), 0); c.cut = 1; c.flee([c.goal]); }); this.st = 'in'; this.t = 0; }
   step(dt) {
     const g = this.g, B = g.boss; for (const c of this.set) { if (!c.lost && c.away && c.cut) { c.away = false; c.cut = 0; c.pos.copy(c.goal); c.yaw = B.toPlayer() + rand(-.4, .4); c.do(pick(['cower', 'huddle'])); c.fig.group.visible = true; } c.step(dt); } this.t += dt;
-    if (this.st === 'off') { if (!g.cine && B.phase < 9 && (this.wait -= dt) < 0 && B.st === 'idle') this.come(); } else if (this.st === 'in') { if (this.t > 1 && this.set.every(c => !c.cut)) { this.st = 'held'; g.hud.call('They are cut off. Stand over them', GOLD); } } else if (this.st === 'gone' && this.t > 6) { this.set.forEach(c => this.hide(c)); this.st = 'off'; this.wait = rand(...X().kin.every); }
+    if (this.st === 'off') { if (!g.cine && B.phase < 9 && (this.wait -= dt) < 0 && B.st === 'idle') this.come(); } else if (this.st === 'in') { if (this.t > 1 && this.set.every(c => !c.cut)) { this.st = 'held'; g.hud.call('Eles estão isolados. Fique junto deles', GOLD); } } else if (this.st === 'gone' && this.t > 6) { this.set.forEach(c => this.hide(c)); this.st = 'off'; this.wait = rand(...X().kin.every); }
   }
   run() { this.set.forEach((c, i) => c.flee([this.at.clone().addScaledVector(this.out, 6 + i).add(V(0, 0, i)), this.at.clone().addScaledVector(this.out, 15 + i)])); this.st = 'gone'; this.t = 0; }
   lose(from) { this.set.forEach(c => c.fall(from)); this.st = 'gone'; this.t = 0; }
@@ -64,16 +64,16 @@ class Fall extends Cut {
 
 // ---- the battle ----
 export class Harbour {
-  constructor(g) { this.g = g; this.k = 0; this.label = 'Suffering'; this.fed = 0; this.done = {}; this.hints = 0; this.cry = 0; this.rays = 0; this.kin = new Kin(this); this.cut = null; this.count = { saved: 0, lost: 0, ruined: 0, climbs: 0, read: 0, feasts: 0, peak: 0 }; g.arena.onShot = null; this.far = g.arena.far; if (g.arena.wreck) g.arena.wreck.on = {}; }
+  constructor(g) { this.g = g; this.k = 0; this.label = 'Sofrimento'; this.fed = 0; this.done = {}; this.hints = 0; this.cry = 0; this.rays = 0; this.kin = new Kin(this); this.cut = null; this.count = { saved: 0, lost: 0, ruined: 0, climbs: 0, read: 0, feasts: 0, peak: 0 }; g.arena.onShot = null; this.far = g.arena.far; if (g.arena.wreck) g.arena.wreck.on = {}; }
   get B() { return this.g.boss; }
   get idle() { return false; } get hush() { return this.g.over === 'exit'; }
   get state() { return this.fed > 0 ? 'heard' : this.k > .6 ? 'close' : this.k > .3 ? 'run' : 'quiet'; }
-  get text() { return this.fed > 0 ? 'Drunk on pain' : this.k > .6 ? 'It grows' : this.k > .3 ? 'It is feeding' : 'It is hungry'; }
+  get text() { return this.fed > 0 ? 'Embriagada de dor' : this.k > .6 ? 'Ela cresce' : this.k > .3 ? 'Ela está se alimentando' : 'Ela está com fome'; }
   /** the scene that has the stage: a piece of the town, the climb, or the end */
   get sc() { return this.cut || this.ruin || this.climb; }
   get beat() { return this.climb?.beat; }
   get staged() { return !!this.sc || this.g.player.st === 'exec'; }
-  get prompt() { const g = this.g, B = this.B, P = g.player; if (g.over) return ''; if (this.climb) return this.climb.prompt; if (this.ruin) return ''; if (B.execReady && B.phase > 0) return 'heavy|Hook its spine'; if (B.aid === 'reap' && B.st === 'attack' && B.S.c0 && B.at < 3.2) return B.S.c0.distanceTo(P.pos) > X().kin.r ? 'dodge|Get to them' : 'parry|Throw the hand back'; if (P.st !== 'move' || !B.opened || B.execReady || this.hints > 5) return ''; return Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z) > B.girth + 2.6 ? { head: 'light|Strike the head', tail: 'light|Strike the tail' }[B.part] || 'light|Strike the hand' : ''; }
+  get prompt() { const g = this.g, B = this.B, P = g.player; if (g.over) return ''; if (this.climb) return this.climb.prompt; if (this.ruin) return ''; if (B.execReady && B.phase > 0) return 'heavy|Fisgar a espinha'; if (B.aid === 'reap' && B.st === 'attack' && B.S.c0 && B.at < 3.2) return B.S.c0.distanceTo(P.pos) > X().kin.r ? 'dodge|Vá até eles' : 'parry|Rebater a mão'; if (P.st !== 'move' || !B.opened || B.execReady || this.hints > 5) return ''; return Math.hypot(B.pos.x - P.pos.x, B.pos.z - P.pos.z) > B.girth + 2.6 ? { head: 'light|Golpear a cabeça', tail: 'light|Golpear a cauda' }[B.part] || 'light|Golpear a mão' : ''; }
   opened() { this.hints++; }
   hit() { }
   /** how much stronger it has become */
@@ -81,16 +81,16 @@ export class Harbour {
   /** somebody was hurt at p: what they felt goes to it */
   feel(k, p) {
     const g = this.g; if (k <= 0 || g.over) return; if (this.fed <= 0) this.k = Math.min(1, this.k + k * X().feed.scale); this.count.peak = Math.max(this.count.peak, +this.k.toFixed(2)); if (p) { const c = this.B.fig.at('chest'); for (let i = 0; i < Math.min(10, 2 + k * 60); i++) { const q = p.clone().add(V(rand(-1.5, 1.5), rand(.4, 2), rand(-1.5, 1.5))); g.fx.add.emit({ p: q, v: c.clone().sub(q).multiplyScalar(1 / rand(.9, 1.4)), life: 1, s: rand(.12, .22), c: pick(['#ff2a1e', '#ff6a4a']), pow: 2.2 }); } }
-    if (k > .02 && g.time - this.cry > 9) { this.cry = g.time; g.hud.call('Their pain feeds it', '#ff8a7a', 1); } if (this.k >= 1 && this.fed <= 0) this.feast();
+    if (k > .02 && g.time - this.cry > 9) { this.cry = g.time; g.hud.call('A dor deles a alimenta', '#ff8a7a', 1); } if (this.k >= 1 && this.fed <= 0) this.feast();
   }
   toll(k, p) { this.count.ruined++; this.feel(k, p); }
   ease(k) { this.k = Math.max(0, this.k - k); }
   /** the bar is full: for a while it is faster than it has ever been */
-  feast() { const g = this.g, B = this.B, c = B.fig.at('chest'); this.fed = X().feed.time; this.count.feasts++; g.hud.call('It is drunk on pain', '#ff5a4a'); g.audio.roar(); g.impact(.8, '#ff8a6a', c); g.shake(.8); for (let i = 0; i < 3; i++) g.fx.ring('#ff2a1e', B.fig.pos, 2, 26 + i * 8, .8 + i * .2, { w: .2 }); lights.flash(c, '#ff2a1e', 60, 1, 2); g.input.rumble(1, .8, 500); }
+  feast() { const g = this.g, B = this.B, c = B.fig.at('chest'); this.fed = X().feed.time; this.count.feasts++; g.hud.call('Ela está embriagada de dor', '#ff5a4a'); g.audio.roar(); g.impact(.8, '#ff8a6a', c); g.shake(.8); for (let i = 0; i < 3; i++) g.fx.ring('#ff2a1e', B.fig.pos, 2, 26 + i * 8, .8 + i * .2, { w: .2 }); lights.flash(c, '#ff2a1e', 60, 1, 2); g.input.rumble(1, .8, 500); }
   /** which attack comes next, when the battle has a say in it */
   choose() { const B = this.B; if (this.kin.st === 'held') return 'reap'; if (B.phase === 2 && ++this.rays % 6 === 4) return 'ray'; return null; }
-  saved() { const g = this.g, K = this.kin; if (K.st !== 'held') return; this.count.saved += 3; K.run(); this.ease(X().kin.save); g.player.gain(20); g.hud.call('They got away', '#9affc8'); g.audio.bell(); g.fx.ring('#9affc8', K.at, .5, 7, .6, { w: .14 }); }
-  lost() { const K = this.kin, g = this.g; if (K.st !== 'held') return; this.count.lost += 3; K.lose(this.B.fig.pos); this.feel(X().kin.loss, K.at); g.hud.call('Too late', '#ff8a7a'); }
+  saved() { const g = this.g, K = this.kin; if (K.st !== 'held') return; this.count.saved += 3; K.run(); this.ease(X().kin.save); g.player.gain(20); g.hud.call('Eles escaparam', '#9affc8'); g.audio.bell(); g.fx.ring('#9affc8', K.at, .5, 7, .6, { w: .14 }); }
+  lost() { const K = this.kin, g = this.g; if (K.st !== 'held') return; this.count.lost += 3; K.lose(this.B.fig.pos); this.feel(X().kin.loss, K.at); g.hud.call('Tarde demais', '#ff8a7a'); }
   /** the hero answers the prompt on a fallen Beast. false: an ordinary execution */
   exec() { if (this.B.phase < 1 || this.B.st !== 'broken') return false; this.count.climbs++; this.climb = new Climb(this); return true; }
   step(dt) {
@@ -103,7 +103,7 @@ export class Harbour {
   won() { const g = this.g, B = g.boss; if (g.over) return; this.climb?.stop(); this.climb = null; B.drop(); B.inv = B.dead = true; B.set('yield'); g.over = 'exit'; g.endT = 0; g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1); g.slow(.3, .8); g.impact(1, '#ffffff'); g.shake(.8); g.audio.roar(); this.cut = new Swallow(this); }
   frame(dt) { return this.cut.frame(dt); }
   /** swallowed: the fight goes on inside it */
-  next() { return { boss: 'heart', arena: 'within', task: Within, retry: 'Try again from inside it' }; }
+  next() { return { boss: 'heart', arena: 'within', task: Within, retry: 'Tentar de novo a partir de dentro dela' }; }
   cam() { const g = this.g, P = g.player; if (this.sc) return this.sc.cam(); const d = P.toBoss(), r = V(-d.z, 0, d.x), k = Math.min(P.t, 1.3); return { pos: P.pos.clone().addScaledVector(r, 9.5 - k).addScaledVector(d, -2.2 + k * 1.8).setY(1.7 + k * .5), look: P.pos.clone().addScaledVector(d, 3.4).setY(2.3), fov: 54, kp: 12 }; }
   dispose() { this.g.arena.far = this.far; this.climb?.stop(); this.cut?.stop?.(); this.kin.dispose(); if (this.B.fig.u.uSpine) this.B.fig.u.uSpine.value = 0; }
 }

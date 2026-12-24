@@ -8,10 +8,10 @@ export class Watch extends walk(City) {
   get seed() { return 88; }
   trail() { return { mid: z => 1.9 * Math.sin((z - 26) * .065), half: z => 2.1 + 1.7 * smooth(26, 14, z), nooks: [[40, 1, 2.7, 6], [18, -1, 3.2, 7], [-7, 1, 4.8, 9], [-31, -1, 3.0, 7]], solids: [[5.0, -4.0, .75], [6.0, -9.2, .75], [1.9 * Math.sin(-46 * .065) + 2.3, -20, 1.4]] }; }
   things(T) { this.accent = '#ffd27a'; return [
-    { at: [T.edge(40, 1) - 1.4, 40], h: 2.0, name: 'A riot shield', text: 'Blue, and not a scratch from a hundred stones. One dent in the middle, the size of a hammer, and the strap is torn off.', hint: 'Blue shields stop light attacks. A heavy blow tears them away, and so does parrying the last hit of a string.' },
-    { at: [T.edge(18, -1) + 1.7, 18], h: 2.3, name: 'A poster, corrected', text: 'Somebody wrote on it in pencil: "He finishes with the right. When he draws a circle, do not be in it."', hint: 'Gold can be parried: his last blow of a string leaves him open. When the ring closes on you, dodge.' },
-    { at: [T.edge(-7, 1) - 2.6, -7], h: 1.9, name: 'Someone under the table', text: '"He looks at you and the street burns," she says. "But I saw him look at a mirror once. He flew into the clock tower."', hint: 'Parry the beam and it goes back to him. Or stand so that his dive ends in the statue or the tower: the lane turns gold.' },
-    { at: [T.edge(-31, -1) + 1.6, -31], h: 1.8, name: 'A strip of blue cloth', text: 'Torn from a cape, on a hook three floors down from the roof. Somebody held on to it all the way.', hint: 'As he dives past, press grab to take him by the cape. Three good blows up there and he comes down with you.' }]; }
+    { at: [T.edge(40, 1) - 1.4, 40], h: 2.0, name: 'Um escudo antimotim', text: 'Azul, sem um arranhão de cem pedradas. Um amassado no meio, do tamanho de um martelo, e a alça arrancada.', hint: 'Escudos azuis param ataques leves. Um golpe pesado os arranca, e aparar o último golpe de uma sequência também.' },
+    { at: [T.edge(18, -1) + 1.7, 18], h: 2.3, name: 'Um cartaz corrigido', text: 'Alguém escreveu nele a lápis: "Ele termina com a direita. Quando ele traçar um círculo, não esteja dentro."', hint: 'O dourado pode ser aparado: o último golpe de uma sequência o deixa aberto. Quando o anel fechar em você, esquive.' },
+    { at: [T.edge(-7, 1) - 2.6, -7], h: 1.9, name: 'Alguém debaixo da mesa', text: '"Ele olha para você e a rua queima", ela diz. "Mas uma vez eu vi ele olhar para um espelho. Ele voou direto na torre do relógio."', hint: 'Apare o raio e ele volta para o dono. Ou posicione-se para o mergulho terminar na estátua ou na torre: a faixa fica dourada.' },
+    { at: [T.edge(-31, -1) + 1.6, -31], h: 1.8, name: 'Um retalho de pano azul', text: 'Arrancado de uma capa, num gancho três andares abaixo do telhado. Alguém se agarrou a ele até o fim.', hint: 'Quando ele passar mergulhando, aperte Agarrar para pegá-lo pela capa. Três bons golpes lá em cima e ele desce com você.' }]; }
   lay(add, R, T) {
     this.ground(add, '#98948e'); const g = [], P = []; this.panes = [];
     // blocks of flats; every house has its own row of lit windows, so that they can go dark
@@ -40,6 +40,6 @@ export class Watch extends walk(City) {
   live() { if (!this.spot) return; const t = this.t, z = -6 + Math.sin(t * .23) * 26, x = this.track.mid(z) + Math.sin(t * .61) * 3, a = V(8, 24, -50), d = V(x, 0, z).sub(a), l = d.length(); this.spot.position.copy(a); this.spot.scale.y = l / Math.hypot(24, 50); this.spot.quaternion.setFromUnitVectors(V(0, -1, 0), d.normalize()); this.disc.position.set(x, 0, z); }
   pass(P, g, dt) {
     const z = P.pos.z; for (const p of this.panes) if (p.on && z < p.z + 5.5) { p.on = 0; p.m.visible = false; g.audio.noise(.06, .14, 1700, 500, { Q: 1.6, wet: .5 }); g.audio.tone(150, 90, .09, .10, 'square', { wet: .4 }); }
-    [[30, 'The curfew is for your safety.'], [9, 'He sees you. He loves you.'], [-27, 'Report what you hear. Report who you hear it from.']].forEach(([q, l], i) => { if (z < q && this.word === i) { this.word++; for (const f of [520, 660]) g.audio.tone(f, f, .5, .06, 'square', { a: .02, wet: .8, at: f > 600 ? .3 : 0 }); this.voice?.('Loudspeaker', l); } });
+    [[30, 'O toque de recolher é para a sua segurança.'], [9, 'Ele vê você. Ele ama você.'], [-27, 'Denuncie o que ouvir. Denuncie de quem ouviu.']].forEach(([q, l], i) => { if (z < q && this.word === i) { this.word++; for (const f of [520, 660]) g.audio.tone(f, f, .5, .06, 'square', { a: .02, wet: .8, at: f > 600 ? .3 : 0 }); this.voice?.('Alto-falante', l); } });
   }
 }

@@ -11,10 +11,10 @@ export class Temple extends walk(Arena) {
   /** where a find stands, a little in from the wall */
   spot(T, z, off = 1.1) { const p = T.point(z, T.radius(z, 1, -off)); return { at: [p.x, p.z], y: T.rise(z) }; }
   things(T) { this.accent = '#ffd27a'; this.view = V(0, -5, 0); return [
-    { ...this.spot(T, 35, 1.4), h: 1.7, name: 'The camp of those before', text: 'Bedrolls, two crates and a row of torches, never lit. Somebody packed for daylight and went down anyway.', hint: 'It stays away from fire. Light a torch, run to the next one, and parry when the eyes flash gold.' },
-    { ...this.spot(T, 11), h: 2.0, name: 'Cut into a column', text: 'A sun, a moon and an eye, each with its own strokes beside it. The newest copy was scratched with a fingernail.', hint: 'Read the walls of the cells before you touch the levers. When two eyes flash gold, parry.' },
-    { ...this.spot(T, -10, 1.5), h: 1.6, name: 'A chain as thick as a man', text: 'One link has been pulled open like warm bread. The other end goes over the edge, down into the dark.', hint: 'He runs in a straight line. Stand so that a chain lies on it: the line turns gold.' },
-    { ...this.spot(T, -28, 1.2), h: 2.4, name: 'The fallen guardian', text: 'A stone face as tall as you, lying on its side. Around the neck, the marks of a hand much larger than a hand should be.', hint: 'When the ring closes on you, dodge. If it takes your throat, mash before it opens its hand.' }]; }
+    { ...this.spot(T, 35, 1.4), h: 1.7, name: 'O acampamento dos que vieram antes', text: 'Sacos de dormir, dois caixotes e uma fileira de tochas nunca acesas. Alguém se preparou para a luz do dia e desceu mesmo assim.', hint: 'Ele foge do fogo. Acenda uma tocha, corra até a próxima e apare quando os olhos brilharem dourado.' },
+    { ...this.spot(T, 11), h: 2.0, name: 'Talhado numa coluna', text: 'Um sol, uma lua e um olho, cada um com seus traços ao lado. A cópia mais recente foi riscada com a unha.', hint: 'Leia as paredes das celas antes de tocar nas alavancas. Quando dois olhos brilharem dourado, apare.' },
+    { ...this.spot(T, -10, 1.5), h: 1.6, name: 'Uma corrente da grossura de um homem', text: 'Um elo foi aberto como pão quente. A outra ponta passa pela beirada e desce para a escuridão.', hint: 'Ele corre em linha reta. Posicione-se para que uma corrente fique no caminho: a linha fica dourada.' },
+    { ...this.spot(T, -28, 1.2), h: 2.4, name: 'O guardião caído', text: 'Um rosto de pedra da sua altura, tombado de lado. Em volta do pescoço, as marcas de uma mão muito maior do que uma mão deveria ser.', hint: 'Quando o anel fechar em você, esquive. Se ele pegar seu pescoço, aperte sem parar antes que ele abra a mão.' }]; }
   lay(add, Rn, T) {
     const g = [], far = [], up = z => T.rise(z), A = z => T.angle(z), DA = DZ / R;
     /** a list built round the origin, set down at z, radius r, its +z looking at the shaft */

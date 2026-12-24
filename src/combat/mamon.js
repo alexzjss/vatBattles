@@ -32,7 +32,7 @@ export const MAMON = {
   blink(to) { const g = this.g, f = g.fx, a = this.pos.clone().setY(1.1); this.fig.ghost(this.pal.a, .35); this.fig.ghost('#ffffff', .15); f.sparks(a, this.pal.a, 12, 8); lim(g, this.pos.copy(to)); const b = this.pos.clone().setY(1.1); slit(g, a, b, .8); f.lens.add(a, 1.8, .28, .25); f.lens.add(b.clone(), 1.8, -.24, .25); g.audio.vanish(); g.audio.swing(0); this.yaw = this.toPlayer(); this.vel.set(0, 0, 0); this.edge?.clear(); f.dustRing(this.pos, 1.4); },
   /** arms open, he asks for it. The blow lands on nothing and he is already behind */
   damage(d, post, o) {
-    if (this.st === 'attack' && this.aid === 'taunt' && this.at > X().taunt[0] && this.at < X().taunt[1]) { const g = this.g, P = g.player, a = P.yaw + Math.PI + rand(-.3, .3); g.hud.call('Too slow', this.pal.a); this.blink(P.pos.clone().addScaledVector(yawDir(a), 2.3)); this.start('answer'); return; }
+    if (this.st === 'attack' && this.aid === 'taunt' && this.at > X().taunt[0] && this.at < X().taunt[1]) { const g = this.g, P = g.player, a = P.yaw + Math.PI + rand(-.3, .3); g.hud.call('Lento demais', this.pal.a); this.blink(P.pos.clone().addScaledVector(yawDir(a), 2.3)); this.start('answer'); return; }
     return Object.getPrototypeOf(this).damage.call(this, d, post, o);
   },
   /** he never falls: when he has seen enough he is gone */
@@ -52,7 +52,7 @@ const net = shut => (B, g) => { const T = X().net, P = g.player, c = P.pos.clone
 // ---- the flame ----
 /** he draws it like a bow: the line follows the hero, stops, and then it burns */
 const arrow = (B, g) => {
-  const T = X().flame, A = B.atk, f = g.fx, delay = (1.70 - .30) / B.rate, lock = delay - T.lock, orb = f.orb(FIRE), warn = f.beam({ a: '#ff5a1c', b: '#7a1400', hot: '#ffe0b0', style: 3 }), p = V(), d = V(), from = V(); let yaw = B.toPlayer(), said = 0, ray = null; g.audio.noise(delay, .3, 240, 1500, { Q: .8, a: delay * .8 }); g.hud.call('Burn', FIRE.a, 1);
+  const T = X().flame, A = B.atk, f = g.fx, delay = (1.70 - .30) / B.rate, lock = delay - T.lock, orb = f.orb(FIRE), warn = f.beam({ a: '#ff5a1c', b: '#7a1400', hot: '#ffe0b0', style: 3 }), p = V(), d = V(), from = V(); let yaw = B.toPlayer(), said = 0, ray = null; g.audio.noise(delay, .3, 240, 1500, { Q: .8, a: delay * .8 }); g.hud.call('Queime', FIRE.a, 1);
   const L = g.arenaR * 2.6, inside = P => { const x = P.pos.x - from.x, z = P.pos.z - from.z, al = x * d.x + z * d.z; return al > -.4 && Math.abs(x * d.z - z * d.x) < T.w * .5 + .25; };
   const h = g.addHaz({ t: 0, delay, inside, step: dt => {
     h.t += dt; if (h.t < delay && B.atk !== A) { burn(g, p, .3, 10); return false; } B.rig.world('haL', p); const u = clamp(h.t / delay);
@@ -73,8 +73,8 @@ export const MAMON_ATTACKS = {
   flick: { hits: [], cues: [[.22, told], [.52, toss(.5)], [.56, told], [.82, toss(-.5)], [1.04, told], [1.34, toss(1.25, 1)]], range: [3, 30], w: [0, 2, 1.6] },
   net: { hits: [], cues: [[.46, net(0)], [1.14, net(1)]], range: [2.4, 30], w: [0, 2, 2] },
   flame: { hits: [], cues: [[.30, arrow]], range: [4, 30], w: [0, 1.8, 2] },
-  taunt: { hits: [], cues: [[.10, (B, g) => { g.hud.call('He is waiting for it', '#ffd0c8', 1); g.audio.tone(300, 220, .5, .10, 'triangle', { wet: .6 }); }]], range: [0, 4.5], w: [.7, 1, 1] }, answer: { hits: [h('level', .50, 14, fin)], range: [0, 0], w: [0, 0, 0] },
-  altar: { hits: [h('over', 5.36, 22, { ...fin, s: arc(3.6, 100) })], center: 1, inv: [0, 4.6], cues: [[.62, (B, g) => { const p = B.pos; g.hud.call('Nowhere to stand', B.pal.a); g.fx.crack(p, 9, 6, B.pal.a); g.fx.dustRing(p, 4); g.shake(.5); g.audio.boom(1); g.fx.lens.add(p.clone().setY(.6), 5, .24, .5); }], ...Array.from({ length: 9 }, (_, i) => [.9 + i * .38, altar(i)])], moves: [[4.98, 5.36, 1.95, 60]], range: [0, 30], w: [0, 0, 0] },
+  taunt: { hits: [], cues: [[.10, (B, g) => { g.hud.call('Ele está esperando por isso', '#ffd0c8', 1); g.audio.tone(300, 220, .5, .10, 'triangle', { wet: .6 }); }]], range: [0, 4.5], w: [.7, 1, 1] }, answer: { hits: [h('level', .50, 14, fin)], range: [0, 0], w: [0, 0, 0] },
+  altar: { hits: [h('over', 5.36, 22, { ...fin, s: arc(3.6, 100) })], center: 1, inv: [0, 4.6], cues: [[.62, (B, g) => { const p = B.pos; g.hud.call('Não há onde pisar', B.pal.a); g.fx.crack(p, 9, 6, B.pal.a); g.fx.dustRing(p, 4); g.shake(.5); g.audio.boom(1); g.fx.lens.add(p.clone().setY(.6), 5, .24, .5); }], ...Array.from({ length: 9 }, (_, i) => [.9 + i * .38, altar(i)])], moves: [[4.98, 5.36, 1.95, 60]], range: [0, 30], w: [0, 0, 0] },
 };
 
 /** the fight: he comes down from the crack, plays, and leaves in the middle of it */
@@ -86,11 +86,11 @@ export class Contempt {
   sky(k) { const A = this.g.arena; A.tear = A.tearTo = k; }
   enter(dt) {
     const g = this.g, B = g.boss, f = g.fx, t = this.t += dt, at = V(0, 0, -5); this.once('set', 0, () => { this.sky(1); g.arena.eyes = 1; g.arena.skyM.uniforms.uEyes.value = 1; B.pos.copy(at); B.yaw = 0; B.gone = true; B.seize('scene', 'land'); g.audio.tone(52, 44, 2.4, .4, 'sawtooth', { a: .6, wet: .7 }); }); if (t < 9) { B.yaw = 0; g.player.vel.set(0, 0, 0); }
-    this.once('name', .5, () => g.hud.phaseCard('Somebody was watching', 'The open sky')); this.once('shut', 2.1, () => { g.arena.eyes = 0; g.audio.noise(.5, .5, 200, 3200, { Q: 1, a: .45 }); });
+    this.once('name', .5, () => g.hud.phaseCard('Alguém estava assistindo', 'O céu aberto')); this.once('shut', 2.1, () => { g.arena.eyes = 0; g.audio.noise(.5, .5, 200, 3200, { Q: 1, a: .45 }); });
     this.once('fall', 2.55, () => { const r = f.ray(PAL.mamon); let u = 0; g.addHaz({ friendly: 1, step: q => { u += q; const k = 1 - u / .5; r.set(V(0, 26, -13).lerp(at, .02), at.clone().setY(.1), .55 * Math.max(0, k), Math.max(0, k)); return u < .5; }, end: () => r.end() }); });
     this.once('hit', 2.62, () => { B.gone = false; B.seize('scene', 'land'); B.an.stop(.01); B.an.play(B.C.clips.land, { blend: .01 }); g.audio.boom(1.3); g.audio.break_(); g.shake(1); g.impact(1, '#ffd0c8', at.clone().setY(1)); f.crack(at, 6, 14, B.pal.a); f.chunks(at, 34, 13); f.puff(at, '#a05a5a', 16, 2, 7, .5, 1.1); f.dustRing(at, 5); f.lens.add(at.clone().setY(.8), 5, .36, .5); lights.flash(at.clone().setY(1.4), B.pal.a, 30, .9, 2); });
-    this.once('say', 4.8, () => g.hud.talk('Mamon', 'He runs from everything, that one. And you let him go.')); this.once('show', 7.4, () => { g.hud.talk(); B.an.play(B.C.clips.show); }); this.once('cut', 8.1, () => { const P = g.player.pos, q = V(P.x + 1.5, 1.2, P.z - .5); slit(g, V(q.x - .4, 5, q.z + 3), V(q.x + .3, .05, q.z - 4), 1.6); f.crack(V(q.x, 0, q.z), 2.6, 9, B.pal.a); f.chunks(V(q.x, 0, q.z), 10, 6); g.audio.swing(1); g.audio.glass(.9); g.shake(.4); f.lens.add(q, 2.6, .32, .35); });
-    this.once('say2', 8.7, () => g.hud.talk('Mamon', 'Show me something. One arm is more than you need.'));
+    this.once('say', 4.8, () => g.hud.talk('Mamon', 'Aquele foge de tudo. E vocês o deixaram ir.')); this.once('show', 7.4, () => { g.hud.talk(); B.an.play(B.C.clips.show); }); this.once('cut', 8.1, () => { const P = g.player.pos, q = V(P.x + 1.5, 1.2, P.z - .5); slit(g, V(q.x - .4, 5, q.z + 3), V(q.x + .3, .05, q.z - 4), 1.6); f.crack(V(q.x, 0, q.z), 2.6, 9, B.pal.a); f.chunks(V(q.x, 0, q.z), 10, 6); g.audio.swing(1); g.audio.glass(.9); g.shake(.4); f.lens.add(q, 2.6, .32, .35); });
+    this.once('say2', 8.7, () => g.hud.talk('Mamon', 'Me mostre alguma coisa. Um braço é mais do que você precisa.'));
     this.once('go', 11.4, () => { this.staged = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .7; g.hud.talk(); g.audio.music(1); const C = B.C.phases[0]; g.hud.phaseCard(C[0], C[1]); g.input.flush(); });
   }
   step(dt) { const g = this.g; if (g.over) return; if (this.staged) this.enter(dt); }
@@ -99,12 +99,12 @@ export class Contempt {
   frame(dt) {
     const g = this.g, B = g.boss, P = g.player, f = g.fx, t = this.et += dt, on = (k, at, fn) => this.once('x' + k, at, fn, t), d = this.d; if (t > .9 && t < 7.3) B.gone = false; else B.gone = true; B.vel.set(0, 0, 0); if (t > .9) { P.vel.set(0, 0, 0); P.yaw = Math.atan2(-d.x, -d.z) + Math.PI * smooth(7.7, 8.2, t); }
     on('back', .9, () => { if (P.st !== 'move') P.toMove(); P.alt = 0; P.yaw = Math.atan2(-d.x, -d.z); lim(g, P.pos, 3); B.pos.copy(P.pos).addScaledVector(d, 1.35); B.yaw = Math.atan2(d.x, d.z); B.alt = 0; B.st = 'scene'; B.an.play(B.C.clips.bored, { blend: .01 }); g.audio.tone(70, 60, 1.4, .3, 'sine', { wet: .7 }); f.dustRing(B.pos, 1.6); });
-    on('say', 1.7, () => g.hud.talk('Mamon', 'Enough. You are not ripe yet.')); on('say2', 4.4, () => g.hud.talk('Mamon', 'Live a little longer. It would be a waste to pick you now.')); on('bye', 5.6, () => B.an.play(B.C.clips.bye));
+    on('say', 1.7, () => g.hud.talk('Mamon', 'Chega. Você ainda não está maduro.')); on('say2', 4.4, () => g.hud.talk('Mamon', 'Viva um pouco mais. Seria um desperdício colher você agora.')); on('bye', 5.6, () => B.an.play(B.C.clips.bye));
     on('gone', 7.3, () => { g.hud.talk(); const c = B.pos.clone().setY(1.1); for (let i = 0; i < 6; i++) slash(g, c.clone().add(V(rand(-.2, .2), rand(-.6, .6), rand(-.2, .2))), Math.atan2(d.z, -d.x), rand(-1.2, 1.2), rand(.8, 1.5), .8); f.sparks(c, B.pal.a, 40, 9, { life: .9 }); f.lens.add(c, 3.4, .48, .5); lights.flash(c, B.pal.a, 14, .4, 1.4); g.audio.vanish(); g.audio.glass(.7); });
     on('turn', 7.75, () => { g.arena.tearTo = 0; g.arena.eyes = 0; g.audio.boom(.5); }); on('bell', 9.0, () => g.audio.bell()); on('dark', 10.6, () => g.hud.dark(true)); return t > 11.5;
   }
   next() { return null; }
-  card() { return { title: 'He left', line: 'The chains are broken, Cronos got away, and Mamon vanished with the fight half done. Nobody won tonight. The sky over the city has closed.', rank: 1 }; }
+  card() { return { title: 'Ele foi embora', line: 'As correntes se quebraram, Cronos escapou e Mamon sumiu com a luta pela metade. Ninguém venceu esta noite. O céu sobre a cidade se fechou.', rank: 1 }; }
   cam() {
     const g = this.g, B = g.boss, P = g.player; if (!this.out) { const t = this.t; if (t < 2.5) return { pos: V(P.pos.x + .9, 1.0, P.pos.z + 3.4), look: V(P.pos.x * .4, 5.9, P.pos.z - 9), fov: lerp(44, 38, smooth(0, 2.4, t)), kp: t < .1 ? 60 : 5 }; if (t < 4.5) return { pos: V(2.6, 1.0, .8), look: V(0, lerp(.9, 1.5, smooth(3.2, 4.4, t)), -5), fov: 50, kp: t < 2.6 ? 60 : 4 }; if (t < 7.3) return { pos: V(.75, 1.62, -3.0), look: V(-.05, 1.74, -5), fov: 34, kp: t < 4.6 ? 60 : 3 }; if (t < 8.6) return { pos: V(P.pos.x - 1.9, 1.5, P.pos.z + 3.2), look: V(P.pos.x + .8, 1.3, P.pos.z - 3), fov: 54, kp: t < 7.4 ? 60 : 6 }; return { pos: V(-1.0, 1.25, -2.6), look: V(.05, 1.55, -5), fov: 42, kp: t < 8.7 ? 60 : 3 }; }
     const t = this.et, d = this.d, s = V(-d.z, 0, d.x); if (t < .85) return null; const m = P.pos.clone().addScaledVector(d, .6); if (t < 4.3) return { pos: m.clone().addScaledVector(s, 3.6).addScaledVector(d, .5).setY(1.35), look: m.clone().setY(1.38), fov: 40, kp: t < .95 ? 60 : 3 }; if (t < 7.2) return { pos: P.pos.clone().addScaledVector(d, 3.5).addScaledVector(s, 1.0).setY(1.45), look: B.pos.clone().setY(1.62), fov: 38, kp: t < 4.4 ? 60 : 2 }; const k = smooth(7.4, 10.8, t); return { pos: P.pos.clone().addScaledVector(d, lerp(3.4, 6, k)).addScaledVector(s, 1.2).setY(lerp(1.4, 3.2, k)), look: P.pos.clone().setY(1.3), fov: 48, kp: 3 };

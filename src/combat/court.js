@@ -18,28 +18,28 @@ export const HEADSMAN_ATTACKS = {
 /** id, how far away it starts from, how often, whose it is */
 const MOVES = [{ id: 'combo', from: 2.8, w: 3, who: 'royal' }, { id: 'lunge', from: 5.5, w: 2, who: 'royal' }, { id: 'step', from: 3.6, w: 2, who: 'royal' }, { id: 'held', from: 2.8, w: 2, who: 'headsman' }, { id: 'exhale', from: 4.5, w: 2, who: 'headsman' }, { id: 'surge', from: 2.6, w: 2, who: 'headsman' }];
 export class Gate {
-  constructor(g) { this.g = g; this.label = 'The gate'; this.k = 1; this.state = 'run'; this.text = 'Two keep it'; this.built = false; this.et = 0; this.done = {}; this.lesson = null; this.reached = ''; this.on = false; this.it = 0; }
+  constructor(g) { this.g = g; this.label = 'O portão'; this.k = 1; this.state = 'run'; this.text = 'Dois o guardam'; this.built = false; this.et = 0; this.done = {}; this.lesson = null; this.reached = ''; this.on = false; this.it = 0; }
   get foes() { return this.sq?.live || [this.g.boss]; } get hush() { return this.g.over === 'exit'; } get staged() { return this.g.over === 'exit' || !this.on && this.g.cine; } get prompt() { return ''; }
   build() {
     const g = this.g; this.built = true; const Boss = Object.getPrototypeOf(g.boss).constructor, lead = g.boss, axe = g.bossObj.headsman ||= new Boss(g, g.figs.headsman, 'headsman');
     this.sq = new Squad(g, 2, { down: B => this.down(B) }, [lead, axe]); this.sq.all.forEach((B, i) => { const x = i ? 3.2 : -3.2; B.enlist(this.sq, V(x, 0, -6.5), 0); B.set('intro', 'intro'); B.wait = 99; }); this.told = 0; this.tell();
   }
-  tell() { const all = this.sq.all, max = all.reduce((s, B) => s + B.maxHp, 0); this.k = clamp(all.reduce((s, B) => s + (B.dead || B.out ? 0 : B.hp), 0) / max); this.text = this.sq.live.length > 1 ? 'Two keep it' : 'One is left'; }
+  tell() { const all = this.sq.all, max = all.reduce((s, B) => s + B.maxHp, 0); this.k = clamp(all.reduce((s, B) => s + (B.dead || B.out ? 0 : B.hp), 0) / max); this.text = this.sq.live.length > 1 ? 'Dois o guardam' : 'Resta um'; }
   step(dt) {
-    if (!this.built) this.build(); const g = this.g, S = this.sq; if (!this.on) { this.it += dt; if (this.it > 2.2 || !g.cine) { this.on = true; if (g.cine) { g.cine = false; g.hud.cine(false); g.hud.phaseCard('At the gate of the castle', 'The Guard and the Headsman'); g.audio.music(1); } } } for (const B of S.all) if (B.st === 'intro' && !g.cine) { B.set('idle'); B.an.stop(.3); } S.step(dt); this.tell(); if (g.over) return;
-    if (!this.done.voice && (this.et += dt) > 1.2) { this.done.voice = 1; g.hud.call('Nobody sees the King unannounced', '#e8e0ff', 1); }
+    if (!this.built) this.build(); const g = this.g, S = this.sq; if (!this.on) { this.it += dt; if (this.it > 2.2 || !g.cine) { this.on = true; if (g.cine) { g.cine = false; g.hud.cine(false); g.hud.phaseCard('No portão do castelo', 'O Guarda e o Carrasco'); g.audio.music(1); } } } for (const B of S.all) if (B.st === 'intro' && !g.cine) { B.set('idle'); B.an.stop(.3); } S.step(dt); this.tell(); if (g.over) return;
+    if (!this.done.voice && (this.et += dt) > 1.2) { this.done.voice = 1; g.hud.call('Ninguém vê o Rei sem ser anunciado', '#e8e0ff', 1); }
     S.drill(dt, MOVES);
     if (!S.live.length && S.all.every(B => B.dead || B.out)) this.clear();
   }
-  down(B) { const g = this.g, other = this.sq.live[0]; this.tell(); if (other) g.hud.call(other.id === 'headsman' ? 'The Guard has fallen' : 'The Executioner has fallen', '#cbb0ff', 1); }
+  down(B) { const g = this.g, other = this.sq.live[0]; this.tell(); if (other) g.hud.call(other.id === 'headsman' ? 'O Guarda caiu' : 'O Carrasco caiu', '#cbb0ff', 1); }
   hit() { } won() { }
   clear() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.duel.shut(); g.audio.music(-1); g.hud.cine(true); this.et = 0; this.done = {}; if (g.player.st !== 'move') g.player.toMove(); g.player.vel.set(0, 0, 0); }
   once(k, at, fn) { if (this.et >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   /** the gate opens by itself */
-  frame(dt) { const g = this.g, P = g.player; this.et += dt; P.vel.set(0, 0, 0); P.yaw = Math.PI; this.once('open', 1.0, () => { g.arena.swing(); g.audio.noise(2.4, .5, 90, 45, { type: 'lowpass', wet: .4 }); g.audio.bell(); }); if (this.et > 1 && this.et < 3.4) g.shake(dt * .7); this.once('word', 2.6, () => g.hud.talk('A voice from inside', 'Let them in. I want to see them.')); this.once('hush', 5.4, () => g.hud.talk()); this.once('dark', 5.6, () => g.hud.dark(true)); return this.et > 6.4; }
+  frame(dt) { const g = this.g, P = g.player; this.et += dt; P.vel.set(0, 0, 0); P.yaw = Math.PI; this.once('open', 1.0, () => { g.arena.swing(); g.audio.noise(2.4, .5, 90, 45, { type: 'lowpass', wet: .4 }); g.audio.bell(); }); if (this.et > 1 && this.et < 3.4) g.shake(dt * .7); this.once('word', 2.6, () => g.hud.talk('Uma voz lá de dentro', 'Deixem entrar. Quero vê-los.')); this.once('hush', 5.4, () => g.hud.talk()); this.once('dark', 5.6, () => g.hud.dark(true)); return this.et > 6.4; }
   cam() { if (!this.on) { const u = clamp(this.it / 2.2); return { pos: V(-4 + u * 5, 1.2 + u * 1.2, 1 + u * 6), look: V(0, 1.8, -7), fov: 50, kp: this.it < .05 ? 300 : 5 }; } const k = clamp(this.et / 6); return { pos: V(3.2 - k * 3, 2.2 + k * .6, 4 - k * 6), look: V(0, 3.4, -15.5), fov: 52, kp: this.et < .05 ? 300 : 3 }; }
-  next() { return BOSSES.sirius ? { boss: 'sirius', arena: 'throne', retry: 'Try again from the throne room' } : null; }
-  card() { return { title: 'The gate is open', line: 'The guard and the headsman are down.' }; }
+  next() { return BOSSES.sirius ? { boss: 'sirius', arena: 'throne', retry: 'Tentar de novo a partir da sala do trono' } : null; }
+  card() { return { title: 'O portão está aberto', line: 'O guarda e o carrasco caíram.' }; }
   render(dt) { const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt); }
   dispose() { if (!this.built) return; this.sq.dispose(); this.built = false; }
 }

@@ -1,7 +1,7 @@
 // The walk to the coliseum (chapter `giant`): a Journey (journey.js) that keeps the bridge playing and ends on top of the hill, looking first at the one on the lance and then down at what waits.
 import { Journey } from './journey.js'; import { HEROES } from './tuning.js'; import { V, clamp, damp, lerp, smooth, wrap } from '../core/math.js';
 /** what he says on the way: [how far in, line] */
-const LINES = [[47, 'No sun. No moon. Just red.'], [14.5, 'Music. Nobody is playing it.'], [-20, 'Something is burning up there.'], [-33, '...Someone.']];
+const LINES = [[47, 'Sem sol. Sem lua. Só vermelho.'], [14.5, 'Música. Ninguém está tocando.'], [-20, 'Alguma coisa está queimando lá em cima.'], [-33, '...Someone.']];
 /** the walk ends here by itself, a few steps short of the lance */
 const CREST = -38, SPOT = { x: .4, z: -41 };
 export class RedRoad extends Journey {
@@ -15,7 +15,7 @@ export class RedRoad extends Journey {
     const g = this.g, P = g.player, t = this.at += dt, once = (k, s, fn) => this.once(k, s, fn, t); if (P.st !== 'move') P.toMove(); P.alt = 0;
     if (this.skipped) { P.vel.set(0, 0, 0); once('dark', 0, () => g.hud.dark(true)); once('end', .75, () => { g.over = 'exit'; g.endT = 0; }); return; }
     const d = this.to.clone().sub(P.pos).setY(0), far = d.length(); if (far > .15) { d.multiplyScalar(Math.min(2.6, far * 2.5) / far); P.vel.copy(d); P.yaw += wrap(Math.atan2(d.x, d.z) - P.yaw) * Math.min(1, dt * 6); } else { P.vel.set(0, 0, 0); P.yaw += wrap((t < 5 ? 2.0 : Math.PI) - P.yaw) * Math.min(1, dt * 2.5); }
-    once('card', 5.6, () => { g.hud.phaseCard('The coliseum', 'The Red Giant'); g.audio.bell(); }); once('dark', 9.4, () => g.hud.dark(true)); once('end', 10.3, () => { g.over = 'exit'; g.endT = 0; });
+    once('card', 5.6, () => { g.hud.phaseCard('O coliseu', 'O Gigante Vermelho'); g.audio.bell(); }); once('dark', 9.4, () => g.hud.dark(true)); once('end', 10.3, () => { g.over = 'exit'; g.endT = 0; });
   }
   cam() {
     if (this.at === undefined || this.skipped) return super.cam(); const g = this.g, P = g.player, A = g.arena, t = this.at, lift = A.scene.position.y, body = A.body.clone().add(V(0, lift, 0));
