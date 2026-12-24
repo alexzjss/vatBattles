@@ -98,10 +98,10 @@ export class Duel {
     const g = this.g, P = g.player, id = this.partners[i], task = g.task; if (!id || !g.figs[id] || i === 1 && task?.guest) return 'Sem ninguém para trocar'; if (task?.sealed || task?.sc || task?.keys) return 'Aqui não'; if (this.cool.swap > 0) return 'Cedo demais para trocar';
     if (g.over || g.cine || this.u || this.c || this.r || g.last?.on || g.boss.st === 'held' || P.alt > .15 || !['move', 'attack', 'heavy', 'parry', 'dodge', 'charge', 'cdash'].includes(P.st)) return 'Agora não'; return '';
   }
-  swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.call(why, '#d9cfc4', 1); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
+  swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
   async assist(i) {
     if (this.g.task?.call?.(i)) return;
-    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' precisa de um instante', '#d9cfc4', 1); g.audio.ui(2); return; }
+    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return; }
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; const windy = g.player.on('alice'), was = windy && g.player.changePlaces(); this.cool['a' + i] = windy ? SKILLS.alice.swap : R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 0, was);
   }
 
@@ -112,13 +112,13 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Exige os três', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.lack('#ass>span'); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
-    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('A aura precisa estar cheia', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (!paid && !P.zenReady) { g.hud.call(P.zen > 0 ? 'O Zênite ainda não encheu' : 'Segure carregar para encher o Zênite', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
+    if (!paid && !P.zenReady) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
     if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Longe demais', '#d9cfc4', 1); return false; } return true;
   }
   scene(make, name, gap) {

@@ -1,15 +1,15 @@
 // What a hero can do beyond the basic string: combo tree, air combo, chase, grab, specials, aura, awakening, stamina, dash.
 // Mixed into Player. Data lives in arts.js, moments shared by both fighters in duel.js.
-import { mundoDe } from '../vfx/tinta.js'; import { BINDS } from '../core/binds.js';
+import { BINDS } from '../core/binds.js';
 import { V, clamp, damp, lerp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
-import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
+import { CAP, ITEMS } from './gear.js'; import { formaStep, formaCam, formaStart } from './forma.js';
 const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
-  resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
+  resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.fig.u.uEye.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
   at(y) { return this.pos.clone().setY(y + this.alt); },
   toBoss() { const b = this.g.boss.pos; return V(b.x - this.pos.x, 0, b.z - this.pos.z).normalize(); },
@@ -128,36 +128,13 @@ export const Techniques = {
   get formPal() { return FORMS[this.H.form]?.pal || this.pal; },
   /** the world holds its breath while he transforms: game.js steps nobody else */
   get transforming() { return this.st === 'awaken'; },
-  /** only those with a form of their own can transform (form, in fighter.json) */
+  /** only those with a form of their own can transform (form, in fighter.json). The scene itself: combat/forma.js */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('Ele não tem outra forma', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Aura cheia ou vida baixa', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.audio.ultimate(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.lack('#me .en'); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
+    if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.vel.set(0, 0, 0); this.face(9); g.input.flush(); g.hud.cine(true); formaStart(this); return true;
   },
-  /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */
-  awakenStep(dt, t) {
-    const g = this.g, f = g.fx, A = this.formPal, T = FORMA, c = this.chest(), gold = this.el === 'Lightning', I = g.input; this.vel.set(0, 0, 0);
-    if (!this.fired && t > T.look && t < T.burst - .2 && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { this.t = t = this.an.t = T.burst - .1; } I.press = {};
-    if (this.veil && t >= T.look) { this.veil.end(); this.veil = null; g.shake(.25); f.dustRing(this.pos, 2.4); f.ring(A.a, this.pos, .3, 4, .4, { w: .16 }); g.audio.boom(.5); }
-    if (t > T.look && !this.fired) { // it gathers: faster and faster
-      const k = (t - T.look) / (T.burst - T.look); g.shake(.015 + .05 * k); f.storm(A, .35 + .5 * k); if ((this.fs -= dt) <= 0) { this.fs = lerp(.13, .05, k); const q = rand(6.283), r = rand(1.6, 3.4), p = V(this.pos.x + Math.sin(q) * r, rand(.1, 2.4), this.pos.z + Math.cos(q) * r);
-        if (gold) { f.bolt(p, c, rand() < .3 ? '#ffffff' : A.a, .03 + .03 * k, .13, .5); if (rand() < .5) f.chunks(p.setY(0), 1, 3.5); if (rand() < k * .5) f.bolt(p.clone().setY(9), p.clone().setY(.05), A.a, .06, .16, .9); }
-        else { f.arc(A, this.pos.clone().setY(.3 + rand(1.7)), q, rand(-.25, .25), 1.1 + rand(.9), .34); f.add.emit({ p, v: c.clone().sub(p).multiplyScalar(2.2), life: .42, s: .07, c: A.a, pow: 1.8 }); }
-        lights.flash(c, A.a, 5 + 8 * k, .14, .8 + k); g.audio.noise(.09, .10 + .1 * k, 300 + 900 * k, 1400 + 1600 * k, { Q: 2 }); } }
-    if (!this.fired && t >= T.burst) {
-      this.fired = 1; this.awake = R.awake.time; this.tint(); const B = g.boss; f.burst(c, A, 2.4); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : A.a, this.pos, .4, 6 + i * 3, .45 + i * .12, { w: .2 }); f.crack(this.pos, 4.2, 6, A.a); f.chunks(this.pos, 30, 12); f.dustRing(this.pos, 5); f.storm(A, 1, 1.4); lights.flash(c, A.a, 26, 1, 2.2); g.audio.boom(1.2); g.audio.zap(.8); g.shake(.8); g.clarao(mundoDe(A), .7, c); g.hud.stroke(FORMS[this.H.form].name, A);
-      if (gold) for (let i = 0; i < 7; i++) { const q = i * .9; f.bolt(this.pos.clone().setY(13).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone().add(V(Math.sin(q) * i * .35, .05, Math.cos(q) * i * .35)), i % 3 ? A.a : '#ffffff', .13, .4, 1.1); } else { f.tornado(A, this.pos, 2.9, 7, .5); for (let i = 0; i < 7; i++) f.arc(A, this.pos.clone().setY(.4 + i * .32), i * 1.3, rand(-.4, .4), 2 + i * .22, .5, i % 2 ? 1 : -1); }
-      if (this.pos.distanceTo(B.pos) < 5.5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 500);
-    }
-    if (t > T.held && this.fired === 1) { this.fired = 2; f.dustRing(this.pos, 1.8); f.ring(A.a, this.pos, .3, 3, .3, { w: .2 }); }
-    if (t > T.end) { g.hud.cine(false); this.toMove(); }
-  },
-  /** the lens stays on him: eyes, a slow turn round the gathering, then low and wide for the burst */
-  awakenCam() {
-    const t = this.t, T = FORMA, d = yawDir(this.yaw), s = V(d.z, 0, -d.x), h = this.rig.world('head'), p = this.pos;
-    if (t < T.look) { const k = t / T.look; return { pos: h.clone().addScaledVector(d, 1.02 - k * .22).addScaledVector(s, .34 - k * .22).add(V(0, .02, 0)), look: h.clone().add(V(0, .05, 0)), fov: 30, kp: 90 }; }
-    if (t < T.burst) { const k = (t - T.look) / (T.burst - T.look), a = -1 + k * 1.5, r = 2.9 - k * .9; return { pos: p.clone().addScaledVector(d, Math.cos(a) * r).addScaledVector(s, Math.sin(a) * r).setY(.55 + k * .45), look: p.clone().setY(1.02 + k * .2), fov: 44, kp: 60 }; }
-    const k = clamp((t - T.burst) / (T.end - T.burst)); return { pos: p.clone().addScaledVector(d, 1.7 + k * .5).addScaledVector(s, 3.2 + k * .5).setY(.42 + k * .4), look: p.clone().setY(1.4), fov: 54 - k * 8, kp: 60 };
-  },
+  awakenStep(dt, t) { formaStep(this, dt, t); },
+  awakenCam() { return formaCam(this); },
   // ---- stamina ----
   /** pays for a dodge or a rush. With too little left the button does nothing but say so. */
   tire(n) { n *= this.swift?.tire || 1; if (this.stamina < n) { this.g.hud.winded(); return false; } this.stamina -= n; this.rest = R.stamina.delay; return true; },
