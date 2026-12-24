@@ -3,7 +3,7 @@
 //   FURY          methods laid over Boss: claws of fire, and where a phase change on the summit becomes the fall into the wood
 //   Wildfire      the task of both places (names in ritual.js). In the wood: the roots that hold, the ring of fire that closes, Azrael (combat/angel.js)
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { V, clamp, rand, smooth, lerp, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { spot } from './guardian.js'; import { LAST } from './last.js'; import { celEnv } from '../render/cel.js'; import { tube } from '../world/kit.js'; import { Angel, Farewell } from './angel.js';
+import { V, clamp, rand, smooth, lerp, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { spot } from './guardian.js'; import { LAST } from './last.js'; import { celEnv } from '../render/cel.js'; import { tube } from '../world/kit.js'; import { Angel, Farewell } from './angel.js'; import { BOSSES } from './bosses.js';
 const X = () => TUNE.mamonfury, RED = '#ff2a3c', FIRE = { a: '#ff7a1c', b: '#b01404', hot: '#fff2b8', style: 1 }, UP = V(0, 1, 0);
 /** flames: a few tongues that rise from a point */
 const burn = (g, p, r = .4, n = 4, up = 1) => { for (let i = 0; i < n; i++) { const a = rand(TAU), q = Math.sqrt(Math.random()) * r; g.fx.add.emit({ p: p.clone().add(V(Math.sin(a) * q, rand(0, .2), Math.cos(a) * q)), v: V(rand(-.4, .4), rand(1, 3.4) * up, rand(-.4, .4)), life: rand(.22, .55), s: rand(.08, .22), s1: .02, c: i % 3 ? '#ff5a14' : '#ffb03a', pow: 1.5, g: -1 }); } };
@@ -111,7 +111,6 @@ export class Wildfire {
   won() {
     const g = this.g, P = g.player, B = this.B; if (this.out) return; this.out = 2; this.staged = true; this.held = null; g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.duel.p?.end(); g.duel.p = null; g.duel.shut(); g.clearHazards(); g.audio.music(-1); g.hud.cine(true); P.hold = 0; if (P.st !== 'move') P.toMove(); P.vel.set(0, 0, 0); P.alt = 0; B.vel.set(0, 0, 0); this.angel.clear(); this.angel.put(this.angel.on ? this.angel.pos.clone() : V(2, 0, 2), this.angel.yaw); this.bye = new Farewell(g, this.angel); g.hud.talk();
   }
-  card() { return { title: 'Azrael has fallen', line: 'He did not finish the sentence. Whoever wears that name is waiting at the Black Tower.', rank: 1 }; }
   /** caught: every button pulls a little. Left alone too long, the roots crush and throw him out */
   snared() { const g = this.g, P = g.player; this.held = { t: 0, k: 0, P }; P.set('choked', 'choked'); P.vel.set(0, 0, 0); P.fig.u.uFace.value = 2; P.combo = 0; g.combo.reset(); g.duel.shut(); g.input.flush(); P.stats.hits++; g.audio.hurt(); g.shake(.35); g.input.rumble(.8, .6, 300); erupt(g, P.pos, .75, X().snare.hold + .1); g.hud.call('Break free! Press the attack buttons', '#ffd0c8', 1); }
   hang(dt) {
@@ -129,7 +128,7 @@ export class Wildfire {
     for (let i = 0; i < 14; i++) on('r' + i, 1.5 + i * .09, () => { const a = i * 2.4, r = 1.3 + (i % 4) * .5; erupt(g, P.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), .8 + (i % 3) * .25, 4); g.audio.boom(.3); g.shake(.2); });
     on('grip', 2.6, () => { erupt(g, P.pos, 1.3, 3); P.set('choked', 'choked'); P.fig.u.uFace.value = 2; g.hud.talk(); g.audio.break_(); g.shake(.8); }); if (t > 2.6) P.alt = -1.6 * smooth(2.8, 3.7, t); on('dark', 3.3, () => g.hud.dark(true)); return t > 4.1;
   }
-  next() { return this.bye ? null : { boss: 'mamonfury', arena: 'blackwood', task: Wildfire, at: 1, phase: 1, hp: 1, retry: 'Try again from the wood' }; }
+  next() { return this.bye ? { boss: 'blackring', arena: 'hexspire', task: BOSSES.blackring.task, hp: 1, retry: 'Try again from the tower' } : { boss: 'mamonfury', arena: 'blackwood', task: Wildfire, at: 1, phase: 1, hp: 1, retry: 'Try again from the wood' }; }
   /** down in the wood: he is already waiting */
   enter(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t += dt; g.cine = true; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); g.arenaR = g.arena.R;

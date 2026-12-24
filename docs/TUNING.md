@@ -210,6 +210,15 @@ Em `TUNE.azrael` (o aliado; `src/combat/angel.js`, que também tem a cena da mor
 | `spare` | 0,06 | Ele nunca leva o Mamon abaixo desta fração: o golpe final é do herói |
 | `free`, `keep` | 12 s, 5,5 m | Intervalo para queimar as raízes do herói e distância que guarda do Mamon |
 
+Em `TUNE.blackring` (o Inimigo Sombrio; `src/combat/blackring.js`, e a finalização com o encerramento em `src/combat/finale.js`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `steps` | 9400; 0,68 e 0,36 | Vida e mudanças de fase |
+| `beam` | largura 1,3, aviso 0,85 s, dano 16 | A linha vermelha da caixa do peito |
+| `stab` | 14 | Dano de cada golpe pelas costas no escuro |
+| `credits` | 30 s | Quanto a lista final leva para passar (qualquer botão de ataque ou esquiva pula) |
+
 ## A Besta de Kansas
 
 Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis e a queda da cidade estão em `src/combat/suffering.js`; a escalada e o fim, em `src/combat/spine.js`; os prédios que desabam, em `src/world/wreck.js`.

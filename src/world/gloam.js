@@ -1,6 +1,7 @@
 // The Dark Enemy, first part: the Kingdom of Darkness.
 //   Summit     a snowfield on a peak, black water in the middle of it, the Black Tower far behind with a plinth and a hexagon
 //   Blackwood  the forest below, all trees and roots. setPhase(2) sets it on fire, and the ring of fire closes in (fireR)
+//   Hexspire   the roof of the tower: six sides, the plinth and the great hexagon. dawnTo = 1 brings the morning (the end of the game)
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Arena, M4, box, rock } from './arena.js'; import { bit, cyl, cone, tube } from './kit.js'; import { peaks } from './vista.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, damp, TAU } from '../core/math.js';
 
@@ -87,5 +88,28 @@ export class Blackwood extends Arena {
     this.t += dt; this.hex.rotation.z += dt * .35; this.hex.position.y = 5 + Math.sin(this.t * .8) * .25; this.burn = damp(this.burn, this.burnTo, .9, dt); this.fireR = damp(this.fireR, this.fireTo, .8, dt); const b = this.burn, on = Math.min(1, b * 2); for (const [i, m] of this.flames.entries()) { m.uniforms.uR.value = this.fireR + (i ? 1.4 : .25); m.uniforms.uK.value = on * (.9 + .1 * Math.sin(this.t * 6 + i)); } this.skyM.uniforms.uFire.value = b * .8;
     light([lerp(.86, 1.25, b), lerp(.82, .70, b), lerp(1.08, .52, b)], [lerp(.33, .48, b), .25, lerp(.52, .30, b)], [lerp(.19, .28, b), .12, lerp(.34, .17, b)], [lerp(.9, 2.0, b), lerp(.45, .80, b), lerp(1.3, .25, b)], [lerp(.14, .40, b), lerp(.08, .12, b), lerp(.22, .08, b)]);
     if (b > .3 && Math.random() < dt * 9) lights.flash(V(Math.sin(this.t * 3.1) * this.fireR * .8, 1.6, Math.cos(this.t * 2.3) * this.fireR * .8), '#ff6a1a', 6 * b, .5, 1);
+  }
+}
+
+/** the roof of the Black Tower */
+export class Hexspire extends Arena {
+  build(scene) {
+    this.R = 12; this.camR = 14.5; this.bare = 1; this.dust = '#8a84a0'; this.t = 0; this.dawn = this.dawnTo = 0; const mat = this.mat = celEnv(), R = rng(907), add = (g, sh = true) => { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; }, E = 14.2;
+    add(mergeGeometries([cyl(E, E, 1, 0, -1, 0, '#211e2c', 2, 6), cyl(E * .93, E, 3, 0, -4, 0, '#16131f', 2, 6), cyl(E * .72, E * .93, 40, 0, -44, 0, TOWER, 2, 6)]));
+    // six-sided rings set into the floor, the innermost ones lit
+    { const g = []; for (const [r, w, c, m] of [[13.4, .12, '#c8142a', 7], [11.2, .5, '#2b2738', 2], [8.2, .06, '#8a1022', 7], [5.0, .40, '#2b2738', 2], [2.4, .05, '#8a1022', 7]]) g.push(prep(new THREE.RingGeometry(r - w, r, 6, 1).toNonIndexed().rotateX(-Math.PI / 2).rotateY(Math.PI / 6).translate(0, .012 + g.length * .001, 0), c, m));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.push(box(.10, .02, 11, Math.sin(a) * 6.8, .006, Math.cos(a) * 6.8, '#2f2a3e', 2, a)); } add(mergeGeometries(g), false); }
+    // a pillar and a needle at each corner
+    { const g = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.sin(a) * 13.3, z = Math.cos(a) * 13.3; if (i === 3) continue; g.push(cyl(.75, .6, 2.6, x, 0, z, '#241f31', 2, 6), cyl(.85, .85, .3, x, 2.6, z, '#35304a', 2, 6), cone(.42, 2.6, x, 2.9, z, TOWER, 2, 6), box(.14, 1.5, .14, x - Math.sin(a) * .7, 1.3, z - Math.cos(a) * .7, '#c8142a', 7, a)); } add(mergeGeometries(g)); }
+    { const p = [cyl(2.6, 2.4, .35, 0, 0, -13, '#2b2634', 0, 6), cyl(1.8, 1.65, .35, 0, .35, -13, '#221e2b', 0, 6), cyl(.85, .65, 1.5, 0, .7, -13, TOWER, 0, 6), cyl(.9, 1.0, .25, 0, 2.2, -13, '#2b2634', 0, 6)]; add(mergeGeometries(p)); }
+    this.hex = new THREE.Group(); this.hex.add(new THREE.Mesh(prep(new THREE.TorusGeometry(2.5, .17, 4, 6).toNonIndexed(), HEX, 7), mat), new THREE.Mesh(prep(new THREE.TorusGeometry(1.5, .07, 4, 6).toNonIndexed(), '#ff8a9a', 7), mat)); this.hex.position.set(0, 5.4, -13.4); scene.add(this.hex);
+    for (const [seed, o] of [[71, { n: 22, d: 80, h: 26, c: '#1f1c34', snow: '#6a6a94', y: -48 }], [83, { n: 14, d: 120, h: 50, c: '#191730', snow: '#545478', y: -50 }]]) add(mergeGeometries(peaks(seed, o)), false);
+    this.night = [new THREE.Color('#0a0716'), new THREE.Color('#4a1230')]; this.day = [new THREE.Color('#3a5aa8'), new THREE.Color('#ffb070')]; this.skyM = dome(scene, '#0a0716', '#4a1230');
+  }
+  setPhase() { }
+  resetTower() { this.dawn = this.dawnTo = 0; }
+  update(dt) {
+    this.t += dt; const d = this.dawn = damp(this.dawn, this.dawnTo, .6, dt); this.hex.rotation.z += dt * .3 * (1 - d); this.hex.position.y = 5.4 + Math.sin(this.t * .7) * .25 - d * 1.2; const U = this.skyM.uniforms; U.uTop.value.lerpColors(this.night[0], this.day[0], d); U.uLow.value.lerpColors(this.night[1], this.day[1], d);
+    light([lerp(.92, 1.25, d), lerp(.88, 1.05, d), lerp(1.12, .82, d)], [lerp(.33, .56, d), lerp(.30, .44, d), lerp(.55, .60, d)], [lerp(.18, .34, d), lerp(.16, .24, d), lerp(.34, .42, d)], [lerp(1.6, 1.8, d), lerp(.42, 1.1, d), lerp(.60, .60, d)], [lerp(.14, .75, d), lerp(.08, .55, d), lerp(.20, .48, d)]);
   }
 }

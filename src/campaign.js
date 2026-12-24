@@ -19,7 +19,7 @@ export const CHAPTERS = [
   { id: 'gadreel', foe: 'gadreel', name: 'Gadreel', text: 'A fallen angel in a forest of blood.', art: 'campaign/gadreel.webp' },
   { id: 'coliseum', foe: null, name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another.' },
   { id: 'giant', foe: null, name: 'The Red Giant', text: 'A red world, and armour without a weak spot.' },
-  { id: 'shadow', foe: null, name: 'The Dark Enemy', text: 'Mamon, Azrael, and whoever stands behind them.' },
+  { id: 'shadow', foe: 'mamonfury', name: 'The Dark Enemy', text: 'Mamon, Azrael, and whoever stands behind them.' },
 ];
 const KEY = 'vat-campaign';
 export const cleared = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
