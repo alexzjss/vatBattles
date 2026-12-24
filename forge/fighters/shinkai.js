@@ -37,7 +37,7 @@ function shine(b, c) {
   B([[546, 598], [543, 606]]); B([[552, 596], [549, 604]], .002); B([[558, 600], [557, 607]], .0018); B([[602, 596], [608, 604]]); B([[608, 594], [614, 601]], .002); B([[615, 598], [619, 603]], .0018);
 }
 export default () => {
-  const A = avatar({ ...YOUNG, build: 1.12, wide: .034, neckK: 1.12, headK: 1.04, X: prof([1.0, .96], [1.14, 1.02], [1.32, 1.24], [1.5, 1.12]), jaw: [.004, 1], chin: [[1.505, .0215], [1.515, .0360], [1.53, .0535], [1.545, .0670], [1.56, .0775], [1.578, .0865]], brows: [1.650, 1.668, 2.0], slant: .10, eye: [1.18, 1.16], lid: .66 }), { sx } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f4d1b6', hair = '#1c2029', deep = '#12151d';
+  const A = avatar({ ...YOUNG, build: 1.12, wide: .034, neckK: 1.12, headK: 1.04, X: prof([1.0, .96], [1.14, 1.02], [1.32, 1.24], [1.5, 1.12]), jaw: [.008, 1], chin: [[1.505, .0240], [1.515, .0375], [1.53, .0535], [1.545, .0665], [1.56, .0770], [1.578, .0870]], brows: [1.650, 1.668, 2.0], slant: .10, eye: [1.18, 1.16], lid: .66 }), { sx } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f4d1b6', hair = '#1c2029', deep = '#12151d';
   skull(b, A, hair, skin, .084);
   const C = { ...blacks('#3f6fe0', .058), shirt: '#cfcad6', shirtIn: '#b9b3c4', vest: '#26242e', lining: '#4a1322', collarIn: '#3c0f1c' };
   const coat = hunter(b, A, C, skin, { seed: 3, sleeve: 'long', vee: prof([1.392, 0], [1.402, .034], [1.43, .054], [1.47, .070]), open: prof([.94, .098], [1.08, .090], [1.2, .098], [1.32, .104], [1.42, .098], [1.5, .088]), collar: 'storm', gap: 46, boot: .37, lapel: { y0: 1.10, y1: 1.360, w: .062 }, buttons: 1, mould: { chest: 1.02, waist: .94, hip: .95 }, pad: .010,

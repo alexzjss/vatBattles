@@ -39,7 +39,7 @@ function paint_(b, dark, light) {
 /** his one scar, in face-tile pixels: a broad band over the bridge of the nose and both cheeks */
 function scar(g) { scarBand(g, [[232, 630], [330, 650], [440, 640], [512, 652], [600, 668], [700, 672]], 27, { seed: 17, fill: '#a9735f', core: '#7a4a3c' }); g.globalAlpha = 1; }
 export default () => {
-  const A = avatar({ ...YOUNG, build: 1.24, wide: .034, neckK: 1.16, headK: 1.06, X: prof([1.0, .97], [1.14, 1.04], [1.32, 1.28], [1.5, 1.14]), jaw: [.006, 1], chin: [[1.505, .0240], [1.515, .0385], [1.53, .0555], [1.545, .0690], [1.56, .0795], [1.578, .0890]], brows: [1.658, 1.678, 1.8], slant: .12, eye: [1.22, 1.46], lid: .90 }), { J, body, sx, ex } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f5cfb4', hair = '#2f2f33', deep = '#17171a';
+  const A = avatar({ ...YOUNG, build: 1.24, wide: .034, neckK: 1.16, headK: 1.06, X: prof([1.0, .97], [1.14, 1.04], [1.32, 1.28], [1.5, 1.14]), jaw: [.008, 1], chin: [[1.505, .0240], [1.515, .0375], [1.53, .0535], [1.545, .0665], [1.56, .0770], [1.578, .0870]], brows: [1.658, 1.678, 1.8], slant: .12, eye: [1.22, 1.46], lid: .90 }), { J, body, sx, ex } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f5cfb4', hair = '#2f2f33', deep = '#17171a';
   skull(b, A, hair, skin, .084);
   // short jacket, sleeves rolled over bare forearms, open over a low vest; collar, cuffs and lining are pale
   const vee = prof([1.15, 0], [1.24, .030], [1.36, .060], [1.47, .076]), C = { ...blacks('#dfe6ff', .08, .050), lining: '#aaa294', collar: '#b5ad9e', cuff: '#b5ad9e', cuff2: '#a39b8d', sash: '#1f7a55', sash2: '#17593f', legs: '#34343c' };
