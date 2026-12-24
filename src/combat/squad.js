@@ -17,7 +17,7 @@ const Member = {
     if (this.hp <= (this.floor ? 1 : 0)) { this.doomed = true; if (!this.floor && !REACT.has(this.st)) this.topple(P.pos, heavy); }
   },
   /** the blow that ends it always throws him */
-  topple(from, hard) { const d = this.pos.clone().sub(from).setY(0).normalize(); this.shed(d); Object.getPrototypeOf(this).react.call(this, 'blast', d, { force: 1, speed: hard ? 17 : 10 }); this.valt = hard ? 5 : 3.6; },
+  topple(from, hard) { const d = this.pos.clone().sub(from).setY(0).normalize(); this.shed(d); const ok = Object.getPrototypeOf(this).react.call(this, 'blast', d, { force: 1, speed: hard ? 17 : 10 }); if (ok === false) return this.perish(); /* too heavy to be thrown: he falls where he stands */ this.valt = hard ? 5 : 3.6; },
   react(kind, dir, o = {}) {
     if (this.blocked) { this.blocked = false; return false; } if (this.doomed && this.st === 'blown') return false; if (kind !== 'poke' && kind !== 'light' && this.shield) this.disarm(1);
     return Object.getPrototypeOf(this).react.call(this, kind, dir, kind === 'launch' || kind === 'break' ? { ...o, force: 1 } : o);
@@ -30,7 +30,7 @@ const Member = {
   recover(x) { if (this.doomed) return this.perish(); this.sq.yieldToken(this); Object.getPrototypeOf(this).recover.call(this, x); this.wait = 99; },
   stand(x) { if (this.doomed) return this.perish(); Object.getPrototypeOf(this).stand.call(this, x); },
   land(h) { Object.getPrototypeOf(this).land.call(this, h); if (this.doomed) this.perish(); },
-  perish() { if (this.dead) return; this.dead = true; this.atk = null; this.alt = this.valt = 0; this.execReady = false; this.set('dying', 'lie'); this.sq.yieldToken(this); this.sq.on.down?.(this); },
+  perish() { if (this.dead) return; this.dead = true; this.atk = null; this.alt = this.valt = 0; this.execReady = false; this.set('dying', this.C.clips.lie ? 'lie' : 'die'); this.sq.yieldToken(this); this.sq.on.down?.(this); },
   handPos(h, o = V()) { return h.hand === 'L' ? this.rig.world('haL', o) : o.set(0, this.fig.w.y1 * .9, 0).applyMatrix4(this.rig.weapon.m); },
   swingFx(h) { const g = this.g, f = g.fx, d = yawDir(this.yaw), p = this.handPos(h).clone(); if (h.s?.type === 'circle') { const q = this.pos.clone().addScaledVector(d, .4); f.crack(q, 2.6, 4, this.pal.a); f.ring(this.pal.a, q, .4, h.s.r * 1.3, .32, { w: .24 }); f.dustRing(q, h.s.r); f.chunks(q, 10, 7); for (let i = 0; i < 5; i++) { const a = i * 1.26; f.bolt(q.clone().setY(.2), q.clone().add(V(Math.sin(a) * h.s.r, .15, Math.cos(a) * h.s.r)), this.pal.a, .05, .2, .5); } g.audio.boom(.6); g.audio.zap(.5); g.shake(.3); return; } g.audio.swing(h.heavy); if (h.hand === 'L') { f.ring(BLUE, p, .2, 1.6, .24, { up: true, face: d, w: .24 }); f.speedLines(p, d.clone().negate(), BLUE, 10); g.audio.punch(); g.shake(.14); } else f.arc(this.pal, this.pos.clone().setY(1.2), this.yaw, h.back ? .1 : -.8, 2.1, .2, h.back ? -1 : 1); lights.flash(p, this.pal.a, 5, .2, .7); },
   step(dt) {

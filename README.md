@@ -75,6 +75,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão, e depois o aliado que desce doente (batalha 18) |
 | Campaign | The Red Giant | até 3 | Deserto, ponte e colina; o Gigante Vermelho no coliseu, e a lança em chamas atirada no rosto |
 | Campaign | The Dark Enemy | até 3 | Mamon no cume e na floresta em chamas, com Azrael como aliado; no alto da Torre Negra, o Inimigo Sombrio, a Forma Dourada do Shinkai e o encerramento do jogo: créditos com os criadores dos três, "The End?", o mundo em chamas visto de cima (`src/ui/epilogue.js`, `src/world/worldmap.js`). Depois disso o Trickster aparece no Duel e o menu ganha **The Ending** |
+| Open World | Mundo aberto | os três juntos | Uma terra inteira para andar: a fazenda Snape, o Castelo Salazar, a cidade na neve, a cidade murada e a Árvore no centro. Chefes Satã e Mamon (ver [Open World](#open-world)) |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -707,6 +708,26 @@ Cada caçada tem um lugar, pistas (andando, com o golpe leve) e uma criatura. Na
 Atalho para testar uma etapa: `play.html?hunt=hudson&hero=thomas` (`camp`, `hudson`, `mine`, `swamp`, `piasa`, `snow`, `storm`; `team=thomas,mikhail`; `reset=1` limpa o mural). Vale também no jogo publicado.
 
 Código em `src/combat/hunts/` (uma `task` por caçada sobre `base.js`; as entradas de `BOSSES` em `index.js`), cenários em `src/world/hunts/`, corpos feitos em código em `src/characters/hunts/`, e os humanoides em `forge/creatures.mjs` (`node forge/creatures.mjs`, sem Blender). Números em `TUNE.hunts`.
+
+### Open World
+
+Os três começam no alto da montanha, num acampamento com uma forja. Nenhum caminho é marcado: a Árvore dourada, a fumaça da fazenda e as torres do castelo servem de guia, e o mapa (M) só mostra por onde já se andou. O progresso fica em `localStorage`, chave `vat-wild`; **Begin again**, na pausa, apaga tudo.
+
+**Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
+
+**Crescer.** Almas compram níveis (Strength, Vigor, Agility, Spirit); pontos encontrados pelo mundo abrem a árvore de habilidades de cada um; a forja melhora qualquer arma e cria duas (Lança de Geada, Machado de Chifre); relíquias aumentam a vida. As armas deste modo só valem nele.
+
+| Lugar | O que se faz |
+| --- | --- |
+| Fazenda Snape | Casas abandonadas e sombras. Remexer os túmulos até achar o túnel, onde está a Espada de Osso. O celeiro abre para outro mundo, com a casa ao fundo; a porta expulsa os três e o fogo começa no centro da vila. Tocar nele leva ao Hollow, a dimensão roxa, e à plataforma de **Satã** |
+| Castelo Salazar | O pátio tem três mecanismos que obedecem a uma ordem (as notas dizem qual) e um elevador sem energia. Por enquanto termina aí |
+| Cidade na neve | Inimigos de gelo e quatro braseiros para acender; o Cavaleiro Congelado anda por perto |
+| Cidade murada | Um dos três fica preso lá dentro e os outros dois são jogados em pontos ao acaso. Achar um ao outro, erguer o portão juntos, soltar quem ficou e enfrentar **Mamon** na praça |
+| A Árvore | Vista de toda parte; dá para andar pelas ruínas em volta, mas o portão ainda não abre |
+
+Há dia, noite e clima (à noite aparecem mais sombras), segredos fora do caminho e três chefes errantes: Gravekeeper, Frozen Knight e Antlered One, este só à noite.
+
+`play.html?wild=1` vai direto; `wild=farm`, `castle`, `snow`, `city`, `tree`, `sata` ou `mamonwild` começa em cada lugar, com `hero=thomas` e `reset=1`. O modo está em `src/combat/wild/` (regras, chefes, progresso), `src/world/wild/` (terreno e lugares) e `src/ui/wild.js` (telas).
 
 ## Estrutura
 

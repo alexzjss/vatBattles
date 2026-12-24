@@ -26,6 +26,7 @@ export const G = {
   uDialPos: { value: new THREE.Vector2() },
   uInk: { value: new THREE.Color(.035, .025, .05) },
   uFlat: { value: 0 },       // 1 when the processor is doing the drawing: no cast shadows
+  uWild: { value: 0 },       // 1 in the open world: thinner haze near the ground, and mist down in the abyss
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
   uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy },
@@ -44,6 +45,9 @@ const VERT = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
 attribute vec3 aColor; attribute vec3 aSN; attribute float aMat;
+#ifdef WILD
+attribute vec2 aLay; varying vec2 vLay; // metres to the edge of the road, and how much snow lies there
+#endif
 #ifdef SOFT
 attribute vec4 aSoftI,aSoftW; uniform highp sampler2D uSoft;
 #endif
@@ -68,6 +72,9 @@ void main(){
     if(uLift>0.)vR.y=vR.y<.92+uLift?vR.y*.92/(.92+uLift):vR.y-uLift; // back to the un-stretched pattern space
   #endif
   vC=aColor; vMat=aMat; vInst=0.;
+  #ifdef WILD
+    vLay=aLay;
+  #endif
   #ifdef CHAR
     vFo=vec4(aFold.x*16.,aFold.yzw);
   #endif
@@ -130,19 +137,22 @@ uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
+varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
 #endif
-varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine;
+varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild;
+#ifdef WILD
+varying vec2 vLay;
+#endif
 ${NOISE}
 float shade1(highp sampler2D t,mat4 m,vec3 p,float bias,float px){
   if(uFlat>.5)return 1.;
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
   // 3x3 bilinear-weighted compare: a continuous ramp, which the caller sharpens into a clean cel edge
   vec2 u=c.xy*px-.5,f=fract(u); u=(floor(u)+.5)/px; float s=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x<0?1.-f.x:x>0?f.x:1.)*(y<0?1.-f.y:y>0?f.y:1.); s+=w*step(c.z-bias,texture2D(t,u+vec2(x,y)/px).r); } return s*.25; }
-vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*.45*exp(-max(vW.y,0.)*.22)); return mix(c,uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)),f*uFog.z); }
+vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); return mix(c,uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)),f*uFog.z); }
 #ifndef CHAR
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
@@ -219,9 +229,15 @@ vec2 anatomy(){
 #endif
 void main(){
   vec3 N=normalize(vN),Vd=normalize(cameraPosition-vW); vec3 base=vC; float spec=0.,emi=0.,line_=0.; vec3 emc=vec3(0.);
+  #ifdef SEE
+    { vec3 r=vW-cameraPosition,f=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); float a=dot(r,f),k=max(smoothstep(8.5,5.5,a)*smoothstep(3.2,1.8,length(r-f*a)),smoothstep(3.6,2.4,length(r))); if(k>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<k)discard; } // leaves between the camera and the hero
+  #endif
   if(uDissolve>0.){ float n=fbm(vR.xy*14.+vR.z*9.)*.75+ (vR.y*.18); float e=n-uDissolve*1.35+.2; if(e<0.)discard; if(e<.06){emi=1.;emc=mix(vec3(6.,.6,1.2),vec3(3.,1.6,.7),e*16.);} }
   #ifdef MAP
     vec4 mt_=texture2D(uMap,vUv); if(mt_.a<.5)discard; base*=mt_.rgb;
+  #endif
+  #ifdef CHAR
+    if(uTint.a>0.)base=mix(base,uTint.rgb*(dot(base,vec3(.4,.45,.15))*1.7+.05),uTint.a); // the open world: the same body, another creature
   #endif
   #ifdef GLOW
     if(uEdgeK<.02)discard; gl_FragColor=vec4(uEdge*(1.5+.35*sin(uTime*31.+vW.y*9.))*(.4+.6*uEdgeK),0.); return; // alpha 0: post.js reads it as energy
@@ -272,6 +288,12 @@ void main(){
     if(mt<9.5||mt==14.||mt==16.)ndlBias+=mt==3.?.12+vFo.z*1.9:vFo.z*.8; // baked contact shadow
   #else
     float wet=0.;
+    #ifdef WILD
+    { vec2 q=vW.xz; float n=fbm(q*.09),m=vn(q*1.3),k=vn(q*.45+7.),up=N.y+(m-.5)*.07; float rock=1.-smoothstep(.71,.75,up),sn=step(.5,vLay.y+(n-.5)*.55+(m-.5)*.10-rock*.45),rd=1.-smoothstep(-.35,.35,vLay.x+(k-.5)*2.6+(m-.5)*.7);
+      base*=.86+.30*smoothstep(.42,.46,n)-.14*step(.58,k); float rut=step(abs(abs(vLay.x+1.9)-.55),.20)*rd*step(.35,m); base=mix(base,vec3(.205,.165,.135)*(.86+.28*k),rd*(1.-rock)); base*=1.-.22*rut;
+      vec3 st=vec3(.150,.148,.185)*(.72+.5*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.62+n*3.)))*(1.+.30*step(.62,vn(vec2(dot(q,vec2(.5,.4)),(vW.y-uShift)*1.9)))); base=mix(base,st,rock); mt=rock>.5?2.:9.; ndlBias=(m-.5)*.35*rock;
+      if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55); } }
+    #endif
     if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
       vec3 an=abs(N),pW=vec3(vW.x,vW.y-uShift,vW.z); vec2 q=an.y>.6?pW.xz:(an.x>an.z?pW.zy:pW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
       vec2 b=q*vec2(.85,1.75); float row=floor(b.y); b.x+=.5*mod(row,2.)+.13*h11(row); vec2 id=floor(b); vec2 f=fract(b); float r=h21(id);
@@ -308,7 +330,7 @@ void main(){
         g=clamp(g,0.,1.)*smoothstep(uDial*14.,uDial*14.-1.,dr); emi=max(emi,g*uDial*.9); emc=mix(emc,vec3(2.6,.55,1.5),g); }
     } else if(mt==21.){ // snow: soft drifts, a glitter that moves with the eye, and paving that shows through where the ground was walked bare
       vec2 q=vW.xz; float n=fbm(q*.42+3.),n2=fbm(q*2.1+n*2.),fl=step(abs(vW.y),.03)*step(.9,N.y),fw=length(fwidth(q)),far=1.-smoothstep(14.,46.,length(vW-cameraPosition));
-      float ex=smoothstep(.585,.60+fw,n+(n2-.5)*.16)*fl; vec2 b=q*vec2(1.15,.8); float row=floor(b.y); b.x+=.5*mod(row,2.)+.3*h11(row); vec2 id=floor(b),f=fract(b)-.5; float r=h21(id); vec2 c=abs(f)-vec2(.37,.36); float d=length(max(c,0.))-.10+(vn(q*7.)-.5)*.05;
+      float ex=smoothstep(.585,.60+fw,n+(n2-.5)*.16)*fl*(1.-uWild); vec2 b=q*vec2(1.15,.8); float row=floor(b.y); b.x+=.5*mod(row,2.)+.3*h11(row); vec2 id=floor(b),f=fract(b)-.5; float r=h21(id); vec2 c=abs(f)-vec2(.37,.36); float d=length(max(c,0.))-.10+(vn(q*7.)-.5)*.05;
       Ns=normalize(N+(vec3(vn(q*1.1+.35),0.,vn(q*1.1+vec2(0.,.35)))-vn(q*1.1))*.75*(1.-ex)); ndlBias=(n2-.5)*.55*(1.-ex)+(r-.5)*.2*ex; base*=.90+.16*smoothstep(.45,.55,n2); base=mix(base,vec3(.115,.135,.205)*(.75+.5*r),ex*(1.-.35*smoothstep(.45,.6,n2))); line_=smoothstep(-.035,fw,d)*.8*ex*far;
       vec2 g=floor(q*26.); float s=h21(g); spec=step(.972,s)*step(.90,fract(s*91.+dot(Vd,vec3(7.,3.,5.))))*(1.-ex)*far*.8;
     } else if(mt==9.){ // bare earth: broad painted patches and dry leaves
@@ -411,7 +433,7 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
@@ -421,6 +443,11 @@ export function glowChar(u, map = false, soft = false) { return new THREE.Shader
 export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
 export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }
+
+/** the ground of the open world: earth, road, rock and snow chosen pixel by pixel from the attribute aLay */
+/** what may stand in the camera's way: it thins out there */
+export function celSee() { const m = celEnv(); m.defines = { SEE: 1 }; return m; }
+export function celWild() { const m = celEnv(); m.defines = { WILD: 1 }; return m; }
 
 /** Give any BufferGeometry the attributes the cel shader expects. */
 export function prep(g, color, mat = 0) {

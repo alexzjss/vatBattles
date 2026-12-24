@@ -5,7 +5,7 @@ import { RIME_ATTACKS, RIME, Pit } from './mine.js'; import { TROOP_ATTACKS, Cam
 import { REDGIANT } from './redgiant.js';
 import { Judgement, ENGINE_ATTACKS } from './judgement.js'; import { cronoClips as engineClips } from '../anim/cronoClips.js'; import { HEADMASTER_ATTACKS, Tyranny } from './headmaster.js'; import { Assault } from './akademia.js'; import { PUPIL_ATTACKS, LANCER_ATTACKS, HOODED_ATTACKS } from './pupils.js'; import { scytheClips, SS, lanceClips, LS, nightClips, NS } from '../anim/pupilClips.js';
 import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from './tower.js'; import { marksmanClips, MS as MKS } from '../anim/marksmanClips.js';
-import { GADREEL } from './gadreel.js';
+import { GADREEL } from './gadreel.js'; import { WILD } from './wild/bosses.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -195,6 +195,8 @@ BOSSES.heart = {
 };
 /** The Hunts: combat/hunts/ */
 Object.assign(BOSSES, HUNTS);
+/** the open world: combat/wild/ */
+Object.assign(BOSSES, WILD);
 /** The Frontier: combat/frontier.js */
 Object.assign(BOSSES, FRONTIER);
 /** the Tournament of the Coliseum: combat/coliseum.js */

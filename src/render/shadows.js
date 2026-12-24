@@ -22,7 +22,8 @@ export class Shadows {
   }
   /** hold: keep last frame's moving shadow (its matrix goes with it, so it still sits right) */
   update(scene, focus, at, hold) {
-    if (this.dirty) { this.draw(this.S, scene, 1, at || new THREE.Vector3(0, 0, -6)); this.dirty = false; }
+    if (this.dirty) { this.draw(this.S, scene, 1, at || new THREE.Vector3(0, 0, -6)); this.dirty = false; this.y = G.uShift.value; this.m = this.S.uM.value.clone(); }
+    else if (G.uWild.value && this.m) this.S.uM.value.copy(this.m).multiply(new THREE.Matrix4().makeTranslation(0, this.y - G.uShift.value, 0)); // the land moved under the hero since it was drawn
     if (hold) return; const f = focus.clone(); f.x = Math.round(f.x * 8) / 8; f.z = Math.round(f.z * 8) / 8; f.y = .8; this.draw(this.D, scene, 2, f);
   }
 }
