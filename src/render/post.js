@@ -6,6 +6,28 @@ import { G, NOISE } from './cel.js';
 import { TUNE } from '../combat/tuning.js'; import { LENS } from '../vfx/lens.js';
 const VS = `varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+/** the last pass: smooths every stair left in the picture (FXAA) while it is stretched to the screen's own pixels, and gives back the edge that stretching takes away */
+const SMOOTH = /* glsl */`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float sharp;
+float L(vec2 u){return dot(texture2D(t,u).rgb,vec3(.299,.587,.114));}
+void main(){ vec3 m=texture2D(t,vUv).rgb; float lm=dot(m,vec3(.299,.587,.114));
+  float n=L(vUv+vec2(0.,px.y)),s=L(vUv-vec2(0.,px.y)),e=L(vUv+vec2(px.x,0.)),w=L(vUv-vec2(px.x,0.));
+  float hi=max(lm,max(max(n,s),max(e,w))),lo=min(lm,min(min(n,s),min(e,w))),range=hi-lo;
+  if(range<max(.035,hi*.11)){ gl_FragColor=vec4(m,1.); return; }
+  float ne=L(vUv+px),nw=L(vUv+vec2(-px.x,px.y)),se=L(vUv+vec2(px.x,-px.y)),sw=L(vUv-px);
+  float eh=abs(nw+sw-2.*w)+2.*abs(n+s-2.*lm)+abs(ne+se-2.*e),ev=abs(nw+ne-2.*n)+2.*abs(w+e-2.*lm)+abs(sw+se-2.*s);
+  bool hz=eh>=ev; float a=hz?n:e,b=hz?s:w,ga=abs(a-lm),gb=abs(b-lm);
+  vec2 across=hz?vec2(0.,px.y):vec2(px.x,0.),along=hz?vec2(px.x,0.):vec2(0.,px.y); if(gb>ga)across=-across;
+  float mid=.5*((gb>ga?b:a)+lm),g=.25*max(ga,gb);
+  vec2 u=vUv+across*.5; float d1=0.,d2=0.,v1=0.,v2=0.; bool f1=false,f2=false;
+  for(int i=1;i<=8;i++){ float st=float(i)+max(0.,float(i-4))*1.5;
+    if(!f1){d1=st;v1=L(u-along*st)-mid;f1=abs(v1)>=g;}
+    if(!f2){d2=st;v2=L(u+along*st)-mid;f2=abs(v2)>=g;}
+    if(f1&&f2)break; }
+  float near=min(d1,d2),off=((d1<d2?v1:v2)<0.)!=(lm<mid)?.5-near/(d1+d2):0.;
+  float avg=(2.*(n+s+e+w)+ne+nw+se+sw)/12.,sub=clamp(abs(avg-lm)/range,0.,1.); sub=sub*sub*(3.-2.*sub); off=max(off,sub*sub*.7);
+  vec3 c=texture2D(t,vUv+across*off).rgb;
+  if(sharp>0.){ vec3 around=(texture2D(t,vUv+across).rgb+texture2D(t,vUv-across).rgb+texture2D(t,vUv+along).rgb+texture2D(t,vUv-along).rgb)*.25; c=clamp(c+(c-around)*sharp*(1.-clamp(off*2.,0.,1.)),0.,1.); }
+  gl_FragColor=vec4(c,1.); }`;
 export class Post {
   constructor(renderer, w, h) {
     this.r = renderer; this.quad = new FullScreenQuad();
@@ -45,10 +67,10 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
     c=m; }
   c=mix(c,flashCol,flash); c+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,
       { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
-    this.samples = 4; this.size(w, h);
+    this.smooth = mk(SMOOTH, { t: { value: null }, px: { value: new THREE.Vector2() }, sharp: { value: 0 } }); this.aa = true; this.samples = 4; this.size(w, h);
   }
   size(w, h) {
-    this.w = w; this.h = h; this.rt?.dispose(); this.mips?.forEach(m => m.forEach(x => x.dispose()));
+    this.w = w; this.h = h; this.rt?.dispose(); this.mips?.forEach(m => m.forEach(x => x.dispose())); this.ldr?.dispose(); this.ldr = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false });
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
     this.mips = []; let a = w, b = h; for (let i = 0; i < 5; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const o = { type: THREE.HalfFloatType, depthBuffer: false }; this.mips.push([new THREE.WebGLRenderTarget(a, b, o), new THREE.WebGLRenderTarget(a, b, o)]); }
   }
@@ -62,6 +84,8 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
       this.comp.uniforms.tB.value = last.texture;
     }
     const c = this.comp.uniforms; c.tC.value = this.rt.texture; c.tD.value = this.rt.depthTexture; c.px.value.set(1 / this.w, 1 / this.h); c.near.value = cam.near; c.far.value = cam.far; c.asp.value = this.w / this.h; c.edge.value = Math.max(1, this.h / 1000);
-    { const e = cam.matrixWorld.elements, h = Math.tan(cam.fov * Math.PI / 360); this.floor.set(e[1] * h * cam.aspect, e[5] * h, -e[9], Math.max(.05, cam.position.y)); c.mode.value = this.mode; c.reach.value = this.reach; } for (const k in this.fx) c[k].value = this.fx[k]; this.pass(this.comp, out);
+    { const e = cam.matrixWorld.elements, h = Math.tan(cam.fov * Math.PI / 360); this.floor.set(e[1] * h * cam.aspect, e[5] * h, -e[9], Math.max(.05, cam.position.y)); c.mode.value = this.mode; c.reach.value = this.reach; } for (const k in this.fx) c[k].value = this.fx[k];
+    if (!this.aa || out) { this.pass(this.comp, out); return; }
+    this.pass(this.comp, this.ldr); const s = this.smooth.uniforms, size = r.getDrawingBufferSize(this.screen ||= new THREE.Vector2()); s.t.value = this.ldr.texture; s.px.value.set(1 / this.w, 1 / this.h); s.sharp.value = Math.min(.45, Math.max(0, size.x / this.w - 1) * .9); this.pass(this.smooth, null);
   }
 }

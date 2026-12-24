@@ -46,7 +46,7 @@ const VERT = /* glsl */`
 #include <skinning_pars_vertex>
 attribute vec3 aColor; attribute vec3 aSN; attribute float aMat;
 #ifdef WILD
-attribute vec2 aLay; varying vec2 vLay; // metres to the edge of the road, and how much snow lies there
+attribute vec4 aLay; varying vec4 vLay; // metres to the edge of the road, how much snow lies there, how much sun the hills let through, how open it is to the sky
 #endif
 #ifdef SOFT
 attribute vec4 aSoftI,aSoftW; uniform highp sampler2D uSoft;
@@ -135,7 +135,7 @@ precision highp float;
 #endif
 uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
-uniform float uFlat; uniform highp sampler2D uShS,uShD; uniform mat4 uShSm,uShDm; 
+uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
 varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
@@ -144,15 +144,15 @@ varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild;
 #ifdef WILD
-varying vec2 vLay;
+varying vec4 vLay;
 #endif
 ${NOISE}
-float shade1(highp sampler2D t,mat4 m,vec3 p,float bias,float px){
+float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   if(uFlat>.5)return 1.;
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
-  // 3x3 bilinear-weighted compare: a continuous ramp, which the caller sharpens into a clean cel edge
-  vec2 u=c.xy*px-.5,f=fract(u); u=(floor(u)+.5)/px; float s=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ float w=(x<0?1.-f.x:x>0?f.x:1.)*(y<0?1.-f.y:y>0?f.y:1.); s+=w*step(c.z-bias,texture2D(t,u+vec2(x,y)/px).r); } return s*.25; }
-vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); return mix(c,uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)),f*uFog.z); }
+  // four looks, each already a blend of four compares: a continuous ramp, which the caller sharpens into a clean cel edge
+  float z=c.z-bias,o=.7/px; return .25*(texture(t,vec3(c.xy+vec2(-o,-o),z))+texture(t,vec3(c.xy+vec2(o,-o),z))+texture(t,vec3(c.xy+vec2(-o,o),z))+texture(t,vec3(c.xy+vec2(o,o),z))); }
+vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
 #ifndef CHAR
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
@@ -349,6 +349,9 @@ void main(){
   float sh=shade1(uShS,uShSm,vW+N*.06,.0012,2048.);
   sh=min(sh,shade1(uShD,uShDm,vW+N*.025,.0011,1536.)); sh=smoothstep(.35,.65,sh);
   #endif
+  #ifdef WILD
+    sh=min(sh,smoothstep(.30,.70,vLay.z)); // the shadow of the hills themselves, far past what the shadow maps reach
+  #endif
   float aa=fwidth(nd)*.8+.006;
   #ifdef CHAR
     aa+=.03;
@@ -377,7 +380,13 @@ void main(){
     if(mt==3.)tint=mix(vec3(.48,.46,.60),vec3(.56,.56,.76),smoothstep(.05,.6,lum));
     shd=base*tint*mix(mix(vec3(1.),skinCore?vec3(.80,.62,.60):vec3(.66,.64,.74),uDeepK),vec3(1.),deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35); shd=mix(base,shd,uShadowK);
   #endif
+  #ifndef CHAR
+    if(uWild>.5)shd+=base*uFogCol*.20*max(Ns.y,0.); // open air: what the sun misses, the sky still reaches
+  #endif
   vec3 col=mix(shd,base*sun,lit);
+  #ifdef WILD
+    col*=mix(.60,1.,vLay.w); // hollows and the floor of the woods hold less of the sky
+  #endif
   #ifdef CHAR
     bool skin=mt==1.||mt==2.||mt==8.; vec3 H=normalize(uKey+Vd); float nh=dot(Ns,H),gw=fwidth(nh)+.004;
     #ifndef FACE
