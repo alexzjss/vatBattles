@@ -329,3 +329,5 @@ Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale p
 | `stun` | 1,6 | Segundos que a bala devolvida o para |
 | `terrace`, `crossfire` | 5 / 7 | Homens no terraço; segundos entre os tiros durante a briga |
 | `ring` | 1,0 | O anel do grande salto |
+
+`marksman` é o atirador de perto: `hp` 6200, desiste em `winAt` 5% e muda de fase em 55%. `tower`: `bullet` 13 é o dano do tiro dele, `back` 140 e `jolt` 16 o que a bala devolvida faz nele, `ring` 1,0 cada anel da libertação e `lash` 10 o que um erro custa.

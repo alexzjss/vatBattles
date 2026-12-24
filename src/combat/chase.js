@@ -72,7 +72,7 @@ export class Chase {
     for (const s of this.shots) {
       const was = s.t; s.t += dt; if (s.t < 0) continue;
       if (was < 0) { const col = s.red ? RED : GOLD; s.line = f.ray(s.red ? { a: RED, b: '#5a0010', hot: '#ffd0d0', style: 3 } : { a: GOLD, b: '#8a5a10', hot: '#fff2c8', style: 2 }); if (s.red) { s.at = P.pos.clone().setY(0); f.ring(RED, s.at, T().blast, T().blast, s.A, { w: .12, pow: 1.8 }); f.ring(RED, s.at, 0, T().blast, s.A, { w: .5, pow: 1 }); } else s.rings = [f.ring(col, P.pos, 2.4, .7, s.A, { w: .10, pow: 2.4 }), f.ring(col, P.pos, .7, .7, s.A, { w: .16, pow: 1.6 })]; f.glint(this.muzzle(), '#fff2c8', 2.6); g.audio.tell(1); g.audio.tone(s.red ? 320 : 700, s.red ? 180 : 1400, s.A * .9, .07, 'sine', { a: s.A * .5, wet: .5 }); }
-      for (const q of s.rings || []) if (q?.position) { q.position.x = P.pos.x; q.position.z = P.pos.z; }
+      for (const q of s.rings || []) { q.m.position.x = P.pos.x; q.m.position.z = P.pos.z; }
       const m = this.muzzle(), to = s.red ? s.at.clone().setY(.2) : P.rig.world('chest'); s.line.set(m, m.clone().lerp(to, clamp(s.t / .25)), .016 + .014 * s.t / s.A, .85);
       if (s.t >= s.A) { s.done = 1; s.line.end(); this.fire(s, m); }
     }
@@ -119,10 +119,9 @@ export class Chase {
   win() { const g = this.g, P = g.player; this.quiet(); g.over = 'exit'; g.endT = 0; g.cine = true; this.et = 0; g.hud.cine(true); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.audio.bell(); P.vel.set(0, 0, 0); P.toMove(); P.yaw = Math.atan2(this.man.pos.x - P.pos.x, this.man.pos.z - P.pos.z); }
   hit() { } won() { }
   sweep(...a) { this.sq?.sweep(...a); }
-  frame(dt) { const g = this.g; this.et += dt; this.man.run = 0; this.man.pos.y = 0; this.once('him', .8, () => this.say('Marksman', 'There is nowhere left. Run, while it still lets me talk!', 3.4), this.et); this.once('you', 4.6, () => this.say('', 'His eyes go black again. He raises the rifle.', 2.6), this.et); if (this.et > 7) g.hud.talk(); return this.et > 7.2; }
-  card() { return { title: 'Cornered', line: 'The marksman has his back to the clock tower of Velmara. Whatever holds him is not done.', rank: 1, rows: [['Shots turned back', this.turned], ['Leaps missed', this.falls]] }; }
+  frame(dt) { const g = this.g; this.et += dt; this.man.run = 0; this.man.pos.y = 0; this.once('him', .8, () => this.say('Marksman', 'There is nowhere left. Run, while it still lets me talk!', 3.4), this.et); this.once('you', 4.6, () => this.say('', 'His eyes go black again. He raises the rifle.', 2.6), this.et); if (this.et > 6.6) { g.hud.talk(); g.hud.dark(true); } return this.et > 7.2; }
   get shame() { return this.falls * 5; }
-  next() { return null; }
+  next() { return { boss: 'marksman', arena: 'belfry', retry: 'Try again from the clock tower' }; }
   cam(dt = this.g.rdt, cut = false) {
     const g = this.g, P = g.player, I = g.input, O = this.orb, M = this.man, free = Math.hypot(I.look.x, I.look.y) > .05; if (free) { O[0] = clamp(O[0] - I.look.x * 2.4 * dt, -1.2, 1.2); O[1] = clamp(O[1] + I.look.y * 1.4 * dt, -.5, .8); } else { O[0] *= Math.exp(-1.5 * dt); O[1] *= Math.exp(-1.5 * dt); }
     const yaw = Math.PI + O[0], f = V(Math.sin(yaw), 0, Math.cos(yaw)); g.camYaw = yaw; const x = lerp(ROOFS[this.roof].x, P.pos.x, .7); let pos = V(x - f.x * 6.8, 3.7 + O[1] * 4, P.pos.z - f.z * 6.8), look = V(lerp(x, M.pos.x, .25) + f.x * 6, .9, P.pos.z + f.z * 6), fov = 58, kp = 9;

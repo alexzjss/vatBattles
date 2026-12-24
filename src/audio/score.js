@@ -36,6 +36,8 @@ const theme = (bpm, roots, thirds, o = {}) => ({ bpm, roots, thirds, drums: 'epi
 const BASE = theme([140, 148, 156], [48, 44, 51, 46, 48, 44, 41, 43], [3, 4, 4, 4, 3, 4, 3, 4]);
 
 export const THEMES = {
+  procession: theme([112, 124, 136], [50, 43, 46, 45, 50, 53, 48, 45], [3, 3, 4, 4, 3, 4, 4, 4], { drums: 'march', tune: 'fanfare', pad: 'low' }),
+  marksman: theme([138, 150, 162], [45, 41, 46, 44, 45, 50, 43, 44], [3, 4, 4, 4, 3, 3, 4, 4], { drums: 'clock', tune: 'devil', lead: 'harp' }),
   cronos: theme([138, 146, 156], [50, 46, 43, 45, 50, 46, 41, 45], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'clock', tune: 'clock', toll: 1 }),
   crono: theme([150, 158, 168], [52, 48, 45, 47, 52, 48, 50, 47], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'clock', tune: 'clock', lead: 'harp', arp: 1 }),
   omega: theme([140, 150, 160], [48, 44, 41, 43, 48, 51, 44, 43], [3, 4, 3, 4, 3, 4, 4, 4]),

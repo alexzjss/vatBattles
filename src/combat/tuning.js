@@ -93,6 +93,9 @@ export const TUNE = {
   // The chase over the roofs. pace: the hero's run; sprint, run, wait: the marksman's, by how close the hero is. lost: metres at which he is gone. reach: how far from the edge a dodge still leaps; leap: its speed; pit: health a fall costs.
   // aim, red: from the warning to a gold or a dark shot; blast: radius of the dark one; bullet, burst: what they cost; stun: seconds a turned bullet stops him. terrace: the men who hold it; crossfire: seconds between his shots there.
   chase: { pace: 1.1, sprint: 9.4, run: 6.2, wait: 3, lost: 46, near: 16, far: 26, clear: 15, blink: 19, reach: 3.8, leap: 11, pit: 14, aim: 1.35, red: 1.25, blast: 2.3, bullet: 14, burst: 18, stun: 1.6, terrace: 5, crossfire: 7, pool: 4, ring: 1.0 },
+  // The marksman at bay: one bar, he gives up at winAt. tower: bullet, what a shot of his costs; back and jolt, what a turned one does to him; ring: each ring of the liberation; lash: what a missed one costs.
+  marksman: { hp: 6200, winAt: .05, steps: [.55], postureDecay: 2.6, strikePosture: .45, rate: [1.02, 1.14], gap: [[.55, .9], [.3, .6]], brokenFor: 3.8, tell: .42, rift: { r: 2.2, delay: .75, dmg: 15 }, lane: { w: 1.4, delay: .85, dmg: 15 } },
+  tower: { bullet: 13, back: 140, jolt: 16, ring: 1.0, lash: 10 },
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
   // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
   // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.
