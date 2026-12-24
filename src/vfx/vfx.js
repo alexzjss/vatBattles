@@ -1,7 +1,7 @@
 // Pooled effects: particles, weapon trails, slash arcs, shock rings, bolts, decals, waves.
 import * as THREE from 'three';
 import { TUNE } from '../combat/tuning.js'; import { NOISE, G, lights } from '../render/cel.js';
-import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js'; import { Formas } from './formas.js'; import { Tinta, TINTA, RISCO, inkU, setInk } from './tinta.js';
+import { V, rand, lerp, clamp, TAU } from '../core/math.js'; import { Lenses } from './lens.js'; import { Power, paint } from './power.js'; import { Formas } from './formas.js'; import { Tinta, TINTA, RISCO, inkU, setInk } from './tinta.js'; import { Real } from './real.js';
 export const PAL = {
   agouro: { a: '#c9a8ff', b: '#0f0a22', hot: '#ffffff', style: 2 }, alkor: { a: '#d9c8ff', b: '#4a1f9a', hot: '#ffffff', style: 2 }, bruce: { a: '#cfdcff', b: '#33439a', hot: '#ffffff', style: 2 }, muster: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, castle: { a: '#d8d4ee', b: '#3a3560', hot: '#ffffff', style: 2 }, claw: { a: '#ffcf4a', b: '#4a5a2a', hot: '#fff2c0', style: 1 },
   trickster: { a: '#5ef0d0', b: '#6a2fb0', hot: '#eafffa', style: 2 },
@@ -20,28 +20,11 @@ vec4 styl(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot){ float head=x; f
  else if(s==4){ vec3 q=vor(vec2(x*8.+3.,y*2.6)); float ln=smoothstep(.09,.0,q.x); float gone=step(head,q.y*.85); al=smoothstep(0.,.2,y)*(1.-gone); c=mix(b*.9,a*1.1,q.z)*(.45+.75*y)+hot*(ln*.9+smoothstep(.93,.99,y)*2.4)*head; al=max(al*(.55+.45*ln),smoothstep(.93,.99,y)*head); }
  else { float n=vn(vec2(x*9.-t*14.,y*7.)); al=smoothstep(1.-head,1.1-head*.5,y+n*.4)*head; c=mix(b,a,y+n*.3)*1.7+hot*smoothstep(.82,.95,y)*2.2*head; }
  return vec4(c*al,al); }
-// the same stroke painted the way anime games paint it: layers from a thin wash to a white heart and a dark rim, an outer edge that
-// licks back in tongues, a tail that frays into brush hairs and drops that fly off it
-vec4 brush(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot,float sd){ vec4 c=styl(x,y,t,s,a,b,hot);
- float dry=1.-x,u=x*6.5+y*2.2-t*9.+sd,n=vn(vec2(u,sd))*.65+vn(vec2(u*2.7,sd+5.))*.35; // flowing noise
- float lick=smoothstep(.38,.74,n)*(s==1?1.25:s==2?.55:1.); // fire licks more, steel less
- float out_=.76+.23*lick*(.45+.55*dry)-.12*dry*dry; float in_=mix(.08,.80,pow(dry,1.3))+(vn(vec2(x*8.+sd-t*7.,y*3.))-.5)*.24*dry;
- in_=mix(in_,out_-.06,smoothstep(.86,1.,x)*.85); // the head closes to a point
- float w=max(.001,out_-in_),q=(y-in_)/w; // 0 inner side .. 1 outer edge
- float hair=vn(vec2(x*3.5-t*8.+sd,y*38.)),hair2=vn(vec2(x*2.-t*5.+sd*2.,y*17.));
- float body=step(in_,y)*step(y,out_)*step(dry*.78-.10,hair*.7+hair2*.3)*smoothstep(0.,.03,x);
- vec3 deep=a*a*.7+a*.42,dark=mix(b,deep,.30)*.85;
- vec3 k=mix(dark,deep*1.35,step(.20+.20*(hair2-.5),q)); k=mix(k,a*1.45,step(.40+.26*(hair2-.5),q));
- k=mix(k,a*1.3+hot*.9,step(.60+.20*(n-.5),q)); k=mix(k,hot*2.3,step(.75-.07*x+.12*(hair-.5),q)*step(q,.85+.05*x));
- k=mix(k,deep*1.5,step(.875,q)); k=mix(k,b*.16,step(.945,q)); // ink
- k+=hot*step(.80,hair)*step(.25,q)*step(q,.66)*x*1.1; // bright hairs inside the body
- if(s==4){ float foam=step(.55,vn(vec2(u*4.,y*14.-t*3.)))*step(.74,q)*step(q,.95); k=mix(k,hot*2.2,foam); } // water: foam along the lip
- if(s==3){ float heart=step(abs(q-.34-.16*(n-.5)),.09); k=mix(k,b*.25,heart); } // dark power: a black vein through it
- float al=body*mix(.50,.98,smoothstep(.0,.45,q));
- // drops and flecks thrown off the outer edge
- vec2 g=vec2(x*30.-t*16.+sd,y*11.); vec2 id=floor(g),fp=fract(g)-.5; float drop=step(length(fp*vec2(.75,1.)),.34*h21(id+3.))*step(.80,h21(id))*step(out_-.02,y)*step(y,out_+.20)*smoothstep(.05,.3,x)*(1.-body);
- vec3 o=k*al+mix(a*1.5,hot*2.4,step(.93,h21(id+7.)))*drop+c.rgb*step(in_,y)*step(y,out_)*(1.-body)*.3;
- return vec4(o,clamp(max(al,drop),0.,1.)); }`;
+// what a blade leaves in the air: a bright lip along the path of the edge and a clear smear behind it, with the colour of its element
+vec4 brush(float x,float y,float t,int s,vec3 a,vec3 b,vec3 hot,float sd){
+ float n=vn(vec2(x*5.-t*9.+sd,y*7.)),h=vn(vec2(x*2.5-t*7.+sd,y*34.)),lip=.80+(s==1?(n-.5)*.16:0.),d=y-lip;
+ float edge=exp(-d*d*(d>0.?900.:260.)),smear=pow(smoothstep(lip-.62,lip,y),2.)*step(d,0.)*(.2+.55*h),tongue=(s==1||s==0)?smoothstep(.55,.85,n)*exp(-pow((y-lip-.08)*9.,2.))*.6:0.;
+ float al=clamp(edge+smear+tongue,0.,1.)*pow(x,1.4)*smoothstep(1.,.97,x);vec3 col=mix(mix(b,a,.6),mix(a,hot,.75)*1.7,clamp(edge+smear*h*.6,0.,1.));return vec4(col*al,al*.72); }`;
 const WARNS = new Set(['#ffd27a', '#ffb24a', '#ff9a3a', '#ff86b0']), mute = () => ({ fn() { }, life: 0, t: 0 }); // the colours a warning glint is drawn in, and what is handed back in place of one
 const TURN = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const setPal = (u, p) => { u.a.value.set(p.a); u.b.value.set(p.b); u.hot.value.set(p.hot); u.s.value = p.style; };
@@ -57,7 +40,7 @@ export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings st
   dispose() { this.g.dispose(); for (const m of this.mats) m.dispose(); }
   /** base and tip: the two ends of whatever is cutting, this frame. The ribbon is what they swept */
   update(dt, on, base, tip) {
-    if (this.inked) this.m.material.uniforms.t.value = Math.floor((this.age = (this.age || 0) + dt) * 12) / 12;
+    if (this.inked) this.m.material.uniforms.t.value = Math.floor((this.age = (this.age || 0) + dt) * 30) / 30;
     const H = this.h; for (const x of H) x.t += dt; while (H.length && H[H.length - 1].t > this.life) H.pop();
     if (on && dt > 0) { const e = tip.clone().sub(base).multiplyScalar(this.inked ? 1.35 : 1.22).add(base), p = H[0]; if (!p || p.cut || p.e.distanceToSquared(e) > 4e-4 || p.b.distanceToSquared(base) > 4e-4) { H.unshift({ b: base.clone(), e, t: 0 }); if (H.length > this.N) H.pop(); } }
     if (!on && dt > 0 && H.length) H[0].cut = 1;
@@ -89,10 +72,10 @@ export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings st
 class Particles {
   constructor(scene, n, additive) { this.n = n; this.i = 0; this.p = Array.from({ length: n }, () => ({ l: 0, m: 1, p: V(), v: V(), g: 0, d: 0, s: 1, s1: 0, r: 0, w: 0, c: new THREE.Color(), t: 0, st: 0, fl: 0 })); const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); const A = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.usage = THREE.DynamicDrawUsage; g.setAttribute(k, a); return a; }; this.A = A('A', 4); this.B = A('B', 4); this.C = A('Cc', 4); this.g = g;
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...(additive ? { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { blending: THREE.CustomBlending, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }), /* smoke clears the alpha channel, which tells post.js to draw no pen line there */ vertexShader: `attribute vec4 A,B,Cc;varying vec2 v;varying vec4 c;varying float ty,lf;void main(){v=uv;c=Cc;ty=floor(B.w);lf=fract(B.w);vec4 m=viewMatrix*vec4(A.xyz,1.);vec3 vv=mat3(viewMatrix)*B.xyz;float L=length(vv.xy);vec2 q=position.xy*A.w;if(ty<.5){vec2 d=L>1e-4?vv.xy/L:vec2(0.,1.);q=d*position.y*(A.w*1.2+min(L*.055,1.6))+vec2(-d.y,d.x)*position.x*A.w*.5;}else{float a=B.x;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;}m.xy+=q;gl_Position=projectionMatrix*m;}`, fragmentShader: `varying vec2 v;varying vec4 c;varying float ty,lf;${NOISE}void main(){vec2 p=v-.5;float a=0.;vec3 k=c.rgb;if(ty<.5){a=smoothstep(.5,.0,abs(p.x)/(1.02-abs(p.y)*2.)*1.);a*=step(abs(p.y),.5);k+=vec3(1.)*smoothstep(.22,.0,abs(p.x))*.8;}
-      else if(ty<1.5){float n=fbm(p*3.4+c.a*19.);float an=atan(p.y,p.x);float lob=abs(sin(an*2.5+c.a*20.))*.055+abs(sin(an*4.+c.a*47.))*.03;float d=.40+lob-length(p)-(n-.42)*.16;float hole=lf*.9-.25;a=smoothstep(.0,.015,d)*step(hole,n*1.1);float lt=step(.0,p.x*-.5+p.y+ (n-.5)*.9);k=mix(k*vec3(.66,.62,.76),k*1.12,lt);k=mix(k*.62,k,smoothstep(.012,.03,d));}
+      else if(ty<1.5){float n=fbm(p*3.6+c.a*19.),n2=fbm(p*7.5+c.a*7.);float d=1.-length(p)*2.1+(n-.5)*1.5+(n2-.5)*.6;a=smoothstep(0.,.75,d)*(1.-lf*lf)*.78*smoothstep(.5,.4,length(p));float lt=clamp((n-fbm(p*3.6+vec2(-.2,.3)+c.a*19.))*3.+p.y+.6,0.,1.3);k*=.5+.65*lt;}
       else if(ty<2.5){a=step(abs(p.x)*1.4+abs(p.y),.42);k*=.6+.6*step(0.,p.x);}
-      else {float an=atan(p.y,p.x),r=length(p)*2.;float sp=.16+.84*pow(abs(cos(an*4.+c.a*9.)),14.)*(.55+.45*sin(an*3.+c.a*40.));a=smoothstep(sp,sp*.75,r);k=mix(k,vec3(2.),smoothstep(sp*.6,sp*.2,r));}
-      if(a<${additive ? '.01' : '.5'})discard;gl_FragColor=vec4(k,a*(ty>.5&&ty<2.5?1.:c.a));}` })); m.frustumCulled = false; m.renderOrder = additive ? 14 : 9; scene.add(m); }
+      else {float r=length(p)*2.;a=(exp(-r*r*14.)+exp(-r*4.)*.35+exp(-abs(p.y)*90.)*exp(-abs(p.x)*9.)*.5)*smoothstep(1.,.8,r);k=mix(k,vec3(2.2),exp(-r*r*40.));}
+      if(a<.01)discard;gl_FragColor=vec4(k,a*(ty>.5&&ty<2.5?1.:c.a));}` })); m.frustumCulled = false; m.renderOrder = additive ? 14 : 9; scene.add(m); }
   emit(o) { const p = this.p[this.i = (this.i + 1) % this.n]; p.l = p.m = o.life; p.p.copy(o.p); p.v.copy(o.v || V()); p.g = o.g || 0; p.d = o.d || 0; p.s = o.s; p.s1 = o.s1 ?? 0; p.r = o.r ?? rand(TAU); p.w = o.w || 0; p.c.set(o.c); if (o.pow) p.c.multiplyScalar(o.pow); p.t = o.t || 0; p.sd = Math.random(); p.fl = o.floor; }
   update(dt) { let k = 0; for (const p of this.p) { if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) continue; const f = Math.exp(-p.d * dt); p.v.multiplyScalar(f); p.v.y -= p.g * dt; p.p.addScaledVector(p.v, dt); if (p.fl && p.p.y < .06) { p.p.y = .06; p.v.y = Math.abs(p.v.y) * .35; p.v.x *= .6; p.v.z *= .6; p.w *= .5; } p.r += p.w * dt; const t = 1 - p.l / p.m, s = lerp(p.s, p.s1, p.t === 1 ? 1 - (1 - t) ** 3 : t); this.A.setXYZW(k, p.p.x, p.t === 1 ? Math.max(p.p.y, s * .46) : p.p.y, p.p.z, s); if (p.t === 0) this.B.setXYZW(k, p.v.x, p.v.y, p.v.z, 0); else this.B.setXYZW(k, p.r, 0, 0, p.t + Math.min(.99, t)); this.C.setXYZW(k, p.c.r, p.c.g, p.c.b, p.t === 1 || p.t === 3 ? p.sd : Math.min(1, p.l / p.m * 2.5)); k++; } this.g.instanceCount = k; this.A.needsUpdate = this.B.needsUpdate = this.C.needsUpdate = true; }
 }
@@ -113,7 +96,7 @@ export class VFX {
   // --- composed effects ---
   /** specks of the blow's colour that hang in the air and drift up after it */
   embers(p, pal, n = 10, r = 1) { if (this.low) n >>= 1; for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-r, r), rand(-r * .5, r * .7), rand(-r, r))), v: V(rand(-1.6, 1.6), rand(.2, 2.2), rand(-1.6, 1.6)), life: rand(.35, .9), s: rand(.035, .085), s1: .005, d: 1.6, g: -1.2, c: i % 4 ? pal.a : pal.hot, pow: 2.6, t: 2, w: rand(-8, 8) }); }
-  ring(col, pos, r0, r1, life = .35, { w = .2, y = .06, up = false, face, pow = 2 } = {}) { if (this.olhos) return { life: 0, t: 0, fn() { } }; const m = this.mesh('ring' + w, this.ringG, `void main(){float an=v.x*6.28318;vec2 cs=vec2(cos(an),sin(an));float n=vn(cs*5.+seed)*.6+vn(cs*17.+seed)*.4,W=${(w * .62).toFixed(3)}*(1.-k*.8)*(.35+1.1*n),d=(.995-v.y);if(d<0.||d>W||n<k*k*.95-.1)discard;float q=d/W;vec3 c=mix(a,hot,step(.12,q)*step(q,.42)*.75);c=mix(c,a*.22,step(.80,q));gl_FragColor=vec4(c*${(.55 + pow * .22).toFixed(2)},1.);}`, paint); /* one turn of a dry brush */ const c = new THREE.Color(col); m.material.uniforms.a.value.copy(c); m.material.uniforms.hot.value.set('#fff'); m.position.copy(pos); if (!up) m.position.y = y; if (face) m.quaternion.setFromUnitVectors(V(0, 1, 0), face); return this.run(m, life, (t, m, u) => { u.k.value = t; m.scale.setScalar(lerp(r0, r1, 1 - (1 - t) ** 3)); }); }
+  ring(col, pos, r0, r1, life = .35, { w = .2, y = .06, up = false, face, pow = 2 } = {}) { if (this.olhos) return { life: 0, t: 0, fn() { } }; const m = this.mesh('ring' + w, this.ringG, `void main(){float an=v.x*6.28318;vec2 cs=vec2(cos(an),sin(an));float n=vn(cs*5.+seed)*.6+vn(cs*17.+seed)*.4,W=${(w * .5).toFixed(3)}*(1.-k*.6),e=(v.y-.93+(n-.5)*.05)/max(W,.01);float al=(exp(-e*e*3.)*.8+exp(-pow(max(0.,.93-v.y)*5.,2.))*.14)*pow(1.-k,1.5)*(.35+1.1*n)*smoothstep(1.,.975,v.y);if(al<.01)discard;gl_FragColor=vec4(mix(a,hot,al*al)*al*${(.55 + pow * .22).toFixed(2)},al*.55);}`, paint); const c = new THREE.Color(col); m.material.uniforms.a.value.copy(c); m.material.uniforms.hot.value.set('#fff'); m.position.copy(pos); if (!up) m.position.y = y; if (face) m.quaternion.setFromUnitVectors(V(0, 1, 0), face); return this.run(m, life, (t, m, u) => { u.k.value = t; m.scale.setScalar(lerp(r0, r1, 1 - (1 - t) ** 3)); }); }
   /** serpent of green light that swims through the air; same handle as wave() */
   serpent(pal) { let m = (this.snakes ||= []).find(x => !x.visible); if (!m) { m = new THREE.Mesh(this.snakeG ||= new THREE.CylinderGeometry(1, 1, 1, 10, 34, true).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...palU(), eye: { value: 1 } }, vertexShader: `uniform float uTime,k,seed;varying float t,h;varying vec2 c;void main(){t=position.z+.5;vec2 q=normalize(position.xy);float hd=smoothstep(.83,.90,t)*(1.-smoothstep(.93,1.,t));float r=(.035+.125*smoothstep(0.,.55,t))*(1.-.35*smoothstep(.74,.84,t)*(1.-smoothstep(.84,.90,t)))+.085*hd;r*=1.-smoothstep(.95,1.,t)*.93;float T=uTime*15.+seed,a=.36*(1.-t*.75);vec3 p=vec3(q.x*r*(1.+.35*hd)+sin(t*10.-T)*a,q.y*r*(1.-.25*hd)+cos(t*7.-T*.7)*a*.4,(t-1.)*3.*k);h=q.y;c=vec2(t*34.,atan(q.x,q.y)*1.9);vec4 w=modelMatrix*vec4(p,1.);gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: `varying float t,h;varying vec2 c;uniform vec3 a,b,hot;uniform float uTime,eye;void main(){vec2 s=c;s.x+=.5*mod(floor(s.y),2.);vec2 q=fract(s)-.5;float sc=smoothstep(.36,.42,length(q));vec3 k=mix(b*1.1,a*1.05,step(-.15,h));k=mix(k,k*.38,sc*step(t,.87));k=mix(k,hot*1.05,step(h,-.72));k+=a*.6*step(.8,fract(t*2.-uTime*2.4));if(eye>.5&&t>.915&&t<.945&&abs(h-.45)<.22)k=vec3(3.,2.5,.2);gl_FragColor=vec4(k,1.);}` })); m.frustumCulled = false; m.renderOrder = 3; m.rotation.order = 'YXZ'; this.scene.add(m); this.snakes.push(m); } m.visible = true; m.material.uniforms.seed.value = rand(20); m.material.uniforms.eye.value = pal.blood ? 0 : 1; setPal(m.material.uniforms, pal); return { set: (p, yaw, k, pl) => { if (pl) setPal(m.material.uniforms, pl); m.position.copy(p); m.rotation.set(0, yaw, 0); m.material.uniforms.k.value = Math.max(.05, k); }, end: () => { m.visible = false; } }; }
   /** a spike of blood that shoots out of the floor, sways and sinks back. yaw: the way it leans */
@@ -143,7 +126,7 @@ export class VFX {
   tell(p, col, life, r = 1) { if (!TUNE.tells) return mute(); const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
   speedLines(p, dir, col, n = 12) { n = Math.ceil(n * TRACE.lines); for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
-Object.assign(VFX.prototype, Power, Formas); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
+Object.assign(VFX.prototype, Power, Formas, Real); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
 PAL.ritual = PAL.omega; // the same man
 PAL.heart = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the Beast
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
