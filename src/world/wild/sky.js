@@ -14,7 +14,7 @@ export const hour = t => { t = ((t % 1) + 1) % 1; let i = 1; while (DAYS[i][0] <
 /** how dark it is, 0 at noon to 1 at midnight */
 export const dark = t => { t = ((t % 1) + 1) % 1; return Math.max(smooth(.76, .87, t), 1 - smooth(.20, .30, t)); };
 /** what each place does to the light: [colour, how much] */
-export const MOOD = { castle: [[.42, .78, .62], .42], city: [[.95, .55, .48], .40], ruins: [[1.12, .92, .60], .30], farm: [[1.02, .86, .76], .22], white: [[.86, .98, 1.16], .35], snow: [[.86, .98, 1.16], .35] };
+export const MOOD = { castle: [[.42, .78, .62], .42], city: [[.70, .78, .70], .60], ruins: [[1.12, .92, .60], .30], farm: [[1.02, .86, .76], .22], white: [[.86, .98, 1.16], .35], snow: [[.86, .98, 1.16], .35] };
 /** places outside the world: they have no hour */
 export const HOLLOW = L_([.74, .52, 1.02], [.29, .17, .46], [.13, .07, .25], [1.5, .6, 2.1], [.075, .026, .150], [.014, .005, .040], [.17, .045, .30], [.032, .010, .075], [.14, .038, .26]);
 export const PRAIRIE = L_([.40, .46, .66], [.155, .170, .300], [.070, .078, .160], [.9, 1.0, 1.4], [.050, .060, .118], [.006, .009, .026], [.075, .088, .165], [.012, .015, .034], [.055, .064, .118]);

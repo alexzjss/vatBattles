@@ -60,7 +60,7 @@ html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-col
 #touch button{position:absolute;justify-content:center;width:var(--u);height:var(--u);min-height:0;padding:0;border-radius:50%;border:2px solid rgba(243,233,218,.6);background:rgba(18,12,20,.45);color:var(--bone);font-size:calc(var(--u)*.22);touch-action:none}
 #touch button.d{background:var(--bone);color:var(--ink);transform:scale(.93)}
 #touch [data-a=light]{right:calc(var(--sr) + var(--u)*.3);bottom:calc(var(--sb) + var(--u)*.3);width:calc(var(--u)*1.35);height:calc(var(--u)*1.35)}
-#touch [data-a=dodge]{right:calc(var(--sr) + var(--u)*1.85);bottom:calc(var(--sb) + var(--u)*.2)}
+#touch [data-a=dodge]{right:calc(var(--sr) + var(--u)*1.85);bottom:calc(var(--sb) + var(--u)*.2)}#touch [data-a=jump]{display:none;right:calc(var(--sr) + var(--u)*4.2);bottom:calc(var(--sb) + var(--u)*.2)}body.wild #touch [data-a=jump]{display:grid}
 #touch [data-a=heavy]{right:calc(var(--sr) + var(--u)*.35);bottom:calc(var(--sb) + var(--u)*1.85)}
 #touch [data-a=parry]{right:calc(var(--sr) + var(--u)*1.65);bottom:calc(var(--sb) + var(--u)*1.35);width:calc(var(--u)*1.1);height:calc(var(--u)*1.1)}
 #touch [data-a=skill]{right:calc(var(--sr) + var(--u)*3);bottom:calc(var(--sb) + var(--u)*.2)}
@@ -144,7 +144,7 @@ kbd.g svg,#cl button svg{display:block;flex:none;overflow:visible}kbd.g i{font:6
 #wild canvas.map{position:static;display:block;height:min(74vh,56vw);width:min(74vh,56vw);box-shadow:0 0 0 4px var(--ink),0 0 0 6px #c9b594}#wild[data-p=map] .two{grid-template-columns:220px 1fr}#ui:has(#wild.on) #talk,#ui:has(#wild.on) #clue,#ui:has(#wild.on) #walk{opacity:0}
 #touch [data-a=flask],#touch [data-a=map]{display:none;width:calc(var(--u)*.78);height:calc(var(--u)*.78);font-size:calc(var(--u)*.18)}body.wild #touch [data-a=flask],body.wild #touch [data-a=map]{display:grid}body.wild #touch [data-a=lock]{display:none}
 #touch [data-a=flask]{left:calc(var(--sl) + 10px);top:calc(42% + var(--u)*.9)}#touch [data-a=map]{right:calc(var(--sr) + 18px + var(--u)*.78);top:calc(var(--st) + 8px)}
-body.touch #purse{top:104px;left:calc(env(safe-area-inset-left,0px) + 10px);font-size:16px}body.touch #purse b{font-size:19px}body.touch #purse ul{top:30px}body.touch #wild .two{grid-template-columns:44vw 1fr}body.touch #wild .menu,body.touch #wild .info{max-height:none;overflow:visible}
+body.touch #purse{top:94px;left:calc(env(safe-area-inset-left,0px) + 10px);font-size:14px;gap:12px}body.touch #purse b{font-size:17px}body.touch #purse u,body.touch #purse s{width:9px;height:16px}body.touch #purse ul{top:30px}body.touch #wild .two{grid-template-columns:44vw 1fr}body.touch #wild .menu,body.touch #wild .info{max-height:none;overflow:visible}
 @media(max-width:700px){#wild .two,body.touch #wild .two{grid-template-columns:1fr}#purse{top:2vh;font-size:16px}}
 @media(max-height:760px){#wild .menu button{padding-block:6px;font-size:18px}}@media(prefers-reduced-motion:reduce){#purse li{animation-duration:.01s;animation-fill-mode:none}}
 body.wild:not(.touch) #talk{bottom:23vh}

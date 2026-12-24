@@ -2,11 +2,12 @@
 //   mates       the two who are not played (allies.js), by id. standing: those on their feet, here
 //   swap(id)    the player becomes him, there and then: assist buttons, or by itself when the one played falls (fallen)
 //   shot()      a camera of its own for a moment, with the fight held
+import { setRoam } from '../../core/binds.js';
 import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HEROES, TUNE } from '../tuning.js'; import { dress } from '../../characters/roster.js'; import { ITEMS } from '../gear.js'; import { Ally } from './allies.js'; import { KINDS } from './foes.js'; import { load, save, TEAM } from './save.js'; import { knows, lend, take, MATS } from './progress.js'; import { Panel } from '../../ui/wild.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
 export class Field {
   constructor(g, leg) {
-    this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenC = 0; this.seenP = 0; this.pace = 1;
+    setRoam(true); this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenC = 0; this.seenP = 0; this.pace = 1;
   }
   // ---- small things ----
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -50,7 +51,7 @@ export class Field {
   wipe() { }
   help(a) { a.rise(.4); this.g.audio.ui(1); this.tell(`${HEROES[a.id].name} is back up`, a.pal.a); this.g.player.set('art', 'parry'); this.g.player.toMove(); }
   // ---- keys ----
-  key(a) { if (this.g.cine) { if (['light', 'confirm', 'dodge'].includes(a) && this.skippable && this.t - this.shot0 > .4) this.shotT = Math.min(this.shotT, .01); return; } if (a === 'flask') this.drink(); }
+  key(a) { if (this.g.cine) { if (['light', 'confirm', 'dodge', 'jump'].includes(a) && this.skippable && this.t - this.shot0 > .4) this.shotT = Math.min(this.shotT, .01); return; } if (a === 'flask') this.drink(); }
   drink() {
     const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('The flask is empty. Rest at a camp', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Nobody is hurt', '#d9cfc4');
     S.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
@@ -85,6 +86,6 @@ export class Field {
   sweep(P, dmg, post, heavy, range) { }
   render(dt) { for (const a of this.party) a.render(dt); this.panel.hud(dt); }
   frame() { return false; }
-  dispose() { const g = this.g; save(); this.panel.dispose(); for (const a of this.party) a.dispose(); this.mates = {}; g.hud.talk(); g.hud.clue(); g.hud.cine(false); g.hud.kk = null; take(); const P = g.player; dress(P.fig, P.id); P.resetKit(); P.hp = P.hpGhost = Math.min(P.hp, P.maxHp); }
+  dispose() { const g = this.g; setRoam(false); save(); this.panel.dispose(); for (const a of this.party) a.dispose(); this.mates = {}; g.hud.talk(); g.hud.clue(); g.hud.cine(false); g.hud.kk = null; take(); const P = g.player; dress(P.fig, P.id); P.resetKit(); P.hp = P.hpGhost = Math.min(P.hp, P.maxHp); }
 }
 export { near, GOLD, PALE, KINDS, ITEMS, TUNE };
