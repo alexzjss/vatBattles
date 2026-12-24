@@ -4,11 +4,11 @@ import { kbd } from './glyph.js';
 //   inward()          true when "back" was used up to leave a list of items instead of the screen.
 // Any <button> put inside el is reachable with stick, arrows and mouse; its click handler is the action, and it receives a
 // bubbling "focused" event when it is highlighted. Choices live in combat/gear.js, which remembers them. See docs/MENU.md.
-import { HEROES } from '../combat/tuning.js'; import { ITEMS, ROOM, choices, equip, loadout, lent } from '../combat/gear.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js'; import { icon } from './icons.js';
-const ROWS = [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Skill ' + (i + 1)]), ['ult', 0, 'Ultimate'], ['weapon', 0, 'Weapon'], ...Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Accessory ' + (i + 1)])];
+import { HEROES } from '../combat/tuning.js'; import { ITEMS, ROOM, choices, equip, loadout, lent } from '../combat/gear.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js'; import { icon } from './icons.js'; import { weaponCard } from './stats.js';
+const ROWS = [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Skill ' + (i + 1)]), ['ult', 0, 'Ultimate'], ['weapon', 0, 'Weapon'], ['outfit', 0, 'Outfit'], ...Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Accessory ' + (i + 1)])];
 let S = null;   // hero, element, game and chosen row
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
-/** what may go in a row: weapons and ultimates always hold something, the other slots may be empty */
+/** what may go in a row: weapons, outfits and ultimates always hold something, the other slots may be empty */
 const options = () => { const k = ROWS[S.r][0]; return [...choices(S.id, k), ...(ROOM[k] ? [null] : [])]; };
 const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? kbd(L['slot' + i], dev) : kbd(L.skill, dev) + kbd(L[['light', 'heavy', 'parry'][i]], dev) : kind === 'ult' ? kbd(L.ult, dev) : ''; };
 export function panel(id, el, g) {
@@ -21,6 +21,6 @@ function rows() { const dev = S.g.input.device; S.el.querySelector('#gs').innerH
 function items() {
   const q = s => S.el.querySelector(s), now = worn(S.id, ROWS[S.r]); q('#gt').textContent = ROWS[S.r][2]; [...q('#gs').children].forEach((b, i) => b.classList.toggle('at', i === S.r));
   q('#gi').innerHTML = options().map((k, i) => { const it = ITEMS[k], at = k && ROWS.find(R => worn(S.id, R) === k); return `<button data-o="${i}" class="${k === now ? 'on' : ''}">${icon(it?.icon)}<span>${it?.name || 'Empty'}<small>${k === now ? 'Equipped' : at ? 'In ' + at[2].toLowerCase() : it ? '' : 'Leave this slot free'}</small></span></button>`; }).join(''); tell(now);
-  const P = q('#gp'), b = q('#gs').children[S.r]; P.style.marginTop = Math.max(0, Math.min(b.offsetTop - q('#gs').offsetTop - 30, q('#gs').offsetHeight - P.offsetHeight)) + 'px';   // beside its row, so the pointer never crosses another one
+  const P = q('#gp'), b = q('#gs').children[S.r], w = ROWS[S.r][0] === 'weapon'; P.classList.toggle('w', w); P.style.marginTop = w ? '0px' : Math.max(0, Math.min(b.offsetTop - q('#gs').offsetTop - 30, q('#gs').offsetHeight - P.offsetHeight)) + 'px';   // beside its row, so the pointer never crosses another one
 }
-function tell(k) { const I = ITEMS[k], [kind, i] = ROWS[S.r], F = kind === 'skills' && ITEMS[lent(S.id, i)]; S.el.querySelector('#gd').innerHTML = I ? `<p>${I.text}</p>${I.cost ? `<b>${I.cost} aura</b>` : I.cool ? `<b>${I.cool} s between shots</b>` : ''}` : '<p>Nothing here.</p>'; if (F) S.el.querySelector('#gd').insertAdjacentHTML('beforeend', `<p class="fm">In ${FORMS[HEROES[S.id].form].name}: ${F.name}</p>`); }
+function tell(k) { const I = ITEMS[k], [kind, i] = ROWS[S.r], F = kind === 'skills' && ITEMS[lent(S.id, i)]; S.el.querySelector('#gd').innerHTML = I ? `${I.kind === 'weapon' ? weaponCard(S.id, k, { against: worn(S.id, ROWS[S.r]) }) : ''}<p>${I.text}</p>${I.cost ? `<b>${I.cost} aura</b>` : I.cool ? `<b>${I.cool} s between shots</b>` : ''}` : '<p>Nothing here.</p>'; if (F) S.el.querySelector('#gd').insertAdjacentHTML('beforeend', `<p class="fm">In ${FORMS[HEROES[S.id].form].name}: ${F.name}</p>`); }

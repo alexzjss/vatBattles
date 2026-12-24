@@ -1,0 +1,31 @@
+# Equipamento visual
+
+Os três heróis (Shinkai, Thomas, Mikhail) podem trocar de roupa na tela de equipamentos, linha **Outfit**. A troca é só visual: esqueleto, golpes, alcance e colisões são os mesmos.
+
+| Item (`gear.js`) | Arquivo | O que é |
+|---|---|---|
+| `traje` (padrão) | `fighters/<id>/model.glb` | a roupa de sempre, com `cloth.js` e `soft.js`, sem nenhuma mudança |
+| `armadura` | `fighters/<id>/gear/plate.glb` | placas góticas sem capacete, sobre gibão de armar e malha |
+| `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Shinkai de Papai Noel, Thomas de duende, Mikhail de suéter com galhada |
+| `corpo` | `fighters/<id>/gear/base.glb` | corpo base com short de compressão |
+
+## Como funciona
+
+Cada `gear/*.glb` é um corpo inteiro nas mesmas 56 juntas. Ao carregar, `src/characters/outfit.js` junta a ele o cabelo tirado do `model.glb` (material 3). Rosto, arma e bainha continuam os do modelo. `Fighter.outfit(nome)` troca a geometria em tempo de jogo e guarda os painéis de tecido e a malha mole para quando a roupa original voltar. O volume que as animações usam para não atravessar o corpo continua sendo o medido na roupa padrão.
+
+Um chapéu esconde o cabelo acima da aba: a receita devolve `extras.hat = [altura, inclinação]`, gravado no `.glb`, e `outfit.js` deixa de copiar o cabelo que fica acima dessa linha.
+
+## Gerar
+
+```bash
+npm run gear
+```
+
+Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `base.mjs`, `plate.mjs`, `xmas.mjs` e `lib.mjs` (corpo do herói, pesos, sombra de contato e escrita do arquivo). O corpo é o mesmo que a forja usa para cortar as roupas (`forge/fighters/<id>.js`).
+
+## Criar outro equipamento
+
+1. Escreva `forge/gear/<nome>.mjs` e inclua em `build.mjs`. Uma placa é uma grade sobre o corpo (`limb`, para braços e pernas) ou sobre o molde do casaco (`form`, para o tronco).
+2. Em `src/combat/gear.js`, crie o item `kind: 'outfit'` com `wear: '<nome>'` e ponha o id na lista dos heróis.
+
+Para olhar parado numa pose: `lab.html?items=shinkai:heavy:.5:30::plate`. Para testar a troca no jogo: `node tools/play.mjs tools/outfit.mjs`.

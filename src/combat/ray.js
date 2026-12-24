@@ -34,24 +34,24 @@ export const Rays = {
     }
     if (W.ph === 1) {
       if (this.an.t < R.go) return; if (!W.f) this.release(W); if (this.an.t >= R.keep) this.an.rate = 0; W.f += dt; const T = lerp(...R.time, W.c), p = this.muzzle(), end = this.rayEnd(), d = end.clone().sub(p).normalize(), w = lerp(...R.w, W.c) * Math.min(1, W.f / .05, (T - W.f) / .1 + .1);
-      this.prop ||= f.ray(R.lit || this.pal, 2.1); this.prop.set(p, end, w, 1); this.vel.copy(F).multiplyScalar(R.lift ? 0 : -1.6); this.along(W, p, end, d, dt);
+      this.prop ||= f.ray(R.lit || this.pal, 2.1); this.prop.set(p, end, w, 1); this.vel.copy(F).multiplyScalar(R.lift ? 0 : -(R.recoil || 1.6)); this.along(W, p, end, d, dt);
       if ((W.em -= dt) <= 0 && W.f < T) { W.em = R.every; this.bite(W, p, end, d, 0); if (this.st !== 'beam') return; }
       if (W.f >= T) { this.bite(W, p, end, d, 1); this.dropProp(); if (this.st !== 'beam') return; this.shatterIce(W); W.ph = 2; W.out = 0; this.an.rate = 1; } return;
     }
     if ((W.out += dt) > .3 && this.alt < .05) this.toMove();
   },
   /** where the ray leaves him */
-  muzzle() { const R = this.ray.R; return R.tip ? this.tip() : this.rig.world('haL', V()).addScaledVector(yawDir(this.yaw), .15); },
+  muzzle() { const R = this.ray.R; if (R.finger) return this.rig.world('f12R', V()).addScaledVector(yawDir(this.yaw), .06); return R.tip ? this.tip() : this.rig.world('haL', V()).addScaledVector(yawDir(this.yaw), .15); },
   /** where it lands: on him, on the floor, or far away */
   rayEnd() { const e = this.eye(), d = this.aimDir(), h = this.sight(); if (h) return h.p.clone().addScaledVector(d, .3); return e.addScaledVector(d, d.y < -.01 ? Math.min(REACH, e.y / -d.y) : REACH); },
   gather(W, dt) {
-    const g = this.g, f = g.fx, R = W.R, u = W.c, a = this.muzzle(), m = R.bare ? a.lerp(this.rig.world('haR', V()), .5) : a; this.prop ||= f.orb(R.lit || this.pal); this.prop.set(m, .14 + u * .42, 1); g.shake(.008 + u * .02);
+    const g = this.g, f = g.fx, R = W.R, u = W.c, a = this.muzzle(), m = R.bare && !R.finger ? a.lerp(this.rig.world('haR', V()), .5) : a; this.prop ||= f.orb(R.lit || this.pal); this.prop.set(m, (.14 + u * .42) * (R.finger ? .6 : 1), 1); g.shake(.008 + u * .02);
     if ((W.fed -= dt) > 0) return; W.fed = .035; const q = V(rand(-1, 1), rand(-.7, 1), rand(-1, 1)).normalize().multiplyScalar(rand(.8, 1.7));
     if (R.ice) { if (Math.random() < .4) f.glass(m, this.pal, 1, 2); } else if (this.el === 'Lightning') f.bolt(m.clone().add(q), m, Math.random() < .4 ? '#ffffff' : this.pal.a, .03, .12, .4); f.add.emit({ p: m.clone().add(q), v: q.multiplyScalar(-4.5), life: .2, s: .05, c: this.pal.a, pow: 1.8 }); if (Math.random() < .2) f.ring(this.pal.a, this.pos, 2.2, .3, .32, { w: .12 });
   },
   release(W) {
     const g = this.g, f = g.fx, d = this.aimDir(), k = .6 + .4 * W.c; this.dropProp(); const p = this.muzzle(); f.burst(p, this.pal, .45 * k); for (let i = 0; i < 3; i++) f.ring(i ? this.pal.a : '#ffffff', p, .3, (2.2 + i * 1.2) * k, .28 + i * .07, { up: true, face: d, w: .2 }); if (!W.R.lift) { f.dustRing(this.pos, 3.4 * k); f.crack(this.pos, 2.4 * k, 5, this.pal.a); }
-    g.audio.wave(); g.audio.boom(1.1 * k); if (this.el === 'Lightning') g.audio.zap(1.4 * k); g.shake(.6 * k); g.impact(.7 * k, this.pal.hot); g.fov(8 * k); lights.flash(p, this.pal.a, 14 * k, .5, 1.8);
+    if (W.R.recoil) { f.chunks(this.pos, 10, 6); f.puff(this.pos.clone().addScaledVector(d, -.8).setY(.2), '#d9cbbd', 8, 1.2, 3, .6); this.fig.ghost(this.pal.b, .3); g.audio.tone(90, 30, .35, .8); g.shake(.5, d.clone().negate()); } g.audio.wave(); g.audio.boom(1.1 * k); if (this.el === 'Lightning') g.audio.zap(1.4 * k); g.shake(.6 * k); g.impact(.7 * k, this.pal.hot); g.fov(8 * k); lights.flash(p, this.pal.a, 14 * k, .5, 1.8);
   },
   /** what it leaves on its way */
   along(W, a, b, d, dt) {

@@ -85,6 +85,10 @@ A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The 
 
 O caminho é título, menu, capítulo (só na campanha), personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
+## Equipamento visual
+
+Na linha **Outfit** da tela de equipamentos cada herói troca entre o traje de sempre, uma armadura gótica e o corpo base. Ver [docs/EQUIPMENT.md](docs/EQUIPMENT.md).
+
 ## Arte
 
 Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS e nos cortes) e `face.webp` (close para cartas e HUD). As artes vêm de imagens de terceiros; a de Cronos é assinada por Ranshiiki e a de White Thunder por @jr_pulse.
@@ -170,13 +174,37 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+**Atributos da arma.** Cinco barras de 0 a 100: Damage (golpe leve), Speed, Reach, Guard break e Charged (golpe pesado). Elas são lidas dos mesmos números que a luta usa (`weaponStats`, em `src/combat/weapons.js`). Aparecem na escolha de personagem e em Equipment; destacar outra arma compara com a equipada, ganho em verde e perda em vermelho. No Open World aparecem no Equipment da fogueira e na forja, com o que o próximo nível acrescenta.
+
+**Traço.** Cada arma tem um, que vale só para golpes da arma ou do corpo (não para skills, supremos, tiros nem para o parceiro controlado pelo jogo).
+
+| Arma | Traço | Efeito |
+|---|---|---|
+| Katana | Iaijutsu | Primeiro golpe até 3 s depois de um parry ou esquiva perfeitos: +40% |
+| Perfuradora de Montanhas | Grinding | Cada golpe da sequência: +6% de quebra de postura, até 48% |
+| Machadinha de Combate | Cull | +30% contra chefe com menos de 30% de vida |
+| Katana Caçadora | Rust Bite | Golpe pesado deixa uma ferida: 30 de dano em 3 s |
+| Espada Saqueadora | Plunder | Golpe pesado devolve 8 de aura a mais |
+| Espada Rubra | Ruby Edge | Cada nível do golpe carregado: +12% |
+| Marreta | Earthbreaker | Golpe carregado quebra o dobro de postura |
+| Rapieira | Point | +25% no último terço do alcance |
+| Retalhadora de Nuvens | Tailwind | +25% até 1,5 s depois de esquivar |
+| Starcutter | Overdrive | +20% com 80 de aura ou mais |
+| Mãos Nuas (Shinkai) | Flow | 40% mais aura por golpe |
+| Mãos Nuas (Thomas) | No Rules | +35% com a postura do chefe quebrada |
+| Mãos Nuas (Mikhail) | Thrower | Arremessos 35% mais fortes |
+| Espada de Osso | Marrow | Cada golpe cura 0,8% da vida |
+| Lança de Geada | Frostbite | Golpe pesado gela o chefe por 3 s: ele demora mais entre os ataques |
+| Machado de Chifre | Gore | +50% de quebra de postura contra chefe no meio de um ataque |
+| Noite de Satã | Last Night | +25% com menos de metade da vida |
+
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira. No Open World a mira procura o inimigo mais perto de onde a câmera aponta, ou fica reta à frente.
 
 | Acessório | Efeito |
 |---|---|
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
-| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo (no Open World, se cair longe, volta sozinha depois de alguns segundos) |
 | Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
 | Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
@@ -204,6 +232,8 @@ Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.
 | Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
 | Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
 | Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
+| Raijin | 35 | 10 s de raios amarelos: tudo fica mais rápido, e ele atravessa o chefe num corte carregado. Aperte de novo, uma vez, para saltar de parede em parede e cortá-lo quatro vezes |
+| Raijin Superior | 60 | Salta, faz a curva no ar e mergulha na nuca do alvo, com explosão no impacto. Volta em 9 s |
 
 Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um feixe mirável, carregado nas duas mãos; Azrael é uma lâmina de aura dourada em seis cortes rápidos, e apertar golpe leve soma até 4 antes do último.
 
@@ -218,6 +248,11 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
 | Soco da Dualidade | 55 | Só com Thomas e Mikhail na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
 | Lâmina da Irmandade | 45 | O mesmo par, com as armas: dois cortes cruzados e um final. Golpe leve no último: +40% |
+| Shukoudan | 40 | Junta a Aura na ponta do dedo, segura o pulso e firma a base. Segure para carregar, mire e solte: um único disparo, com recuo |
+| Soco de Aura | 30 | Aura no punho: o golpe explode através do chefe e o lança. Volta em 5 s |
+| Rastro Venenoso | 32 | Um corte com névoa verde que atravessa a criatura, envenena e a desnorteia |
+| Veias Verdes | 30 | 16 s com as veias acesas: todo golpe envenena e bate 15% mais forte, mas a cada quatro golpes a Doença sobe um estágio |
+| Abraço Corrosivo | 40 | Agarrão: as duas mãos despejam energia até o metal derreter, e termina numa explosão com poça. Soma 1 de Doença |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -233,6 +268,10 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Canhão de Aura | 35 | Feixe mirável de aura. Quanto mais carregado, mais longo, grosso e forte |
 | Canhão de Aura Gélido | 60 | Salta e, do ar, dispara um feixe mirável que congela. O gelo que ele deixa no chão estoura no fim |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto. Aperte de novo para fechá-lo: puxa o chefe ao centro e o lança |
+| Spin | 28 | Salta girando com a lâmina envolta em vento e corta o que vier na direção dele. Direcional à frente: giro vertical por cima da cabeça, saindo nas costas. Sem direcional: giro no abdômen, com uma adaga |
+| Tornado Cinético | 55 | Um tornado que caça o chefe. Absorve outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do próprio chefe) e vira um tornado elemental, mais forte. Volta em 10 s |
+| Genjutsu | 20 + fôlego | Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. O chefe pode resistir e o esforço às vezes recai sobre Mikhail. Aperte de novo para empurrar o indefeso para o grupo |
+| Salto de Ventania | 14 | Salto muito longo, na direção do movimento, ou muito alto, parado. Passa por cima de ondas e vãos, e emenda no Passo do Cão-de-Caça ou no Wakaze |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
 | Wakaze: Estilo Criogênico (supremo) | 100 | O mesmo Wakaze, feito de gelo: um pouco menos de dano, e o chefe sai congelado por 12 s. Escolha um dos dois em Equipment |
 
@@ -241,7 +280,7 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 - **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro, e o vento corta o chefe de volta. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
 - **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere mais três vezes onde parar. Volta em 6 s.
 
-**Feixes miráveis** (Raijin Lance, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
+**Feixes miráveis** (Raijin Lance, Shukoudan, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
 
 **Supremos:** quando aparecer "Now", aperte golpe leve, pesado ou supremo para um final mais forte. Apertar pouco antes da hora perde a chance.
 
@@ -723,6 +762,12 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 **Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
 
 **Andar.** Espaço pula (passa por cercas e muretas), Shift segurado corre mais rápido (dentro de um combate, gasta estamina) e F esquiva.
+
+**Itens.** No mundo aberto Mikhail leva rifle, corda e picareta, Shinkai o rifle, e Thomas a teia e o sal; saves antigos recebem os itens nos espaços vazios. O alcance da mira e da corda é maior que nas arenas, e a corda também sobe em pontos altos. A trava (Tab ou R3) liga sozinha quando começa uma luta.
+
+**Cavalos perdidos.** Há cavalos soltos pelo mapa. Perto de um, o golpe leve monta. Montado: o direcional guia, Shift (ou segurar a esquiva) galopa, Espaço pula e o golpe leve desce. Um golpe pesado do inimigo derruba o cavaleiro. Os parceiros somem enquanto se cavalga e voltam ao desmontar.
+
+**Planar.** Caindo de um lugar alto, Mikhail abre os braços e plana no vento, sem dano na queda. Empurrar para a frente mergulha, puxar para trás freia, e o pulo (ou a esquiva, no teclado) solta.
 
 **Crescer.** Almas compram níveis (Strength, Vigor, Agility, Spirit); pontos encontrados pelo mundo abrem a árvore de habilidades de cada um; a forja melhora qualquer arma e cria duas (Lança de Geada, Machado de Chifre); relíquias aumentam a vida. As armas deste modo só valem nele.
 

@@ -7,8 +7,8 @@
 <div id="ui">
   <div id="dark"></div>
   <section id="load" class="scr on"><h1 class="logo"><span>Vínculos</span><span>Além do Tempo</span></h1><p id="loadt">Sculpting fighters</p><div class="bar"><i id="loadb"></i></div></section>
-  <section id="title" class="scr"><div class="cast"><img src="fighters/menu.webp" alt=""></div><div class="tx"><h1 class="logo" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><p class="go"><kbd data-k="confirm"></kbd> Press to start</p><p id="padmsg">Best with a controller.</p><p id="slow" lang="pt-BR" style="max-width:34em;color:#ffb36b"></p></div></section>
-  <section id="menu" class="scr"><div class="cast"><img src="fighters/menu.webp" alt=""></div><h1 class="logo sm" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><nav id="mm"></nav></section>
+  <section id="title" class="scr"><div class="cast"><img vite-ignore src="fighters/menu.webp" alt=""></div><div class="tx"><h1 class="logo" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><p class="go"><kbd data-k="confirm"></kbd> Press to start</p><p id="padmsg">Best with a controller.</p><p id="slow" lang="pt-BR" style="max-width:34em;color:#ffb36b"></p></div></section>
+  <section id="menu" class="scr"><div class="cast"><img vite-ignore src="fighters/menu.webp" alt=""></div><h1 class="logo sm" lang="pt-BR"><span>Vínculos</span><span>Além do Tempo</span></h1><nav id="mm"></nav></section>
   <section id="story" class="scr"><h1>Campaign</h1><div id="chapters"></div><div id="show" aria-live="polite"></div></section>
   <section id="chars" class="scr"><img class="sp l" id="sl" alt=""><img class="sp r" id="sr" alt=""><header><div><h1 id="ch"></h1><p id="cs"></p></div><div class="df"><div class="meter" id="diff" role="group" aria-label="Difficulty"></div><p id="dd"></p></div></header><footer><div class="side"><div id="pl"></div><div class="slots" id="tl"></div></div><div class="mid"><div id="cards"></div><button id="next" class="pri" data-next="1">Continue</button></div><div class="side r"><div id="pr"></div><div class="slots" id="tr"></div></div></footer></section>
   <section id="stage" class="scr"><h1>Choose the stage</h1><div id="stages"></div></section>
@@ -44,8 +44,19 @@
   var next = 10, timer = setInterval(function () {
     if (window.ready) return clearInterval(timer);
     var still = (performance.now() - since) / 1000; if (still < 10) { next = 10; return; }
-    if (still >= next) { next += 15; log(step ? 'PARADO há ' + Math.round(still) + 's em: ' + step : 'O PROGRAMA DO JOGO NÃO INICIOU (' + Math.round(still) + 's). Tente Ctrl+F5 ou desligar extensões.'); }
+    if (still >= next) { next += 15; log(step ? 'PARADO há ' + Math.round(still) + 's em: ' + step : 'O jogo ainda está baixando ou não iniciou (' + Math.round(still) + 's). Se não sair daqui, tente Ctrl+F5 ou desligue extensões.'); }
   }, 1000);
+})();
+</script>
+<script>
+// The first fight's files start coming down while the program below is still arriving (after the loading screen, so as not to hold it back); the game would only ask for them after all of it.
+// Same choice as Game.load(): the hero and the boss of the last visit, or the first of each.
+(function () {
+  var o = {}; try { o = JSON.parse(localStorage.getItem('cronos-opt') || '{}') || {}; } catch (e) { }
+  var pick = function (all, id) { return all.indexOf(id) < 0 ? all[0] : id; };
+  var pre = function (href, as, cors) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (cors) l.crossOrigin = 'anonymous'; l.href = href; document.head.appendChild(l); };
+  [pick(['shinkai', 'thomas', 'mikhail'], o.hero), pick(['cronos', 'omega', 'trovao'], o.boss)].forEach(function (id) { pre('fighters/' + id + '/model.glb', 'fetch', 1); pre('fighters/' + id + '/folds.webp', 'image', 1); });
+  pre('fighters/menu.webp', 'image');
 })();
 </script>
 <script type="module" src="/src/main.js"></script></body></html>

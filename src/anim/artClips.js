@@ -1,4 +1,5 @@
 // Combo finishers, air strikes, new basics, specials and energy poses. Hit times (clip seconds) are listed in HIT and must match combat/arts.js.
+import { airClips, jumpClips } from './airClips.js'; import { SIGNATURE_CLIPS } from './signatureClips.js';
 // The katana and the Messer are drawn here; the other weapons and the empty hands bring their own finishers (weaponClips.js, fistClips.js).
 // What belongs to a hero and not to his weapon is at the end, in OWN.
 import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js'; import { HERO } from './heroPoses.js';
@@ -63,7 +64,7 @@ const sword = (S, P) => {
 /** the hero's own moves, whatever he carries: the free hand and the body do most of the work */
 const OWN = {
   shinkai(S, P, rest, mv) {
-    const c = (k, o) => clip(S, k, o), step = z => ({ RF: [-.11, 0, z, -4, 0], LF: [.13, 0, z - .56, 16, 34] }), steel = mv === 'katana' || mv === 'rapier', low = sample(P.skill, .02);
+    const c = (k, o) => clip(S, k, o), step = z => ({ RF: [-.11, 0, z, -4, 0], LF: [.13, 0, z - .56, 16, 34] }), steel = mv === 'katana' || mv === 'rapier', low = sample(P.skill || P.heavy, .02);
     const own = {
       mantle: c([K(0, { ...rest, L: [.28, .98, .28], hr: [14, 0, 0], s: [22, 0, 0], hd: [12, 0, 0], h: [0, .68, 0], LF: [.22, 0, .12, 18, 0], RF: [-.22, 0, -.12, -24, 0] }), K(.22, { h: [0, .62, 0] }), K(.3, { ...(mv === 'drill' ? {} : { R: [-.52, 1.12, .06], w: [-.6, -.5, .6] }), L: [.54, 1.16, .04], hr: [-4, 0, 0], s: [-10, 0, 0], hd: [-10, 0, 0], h: [0, .84, 0] }, 'snap'), K(.5, {}), K(.72, { ...S })], { blend: .07 }),
       drawn: c([K(0, low), K(.5, { h: [low.h[0], low.h[1] - .05, low.h[2]] }), K(3, {})], { blend: .1 }),
@@ -120,10 +121,10 @@ export function artClips(mv, S, P, who) {
   const shove = S.arm ? { two: 1, grip: .20, R: [-.20, 1.34, .52], w: [.88, .44, .14], e: [0, .3, .95] } : { R: [-.15, 1.34, .66], L: [.15, 1.34, .66], fR: .1, fL: .1 }, brace = B.blast.limb ? { ...S, ...shove, hr: [16, 0, 0], s: [16, 0, 0], h: [0, .70, .26], LF: [.15, 0, .52, 6, 0], RF: [-.18, 0, -.36, -44, 38] } : sample(B.blast, .43);
   return {
     ...own, ...OWN[who]?.(S, P, rest, mv),
+    ...SIGNATURE_CLIPS[who]?.(S, B, rest, mv, chain),
     run: chain(P, S, [[RUN[mv] || 'l3', .2, .2]], .5), dodgeAtk: chain(P, S, [['l2', .13, .13]], .42),
     storm: chain(P, S, [['l1', .22, .22], ['l2', .36, .1], ['l3', .5, .1], ['l2', .64, .1], ['l1', .78, .1], ['l4', 1.1, .26]], .6),
-    air1: chain(P, S, [['l1', .13, .13, AIR]], .4, AIR), air2: chain(P, S, [['l2', .13, .13, AIR2]], .4, AIR), air3: chain(P, S, [['l3', .14, .14, AIR]], .4, AIR), air4: chain(P, S, [['l2', .13, .13, AIR2]], .4, AIR),
-    airSlam: chain(P, S, [['l4', .26, .26, { ...AIR, y: 0 }]], .5, AIR), chase: chain(P, S, [['l3', .12, .12]], .42),
+    ...airClips(mv, S), ...jumpClips(S, restOf(mv, S)), chase: chain(P, S, [['l3', .12, .12]], .42),
     // the free hand takes him by the collar, the hips throw him
     grab: c([K(0, { ...rest, h: [0, .78, -.04], hr: [2, 24, 0], s: [4, 14, 0], L: [.36, 1.16, .04], fL: 0, Lg: [-.2, .9, .3] }), K(.12, { L: [.38, 1.16, -.02] }), K(.2, { L: [.08, 1.34, .68], hr: [8, -18, 0], s: [8, -14, 0], h: [0, .78, .22], LF: [.13, 0, .5, 4, 0], RF: [-.18, 0, -.2, -40, 30], fL: .3 }, 'snap'), K(.42, { fL: 1 }), K(.74, { ...S })], { blend: .05 }),
     toss: c([K(0, { ...rest, h: [0, .74, .16], hr: [6, -26, 0], s: [8, -20, 0], L: [.06, 1.3, .56], fL: 1, LF: [.14, 0, .44, 4, 0], RF: [-.18, 0, -.24, -40, 30] }), K(.2, { L: [.1, 1.22, .46], hr: [8, -44, 0], s: [10, -24, 0], h: [0, .68, .1] }), K(.34, { L: [.62, 1.3, .3], hr: [2, 36, 0], s: [2, 26, 0], h: [0, .8, .14], fL: 0 }, 'snap'), K(.56, {}), K(.86, { ...S })], { blend: .06 }),

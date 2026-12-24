@@ -32,6 +32,12 @@ export class Soft {
     }
     for (let i = 0; i < n; i++) { const k = i * 3, r = C.reach * S[i], x = p[k] - T[k], y = p[k + 1] - T[k + 1], z = p[k + 2] - T[k + 2], d = Math.hypot(x, y, z); if (d > r) { const f = r / (d || 1); p[k] = T[k] + x * f; p[k + 1] = T[k + 1] + y * f; p[k + 2] = T[k + 2] + z * f; } if (p[k + 1] < .02 && !this.rig.adrift) p[k + 1] = .02; }
   }
+  /** the net never tears: no thread past its limit, no point past its reach from where the body holds it */
+  leash() {
+    const { n, S, T, p, o, links, len } = this, C = TUNE.cloth;
+    for (let it = 0; it < 4; it++) for (let q = 0, l = 0; q < links.length; q += 2, l++) { const a = links[q], b = links[q + 1], wa = S[a] < .02 ? 0 : 1, wb = S[b] < .02 ? 0 : 1; if (!(wa + wb)) continue; const i = a * 3, j = b * 3, x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2], d = Math.hypot(x, y, z), max = len[l] * C.stretch; if (d <= max) continue; const f = (d - max) / d / (wa + wb); if (wa) { p[i] += x * f; p[i + 1] += y * f; p[i + 2] += z * f; } if (wb) { p[j] -= x * f; p[j + 1] -= y * f; p[j + 2] -= z * f; } }
+    for (let i = 0; i < n; i++) { if (S[i] < .02) continue; const k = i * 3, r = C.reach * S[i] * this.rig.scale, x = p[k] - T[k], y = p[k + 1] - T[k + 1], z = p[k + 2] - T[k + 2], d = Math.hypot(x, y, z); if (d <= r) continue; const f = (d - r) / d; p[k] -= x * f; p[k + 1] -= y * f; p[k + 2] -= z * f; o[k] -= x * f * .7; o[k + 1] -= y * f * .7; o[k + 2] -= z * f * .7; }
+  }
   reset() { this.last = null; }
   update(dt) {
     const { n, T, p, o, rig, links, len, caps, nb, data } = this; this.target(); const pos = rig.pos, yaw = rig.yaw || 0;
@@ -41,6 +47,7 @@ export class Soft {
     for (let q = 0, l = 0; q < links.length; q += 2, l++) { const i = links[q] * 3, j = links[q + 1] * 3; len[l] = Math.hypot(T[j] - T[i], T[j + 1] - T[i + 1], T[j + 2] - T[i + 2]); }
     for (const c of caps) { const a = rig.bones[c.a].matrixWorld.elements, b = rig.bones[c.b].matrixWorld.elements; for (let q = 0; q < 3; q++) { c.A[q] = a[12 + q]; c.B[q] = b[12 + q] - a[12 + q]; } c.l2 = c.B[0] ** 2 + c.B[1] ** 2 + c.B[2] ** 2 || 1e-6; }
     this.acc = Math.min(this.acc + dt, .05); const h = 1 / 60; while (this.acc >= h) { this.step(h); this.acc -= h; }
+    this.leash();
     // offset of every point, and how its surface tilted, for the shader
     for (let i = 0; i < n; i++) { const k = i * 3, d = i * 4, e = (n + i) * 4, fix = this.S[i] < .02, l = nb[i]; for (let q = 0; q < 3; q++) data[d + q] = fix ? 0 : p[k + q] - T[k + q]; let ax = 0, ay = 0, az = 0; if (!fix && l.length > 1) { for (const j of l) { const m = j * 3; for (let q = 0; q < 1; q++) { const tx = T[m] - T[k], ty = T[m + 1] - T[k + 1], tz = T[m + 2] - T[k + 2], ox = (p[m] - T[m]) - (p[k] - T[k]), oy = (p[m + 1] - T[m + 1]) - (p[k + 1] - T[k + 1]), oz = (p[m + 2] - T[m + 2]) - (p[k + 2] - T[k + 2]), L = tx * tx + ty * ty + tz * tz || 1; ax += (ty * oz - tz * oy) / L; ay += (tz * ox - tx * oz) / L; az += (tx * oy - ty * ox) / L; } } const f = 1.6 / l.length; ax *= f; ay *= f; az *= f; } data[e] = ax; data[e + 1] = ay; data[e + 2] = az; }
     this.tex.needsUpdate = true;

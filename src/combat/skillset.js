@@ -4,7 +4,7 @@
 //   once: one use per fight   cool: seconds until it can be used again
 //   sick: stages of Doença it adds to the user   time + clip, at, end: a buff   dist, gone...: a step   art: a blow, same format as arts.js   ray: a ray he aims himself, see ray.js
 import { V, yawDir, rand, clamp, turnTo } from '../core/math.js';
-import { lights } from '../vfx/vfx.js';
+import { lights } from '../vfx/vfx.js'; import { SIGNATURE } from './signature.js';
 export const SICK = { a: '#ff5a4a', b: '#7a0f38', hot: '#ffe3d2', style: 3 }, ICE = { a: '#8fe6ff', b: '#2a6cff', hot: '#f4fdff', style: 4 };
 /** what an awakening turns the hero into. slots: skills that take the place of the first ones equipped while it lasts */
 export const FORMS = {
@@ -60,6 +60,7 @@ const cyclone = (P, g, B, f) => {
 };
 
 export const SKILLS = {
+  ...SIGNATURE,
   // ---- Shinkai ----
   // a blade of blue lightning takes the place of his steel; without a blade it runs over drill or fists. dmg, post: multipliers; reach: extra metres
   indra: { name: 'Lâmina de Indra', icon: 'indra', cost: 40, time: 16, clip: 'conjure', at: .36, end: .62, dmg: 1.25, post: 1.2, reach: .4, bolt: 24, rest: .5, note: 'Lightning blade, or lightning on drill and fists: more damage and reach, and every heavy blow calls a bolt from the sky' },

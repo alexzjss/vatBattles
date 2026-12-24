@@ -62,7 +62,7 @@ export const fbm = (x, y, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; 
 const ridge = (x, y) => { let s = 0, a = .5; for (let i = 0; i < 4; i++) { s += a * (1 - Math.abs(vn(x, y) * 2 - 1)); x = x * 2.1 + 5.3; y = y * 2.1 + 3.7; a *= .5; } return s; };
 /** the nearest point of the roads: how far, how high it lies there, how wide */
 export function road(x, z) {
-  let d = 1e9, h = 0, w = 0; for (const R of ROADS) for (let i = 1; i < R.p.length; i++) { const [ax, az, ah] = R.p[i - 1], [bx, bz, bh] = R.p[i], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), q = Math.hypot(x - ax - ex * t, z - az - ez * t); if (q < d) { d = q; h = lerp(ah, bh, t); w = R.w; } } return { d, h, w };
+  let d = 1e9, h = 0, w = 0; for (const R of ROADS) for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], ax = a[0], az = a[1], ah = a[2], bx = b[0], bz = b[1], bh = b[2]; if (x < Math.min(ax, bx) - d || x > Math.max(ax, bx) + d || z < Math.min(az, bz) - d || z > Math.max(az, bz) + d) continue; /* no nearer than what is already found */ const ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), q = Math.hypot(x - ax - ex * t, z - az - ez * t); if (q < d) { d = q; h = lerp(ah, bh, t); w = R.w; } } return { d, h, w };
 }
 /** where the southern cliffs begin at x: past it there is only mist */
 export const cliff = x => 322 + 20 * Math.sin(x * .013 + 1) + 16 * (vn(x * .02, 3) - .5) * 2;

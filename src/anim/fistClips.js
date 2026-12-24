@@ -38,26 +38,36 @@ const shelf = G => {
     blade: { limb: 'haR', load: { ...g, R: [.18, 1.04, .22], fR: .05, Rg: [.3, .9, .3], L: [.28, 1.08, .08], hr: [8, 34, 0], s: [12, 22, 0], h: [0, .68, -.08], ...right(.22) }, hit: { R: [-.12, 1.28, .70], Rg: [.4, .9, 0], hr: [6, 2, 0], s: [6, -4, 0], h: [0, .73, .24], ...right(.54), L: [.32, 1.02, 0] }, follow: { R: [-.54, 1.34, .30], hr: [2, -34, 0], s: [2, -28, 0] } },
   };
 };
-const from = (f, load) => ({ ...f, load: { ...f.load, ...load } }), hop = (f, o = {}) => ({ ...f, hit: { ...f.hit, h: [0, .78, -.08], LF: [.14, .08, .12, 8, -14], RF: [-.17, 0, -.40, -44, 26], ...o }, settle: { LF: [.14, 0, .08, 8, 0], h: [0, .74, -.10] } });
+const from = (f, load) => ({ ...f, load: { ...f.load, ...load } }), more = (f, o) => { const r = { ...f }; for (const k in o) r[k] = { ...f[k], ...o[k] }; return r; }, hop = (f, o = {}) => ({ ...f, hit: { ...f.hit, h: [0, .78, -.08], LF: [.14, .08, .12, 8, -14], RF: [-.17, 0, -.40, -44, 26], ...o }, settle: { LF: [.14, 0, .08, 8, 0], h: [0, .74, -.10] } });
+
+// The heavy blow is the same technique thrown with everything: wound up where it can be read (and held, while charging), and carried on past the man
+const WIND = {
+  // karate: coiled low over the back leg, then the whole turn and the heel
+  spin: { load: { h: [0, .64, -.10], hr: [12, -72, 0], s: [18, -34, 0], hd: [-10, 60, 0], R: [-.42, 1.02, -.18], L: [-.04, 1.24, .40], RF: [-.24, 0, -.46, -72, 0], LF: [.16, 0, .26, 4, 0] }, hit: { h: [.05, .90, .24], RF: [.02, 1.40, 1.04, 74, 30] }, follow: { h: [.02, .80, .22], RF: [.34, .80, .72, 96, 30] } },
+  // brawl: the fist taken far behind the ear, the other hand measuring him, then all of him falls on it
+  overhand: { load: { h: [0, .84, -.18], hr: [-6, -68, 0], s: [-12, -38, 0], hd: [0, 56, 0], R: [-.48, 1.64, -.32], L: [.10, 1.36, .64], fL: .3, RF: [-.22, 0, -.46, -64, 0], LF: [.14, 0, .18, 4, 0] }, hit: { h: [0, .70, .34], s: [24, 30, 0] }, follow: { R: [.24, .72, .66], L: [.40, 1.02, -.26], hr: [26, 46, 0], s: [36, 36, 0], hd: [-22, -30, 0], h: [0, .54, .36] } },
+  // sambo: the hips wound back with the right arm cocked wide; the arm sweeps down against the shin going round
+  round: { load: { h: [0, .70, -.12], hr: [8, -52, -4], s: [14, -30, 4], hd: [-8, 42, 0], R: [-.52, 1.46, -.14], L: [.04, 1.42, .44], RF: [-.30, 0, -.48, -64, 24] }, hit: { R: [-.52, .92, -.28], h: [.05, .90, .22] }, follow: { R: [-.46, .84, -.34], hr: [-4, 94, -26], RF: [.38, .84, .66, 100, 40] } },
+};
 
 /** Shinkai: karate. Long low stance, one hand far in front, the fist waiting at the hip; fast, and the legs do half the work. */
 export const KARATE = st({ h: [0, .77, -.02], hr: [2, -34, 0], s: [2, -8, 0], R: [-.24, 1.12, .14], Rg: [-.4, .9, 0], L: [.09, 1.16, .52], fL: .12, Lg: [-.3, .95, 0], RF: [-.18, 0, -.36, -52, 0], LF: [.14, 0, .32, 6, 0] });
 export const karate = S => {
-  const B = shelf({ R: S.R, L: [.16, 1.24, .34], fL: .3 }), F = { l1: B.jab, l2: B.gyaku, l3: B.front, l4: B.round, heavy: B.spin, brk: B.elbow, launch: B.frontHigh, sweep: B.low, blast: B.side, retreat: hop(B.jab), skill: B.blade };
+  const B = shelf({ R: S.R, L: [.16, 1.24, .34], fL: .3 }), F = { l1: B.jab, l2: B.gyaku, l3: B.front, l4: B.round, heavy: more(B.spin, WIND.spin), brk: B.elbow, launch: B.frontHigh, sweep: B.low, blast: B.side, retreat: hop(B.jab), skill: B.blade };
   F.riposte = [B.gyaku, B.round]; F.exec = [B.gyaku, B.round, from(B.hammer, {})];
   F.parry = [{ R: [-.10, 1.36, .34], Rg: [.4, .2, -.9], fR: 1, L: [.26, 1.08, .06], hr: [0, -4, 0], s: [0, 4, 0], h: [0, .78, -.04] }, { R: [.0, 1.56, .36], Rp: [-1, -.3, .3] }, { R: [-.38, 1.40, .34], hr: [0, -30, 0], s: [0, -16, 0], h: [0, .77, -.10], ...left(.20) }, 'haR']; return build(S, F);
 };
 /** Thomas: a brawl. Head down, shoulders up, no art in it: ribs, elbows, knees, forehead. */
 export const BRAWL = st({ h: [0, .77, 0], hr: [8, -20, 0], s: [18, -4, 0], hd: [-10, 0, 0], R: [-.19, 1.17, .34], L: [.17, 1.17, .42], RF: [-.22, 0, -.24, -42, 8], LF: [.18, 0, .22, 10, 0] });
 export const brawl = S => {
-  const B = shelf({ R: [-.10, 1.18, .36], L: [.14, 1.18, .34] }), F = { l1: B.hookLow, l2: B.elbow, l3: B.knee, l4: B.hammer, heavy: B.overhand, brk: B.head, launch: B.upper, sweep: B.low, blast: B.ram, retreat: hop(B.hook), };
+  const B = shelf({ R: [-.10, 1.18, .36], L: [.14, 1.18, .34] }), F = { l1: B.hookLow, l2: B.elbow, l3: B.knee, l4: B.hammer, heavy: more(B.overhand, WIND.overhand), brk: B.head, launch: B.upper, sweep: B.low, blast: B.ram, retreat: hop(B.hook), };
   F.riposte = [B.elbow, B.hammer]; F.exec = [B.hookLow, B.knee, B.hammer];
   F.parry = [{ R: [-.10, 1.40, .26], L: [.11, 1.38, .28], Rg: [.8, .3, -.4], Lg: [-.8, .3, -.4], hr: [6, 0, 0], s: [16, 0, 0], hd: [-4, 0, 0], h: [0, .74, -.04] }, { R: [-.09, 1.48, .34], L: [.10, 1.46, .36] }, { R: [-.42, 1.36, .36], L: [.42, 1.34, .36], hr: [-2, 0, 0], s: [2, 0, 0], h: [0, .78, -.08], ...left(.20) }, 'haR']; return build(S, F);
 };
 /** Mikhail: sambo and the ring. Hands high, a long left, the right thrown over the top, and a grip that ends on the floor. */
 export const SAMBO = st({ h: [0, .81, -.02], hr: [4, -30, 0], s: [8, -6, 0], hd: [-4, 0, 0], R: [-.17, 1.26, .30], L: [.13, 1.29, .44], RF: [-.18, 0, -.30, -46, 12], LF: [.14, 0, .24, 6, 0] });
 export const sambo = S => {
-  const B = shelf({ R: [-.10, 1.25, .34], L: [.14, 1.25, .32] }), F = { l1: B.jab, l2: B.cross, l3: B.hook, l4: B.overhand, heavy: B.round, brk: B.elbow, launch: B.upper, sweep: B.low, blast: B.front, retreat: hop(B.hook), skill: B.blade };
+  const B = shelf({ R: [-.10, 1.25, .34], L: [.14, 1.25, .32] }), F = { l1: B.jab, l2: B.cross, l3: B.hook, l4: B.overhand, heavy: more(B.round, WIND.round), brk: B.elbow, launch: B.upper, sweep: B.low, blast: B.front, retreat: hop(B.hook), skill: B.blade };
   F.riposte = [B.cross, B.hook]; F.exec = [B.cross, B.hook, B.hammer];
   F.parry = [{ R: S.R, L: [.16, 1.36, .36], Lg: [-.2, .9, .4], fL: 0, hr: [2, -20, 0], s: [4, 0, 0], h: [0, .80, -.04] }, { L: [-.06, 1.42, .44], fL: 0, hr: [2, -34, 0] }, { L: [.30, 1.30, .46], fL: 0, hr: [0, -10, 0], s: [2, 10, 0], h: [0, .79, -.10], ...left(.18) }, 'haL']; return build(S, F);
 };

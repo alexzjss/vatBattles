@@ -7,7 +7,7 @@ import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HERO
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
 export class Field {
   constructor(g, leg) {
-    setRoam(true); this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenC = 0; this.seenP = 0; this.pace = 1;
+    setRoam(true); this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenP = 0; this.pace = 1;
   }
   // ---- small things ----
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -22,6 +22,7 @@ export class Field {
   get party() { return Object.values(this.mates); }
   get standing() { return this.party.filter(a => a.up && !a.exile && !a.gone); }
   get targets() { return []; }
+  get lockable() { return false; }
   /** the health of a partner, for his portrait */
   mate(id) { const a = this.mates[id]; return a ? { k: clamp(a.hp / a.maxHp), off: !a.up || !!a.held ? 1 : 0 } : null; }
   /** the numbers of everybody are asked for again: after the forge, the tree, a relic */
@@ -31,9 +32,9 @@ export class Field {
   /** the assist buttons (duel.js asks): the player becomes that partner */
   call(i) { const id = this.g.duel.partners[i]; if (id) this.want = [id, .5]; return true; }
   swap(id, forced) {
-    const g = this.g, P = g.player, a = this.mates[id]; if (!a) return false; const no = t => { this.tell(t, '#d9cfc4'); g.audio.ui(2); return false; };
+    const g = this.g, P = g.player, a = this.mates[id]; if (!a) return false; if (a.afoot) { a.gone = a.afoot = false; a.beside(); } const no = t => { this.tell(t, '#d9cfc4'); g.audio.ui(2); return false; };
     if (!a.up) return no(`${HEROES[id].name} is down`); if (a.held) return no(`${HEROES[id].name} cannot get out`); if (!forced && this.coolS > 0) return false; if (!forced && (DEEP.has(P.st) || P.alt > 1.2 || g.duel.u || g.duel.c || g.duel.r || g.last.on)) return null; if (g.boss.st === 'held') return null;
-    g.duel.shut(); g.duel.p?.end(); g.duel.p = null; const oid = P.id, T = this.A.tr, h0 = T.h, away = a.exile, fell = P.hp <= 0 || P.st === 'dead', o = { pos: P.pos.clone(), yaw: P.yaw, alt: P.alt, hp: fell ? 0 : P.hp, energy: P.energy, cools: P.cools, slot: a.slot, exile: away ? 1 : null }, stats = P.stats, st = P.stamina; a.leave(); delete this.mates[id]; const to = { p: a.pos.clone(), yaw: a.yaw, hp: a.hp, en: a.energy, cools: a.cools, alt: a.alt };
+    P.dismount?.(); g.duel.shut(); g.duel.p?.end(); g.duel.p = null; const oid = P.id, T = this.A.tr, h0 = T.h, away = a.exile, fell = P.hp <= 0 || P.st === 'dead', o = { pos: P.pos.clone(), yaw: P.yaw, alt: P.alt, hp: fell ? 0 : P.hp, energy: P.energy, cools: P.cools, slot: a.slot, exile: away ? 1 : null }, stats = P.stats, st = P.stamina; a.leave(); delete this.mates[id]; const to = { p: a.pos.clone(), yaw: a.yaw, hp: a.hp, en: a.energy, cools: a.cools, alt: a.alt };
     g.mkPlayer(id, g.figs[id]); const N = g.player; N.stats = stats; N.pos.copy(to.p); N.yaw = to.yaw; N.alt = to.alt; N.hp = N.hpGhost = Math.min(N.maxHp, to.hp); N.energy = to.en; N.cools = to.cools; N.stamina = Math.max(st, 60); N.inv = .5; if (g.cine) N.vel.set(0, 0, 0); this.mates[oid] = new Ally(this, oid, o); this.S.lead = id;
     if (this.A.track) { T.reset(); T.was = N.pos.clone(); T.h = T.height(N.pos.x, N.pos.z); T.peak = T.h; T.safe = N.pos.clone(); const d = h0 - T.h; if (away) this.cut(); else { g.camPos.y += d; g.camLook.y += d; } } this.coolS = .35; g.input.flush(); g.hud.hero(id); g.hud.cutin(id, HEROES[id].name, 1); g.fx.ring(N.pal.a, N.pos, .3, 3, .4); g.fx.sparks(N.at(1), N.pal.a, 14, 7); g.audio.tone(420, 840, .14, .18, 'triangle'); g.audio.tone(840, 1260, .2, .10, 'sine', { at: .06, wet: .5 });
     if (this.fighting && knows(id, 'entrance') && this.t > (this.entT || 0)) { this.entT = this.t + 9; g.fx.ring(N.pal.a, N.pos, .5, 6, .35, { w: .25 }); g.fx.dustRing(N.pos, 3); g.audio.boom(.7); g.shake(.4); for (const B of this.targets) if (B.sq && near(B.pos, N.pos) < 5) { B.damage(45 * N.H.attr.power, 14, { heavy: 1 }); if (!B.doomed) B.react('blast', B.pos.clone().sub(N.pos).setY(0).normalize(), { force: 1, speed: 14 }); } }
@@ -56,7 +57,7 @@ export class Field {
     const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('The flask is empty. Rest at a camp', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Nobody is hurt', '#d9cfc4');
     S.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
   }
-  extras() { return [{ label: 'Map', go: () => this.panel.open('map') }, { label: 'Pack and notes', go: () => this.panel.open('pack') }, { label: 'Begin again', go: () => this.panel.open('again') }]; }
+  extras() { return [{ label: 'Map', icon: 'map', go: () => this.panel.open('map') }, { label: 'Pack and notes', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Begin again', icon: 'restart', go: () => this.panel.open('again') }]; }
   // ---- the loop ----
   get staged() { return this.shotT > 0 || !!this.holdCam || !this.g.lock && !this.g.over && this.g.player.st !== 'aim' && this.g.player.st !== 'beam' && !this.g.duel.u; }
   tick(dt) {
@@ -65,10 +66,13 @@ export class Field {
     if (this.shotT > 0 && (this.shotT -= dt) <= 0) { this.shotT = 0; g.cine = false; g.hud.cine(false); g.input.flush(); const e = this.shotE; this.shotE = null; e?.(); if (g.task !== this) return false; }
     if (this.want) { const r = g.cine ? null : this.swap(this.want[0]); if (r !== null || (this.want[1] -= dt) <= 0) this.want = null; }
     if (this.fallT > 0 && (this.fallT -= dt) <= 0) { const a = this.party.filter(a => a.up && !a.held && !a.exile).sort((x, y) => y.hp - x.hp)[0] || this.party.find(a => a.up && !a.held); if (a) this.swap(a.id, 1); else this.wipe(); if (g.task !== this) return false; }
+    // in the saddle or on the wind the others are left to their own roads; they are at his side again when he lands
+    const away = this.g.player.st === 'ride' || this.g.player.st === 'glide'; for (const a of this.party) if (away && !a.gone && a.up && !a.held && !a.exile) a.gone = a.afoot = true; else if (!away && a.afoot) { a.gone = a.afoot = false; a.beside(); }
     for (const a of this.party) if (!a.gone) a.step(dt);
+    if (g.lock && !this.lockable) g.lock = false; this.horses?.step(dt);
     // what the tree gives in a fight
     const N = g.player; if (N.stats.perfect > this.seenP) { this.seenP = N.stats.perfect; if (knows(N.id, 'thunder')) for (const B of this.targets) if (near(B.pos, N.pos) < 7) { g.fx.bolt(B.pos.clone().setY(9), B.pos.clone().setY(B.lift || 0), '#8fd0ff', .1, .24, 1); B.damage(34 * N.H.attr.power, 6, { quiet: 1 }); g.audio.zap(.6); } } else this.seenP = N.stats.perfect;
-    const c = g.combo.n; if (c > this.seenC && N.kit?.weapon === 'osso') N.hp = Math.min(N.maxHp, N.hp + N.maxHp * .008 * (c - this.seenC)); this.seenC = c; return true;
+    return true;
   }
   /** souls, materials, and what his nodes give when an enemy goes down */
   reap(B) {
@@ -81,7 +85,7 @@ export class Field {
   cam() {
     const g = this.g, P = g.player, I = g.input, dt = g.rdt; if (this.shotT > 0) return { kp: 5, fov: 50, ...this.shotF(this.t - this.shot0) }; if (this.holdCam) return this.holdCam;
     const free = Math.hypot(I.look.x, I.look.y) > .05, v = Math.hypot(P.vel.x, P.vel.z), O = this.orb; if (free) { this.camYaw -= I.look.x * 2.8 * dt; O[1] = clamp(O[1] + I.look.y * 1.8 * dt, -.55, .9); this.freeT = 1.6; } else if ((this.freeT = (this.freeT || 0) - dt) < 0 && v > 1.5 && Math.abs(wrap(P.yaw - this.camYaw)) < 2.3) this.camYaw += wrap(P.yaw - this.camYaw) * Math.min(1, dt * .9);
-    g.camYaw = this.camYaw; const f = yawDir(this.camYaw), D = 5.2, T = this.A.tr, sl = this.A.track ? clamp((T.height(P.pos.x + f.x * 5, P.pos.z + f.z * 5) - T.h) / 5, -.55, .55) : 0; this.sl = damp(this.sl || 0, sl, 2.5, dt); const pos = P.pos.clone().addScaledVector(f, -D * Math.cos(O[1] * .8)); pos.y = 2.35 + P.alt + O[1] * 4 - this.sl * 2.2; const look = P.pos.clone().addScaledVector(f, 5).setY(1.55 + P.alt - O[1] * 4.4 + this.sl * 3.2); return { pos, look, fov: 58, kp: 9 };
+    g.camYaw = this.camYaw; const f = yawDir(this.camYaw), far = P.st === 'ride' ? 1.6 : P.st === 'glide' ? 2 : 0; this.far_ = damp(this.far_ || 0, far, 3, dt); this.A.heroAlt = P.alt; const D = 5.2 + this.far_, T = this.A.tr, sl = this.A.track ? clamp((T.height(P.pos.x + f.x * 5, P.pos.z + f.z * 5) - T.h) / 5, -.55, .55) : 0; this.sl = damp(this.sl || 0, sl, 2.5, dt); const pos = P.pos.clone().addScaledVector(f, -D * Math.cos(O[1] * .8)); pos.y = 2.35 + P.alt + O[1] * 4 - this.sl * 2.2 + this.far_ * .45; const look = P.pos.clone().addScaledVector(f, 5).setY(1.55 + P.alt - O[1] * 4.4 + this.sl * 3.2); return { pos, look, fov: 58 + this.far_ * 4, kp: P.st === 'glide' || P.st === 'ride' ? 14 : 9 };
   }
   sweep(P, dmg, post, heavy, range) { }
   render(dt) { for (const a of this.party) a.render(dt); this.panel.hud(dt); }

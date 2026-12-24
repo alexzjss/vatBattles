@@ -6,8 +6,8 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
-export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
+export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
@@ -20,14 +20,21 @@ export const Techniques = {
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
   stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
-  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'fallAir'); this.valt = 9.2; this.alt = .02; this.g.fx.dustRing(p, .9); this.g.audio.noise(.1, .1, 600, 1400, { Q: 1 }); },
+  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'jumpCoil'); this.falling = false; this.valt = 0; this.coil = TUNE.jump.coil; this.g.fx.dustRing(p, .6); },
+  /** the legs let go */
+  liftoff() { const p = this.pos.clone().setY(this.alt); this.coil = 0; this.an.play(this.clips.jumpUp); this.valt = TUNE.jump.up; this.alt = .02; this.g.fx.dustRing(p, 1.2); this.g.fx.puff(p, '#c9bdb4', 3, .7, 2, .3); this.g.audio.noise(.14, .2, 500, 1600, { Q: 1 }); },
+  /** feet on the floor again: the longer the fall, the more it costs him */
+  touch(speed) { const g = this.g, L = TUNE.land, k = clamp((speed - L.soft) / (L.hard - L.soft), .2, 1); this.an.land(k); this.vel.multiplyScalar(1 - L.slow * k); this.heavyT = L.drag * k; g.fx.dustRing(this.pos, 1.3 + k * 1.4); g.fx.puff(this.pos, '#c9bdb4', 3 + Math.round(k * 6), .8 + k * .4, 2 + k * 1.5, .3); g.audio.land(k); g.thud(L.sag * k); g.shake(.1 + k * .28); g.input.rumble(.2 + k * .5, .2, 60 + k * 120); },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
     if (LOCKED.has(st)) return false; if (st === 'air') return this.airKeys(I);
+    // in the saddle or on the wind only these: get down, jump, let go
+    if (st === 'ride') return this.rideKeys(I);
+    if (st === 'glide') { if (this.fly.t > .3 && (I.buffered('jump') || I.buffered('dodge', .1) && I.device === 'kb')) { I.consume('jump'); I.consume('dodge'); this.glideEnd(false); return true; } return false; }
     for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
-    const spent = (st === 'heavy' && this.fired >= 1) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
+    const spent = (st === 'heavy' && this.fired >= 1 && !this.whiffed) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
     const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06, cast: 1, passo: t < SKILLS[this.step_]?.next }[st];
     // defence cuts offence at almost any time: that is what keeps it responsive. After a heavy blow it costs a little aura.
     const defOk = !busy || st === 'attack' || (st === 'heavy' && t < .3) || (st === 'parry' && t > .12) || (st === 'dodge' && this.el === 'Wind' && this.airSteps < 2 && t > .2) || (st === 'art' && !A.special && t < A.hits[0]?.t * .55);
@@ -87,7 +94,7 @@ export const Techniques = {
   },
 
   // ---- grab and throw ----
-  seize() { const g = this.g, B = g.boss, d = this.pos.distanceTo(B.pos) - B.girth; if (d > R.grab.range || !B.hittable) return; if (!B.movable || (B.st === 'attack' && !B.open) || B.airborne) { g.hud.call('He breaks free', '#ff9b8a', 1); g.audio.guard(); g.fx.sparks(this.chest(), '#ffcf8a', 14, 8); this.set('hurt', 'hurt'); this.vel.copy(this.toBoss()).multiplyScalar(-9); this.fig.u.uFace.value = 2; return; } B.seize('held', 'held'); if (this.art.grab === 'suplex') { this.up = 0; this.rolls = 0; this.set('suplex', 'suplex'); } else this.set('toss', 'toss'); this.tossed = 0; g.audio.guard(); g.hitstop(.07); g.shake(.15); },
+  seize() { const g = this.g, B = g.boss, d = this.pos.distanceTo(B.pos) - B.girth; if (d > R.grab.range || !B.hittable) return; if (!B.movable || (B.st === 'attack' && !B.open) || B.airborne) { g.hud.call('He breaks free', '#ff9b8a', 1); g.audio.guard(); g.fx.sparks(this.chest(), '#ffcf8a', 14, 8); this.set('hurt', 'hurt'); this.vel.copy(this.toBoss()).multiplyScalar(-9); this.fig.u.uFace.value = 2; return; } B.seize('held', 'held'); if (this.art.grab === 'melt') this.startMelt(); else if (this.art.grab === 'suplex') { this.up = 0; this.rolls = 0; this.set('suplex', 'suplex'); } else this.set('toss', 'toss'); this.tossed = 0; g.audio.guard(); g.hitstop(.07); g.shake(.15); },
   tossStep(dt, t) { const g = this.g, B = g.boss; this.vel.multiplyScalar(Math.exp(-14 * dt)); if (!this.tossed) { const want = this.wish.lengthSq() > .1 ? this.wish.clone().normalize() : yawDir(this.yaw), y = Math.atan2(want.x, want.z); this.yaw = turnTo(this.yaw, y, 7 * dt); const f = yawDir(this.yaw); B.pos.copy(this.pos).addScaledVector(f, .92 + t * .3); B.yaw = this.yaw + Math.PI; B.alt = Math.min(.12, t); if (t >= .32) { this.tossed = 1; const w = g.ruins?.aim(this.pos, f) || f; this.strike(46 * this.power * (this.H.toss || 1), 10, { heavy: 1, range: 4, hs: .08 }); if (B.st === 'held') { B.st = 'idle'; if (B.react('throw', w, { force: 1, speed: 25 })) g.duel.open(0); } g.audio.punch(); g.impact(.4, this.pal.hot); g.fx.speedLines(this.chest(), w, this.pal.a, 14); } } if (t > .8) this.toMove(); },
 
   // ---- air ----
@@ -159,6 +166,6 @@ export const Techniques = {
   artTimers(dt) {
     const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
-    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.alt <= 0) { this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
+    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { const J = TUNE.jump; this.valt = Math.max(-J.cap, (this.valt || 0) - ((this.valt || 0) > 0 ? J.rise : J.fall) * dt); this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.touch(-this.valt); this.valt = 0; } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
 };

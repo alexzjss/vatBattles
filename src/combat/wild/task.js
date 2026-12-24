@@ -4,15 +4,22 @@
 //   guard()             wakes and puts away the enemies near the heroes      dusk(), sky()   night and weather
 // Story, in no fixed order: the farm (graves, tunnel, barn, fire, the Hollow, Satã), the castle (three works, a lift with no power), the buried town (four fires), the walled city (one is taken, two are thrown away, Mamon). The gate of the tree stays shut.
 import { CITY_LOCKED } from '../../world/wild/walled.js';
-import { V, clamp, lerp, rand, pick, smooth, yawDir, TAU } from '../../core/math.js'; import { INFINITY } from '../../world/wild/infinity.js'; import { HEROES } from '../tuning.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { SPOTS, CRYPT, PLAIN, HOLLOW_AT } from '../../world/wild/wild.js'; import { region, NAMES, PLACE } from '../../world/wild/land.js'; import { Field, near, GOLD, PALE } from './field.js'; import { Pack, KINDS } from './foes.js'; import { LOOT, GROUPS, NOTES, REGION } from './data.js'; import { save, TEAM } from './save.js'; import { MATS } from './progress.js'; import { ITEMS } from '../gear.js'; import { BOSSES } from '../bosses.js';
+import { V, clamp, lerp, rand, pick, smooth, yawDir, TAU } from '../../core/math.js'; import { INFINITY } from '../../world/wild/infinity.js'; import { HEROES } from '../tuning.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { SPOTS, CRYPT, PLAIN, HOLLOW_AT } from '../../world/wild/wild.js'; import { region, NAMES, PLACE } from '../../world/wild/land.js'; import { Field, near, GOLD, PALE } from './field.js'; import { Pack, KINDS } from './foes.js'; import { Horses } from './horses.js'; import { LOOT, GROUPS, NOTES, REGION } from './data.js'; import { save, TEAM } from './save.js'; import { MATS } from './progress.js'; import { ITEMS } from '../gear.js'; import { BOSSES } from '../bosses.js';
 const TINT = { note: [.75, .85, 1.1], relic: [1.2, .8, 1.3], item: [1.3, 1.2, .9], seed: [1.3, 1, .3], pts: [.6, 1.2, .9] }, PLAIN_C = [1, .82, .45], WORKS = ['The Drowned Gear', 'The Eye of Brass', 'The Silent Bell'], ORDER = [2, 0, 1], CELL = 36;
 export class Land extends Field {
-  constructor(g, leg) { super(g, leg); this.pack = new Pack(this); this.fresh = true; this.done_ = new Set(); this.nightT = 30; this.skyT = rand(90, 170); this.sky = 'fair'; this.flareT = 18; this.hush = true; this.idle = false; this.solo = true; if (CITY_LOCKED) for (const k of ['caged', 'thrown', 'met', 'open', 'free']) delete this.F_[k]; /* a save from before the chain gets its third hero back */ }
+  constructor(g, leg) { super(g, leg); this.pack = new Pack(this); this.fresh = true; this.done_ = new Set(); this.nightT = 30; this.skyT = rand(90, 170); this.sky = 'fair'; this.flareT = 18; this.hush = true; this.idle = false; this.solo = true; if (CITY_LOCKED) for (const k of ['caged', 'thrown', 'met', 'open', 'free']) delete this.F_[k]; /* a save from before the chain gets its third hero back */ this.horses = new Horses(this); }
+  dispose() { this.g.player.dismount?.(true); this.horses.dispose(); super.dispose(); }
   get targets() { return this.pack.live; } get foes() { return this.pack.live; }
   get fighting() { return !!this.battle; }
   get F_() { return this.S.flags; }
   /** walking: other keys on the screen */
-  get keys() { return this.battle ? null : [['move', 'Walk'], ['light', 'Strike, use'], ['jump', 'Jump'], ['sprint', 'Run, hold'], ['dodge', 'Dodge'], ['assist0', 'Change hero'], ['flask', 'Drink'], ['map', 'Map'], ['pause', 'Pause, pack']]; }
+  get keys() {
+    const P = this.g.player; if (P.st === 'ride') return [['move', 'Steer'], ['sprint', 'Gallop, hold'], ['jump', 'Jump'], ['light', 'Get down'], ['map', 'Map'], ['pause', 'Pause, pack']]; if (P.st === 'glide') return [['move', 'Steer, push to dive'], ['jump', 'Let go']];
+    const tool = P.gun ? [['aim', 'Aim ' + ITEMS[P.gun].name]] : [];
+    return this.battle ? null : [['move', 'Walk'], ['light', 'Strike, use'], ['jump', 'Jump'], ['sprint', 'Run, hold'], ['dodge', 'Dodge'], ...tool, ['assist0', 'Change hero'], ['flask', 'Drink'], ['map', 'Map'], ['pause', 'Pause, pack']];
+  }
+  /** lock on: there is somebody to lock on to */
+  get lockable() { return this.pack.live.length > 0; }
   // ---- being somewhere ----
   begin() {
     const S = this.S, A = this.A, L = this.leg; this.fresh = false; A.rate = 1 / 1080; A.hush = 0; A.time = S.time; if (L.lost || !S.begun) this.heal();
@@ -23,7 +30,7 @@ export class Land extends Field {
   heal() { const P = this.g.player; P.hp = P.hpGhost = P.maxHp; this.S.flask = this.S.flasks; for (const id of TEAM) delete this.F_['stand_' + id]; }
   music() { const A = this.g.audio, z = this.A.zone.id, th = this.battle ? 'wildfight' : z === 'hollow' || z === 'infinity' ? 'wildhollow' : 'wild'; if (A.theme !== th) A.theme = th; A.music(this.battle ? this.battle : 1); }
   place(zone, at, yaw) {
-    const g = this.g, P = g.player, A = this.A, F = this.F_; this.pack.clear(); this.battle = 0; g.clearHazards(); A.go(zone); A.track = A.tr; g.arenaR = 1e5; A.state({ barn: F.barn, dug: F.dug || [], blaze: F.blaze && !F.sata, gate: F.caged && !F.open }); P.toMove(); P.pos.copy(at).setY(0); P.alt = P.valt = 0; P.vel.set(0, 0, 0); P.yaw = yaw; A.tr.push(P.pos, .45, A.tr.height(P.pos.x, P.pos.z)); A.tr.hold(P);
+    const g = this.g, P = g.player, A = this.A, F = this.F_; P.dismount?.(true); this.pack.clear(); this.battle = 0; g.clearHazards(); A.go(zone); A.track = A.tr; g.arenaR = 1e5; A.state({ barn: F.barn, dug: F.dug || [], blaze: F.blaze && !F.sata, gate: F.caged && !F.open }); P.toMove(); P.pos.copy(at).setY(0); P.alt = P.valt = 0; P.vel.set(0, 0, 0); P.yaw = yaw; A.tr.push(P.pos, .45, A.tr.height(P.pos.x, P.pos.z)); A.tr.hold(P);
     const o = {}; if (F.caged && !F.free) o[F.caged] = { pos: SPOTS.cage.clone(), exile: 1, hp: undefined }; const lost = F.thrown && !F.met && TEAM.find(id => id !== F.caged && id !== P.id); if (lost) o[lost] = { pos: V(F.thrown[0], 0, F.thrown[1]), exile: 1 }; this.gather(P.pos, yaw, o); for (const a of this.party) { if (a.id === F.caged && !F.free) a.held = 1; if (zone !== 'land') a.gone = !!a.exile; if (!a.exile) A.tr.push(a.pos, .4, A.tr.height(a.pos.x, a.pos.z)); }
     A.update(0); this.spots_ = null; this.cut(); this.light(); this.zoneT = 0;
   }
@@ -61,7 +68,8 @@ export class Land extends Field {
   shove() { const g = this.g, P = g.player; g.audio.boom(.5); g.shake(.3); g.fx.ring('#a04cff', P.pos, .4, 7, .5); g.fx.sparks(P.pos.clone().setY(1.4), '#c890ff', 24, 8); this.say('', 'It pushes back. The air bends here, and the world on the other side of it is somewhere else.', 4.2); }
   again() { this.spots_ = null; this.light(); save(); }
   light() { this.A.glints = this.spots().filter(s => s.glint).map(s => ({ x: s.at.x, z: s.at.z, y: this.A.zone.height(s.at.x, s.at.z) + .55, c: s.glint, s: (s.size || 1) * .55 })); }
-  near() { const p = this.g.player.pos; let best = null, d = 1e9; for (const a of this.party) if (!a.up && !a.gone && near(a.pos, p) < 2.1) return { label: 'Help ' + HEROES[a.id].name + ' up', go: () => this.help(a), deep: 1 }; for (const s of this.spots()) { const q = near(s.at, p); if (q < s.r && q < d) { d = q; best = s; } } return best; }
+  near() { const P = this.g.player, p = P.pos; if (['ride', 'glide'].includes(P.st) || P.alt > 2) return null; let best = null, d = 1e9; for (const a of this.party) if (!a.up && !a.gone && near(a.pos, p) < 2.1) return { label: 'Help ' + HEROES[a.id].name + ' up', go: () => this.help(a), deep: 1 }; for (const s of this.spots()) { const q = near(s.at, p); if (q < s.r && q < d) { d = q; best = s; } } if (!best && !this.battle && this.A.zone.id === 'land') { const H = this.horses.near(p); if (H) best = { label: 'Ride the lost horse', go: () => this.mount(H) }; } return best; }
+  mount(H) { this.g.player.mount(H); }
   use(I) {
     const g = this.g, P = g.player, s = this.nearNow; if (['exec', 'dead'].includes(P.st)) return false; for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); this.call(i); return false; }
     if (!s || !['move', 'dodge', 'attack'].includes(P.st) && !s.deep) return false; const b = this.battle ? 'heavy' : 'light'; if (this.battle && !s.deep || !I.buffered(b, .15)) return false; I.consume(b); this.nearNow = null; s.go(); return true;

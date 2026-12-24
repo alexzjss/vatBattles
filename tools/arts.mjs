@@ -51,6 +51,32 @@ export default async ({ p, step, shot, S }) => {
     await run('caca', 130, gold(0), ['P:beam', 'B:blown'], 8, { pics: [30, 46, 54, 70] }); await run('azrael', 170, gold(1), ['P:art:azrael', 'B:blown'], 3, { pics: [36, 60, 80, 88] });
     await run('locked', 60, [[2, 'slot0']], [], 3); if (!only || only.includes('locked')) if (await p.evaluate(() => __seen.has('P:beam'))) { console.log('FAIL Caça-Relâmpago outside the form'); process.exitCode = 1; }
   }
+  // ---- signature techniques (combat/signature.js). Chance is pinned where the outcome must be certain
+  const lucky = [1, '!window.__rnd||=Math.random;Math.random=()=>.3'], unlucky = [90, '!Math.random=window.__rnd'];
+  if (id === 'shinkai') {
+    await run('raijin', 120, [...mod('raijin'), seen(80, 'P.on("raijin")&&P.pal.a==="#ffd93c"&&B.hp<B.maxHp', 'lit')], ['P:art:raijin', 'lit', 'B:crumple'], 6, { pics: [18, 24, 27, 30, 40, 70] });
+    await run('raijinWalls', 200, [...mod('raijin'), [60, 'slot1'], seen(190, 'P.kicked===1&&B.maxHp-B.hp>280&&P.alt<.05', 'walls')], ['P:art:raijinWalls', 'walls', 'B:blown'], 5, { pics: [70, 80, 90, 100, 110, 120, 130, 140] });
+    await run('raijinS', 170, [...mod('raijinS'), seen(160, 'B.maxHp-B.hp>200&&P.alt<.1', 'nape')], ['P:art:raijinS', 'nape'], 6, { pics: [20, 30, 40, 48, 54, 58, 62, 70, 82] });
+  }
+  if (id === 'thomas') {
+    await run('rastro', 110, [...mod('rastro'), seen(70, 'B.maxHp-B.hp>40&&P.plague?.n>0', 'poison')], ['P:art:rastro', 'poison', 'B:daze'], 3.4, { pics: [18, 26, 30, 36, 46] });
+    await run('veneno', 230, [...mod('veneno'), seen(50, 'P.on("veneno")&&P.pal.a==="#7dff3a"', 'lit'), [60, L], [77, L], [94, L], [111, L], [150, L], [167, L], seen(215, 'P.sick>=1&&P.plague?.n>0', 'builds')], ['P:cast', 'lit', 'builds'], 2, { pics: [26, 40, 66, 100] });
+    await run('derreter', 200, [...mod('derreter'), seen(190, 'P.sick===1&&B.maxHp-B.hp>150', 'melted')], ['P:melt', 'B:held', 'melted'], 2, { pics: [30, 50, 80, 105, 120] });
+    await run('shukoudan', 200, [...held('shukoudan', 70), seen(180, 'B.maxHp-B.hp>150', 'shot')], ['P:beam', 'shot', 'B:blown'], 8, { pics: [20, 40, 66, 74, 78, 84, 96] });
+    await run('socoaura', 120, [...mod('socoaura'), seen(100, 'B.maxHp-B.hp>100', 'hit')], ['P:art:socoaura', 'hit', 'B:blown'], 4, { pics: [14, 24, 32, 36, 42] });
+  }
+  if (id === 'mikhail') {
+    await run('spinBody', 110, [...mod('spin'), seen(20, 'P.knife===1&&P.fig.wielding===1', 'dagger'), seen(105, 'P.knife===0&&P.fig.wielding===0&&B.maxHp-B.hp>100', 'away')], ['P:art:spin', 'dagger', 'away', 'B:blown'], 5, { pics: [14, 20, 26, 32, 40] });
+    await run('spinOver', 110, [[0, '0,1'], ...mod('spin'), seen(80, 'P.pos.z<B.pos.z-.5&&B.maxHp-B.hp>90&&P.alt<.05', 'behind')], ['P:art:spin', 'behind'], 4, { pics: [14, 20, 26, 30, 36, 44, 56] });
+    await run('spinCut', 60, [...mod('spin'), seen(24, 'P.receive({kind:"p",dmg:30,src:B.pos,boss:1})==="guard"&&P.hp===100', 'cut')], ['cut'], 7);
+    await run('cinetico', 260, [...mod('cinetico'), seen(100, '!!g.vortex&&!g.vortex.el', 'wind'), seen(240, '!g.vortex&&B.maxHp-B.hp>180', 'ground')], ['P:art:cinetico', 'wind', 'ground', 'B:air'], 7, { pics: [20, 36, 46, 70, 100, 140, 190] });
+    for (const [n, el, at] of [['cineticoRaio', 'Lightning', 'Thunder'], ['cineticoVeneno', 'Corrosion', 'Venom'], ['cineticoFogo', 'Fire', 'Fire']]) await run(n, 240, [...mod('cinetico'), [80, `!g.vortex.feed('${el}')`], seen(100, `g.vortex?.el==="${el}"`, 'fed')], ['fed'], 7, { pics: [110, 140] });
+    await run('genjutsu', 200, [lucky, ...mod('genjutsu'), seen(40, '!(g.duel.cool.a0>0)&&P.stamina<70', 'open'), [70, 'slot1'], unlucky], ['P:art:genjutsu', 'B:daze', 'open', 'P:art:empurrao', 'partner', 'B:blown'], 3, { pics: [18, 26, 34, 60, 86, 96, 110], split: 118 });
+    await run('resists', 90, [[1, '!window.__rnd||=Math.random;Math.random=()=>.99'], ...mod('genjutsu'), seen(60, 'B.st!=="daze"', 'resisted'), unlucky], ['P:art:genjutsu', 'resisted'], 3);
+    await run('ventania', 100, [[0, '1,0'], ...mod('ventania'), seen(26, 'P.alt>1.5&&P.receive({kind:"r",dmg:20,src:B.pos})==="dodge"', 'over'), seen(80, 'P.alt<.05&&P.pos.x*P.pos.x+P.pos.z*P.pos.z>30', 'far')], ['P:art:ventania', 'over', 'far'], 3, { pics: [10, 18, 26, 36, 46] });
+    await run('ventaniaHigh', 100, [...mod('ventania'), seen(30, 'P.alt>4', 'high')], ['high'], 4, { pics: [18, 30] });
+    await run('ventaniaHound', 90, [...mod('ventania'), [32, `!P.kit={...P.kit,skills:['hound',null,null]}`], [34, 'slot0']], ['P:art:ventania', 'P:art:hound'], 6);
+  }
   if (id !== 'mikhail') await run('dual', 130, mod('dual'), ['P:art:dual', 'partner', 'B:blown'], 6, { pics: [16, 30, 36, 42, 60] });
   if (id !== 'mikhail') await run('dualSync', 130, [...mod('dual'), ...[30, 32, 34, 36, 38].map(f => [f, `!if(P.st==='art'&&P.an.t>.31&&!P.synced)g.input.fire('light')`]), seen(120, 'P.synced===1', 'sync')], ['P:art:dual', 'sync'], 6);
   if (id === 'thomas') {

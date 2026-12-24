@@ -23,6 +23,8 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Brilho do cabelo.** Uma faixa dentada por mecha (`vFo.y` é a posição ao longo da mecha, `vFo.x` a largura), discreta por padrão. A força vem de `TUNE.look.gloss`; com 0 ela some.
 
+**Cabelo das art sheets** (`forge/kit/sheet.js`, dos três heróis; `aFold.w` = 0.75). Chapado como no desenho: sem a faixa de brilho nem os fios do shader. Os riscos de luz, as mechas pretas e as separações são geometria própria, e o cabelo claro sombreia em cinza-azulado em vez de lilás.
+
 **O canal alfa diz o que é cada pixel.** 0 é energia ou fumaça, 1 é cenário, 2 é lutador (`WHO` em `cel.js`). `post.js` usa isso para dar brilho fácil e colorido só à energia, e para escurecer só o cenário (`post.fx.power`, em `game.js`) na transformação, no supremo e na troca de fase.
 
 **Corpo com energia.** `Fighter.power(cor, k)` liga duas coisas: um terceiro casco atrás do nanquim (`glowChar`, afundado na profundidade para só a silhueta acender) e a luz da própria energia, em dois tons, no lado oposto à luz (`uEn`).
@@ -41,7 +43,13 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Impacto.** `post.fx` controla borrão radial, linhas de velocidade, aberração cromática e o quadro de impacto em alto contraste. O quadro de impacto respeita a opção "Impact flashes".
 
-**Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro).
+**Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro). A própria placa compara a profundidade (`sampler2DShadow`), quatro leituras filtradas por mapa.
+
+**Terreno do mundo aberto.** Os mapas de sombra só alcançam perto do herói. A sombra dos morros e quanto céu cada ponto vê são calculados uma vez das alturas (`hillLight()` em `world/wild/flora.js`) e vão no atributo `aLay` do chão e na cor do capim.
+
+**Perto e longe no mundo aberto.** Os lugares têm uma segunda malha sem as peças miúdas (`Site.far()`), usada a mais de 90 m; lápides e pedras pequenas somem ao longe; árvores além de 210 m viram um cone. Perto do herói há um segundo capim, curto e denso (desligado em Low).
+
+**Último passe.** A cena é desenhada na resolução que a máquina aguenta; o canvas tem os pixels da tela. O último passe de `post.js` alisa os degraus (FXAA), estica e devolve um pouco da nitidez.
 
 ## Energia e explosões
 
@@ -95,3 +103,13 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - `edges()` em `pose.js` vira o fio da lâmina para onde o corte vai (hasuji). Uma chave com `e` próprio manda mais.
 - Escolas: Shinkai usa kenjutsu/iaidō, Mikhail usa Messer alemão, Thomas usa machadinha de combate (guarda fechada, mão livre que agarra e empurra). Todos podem usar rapieira ou lutar de mãos nuas. Uma arma `arm: 1` (a Perfuradora) segue o antebraço: `gauntlet()` aponta o braço inteiro.
 - `node tools/joints.mjs -v` mostra quanto (cm) uma parte entra na outra: `armInBody`, `weaponInBody`, `armInArm`, `gripGap`… `--body` lista os volumes medidos.
+
+## The look of the open world
+
+- **Hours** (`wild/sky.js`, `DAYS`): bright blue by day, gold and green in the evening, violet at night. The clouds are painted in layers, with thin streaks above and a lit edge towards the light.
+- **The great tree**: boughs of light far wider than its leaves, and shafts falling from them. Both, and the halo, add light with `LIGHT`, which leaves the alpha the last pass reads untouched (plain additive blending with alpha 0 draws nothing).
+- **Sea of cloud**: seen from high up (camera over 24 m), the low land far away is veiled (`fogged` in `render/cel.js`).
+- **In the air** (`airborne`): golden leaves round the tree, embers at the farm and castle, petals by day and fireflies by night.
+- **Land**: meadow flowers and bushes (`wild/flora.js`), golden trees round the tree, rock split into columns (`crag`), and on the horizon an aqueduct, keeps on rock pillars and lone towers (`wild/vistas.js`).
+
+Low quality turns off the near tufts, the flowers, the shafts and what drifts in the air.
