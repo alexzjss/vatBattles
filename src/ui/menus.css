@@ -58,8 +58,6 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 @media(max-height:560px){#story{padding-top:2.5vh}#story h1{font-size:34px}#story .nav{gap:5px}#story .nav button{min-height:30px;padding:0 8px;font-size:15px}#an{font-size:19px}#story #show u{display:none}#chapters i{width:44px;height:44px;margin:4px 0}#chapters button{min-height:96px;gap:6px}#chapters button:before{top:25px}#story #show b{bottom:calc(11vh + 148px);font-size:28px}}
 #story h1 .prog{display:inline-flex;align-items:center;gap:10px;margin-left:24px;vertical-align:middle;font:600 19px/1 'Barlow Condensed',sans-serif}.prog i{width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffa35c calc(var(--v)*100%),rgba(243,233,218,.25) 0)}
 #chapters i{rotate:0deg;border-radius:50%;width:60px;height:60px;margin:6px 0}#chapters img{rotate:0deg;scale:1.1}#chapters u{rotate:0deg}
-#cards .card{border-radius:14px}#cards .card.f{box-shadow:var(--glow)}#cards .in{box-shadow:0 0 0 3px var(--gold)}
-#cards:not(.many) .card{clip-path:none;margin:0 5px}#cards.many .card{clip-path:none;margin:0 3px}
 .slots span{width:52px;height:52px;border-radius:50%;clip-path:none;box-shadow:inset 0 0 0 2px var(--rim)}.slots span.on{box-shadow:0 0 0 2px var(--bone)}
 #stages{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px;max-height:52vh;padding:8px}
 #stages button{position:relative;overflow:hidden;height:112px;min-height:0;padding:0;align-items:stretch;justify-content:flex-end;border-radius:14px;background:var(--c)}
@@ -71,6 +69,31 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #cl div{background:rgba(22,14,24,.6);border-radius:12px;padding:3px 4px 3px 12px}#cl button{border-radius:10px;box-shadow:inset 0 -3px 0 rgba(138,106,80,.8)}
 #ctabs button{border-radius:99px}
 @media(max-height:560px){#stages button{height:72px}#stages{max-height:44vh}.slots span{width:36px;height:36px}}
+
+/* ---- the fighters: names in a column at the left, the one in question large on the right, his sheet under the names ---- */
+#chars{display:none;flex-direction:row;justify-content:space-between;align-items:flex-start;padding:4vh 3.8vw 7vh;background:linear-gradient(90deg,rgba(5,6,12,.93) 0,rgba(5,6,12,.7) 32%,transparent 56%)}
+#chars.on{display:flex}
+#chars .col{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,1.6vh,18px);width:min(440px,42vw);max-height:100%;min-height:0;text-shadow:0 1px 4px #000}
+#chars header h1{font-size:clamp(26px,4.6vh,54px);color:var(--gold)}#chars header p{font-size:clamp(14px,2.2vh,22px)}
+#chars #cards{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,1vh,10px)}
+#chars #cards .card{display:flex;align-items:center;gap:16px;width:auto;height:auto;margin:0;padding:3px 16px 3px 3px;overflow:visible;clip-path:none;background:none;border-radius:99px;filter:none;transform:none;box-shadow:none}
+#chars #cards img{position:static;width:clamp(44px,8vh,92px);height:clamp(44px,8vh,92px);border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(217,165,92,.5);filter:brightness(.65) saturate(.75);transition:filter .14s,box-shadow .14s}
+#chars #cards b{position:static;padding:0;background:none;color:#bfb6a8;text-align:left;font:700 clamp(22px,4.2vh,48px)/1 'Grenze Gotisch',serif;transition:font-size .2s,color .2s}#chars #cards small{display:block;font:600 14px 'Barlow Condensed',sans-serif}
+#chars #cards .f img{filter:none;box-shadow:0 0 0 3px #ffd9a0}#chars #cards .f b{color:#fff;font-size:clamp(28px,5.6vh,66px)}
+#chars #cards .in img{filter:none;box-shadow:0 0 0 3px var(--gold)}
+#chars #cards u{position:static;flex:none}#chars #cards .in u{display:grid}
+/* many to choose from: faces only, the name is on the sheet */
+#chars #cards.many{flex-direction:row;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:4px}
+#chars #cards.many .card{position:relative;padding:0;height:auto}#chars #cards.many img{width:clamp(40px,7.4vh,84px);height:clamp(40px,7.4vh,84px)}#chars #cards.many b{display:none}
+#chars #cards.many .secret i{display:grid;place-items:center;width:clamp(40px,7.4vh,84px);height:clamp(40px,7.4vh,84px);border-radius:50%;background:#2a2030;font-style:normal}
+#chars #cards.many .f i{box-shadow:0 0 0 3px #ffd9a0}#chars #cards.many u{position:absolute;right:-2px;top:-2px;width:22px;height:22px;font-size:15px}
+#chars .slots{margin:0}
+#chars .side{opacity:1;text-align:left;margin-top:clamp(2px,1.4vh,14px)}#chars[data-side="0"] .side.r,#chars[data-side="1"] .side:not(.r){display:none}
+#chars .side h2{font-size:clamp(34px,6.4vh,76px)}#chars .st{margin-top:8px}#chars .st div{grid-template-columns:92px minmax(60px,190px)}
+#chars .wst{margin:0;min-width:0;max-width:340px}#chars .wst>div,#chars .wst small{display:none}
+#chars .df{flex:none}
+@media(max-width:760px){#chars{flex-direction:column-reverse;justify-content:space-between;align-items:stretch;padding:3vh 4vw 8vh;background:linear-gradient(rgba(5,6,12,.7),transparent 22%,transparent 52%,rgba(5,6,12,.93) 74%)}#chars .col{width:100%;gap:6px}#chars #cards{flex-direction:row;flex-wrap:wrap}#chars #cards .card{gap:8px;padding-right:6px}#chars #cards b,#chars #cards .f b{font-size:20px}#chars #cards.many{gap:6px;max-height:19vh}#chars #cards.many img,#chars #cards.many .secret i{width:42px;height:42px}#chars .side h2{font-size:32px}#chars .st,#chars .wst,#chars header p{display:none}}
+@media(max-height:560px){#chars .st,#chars .wst{display:none}}
 
 /* ---- the open world's pages (ui/wild.js): words in a column at the left over a shade, what is in question in a panel beside it ---- */
 #wild{padding:0;background:rgba(6,5,7,.74);--px:clamp(16px,6vw,96px);--top:clamp(10px,7vh,72px);--h:clamp(24px,4.3vh,40px);--row:clamp(30px,5.3vh,48px);--w:min(420px,42vw);--list:calc(var(--top) + var(--h) + 34px)}

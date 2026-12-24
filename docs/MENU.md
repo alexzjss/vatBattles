@@ -16,6 +16,10 @@ A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark
 
 `src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, do menu principal, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; no menu, no terço direito. O menu é o mostrador de um relógio (`dialled` em `front.js`, estilo em `menus.css`), e o ponteiro aponta a opção em foco. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
 
+## Seleção de personagens
+
+Nomes numa coluna à esquerda, a ficha embaixo, a dificuldade no canto. Só quem está sendo escolhido aparece, grande, no terço direito, na arena do adversário (`stage()` e a câmera `select` em `game.js`). Com muitos para escolher, a coluna vira uma grade de rostos. Ao trocar, uma contraluz curta (`revealed()` em `game.js`) e cada herói faz um gesto com a arma (clip `pick`, em `playerClips.js`).
+
 ## Posição parada
 
 Quem usa o `Animator` (`src/anim/pose.js`) e fica `EASE_AFTER` segundos parado, fora de qualquer ação, se endireita e solta os braços esticados (`atEase`, chave `hang` da pose, resolvida em `rig.js`). Andar ou agir volta à guarda. Poses sentadas, ajoelhadas ou muito baixas não mudam.

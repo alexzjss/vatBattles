@@ -59,7 +59,7 @@ function summit(scene) {
   valley(scene, mat, add); sky(scene);
 }
 /** the light behind him: a soft disc with slow rays */
-function halo(scene) {
+export function halo(scene) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, uniforms: { uTime: G.uTime, uK: { value: 0 }, uC: { value: new THREE.Color() } }, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 v;uniform float uTime,uK;uniform vec3 uC;${NOISE}
     void main(){float r=length(v)*2.,a=atan(v.y,v.x);float ray=vn(vec2(a*7.+uTime*.6,uTime*.3))*.6+vn(vec2(a*19.-uTime,2.))*.4;float core=exp(-r*r*14.),glow=exp(-r*r*3.2)*.55,rays=smoothstep(.45,.95,ray)*(1.-smoothstep(.2,1.,r))*.7;

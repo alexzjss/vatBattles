@@ -84,7 +84,6 @@ body.touch #prompt{top:auto;bottom:4vh;left:42%}body.touch #beat kbd{font-size:1
 body.touch .scr.veil.on{pointer-events:auto;overflow-y:auto;touch-action:pan-y}body.touch #hud.on:has(~#pause.on){opacity:0}
 body.touch #tips kbd{display:none}
 @media(max-height:500px){
-body.touch #chars header{padding-top:8px}body.touch #chars footer{padding-bottom:48px}body.touch #cards .card{height:84px}body.touch .side h2{font-size:34px}
 body.touch #equip .eq{padding:8px 5vw 48px 2vw;gap:4px}body.touch #equip h1,body.touch #equip #el{display:none}body.touch .eq h2{font-size:30px;margin:0}body.touch .kit{font-size:15px;gap:0 14px;margin:0}body.touch .eq .pri{min-height:40px;font-size:21px}body.touch #gear{touch-action:pan-y}
 body.touch .veil{justify-content:flex-start;padding:10px 6vw;gap:8px}body.touch .veil>*{flex-shrink:0}body.touch #pause h1,body.touch #end h1{font-size:40px;margin:0}body.touch #es{font-size:17px}body.touch #ed{margin:0;font-size:15px;gap:0 14px}
 body.touch #pm{display:grid;grid-template-columns:1fr 1fr;width:min(640px,88vw)}body.touch #pm button,body.touch #em button{min-height:40px;font-size:17px}
