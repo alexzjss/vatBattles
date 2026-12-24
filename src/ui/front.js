@@ -2,7 +2,7 @@ import { kbd } from './glyph.js';
 // Everything before the fight: title, main menu, characters, equipment, options, controls. See docs/MENU.md.
 import { setOut } from '../combat/wild/jump.js'; import './front.css';
 import { weaponCard } from './stats.js';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js'; import { mark } from './marks.js'; import './menus.css';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { GEAR, ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js'; import { mark } from './marks.js'; import './menus.css';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. */
@@ -29,6 +29,7 @@ export const MODES = {
   frontier: { name: 'The Frontier', text: 'A judge in the mountain holds the bridge, and a golden son waits in the castle on the wind.', art: 'shinkai', foe: 'rhadamanthus', team: 3, foes: ['rhadamanthus'] },
   appelkai: { name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'shinkai', foe: 'procession', team: 3, foes: ['procession'] },
   cell: { name: 'The Beast in the Cell', text: 'Something is crying under a trapdoor. It is small for what it looks like, and the room is smaller.', art: 'thomas', foe: 'cell', team: 3, foes: ['cell'] },
+  armory: { name: 'Equipment', team: 3, foes: ['dummy'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
 };
 /** the opponents a player can meet. any: every boss of the game, those of the fixed battles too. The dummy is for training only */
@@ -37,7 +38,7 @@ const rivals = any => Object.keys(BOSSES).filter(k => { const B = BOSSES[k]; ret
 const secrets = () => Object.keys(BOSSES).filter(k => BOSSES[k].secret);
 const SEEN = 'vat-trickster';
 /** main menu: screen or mode, name, what it is */
-const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['wild', 'Open World', 'One land, three heroes, no marked road'], ['duel', 'Duel', 'One hero against any boss, on any stage'], ['training', 'Training', 'Practise on the dummy'], ['controls', 'Controls'], ['options', 'Options']];
+const MENU = [['story', 'Campaign', 'Fight through the story, chapter by chapter'], ['wild', 'Open World', 'One land, three heroes, no marked road'], ['duel', 'Duel', 'One hero against any boss, on any stage'], ['training', 'Training', 'Practise on the dummy'], ['gear', 'Equipment', 'Every hero, weapon and skill'], ['controls', 'Controls'], ['options', 'Options']];
 export class Front {
   constructor(g) {
     this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
@@ -52,9 +53,15 @@ export class Front {
   /** may the secret opponent be shown: the campaign is beaten, or the code was entered */
   get revealed() { return this.cheated || beaten(); }
   get open() { return !this.g.starting && (this.g.state === 'title' || this.g.state === 'select' || this.over); }
-  /** the controls, opened from the pause menu: a screen laid over it */
+  /** the controls or the equipment, opened from the pause menu: a screen laid over it */
   get over() { return !!this.lent && this.g.state === 'pause'; }
-  lend() { this.lent = 1; this.at = 'controls'; this.binds.open(); this.g.hud.screen('controls'); this.tips(); }
+  /** o: for the equipment (equip.js); o.done() takes the player back to where it was opened from, the pause menu if absent */
+  lend(at = 'controls', o = {}) { this.lent = o; this.at = at; if (at === 'controls') this.binds.open(); else { const L = this.roster(); this.who = Math.max(0, L.indexOf(this.g.player.id)); } this.g.hud.screen(at); if (at === 'equip') { this.f = null; this.drawEquip(); } this.tips(); }
+  giveBack() { const o = this.lent; this.lent = null; document.documentElement.style.setProperty('--me', PAL[this.g.player.id].a); if (o.done) o.done(); else this.g.hud.screen('pause'); }
+  /** the heroes the equipment screen goes through */
+  roster() { return this.g.setup.team.filter(id => GEAR[id]); }
+  /** from the main menu: the three of them, with nobody to fight */
+  armory() { const g = this.g; g.leave(); g.state = 'select'; g.setup.mode = 'armory'; g.setup.team = Object.keys(GEAR); g.setup.foes = ['dummy']; this.view ||= { hero: g.heroId, boss: g.bossId }; this.who = Math.max(0, g.setup.team.indexOf(g.heroId)); this.go('equip'); }
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
   /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
@@ -65,13 +72,13 @@ export class Front {
 
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
-    if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'The Ending', 'Watch the end of the story again']] : []), ...MENU.slice(4)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}"><i>${mark(k)}</i><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`).join('');
+    if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 5), ...(cleared().includes('shadow') ? [['ending', 'The Ending', 'Watch the end of the story again']] : []), ...MENU.slice(5)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}"><i>${mark(k)}</i><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`).join('');
     if (at === 'story') { this.drawStory(); const won = cleared(), c = CHAPTERS.find((c, i) => open(i) && !won.includes(c.id)); if (c) this.g.foresee([c.foe]); } if (at === 'stage') this.drawStages();
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }
   /** button hints at the bottom of every screen */
-  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], story: [['confirm', 'Play'], ['back', 'Back']], options: [['back', 'Back']], controls: this.g.hud.dev === 'touch' ? [['back', 'Back']] : [['confirm', 'Change'], ['clear', 'Clear'], ['back', 'Back']], chars: [['confirm', 'Choose'], ['tab', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.g.setup.team.length > 1 ? [['tab', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}">${kbd(L[k], this.g.hud.dev)}${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
+  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Select'], ['back', 'Title']], story: [['confirm', 'Play'], ['back', 'Back']], options: [['back', 'Back']], controls: this.g.hud.dev === 'touch' ? [['back', 'Back']] : [['confirm', 'Change'], ['clear', 'Clear'], ['back', 'Back']], chars: [['confirm', 'Choose'], ['tab', 'Difficulty'], ['back', 'Back']], equip: [['confirm', 'Select'], ...(this.roster().length > 1 ? [['tab', 'Next hero']] : []), ['back', 'Back']] }[this.at] || [['confirm', 'Select'], ['back', 'Back']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}">${kbd(L[k], this.g.hud.dev)}${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
   device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.binds.device(); if (this.at === 'equip') this.drawEquip(); }
 
   // ---- focus: every visible button of the screen, reached by direction ----
@@ -88,14 +95,14 @@ export class Front {
     if (a === 'back') return this.back(); if (a === 'tab') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
     if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm' && this.f?.isConnected) this.f.click();
   }
-  cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
+  cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && this.roster().length > 1) { this.who = (this.who + 1) % this.roster().length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.over) { this.lent = 0; g.hud.screen('pause'); return; } if (this.at === 'equip' && inward()) return; if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.over) return this.giveBack(); if (this.at === 'equip' && g.setup.mode === 'armory') return g.toMenu(); if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'campaign' ? 'story' : 'menu'); } else this.go('menu');
   }
   press(b) {
     const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1); if (this.at === 'controls') return this.binds.press(d);
-    if (d.go === 'ending') { g.audio.music(-1); new Epilogue(g, { menu: true }); } else if (d.go === 'wild') setOut(g); else if (d.go) { if (MODES[d.go]) g.toSelect(d.go); else this.go(d.go); } else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.locked) this.say('Win every chapter of the Campaign to find out who is hiding here'); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
+    if (d.go === 'ending') { g.audio.music(-1); new Epilogue(g, { menu: true }); } else if (d.go === 'wild') setOut(g); else if (d.go === 'gear') this.armory(); else if (d.go) { if (MODES[d.go]) g.toSelect(d.go); else this.go(d.go); } else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.ch) { const i = +d.ch; if (open(i)) { S.chapter = i; g.toSelect('campaign'); } else this.say(CHAPTERS[i].foe ? `Win chapter ${near(i, -1) + 1} first` : CHAPTERS[i].text); } else if (d.pick) this.pick(d.pick); else if (d.locked) this.say('Win every chapter of the Campaign to find out who is hiding here'); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); g.begin(); }
   }
 
   // ---- characters: first our side, then theirs ----
@@ -145,5 +152,8 @@ export class Front {
   }
 
   // ---- equipment ----
-  drawEquip() { const g = this.g, T = g.setup.team, id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); this.view.hero = id; panel(id, $('#gear'), g); if (this.f && !this.f.isConnected) this.focus($('#who .s') || $('#go'), 1); g.choose(id, 1); }
+  drawEquip() {
+    const g = this.g, o = this.over ? this.lent : {}, T = this.roster(), id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); if (!this.over) this.view.hero = id;
+    $('#go').hidden = this.over || g.setup.mode === 'armory'; panel(id, $('#gear'), g, o); if (this.f && !this.f.isConnected || !this.f) this.focus($('#who .s') || $('#gear button'), 1); g.choose(id, 1);
+  }
 }

@@ -53,8 +53,8 @@ export const ITEMS = {
   noite: { kind: 'weapon', found: 1, moves: 'katana', name: 'Noite de Satã', icon: 'katana', prop: 'noite', aura: '#a04cff', text: 'The black blade of the samurai in the purple sky. It did not break when he did.', tune: { rate: 1.16, light: [17, 17, 21, 35], range: 3.3, post: 1.05 }, trail: { a: '#b45cff', b: '#2a0a5a', hot: '#f4e4ff', style: 2 } },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
 };
-/** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear'. Outside that mode all of it is empty. */
-export const BOON = { attr: null, has: null, gear: null, save: null };
+/** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear', forge(item) is what the forge has added to a weapon and open(id) how many skill places the hero has opened. Outside that mode all of it is empty. */
+export const BOON = { attr: null, has: null, gear: null, save: null, forge: null, open: null };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };

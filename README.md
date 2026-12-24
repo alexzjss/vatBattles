@@ -174,7 +174,7 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-**Atributos da arma.** Cinco barras de 0 a 100: Damage (golpe leve), Speed, Reach, Guard break e Charged (golpe pesado). Elas são lidas dos mesmos números que a luta usa (`weaponStats`, em `src/combat/weapons.js`). Aparecem na escolha de personagem e em Equipment; destacar outra arma compara com a equipada, ganho em verde e perda em vermelho. No Open World aparecem no Equipment da fogueira e na forja, com o que o próximo nível acrescenta.
+**Atributos da arma.** Cinco barras de 0 a 100: Damage (golpe leve), Speed, Reach, Guard break e Charged (golpe pesado). Elas são lidas dos mesmos números que a luta usa (`weaponStats`, em `src/combat/weapons.js`). Aparecem na escolha de personagem e em Equipment; destacar outra arma compara com a equipada, ganho em verde e perda em vermelho. A tela Equipment é uma só: abre pelo menu principal, antes da luta, pela pausa (**View equipment**, só consulta) e na fogueira do Open World. A forja mostra também o que o próximo nível acrescenta.
 
 **Traço.** Cada arma tem um, que vale só para golpes da arma ou do corpo (não para skills, supremos, tiros nem para o parceiro controlado pelo jogo).
 
