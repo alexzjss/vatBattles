@@ -25,7 +25,7 @@ export const Techniques = {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
     if (LOCKED.has(st)) return false; if (st === 'air') return this.airKeys(I);
-    for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.assist(i); }
+    for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
     const spent = (st === 'heavy' && this.fired >= 1) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
     const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06, cast: 1, passo: t < SKILLS[this.step_]?.next }[st];

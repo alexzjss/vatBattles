@@ -9,6 +9,8 @@ export const RULES = {
   // stamina: what a dodge, a leap where one only runs, and a rush cost, how long until it starts to come back, how fast. perfect: returned by a perfect parry
   stamina: { max: 100, dodge: 40, leap: 32, dash: 20, delay: .75, regen: 30, idle: 1.35, perfect: 16 }, dash: { speed: 23, time: .75, stop: 2.1 },
   awake: { time: 18, low: 35, rate: 1.14, dmg: 1.2 }, grab: { range: 2.5, cool: 7 }, assist: { cool: 16 },
+  // tag: hold a partner's button this long to become him; then this long before the next change
+  swap: { hold: .35, cool: 6 },
   combo: { keep: 1.7, scaleFrom: 6, scaleBy: .035, least: .4 },
   chase: { lead: .1, window: [.55, .42, .32], dmg: [34, 44, 90] },
   clash: { cool: 11, press: .062, push: .27, perPhase: .05, time: 6, win: 190, lose: 20 }, rush: { cool: 24, windows: [.95, .82, .7, .6, .52], win: 170, lose: 14 },

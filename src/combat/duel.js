@@ -18,13 +18,13 @@ export class Combo {
 }
 export class Duel {
   constructor(g) { this.g = g; this.cool = {}; this.reset(); }
-  reset() { this.window = null; this.c?.end?.(); this.c = null; this.r = null; this.g.fx?.veil?.end(); if (this.u) { this.u.S?.end?.(); this.g.cine = false; this.g.hud.cine(false); } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, a0: 0, a1: 0 }; }
+  reset() { this.hold = null; this.window = null; this.c?.end?.(); this.c = null; this.r = null; this.g.fx?.veil?.end(); if (this.u) { this.u.S?.end?.(); this.g.cine = false; this.g.hud.cine(false); } this.u = null; if (this.g.boss) this.g.boss.floor = false; this.p?.end(); this.p = null; this.cool = { clash: 4, rush: 8, a0: 0, a1: 0 }; }
   get partners() { return this.g.reserve; }
   // ---- chase ----
   open(n) { if (n < 3) this.window = { n, t: 0, max: R.chase.window[n] }; } shut() { this.window = null; }
 
   step(dt) {
-    const g = this.g, P = g.player, B = g.boss; for (const k in this.cool) this.cool[k] = Math.max(0, this.cool[k] - dt); g.combo.step(dt);
+    const g = this.g, P = g.player, B = g.boss; for (const k in this.cool) this.cool[k] = Math.max(0, this.cool[k] - dt); g.combo.step(dt); this.holding(dt);
     if (this.window) { this.window.t += dt; if (this.window.t > this.window.max || B.st !== 'blown') this.shut(); }
     if (g.over) { if (this.c) this.endClash(0, 1); this.r = null; }
     if (this.c) this.clashStep(dt); if (this.r) this.rushStep(dt); if (this.u) this.ultStep(dt); if (this.p) this.p.step(dt);
@@ -77,6 +77,15 @@ export class Duel {
   echo(P) { const g = this.g; let t = 0, n = 0; g.addHaz({ friendly: 1, step: dt => { t += dt; if (t > .12 + n * .11) { const B = g.boss, p = B.hitPoint(P.pos), d = P.toBoss(); n++; if (B.hittable && P.pos.distanceTo(B.pos) < 7) { P.strike(15, 2, { range: 9, hs: .03 }); P.element(p, d, 1); if (P.el === 'Wind') g.fx.arc(P.pal, B.pos.clone().setY(1.2 + B.alt), rand(6), rand(-1.4, 1.4), 2.6, .25); if (P.el === 'Lightning') g.fx.bolt(p.clone().setY(9), p.clone().setY(.1), P.pal.a, .08, .2, .9); if (P.el === 'Corrosion') g.addPool(B.pos.clone(), 1.6, 3); } } return n < 3; } }); }
 
   // ---- partners ----
+  /** a partner's button went down: let go and he strikes and leaves, hold and the player becomes him */
+  press(i) { if (this.g.task?.call?.(i)) return; this.hold = { i, t: 0 }; }
+  holding(dt) { const h = this.hold; if (!h) return; if (this.g.over || this.g.cine) this.hold = null; else if (!this.g.input.held('assist' + h.i)) { this.hold = null; this.assist(h.i); } else if ((h.t += dt) >= R.swap.hold) { this.hold = null; this.swap(h.i); } }
+  /** why the two cannot change places now; empty when they can */
+  stuck(i) {
+    const g = this.g, P = g.player, id = this.partners[i], task = g.task; if (!id || !g.figs[id] || i === 1 && task?.guest) return 'Nobody to change with'; if (task?.sealed || task?.sc || task?.keys) return 'Not here'; if (this.cool.swap > 0) return 'Too soon to change';
+    if (g.over || g.cine || this.u || this.c || this.r || g.last?.on || g.boss.st === 'held' || P.alt > .15 || !['move', 'attack', 'heavy', 'parry', 'dodge', 'charge', 'cdash'].includes(P.st)) return 'Not now'; return '';
+  }
+  swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.call(why, '#d9cfc4', 1); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
   async assist(i) {
     if (this.g.task?.call?.(i)) return;
     const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' needs a moment', '#d9cfc4', 1); g.audio.ui(2); return; }

@@ -74,7 +74,7 @@
 #ass b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ass span:after{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(rgba(18,12,20,.8) var(--w,0%),transparent 0)}
 #ui #ass kbd.g{position:absolute;--gh:15px;left:50%;top:100%;transform:translate(-50%,-9px);z-index:1}
-#ass .mate{background:conic-gradient(#4fe08a var(--h),#4a1420 0)}#ass .mate img{box-shadow:0 0 0 2px #0f0a16}#ass .mate.off img{filter:grayscale(1) brightness(.45)}
+#ass .mate{background:conic-gradient(var(--hc,#4fe08a) var(--h),#4a1420 0)}#ass .mate img{box-shadow:0 0 0 2px #0f0a16}#ass .mate.off img{filter:grayscale(1) brightness(.45)}
 #me .gauge.me{width:84%;margin-top:0;font-size:12px}#me .gauge.me span{left:auto;right:calc(100% + 8px)}
 
 /* what the keys do, on the pause screen only */

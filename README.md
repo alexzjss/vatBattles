@@ -31,7 +31,7 @@ A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build`
 | Carregar aura (segure) | LT | L2 | R |
 | Supremo (aura cheia e Zênite: segure carregar) | Direcional ▼ | ▼ | V |
 | Transformação de Shinkai e Mikhail (vida baixa ou aura cheia) | Direcional ▲ | ▲ | T |
-| Parceiros | Direcional ◀ ▶ | ◀ ▶ | C e X |
+| Parceiros (toque) e troca de herói (segure) | Direcional ◀ ▶ | ◀ ▶ | C e X |
 | Travar mira | R3 | R3 | Tab |
 | Pausa | Menu | Options | Esc ou P |
 
@@ -90,6 +90,8 @@ O caminho é título, menu, capítulo (só na campanha), personagens, cenário (
 Cada lutador tem `splash.webp` (recorte usado no menu, na seleção, na tela VS e nos cortes) e `face.webp` (close para cartas e HUD). As artes vêm de imagens de terceiros; a de Cronos é assinada por Ranshiiki e a de White Thunder por @jr_pulse.
 
 ## Combate
+
+**Troca de herói.** Um toque em C/X chama o parceiro para um golpe; segurar por um instante passa o controle para ele. Cada um guarda a própria vida, aura, stamina e recargas, a Zênite zera, e há 6 s até a próxima troca. Se quem luta cai, o próximo assume como antes. Vale onde há equipe (campanha); não há troca durante cenas, supremos, golpes recebidos ou quando a batalha tira os parceiros.
 
 **Zênite.** A aura enche sozinha ao atacar e aparar, mas o supremo pede mais: com a aura cheia, segure carregar até encher a barra branca por cima (1,5 s). Ela escoa em 10 s; usado o supremo, zera. Transformação e skills não precisam dela.
 
