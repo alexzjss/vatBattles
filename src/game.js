@@ -248,7 +248,10 @@ export class Game {
   /** what is heard without anyone striking: footfalls, and the heart when the life runs low */
   presence(dt) {
     const P = this.player, B = this.boss, A = this.audio; if (this.cine || this.over) return;
-    for (const [F, k, v] of [[P, 'paceP', 1], [B, 'paceB', .7]]) { const sp = F.vel ? Math.hypot(F.vel.x, F.vel.z) : 0, air = F.alt > .05 || F.airY > .05; if (air || sp < 1.5 || F.gone || (F === P && P.st !== 'move')) this[k] = 1.4; else if ((this[k] = (this[k] ?? 1.4) + sp * dt) > 1.9) { this[k] = 0; A.footfall(v * (F === B ? F.girth || 1 : 1)); if (F === B && (B.C.big || B.girth > .4)) { this.thud(TUNE.stomp.sag); this.shake(TUNE.stomp.shake); this.fx.dustRing(B.pos, 1.4 + B.girth); } } }
+    for (const [F, k, v] of [[P, 'paceP', 1], [B, 'paceB', .7]]) {
+      // a body of human size is heard when its foot meets the floor (pose.js counts the steps); the rest by the ground covered
+      const sp = F.vel ? Math.hypot(F.vel.x, F.vel.z) : 0, air = F.alt > .05 || F.airY > .05, gait = F.an?.weight ? F.an : null, fell = gait && F[k + 'N'] !== gait.steps; if (gait) F[k + 'N'] = gait.steps;
+      if (air || sp < 1.5 || F.gone || (F === P && P.st !== 'move')) this[k] = 1.4; else if (gait ? fell : (this[k] = (this[k] ?? 1.4) + sp * dt) > 1.9) { this[k] = 0; A.footfall(v * (F === B ? F.girth || 1 : 1)); if (gait && sp > 4) this.fx.puff(F.pos, '#c9bdb4', 2, .4, 1.1, .2, .4); if (F === B && (B.C.big || B.girth > .4)) { this.thud(TUNE.stomp.sag); this.shake(TUNE.stomp.shake); this.fx.dustRing(B.pos, 1.4 + B.girth); } } }
     if (P.hp > 0 && P.hp < .28 * P.maxHp && (this.beatT = (this.beatT ?? 0) - dt) <= 0) { this.beatT = .55 + P.hp / 60; A.heartbeat(); }
   }
   /** bodies never share space: whoever ends up inside the other is moved out; someone rushing past slides round him */
