@@ -7,7 +7,8 @@
     "build": "vite build && node tools/finish.mjs",
     "preview": "vite preview",
     "test:duel": "node tools/play.mjs tools/bot.mjs",
-    "forge": "bash forge/forge.sh"
+    "forge": "bash forge/forge.sh",
+    "gear": "node forge/gear/build.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

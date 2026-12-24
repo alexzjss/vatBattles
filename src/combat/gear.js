@@ -41,6 +41,10 @@ export const ITEMS = {
   // Pedra de Sal: a circle poured at his feet. While the foe stands in it: rate, his speed; weak, what his blows are worth; hurt and post, what he takes
   sal: { kind: 'acc', name: 'Pedra de Sal', icon: 'salt', text: 'Kneel and pour a circle of salt where you stand. For 14 s a foe inside it is slower, hits 30% softer, takes 20% more damage and breaks sooner. Lure him in.', prop: 'bare', cool: 20, walk: 3.4, r: 4, time: 14, at: .4, end: .66, rate: .8, weak: .7, hurt: 1.2, post: 1.5 },
   trio: { kind: 'ult', name: 'Ataque de Trio', cost: 100, icon: 'trio', with: ['shinkai', 'thomas', 'mikhail'], text: 'All three fall on one target from three sides and finish together. Needs the whole team standing.' },
+  // what he wears: wear names a file of fighters/<id>/gear (characters/outfit.js), none for the clothes of his model
+  traje: { kind: 'outfit', name: 'Traje de Caçador', icon: 'mantle', text: 'His own coat and boots.' },
+  armadura: { kind: 'outfit', name: 'Armadura Gótica', icon: 'armor', wear: 'plate', text: 'Full plate in the German manner, without the helmet. It changes how he looks, not how he fights.' },
+  corpo: { kind: 'outfit', name: 'Corpo Base', icon: 'body', wear: 'base', text: 'No clothes or armour, only compression shorts. To see the body the equipment is fitted on.' },
   // found or forged in the open world only (found: 1): nobody can pick them anywhere else
   osso: { kind: 'weapon', found: 1, moves: 'sword', name: 'Espada de Osso', icon: 'sword', prop: 'osso', text: 'A jaw and a spine, sharpened by somebody who had time. It bites deep and drinks a little of what it opens.', tune: { rate: 1.0, light: [19, 19, 24, 38], range: 3.3 }, trail: { a: '#f1e6c8', b: '#6a4a2a', hot: '#ffffff', style: 2 } },
   geada: { kind: 'weapon', found: 1, moves: 'rapier', name: 'Lança de Geada', icon: 'rapier', prop: 'geada', text: 'Forged around a heart of ice from the Buried Town. The longest thrust a hand can hold.', tune: { rate: 1.18, light: [17, 17, 20, 36], range: 3.9 }, trail: { a: '#9be8ff', b: '#1d4f9a', hot: '#ffffff', style: 2 } },
@@ -54,9 +58,9 @@ export const BOON = { attr: null, has: null, gear: null, save: null };
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'osso', 'geada', 'chifre', 'noite', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'teia', 'sal', 'hatchet', 'osso', 'geada', 'chifre', 'noite', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'osso', 'geada', 'chifre', 'noite', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'traje', 'armadura', 'corpo', 'rifle', 'katana', 'osso', 'geada', 'chifre', 'noite', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'traje', 'armadura', 'corpo', 'teia', 'sal', 'hatchet', 'osso', 'geada', 'chifre', 'noite', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'traje', 'armadura', 'corpo', 'rubra', 'osso', 'geada', 'chifre', 'noite', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;
@@ -67,7 +71,7 @@ const stored = () => { if (BOON.gear) return BOON.gear; if (!saved) { saved = {}
 export function loadout(id) {
   const G = GEAR[id]; if (!G) return null; if (memo[id] && memo[id].of === BOON.gear) return memo[id].L; const s = stored()[id] || G.start, own = (k, kind) => choices(id, kind).includes(k) ? k : null;
   const row = kind => { const seen = new Set(), src = Array.isArray(s[kind]) ? s[kind] : G.start[kind]; return Array.from({ length: ROOM[kind] }, (_, i) => { const k = own(src[i], kind); if (!k || seen.has(k)) return null; seen.add(k); return k; }); };
-  const L = { skills: row('skills'), ult: own(s.ult, 'ult') || G.start.ult, weapon: own(s.weapon, 'weapon') || G.start.weapon, acc: row('acc') }; memo[id] = { L, of: BOON.gear }; return L;
+  const L = { skills: row('skills'), ult: own(s.ult, 'ult') || G.start.ult, weapon: own(s.weapon, 'weapon') || G.start.weapon, outfit: own(s.outfit, 'outfit') || 'traje', acc: row('acc') }; memo[id] = { L, of: BOON.gear }; return L;
 }
 /** put an item in a slot; one that already sits elsewhere trades places */
 export function equip(id, kind, i, item) {

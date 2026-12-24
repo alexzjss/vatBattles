@@ -5,10 +5,10 @@ import { kbd } from './glyph.js';
 // Any <button> put inside el is reachable with stick, arrows and mouse; its click handler is the action, and it receives a
 // bubbling "focused" event when it is highlighted. Choices live in combat/gear.js, which remembers them. See docs/MENU.md.
 import { HEROES } from '../combat/tuning.js'; import { ITEMS, ROOM, choices, equip, loadout, lent } from '../combat/gear.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js'; import { icon } from './icons.js';
-const ROWS = [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Skill ' + (i + 1)]), ['ult', 0, 'Ultimate'], ['weapon', 0, 'Weapon'], ...Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Accessory ' + (i + 1)])];
+const ROWS = [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Skill ' + (i + 1)]), ['ult', 0, 'Ultimate'], ['weapon', 0, 'Weapon'], ['outfit', 0, 'Outfit'], ...Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Accessory ' + (i + 1)])];
 let S = null;   // hero, element, game and chosen row
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
-/** what may go in a row: weapons and ultimates always hold something, the other slots may be empty */
+/** what may go in a row: weapons, outfits and ultimates always hold something, the other slots may be empty */
 const options = () => { const k = ROWS[S.r][0]; return [...choices(S.id, k), ...(ROOM[k] ? [null] : [])]; };
 const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? kbd(L['slot' + i], dev) : kbd(L.skill, dev) + kbd(L[['light', 'heavy', 'parry'][i]], dev) : kind === 'ult' ? kbd(L.ult, dev) : ''; };
 export function panel(id, el, g) {

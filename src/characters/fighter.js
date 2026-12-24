@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { loadOutfit } from './outfit.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -41,8 +41,21 @@ export class Fighter {
     // the burning outline: one more hull behind each ink hull, drawn only while he is powered
     const twin = (h, soft) => { const m = h.isSkinnedMesh ? new THREE.SkinnedMesh(h.geometry, glowChar(u, !!map && h === this.hull, soft)) : new THREE.Mesh(h.geometry, glowChar(u)); if (h.isSkinnedMesh) m.bind(h.skeleton, h.bindMatrix); m.frustumCulled = false; m.matrixAutoUpdate = h.matrixAutoUpdate; m.matrix = h.matrix; m.visible = false; this.group.add(m); return { m, h }; };
     this.glows = [twin(this.hull, live), ...(this.face?.hull ? [twin(this.face.hull, false)] : []), ...this.cloths.map(c => twin(c.hull, false))];
+    // the original cloth panels and their burning outlines, in one place so that another outfit can put them away
+    this.rags = new THREE.Group(); this.group.add(this.rags); for (const c of this.cloths) this.rags.add(c.mesh, c.hull); for (const { m, h } of this.glows) if (this.cloths.some(c => c.hull === h)) this.rags.add(m);
     this.ghosts = [0, 1, 2, 3].map(() => { const gu = charUniforms(); const sk = this.rig.skeleton.clone(); sk.update = () => { }; sk.computeBoneTexture(); const s = new THREE.SkinnedMesh(geo, ghostChar(gu)); s.bind(sk, new THREE.Matrix4()); s.frustumCulled = false; s.visible = false; this.group.add(s); return { s, sk, gu, life: 0 }; }); this.gi = 0;
     this.caps = [['hips', 'chest', .19], ['thL', 'shL', .118], ['thR', 'shR', .118], ['shL', 'ftL', .088], ['shR', 'ftR', .088], ['upL', 'foL', .068], ['upR', 'foR', .068]].map(([a, b, r]) => ({ an: a, bn: b, a: V(), b: V(), r: r * (x.capScale || 1) * (a[0] === 't' ? 1 : a[1] === 'h' && a[0] === 's' ? x.legScale || 1 : 1), g: a[0] === 't' ? (x.legScale || 1) - 1 : 0, l2: 1 })); for (const s of ['L', 'R']) this.caps.push({ an: 'fo' + s, bn: 'ha' + s, a: V(), b: V(), r: .052, g: 0, l2: 1 }); if (this.rig.sheath) this.caps.push({ sh: this.rig.sheath, a: V(), b: V(), r: .032, g: 0, l2: 1 }); this.flashK = 8;
+  }
+  /** another body from fighters/<id>/gear (outfit.js), or '' for the clothes the model came with */
+  outfit(name = '') {
+    this.wants = name; if (!name) return Promise.resolve(this.don(null));
+    return loadOutfit(this.D, name, loader, unpack).then(o => { if (this.wants === name) this.don(o); }).catch(e => console.error(e));
+  }
+  don(o) {
+    const own = this.first ||= { geo: this.geo, soft: this.soft, cloths: this.cloths, mats: [this.mesh.material, this.hull.material, this.glows[0].m.material] }, geo = o ? o.geo : own.geo; if (geo === this.geo) return;
+    const side = this.D.x.twoSided ? THREE.DoubleSide : THREE.FrontSide, mats = o ? this.plain ||= [celChar(this.u, side), outlineChar(this.u), glowChar(this.u)] : own.mats;
+    this.geo = geo; [this.mesh, this.hull, this.glows[0].m].forEach((m, i) => { m.geometry = geo; m.material = mats[i]; }); for (const g of this.ghosts) g.s.geometry = geo;
+    this.rags.visible = !o; this.cloths = o ? [] : own.cloths; this.soft = o ? null : own.soft; this.soft?.reset(); for (const c of this.cloths) { c.ready = false; c.last = undefined; }
   }
   /** k 0..1: how much energy runs over him. It draws the outline and paints his body with its colour */
   power(col, k) { const u = this.u, e = G.uFine.value ? Math.max(0, (k - .56) / .44) * TUNE.look.edge : 0; u.uEdge.value.set(col); u.uEn.value.set(col); u.uEnK.value = Math.min(1, k) * TUNE.look.light; u.uEdgeK.value = e; for (const { m, h } of this.glows) m.visible = e > .02 && h.visible; }
