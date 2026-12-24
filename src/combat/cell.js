@@ -1,7 +1,7 @@
 // The Beast in the Cell, battle 18: the Beast of Kansas, contained (characters/caged.js), in a small room under a trapdoor (world/oubliette.js). It weeps and it rushes; the weeping stuns.
 // CELL_ATTACKS: same format as attacks.js (times are seconds of attack at rate 1; clips are only their length). CAGED is laid over Boss (bosses.js: own): it poses the body from the state of the boss.
-// Cell: the entrance through the trapdoor, the stun of the cry, and cutting a cry short.
-import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { STAND } from '../characters/beast.js'; import { K } from '../characters/caged.js'; import { stills } from './hunts/kit.js'; import { LOFT } from '../world/oubliette.js';
+// Cell: the stun of the cry, cutting a cry short, and the end of the first part, when the sick one comes down (turned.js). The camera of its entrance is cellFrame.
+import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { STAND } from '../characters/beast.js'; import { K } from '../characters/caged.js'; import { stills } from './hunts/kit.js'; import { LOFT } from '../world/oubliette.js'; import { Arrival, Turned } from './turned.js';
 const X = () => TUNE.cell, GOLD = '#ffd27a', TEAR = '#fff1a8', AMBER = '#ffc21a';
 const arc = (r = 3.0, a = 75) => ({ type: 'arc', r, a }), ring = r => ({ type: 'circle', r });
 export const cellClips = stills({ swipe: 2.1, bite: 2.0, lunge: 2.1, pounce: 2.4, lash: 2.3, cry: 3.4 });
@@ -56,9 +56,11 @@ function pose(B, dt) {
   else if (aid === 'cry' || st === 'phase') { const u = st === 'phase' ? smooth(0, .8, t) : smooth(.1, .9, t) * (1 - smooth(2.9, 3.4, t)); W.arch = .9 * u; W.low = lerp(.34, .1, u); W.jaw = lerp(.15, 1, u); W.ears = 1; W.tails = u * .8; W.fan = lerp(.75, 1.15, u); const q = Math.sin(T * 26) * .35 * u; look(lerp(hx, q, u), lerp(hy, 18.0, u), lerp(hz, 8.0, u), 7); up = u; }
   else if (st === 'recoil') { look(Math.sin(t * 5) * 2.5, 12.5, 7.5, 10); W.jaw = .8; W.roll = Math.sin(t * 6) * .25 * Math.exp(-t * 2); W.ears = 1; }
   else if (st === 'broken' || st === 'exec' || st === 'execDown') { W.low = 1; W.jaw = st === 'broken' ? .55 : .9; W.ears = 1; W.tails = -.9; W.roll = .18; look(2.6, 3.2, 13.5, st === 'broken' && t < .4 ? 12 : 5); free = [false, false]; hand(L, 7.5, 0, 11, 10, -.1); hand(R, -6.5, 0, 12.5, 10, -.1); }
+  else if (st === 'calm') { const b = Math.sin(T * 1.2); Object.assign(W, { low: .8, jaw: .05, ears: .2, tails: -.5, fan: .8 }); look(.6, 8.6 + b * .2, 12, 2); free = [false, false]; hand(L, 3.4, 0, 12.5, 4, .2); hand(R, -3.8, 0, 11.5, 4, .2); }
   else if (st === 'intro' || st === 'yield' || st === 'kneel' || st === 'dying') { const u = st === 'intro' ? 1 - smooth(.55, 1, (g.iT - 1.2) / 3.1) : smooth(0, 1.2, t); W.low = lerp(.34, 1, u); W.jaw = .1 + sob * .35; W.ears = lerp(.75, -.1, u); W.tails = lerp(-.15, -1, u); W.fan = .65; look(lerp(hx, 2.2, u), lerp(hy, 3.6 + sob * 1.1, u), lerp(hz, 11.0, u), 3); if (u > .4) { free = [false, false]; hand(L, 3.2, 0, 12.5, 5, .2); hand(R, -4.6, 0, 10, 5, .2); } }
   F.out(hx, hy - (W.low - .34) * 1.5, hz + W.fwd, H.q); H.e.subVectors(aim, H.q).normalize(); H.e.y = clamp(H.e.y, -.55, .25); H.e.normalize();
   if (up) H.e.lerp(_h.copy(yawDir(F.yaw)).setY(2.2).normalize(), up).normalize();
+  if (st === 'calm') H.e.copy(yawDir(F.yaw)).setY(.05).normalize();
   if (st === 'yield' || st === 'intro' && g.iT < 3.6) H.e.copy(yawDir(F.yaw)).setY(-.5).normalize();
   if (free[0]) walk(B, L, R, dt); if (free[1]) walk(B, R, L, dt);
 }
@@ -104,8 +106,13 @@ export class Cell {
   hit(d, heavy) {
     const g = this.g, B = g.boss; if (!heavy || B.st !== 'attack' || B.aid !== 'cry' || B.at >= 1.35) return; this.cuts++; B.atk = null; B.set('recoil', 'recoil'); B.vel.copy(yawDir(B.yaw)).multiplyScalar(-4); B.posture = Math.min(99, B.posture + X().cry.cut); g.hud.call('Cry cut short', GOLD); g.audio.glass(.8); g.shake(.3);
   }
-  render() { }
-  dispose() { const P = this.g.player; this.dazed = 0; if (P) P.fig.u.uFace.value = 0; }
+  /** it is spent, and curls up. It is not over */
+  won() { const g = this.g; if (g.over) return; this.dazed = 0; g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.duel.p?.end(); g.duel.p = null; g.clearHazards(); g.hud.cine(true); g.audio.music(-1); this.scene = new Arrival(g); }
+  get staged() { return !!this.scene; } get hush() { return !!this.scene; } cam() { return this.scene?.cam(); }
+  frame(dt) { return this.scene.frame(dt); }
+  next() { return { boss: this.scene.boss, arena: 'oubliette', task: Turned, retry: `Try again from the sick one` }; }
+  render(dt) { this.scene?.render(dt); }
+  dispose() { const P = this.g.player; this.dazed = 0; this.scene?.dispose(); if (P) P.fig.u.uFace.value = 0; }
 }
 
 /** its camera. t >= 0: seconds of the entrance, through the trapdoor and down */
