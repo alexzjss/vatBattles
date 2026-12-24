@@ -1,5 +1,5 @@
 // Dev-only viewer and portrait studio of the Act I cast (chapters 1.4 and 1.5); none of them is registered in the game.
-// lab-elenco.html?items=who:pose:yaw,...   pose: ease (standing, arms let down: the default) | guard | ride | T | any clip of his weapon with @seconds, e.g. l1@.15
+// lab-a1p.html?items=who:pose:yaw,...   pose: ease (standing, arms let down: the default) | guard | ride | T | any clip of his weapon with @seconds, e.g. l1@.15
 // &d= distance &y= height &cx= side &sp= spacing &fov=   &bg=#rrggbb (no floor)   &fire=0 puts John out
 import * as THREE from 'three';
 import { loadFighter, Fighter } from './characters/fighter.js'; import { playerClips, stanceOf } from './anim/playerClips.js'; import { sample, NEUTRAL } from './anim/pose.js';

@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright'), root = new UR
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : 'akira kenjiro akemi kamui kei yae tsukasa ayame elisa murata john'.split(' ');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage(); p.on('pageerror', e => { console.log('ERR', e.stack.slice(0, 600)); process.exitCode = 1; });
-const open = async (w, h, q) => { await p.setViewportSize({ width: w, height: h }); await p.goto(`http://localhost:5199/lab-elenco.html?${q}`); await p.waitForFunction('window.ready', null, { timeout: 60000 }); };
+const open = async (w, h, q) => { await p.setViewportSize({ width: w, height: h }); await p.goto(`http://localhost:5199/lab-a1p.html?${q}`); await p.waitForFunction('window.ready', null, { timeout: 60000 }); };
 const save = (file, url) => writeFileSync(root + file, Buffer.from(url.split(',')[1], 'base64'));
 for (const id of ids) {
   // the whole figure, cut out: the same instant on two backgrounds, with and without him

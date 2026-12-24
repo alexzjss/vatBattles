@@ -31,8 +31,8 @@ ENTREGA: commits na branch `claude/historia-a1-personagens-2`, com push só nela
 - **Cena:** `{ quem: 'yae', texto: '...' }` em `CENAS`; nome e retrato vêm de `fighters/<id>/`.
 - **Numa batalha:** ponha o id no `then` (ou `extras`) do registro em `bosses.js`, por exemplo `then: ['akira', 'kenjiro']`, e use `g.figs.akira`. Para virar chefe, o id também entra em `bosses`, em `fighters/roster.json`.
 - **Fogo do John** (`src/characters/john.js`): `const fire = new Blaze(g.scene).on(g.figs.john)`; `fire.step(dt, camera)` a cada quadro desenhado; `fire.off()` e `fire.dispose()` no fim. O sombreador ainda não está no `warm()` (`src/vfx/power.js`): quem integrar chama `renderer.compile` ou o acrescenta lá.
-- **John montado:** o cavalo é `ATO1_BODIES.horse()` (`docs/ATO1_CRIATURAS.md`). Sela: `seat = horse.at('seat'); john.rig.pos.copy(seat); john.rig.pos.y -= .80 * john.rig.scale`, com `RIDE` de `src/anim/trovaoClips.js`, como em `combat/hunts/horse.js`. Conferido parado no `lab-elenco.html?items=john:ride:90`; a galope não.
-- **Ver:** `lab-elenco.html?items=yae:ease:0,john:ride:90` (poses `ease`, `guard`, `ride` (o John no cavalo), `T` ou um golpe, `l1@.15`).
+- **John montado:** o cavalo é `ATO1_BODIES.horse()` (`docs/ATO1_CRIATURAS.md`). Sela: `seat = horse.at('seat'); john.rig.pos.copy(seat); john.rig.pos.y -= .80 * john.rig.scale`, com `RIDE` de `src/anim/trovaoClips.js`, como em `combat/hunts/horse.js`. Conferido parado no `lab-a1p.html?items=john:ride:90`; a galope não.
+- **Ver:** `lab-a1p.html?items=yae:ease:0,john:ride:90` (poses `ease`, `guard`, `ride` (o John no cavalo), `T` ou um golpe, `l1@.15`).
 - **Refazer:** `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>`, depois `node tools/a1art.mjs <id>` (com o `vite` na porta 5199).
 
 As formas comuns (cabelo longo que acompanha as costas, saias, mangas, capuz, lâminas, bainhas) estão em `forge/kit/ato1.js`.
