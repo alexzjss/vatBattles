@@ -6,6 +6,8 @@ export const body = id => BOSSES[id]?.fig || id;
 /** art: a folder with pictures of its own, for a battle that must not show whose model it borrows */
 export const art = id => `fighters/${BOSSES[id]?.art || body(id)}/splash.webp`;
 export const face = id => `fighters/${BOSSES[id]?.art || body(id)}/face.webp`;
+/** the close-up the fight HUD wears: the three heroes have one of their own (icon.webp) */
+export const portrait = id => ['shinkai', 'thomas', 'mikhail'].includes(id) ? `fighters/${id}/icon.webp` : face(id);
 /** where the eyes are in each splash art, as fractions of it: crops keep them in frame */
 export const FOCUS = {};
 /** put a splash art in an <img>, telling the stylesheet where its eyes are */

@@ -1,41 +1,40 @@
 /* The hero's corner, bottom right: an astrolabe in brass and ink. His face and the ring of his life in the dial (the ring's
    colour says how much is left), the name, the Zenith, aura and stamina on ribbons running into it, the skills as cogs
    on its upper arc and the others hanging from an arm. */
-#me{--br:#c9a45c;--hi:#f0d898;--pa:#eadfc4;--life:#4fe08a;--d:148px;position:absolute;right:1.6vw;bottom:2.2vh;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+#me{--br:#c9a45c;--hi:#f0d898;--pa:#eadfc4;--life:#4fe08a;--d:124px;position:absolute;right:1.6vw;bottom:2.2vh;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 #me.mid{--life:#ffcb3d}#me.low{--life:#ff4356}
-#me .st{display:flex;align-items:flex-end}
-#me .bars{width:min(200px,26vw);margin-right:-18px;padding-bottom:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#me .core{display:flex;align-items:flex-end}
+#me .bars{width:min(172px,24vw);margin-right:-4px;padding-bottom:36px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 /* the name on its ribbon */
-#me .scroll{display:flex;align-items:center;gap:8px;width:100%;height:29px;padding:0 22px 0 20px;color:var(--ink);background:var(--pa);box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
-#me .scroll b{font:600 23px/1 'Grenze Gotisch',serif}#me .hpn{margin-left:auto;font-weight:600;font-size:18px;line-height:1}#me .hpn small{font-size:12px;opacity:.7}
+#me .scroll{display:flex;align-items:center;gap:8px;width:100%;height:24px;padding:0 10px 0 18px;color:var(--ink);background:var(--pa);box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
+#me .scroll b{font:600 19px/1 'Grenze Gotisch',serif}#me .hpn{margin-left:auto;font-weight:600;font-size:16px;line-height:1}#me .hpn small{font-size:11px;opacity:.7}
 #ill{color:var(--bone);background:#a3203a;font-weight:600;font-size:12px;padding:0 5px}#ill:empty{display:none}
 
-/* the flows: a brass frame, a dark channel and something alive inside */
-#me .flow{position:relative;width:96%;height:19px;background:var(--br);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9px 50%)}
-#me .flow:before{content:'';position:absolute;inset:2px 0 2px 4px;background:#0f0a16;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,8px 50%)}
-#me .flow i{position:absolute;top:3px;bottom:3px;left:12px;right:18px;transform-origin:100% 50%}
-#me .flow em{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;font-size:11px;line-height:1;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 2px var(--ink)}
-#me .flow s{position:absolute;top:2px;bottom:2px;left:50%;width:2px;background:rgba(201,164,92,.7)}
-/* aura: two currents and their sparks, never at rest */
-#me .en i{overflow:hidden;background:var(--me)}
-#me .en i:before,#me .en i:after{content:'';position:absolute;top:-6px;bottom:-6px;left:-240px;right:0}
-#me .en i:before{background:radial-gradient(14px 9px at 20% 65%,#fff 0,transparent 100%),radial-gradient(22px 11px at 62% 28%,rgba(255,255,255,.75) 0,transparent 100%),radial-gradient(26px 13px at 88% 70%,rgba(10,0,30,.6) 0,transparent 100%);background-size:80px 100%;animation:flow 1.1s linear infinite}
-#me .en i:after{background:radial-gradient(3px 3px at 30% 40%,#fff 0,transparent 100%),radial-gradient(2px 2px at 70% 68%,#fff 0,transparent 100%),repeating-linear-gradient(105deg,transparent 0 17px,rgba(255,255,255,.35) 21px,transparent 27px 40px);background-size:60px 100%,48px 100%,120px 100%;mix-blend-mode:screen;animation:flow2 1.9s linear infinite}
-@keyframes flow{to{transform:translateX(240px)}}@keyframes flow2{50%{filter:brightness(1.7)}to{transform:translateX(240px)}}
-#me.charged .en{box-shadow:0 0 10px var(--me)}
-/* stamina: a chain of three links of light */
-#me .sta{width:84%;height:13px}#me .sta em{font-size:9px}
-#me .sta i{background:#ffe45c;-webkit-mask:linear-gradient(90deg,#000 0 31%,transparent 31% 34.5%,#000 34.5% 65.5%,transparent 65.5% 69%,#000 69%);mask:linear-gradient(90deg,#000 0 31%,transparent 31% 34.5%,#000 34.5% 65.5%,transparent 65.5% 69%,#000 69%)}
-#me .sta i:before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.75),transparent 45%,rgba(160,90,0,.55))}
-#me .sta.low i{background:#ff8a3d}#me .sta.no{animation:no .3s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-/* the Zenith: asleep until the aura is full */
-#me .zen{width:100%;height:16px;visibility:hidden}#me.charged .zen{visibility:visible}
-#me .zen i{background:repeating-linear-gradient(115deg,#fff 0 6px,var(--hi) 9px,#fff 14px);background-size:200% 100%;animation:zz .35s linear infinite;box-shadow:0 0 8px #fff}
-@keyframes zz{to{background-position:-31px 0}}
-#me.zenith .zen{background:#fff;box-shadow:0 0 12px var(--me),0 0 22px #fff;animation:zp .22s steps(2) infinite}@keyframes zp{50%{filter:brightness(1.5)}}
+/* the flows: each bar is a glass vein, and what fills it is alive from edge to edge */
+#me .flow{position:relative;width:100%;height:18px;overflow:hidden;background:#0f0a16;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,8px 50%)}
+#me .flow:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 2px 0 var(--br),inset 0 -2px 0 var(--br),inset 0 5px 3px -2px rgba(255,255,255,.4),inset 0 -6px 5px -3px rgba(0,0,0,.45)}
+#me .flow i,#me .flow u{position:absolute;top:0;bottom:0;right:0;width:0;overflow:hidden;text-decoration:none}
+/* two swells of light crossing each other, and a bright crest where the energy ends */
+#me .flow i:before,#me .flow i:after,#me .flow u:before,#me .flow u:after{content:'';position:absolute;top:0;bottom:0;left:-120px;right:-120px;background-size:60px 100%;animation:flow 1.3s linear infinite}
+#me .flow i:before,#me .flow u:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='18' preserveAspectRatio='none'%3E%3Cpath d='M0 9C10 2 20 2 30 9S50 16 60 9V18H0Z' fill='%23fff'/%3E%3C/svg%3E");opacity:.34}
+#me .flow i:after,#me .flow u:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='18' preserveAspectRatio='none'%3E%3Cpath d='M0 7C10 13 20 13 30 7S50 1 60 7V0H0Z' fill='%23fff'/%3E%3C/svg%3E");opacity:.22;background-size:40px 100%;animation:flow 2.1s linear infinite reverse}
+@keyframes flow{to{transform:translateX(120px)}}
+#me .flow i{box-shadow:inset 3px 0 0 #fff,inset 9px 0 8px -3px #fff}
+#me .en i{background:var(--me)}
+/* the Zenith rises inside the aura, over it */
+#me .en u{background:linear-gradient(#fff,var(--hi) 55%,#ff9d2e);box-shadow:inset 3px 0 0 #fff,0 0 8px #fff}
+#me .en u:before{animation-duration:.45s;opacity:.85}#me .en u:after{animation-duration:.7s;opacity:.6}
+#me.zenith .en{animation:zp .22s steps(2) infinite}@keyframes zp{50%{filter:brightness(1.6)}}
+#me .flow em{position:absolute;z-index:1;left:14px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;font-size:11px;line-height:1;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 0 2px var(--ink)}
+/* stamina: the same, in gold; two hairlines mark what a dodge costs */
+#me .sta{height:12px}#me .sta em{font-size:9px}
+#me .sta i{background:linear-gradient(#fff3a0,#ffd21f 55%,#e08a00)}#me .sta.low i{background:linear-gradient(#ffc08a,#ff7a2d 55%,#b8420a)}
+#me .flow s{position:absolute;top:0;bottom:0;left:34%;width:1px;background:rgba(15,10,22,.55)}#me .flow s+s{left:67%}
+#me .sta.no{animation:no .3s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
 /* the dial */
 #me .dial{position:relative;flex:none;width:var(--d);height:var(--d)}
+#me .dial .loop{display:none}
 #me .dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #me .rim{fill:var(--br);stroke:var(--ink);stroke-width:4}#me .face{fill:var(--ink);stroke:var(--hi);stroke-width:2}
 #me .loop{fill:none;stroke:var(--br);stroke-width:5}#me .tk{stroke:var(--ink);stroke-width:1.8;fill:none}
@@ -50,33 +49,32 @@
 #me.jolt #por{animation:ouch .35s}@keyframes ouch{0%,40%{filter:sepia(1) saturate(7) hue-rotate(-40deg);transform:scale(.9)}}
 #me .pin{position:absolute;right:8%;top:8%;width:24px;height:26px;background:var(--hi);clip-path:polygon(100% 0,56% 100%,44% 56%,0 44%)}
 /* life seen at a glance: a bead of the same colour at the foot of the dial */
-#me .dial:after{content:'';position:absolute;left:50%;bottom:-2px;width:15px;height:15px;margin-left:-8px;transform:rotate(45deg);background:var(--life);border:2px solid var(--ink);box-shadow:0 0 8px var(--life)}
+#me .dial:after{content:'';position:absolute;left:50%;bottom:-2px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--life);border:2px solid var(--ink);box-shadow:0 0 8px var(--life)}
 
-/* equipped skills: cogs on the upper arc */
+/* equipped skills: small cogs crowning the dial */
 #slots{position:absolute;right:0;bottom:0;width:0;height:0;display:none}#slots.on{display:block}
-#slots div{position:absolute;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#14101a 0 56%,var(--hi) 57% 61%,var(--br) 62%);color:var(--me);transition:transform .1s;right:calc(var(--d)/2 - 21px + var(--x));bottom:calc(var(--d)/2 - 21px + var(--y))}
-#slots div:before{content:'';position:absolute;inset:-5px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(var(--br) 0 18deg,transparent 18deg 36deg)}
-#slots div:nth-of-type(1){--x:88px;--y:52px}#slots div:nth-of-type(2){--x:54px;--y:88px}#slots div:nth-of-type(3){--x:8px;--y:103px}#slots div:nth-of-type(4){--x:-40px;--y:96px}
-#slots div>svg{position:absolute;inset:9px;width:24px;height:24px}
+#slots div{position:absolute;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#14101a 0 56%,var(--hi) 57% 62%,var(--br) 63%);color:var(--me);transition:transform .1s;right:calc(var(--d)/2 - 16px + var(--x));bottom:calc(var(--d)/2 - 16px + var(--y))}
+#slots div:before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(var(--br) 0 20deg,transparent 20deg 40deg)}
+#slots div:nth-of-type(1){--x:42px;--y:61px}#slots div:nth-of-type(2){--x:0px;--y:74px}#slots div:nth-of-type(3){--x:-42px;--y:61px}#slots div:nth-of-type(4){--x:80px;--y:40px}
+#slots div>svg{position:absolute;inset:7px;width:18px;height:18px}
 #slots div.off{color:rgba(243,233,218,.36)}
 #slots.held div:not(.gun){transform:scale(1.14)}
 #slots div:after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(18,12,20,.82);transform-origin:50% 0;transform:scaleY(var(--w,0))}
 #slots div.live{box-shadow:0 0 0 2px var(--me),0 0 14px var(--me)}#slots div.live:after{background:var(--me);opacity:.28;transform-origin:50% 100%}
-#ui #slots div kbd.g{position:absolute;--gh:17px;right:-6px;bottom:-6px;z-index:1}#slots>kbd{position:absolute;right:calc(var(--d) + 56px);bottom:calc(var(--d)/2 + 4px);height:24px}
+#ui #slots div kbd.g{position:absolute;--gh:14px;right:-5px;bottom:-5px;z-index:1}#slots>kbd{position:absolute;right:calc(var(--d)/2 + 66px);bottom:calc(var(--d)/2 + 62px);height:22px}
 
-/* the others: medallions on their chains */
-#kit{position:absolute;right:calc(var(--d)/2);bottom:var(--d);width:220px;height:84px}
-#kit .arm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--br);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))}
-#kit:not(:has(#ass span)) .arm{display:none}
-#ass{position:absolute;left:20px;top:13px;display:flex;gap:10px}
-#ass span{position:relative;width:44px;height:44px;margin-top:14px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--ink),0 0 0 4px transparent}
-#ass span:before{content:'';position:absolute;left:50%;bottom:100%;width:5px;height:16px;margin-left:-2px;background:repeating-linear-gradient(var(--br) 0 5px,var(--ink) 5px 7px)}
-#ass img{position:absolute;inset:4px;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--c)}
+/* the others: medallions hooked on the two lower corners of the dial */
+#kit{position:absolute;right:0;bottom:0;width:var(--d);height:var(--d);pointer-events:none;z-index:2}
+#ass span{position:absolute;width:40px;height:40px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--ink);bottom:-5px}
+#ass span[data-i="0"]{left:-7px}#ass span[data-i="1"]{right:-7px}
+/* the hook: a brass link biting the rim */
+#ass span:before{content:'';position:absolute;bottom:100%;width:9px;height:14px;margin-bottom:-5px;border:3px solid var(--br);border-radius:6px;box-shadow:0 0 0 1px var(--ink),inset 0 0 0 1px var(--ink)}
+#ass span[data-i="0"]:before{right:2px;transform:rotate(45deg)}#ass span[data-i="1"]:before{left:2px;transform:rotate(-45deg)}
+#ass img{position:absolute;inset:3px;width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--c)}
 #ass b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ass span:after{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(rgba(18,12,20,.8) var(--w,0%),transparent 0)}
-#ui #ass kbd.g{position:absolute;--gh:18px;left:50%;top:100%;transform:translate(-50%,-6px);z-index:1}
-#ass .mate{box-shadow:0 0 0 2px var(--ink),0 0 0 5px #0000}#ass .mate:before{width:5px}
-#ass .mate img{box-shadow:0 0 0 2px #0f0a16}#ass .mate{background:conic-gradient(#4fe08a var(--h),#4a1420 0)}#ass .mate.off img{filter:grayscale(1) brightness(.45)}
+#ui #ass kbd.g{position:absolute;--gh:15px;left:50%;top:100%;transform:translate(-50%,-9px);z-index:1}
+#ass .mate{background:conic-gradient(#4fe08a var(--h),#4a1420 0)}#ass .mate img{box-shadow:0 0 0 2px #0f0a16}#ass .mate.off img{filter:grayscale(1) brightness(.45)}
 #me .gauge.me{width:84%;margin-top:0;font-size:12px}#me .gauge.me span{left:auto;right:calc(100% + 8px)}
 
 /* what the keys do, on the pause screen only */
@@ -85,17 +83,17 @@
 #side #notes{position:static;width:auto;max-height:none;overflow:visible}
 #ui #keys kbd.g{--gh:28px}
 
-@media(max-width:700px),(max-height:500px){#me{--d:110px;right:2vw}#me .bars{width:min(150px,28vw);margin-right:-12px}#me .scroll{height:23px;padding:0 16px 0 16px}#me .scroll b{font-size:18px}#me .hpn{font-size:14px}#me .flow{height:14px}#me .sta{height:10px}#me .flow em{display:none}#slots{zoom:.74}#kit{zoom:.74}#side{display:none}}
-@media(prefers-reduced-motion:reduce){#me .en i:before,#me .en i:after,#me .zen i,#me.zenith .zen,#me.low .hpr,#me.awake #por{animation:none}}
+@media(max-width:700px),(max-height:500px){#me{--d:100px;right:2vw}#me .bars{width:min(130px,26vw);padding-bottom:28px}#me .scroll{height:21px}#me .scroll b{font-size:16px}#me .hpn{font-size:13px}#me .flow{height:14px}#me .sta{height:10px}#me .flow em{display:none}#slots,#kit{zoom:.8}#side{display:none}}
+@media(prefers-reduced-motion:reduce){#me .flow i:before,#me .flow i:after,#me .flow u:before,#me .flow u:after,#me.zenith .en,#me.low .hpr,#me.awake #por{animation:none}}
 
 /* touch: the buttons live on the right, so the dial goes to the top left, mirrored */
 body.touch #me{--d:78px;right:auto;bottom:auto;left:calc(env(safe-area-inset-left,0px) + 8px);top:6px}
-body.touch #me .st{flex-direction:row-reverse;align-items:center}
-body.touch #me .bars{width:min(170px,22vw);margin:0 0 0 -10px;padding:0;align-items:flex-start;gap:2px}
+body.touch #me .core{flex-direction:row-reverse;align-items:center}
+body.touch #me .bars{width:min(170px,22vw);margin:0 0 0 -4px;padding:0;align-items:flex-start;gap:2px}
 body.touch #me .scroll{height:22px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%);padding:0 14px}body.touch #me .scroll b{font-size:17px}body.touch #me .hpn{font-size:13px}body.touch #me .hpn small{display:none}
-body.touch #me .flow{height:13px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}body.touch #me .flow:before{inset:2px 4px 2px 0;clip-path:none}body.touch #me .flow i{left:8px;right:12px;transform-origin:0 50%}body.touch #me .flow em,body.touch #me .pin{display:none}
+body.touch #me .flow{height:13px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}body.touch #me .flow i,body.touch #me .flow u{right:auto;left:0;transform:scaleX(-1)}body.touch #me .flow em,body.touch #me .pin{display:none}
 body.touch #slots,body.touch #kit{display:none}
 @media(orientation:portrait){body.touch #me .bars{width:30vw}}
 
 /* spoken lines stay above the dial and its ribbons */
-body:not(.touch) #talk{bottom:27vh}
+body:not(.touch) #talk{bottom:24vh}
