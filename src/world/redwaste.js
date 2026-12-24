@@ -1,6 +1,6 @@
 // The red world (chapter `giant`): a sky with neither sun nor moon, red sand and a ruined coliseum. RedColiseum is the fighting ground; the road that leads to it is roads/redway.js.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, box, M4 } from './arena.js'; import { bit, stones } from './kit.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, damp, TAU } from '../core/math.js';
+import { Arena, box, M4 } from './arena.js'; import { bit, stones } from './kit.js'; import { lance, LANCE } from './lance.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, damp, TAU } from '../core/math.js';
 export const SAND = '#8a3a30', SAND2 = '#742c28', STONE = '#8a605a', DARK = '#5e3c3c', PALE = '#a8766a', BONE = '#c8b098', IRON = '#2e2226', GILT = '#b8883c';
 /** dunes: height of the sand at x, z away from anything built */
 export const dune = (x, z) => 2.4 * Math.sin(x * .085 + Math.sin(z * .04) * 2) ** 2 + 1.5 * Math.sin(z * .11 + x * .05) ** 2 + .5 * Math.sin(x * .31 + z * .23);
@@ -32,12 +32,19 @@ export function coliseum(cx, cz, r, seed = 5, gap = () => false, y = 0) {
 export const relic = (x, y, z, s, tilt, ry) => [box(.09 * s, 2.0 * s, .09 * s, 0, .9 * s, 0, IRON, 4), box(.5 * s, .09 * s, .1 * s, 0, 1.6 * s, 0, GILT, 4), box(.13 * s, .3 * s, .13 * s, 0, 2.0 * s, 0, DARK, 2)].map(g => g.applyMatrix4(M4(x, y - .2, z, ry, tilt, tilt * .6)));
 export class RedColiseum extends Arena {
   build(scene) {
-    this.R = 15; this.camR = 19; this.dust = '#c8705a'; const mat = this.mat = celEnv(), R = rng(83), add = (m, sh = true) => { if (Array.isArray(m)) m = new THREE.Mesh(mergeGeometries(m), mat); if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
-    add(ground(mat, -90, 90, -90, 90, (x, z) => { const d = Math.hypot(x, z); return Math.max(0, Math.min(1, (d - 34) / 18)) * dune(x, z) - .001; }, 120, 120));
-    add(coliseum(0, 0, 26, 5));
-    add(Array.from({ length: 70 }, () => { const a = R() * TAU, d = 16 + R() * 5; return relic(Math.sin(a) * d, 0, Math.cos(a) * d, .7 + R() * .7, (R() - .5) * .9, R() * TAU); }).flat());
-    this.rub = stones(R, 160, DARK, mat, () => { const a = R() * TAU, d = 15.4 + R() * 6; return [Math.sin(a) * d, .08, Math.cos(a) * d, .1 + R() * R() * .7]; }).map(m => add(m)); this.rub.forEach(m => m.userData.s = []);
-    this.sky(); this.embers(); this.smoke(); Object.assign(this, { phase: 0, t: 0, floatK: 0, debris: [], tw: [] });
+    this.R = 18; this.camR = 23; this.dust = '#c8705a'; const mat = this.mat = celEnv(), R = rng(83), add = (m, sh = true) => { if (Array.isArray(m)) m = new THREE.Mesh(mergeGeometries(m), mat); if (m.isInstancedMesh) m.frustumCulled = false; if (sh) m.layers.enable(1); scene.add(m); return m; };
+    add(ground(mat, -90, 90, -90, 90, (x, z) => { const d = Math.hypot(x, z); return Math.max(0, Math.min(1, (d - 37) / 18)) * dune(x, z) - .001; }, 120, 120));
+    add(coliseum(0, 0, 29, 5));
+    add(Array.from({ length: 70 }, () => { const a = R() * TAU, d = 19 + R() * 5; return relic(Math.sin(a) * d, 0, Math.cos(a) * d, .7 + R() * .7, (R() - .5) * .9, R() * TAU); }).flat());
+    this.rub = stones(R, 160, DARK, mat, () => { const a = R() * TAU, d = 18.4 + R() * 6; return [Math.sin(a) * d, .08, Math.cos(a) * d, .1 + R() * R() * .7]; }).map(m => add(m)); this.rub.forEach(m => m.userData.s = []);
+    this.standLance(mat, add); this.sky(); this.embers(); this.smoke(); Object.assign(this, { phase: 0, t: 0, floatK: 0, debris: [], tw: [] });
+  }
+  /** the lance, planted at the edge of the sand where it can be run to. carry(): a smaller copy for the hand that takes it */
+  standLance(mat, add) {
+    const foot = this.foot = V(-11.5, 0, -11.5), lean = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.16, 0, .14)), up = V(0, 1, 0).applyQuaternion(lean), geo = mergeGeometries(lance()), L = this.lance = add(new THREE.Mesh(geo, mat)); L.position.copy(foot).addScaledVector(up, -.5); L.quaternion.copy(lean);
+    this.lanceAt = k => L.position.clone().addScaledVector(up, LANCE * k); this.carry = () => { const h = new THREE.Mesh(geo, mat); h.scale.setScalar(.55); h.frustumCulled = false; return h; };
+    add(Array.from({ length: 9 }, (_, i) => bit(new THREE.IcosahedronGeometry(.45, 0), i % 2 ? '#4a2024' : '#5a2a2a', 2, foot.x + Math.sin(i * 2.4) * .8, .1, foot.z + Math.cos(i * 2.4) * .8, i, i * 2, 0)));
+    const m = this.mark = new THREE.Mesh(new THREE.RingGeometry(1.7, 2.1, 40).rotateX(-Math.PI / 2).translate(foot.x, .08, foot.z), new THREE.MeshBasicMaterial({ color: '#ffb040', transparent: true, opacity: .8, depthWrite: false })); m.visible = false; this.scene.add(m);
   }
   /** low red cloud over black: no sun, no moon, no stars */
   sky() {
