@@ -1,6 +1,6 @@
 // On-screen controls for phones and tablets: floating stick on the left, action buttons on the right, drag anywhere else to turn the camera.
 import { clamp } from '../core/math.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js';
-const BTN = [['light', 'Light'], ['heavy', 'Heavy'], ['dodge', 'Dodge'], ['jump', 'Jump'], ['parry', 'Parry'], ['skill', 'Special'], ['slot0', ''], ['slot1', ''], ['slot2', ''], ['aim', ''], ['charge', 'Charge'], ['grab', 'Grab'], ['ult', 'Ultimate'], ['awaken', 'Transform'], ['assist0', 'Partner 1'], ['assist1', 'Partner 2'], ['lock', 'Lock'], ['flask', 'Flask'], ['map', 'Map'], ['pause', 'Pause']];
+const BTN = [['light', 'Leve'], ['heavy', 'Pesado'], ['dodge', 'Esquiva'], ['jump', 'Pular'], ['parry', 'Aparar'], ['skill', 'Especial'], ['slot0', ''], ['slot1', ''], ['slot2', ''], ['aim', ''], ['charge', 'Carregar'], ['grab', 'Agarrar'], ['ult', 'Supremo'], ['awaken', 'Transformar'], ['assist0', 'Parceiro 1'], ['assist1', 'Parceiro 2'], ['lock', 'Travar'], ['flask', 'Frasco'], ['map', 'Mapa'], ['pause', 'Pausa']];
 const R = 56, DEAD = .16, LOOK = 2.2;
 export class Touch {
   constructor(input, root) {

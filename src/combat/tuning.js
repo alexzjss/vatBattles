@@ -214,7 +214,7 @@ export const TUNE = {
     storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
-export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
+export const DIFF = { Acolyte: { name: 'Fácil', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Mais tempo para aparar, golpes mais leves' }, Duelist: { name: 'Médio', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'O duelo como foi pensado' }, Executioner: { name: 'Difícil', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Janelas curtas, dano brutal' } };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
@@ -233,7 +233,7 @@ export const MOVES = {
 };
 /** What sets the heroes apart, on top of any weapon they carry: five attributes from 1 to 5 ("attr" in fighter.json). The light builds carry a few points more, to make up for it.
  *  3 changes nothing; every point above or below moves the numbers in attrOf. The bars on the selection screen are these points. */
-export const ATTRS = { strength: 'Strength', vigor: 'Vigor', agility: 'Agility', range: 'Range', control: 'Control' };
+export const ATTRS = { strength: 'Força', vigor: 'Vigor', agility: 'Agilidade', range: 'Alcance', control: 'Controle' };
 /** the points as multipliers.
  *  power, post: close damage and guard damage   vigor: health   speed: attacks   run: feet   dodge: stamina a dodge costs   window: width of the perfect parry
  *  ranged: rays, shots and whatever strikes from afar   reach: how far a blow reaches   hold: how long ice, fields and pools last   aura: aura gained   reload: seconds a tool takes to come back */

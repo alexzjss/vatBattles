@@ -9,9 +9,9 @@ export const VENOM = { a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
 const GALE = { a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
 /** what the Kinetic Tornado turns into when it drinks another element */
 const BLEND = {
-  Lightning: { pal: RAI, name: 'Thunder tornado', col: '#ffd93c' },
-  Fire: { pal: { a: '#ff7a1e', b: '#8a1402', hot: '#ffe0a0', style: 1 }, name: 'Fire tornado', col: '#ff7a1e' },
-  Corrosion: { pal: VENOM, name: 'Venom tornado', col: '#7dff3a' },
+  Lightning: { pal: RAI, name: 'Tornado de Trovão', col: '#ffd93c' },
+  Fire: { pal: { a: '#ff7a1e', b: '#8a1402', hot: '#ffe0a0', style: 1 }, name: 'Tornado de Fogo', col: '#ff7a1e' },
+  Corrosion: { pal: VENOM, name: 'Tornado de Veneno', col: '#7dff3a' },
 };
 /** foes whose own power is one the tornado can drink */
 const FIERY = ['kaiser', 'mamonfury', 'redgiant', 'guardian', 'wyrm'], STORMY = ['trovao', 'trent', 'fallen'];
@@ -157,9 +157,9 @@ const AURA = { a: '#e8f4ff', b: '#4aa8ff', hot: '#ffffff', style: 2 };
 const MIND = { a: '#ff5a7a', b: '#3a0a4a', hot: '#ffe8f0', style: 2 };
 /** what the touch does to him, how long for, and how he looks while it lasts */
 const TRANCE = [
-  { name: 'Paralysed', time: 3.2, clip: 'stagHead', hold: .14, w: .4 },
-  { name: 'Stunned', time: 3.8, clip: 'stagA', rate: .14, w: .4 },
-  { name: 'Out cold', time: 4.6, clip: 'down', hold: .55, w: .2 },
+  { name: 'Paralisado', time: 3.2, clip: 'stagHead', hold: .14, w: .4 },
+  { name: 'Atordoado', time: 3.8, clip: 'stagA', rate: .14, w: .4 },
+  { name: 'Apagado', time: 4.6, clip: 'down', hold: .55, w: .2 },
 ];
 const touch = (P, g, B, f) => {
   const d = P.toBoss(); if (P.pos.distanceTo(B.pos) > 2.9 + B.girth || !B.hittable) return;
@@ -168,9 +168,9 @@ const touch = (P, g, B, f) => {
     let n = Math.random(), T = TRANCE.find(q => (n -= q.w) < 0) || TRANCE[0]; B.react('daze', d, { force: 1, trance: T });
     for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : MIND.a, p, 1.8 - i * .3, .08, .3 + i * .1, { up: true, face: d, w: .14 }); f.glint(p, '#ffffff', 2); f.glass(p, MIND, 10, 4); lights.flash(p, MIND.a, 12, .5, 1.4);
     g.duel.cool.a0 = g.duel.cool.a1 = 0; /* the opening is for the others */ g.hud.call(T.name, MIND.a); g.audio.bell(); g.audio.tone(900, 160, .8, .24, 'sine', { wet: .9 }); g.slow(.35, .45); g.post.fx.chroma = .6;
-  } else { g.hud.call('He resists', '#ff9b8a', 1); g.audio.guard(); f.sparks(p, MIND.a, 10, 6); P.vel.addScaledVector(d, -7); }
+  } else { g.hud.call('Ele resiste', '#ff9b8a', 1); g.audio.guard(); f.sparks(p, MIND.a, 10, 6); P.vel.addScaledVector(d, -7); }
   // the strain sometimes comes back on him, more often when his breath is short
-  if (Math.random() < (tired ? .4 : .12)) P.after(.3, () => { if (P.st === 'dead') return; P.set('hurt', 'hurt'); P.stamina = Math.max(0, P.stamina - 20); P.rest = 1.4; P.fig.u.uFace.value = 2; f.ring(MIND.a, P.rig.world('head', V()), .9, .1, .34, { up: true, face: d, w: .2 }); g.hud.call('The strain takes Mikhail', '#ff9b8a', 1); g.post.fx.chroma = .5; g.audio.hurt(); });
+  if (Math.random() < (tired ? .4 : .12)) P.after(.3, () => { if (P.st === 'dead') return; P.set('hurt', 'hurt'); P.stamina = Math.max(0, P.stamina - 20); P.rest = 1.4; P.fig.u.uFace.value = 2; f.ring(MIND.a, P.rig.world('head', V()), .9, .1, .34, { up: true, face: d, w: .2 }); g.hud.call('O esforço cobra de Mikhail', '#ff9b8a', 1); g.post.fx.chroma = .5; g.audio.hurt(); });
 };
 /** the helpless one is sent to the others: thrown back past Mikhail, and the first partner who can meets him */
 const shove = (P, g, B, f) => {
@@ -191,7 +191,7 @@ const mist = (P, g, B, f) => {
     if ((em -= dt) <= 0) { em = .035; for (const k of [-.9, -.3, .3, .9]) haze(f, p.clone().addScaledVector(s, k).setY(rand(.4, 1.5)), 4, .3, .5 + t * .4); }
     if (!hit && B.hittable && Math.hypot(B.pos.x - p.x, B.pos.z - p.z) < 1.5 + B.girth) {
       hit = 1; P.sting(64, 14, { heavy: 1, hs: .09 }); P.infect(Math.max(1, P.sick)); const q = B.rig.world('chest'); f.burst(q, VENOM, 1.2); haze(f, q, 30, .8, .6);
-      B.late = Math.max(B.late, 1.4); if (B.movable && !B.mounted && (B.st !== 'attack' || B.open)) { B.react('daze', d, { force: 1, trance: { name: 'Disoriented', time: 1.9, clip: 'stagB', rate: .3 } }); B.yaw += rand(-1.3, 1.3); g.hud.call('Disoriented', VENOM.a, 1); }
+      B.late = Math.max(B.late, 1.4); if (B.movable && !B.mounted && (B.st !== 'attack' || B.open)) { B.react('daze', d, { force: 1, trance: { name: 'Desnorteado', time: 1.9, clip: 'stagB', rate: .3 } }); B.yaw += rand(-1.3, 1.3); g.hud.call('Desnorteado', VENOM.a, 1); }
     }
     return t < .8 && Math.hypot(p.x, p.z) < g.arenaR + 2;
   } });
@@ -214,36 +214,36 @@ const punchBlast = (P, g, B, f) => {
 
 export const SIGNATURE = {
   // ---- Shinkai ----
-  raijin: { name: 'Raijin', icon: 'raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Golden lightning fills his body: every movement is faster for 10 s. He crosses the foe in a blink with a charged cut. Press again while it lasts to kick from wall to wall and cut him over and over',
+  raijin: { name: 'Raijin', icon: 'raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Raio dourado enche o corpo: tudo fica mais rápido por 10 s, e ele atravessa o inimigo num corte carregado. Aperte de novo para saltar de parede em parede e cortá-lo várias vezes',
     art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
       ev: [[0, (P, g, B, f) => { P.run = null; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; for (let i = 0; i < 4; i++) f.bolt(P.pos.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), P.chest(), i % 2 ? '#ffffff' : RAI.a, .09, .3, .8); f.ring(RAI.a, P.pos, .4, 4, .4, { w: .22 }); P.fig.flash(RAI.hot, .6, 6); g.audio.thunder(.6); }], [.35, (P, g, B, f) => { const c = B.pos.clone().setY(1.2 + B.alt); f.scar('cut', B.pos, 2.6, RAI, P.yaw); for (let i = 0; i < 5; i++) f.bolt(c, c.clone().add(V(rand(-2.4, 2.4), rand(-1, 2), rand(-2.4, 2.4))), i % 2 ? '#ffffff' : RAI.a, .07, .24, .5); g.impact(.6, RAI.hot); }]] },
-    walls: { name: 'Raijin: wall to wall', special: 1, clip: 'raijinWall', reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep,
+    walls: { name: 'Raijin: parede a parede', special: 1, clip: 'raijinWall', reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep,
       hits: [{ t: .41, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .63, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .85, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: 1.13, dmg: 96, post: 18, react: 'blast', heavy: 1, range: 6, hs: .17 }],
       ev: [[0, P => { P.run = null; }], [.40, zig(0)], [.62, zig(1)], [.84, zig(2)], [1.12, zig(3)]] } },
-  raijinS: { name: 'Raijin Superior', icon: 'raijins', cost: 60, cool: 9, note: 'He leaps, curves in mid-air and drives the charged weapon into the nape of the foe. The lightning bursts on impact',
+  raijinS: { name: 'Raijin Superior', icon: 'raijins', cost: 60, cool: 9, note: 'Salta, faz a curva no ar e crava a arma carregada na nuca do inimigo. O raio explode no impacto',
     art: { special: 1, clip: 'raijinSup', reach: 0, cancel: 1.36, inv: [.2, 1.3], ghost: 1, pal: RAI, step: supStep, hits: [{ t: .93, dmg: 265, post: 34, react: 'break', heavy: 1, range: 5, hs: .24 }],
       ev: [[0, (P, g) => { P.run = null; g.audio.tone(200, 1600, .6, .2, 'sawtooth', { a: .2 }); }], [.93, supBlast]] } },
 
   // ---- Mikhail ----
-  spin: { name: 'Spin', icon: 'spin', cost: 28, note: 'He leaps spinning, the blade wrapped in wind, and cuts whatever comes at him. Hold forward to go over the foe\'s head and land behind; otherwise he drills into the belly with a dagger',
+  spin: { name: 'Spin', icon: 'spin', cost: 28, note: 'Salta girando com a lâmina no vento e corta o que vier. Direcional à frente: passa por cima da cabeça e cai nas costas; sem ele, fura o abdômen com uma adaga',
     pick: P => { const B = P.g.boss; P.run = null; return P.lean() === 'fwd' && !B.huge && !B.mounted ? SPIN_OVER : SPIN_BODY; } },
-  cinetico: { name: 'Tornado Cinético', icon: 'vortex', cost: 55, cool: 10, note: 'A great mass of aura becomes a tornado that hunts the foe and grinds him. It drinks other elements: lightning from Shinkai, venom from Thomas, fire or storm from the foe, and turns into that tornado',
+  cinetico: { name: 'Tornado Cinético', icon: 'vortex', cost: 55, cool: 10, note: 'Uma massa de aura vira um tornado que caça o inimigo. Ele bebe outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do inimigo) e vira um tornado elemental',
     art: { special: 1, clip: 'cinetico', reach: 0, cancel: 1.02, inv: [.45, .8], hits: [], tick: gather, ev: [[0, (P, g) => { g.audio.noise(.8, .4, 200, 2400, { Q: 1.2, a: .6 }); g.audio.tone(120, 520, .65, .2, 'sawtooth', { a: .5 }); }], [.68, launch]] } },
-  genjutsu: { name: 'Genjutsu', icon: 'genjutsu', cost: 20, breath: 35, cool: 8, note: 'A touch that paralyses, stuns or knocks out, and readies the partners at once. It takes stamina, the foe may resist and the strain sometimes hits Mikhail. Press again to shove the helpless foe to the team',
+  genjutsu: { name: 'Genjutsu', icon: 'genjutsu', cost: 20, breath: 35, cool: 8, note: 'Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. Gasta estamina, o inimigo pode resistir e o esforço às vezes recai em Mikhail. Aperte de novo para empurrar o indefeso à equipe',
     art: { special: 1, clip: 'genjutsu', reach: 0, cancel: .66, hits: [], step: reachStep, ev: [[0, P => { P.stamina = Math.max(0, P.stamina - SIGNATURE.genjutsu.breath); P.rest = 1; }], [.32, touch]] },
-    push: { named: 1, name: 'Shove', clip: 'shove', reach: 0, cancel: .44, hits: [], step: reachStep, ev: [[.3, shove]] } },
-  ventania: { name: 'Salto de Ventania', icon: 'leap', cost: 14, quick: 1, note: 'Fūhaku gathered in his feet: a very long leap towards where he is steered, or a very high one in place, over waves and across gaps. Follow with the hound step or Wakaze',
+    push: { named: 1, name: 'Empurrão', clip: 'shove', reach: 0, cancel: .44, hits: [], step: reachStep, ev: [[.3, shove]] } },
+  ventania: { name: 'Salto de Ventania', icon: 'leap', cost: 14, quick: 1, note: 'Fūhaku nos pés: um salto muito longo na direção escolhida, ou muito alto parado, por cima de ondas e vãos. Emende no Passo do Cão-de-Caça ou no Wakaze',
     art: { named: 1, clip: 'ventania', reach: 0, cancel: .36, inv: [.08, .66], ghost: 1, hits: [], step: leapStep, ev: [[0, P => { P.run = null; }]] } },
 
   // ---- Thomas ----
-  shukoudan: { name: 'Shukoudan', icon: 'finger', cost: 40, pal: AURA, note: 'The energy of his whole body gathered at one fingertip, the other hand holding the wrist, feet braced for the kick. Hold to gather, let go: a single shot of pure aura',
+  shukoudan: { name: 'Shukoudan', icon: 'finger', cost: 40, pal: AURA, note: 'A energia do corpo todo na ponta do dedo, a outra mão segurando o pulso. Segure para carregar e solte: um único disparo de aura pura',
     ray: { clip: 'shukoudan', hold: .42, go: .50, keep: .66, bare: 1, finger: 1, recoil: 11, charge: .85, time: [.1, .18], w: [.2, .5], drag: .15, every: 1, dmg: 24, post: 6, more: .9, end: { dmg: 130, post: 26, react: 'blast' } } },
-  socoaura: { name: 'Soco de Aura', icon: 'aurafist', cost: 30, cool: 5, note: 'Aura packed into the fist and driven home: the blast goes out through the other side and throws the foe',
+  socoaura: { name: 'Soco de Aura', icon: 'aurafist', cost: 30, cool: 5, note: 'Aura no punho: o golpe explode através do inimigo e o lança',
     art: { special: 1, clip: 'socoAura', reach: 0, cancel: .78, pal: AURA, step: punchStep, hits: [{ t: .50, dmg: 140, post: 30, react: 'blast', heavy: 1, range: 3.2, hs: .18 }], ev: [[0, (P, g) => { g.audio.tone(140, 700, .4, .2, 'sawtooth', { a: .25 }); }], [.48, punchBlast]] } },
-  rastro: { name: 'Rastro Venenoso', icon: 'mist', cost: 32, cool: 6, note: 'A green mist rides the blow, passes through the foe and leaves him diseased and disoriented',
+  rastro: { name: 'Rastro Venenoso', icon: 'mist', cost: 32, cool: 6, note: 'Um corte com névoa verde que atravessa o inimigo, envenena e desnorteia',
     art: { special: 1, clip: 'rastro', reach: 1.6, cancel: .7, pal: VENOM, hits: [{ t: .36, dmg: 46, post: 8, react: 'light', range: 3.2 }], ev: [[.05, (P, g, B, f) => { haze(f, P.rig.world('haR', V()), 12, .2, .3); g.audio.noise(.4, .25, 300, 900, { Q: 3 }); }], [.345, mist]] } },
-  veneno: { name: 'Veias Verdes', icon: 'veins', cost: 30, time: 16, clip: 'veins', at: .42, end: .72, dmg: 1.15, every: 4, note: 'His veins light green: every blow poisons the foe and hits harder, but the disease builds in him, a stage for every four blows' },
-  derreter: { name: 'Abraço Corrosivo', icon: 'melt', cost: 40, sick: 1, note: 'Seizes the foe and pours energy through his hands until metal runs like wax. Adds a stage of Doença',
+  veneno: { name: 'Veias Verdes', icon: 'veins', cost: 30, time: 16, clip: 'veins', at: .42, end: .72, dmg: 1.15, every: 4, note: 'As veias acendem em verde: todo golpe envenena e bate mais forte, mas a Doença sobe um estágio a cada quatro golpes' },
+  derreter: { name: 'Abraço Corrosivo', icon: 'melt', cost: 40, sick: 1, note: 'Agarra o inimigo e despeja energia pelas mãos até o metal derreter como cera. Soma 1 de Doença',
     art: { special: 1, clip: 'grab', hits: [], cancel: .7, reach: 3.2, grab: 'melt', pal: VENOM } },
 };
 
@@ -261,7 +261,7 @@ export const Signature = {
   cutsAway(h) {
     const A = this.art; if (!(this.st === 'art' && A.cuts && h.kind === 'p')) return false; const k = this.t * this.artRate; if (k < A.cuts[0] || k > A.cuts[1]) return false;
     const g = this.g, f = g.fx, c = this.chest(), s = h.src || g.boss.pos, p = c.clone().addScaledVector(V(s.x - this.pos.x, 0, s.z - this.pos.z).normalize(), .9);
-    f.star(p, '#ffffff', 2.2, .14, 3); f.sparks(p, '#ffd9a0', 16, 11); f.sparks(p, this.pal.a, 12, 9); f.arc(this.pal, c, rand(6.28), rand(-1, 1), 1.8, .22); g.audio.parry(0); g.hud.call('Cut down', this.pal.a, 1); return true;
+    f.star(p, '#ffffff', 2.2, .14, 3); f.sparks(p, '#ffd9a0', 16, 11); f.sparks(p, this.pal.a, 12, 9); f.arc(this.pal, c, rand(6.28), rand(-1, 1), 1.8, .22); g.audio.parry(0); g.hud.call('Cortado', this.pal.a, 1); return true;
   },
 
   // ---- Veias Verdes ----
