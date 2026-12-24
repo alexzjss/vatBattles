@@ -9,7 +9,7 @@ export default async ({ p, step, shot, S }) => {
     await pic(id); await ev(() => document.querySelector('#gs [data-i="0"]').click()); await pic(id + '_items');
     ok(id + ': what the skill does is in sight', await ev(() => { const d = document.querySelector('#gd p').getBoundingClientRect(), b = document.querySelector('#go').getBoundingClientRect(); return d.height > 0 && d.bottom <= b.top; }));
   }
-  ok('same slots and keys for all three', rows.shinkai === rows.mikhail && rows.thomas === rows.mikhail && /Skill 11.*Skill 22.*Skill 33.*UltimateV/.test(rows.mikhail));
+  ok('same slots and keys for all three', rows.shinkai === rows.mikhail && rows.thomas === rows.mikhail && /Skill 11.*Skill 22.*Skill 33.*SupremoV/.test(rows.mikhail));
   await open('shinkai'); await pickItem(0, 'Cintilação'); await pickItem(1, 'Lâmina de Indra'); ok('chosen and moved', await ev(() => JSON.parse(localStorage.getItem('vat-gear')).shinkai.skills.join() === 'cintila,indra,passo')); await pic('edited');
   await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(3);
   const ready = () => ev(() => { const g = __game, P = g.player; g.duel.reset(); g.clearHazards(); g.boss.recover(0); g.boss.wait = 99; P.toMove(); P.resetSkills(); P.pos.set(0, 0, 3); g.boss.pos.set(0, 0, -3); P.energy = 100; P.gunCool = 0; P.awake = 0; g.input.flush(); });
@@ -24,7 +24,7 @@ export default async ({ p, step, shot, S }) => {
   // every weapon of every hero: chosen on the screen, carried into the fight, first cut lands with its own clips
   const has = { shinkai: [['Katana', 'katana'], ['Perfuradora', 'drill'], ['Rapieira', 'rapier'], ['Mãos Nuas', 'karate']], thomas: [['Machadinha', 'hatchet'], ['Caçadora', 'katana'], ['Saqueadora', 'maul'], ['Rapieira', 'rapier'], ['Mãos Nuas', 'brawl']], mikhail: [['Espada Rubra', 'sword'], ['Marreta', 'maul'], ['Rapieira', 'rapier'], ['Retalhadora', 'katana'], ['Starcutter', 'katana'], ['Mãos Nuas', 'sambo']] };
   for (const [id, list] of Object.entries(has)) for (const [name, mv] of list) {
-    await open(id); const row = await ev(() => [...document.querySelectorAll('#gs button')].findIndex(b => b.querySelector('small').textContent.startsWith('Weapon'))), i = await p.evaluate(r => document.querySelectorAll('#gs button')[r].dataset.i, row); await pickItem(i, name); const n = await ev(() => [...document.querySelectorAll('#gi button')].filter(b => /Katana|Perfuradora|Rapieira|Mãos Nuas|Machadinha|Espada|Marreta|Retalhadora|Starcutter/.test(b.textContent)).length); await pic(`${id}_${mv}`);
+    await open(id); const row = await ev(() => [...document.querySelectorAll('#gs button')].findIndex(b => b.querySelector('small').textContent.startsWith('Arma'))), i = await p.evaluate(r => document.querySelectorAll('#gs button')[r].dataset.i, row); await pickItem(i, name); const n = await ev(() => [...document.querySelectorAll('#gi button')].filter(b => /Katana|Perfuradora|Rapieira|Mãos Nuas|Machadinha|Espada|Marreta|Retalhadora|Starcutter/.test(b.textContent)).length); await pic(`${id}_${mv}`);
     await ev(() => __game.begin()); await step(480, true, `if(g.state==='fight')return 'stop'`); await step(3); await ready(); await ev(() => { const g = __game; g.player.pos.set(0, 0, -1.2); g.input.fire('light'); }); await step(30); const r = await ev(() => ({ mv: __game.player.H.moves, hits: __game.combo.n })); ok(`${id} carries ${name}`, r.mv === mv && r.hits > 0 && n === list.length); if (r.mv !== mv || !r.hits || n !== list.length) console.log(JSON.stringify(r), n);
   }
 };

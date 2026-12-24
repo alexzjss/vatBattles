@@ -15,7 +15,7 @@ export class Room {
   /** the table is whole, or its far half is still there */
   get stands() { return this.A.phase < 2; } get mid() { return this.A.phase ? -TABLE.z / 2 : 0; } get half() { return this.A.phase ? TABLE.z / 2 : TABLE.z; }
   get danger() { const B = this.g.boss; return B.st === 'attack' && (B.atk?.listen || B.aid === 'feast'); }
-  prompt(P) { if (!['move', 'dodge', 'parry'].includes(P.st)) return null; const q = this.find(P); return q ? 'grab|' + { table: 'Turn the table over', lamp: 'Throw the lamp', chair: 'Throw the chair' }[q[0]] : null; }
+  prompt(P) { if (!['move', 'dodge', 'parry'].includes(P.st)) return null; const q = this.find(P); return q ? 'grab|' + { table: 'Virar a mesa', lamp: 'Arremessar a lâmpada', chair: 'Arremessar a cadeira' }[q[0]] : null; }
   use(P) { const q = this.find(P); if (!q) return false; this.cool = T().cool; if (q[0] === 'table') this.flip(P); else this.throw(P, q[1], q[0] === 'lamp'); return true; }
   throw(P, m, lamp) {
     const g = this.g, f = g.fx, B = g.boss, S = T(), p0 = m.position.clone(), q0 = m.quaternion.clone(), y = P.toBoss(); m.userData.away = m.userData.held = 1; P.yaw = Math.atan2(y.x, y.z); P.startArt('room', { clip: 'toss', hits: [], cancel: .5, rate: 1.5 }); const from = P.pos.clone().addScaledVector(y, .5).setY(1.7), p = m.position; let t = 0; const spin = rand(9, 13);
@@ -25,7 +25,7 @@ export class Room {
     }, end: () => {
       this.go = 0; const q = p.clone(), hit = q.distanceTo(B.rig.world('chest')) < 2 && B.hittable; m.visible = false; m.userData.held = 0; m.quaternion.copy(q0); this.A.shadowDirty = true; f.chunks(q, lamp ? 8 : 20, 9, lamp ? '#30323c' : WOOD); g.audio.punch(); g.audio.noise(.18, .5, lamp ? 5200 : 900, lamp ? 2200 : 260, { Q: .8 });
       if (lamp) { g.audio.glass(.7); this.burn(hit ? B.pos : q); } else f.puff(q, '#a8968c', 5, 1, 2.6, .5); if (!hit) return; f.star(q, lamp ? FIRE.a : '#ffffff', 2.2, .12); g.hitstop(.06); g.shake(.3, y); g.combo.hit(lamp ? S.lamp : S.chair); const ear = B.st === 'attack' && B.atk?.listen; B.damage(lamp ? S.lamp : S.chair, S.posture, { heavy: 1 });
-      if (ear && B.st === 'attack') { B.cut(); B.set('recoil', 'recoil'); B.vel.copy(y).multiplyScalar(5); g.hud.call('He hears nothing but the crash', '#ffd27a', 1); }
+      if (ear && B.st === 'attack') { B.cut(); B.set('recoil', 'recoil'); B.vel.copy(y).multiplyScalar(5); g.hud.call('Ele só ouve o estrondo', '#ffd27a', 1); }
     } });
   }
   /** oil on the boards: it burns whoever comes out of the blood on top of it */
@@ -37,7 +37,7 @@ export class Room {
   /** the top goes up like a wall between the two of them */
   flip(P) {
     const g = this.g, A = this.A, s = Math.sign(P.pos.x) || 1, L = A.phase ? [A.halves[0]] : A.halves; this.wall = { s, hp: T().shield, n: A.phase, t: 0, knock: 0 }; P.yaw = -s * Math.PI / 2; P.startArt('room', { clip: 'launch', hits: [], cancel: .45, rate: 1.4 });
-    for (const m of L) this.turn(m, V(s * .38, .84, m.position.z), s, .24); g.audio.noise(.3, .5, 300, 120, { Q: .8 }); g.audio.boom(.5); g.shake(.25); g.fx.puff(V(0, .4, clamp(P.pos.z, -3, 3)), '#a8968c', 10, 1.2, 4, .6); g.hud.call('Behind the table', '#e8d8c0', 1);
+    for (const m of L) this.turn(m, V(s * .38, .84, m.position.z), s, .24); g.audio.noise(.3, .5, 300, 120, { Q: .8 }); g.audio.boom(.5); g.shake(.25); g.fx.puff(V(0, .4, clamp(P.pos.z, -3, 3)), '#a8968c', 10, 1.2, 4, .6); g.hud.call('Atrás da mesa', '#e8d8c0', 1);
   }
   /** straight to its place: arena.toss would count it as cleared away */
   turn(m, p, s, dur) { const r = m.userData.r; this.A.fly.push({ m, a: m.position.clone(), b: p, q: m.quaternion.clone(), e: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r, s * (r ? -1 : 1) * Math.PI / 2)), s: dur, h: .15, t: 0 }); }
@@ -47,7 +47,7 @@ export class Room {
   stops(p) { const w = this.wall, B = this.g.boss; if (!w || p.x * w.s < .1 || B.pos.x * w.s > 0 || Math.abs(p.z - this.mid) > this.half + .25) return false; const u = B.pos.x / (B.pos.x - p.x), z = lerp(B.pos.z, p.z, u); if (Math.abs(z - this.mid) > this.half + .1) return false; if (w.t > w.knock) { w.knock = w.t + .3; w.pend = { t: .45, z: clamp(z, this.mid - this.half, this.mid + this.half) }; } return true; }
   step(dt) {
     this.cool = Math.max(0, this.cool - dt); this.rest = Math.max(0, this.rest - dt); const w = this.wall, g = this.g; if (!w) return; w.t += dt; if (this.A.phase !== w.n) return this.down();
-    if (w.pend && (w.pend.t -= dt) <= 0) { const q = V(-w.s * .5, .9, w.pend.z), f = g.fx; w.pend = null; w.hp--; f.splash(q, 16, 7); f.chunks(q, 8, 6, WOOD); f.ring(PAL.azazel.a, q, .2, 1.6, .3, { up: true, face: V(w.s, 0, 0), w: .16 }); g.audio.punch(); g.audio.splash(.6); g.shake(.2); for (const m of this.A.halves) if (!m.userData.away) m.position.x += w.s * .05; if (w.hp <= 0) { g.hud.call('The table gives way', '#ff9b8a', 1); this.down(); return; } }
+    if (w.pend && (w.pend.t -= dt) <= 0) { const q = V(-w.s * .5, .9, w.pend.z), f = g.fx; w.pend = null; w.hp--; f.splash(q, 16, 7); f.chunks(q, 8, 6, WOOD); f.ring(PAL.azazel.a, q, .2, 1.6, .3, { up: true, face: V(w.s, 0, 0), w: .16 }); g.audio.punch(); g.audio.splash(.6); g.shake(.2); for (const m of this.A.halves) if (!m.userData.away) m.position.x += w.s * .05; if (w.hp <= 0) { g.hud.call('A mesa cede', '#ff9b8a', 1); this.down(); return; } }
     if (w.t > 9 && !this.danger) this.down();
   }
 }

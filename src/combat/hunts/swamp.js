@@ -18,17 +18,17 @@ export const FROG_ATTACKS = {
   tongue: { hits: [], proj: [{ t: .62, hand: 'R' }, { t: 1.1, hand: 'L' }], v: 17, range: [5, 30], w: [2] },
 };
 const FINDS = [
-  { at: V(-.8, 0, 9.6), name: 'A child\'s shoe', text: 'On the landing, laces still tied. Below it the mud is raked in two long lines that end at the water.', hint: 'Three were taken. Cut the cocoons before you finish him.' },
-  { at: V(1.6, 0, 7.4), name: 'A sack under the boards', text: 'A skin bag full of blood, warm, and something turning inside it. Hundreds of somethings.', hint: 'The sacks hatch tadpoles that bite. Burst them from a distance or cut them down as they come.' },
-  { at: V(-2.2, 0, 8.2), name: 'A scorched post', text: 'The wood is burnt in a ring at the waterline, all the way round. The fish about its foot are cooked.', hint: 'The water carries lightning. When it hums, stand on the planks.' }];
+  { at: V(-.8, 0, 9.6), name: 'Um sapato de criança', text: 'No atracadouro, ainda amarrado. Abaixo, a lama tem dois sulcos compridos que terminam na água.', hint: 'Levaram três. Corte os casulos antes de acabar com ele.' },
+  { at: V(1.6, 0, 7.4), name: 'Um saco sob as tábuas', text: 'Uma bolsa de pele cheia de sangue, morna, com algo se revirando dentro. Centenas de algos.', hint: 'Dos sacos saem girinos que mordem. Estoure-os de longe ou derrube os girinos quando vierem.' },
+  { at: V(-2.2, 0, 8.2), name: 'Um poste chamuscado', text: 'A madeira está queimada num anel na linha da água, a volta toda. Os peixes ao pé do poste estão cozidos.', hint: 'A água conduz o raio. Quando ela zumbir, fique nas tábuas.' }];
 const COCOONS = [[-7.6, -5.4], [8.0, -4.6], [2.2, -9.2]], SACKS = [[-9.4, 2.6], [9.4, 3.6], [-4.2, -9.6]];
 export class SwampHunt extends Hunt {
-  constructor(g, leg) { super(g, leg); this.label = 'Taken'; this.k = 0; this.text = 'Look around'; this.mode = 'look'; this.freed = 0; this.zapT = 0; this.cocoons = []; this.sacks = []; this.folk = g.swampFolk ||= [0, 1, 2].map(i => new Citizen(g, LOOKS[i])); for (const c of this.folk) c.fig.group.visible = false; }
+  constructor(g, leg) { super(g, leg); this.label = 'Levados'; this.k = 0; this.text = 'Olhe em volta'; this.mode = 'look'; this.freed = 0; this.zapT = 0; this.cocoons = []; this.sacks = []; this.folk = g.swampFolk ||= [0, 1, 2].map(i => new Citizen(g, LOOKS[i])); for (const c of this.folk) c.fig.group.visible = false; }
   begin() {
     const g = this.g, P = g.player; this.away(); this.hang(); if ((g.huntSeen ||= {}).swamp) { P.pos.set(0, 0, 1.5); P.yaw = Math.PI; return this.wake(true); }
-    this.roam(); P.pos.set(-.4, 0, 9.4); P.yaw = Math.PI; this.camYaw = g.camYaw = Math.PI; const q = this.cam(); g.camPos.copy(q.pos); g.camLook.copy(q.look); g.audio.music(-1); g.hud.phaseCard('The Frogman', 'A swamp in Ohio'); this.lines([['', 'Croaking. Hundreds of them. Then it stops, all at once.', 2.8]]);
-    for (const c of FINDS) this.spot({ at: c.at, h: 1.5, r: 1.3, label: 'Examine', go: () => { clue(this, c.at, c); this.seen = (this.seen || 0) + 1; } });
-    this.spot({ at: V(0, 0, 1.4), r: 2.2, label: 'Ring the landing bell', go: () => this.wake() });
+    this.roam(); P.pos.set(-.4, 0, 9.4); P.yaw = Math.PI; this.camYaw = g.camYaw = Math.PI; const q = this.cam(); g.camPos.copy(q.pos); g.camLook.copy(q.look); g.audio.music(-1); g.hud.phaseCard('O Homem-Sapo', 'Um pântano em Ohio'); this.lines([['', 'Coaxar. Centenas. De repente para tudo de uma vez.', 2.8]]);
+    for (const c of FINDS) this.spot({ at: c.at, h: 1.5, r: 1.3, label: 'Examinar', go: () => { clue(this, c.at, c); this.seen = (this.seen || 0) + 1; } });
+    this.spot({ at: V(0, 0, 1.4), r: 2.2, label: 'Tocar o sino do atracadouro', go: () => this.wake() });
   }
   /** three cocoons on their posts, and three sacks between the reeds */
   hang() {
@@ -38,16 +38,16 @@ export class SwampHunt extends Hunt {
   }
   cut(c, dmg, heavy) {
     const g = this.g; if (!c.thing) return; c.hp -= heavy ? 2 : 1; c.o.rotation.z = rand(-.16, .16); g.fx.puff(c.at.clone().setY(1.2), '#e8e2d0', 6, .7, 2, .4); g.audio.noise(.14, .3, 2400, 900, { Q: 2 }); if (c.hp > 0) return;
-    g.things.drop(c.thing); c.thing = null; c.o.visible = false; this.freed++; this.k = this.freed / 3; this.text = `${this.freed} of 3 freed`; const who = this.folk[c.i]; who.place(c.at.clone(), 0); who.flee([V(c.at.x * 1.6, 0, c.at.z * 1.6 - 4), V(c.at.x * 3, 0, c.at.z * 3 - 8)]); g.fx.puff(c.at.clone().setY(1), '#e8e2d0', 20, 1.4, 4, .8); g.audio.tone(520, 880, .4, .2, 'triangle', { wet: .5 }); g.hud.call(this.freed < 3 ? 'One freed' : 'All three are free', PALE, 1);
+    g.things.drop(c.thing); c.thing = null; c.o.visible = false; this.freed++; this.k = this.freed / 3; this.text = `${this.freed} de 3 libertados`; const who = this.folk[c.i]; who.place(c.at.clone(), 0); who.flee([V(c.at.x * 1.6, 0, c.at.z * 1.6 - 4), V(c.at.x * 3, 0, c.at.z * 3 - 8)]); g.fx.puff(c.at.clone().setY(1), '#e8e2d0', 20, 1.4, 4, .8); g.audio.tone(520, 880, .4, .2, 'triangle', { wet: .5 }); g.hud.call(this.freed < 3 ? 'Um libertado' : 'Os três estão livres', PALE, 1);
   }
   burst(s) { const g = this.g; if (!s.thing) return; g.things.drop(s.thing); s.thing = null; s.o.visible = false; g.fx.splash(s.at.clone().setY(.6), 40, 9); g.fx.puff(s.at.clone().setY(.5), BLOOD, 12, 1.1, 3, .6); g.audio.splash(.9); for (let i = 0; i < 2; i++) this.young?.send(s.at.clone().add(V(rand(-.8, .8), 0, rand(-.8, .8)))); }
   wake(again) {
-    const g = this.g, P = g.player, B = this.B; g.huntSeen.swamp = 1; this.mode = 'fight'; this.spots = []; this.text = `${this.freed} of 3 freed`;
+    const g = this.g, P = g.player, B = this.B; g.huntSeen.swamp = 1; this.mode = 'fight'; this.spots = []; this.text = `${this.freed} de 3 libertados`;
     this.young ||= new Brood(g, { make: () => new Tadpole(), n: 4, ...T().young, tone: '#20242a', from: () => V(rand(-9, 9), 0, rand(-9, -5)) });
-    this.fight('The Frogman', 'He keeps what he takes'); this.loose(V(0, 0, -6.5), 0, 2.4); this.leapT = .8; g.fx.splash(B.pos.clone().setY(.4), 60, 12); g.audio.splash(1.4); g.audio.tone(96, 60, .9, .4, 'square', { a: .02, wet: .4 }); g.shake(.6); this.say('', again ? 'Again, then. Planks when it hums.' : 'Give them back.', 2.2); this.nextSack = T().every;
+    this.fight('O Homem-Sapo', 'O que ele pega, não solta'); this.loose(V(0, 0, -6.5), 0, 2.4); this.leapT = .8; g.fx.splash(B.pos.clone().setY(.4), 60, 12); g.audio.splash(1.4); g.audio.tone(96, 60, .9, .4, 'square', { a: .02, wet: .4 }); g.shake(.6); this.say('', again ? 'De novo, então. Tábuas quando zumbir.' : 'Devolva eles.', 2.2); this.nextSack = T().every;
   }
   /** the water warns before it bites */
-  hum(t) { const g = this.g; this.zapT = t; g.audio.tone(70, 340, t, .24, 'sawtooth', { a: t * .8 }); g.hud.call('The water hums', VOLT, 1); }
+  hum(t) { const g = this.g; this.zapT = t; g.audio.tone(70, 340, t, .24, 'sawtooth', { a: t * .8 }); g.hud.call('A água zumbe', VOLT, 1); }
   shock() {
     const g = this.g, P = g.player, B = this.B, f = g.fx; this.zapT = 0; g.audio.zap(1.4); g.audio.boom(.6); g.shake(.55); g.impact(.6, VOLT);
     for (let i = 0; i < 26; i++) { const a = rand(6.283), r = Math.sqrt(Math.random()) * 12, p = V(Math.sin(a) * r, .06, Math.cos(a) * r); if (!dry(p)) f.bolt(p, p.clone().add(V(rand(-2.4, 2.4), .12, rand(-2.4, 2.4))), VOLT, .06, .3, .8); } lights.flash(B.pos.clone().setY(1), VOLT, 22, .5, 2.4);
@@ -62,12 +62,12 @@ export class SwampHunt extends Hunt {
     if (this.zapT > 0) { this.zapT -= dt; for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) { const a = rand(6.283), r = Math.sqrt(Math.random()) * 11, p = V(Math.sin(a) * r, .05, Math.cos(a) * r); if (!dry(p)) f.ring(VOLT, p, .1, .9, .3, { w: .1 }); } if (Math.random() < dt * 8) for (const [x, z, r] of DECKS) f.ring(PALE, V(x, .06, z), r, r, .15, { w: .03 }); if (!(B.st === 'attack' && B.aid === 'zap') && !g.last.on) this.zapT = 0; }
     if (this.mode === 'look') return this.away(); this.young?.step(dt);
     // a parry in the water sends the charge back through him
-    if (B.st === 'recoil' && B.lastAid === 'zap' && !this.fried) { this.fried = 1; if (!dry(B.pos)) { this.shock(); B.breakGuard(); g.hud.call('His own charge takes him', '#ffd27a'); } } if (B.st === 'attack') { B.lastAid = B.aid; this.fried = 0; }
-    if (!this.hatched && B.hp < B.maxHp * .5) { this.hatched = 1; this.say('', 'He is calling them out of the sacks.', 2.4); for (const s of this.sacks) this.burst(s); }
+    if (B.st === 'recoil' && B.lastAid === 'zap' && !this.fried) { this.fried = 1; if (!dry(B.pos)) { this.shock(); B.breakGuard(); g.hud.call('A própria descarga o atinge', '#ffd27a'); } } if (B.st === 'attack') { B.lastAid = B.aid; this.fried = 0; }
+    if (!this.hatched && B.hp < B.maxHp * .5) { this.hatched = 1; this.say('', 'Ele está chamando os bichos de dentro dos sacos.', 2.4); for (const s of this.sacks) this.burst(s); }
   }
   won() {
     const g = this.g, left = this.cocoons.filter(c => c.thing); if (this.done.won) return; this.done.won = 1; for (const c of left) { c.hp = 0; this.cut(c, 0, true); } this.young?.clear(); this.boss_ = 0; close('swamp', true); g.audio.music(-1);
-    this.end({ line: left.length < 3 ? 'He lets go of the rod and goes under. They are going home.' : 'Under he goes. Now, those cocoons.', hold: 5.4, card: ['The croaking stops', 'He goes under the water'] });
+    this.end({ line: left.length < 3 ? 'Ele solta a haste e afunda. Eles vão voltar para casa.' : 'Lá vai ele para o fundo. Agora, os casulos.', hold: 5.4, card: ['O coaxar para', 'Ele afunda na água'] });
   }
   closing(dt, t) { if (t > 1.6) { const B = this.B; B.alt = -(t - 1.6) * .9; if (Math.random() < dt * 30) this.g.fx.splash(B.pos.clone().setY(.15), 4, 3); } }
   render(dt) { this.young?.render(dt); for (const c of this.folk) if (c.fig.group.visible) c.render(dt); }

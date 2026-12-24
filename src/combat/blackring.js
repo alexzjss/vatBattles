@@ -19,7 +19,7 @@ const stab = (g, B, delay, dmg) => {
   const P = g.player, at = behind(g, 2.0, rand(-.5, .5)), f = g.fx; f.glint(at.clone().setY(1.6), '#ffb24a', 1.3); f.ring(GOLD, at, 1.2, .2, delay, { w: .14 }); g.audio.tell(0); breath(g, .8); let t = 0;
   g.addHaz({ t: 0, delay, gold: 1, inside: P => P.pos.distanceTo(at) < 3.6, step: dt => { t += dt; if (t < delay) { if (Math.random() < dt * 30) f.puff(at.clone().setY(rand(.2, 1.8)), SOOT, 1, .5, .6, .5); return B.st === 'attack' || B.st === 'scene'; } const Q = g.player; if (B.st === 'attack' || B.st === 'scene') { B.sunk = 0; B.gone = false; B.pos.copy(at); B.yaw = B.toPlayer(); B.an.play(B.C.clips.lunge, { t: .92, blend: .02 }); } f.arc(B.pal, at.clone().setY(1.3), Math.atan2(Q.pos.x - at.x, Q.pos.z - at.z), rand(-.5, .5), 3.0, .26, 1); g.audio.swing(1); if (Q.pos.distanceTo(at) < 3.6) Q.receive({ kind: 'p', dmg, heavy: 1, src: at.clone() }); return false; } });
 };
-const eclipse = (B, g) => { g.task.dim = 1; g.audio.bell(); g.hud.call('The lights go out. Watch your back', '#ff8a90'); };
+const eclipse = (B, g) => { g.task.dim = 1; g.audio.bell(); g.hud.call('As luzes se apagam. Cuide das costas', '#ff8a90'); };
 /** from the box on his chest: a straight red line */
 const beam = (B, g) => { const T = X().beam, P = g.player, p = B.pos.clone(), a = B.toPlayer(), n = B.phase > 1 ? 1 : 0; g.audio.noise(T.delay, .3, 300, 1800, { Q: 1.4, a: T.delay * .8 }); g.fx.glint(B.rig.world('chest'), RED, 1.4); for (let i = -n; i <= n; i++) g.lane(p.clone().addScaledVector(yawDir(a + i * .42), 8), a + i * .42, T.w, T.delay / B.rate, T.dmg); };
 
@@ -45,10 +45,10 @@ export const DARK = {
 };
 
 /** his last breath: six places, all of them behind */
-const BEHIND = { who: 'Dark Enemy', name: 'Always Behind You', sub: 'The breathing stops', say: 'Turn around.', clip: 'night', time: 7.6,
+const BEHIND = { who: 'Inimigo Sombrio', name: 'Sempre Atrás de Você', sub: 'A respiração para', say: 'Vire-se.', clip: 'night', time: 7.6,
   run(L, B, g) {
     g.task.dim = 1; L.keep({ end: () => { B.gone = false; B.sunk = 0; g.task.dim = 0; } }); let t = .3; for (let i = 0; i < 5; i++, t += 1.0 - i * .06) L.at(t, () => { smoke(g.fx, B.pos); B.blink(behind(g, 2.5, rand(-.7, .7))); breath(g, .8); L.blow('combo', i % 3, .66 - i * .03, { dmg: 10, run: 0 }); });
-    L.at(5.4, () => { g.task.dim = 0; B.blink(V(0, 0, 0)); g.hud.call('Get away from him', '#ff9a9a', 1); L.circle(V(), 5.2, 1.0, 18, q => { g.fx.burst(q.clone().setY(1), B.pal, 2); g.fx.crack(q, 6, 8, RED); g.audio.boom(1.2); g.shake(.6); }); });
+    L.at(5.4, () => { g.task.dim = 0; B.blink(V(0, 0, 0)); g.hud.call('Saia de perto dele', '#ff9a9a', 1); L.circle(V(), 5.2, 1.0, 18, q => { g.fx.burst(q.clone().setY(1), B.pal, 2); g.fx.crack(q, 6, 8, RED); g.audio.boom(1.2); g.shake(.6); }); });
   } };
 
 export class Summons {
@@ -63,8 +63,8 @@ export class Summons {
   enter(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t += dt, me = HEROES[P.id].name; g.cine = true; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0);
     this.once('set', 0, () => { g.hud.dark(false); g.hud.cine(true); g.audio.music(-1); P.pos.set(0, 0, 4.5); P.yaw = Math.PI; B.seize('scene'); B.an.stop(.01); B.inv = true; B.pos.set(0, 0, -6); B.yaw = Math.PI; const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); });
-    if (t < 4.2) B.yaw = Math.PI; this.once('b1', 1.0, () => breath(g)); this.once('s1', 1.8, () => g.hud.talk('Dark Enemy', 'You climbed. He said you would.')); this.once('turn', 4.2, () => { B.yaw = 0; breath(g); g.audio.vanish(); smoke(g.fx, B.pos, 6); });
-    this.once('s2', 4.8, () => g.hud.talk(me, 'Who are you?')); this.once('s3', 6.8, () => g.hud.talk('Dark Enemy', 'Ask me when I am in pieces.')); this.once('lit', 7.4, () => { const p = B.rig.world('haR'); g.fx.star(p, RED, 3, .2, 3); g.fx.sparks(p, RED, 30, 8); lights.flash(p, RED, 14, .6, 1.8); g.audio.zap(.8); g.audio.tone(90, 260, .5, .3, 'sawtooth', { a: .05, wet: .4 }); });
+    if (t < 4.2) B.yaw = Math.PI; this.once('b1', 1.0, () => breath(g)); this.once('s1', 1.8, () => g.hud.talk('Inimigo Sombrio', 'Você subiu. Ele disse que subiria.')); this.once('turn', 4.2, () => { B.yaw = 0; breath(g); g.audio.vanish(); smoke(g.fx, B.pos, 6); });
+    this.once('s2', 4.8, () => g.hud.talk(me, 'Quem é você?')); this.once('s3', 6.8, () => g.hud.talk('Inimigo Sombrio', 'Pergunte quando eu estiver em pedaços.')); this.once('lit', 7.4, () => { const p = B.rig.world('haR'); g.fx.star(p, RED, 3, .2, 3); g.fx.sparks(p, RED, 30, 8); lights.flash(p, RED, 14, .6, 1.8); g.audio.zap(.8); g.audio.tone(90, 260, .5, .3, 'sawtooth', { a: .05, wet: .4 }); });
     this.once('go', 9.0, () => { this.staged = false; this.t = 0; g.cine = false; g.hud.cine(false); g.hud.talk(); B.inv = false; B.set('idle'); B.an.stop(.3); B.wait = .9; g.audio.music(1); g.hud.phaseCard(...B.C.phases[0]); g.input.flush(); });
   }
   cam() {
@@ -72,7 +72,7 @@ export class Summons {
     if (t < 4.2) return { pos: V(lerp(2.4, 1.4, t / 4.2), 1.7, lerp(3.5, -.5, smooth(0, 4.2, t))), look: V(0, lerp(2.4, 1.9, t / 4.2), -9), fov: 46, kp: t < .1 ? 400 : 4 }; if (t < 6.6) return { pos: V(2.3, 1.7, 2.3), look: P.pos.clone().setY(1.45), fov: 36, kp: t < 4.3 ? 60 : 4 }; return { pos: B.pos.clone().add(V(-1.1, 1.5, 3.0)), look: B.pos.clone().setY(1.55), fov: 38, kp: t < 6.7 ? 60 : 3 };
   }
   frame() { return true; } next() { return null; }
-  card() { return { title: 'The End?', line: 'They are coming. A new opponent waits in the Duel: the Trickster.', rank: 1 }; }
+  card() { return { title: 'Fim?', line: 'Eles estão vindo. Um novo adversário espera no Duelo: o Trapaceiro.', rank: 1 }; }
   render(dt) { const f = this.g.post.fx, on = this.g.state === 'fight'; f.dark = damp(f.dark, on && this.dim ? .8 : 0, 7, this.g.rdt); this.fin?.render(dt); }
   dispose() { this.g.post && (this.g.post.fx.dark = 0); this.g.hud.cine(false); this.fin?.end(); this.fin = null; const B = this.B; B.sunk = 0; B.gone = false; }
 }

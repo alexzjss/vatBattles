@@ -7,13 +7,13 @@ import { prop } from '../characters/props.js'; import { celEnv, prep } from '../
 
 /** what he can pull out. of: whose model carries it (loaded with him), or id of props.js; mv: how it is swung; more: what else it does besides cutting */
 export const TOYS = [
-  { name: 'Squeaky Mallet', own: 1, mv: 'maul', more: 'squeak' }, { name: 'Katana', of: 'shinkai', mv: 'katana' }, { name: 'Spear', of: 'thomas', mv: 'rapier' }, { name: 'Long Knife', of: 'mikhail', mv: 'sword' },
-  { name: 'Odachi', of: 'omega', mv: 'katana' }, { name: 'Scarlet Sabre', of: 'shade', mv: 'sword' }, { name: 'Dragon Fang', of: 'trovao', mv: 'hatchet' }, { name: 'Truncheon', of: 'guard', mv: 'sword' },
-  { name: 'Injector', of: 'hunter', mv: 'rapier', more: 'shoot' }, { name: "Trent's Sabre", of: 'trent', mv: 'rapier' },
-  { name: 'Blue Shield', prop: 'shield', mv: 'brawl', more: 'toss' }, { name: 'Buckler', prop: 'buckler', mv: 'brawl', more: 'toss' }, { name: 'Rubra', prop: 'rubra', mv: 'sword' }, { name: 'Rapier', prop: 'rapier', mv: 'rapier' },
-  { name: 'Hatchet', prop: 'hatchet', mv: 'hatchet', more: 'toss' }, { name: 'Drill', prop: 'drill', mv: 'drill' }, { name: 'Bare Hands', prop: 'bare', mv: 'karate' }, { name: 'Sambo', prop: 'bare', mv: 'sambo' },
-  { name: 'Maul', prop: 'maul', mv: 'maul' }, { name: 'Hook', prop: 'hook', mv: 'hatchet', more: 'yank' }, { name: 'Pickaxe', prop: 'picareta', mv: 'hatchet', more: 'toss' }, { name: 'Shredder', prop: 'retalhadora', mv: 'katana' },
-  { name: 'Star Cutter', prop: 'starcutter', mv: 'sword' }, { name: 'Rifle', prop: 'rifle', mv: 'rapier', more: 'shoot' },
+  { name: 'Marreta que Apita', own: 1, mv: 'maul', more: 'squeak' }, { name: 'Katana', of: 'shinkai', mv: 'katana' }, { name: 'Lança', of: 'thomas', mv: 'rapier' }, { name: 'Faca Longa', of: 'mikhail', mv: 'sword' },
+  { name: 'Odachi', of: 'omega', mv: 'katana' }, { name: 'Sabre Escarlate', of: 'shade', mv: 'sword' }, { name: 'Presa do Dragão', of: 'trovao', mv: 'hatchet' }, { name: 'Cassetete', of: 'guard', mv: 'sword' },
+  { name: 'Injetor', of: 'hunter', mv: 'rapier', more: 'shoot' }, { name: 'Sabre de Trent', of: 'trent', mv: 'rapier' },
+  { name: 'Escudo Azul', prop: 'shield', mv: 'brawl', more: 'toss' }, { name: 'Escudo de Metal', prop: 'buckler', mv: 'brawl', more: 'toss' }, { name: 'Espada Rubra', prop: 'rubra', mv: 'sword' }, { name: 'Rapieira', prop: 'rapier', mv: 'rapier' },
+  { name: 'Machadinha de Combate', prop: 'hatchet', mv: 'hatchet', more: 'toss' }, { name: 'Perfuradora', prop: 'drill', mv: 'drill' }, { name: 'Mãos Nuas', prop: 'bare', mv: 'karate' }, { name: 'Sambo', prop: 'bare', mv: 'sambo' },
+  { name: 'Marreta', prop: 'maul', mv: 'maul' }, { name: 'Corda com Gancho', prop: 'hook', mv: 'hatchet', more: 'yank' }, { name: 'Picareta', prop: 'picareta', mv: 'hatchet', more: 'toss' }, { name: 'Retalhadora de Nuvens', prop: 'retalhadora', mv: 'katana' },
+  { name: 'Starcutter', prop: 'starcutter', mv: 'sword' }, { name: 'Rifle', prop: 'rifle', mv: 'rapier', more: 'shoot' },
 ];
 const STYLES = [...new Set(TOYS.map(t => t.mv))], HEAVY = new Set(['maul', 'drill']), CONFETTI = ['#5ef0d0', '#ff3b4a', '#4fd0ff', '#6cff6a', '#ff8ad8'];
 
@@ -78,7 +78,7 @@ export const TRICKSTER = {
   },
   handPos(h, o = V()) { return this.fig.bare ? this.rig.world(h.hand === 'L' ? 'haL' : 'haR', o) : o.set(0, this.fig.w.y1 * .72, 0).applyMatrix4(this.rig.weapon.m); },
   /** beaten, he simply leaves, the way a cartoon does */
-  leave() { const g = this.g, p = this.rig.world('chest'); this.gone = true; for (let i = 0; i < 3; i++) g.fx.puff(p, '#f4f0ff', 9, 1.3, 3.5, 1, .9); g.task?.confetti?.(p, 80); g.audio.tone(180, 1400, .5, .3, 'sine'); g.hud.talk('The Trickster', 'Same time tomorrow? Bye-bye!'); g.later = setTimeout(() => g.hud.talk(), 2600); },
+  leave() { const g = this.g, p = this.rig.world('chest'); this.gone = true; for (let i = 0; i < 3; i++) g.fx.puff(p, '#f4f0ff', 9, 1.3, 3.5, 1, .9); g.task?.confetti?.(p, 80); g.audio.tone(180, 1400, .5, .3, 'sine'); g.hud.talk('O Trapaceiro', 'Amanhã, mesma hora? Tchauzinho!'); g.later = setTimeout(() => g.hud.talk(), 2600); },
 };
 
 /* ---------- the pranks ---------- */
@@ -91,8 +91,8 @@ export class Mischief {
     this.g = game; const B = game.boss, P = game.player; this.scale = P.rig.scale; this.things = []; this.marks = []; this.next = 6; this.hop = 1.5; this.held = 0; this.turned = 0; this.small = 0; this.flat = 0; this.deck = []; this.pace = 1; this.idle = true; /* no goal of its own on the HUD */
     B.used = []; B.toy = null; B.swings = 0; B.draw(TOYS[0]); B.swings = 1; this.seen = null; clearTimeout(game.later);
   }
-  hit() { if (this.hopping && Math.random() < .2) this.say('Ouch! Not in mid-air!'); }
-  say(line, s = 1.8) { this.g.hud.talk('The Trickster', line); this.said = s; }
+  hit() { if (this.hopping && Math.random() < .2) this.say('Ai! No ar não vale!'); }
+  say(line, s = 1.8) { this.g.hud.talk('O Trapaceiro', line); this.said = s; }
   confetti(p, n) { const f = this.g.fx; for (let i = 0; i < CONFETTI.length; i++) f.sparks(p, CONFETTI[i], Math.ceil(n / CONFETTI.length), 7, { g: 9, s: .07, life: .9 }); }
   boing() { this.g.audio.tone(140, 560, .28, .24, 'sine'); }
   somewhere(far) { const P = this.g.player.pos, R = this.g.arenaR - 2; let q; for (let i = 0; i < 24; i++) { const a = rand(6.283), d = Math.sqrt(Math.random()) * R; q = V(Math.sin(a) * d, 0, Math.cos(a) * d); if (q.distanceTo(P) > far) break; } return q; }
@@ -109,19 +109,19 @@ export class Mischief {
   }
   yank() {
     const g = this.g, P = g.player, B = g.boss, to = () => B.pos.clone().addScaledVector(yawDir(B.yaw), 1.8); g.fx.bolt(B.handPos({ hand: 'R' }).clone(), P.pos.clone().setY(1.1), '#5ef0d0', .04, .25, 0); g.audio.noise(.25, .4, 500, 2600, { Q: 3 });
-    if (B.dist() < 16) P.receive({ kind: 'r', dmg: 0, boss: true, by: B, src: B.pos.clone(), grab: Q => { this.poof(Q.pos); Q.pos.copy(to()); Q.vel.set(0, 0, 0); this.say('Come here, you!', 1.2); } });
+    if (B.dist() < 16) P.receive({ kind: 'r', dmg: 0, boss: true, by: B, src: B.pos.clone(), grab: Q => { this.poof(Q.pos); Q.pos.copy(to()); Q.vel.set(0, 0, 0); this.say('Vem cá, você!', 1.2); } });
   }
-  flatten(s) { this.flat = s; this.g.hud.call('Flattened!', '#5ef0d0', 1); }
+  flatten(s) { this.flat = s; this.g.hud.call('Achatado!', '#5ef0d0', 1); }
 
   /* --- the pranks of his own --- */
-  freeze() { const g = this.g, P = g.player; this.held = 2.6; this.poked = 0; P.set('choked'); P.vel.set(0, 0, 0); P.fig.flash('#9fe4ff', 1, .5); g.fx.ring('#9fe4ff', P.pos, 2.2, .3, .4, { w: .2 }); g.audio.tone(1800, 1800, .5, .2, 'triangle'); g.audio.tone(2400, 1200, .6, .14, 'sine', { at: .08 }); g.hud.call('Frozen! Mash attack', '#9fe4ff'); g.boss.wait = g.boss.t + 3; this.hopNear(P.pos, 1.5); }
+  freeze() { const g = this.g, P = g.player; this.held = 2.6; this.poked = 0; P.set('choked'); P.vel.set(0, 0, 0); P.fig.flash('#9fe4ff', 1, .5); g.fx.ring('#9fe4ff', P.pos, 2.2, .3, .4, { w: .2 }); g.audio.tone(1800, 1800, .5, .2, 'triangle'); g.audio.tone(2400, 1200, .6, .14, 'sine', { at: .08 }); g.hud.call('Congelado! Aperte ataque sem parar', '#9fe4ff'); g.boss.wait = g.boss.t + 3; this.hopNear(P.pos, 1.5); }
   thaw() { const P = this.g.player; this.held = 0; if (P.st === 'choked') { P.toMove(); this.g.fx.glass(P.pos.clone().setY(1), { a: '#8fe6ff', b: '#2a6cff', hot: '#f4fdff', style: 4 }, 18, 7); } }
-  teleport() { const g = this.g, P = g.player; this.poof(P.pos); P.pos.copy(this.somewhere(7)); P.vel.set(0, 0, 0); this.poof(P.pos); this.say('Surprise! You are over there now.'); }
-  trade() { const g = this.g, P = g.player, B = g.boss, p = P.pos.clone(); this.poof(P.pos); this.poof(B.pos); P.pos.copy(B.pos); B.pos.copy(p); P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); this.say('Swapsies!'); }
-  turn() { this.turned = 5; this.g.hud.call('Controls reversed', '#ff8ad8'); this.say('Left is right and up is down. Good luck!'); this.g.audio.tone(900, 180, .5, .22, 'square'); }
-  shrink() { const P = this.g.player; this.small = 7; this.poof(P.pos); this.g.hud.call('Shrunk', '#6cff6a'); this.say('Aww. Look at you. So tiny!'); this.g.audio.tone(400, 2200, .4, .2, 'sine'); }
-  peel() { const g = this.g, P = g.player, d = P.pos.clone().sub(g.boss.pos).setY(0).normalize(); for (const k of [-1, 0, 1]) { const p = P.pos.clone().addScaledVector(yawDir(Math.atan2(-d.x, -d.z) + k * .9), 1.9); if (Math.hypot(p.x, p.z) > g.arenaR - .8) p.multiplyScalar((g.arenaR - .8) / Math.hypot(p.x, p.z)); this.things.push({ kind: 'peel', mesh: this.add(banana(), p), t: 0 }); } this.boing(); this.say('Careful, the floor is slippery!'); }
-  anvil() { const p = this.g.player.pos.clone().setY(0); this.mark(p, 1.4, 1.1); this.things.push({ kind: 'anvil', mesh: this.add(anvil(), p.clone().setY(14)), t: 0, p }); this.g.audio.tone(1900, 300, 1.1, .16, 'sine'); this.say('Heads up!'); }
+  teleport() { const g = this.g, P = g.player; this.poof(P.pos); P.pos.copy(this.somewhere(7)); P.vel.set(0, 0, 0); this.poof(P.pos); this.say('Surpresa! Agora você está ali.'); }
+  trade() { const g = this.g, P = g.player, B = g.boss, p = P.pos.clone(); this.poof(P.pos); this.poof(B.pos); P.pos.copy(B.pos); B.pos.copy(p); P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); this.say('Troca-troca!'); }
+  turn() { this.turned = 5; this.g.hud.call('Controles invertidos', '#ff8ad8'); this.say('Esquerda é direita e em cima é embaixo. Boa sorte!'); this.g.audio.tone(900, 180, .5, .22, 'square'); }
+  shrink() { const P = this.g.player; this.small = 7; this.poof(P.pos); this.g.hud.call('Encolhido', '#6cff6a'); this.say('Ownn. Olha só. Que miudinho!'); this.g.audio.tone(400, 2200, .4, .2, 'sine'); }
+  peel() { const g = this.g, P = g.player, d = P.pos.clone().sub(g.boss.pos).setY(0).normalize(); for (const k of [-1, 0, 1]) { const p = P.pos.clone().addScaledVector(yawDir(Math.atan2(-d.x, -d.z) + k * .9), 1.9); if (Math.hypot(p.x, p.z) > g.arenaR - .8) p.multiplyScalar((g.arenaR - .8) / Math.hypot(p.x, p.z)); this.things.push({ kind: 'peel', mesh: this.add(banana(), p), t: 0 }); } this.boing(); this.say('Cuidado, o chão está escorregadio!'); }
+  anvil() { const p = this.g.player.pos.clone().setY(0); this.mark(p, 1.4, 1.1); this.things.push({ kind: 'anvil', mesh: this.add(anvil(), p.clone().setY(14)), t: 0, p }); this.g.audio.tone(1900, 300, 1.1, .16, 'sine'); this.say('Olha a cabeça!'); }
   prank() {
     const all = ['teleport', 'freeze', 'peel', 'anvil', 'turn', 'shrink', 'trade']; if (!this.deck.length) this.deck = all.map(x => [Math.random(), x]).sort().map(x => x[1]);
     const id = this.deck.pop(); this.g.boss.an.play(this.g.boss.C.clips.taunt); this.g.fx.star(this.g.boss.rig.world('haR'), '#5ef0d0', 1.8, .2); this[id]();
@@ -155,22 +155,22 @@ export class Mischief {
 
     // what is still going on
     if (this.held > 0) { this.held -= dt; if (P.st !== 'choked') this.held = 0; else { P.inv = Math.max(P.inv, .15); P.vel.set(0, 0, 0); if (this.held <= 0) this.thaw(); } }
-    if (this.turned > 0 && (this.turned -= dt) <= 0) g.hud.call('Back to normal', '#f3e9da', 1);
+    if (this.turned > 0 && (this.turned -= dt) <= 0) g.hud.call('De volta ao normal', '#f3e9da', 1);
     if (this.small > 0 && (this.small -= dt) <= 0) this.poof(P.pos); if (this.flat > 0) this.flat -= dt;
     P.rig.scale = this.scale * (this.small > 0 ? .55 : 1); P.rig.tall = this.flat > 0 ? .45 : 1; this.pace = this.flat > 0 ? .6 : 1;
     for (const t of this.things) {
       t.t += dt;
-      if (t.kind === 'peel') { if (t.t > .5 && Math.hypot(P.pos.x - t.mesh.position.x, P.pos.z - t.mesh.position.z) < .6 && (P.st === 'move' || P.st === 'attack')) { P.set('fall', 'fall'); P.vel.copy(yawDir(P.yaw)).multiplyScalar(7); P.inv = Math.max(P.inv, 1); g.audio.tone(1200, 200, .35, .24, 'sine'); g.fx.puff(P.pos.clone().setY(.3), '#f4d21f', 6, .8, 3, .6); this.say('Wheee!', 1); this.drop(t); } else if (t.t > 14) { this.poof(t.mesh.position); this.drop(t); } }
+      if (t.kind === 'peel') { if (t.t > .5 && Math.hypot(P.pos.x - t.mesh.position.x, P.pos.z - t.mesh.position.z) < .6 && (P.st === 'move' || P.st === 'attack')) { P.set('fall', 'fall'); P.vel.copy(yawDir(P.yaw)).multiplyScalar(7); P.inv = Math.max(P.inv, 1); g.audio.tone(1200, 200, .35, .24, 'sine'); g.fx.puff(P.pos.clone().setY(.3), '#f4d21f', 6, .8, 3, .6); this.say('Uhuuu!', 1); this.drop(t); } else if (t.t > 14) { this.poof(t.mesh.position); this.drop(t); } }
       else { const fall = .95; if (t.t < fall) t.mesh.position.y = Math.max(0, 14 * (1 - (t.t / fall) ** 2)); else if (!t.down) { t.down = 1; t.mesh.position.y = 0; g.audio.boom(.9); g.audio.tone(900, 880, .7, .22, 'triangle'); g.shake(.5); g.fx.dustRing(t.p, 2.6); g.fx.chunks(t.p, 10, 7); lights.flash(t.p.clone().setY(1), '#ffffff', 8, .3); if (Math.hypot(P.pos.x - t.p.x, P.pos.z - t.p.z) < 1.4) { const q = P.receive({ kind: 'r', dmg: Math.min(8, Math.max(0, P.hp - 1)), heavy: 1, src: t.p.clone().add(V(0, 0, .1)) }); if (q === 'hit') this.flatten(3.5); } } else if (t.t > 2.4) { this.poof(t.p); this.drop(t); } }
     }
     this.things = this.things.filter(t => !t.gone);
 
     // jumping about
     const free = B.st === 'idle' && B.t > .1 && !this.hopping;
-    if (P.st !== this.seen) { this.seen = P.st; if ((P.st === 'attack' || P.st === 'heavy') && free && B.dist() < 3.4 && Math.random() < .2 + B.phase * .06) { this.hopNear(P.pos, 4.2); if (Math.random() < .3) this.say('Missed me!', 1); } }
+    if (P.st !== this.seen) { this.seen = P.st; if ((P.st === 'attack' || P.st === 'heavy') && free && B.dist() < 3.4 && Math.random() < .2 + B.phase * .06) { this.hopNear(P.pos, 4.2); if (Math.random() < .3) this.say('Nem me pegou!', 1); } }
     if ((this.hop -= dt) <= 0 && free && !this.held) { this.hop = rand(1.4, 2.8) - B.phase * .25; this.leapAbout(); }
     if ((this.next -= dt) <= 0 && B.st === 'idle' && !this.hopping && P.st === 'move' && this.held <= 0) { this.next = rand(7, 10) - B.phase * 1.4; B.wait = B.t + 1.1; this.prank(); }
   }
   /** he has you where he wants you, and all he does is bop your nose */
-  poke() { const g = this.g, P = g.player; this.poked = 1; g.boss.an.play(g.boss.C.clips.taunt); g.boss.yaw = g.boss.toPlayer(); g.audio.tone(1300, 1900, .09, .3, 'square'); g.audio.tone(1900, 900, .12, .2, 'square', { at: .1 }); g.fx.star(P.pos.clone().setY(1.55 * P.rig.scale), '#5ef0d0', 1.4, .2); this.confetti(P.pos.clone().setY(1.6), 12); g.hud.call('Boop.', '#5ef0d0', 1); }
+  poke() { const g = this.g, P = g.player; this.poked = 1; g.boss.an.play(g.boss.C.clips.taunt); g.boss.yaw = g.boss.toPlayer(); g.audio.tone(1300, 1900, .09, .3, 'square'); g.audio.tone(1900, 900, .12, .2, 'square', { at: .1 }); g.fx.star(P.pos.clone().setY(1.55 * P.rig.scale), '#5ef0d0', 1.4, .2); this.confetti(P.pos.clone().setY(1.6), 12); g.hud.call('Plim.', '#5ef0d0', 1); }
 }

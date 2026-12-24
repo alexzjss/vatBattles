@@ -7,14 +7,14 @@ const CALM = { h: [0, .90, 0], hr: [0, 0, 0], s: [4, 0, 0], hd: [0, 0, 0], R: [-
 /** lets a hero lower his guard; returns how to raise it again */
 export function ease(P) { const A = P.an, { stance, style } = A, { R, w, e, ...body } = CALM; A.stance = { ...stance, ...(P.fig.worn ? body : CALM) }; A.style = { ...style, freq: 1.35, lean: 5 }; return () => { A.stance = stance; A.style = style; }; }
 /** what he thinks on the way: [how deep in, line] */
-const LINES = [[8.6, 'Eighteen stakes. Nine on each side.'], [-9.4, 'One stool. Nobody on it.'], [-18.6, 'Salt.']];
+const LINES = [[8.6, 'Dezoito estacas. Nove de cada lado.'], [-9.4, 'Um banco. Ninguém nele.'], [-18.6, 'Sal.']];
 /** white grains that jump where a foot, or a door, comes down */
 export function grains(g, p, n = 16, v = 3) { for (let i = 0; i < n; i++) g.fx.nrm.emit({ p: p.clone().add(V(rand(-.3, .3), .06, rand(-.2, .2))), v: V(rand(-1, 1) * v * .5, rand(.4, 1) * v, rand(-1, 1) * v * .5), life: rand(.4, .8), s: rand(.03, .07), s1: .02, g: 13, c: SALT, t: 2, floor: true }); }
 /** what lies along the way, and what it says about whoever sits at the table */
 const FINDS = [
-  { at: V(-1.25, 0, 14.6), h: 1.5, name: 'A string of tin cans', text: 'Tied across the path at the height of an ankle. Somebody wanted to hear who comes. Or to be heard by nobody.', hint: 'When he listens, stand still. In the dark, take a few steps, then stop: he strikes where he last heard you.' },
-  { at: V(1.25, 0, -4.2), h: 1.4, name: 'A dining chair', text: 'It came through the window upstairs with the lamp still tied to it. Whoever threw it was winning, for a moment.', hint: 'The grab button throws chairs and lamps, and turns the long table over while he listens. No row comes up behind it.' },
-  { at: V(-1.7, 0, -16.6), h: 1.4, name: 'A circle of salt', text: 'Dark all around it, clean inside. Three rings, one after another, and two of them are broken.', hint: 'Stand on the salt when the blood rises: it breaks there. Each ring holds three times.' }];
+  { at: V(-1.25, 0, 14.6), h: 1.5, name: 'Um fio de latas', text: 'Amarrado de um lado a outro do caminho, na altura do tornozelo. Alguém queria ouvir quem chegava. Ou não ser ouvido por ninguém.', hint: 'Quando ele escuta, fique parado. No escuro, dê alguns passos e pare: ele ataca onde ouviu você por último.' },
+  { at: V(1.25, 0, -4.2), h: 1.4, name: 'Uma cadeira de jantar', text: 'Saiu pela janela do andar de cima com a lâmpada ainda amarrada. Quem a jogou estava vencendo, por um momento.', hint: 'O botão de agarrar arremessa cadeiras e lâmpadas, e vira a mesa comprida enquanto ele escuta. Nenhuma fileira sobe atrás dela.' },
+  { at: V(-1.7, 0, -16.6), h: 1.4, name: 'Um círculo de sal', text: 'Escuro em volta, limpo por dentro. Três anéis, um depois do outro, e dois deles rompidos.', hint: 'Fique sobre o sal quando o sangue subir: ele se quebra ali. Cada anel aguenta três vezes.' }];
 export class Approach {
   constructor(g) { this.g = g; this.solo = this.hush = this.unarmed = true; this.staged = true; this.pace = T().pace; this.k = 0; this.t = 0; this.done = {}; this.orb = [0, 0]; this.bang = 1.4; this.open = .42; this.path = g.arena.track; this.said = 0; this.steps = 0; this.et = 0; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -27,7 +27,7 @@ export class Approach {
   step(dt) {
     const g = this.g, P = g.player, B = g.boss; this.once('place', 0, () => this.place()); const t = this.t += dt; B.gone = true; if (B.st !== 'scene') B.seize('scene'); if (g.over) return; B.pos.set(this.path.mid(P.pos.z - 3), 0, P.pos.z - 3); B.alt = 0; g.lock = false; if (this.hold > 0 && (this.hold -= dt) <= 0) g.hud.talk();
     if (this.at !== undefined) return this.enter(dt); this.wind(dt); if (this.seek.step(dt)) return this.skip(); if (t < T().look) return; this.once('go', 0, () => { g.cine = false; g.input.flush(); });
-    const z = P.pos.z, v = Math.hypot(P.vel.x, P.vel.z); this.k = this.path.a; this.idle = v > .6 ? 0 : (this.idle || 0) + dt; this.prompt = this.seek.prompt || (this.idle > 1.6 && !this.moved ? 'move|Walk to the house' : null); if (this.k > .06) this.moved = 1;
+    const z = P.pos.z, v = Math.hypot(P.vel.x, P.vel.z); this.k = this.path.a; this.idle = v > .6 ? 0 : (this.idle || 0) + dt; this.prompt = this.seek.prompt || (this.idle > 1.6 && !this.moved ? 'move|Vá até a casa' : null); if (this.k > .06) this.moved = 1;
     if ((this.steps += v * dt) > 1.25) { this.steps = 0; g.audio.noise(.09, .075, 1500, 420, { Q: .8 }); if (Math.random() < .4) g.audio.noise(.04, .05, 4200, 2200, { Q: 2, at: .05 }); }
     LINES.forEach(([d, l], i) => { if (z < d && this.said === i) { this.said++; if (this.seek.on === undefined) this.say(l); } });
     // every pair of stakes answers as he goes by
@@ -48,11 +48,11 @@ export class Approach {
     if (z < HALL + 11 && (this.lampT = (this.lampT || 0) - dt) < 0 && A.under.visible) { this.lampT = .25; lights.flash(V(0, .5, HALL + 1.0), '#ff9a3c', 5.5, .55, rand(.55, .7)); }
     once('slam', slam, () => { this.clang(1.5); g.audio.boom(1.5); g.shake(.85); g.impact(.5, '#dfe8ff', V(0, 1.4, FRONT)); g.input.rumble(1, .7, 320); g.fx.puff(V(0, .3, FRONT - .6), '#a9a6b4', 14, 1.0, 3.4, .5, 1); for (let i = 0; i < 5; i++) grains(g, V(rand(-.9, .9), 0, FRONT - 1.25), 12, 3.6); });
     const turn = smooth(slam + .15, slam + .55, t) * (1 - smooth(slam + 2.0, slam + 2.6, t)); if (t > slam + .1) P.yaw = Math.PI * (1 - turn);
-    once('back', slam + .5, () => g.hud.phaseCard('The door will not open again', 'Inside the house')); once('dark', slam + 4.0, () => { A.under.visible = false; g.audio.noise(.06, .2, 2400, 800, { Q: 3, wet: .6 }); g.audio.tone(41, 38, 2.4, .3, 'sine', { a: .3, wet: .5 }); }); once('go', slam + 5.0, () => g.hud.dark(true)); once('end', slam + 5.9, () => { g.over = 'exit'; g.endT = 0; });
+    once('back', slam + .5, () => g.hud.phaseCard('A porta não vai abrir de novo', 'Dentro da casa')); once('dark', slam + 4.0, () => { A.under.visible = false; g.audio.noise(.06, .2, 2400, 800, { Q: 3, wet: .6 }); g.audio.tone(41, 38, 2.4, .3, 'sine', { a: .3, wet: .5 }); }); once('go', slam + 5.0, () => g.hud.dark(true)); once('end', slam + 5.9, () => { g.over = 'exit'; g.endT = 0; });
   }
   /** back on guard */
   dispose() { this.guard?.(); this.seek?.end(); this.g.hud.skip(0); this.g.hud.cine(false); this.g.hud.talk(); }
-  won() { } hit() { } frame() { return true; } next() { return { boss: 'reaper', arena: 'parlor', retry: 'Try again from the long table' }; }
+  won() { } hit() { } frame() { return true; } next() { return { boss: 'reaper', arena: 'parlor', retry: 'Tentar de novo a partir da mesa comprida' }; }
   cam() {
     const g = this.g, P = g.player, dt = g.rdt, t = this.t, I = g.input; if (this.at === undefined && t < T().look) { const u = smooth(0, T().look, t); return { pos: V(lerp(-1.6, -.5, u), lerp(3.6, 2.7, u), lerp(19, 13.5, u)), look: V(0, lerp(5.6, 5.0, u), FRONT), fov: 44, kp: 60 }; }
     if (this.gone) return { pos: g.camPos.clone(), look: g.camLook.clone(), fov: 54, kp: 3 }; if (this.at !== undefined) { const e = this.at, z = P.pos.z; if (z > FRONT - .1 && e < 3) return { pos: V(1.1, 1.75, Math.max(z + 3.6, FRONT + 2)), look: V(0, 1.45, FRONT - 1), fov: 52, kp: 4 }; const s = 4.05; if (e < s + 2.0) return { pos: V(1.15, 1.25, HALL + 3.3), look: V(-.1, 1.45, FRONT), fov: 50, kp: this.in ? 6 : (this.in = 1, 400) }; return { pos: V(.95, 1.7, HALL + 10.4), look: V(-.15, 1.15, HALL), fov: 48, kp: this.out ? 3 : (this.out = 1, 400) }; }

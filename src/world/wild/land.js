@@ -7,16 +7,16 @@ export const N = 280, NZ = 500, STEP = 4, HALF = N * STEP / 2, ZMAX = NZ * STEP 
 export const SOUTH = 500;
 /** the places. r: how far the flat part goes, h: its height */
 export const PLACE = {
-  start: { x: 0, z: 420, r: 20, h: 78, name: 'The Overlook' },
-  farm: { x: -260, z: 190, r: 84, h: 16, name: 'Snape Farm' },
-  castle: { x: -330, z: -190, r: 64, h: 46, name: 'Castle Salazar' },
-  snow: { x: 300, z: 110, r: 82, h: 24, name: 'The Buried Town' },
-  city: { x: 250, z: -230, r: 84, h: 30, name: 'The Walled City' },
-  tree: { x: 0, z: -140, r: 104, h: 14, name: 'The Golden Graveyard' },
+  start: { x: 0, z: 420, r: 20, h: 78, name: 'O Mirante' },
+  farm: { x: -260, z: 190, r: 84, h: 16, name: 'Fazenda Snape' },
+  castle: { x: -330, z: -190, r: 64, h: 46, name: 'Castelo Salazar' },
+  snow: { x: 300, z: 110, r: 82, h: 24, name: 'A Cidade Soterrada' },
+  city: { x: 250, z: -230, r: 84, h: 30, name: 'A Cidade Murada' },
+  tree: { x: 0, z: -140, r: 104, h: 14, name: 'O Cemitério Dourado' },
   // ---- the south, down the other side of the mountain ----
-  tower: { x: -165, z: 715, r: 34, h: 16, name: 'The Sorcerer\'s Tower' },
-  oak: { x: 80, z: 700, r: 46, h: 14, name: 'The Old Tree' },
-  shrine: { x: -30, z: 985, r: 46, h: 15, name: 'The Blue Stone' },
+  tower: { x: -165, z: 715, r: 34, h: 16, name: 'A Torre do Feiticeiro' },
+  oak: { x: 80, z: 700, r: 46, h: 14, name: 'A Velha Árvore' },
+  shrine: { x: -30, z: 985, r: 46, h: 15, name: 'A Pedra Azul' },
 };
 /** the torn ground of the east: [x, z, half width]. Each list is one crack */
 export const RAVINES = [[[318, 540, 7], [268, 612, 13], [242, 690, 15], [202, 762, 14], [156, 828, 12], [126, 902, 6]], [[392, 582, 5], [330, 652, 9], [286, 708, 9], [238, 700, 10]]];
@@ -136,4 +136,4 @@ export function region(x, z) {
   if (z > SOUTH) { if (beyond(x, z) > -45) return 'rift'; if (x > 100 && z < 950 && RAVINES.some(P => along(P, x, z).d < 55)) return 'ravines'; return wood(x, z) > .3 || Math.hypot((x + 20) / 250, (z - 700) / 165) < 1 ? 'hunt' : 'meadow'; }
   const d = Math.hypot(x, z + 140); if (d < 178) return 'ruins'; if (cold(x, z) > .5) return 'white'; if (z > 250 && Math.abs(x) < 110) return 'start'; if (wood(x, z) > .3) return 'wood'; return 'heath';
 }
-export const NAMES = { start: 'The Overlook', farm: 'Snape Farm', castle: 'Castle Salazar', snow: 'The Buried Town', city: 'The Walled City', ruins: 'The Broken Ring', white: 'The White Slopes', wood: 'The Thick Wood', heath: 'The Grey Heath', tower: PLACE.tower.name, oak: PLACE.oak.name, shrine: PLACE.shrine.name, hunt: 'The Hunters\' Wood', ravines: 'The Ravines', rift: 'The Violet Barrier', meadow: 'The Green Plains' };
+export const NAMES = { start: 'O Mirante', farm: 'Fazenda Snape', castle: 'Castelo Salazar', snow: 'A Cidade Soterrada', city: 'A Cidade Murada', ruins: 'O Anel Partido', white: 'As Encostas Brancas', wood: 'A Mata Fechada', heath: 'A Charneca Cinzenta', tower: PLACE.tower.name, oak: PLACE.oak.name, shrine: PLACE.shrine.name, hunt: 'A Mata dos Caçadores', ravines: 'Os Desfiladeiros', rift: 'A Barreira Violeta', meadow: 'As Planícies Verdes' };

@@ -18,12 +18,12 @@ export const FIGHTERS = {
       sweep: { hits: [red(.80, 16, round(2.9), { foot: 1 })], moves: [go(.45, .72, 2.0, 10)], range: [0, 6], w: [1.8], tellAt: .2 },
       crane: { hits: [fin(.92, 18, { foot: 1, s: arc(3.4, 80) })], leap: [.45, .92], range: [2.5, 14], w: [2] },
     },
-    special: 'palms', fallback: 'tiger', win: 'the white shoes stay where they are',
+    special: 'palms', fallback: 'tiger', win: 'os sapatos brancos ficam onde estão',
     mind: { keep: [2.6, 4.4], pace: 2.6, riposte: ['palms', 'sweep'], slips: .5, charge: ['tiger', 'crane'], whiff: ['palms', 'tiger'], cast: ['tiger', 'crane'], far: ['tiger', 'crane'], wind: ['sweep', 'tiger'], corner: ['crane', 'sweep'], wary: ['sweep', 'crane'], kill: ['tiger', 'palms'], follow: { palms: ['sweep'], crane: ['palms'] }, link: .3 },
-    lose: 'Kung Lee chases what he sees. Dodge through one of his blows and he goes on fighting the place where you were: hit him then.',
+    lose: 'Kung Lee persegue o que vê. Esquive através de um golpe e ele continua lutando com o lugar onde você estava: ataque aí.',
   },
   colallan: {
-    name: 'Allan Vance', title: 'Boxing', clips: boxClips, stance: BXS, ring: 2, hp: 3300, rate: 1.06, pal: { a: '#4aa6ff', b: '#10367a', hot: '#eaf6ff', style: 0 }, vs: '#12305e', style: { freq: 2.2, stride: .3, lean: 9 },
+    name: 'Allan Vance', title: 'Boxe', clips: boxClips, stance: BXS, ring: 2, hp: 3300, rate: 1.06, pal: { a: '#4aa6ff', b: '#10367a', hot: '#eaf6ff', style: 0 }, vs: '#12305e', style: { freq: 2.2, stride: .3, lean: 9 },
     attacks: {
       onetwo: { hits: [p(.40, 6, { hand: 'L' }), p(.66, 6, { hand: 'L' }), fin(1.10, 13)], moves: [go(.12, .40, 1.7), go(.46, .66, 1.7), go(.82, 1.10, 1.7)], range: [0, 6], w: [3] },
       hookup: { hits: [p(.66, 11, { hand: 'L', s: arc(2.9, 90) }), fin(1.22, 17, { s: arc(2.9, 70) })], moves: [go(.25, .66, 1.6), go(.85, 1.22, 1.6)], range: [0, 5], w: [2.4] },
@@ -33,10 +33,10 @@ export const FIGHTERS = {
     },
     special: 'dempsey', fallback: 'straight',
     mind: { keep: [2.0, 3.4], pace: 3.4, riposte: ['onetwo', 'hookup'], slips: .9, charge: ['straight', 'dempsey'], whiff: ['straight', 'onetwo'], cast: ['straight'], far: ['straight'], wind: ['straight', 'body'], corner: ['dempsey', 'straight'], wary: ['body', 'hookup'], kill: ['dempsey', 'straight'], follow: { onetwo: ['body', 'hookup'], straight: ['onetwo'] }, link: .5 },
-    lose: 'He is fast and likes to come in twos. The red blow to the body cannot be parried: step out of it.',
+    lose: 'Ele é rápido e gosta de vir em duplas. O golpe vermelho no corpo não se apara: saia da frente.',
   },
   colconnor: {
-    name: 'Connor', title: 'No rules but one', clips: brawlClips, stance: BRW, ring: 3, hp: 3600, rate: 1.0, pal: { a: '#a6e04a', b: '#2c5a10', hot: '#f4ffdc', style: 0 }, vs: '#2a4418', style: { freq: 1.45, stride: .4, lean: 12 },
+    name: 'Connor', title: 'Só uma regra', clips: brawlClips, stance: BRW, ring: 3, hp: 3600, rate: 1.0, pal: { a: '#a6e04a', b: '#2c5a10', hot: '#f4ffdc', style: 0 }, vs: '#2a4418', style: { freq: 1.45, stride: .4, lean: 12 },
     attacks: {
       haymaker: { hits: [fin(1.00, 22, { s: arc(3.2, 100) })], moves: [go(.5, 1.0, 1.7, 10)], range: [0, 6], w: [2.4] },
       rough: { hits: [p(.52, 9, { hand: 'L' }), p(.92, 11, { foot: 1 }), fin(1.62, 17, { s: arc(3.2, 100) })], moves: [go(.2, .52, 1.5), go(.66, .92, 1.4), go(1.2, 1.62, 1.7)], range: [0, 6], w: [2.6] },
@@ -45,10 +45,10 @@ export const FIGHTERS = {
     },
     special: 'haymaker', fallback: 'tackle',
     mind: { keep: [2.2, 4.0], pace: 2.9, riposte: ['rough', 'butt'], slips: .25, charge: ['tackle', 'haymaker'], whiff: ['haymaker', 'rough'], cast: ['tackle'], far: ['tackle'], wind: ['butt', 'tackle'], corner: ['tackle', 'rough'], wary: ['butt', 'haymaker'], kill: ['tackle', 'haymaker'], follow: { rough: ['butt'], tackle: ['haymaker'] }, link: .4 },
-    lose: 'His big swing is slow and can be parried. The head and the tackle are red: move.',
+    lose: 'O golpe largo é lento e se apara. A cabeçada e o carrinho são vermelhos: saia.',
   },
   colbowie: {
-    name: 'Bowie Wick', title: 'The dance', clips: danceClips, stance: DCS, ring: 4, hp: 3200, rate: 1.04, pal: { a: '#ffc23a', b: '#6a2a9a', hot: '#fff6d8', style: 2 }, vs: '#43226a', style: { freq: 1.9, stride: .52, lean: 6 },
+    name: 'Bowie Wick', title: 'A dança', clips: danceClips, stance: DCS, ring: 4, hp: 3200, rate: 1.04, pal: { a: '#ffc23a', b: '#6a2a9a', hot: '#fff6d8', style: 2 }, vs: '#43226a', style: { freq: 1.9, stride: .52, lean: 6 },
     attacks: {
       moons: { hits: [p(.72, 12, { foot: 1, s: arc(3.3, 120) }), fin(1.30, 15, { foot: 1, hand: 'L', s: arc(3.3, 100) })], moves: [go(.25, .72, 2.0, 9), go(.92, 1.30, 2.0, 9)], range: [0, 6], w: [3] },
       martelo: { hits: [fin(.82, 16, { foot: 1, s: arc(3.4, 90) })], moves: [go(.5, .82, 2.0, 14)], range: [0, 8], w: [2.2] },
@@ -57,10 +57,10 @@ export const FIGHTERS = {
     },
     special: 'moons', fallback: 'wheel',
     mind: { keep: [2.8, 5.0], pace: 3.3, riposte: ['martelo', 'low'], slips: .75, charge: ['wheel', 'martelo'], whiff: ['moons', 'wheel'], cast: ['wheel'], far: ['wheel', 'martelo'], wind: ['low', 'wheel'], corner: ['wheel'], wary: ['low', 'wheel'], kill: ['wheel', 'moons'], follow: { moons: ['low'], low: ['martelo'], wheel: ['moons'] }, link: .45 },
-    lose: 'Watch the legs, not the sway. Red circles are the sweep and the cartwheel; the kicks that shine gold can be parried.',
+    lose: 'Olhe as pernas, não o gingado. Círculos vermelhos são a rasteira e a estrela; os chutes que brilham em dourado se aparam.',
   },
   colclint: {
-    name: 'Clint', title: 'The big man', clips: heavyClips, stance: HVS, ring: 0, hp: 4200, rate: .96, pal: { a: '#e8b46a', b: '#6a3a14', hot: '#fff0d8', style: 0 }, vs: '#4a2c12', style: { freq: 1.05, stride: .46, lean: 7 }, poise: .34, girth: .2,
+    name: 'Clint', title: 'O grandalhão', clips: heavyClips, stance: HVS, ring: 0, hp: 4200, rate: .96, pal: { a: '#e8b46a', b: '#6a3a14', hot: '#fff0d8', style: 0 }, vs: '#4a2c12', style: { freq: 1.05, stride: .46, lean: 7 }, poise: .34, girth: .2,
     attacks: {
       lariat: { hits: [fin(1.08, 22, { s: arc(3.4, 120) })], moves: [go(.62, 1.08, 1.8, 10)], range: [0, 7], w: [2.6] },
       boot: { hits: [fin(.96, 19, { foot: 1, s: arc(3.6, 50) })], moves: [go(.6, .96, 2.1, 8)], range: [0, 7], w: [2.2] },
@@ -70,7 +70,7 @@ export const FIGHTERS = {
     },
     special: 'slam', fallback: 'charge',
     mind: { keep: [2.4, 4.2], pace: 1.9, riposte: ['lariat', 'hug'], slips: .05, charge: ['charge', 'boot'], whiff: ['lariat', 'slam'], cast: ['charge'], far: ['charge'], wind: ['boot', 'charge'], corner: ['slam', 'charge'], wary: ['slam', 'hug'], kill: ['hug', 'charge'], follow: { boot: ['lariat'] }, link: .25 },
-    lose: 'He is slow and hits like a wall. When his arms open wide, dodge; if he has you, mash any attack to break out.',
+    lose: 'Ele é lento e bate como um muro. Quando abrir os braços, esquive; se pegar você, aperte qualquer ataque sem parar para se soltar.',
   },
   colgracie: {
     name: 'Gracie', title: 'Jiu-jitsu', clips: jiuClips, stance: GRS, ring: 1, hp: 3400, rate: 1.04, pal: { a: '#bfe2ff', b: '#24489a', hot: '#ffffff', style: 0 }, vs: '#1e3060', style: { freq: 1.6, stride: .36, lean: 10 },
@@ -82,12 +82,12 @@ export const FIGHTERS = {
     },
     special: 'shoot', fallback: 'shoot',
     mind: { keep: [2.4, 4.0], pace: 2.7, riposte: ['shoot', 'hands'], slips: .55, charge: ['shoot'], whiff: ['shoot', 'hands'], cast: ['shoot'], far: ['shoot'], wind: ['trip', 'shoot'], corner: ['shoot'], wary: ['trip', 'shoot'], kill: ['shoot'], follow: { hands: ['shoot', 'trip'], trip: ['shoot'] }, link: .4 },
-    lose: 'Never let her take hold: the dive is red, so dodge it. Caught, mash any attack before the arm gives.',
+    lose: 'Não deixe que ela agarre: o mergulho é vermelho, então esquive. Se for pego, aperte qualquer ataque antes que o braço ceda.',
   },
   // the last one is not on the list. Three parts in one bar: his hands, then the red lightning, then the water.
   // tear: a blow of his that lands wrenches a ligament (coliseum.js). w: weight in each part
   colazrael: {
-    name: 'Azrael', title: 'Not on the list', clips: azraelClips, stance: AZS, ring: 2, hp: 8200, pal: { a: '#ff2a3c', b: '#4a0008', hot: '#ffd8d4', style: 3 }, vs: '#3a0208', style: { freq: 1.3, stride: .42, lean: 9 }, poise: .42,
+    name: 'Azrael', title: 'Fora da lista', clips: azraelClips, stance: AZS, ring: 2, hp: 8200, pal: { a: '#ff2a3c', b: '#4a0008', hot: '#ffd8d4', style: 3 }, vs: '#3a0208', style: { freq: 1.3, stride: .42, lean: 9 }, poise: .42,
     attacks: {
       chain: { hits: [p(.50, 8, { hand: 'L' }), p(.90, 11, { foot: 1 }), fin(1.66, 18, { foot: 1, s: arc(3.4, 110) })], moves: [go(.18, .50), go(.64, .90, 1.5), go(1.2, 1.66, 1.8)], range: [0, 6], w: [3, 2.4, 2] },
       lock: { hits: [red(.80, 14, arc(2.7, 60))], moves: [go(.62, .80, 1.3, 18)], range: [0, 5.5], w: [1.6, 1.6, 1.6], tear: 'arm', tellAt: .25 },
@@ -100,6 +100,6 @@ export const FIGHTERS = {
     },
     special: 'current', fallback: 'rush', opener: [[], ['spark', 'skyfall'], ['current']], specials: ['lock', 'shin', 'nova'],
     mind: { keep: [2.6, 4.6], pace: 2.6, riposte: ['lock', 'chain'], slips: .65, charge: ['rush', 'shin'], whiff: ['chain', 'lock'], cast: ['rush', 'spark'], far: ['rush', 'spark'], wind: ['shin', 'rush'], corner: ['chain', 'nova'], wary: ['nova', 'lock'], kill: ['lock', 'rush'], follow: { chain: ['lock'], shin: ['chain'], spark: ['rush'] }, link: .4 },
-    lose: 'His red grab and his low kick tear what they touch: do not let them land. Red circles are lightning, and when the water glows, stand on dry stone.',
+    lose: 'O agarrão vermelho e o chute baixo rompem o que tocam: não deixe pegar. Círculos vermelhos são raios, e quando a água brilhar, fique na pedra seca.',
   },
 };

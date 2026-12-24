@@ -100,13 +100,13 @@ export class Front {
   }
   act(a) {
     const kb = this.g.input.device === 'kb'; if (this.at === 'controls' && this.binds.act(a)) return; if (this.at === 'title') { if (a === 'confirm' || (!kb && ['clear', 'heavy', 'pause'].includes(a))) { this.g.audio.ui(1); this.go('menu'); } return; }
-    if (this.at === 'atlas') { if (!this.atlas?.act(a) && a === 'back') { this.g.audio.ui(2); this.go('story'); } return; }
+    if (this.at === 'atlas') { if (!this.atlas?.act(a) && a === 'back' && this.at === 'atlas' /* the map may have left by itself */) this.back(); return; }
     if (a === 'back') return this.back(); if (a === 'tab') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
     if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm') { if (this.f?.isConnected && this.f.offsetParent) this.f.click(); else this.move('down'); }
   }
   cycle() { const g = this.g; if (this.at === 'story') { this.showAct((this.ato + 1) % ATOS.length); g.audio.ui(0); this.focus($('#chapters .next') || $('#chapters button'), 1); } else if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && this.roster().length > 1) { this.who = (this.who + 1) % this.roster().length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.at === 'equip' && inward()) return; if (this.over) return this.giveBack(); if (this.at === 'equip' && g.setup.mode === 'armory') return g.toMenu(); if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.at === 'atlas') return this.go('story'); if (this.at === 'equip' && inward()) return; if (this.over) return this.giveBack(); if (this.at === 'equip' && g.setup.mode === 'armory') return g.toMenu(); if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'campaign' ? 'story' : 'menu'); } else this.go('menu');
   }
   press(b) {

@@ -6,7 +6,7 @@ export class Horseman {
   get busy() { return this.on; }
   /** ride through the place where `at` stands, side on as the hero sees it */
   ride(at, { dmg, post }) {
-    if (this.on) return false; const g = this.g, P = g.player, d = V(at.x - P.pos.x, 0, at.z - P.pos.z).normalize(), s = V(d.z, 0, -d.x).multiplyScalar(Math.random() < .5 ? 1 : -1); this.dir = s; this.pos.copy(at).addScaledVector(d, .9).addScaledVector(s, -20); this.mark = at.clone(); this.dmg = dmg; this.post = post; this.t = 0; this.hit = 0; this.on = true; this.yaw = Math.atan2(s.x, s.z); this.an.stop(.01); g.audio.noise(1.6, .45, 130, 520, { Q: 1.4, a: .5 }); g.hud.call('The Horseman rides', FIRE, 1); for (const c of this.fig.cloths) c.ready = false; return true;
+    if (this.on) return false; const g = this.g, P = g.player, d = V(at.x - P.pos.x, 0, at.z - P.pos.z).normalize(), s = V(d.z, 0, -d.x).multiplyScalar(Math.random() < .5 ? 1 : -1); this.dir = s; this.pos.copy(at).addScaledVector(d, .9).addScaledVector(s, -20); this.mark = at.clone(); this.dmg = dmg; this.post = post; this.t = 0; this.hit = 0; this.on = true; this.yaw = Math.atan2(s.x, s.z); this.an.stop(.01); g.audio.noise(1.6, .45, 130, 520, { Q: 1.4, a: .5 }); g.hud.call('O Cavaleiro investe', FIRE, 1); for (const c of this.fig.cloths) c.ready = false; return true;
   }
   step(dt) {
     if (!this.on) return; const g = this.g, B = g.boss, t = this.t += dt, f = g.fx; this.pos.addScaledVector(this.dir, 16.5 * dt); if (Math.random() < dt * 40) f.puff(this.pos.clone().setY(.1), '#8a7a62', 1, .9, 1.4, .3, .6); if ((this.clop = (this.clop || 0) - dt) < 0) { this.clop = .13; g.audio.noise(.05, .35, 420, 120, { Q: 1 }); }

@@ -33,7 +33,7 @@ export class Field {
   call(i) { const id = this.g.duel.partners[i]; if (id) this.want = [id, .5]; return true; }
   swap(id, forced) {
     const g = this.g, P = g.player, a = this.mates[id]; if (!a) return false; if (a.afoot) { a.gone = a.afoot = false; a.beside(); } const no = t => { this.tell(t, '#d9cfc4'); g.audio.ui(2); return false; };
-    if (!a.up) return no(`${HEROES[id].name} is down`); if (a.held) return no(`${HEROES[id].name} cannot get out`); if (!forced && this.coolS > 0) return false; if (!forced && (DEEP.has(P.st) || P.alt > 1.2 || g.duel.u || g.duel.c || g.duel.r || g.last.on)) return null; if (g.boss.st === 'held') return null;
+    if (!a.up) return no(`${HEROES[id].name} caiu`); if (a.held) return no(`${HEROES[id].name} não consegue sair`); if (!forced && this.coolS > 0) return false; if (!forced && (DEEP.has(P.st) || P.alt > 1.2 || g.duel.u || g.duel.c || g.duel.r || g.last.on)) return null; if (g.boss.st === 'held') return null;
     P.dismount?.(); g.duel.shut(); g.duel.p?.end(); g.duel.p = null; const oid = P.id, T = this.A.tr, h0 = T.h, away = a.exile, fell = P.hp <= 0 || P.st === 'dead', o = { pos: P.pos.clone(), yaw: P.yaw, alt: P.alt, hp: fell ? 0 : P.hp, energy: P.energy, cools: P.cools, slot: a.slot, exile: away ? 1 : null }, stats = P.stats, st = P.stamina; a.leave(); delete this.mates[id]; const to = { p: a.pos.clone(), yaw: a.yaw, hp: a.hp, en: a.energy, cools: a.cools, alt: a.alt };
     g.mkPlayer(id, g.figs[id]); const N = g.player; N.stats = stats; N.pos.copy(to.p); N.yaw = to.yaw; N.alt = to.alt; N.hp = N.hpGhost = Math.min(N.maxHp, to.hp); N.energy = to.en; N.cools = to.cools; N.stamina = Math.max(st, 60); N.inv = .5; if (g.cine) N.vel.set(0, 0, 0); this.mates[oid] = new Ally(this, oid, o); this.S.lead = id;
     if (this.A.track) { T.reset(); T.was = N.pos.clone(); T.h = T.height(N.pos.x, N.pos.z); T.peak = T.h; T.safe = N.pos.clone(); const d = h0 - T.h; if (away) this.cut(); else { g.camPos.y += d; g.camLook.y += d; } } this.coolS = .35; g.input.flush(); g.hud.hero(id); g.hud.cutin(id, HEROES[id].name, 1); g.fx.ring(N.pal.a, N.pos, .3, 3, .4); g.fx.sparks(N.at(1), N.pal.a, 14, 7); g.audio.tone(420, 840, .14, .18, 'triangle'); g.audio.tone(840, 1260, .2, .10, 'sine', { at: .06, wet: .5 });
@@ -44,20 +44,20 @@ export class Field {
   cut() { const g = this.g, P = g.player, f = yawDir(P.yaw); this.camYaw = g.camYaw = P.yaw; g.camPos.copy(P.pos).addScaledVector(f, -4.4).setY(2.4); this.A.camIn(g.camPos); g.camLook.copy(P.pos).addScaledVector(f, 4).setY(1.5); for (const c of P.fig.cloths) c.ready = false; }
   /** Game asks when the one played falls: true, and it goes on with another */
   fallen() {
-    const g = this.g, P = g.player; if (knows(P.id, 'stand') && !this.S.flags['stand_' + P.id]) { this.S.flags['stand_' + P.id] = 1; P.hp = P.hpGhost = Math.round(P.maxHp * .3); P.set('fall', 'fall'); P.inv = 2.2; this.tell('Last Stand', P.pal.a); g.fx.ring(P.pal.a, P.pos, .4, 5, .5); g.impact(.6, P.pal.hot); g.audio.aura(); return true; }
+    const g = this.g, P = g.player; if (knows(P.id, 'stand') && !this.S.flags['stand_' + P.id]) { this.S.flags['stand_' + P.id] = 1; P.hp = P.hpGhost = Math.round(P.maxHp * .3); P.set('fall', 'fall'); P.inv = 2.2; this.tell('Último Fôlego', P.pal.a); g.fx.ring(P.pal.a, P.pos, .4, 5, .5); g.impact(.6, P.pal.hot); g.audio.aura(); return true; }
     g.slow(.35, .7); g.audio.bell(); this.fallT = 1.1; g.hud.talk(); return true;
   }
-  down(a) { this.tell(`${HEROES[a.id].name} is down`, '#ff9a9a'); this.g.audio.bell(); }
+  down(a) { this.tell(`${HEROES[a.id].name} caiu`, '#ff9a9a'); this.g.audio.bell(); }
   /** everybody is on the ground */
   wipe() { }
-  help(a) { a.rise(.4); this.g.audio.ui(1); this.tell(`${HEROES[a.id].name} is back up`, a.pal.a); this.g.player.set('art', 'parry'); this.g.player.toMove(); }
+  help(a) { a.rise(.4); this.g.audio.ui(1); this.tell(`${HEROES[a.id].name} está de pé`, a.pal.a); this.g.player.set('art', 'parry'); this.g.player.toMove(); }
   // ---- keys ----
   key(a) { if (this.g.cine) { if (['light', 'confirm', 'dodge', 'jump'].includes(a) && this.skippable && this.t - this.shot0 > .4) this.shotT = Math.min(this.shotT, .01); return; } if (a === 'flask') this.drink(); }
   drink() {
-    const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('The flask is empty. Rest at a camp', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Nobody is hurt', '#d9cfc4');
+    const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('O frasco está vazio. Descanse num acampamento', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Ninguém está ferido', '#d9cfc4');
     S.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
   }
-  extras() { return [{ label: 'Map', icon: 'map', go: () => this.panel.open('map') }, { label: 'Pack and notes', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Begin again', icon: 'restart', go: () => this.panel.open('again') }]; }
+  extras() { return [{ label: 'Mapa', icon: 'map', go: () => this.panel.open('map') }, { label: 'Mochila e anotações', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Recomeçar', icon: 'restart', go: () => this.panel.open('again') }]; }
   // ---- the loop ----
   get staged() { return this.shotT > 0 || !!this.holdCam || !this.g.lock && !this.g.over && this.g.player.st !== 'aim' && this.g.player.st !== 'beam' && !this.g.duel.u; }
   tick(dt) {

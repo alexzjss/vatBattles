@@ -11,14 +11,14 @@ const bolts = n => (B, g) => { for (let i = 0; i < n; i++) { const P = g.player,
 export const RAVEN_ATTACKS = { ...BIRD_ATTACKS, storm: { hits: [], cues: [[.55, bolts(5)], [1.0, tower]], range: [0, 30], w: [2.2] }, lanes: { hits: [], center: 1, lanes: { t: .9, n: 5, gap: .5 }, range: [0, 30], w: [1.2] } };
 
 export class StormHunt extends Hunt {
-  constructor(g, leg) { super(g, leg); this.label = 'The eye'; this.k = 0; this.text = 'Closed'; this.mode = 'intro'; this.fallen = 0; this.strikes = 0; g.arena.wreck(-1); this.gold = g.goldbird ||= new Thunderbird(GOLDEN, .95); this.add(this.gold.group); this.gold.group.visible = false; this.gpos = V(0, 20, 30); this.ride = { x: 0, y: 0 }; }
+  constructor(g, leg) { super(g, leg); this.label = 'O olho'; this.k = 0; this.text = 'Fechado'; this.mode = 'intro'; this.fallen = 0; this.strikes = 0; g.arena.wreck(-1); this.gold = g.goldbird ||= new Thunderbird(GOLDEN, .95); this.add(this.gold.group); this.gold.group.visible = false; this.gpos = V(0, 20, 30); this.ride = { x: 0, y: 0 }; }
   begin() {
     const g = this.g, P = g.player, B = this.B; this.away(); P.pos.set(0, 0, 5); P.yaw = Math.PI; g.camYaw = Math.PI; if ((g.huntSeen ||= {}).sky) { this.mode = 'fight'; this.solo = false; B.gone = false; B.fig.group.visible = true; B.hp = B.hpGhost = B.maxHp * T().half; this.boss_ = 1; return this.ascend(); }
-    if (g.huntSeen.storm) return this.wake(); this.mode = 'intro'; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.hud.phaseCard('The Black Storm', 'A village in Dakota');
-    this.shot(6.2, t => ({ pos: V(2.5, 1.6 + t * .15, 9), look: V(0, 3 + smooth(2, 4.5, t) * 6, -8), fov: 54 })); this.later(.8, () => this.say('', 'Nobody in the street. They are all in the cellars.')); this.later(2.6, () => { this.strikeTower(); }); this.later(3.6, () => { B.gone = false; B.fig.group.visible = true; B.pos.set(0, 0, -9); B.yaw = 0; B.alt = 14; g.audio.roar(); g.audio.thunder?.(1.4); g.shake(.7); this.falling = 14; }); this.later(6.2, () => this.wake());
+    if (g.huntSeen.storm) return this.wake(); this.mode = 'intro'; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.hud.phaseCard('A Tempestade Negra', 'Um vilarejo em Dakota');
+    this.shot(6.2, t => ({ pos: V(2.5, 1.6 + t * .15, 9), look: V(0, 3 + smooth(2, 4.5, t) * 6, -8), fov: 54 })); this.later(.8, () => this.say('', 'Ninguém na rua. Estão todos nos porões.')); this.later(2.6, () => { this.strikeTower(); }); this.later(3.6, () => { B.gone = false; B.fig.group.visible = true; B.pos.set(0, 0, -9); B.yaw = 0; B.alt = 14; g.audio.roar(); g.audio.thunder?.(1.4); g.shake(.7); this.falling = 14; }); this.later(6.2, () => this.wake());
   }
   wake() {
-    const g = this.g, B = this.B; g.huntSeen.storm = 1; this.mode = 'fight'; this.falling = 0; B.alt = 0; this.fight('The Black Thunderbird', 'Its eye is the weak place'); this.loose(V(0, 0, -7), 0, 1.6); B.queue = ['storm']; this.say('', 'Look at its eyes. Red as a coal. Go for the eye.', 2.6);
+    const g = this.g, B = this.B; g.huntSeen.storm = 1; this.mode = 'fight'; this.falling = 0; B.alt = 0; this.fight('O Pássaro-Trovão Negro', 'O olho é o ponto fraco'); this.loose(V(0, 0, -7), 0, 1.6); B.queue = ['storm']; this.say('', 'Olha os olhos dele. Vermelhos feito brasa. Mira no olho.', 2.6);
   }
   strikeTower() {
     const g = this.g, f = g.fx, i = [0, 1, 2].filter(k => !(this.fallen & 1 << k)); if (!i.length) return; const k = pick(i), p = TOWERS[k]; this.fallen |= 1 << k; const mark = p.clone(); f.ring(RED, mark, 3.4, 3.4, .9, { w: .12, pow: 1.6 }); f.ring(RED, mark, 0, 3.4, .9, { w: .5, pow: .9 }); g.audio.tell(1);
@@ -30,17 +30,17 @@ export class StormHunt extends Hunt {
     this.once('in', 0, () => this.begin()); const g = this.g, P = g.player, B = this.B, f = g.fx;
     if (this.mode === 'intro') { if (this.falling > 0) { this.falling = Math.max(0, this.falling - dt * 12); B.alt = this.falling; } else if (B.gone) this.away(); return; }
     if (this.mode === 'sky') return this.fly(dt);
-    const open = this.eye; this.k = open ? 1 : clamp(B.posture / 100); this.label = 'The eye'; this.text = open ? 'Open: strike!' : 'Parry to open it'; if (open && Math.random() < dt * 9) f.star(B.rig.world('head'), '#ff2a2a', 1.6, .14, 3);
+    const open = this.eye; this.k = open ? 1 : clamp(B.posture / 100); this.label = 'O olho'; this.text = open ? 'Aberto: ataque!' : 'Apare para abrir'; if (open && Math.random() < dt * 9) f.star(B.rig.world('head'), '#ff2a2a', 1.6, .14, 3);
     if (B.hp < B.maxHp * T().half) this.ascend();
   }
   /** the golden bird comes for him */
   ascend() {
-    const g = this.g, B = this.B, P = g.player, f = g.fx; this.mode = 'sky'; g.huntSeen.sky = 1; B.clearHaz(); g.clearHazards(); B.dead = false; B.execReady = false; B.seize('scene'); B.inv = false; this.solo = false; this.tA = 0; this.gold.group.visible = true; this.gpos.set(P.pos.x + 3, 16, P.pos.z + 26); this.rider = null; this.from = V(B.pos.x, B.alt, B.pos.z); this.ride.x = this.ride.y = 0; this.atk_ = null; this.next_ = 6.5; this.boltT = 7; this.shoot_ = 0; g.cine = true; g.hud.cine(true); g.arena.setPhase(2); g.audio.music(3); g.audio.roar(); this.lines([['', 'That cry. That is the one from the mine.', 2.2], ['', 'It came back. All right: up we go.', 2.2]]);
+    const g = this.g, B = this.B, P = g.player, f = g.fx; this.mode = 'sky'; g.huntSeen.sky = 1; B.clearHaz(); g.clearHazards(); B.dead = false; B.execReady = false; B.seize('scene'); B.inv = false; this.solo = false; this.tA = 0; this.gold.group.visible = true; this.gpos.set(P.pos.x + 3, 16, P.pos.z + 26); this.rider = null; this.from = V(B.pos.x, B.alt, B.pos.z); this.ride.x = this.ride.y = 0; this.atk_ = null; this.next_ = 6.5; this.boltT = 7; this.shoot_ = 0; g.cine = true; g.hud.cine(true); g.arena.setPhase(2); g.audio.music(3); g.audio.roar(); this.lines([['', 'Esse grito. É o da mina.', 2.2], ['', 'Ele voltou. Certo: lá vamos nós para cima.', 2.2]]);
   }
   mountUp() {
     const g = this.g, P = g.player, self = this; this.rider = P; g.duel.p?.end(); g.duel.p = null; const D = this.D ||= { get yaw() { return self.gyaw; }, lean: [0, 0], perch: up => self.gpos.clone().add(V(0, 2.55 + up, 0)) }; saddle(P, D, dt => { P.time += dt; P.t += dt; P.inv = Math.max(0, P.inv - dt); P.artTimers(dt); P.an.rate = 1; }); P.hp = Math.max(P.hp, 70); g.hud.kk = null; g.fx.ring(P.pal.a, this.gpos.clone().add(V(0, 2, 0)), .4, 4, .5, { w: .15 }); g.audio.dodge();
   }
-  get keys() { return this.mode === 'sky' ? [['move', 'Fly'], ['light', 'Lightning of the golden bird'], ['parry', 'Parry the dive'], ['heavy', 'Drive it into the eye']] : super.keys; }
+  get keys() { return this.mode === 'sky' ? [['move', 'Voar'], ['light', 'Raio do pássaro dourado'], ['parry', 'Aparar o mergulho'], ['heavy', 'Cravar no olho']] : super.keys; }
   hurt(d) { const g = this.g, P = g.player; if (P.inv > 0) return; P.damage(d * g.diff.dmg); P.inv = .7; g.audio.hurt(); g.shake(.5); g.impact(.3, '#ff3040'); P.fig.flash('#ff2a3c', 1, 8); if (P.hp <= 0) { unseat(P); P.alt = 0; P.set('dead', 'die'); this.rider = null; g.onDeath(); } }
   fly(dt) {
     const g = this.g, B = this.B, f = g.fx, I = g.input, t = this.tA += dt, H = T().sky; const rise = smooth(1.2, 4.2, t); this.gyaw = Math.PI;
@@ -56,23 +56,23 @@ export class StormHunt extends Hunt {
     const k = 1 - Math.exp(-(A?.k === 'dive' ? 12 : 4) * dt); this.from.lerp(at, t < 1.2 ? 0 : k); B.pos.set(this.from.x, 0, this.from.z); B.alt = this.from.y - (A?.k === 'fall' ? 0 : 1); B.yaw = face; B.vel.set(0, 0, 0);
     // the gold one's own lightning
     this.shoot_ -= dt; if (t > 4.2 && I.held('light') && this.shoot_ <= 0 && A?.k !== 'fall') { this.shoot_ = .34; const from = this.gpos.clone().add(V(rand(-1, 1), 1.9, -1.6)), to = B.rig.world('chest'); f.bolt(from, to, GVOLT, .12, .16, .8); f.sparks(to, GVOLT, 8, 9); g.audio.zap(.3); B.hp = Math.max(B.maxHp * .08, B.hp - H.zap); B.fig.flash('#ffffff', .6, 14); g.dealt += H.zap; }
-    this.k = this.strikes / 3; this.label = 'The eye'; this.text = A?.k === 'open' ? 'Strike it!' : A?.k === 'dive' ? 'Parry the dive' : `Struck ${this.strikes} of 3`; if (t < 4.2) this.text = 'Up';
-    if (t > 4.2 && !this.flown) { this.flown = 1; g.cine = false; g.hud.cine(false); g.input.flush(); g.hud.phaseCard('On the golden bird', 'Parry the dive. Strike the eye'); }
+    this.k = this.strikes / 3; this.label = 'O olho'; this.text = A?.k === 'open' ? 'Golpeie!' : A?.k === 'dive' ? 'Apare o mergulho' : `Acertos: ${this.strikes} de 3`; if (t < 4.2) this.text = 'Subindo';
+    if (t > 4.2 && !this.flown) { this.flown = 1; g.cine = false; g.hud.cine(false); g.input.flush(); g.hud.phaseCard('No pássaro dourado', 'Apare o mergulho. Golpeie o olho'); }
     I.consume('dodge'); I.consume('ult');
   }
   bolt() {
     const g = this.g, f = g.fx, p = this.gpos.clone().add(V(rand(-.5, .5), 2.4, 0)), view = g.cam.position.clone().sub(p).normalize(); f.ring(RED, p, 2.4, .7, .85, { w: .12, pow: 2, up: true, face: view }); f.ring(RED, p, .1, .7, .85, { w: .5, up: true, face: view }); g.audio.tell(1);
     this.later(.85, () => { if (this.mode !== 'sky') return; const m = this.B.rig.world('head'); f.bolt(m, p, VOLT, .22, .3, 1.4); f.bolt(m, p, '#ffffff', .08, .22, 1); lights.flash(p, VOLT, 20, .35, 1.6); g.audio.zap(1); g.arena.thunder(.9); const q = this.gpos; if (Math.hypot(q.x - p.x, q.y + 2.4 - p.y) < 1.7) this.hurt(T().sky.bolt); });
   }
-  parried_() { const g = this.g, f = g.fx, p = this.B.rig.world('head'); this.atk_ = { k: 'open', t: 0, len: T().sky.len * .8, i: this.atk_.i + 100 }; this.beat = null; f.star(p, '#ffe0a0', 4, .2, 3); f.sparks(p, GVOLT, 40, 13); g.audio.parry(1); g.hitstop(.14); g.slow(.35, .9); g.shake(.5); g.hud.call('Perfect parry. The eye!', '#ffd27a'); g.player.stats.perfect++; g.player.stats.parries++; g.input.flush(); }
-  slip_() { this.atk_ = null; this.beat = null; this.next_ = 3.6; this.g.hud.call('It pulls away', '#d9cfc4', 1); }
+  parried_() { const g = this.g, f = g.fx, p = this.B.rig.world('head'); this.atk_ = { k: 'open', t: 0, len: T().sky.len * .8, i: this.atk_.i + 100 }; this.beat = null; f.star(p, '#ffe0a0', 4, .2, 3); f.sparks(p, GVOLT, 40, 13); g.audio.parry(1); g.hitstop(.14); g.slow(.35, .9); g.shake(.5); g.hud.call('Aparada perfeita. O olho!', '#ffd27a'); g.player.stats.perfect++; g.player.stats.parries++; g.input.flush(); }
+  slip_() { this.atk_ = null; this.beat = null; this.next_ = 3.6; this.g.hud.call('Ele se afasta', '#d9cfc4', 1); }
   stab() {
-    const g = this.g, f = g.fx, B = this.B, p = B.rig.world('head'), P = g.player; this.strikes++; this.beat = null; this.atk_ = null; this.next_ = 4; P.an.play(P.clips.heavy || P.clips.l1, { rate: 1.3 }); f.star(p, '#ff2a2a', 5, .3, 3.4); f.sparks(p, '#ff4a4a', 60, 16, { life: 1 }); f.bolt(this.gpos.clone().add(V(0, 2.5, 0)), p, GVOLT, .3, .35, 1); g.impact(1, '#ffffff', p); g.hitstop(.25); g.slow(.25, 1); g.shake(1); g.audio.boom(1.2); g.audio.glass(1.2); B.hp = Math.max(1, B.hp - B.maxHp * T().half / 3 * 1.02); B.fig.flash('#ff2a2a', 1, 4); g.hud.call(this.strikes < 3 ? 'Struck in the eye' : 'The red goes out of it', '#ffd27a');
+    const g = this.g, f = g.fx, B = this.B, p = B.rig.world('head'), P = g.player; this.strikes++; this.beat = null; this.atk_ = null; this.next_ = 4; P.an.play(P.clips.heavy || P.clips.l1, { rate: 1.3 }); f.star(p, '#ff2a2a', 5, .3, 3.4); f.sparks(p, '#ff4a4a', 60, 16, { life: 1 }); f.bolt(this.gpos.clone().add(V(0, 2.5, 0)), p, GVOLT, .3, .35, 1); g.impact(1, '#ffffff', p); g.hitstop(.25); g.slow(.25, 1); g.shake(1); g.audio.boom(1.2); g.audio.glass(1.2); B.hp = Math.max(1, B.hp - B.maxHp * T().half / 3 * 1.02); B.fig.flash('#ff2a2a', 1, 4); g.hud.call(this.strikes < 3 ? 'No olho' : 'O vermelho se apaga', '#ffd27a');
     if (this.strikes >= 3) this.fall_();
   }
   fall_() {
-    const g = this.g, B = this.B; this.atk_ = { k: 'fall', t: 0 }; this.beat = null; B.hp = 0; g.audio.roar(); g.audio.music(-1); this.say('', 'Down it goes. Easy, now. Easy.', 3); this.later(1.2, () => { g.fx.burst(B.rig.world('chest'), { a: '#ff2a3c', b: '#14101a', hot: '#ffd0d0', style: 1 }, 2.6); g.audio.boom(1.6); g.arena.calm?.(); });
-    this.later(3.2, () => { close('storm'); this.final = 1; this.end({ hold: 4.6, card: ['The storm breaks', 'Nothing left on the wall'], line: 'That was the last one. The golden one is already going home.' }); });
+    const g = this.g, B = this.B; this.atk_ = { k: 'fall', t: 0 }; this.beat = null; B.hp = 0; g.audio.roar(); g.audio.music(-1); this.say('', 'Lá vai ele. Calma, agora. Calma.', 3); this.later(1.2, () => { g.fx.burst(B.rig.world('chest'), { a: '#ff2a3c', b: '#14101a', hot: '#ffd0d0', style: 1 }, 2.6); g.audio.boom(1.6); g.arena.calm?.(); });
+    this.later(3.2, () => { close('storm'); this.final = 1; this.end({ hold: 4.6, card: ['A tempestade se desfaz', 'Nada mais na parede'], line: 'Esse era o último. O dourado já está indo para casa.' }); });
   }
   closing(dt) { this.gpos.z -= dt * 6; this.gpos.y += dt * 1.4; }
   won() { if (this.mode === 'fight') { this.B.dead = false; this.B.hp = this.B.maxHp * T().half * .98; this.ascend(); } }
@@ -82,7 +82,7 @@ export class StormHunt extends Hunt {
   }
   get staged() { return this.mode === 'sky' || super.staged; }
   next() { return null; }
-  card() { const p = this.g.player; wipe(); return { title: 'The mural is bare', line: 'Six cases, and the last of them is flying home.', rows: [['Health left', Math.ceil(p.hp)]], rank: 1 }; }
+  card() { const p = this.g.player; wipe(); return { title: 'O mural está vazio', line: 'Seis casos, e o último deles está voando para casa.', rows: [['Vida restante', Math.ceil(p.hp)]], rank: 1 }; }
   render(dt) { const G = this.gold; if (!G.group.visible) return; G.rig.pos.copy(this.gpos); G.rig.yaw = this.gyaw ?? Math.PI; G.update(dt); if (this.rider && this.mode !== 'sky') unseat(this.rider); }
   dispose() { unseat(this.g.player); if (this.rider) unseat(this.rider); super.dispose(); }
 }

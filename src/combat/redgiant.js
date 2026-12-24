@@ -44,7 +44,7 @@ export const GIANT = {
 };
 const once = (o, k, at, t, fn) => { if (t >= at && !o[k]) { o[k] = 1; fn(); } };
 /** the lance in his hand: its size, and how far from the butt he grips it */
-const SIZE = .55, GRIP = 2.9 * SIZE, UP = V(0, 1, 0), GONE = { Lightning: 'lightning', Corrosion: 'acid', Wind: 'wind' };
+const SIZE = .55, GRIP = 2.9 * SIZE, UP = V(0, 1, 0), GONE = { Lightning: 'O raio', Corrosion: 'O ácido', Wind: 'O vento' };
 export class Stand {
   constructor(g) { this.g = g; this.floored = false; this.aim = null; this.fly = null; this.held = null; this.fire = 0; this.et = 0; this.done = {}; const A = g.arena; if (A.lance) { A.lance.visible = true; A.mark.visible = false; } }
   get floor() { const B = this.g.boss; return B.T.winAt * B.maxHp; }
@@ -55,7 +55,7 @@ export class Stand {
   get staged() { const g = this.g; return g.over === 'exit' || !!this.aim || !!this.fly || !!g.execCam || !!g.duel.u && g.duel.u.t >= 0; }
   get chance() { const B = this.g.boss; return this.floored && !this.aim && !this.fly && B.st === 'broken'; }
   reaches() { const A = this.g.arena, p = this.g.player.pos; return A.foot && Math.hypot(p.x - A.foot.x, p.z - A.foot.z) < 2.8; }
-  get prompt() { if (this.g.over) return ''; if (this.aim) return this.aim.t > this.aim.pull ? 'light|Throw it at his face' : ''; return this.chance && this.reaches() ? 'grab|Take the lance' : ''; }
+  get prompt() { if (this.g.over) return ''; if (this.aim) return this.aim.t > this.aim.pull ? 'light|Arremesse no rosto dele' : ''; return this.chance && this.reaches() ? 'grab|Pegar a lança' : ''; }
   /** an execution is for before: at the end there is nothing left to cut */
   exec() { return this.floored; }
   hit() { } won() { }
@@ -64,10 +64,10 @@ export class Stand {
     if (g.over) { if (g.over !== 'exit') this.release(); return; }
     if (!this.placed) { this.placed = 1; B.pos.set(0, 0, -10); g.player.pos.set(0, 0, 8); }
     if (this.aim) return this.aiming(dt); if (this.fly) return this.flying(dt); this.burning(dt);
-    if (!this.floored && B.hp <= this.floor + 2 && !['phase', 'exec', 'execDown'].includes(B.st)) { this.floored = true; B.T.brokenFor = 9; B.T.postureDecay = 1; B.clearHaz(); g.clearHazards(); B.breakGuard(); g.audio.bell(); g.hud.phaseCard('Nothing gets through the armour', 'The Lance'); }
-    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.call('He is up again. Break his stance', '#ff9b8a', 1); } /* too slow: it has to be earned again */
+    if (!this.floored && B.hp <= this.floor + 2 && !['phase', 'exec', 'execDown'].includes(B.st)) { this.floored = true; B.T.brokenFor = 9; B.T.postureDecay = 1; B.clearHaz(); g.clearHazards(); B.breakGuard(); g.audio.bell(); g.hud.phaseCard('Nada atravessa a armadura', 'A Lança'); }
+    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.call('Ele se levantou. Quebre a postura dele', '#ff9b8a', 1); } /* too slow: it has to be earned again */
     if (B.posture >= 99 && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
-    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.call('The lance! Run', '#ffb070', 1); } this.was = on;
+    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.call('A lança! Corra', '#ffb070', 1); } this.was = on;
   }
   /** the grab button, asked before the hero makes a grab of his own */
   grab() { if (this.g.over || !this.chance || !this.reaches()) return false; this.take(); return true; }
@@ -85,7 +85,7 @@ export class Stand {
     const d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z); if (d.lengthSq() < 1) d.set(0, 0, 1); d.normalize(); const at = B.pos.clone().addScaledVector(d, 13.5); if (Math.hypot(at.x, at.z) > g.arenaR - 1.5) at.setLength(g.arenaR - 1.5);
     this.aim = { t: 0, pull: 1.5, from: P.pos.clone(), at, x: 3.2 * (Math.random() < .5 ? -1 : 1), y: -2.1, sway: g.diff.dmg > 1 ? 1.3 : g.diff.dmg < 1 ? .6 : 1, near: g.diff.dmg > 1 ? .8 : g.diff.dmg < 1 ? 1.3 : 1.05, on: false, warned: false };
     P.st = 'haul'; P.t = 0; P.pending = null; P.vel.set(0, 0, 0); P.alt = 0; P.inv = 99; P.combo = 0; P.trail?.clear(); this.clips = heave(STANCES[P.mv]); P.an.play(this.clips.hold); P.fig.steel(false); this.held = A.carry(); this.held.scale.setScalar(SIZE); g.scene.add(this.held); B.seize('scene', 'rise'); B.an.rate = 1; B.inv = true; B.vel.set(0, 0, 0);
-    g.audio.boom(1.2); g.audio.bell(); g.impact(1, '#ffd060', P.chest()); g.shake(.7); g.fx.burst(P.chest(), { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 2); g.hud.phaseCard('Of the Abyss Impaler', 'The Lance');
+    g.audio.boom(1.2); g.audio.bell(); g.impact(1, '#ffd060', P.chest()); g.shake(.7); g.fx.burst(P.chest(), { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 2); g.hud.phaseCard('Do Empalador do Abismo', 'A Lança');
     const R = this.sight = new THREE.Group(), mat = this.sm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthTest: false, depthWrite: false }); R.add(new THREE.Mesh(new THREE.RingGeometry(.52, .62, 40), mat), new THREE.Mesh(new THREE.CircleGeometry(.09, 16), mat)); for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.09, .42), mat); t.position.set(Math.sin(i * Math.PI / 2) * .84, Math.cos(i * Math.PI / 2) * .84, 0); t.rotation.z = -i * Math.PI / 2; R.add(t); } R.traverse(o => { o.renderOrder = 30; }); R.visible = false; g.scene.add(R);
   }
   aiming(dt) {
@@ -99,14 +99,14 @@ export class Stand {
     const ox = q.x + Math.sin(t * 2.1) * .34 * q.sway + Math.sin(t * 5.3) * .08 * q.sway, oy = q.y + Math.sin(t * 2.9 + 1) * .26 * q.sway, on = Math.hypot(ox, oy) < q.near; if (on && !q.on) g.audio.tone(880, 1320, .12, .14, 'triangle'); q.on = on; q.ox = ox; q.oy = oy;
     const d = V(B.pos.x - P.pos.x, 0, B.pos.z - P.pos.z).normalize(), side = V(-d.z, 0, d.x); q.target = this.face().addScaledVector(side, ox).add(V(0, oy, 0));
     // he does not wait for ever
-    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.call('Throw it, or dodge and let it go', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
-    if (I.buffered('dodge', .12)) { I.consume('dodge'); this.release('You let it go'); P.startDodge?.(); return; }
+    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.call('Arremesse, ou esquive e solte', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
+    if (I.buffered('dodge', .12)) { I.consume('dodge'); this.release('Você soltou'); P.startDodge?.(); return; }
     if (t >= AIM_END) { this.release(); P.inv = 0; g.shake(.8); g.audio.boom(1.4); f.crack(P.pos, 3.4, 5, '#ff5a2a'); f.chunks(P.pos, 18, 10, '#8a3a30'); P.receive({ kind: 'r', dmg: 45, heavy: 1, boss: true, by: B, src: B.pos.clone() }); return; }
     if (t > q.pull + .35 && (I.buffered('light', .15) || I.buffered('heavy', .15))) { I.consume('light'); I.consume('heavy'); this.toss(); }
   }
   /** the lance goes back to the stone and the hero to his feet; the chance has to be won again */
   release(word) {
-    const g = this.g, B = g.boss, P = g.player, A = g.arena; if (!this.aim && !this.fly) return; this.aim = this.fly = null; this.clear(); if (A.lance) A.lance.visible = true; P.fig.steel(true); g.cine = false; g.input.flush(); B.inv = false; B.posture = 0; if (B.st === 'scene') B.recover(.4); if (!g.over) { P.inv = .6; P.toMove(); } g.hud.call(word || 'The lance returns to the stone', '#ff9b8a', 1);
+    const g = this.g, B = g.boss, P = g.player, A = g.arena; if (!this.aim && !this.fly) return; this.aim = this.fly = null; this.clear(); if (A.lance) A.lance.visible = true; P.fig.steel(true); g.cine = false; g.input.flush(); B.inv = false; B.posture = 0; if (B.st === 'scene') B.recover(.4); if (!g.over) { P.inv = .6; P.toMove(); } g.hud.call(word || 'A lança volta para a pedra', '#ff9b8a', 1);
   }
   clear() { const g = this.g; if (this.held) g.scene.remove(this.held); if (this.sight) { g.scene.remove(this.sight); this.sm.dispose(); } this.held = this.sight = null; }
   /** it leaves his hand, and takes all of him it can carry */
@@ -120,11 +120,11 @@ export class Stand {
     const len = q.from.distanceTo(q.target), at = Math.min(1, q.t * 26 / len), p = q.from.clone().lerp(q.target, at); if (!q.hit && q.t * 26 > len) p.copy(q.target).addScaledVector(q.dir, q.t * 26 - len);
     this.point(p, q.dir, 7 * SIZE); burn(f, k => this.tip(k), 8, 1.6); f.sparks(p, P.pal.a, 4, 6, { life: .3 });
     if (q.hit && at >= 1) return this.pierce(q);
-    if (!q.hit && q.t * 26 > len + 16) { f.burst(p, { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 1.6); this.release('Missed. The lance returns to the stone'); }
+    if (!q.hit && q.t * 26 > len + 16) { f.burst(p, { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 1.6); this.release('Errou. A lança volta para a pedra'); }
   }
   // ---- the end ----
   pierce(q) {
-    const g = this.g, B = g.boss, P = g.player, f = g.fx; this.fly = null; this.thrower = P; this.el = P.el; P.el = ''; P.energy = 0; g.hud.call(`The ${GONE[this.el] || 'power'} is spent`, P.pal.a, 1); this.floored = true; g.over = 'exit'; g.endT = 0; this.et = 0; this.done = {}; this.near_ = this.face_ = this.far_ = 0; g.cine = true; g.hud.cine(true); g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1);
+    const g = this.g, B = g.boss, P = g.player, f = g.fx; this.fly = null; this.thrower = P; this.el = P.el; P.el = ''; P.energy = 0; g.hud.call(`${GONE[this.el] || 'O poder'} se esgotou`, P.pal.a, 1); this.floored = true; g.over = 'exit'; g.endT = 0; this.et = 0; this.done = {}; this.near_ = this.face_ = this.far_ = 0; g.cine = true; g.hud.cine(true); g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1);
     this.k_ = V(q.dir.x, 0, q.dir.z).normalize(); this.start = B.pos.clone(); /* out to the tiers of the coliseum, along the line of the throw */ const b = this.start.dot(this.k_), R = 25.5, run = -b + Math.sqrt(Math.max(0, b * b - this.start.lengthSq() + R * R)); this.end_ = this.start.clone().addScaledVector(this.k_, run);
     B.hp = B.hpGhost = 0; B.dead = true; B.inv = true; B.seize('scene', 'blown'); B.an.rate = 1; B.yaw = Math.atan2(-this.k_.x, -this.k_.z); B.fig.u.uFace.value = 2; B.trail?.clear();
     const h = this.face(); g.hitstop(.3); g.slow(.25, .9); g.impact(1, '#fff4d0', h); g.crackScreen(.6); g.shake(1); g.input.rumble(1, 1, 600); g.audio.break_(); g.audio.boom(1.8); f.burst(h, { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 3); f.sparks(h, '#ffd060', 60, 18, { life: 1 }); f.splash(h, 30, 10); lights.flash(h, '#ffb040', 30, .8, 2.4);
@@ -141,7 +141,7 @@ export class Stand {
     { const u = clamp((t - .15) / 1.1); B.pos.lerpVectors(this.start, this.end_, 1 - (1 - u) ** 1.6); /* every frame: the rim of the sand would pull him back */ B.alt = Math.sin(u * Math.PI) * 3.2 + u * .8; /* and there he stays, a little off the ground */ if (u > 0 && u < 1 && Math.random() < dt * 30) f.puff(B.pos.clone().setY(.2), '#c8705a', 2, 2.2, 4, .4, .7); }
     on('crash', 1.25, () => { const at = this.end_.clone().addScaledVector(k, 2); this.rest = 1; B.seize('scene', 'pinned'); g.shake(1); g.hitstop(.12); g.audio.boom(2); g.audio.break_(); g.input.rumble(1, 1, 700); g.impact(1, '#ffd0a0', at.clone().setY(2)); this.rubble = g.arena.wreckage(at, k); f.chunks(at.clone().setY(1.5), 60, 16, '#8a605a'); f.puff(at.clone().setY(1), '#b08078', 30, 3.6, 9, .7, 1.6); f.dustRing(B.pos, 8); f.crack(B.pos, 8, 10, '#ff5a2a'); lights.flash(at.clone().setY(2), '#ff7a1e', 24, .8, 2); });
     this.rubble?.step(dt); if (this.held && (this.fire -= dt) <= 0) { this.fire = .035; burn(f, k_ => this.held.localToWorld(V(0, 7 * k_, 0)), 5, 1.5); }
-    on('say', 4.6, () => g.hud.talk(HEROES[P.id].name, `...It took all of it. The ${GONE[this.el] || 'power'} is gone.`)); on('down', 4.6, () => { P.an.play(this.clips.spent); }); on('hush', 7.6, () => { g.hud.talk(); g.hud.dark(true); }); return t > 8.5;
+    on('say', 4.6, () => g.hud.talk(HEROES[P.id].name, `...Levou tudo. ${GONE[this.el] || 'O poder'} se foi.`)); on('down', 4.6, () => { P.an.play(this.clips.spent); }); on('hush', 7.6, () => { g.hud.talk(); g.hud.dark(true); }); return t > 8.5;
   }
   cam() {
     const g = this.g, B = g.boss, P = g.player, q = this.aim;
@@ -158,12 +158,12 @@ export class Stand {
   /** pos, moved out until it is r metres from his middle, on the ground plan */
   out(pos, r) { const B = this.g.boss.pos, dx = pos.x - B.x, dz = pos.z - B.z, d = Math.hypot(dx, dz) || 1e-3; if (d < r) { pos.x = B.x + dx / d * r; pos.z = B.z + dz / d * r; } return pos; }
   next() { return null; }
-  card() { return { title: 'The giant falls', line: 'Nothing in the armour gave way. The face did.', rank: 1 }; }
+  card() { return { title: 'O gigante cai', line: 'Nada na armadura cedeu. O rosto, sim.', rank: 1 }; }
   dispose() { const g = this.g; this.clear(); this.rubble?.end(); this.rubble = null; if (this.thrower) this.thrower.el = this.el; g.player.fig.steel(true); if (g.arena.lance) { g.arena.lance.visible = true; g.arena.mark.visible = false; } }
 }
 export const REDGIANT = {
   redgiant: {
-    battle: 1, name: 'The Red Giant', focus: [.5, .2], own: GIANT, big: 2.7, back: 5.6, high: 2.5, girth: 2.2, blade: 1, task: Stand, goal: 'No way through the armour', attacks: REDGIANT_ATTACKS, clips: redgiantClips, stance: RG, style: { freq: .62, stride: .5, lean: 5 }, tune: TUNE.redgiant, opener: [[], ['quake', 'leap']], special: 'quake', fallback: 'sweep', aura: [1.0, .3, .06], glow: .2, warm: '#ffb070', eye: 5.0, wide: 4.6, arena: 'redcoliseum',
-    title: 'The Red Giant', vs: '#6a120c', phases: [['Armour without a weak place', 'The Red Giant'], ['The sand remembers him', 'Red Fury']], win: ['', ''], lose: ['The sand takes you', ['Gold can be parried, the sword wave too: it goes back to him. Red circles cannot.', 'The rings that run over the sand are dodged as they reach you, not before.', 'At the end the armour holds. Break his stance, run for the lance, and aim at his face before his sword comes down.']],
+    battle: 1, name: 'O Gigante Vermelho', focus: [.5, .2], own: GIANT, big: 2.7, back: 5.6, high: 2.5, girth: 2.2, blade: 1, task: Stand, goal: 'Sem brecha na armadura', attacks: REDGIANT_ATTACKS, clips: redgiantClips, stance: RG, style: { freq: .62, stride: .5, lean: 5 }, tune: TUNE.redgiant, opener: [[], ['quake', 'leap']], special: 'quake', fallback: 'sweep', aura: [1.0, .3, .06], glow: .2, warm: '#ffb070', eye: 5.0, wide: 4.6, arena: 'redcoliseum',
+    title: 'O Gigante Vermelho', vs: '#6a120c', phases: [['Armadura sem ponto fraco', 'O Gigante Vermelho'], ['A areia lembra dele', 'Fúria Vermelha']], win: ['', ''], lose: ['A areia fica com você', ['O dourado se apara, a onda da espada também: ela volta para ele. Círculos vermelhos, não.', 'Os anéis que correm pela areia se esquivam quando chegam em você, não antes.', 'No fim, a armadura aguenta. Quebre a postura dele, corra até a lança e mire no rosto antes que a espada desça.']],
   },
 };

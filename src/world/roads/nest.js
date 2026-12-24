@@ -7,9 +7,9 @@ export class Nest extends walk(Babel) {
   get seed() { return 73; }
   trail() { return { mid: z => 2.2 * Math.sin((z - 20) * .055), half: z => 2.9, rise: climb, nooks: [[24, -1, 3.4, 8], [-13, -1, 4.6, 12], [-6, 1, 1.7, 6]], solids: [[-2.6, -13.2, 1.5], [1.5, 26.5, .5]] }; }
   things(T) { this.accent = '#ffe08a'; return [
-    { at: [T.edge(24, -1) + 1.7, 23.6], h: 1.5, name: 'A white scale', text: 'As big as a shield, and hot. Beside it, a boot print that leaves the ground and does not come back down.', hint: 'Alone he stays close. Parry the gold glints of the dagger and dodge the red circle when he leaps.' },
-    { at: [T.edge(-6, 1) - 1.1, -6.2], h: 2.1, name: 'Four grooves in the wall', text: 'Claws, and under them one long stripe where the tail came round. The claws stopped at the stone. The tail did not.', hint: 'On Charlie, claws and jaws can be parried, the tail cannot. Strike the dragon until he falls, climb on, and fight White Thunder on his back.' },
-    { at: [T.edge(-13, -1) + 2.4, -15.8], h: 1.6, name: 'The nest', text: 'Branches, bones, and a saddle put away with care. The floor around it is burned in straight lines.', hint: 'When he calls the lightning from the saddle, watch the floor lines and dodge across them.' }]; }
+    { at: [T.edge(24, -1) + 1.7, 23.6], h: 1.5, name: 'Uma escama branca', text: 'Do tamanho de um escudo, e quente. Ao lado, uma pegada de bota que sai do chão e não volta a descer.', hint: 'Sozinho, ele luta de perto. Apare os brilhos dourados da adaga e esquive do círculo vermelho quando ele saltar.' },
+    { at: [T.edge(-6, 1) - 1.1, -6.2], h: 2.1, name: 'Quatro sulcos na parede', text: 'Garras, e embaixo delas uma longa faixa por onde a cauda passou. As garras pararam na pedra. A cauda não.', hint: 'Em Charlie, garras e mandíbulas podem ser aparadas, a cauda não. Golpeie o dragão até ele cair, monte e enfrente o Trovão Branco nas costas dele.' },
+    { at: [T.edge(-13, -1) + 2.4, -15.8], h: 1.6, name: 'O ninho', text: 'Galhos, ossos e uma sela guardada com cuidado. O chão em volta está queimado em linhas retas.', hint: 'Quando ele chamar o raio da sela, observe as linhas no chão e esquive atravessando-as.' }]; }
   lay(add, R, T) {
     const g = [...deck(T, { c: z => Math.round(z * 2) % 7 ? '#a99c86' : '#b8a98f', h: 1.6, over: .7 })], Y = T.rise;
     // the wall of the tower on the right, storey over storey, with arches and hanging gardens

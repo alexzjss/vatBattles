@@ -3,8 +3,8 @@
   "moves": "hatchet",
   "weapon": "Machadinha de Combate",
   "element": "Corrosion",
-  "line": "Has to be on top of the foe. Short, brutal and heavy: every blow counts.",
-  "passive": "Heavies leave acid that burns his posture",
+  "line": "Precisa estar colado no inimigo. Curto, brutal e pesado: cada golpe conta.",
+  "passive": "Golpes pesados deixam ácido que queima a postura",
   "attr": { "strength": 5, "vigor": 5, "agility": 2, "range": 1, "control": 2 },
   "palette": {
     "a": "#9dff4a",

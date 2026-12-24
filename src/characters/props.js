@@ -76,6 +76,20 @@ export const PROPS = {
     [box(.030, .024, .120), '#3a2f38', 4, T(0, .056, 0)], [new THREE.ConeGeometry(.017, .085, 4), '#3a2f38', 4, T(0, .078, .078, .95)], [new THREE.ConeGeometry(.017, .070, 4), '#3a2f38', 4, T(0, .040, -.074, -2.1)],
     [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(-.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.024), '#c4122f', 4, T(0, -.158, 0, 0, 0, 0, [.8, 1.2, .8])],
   ]) }),
+  // Denkirehai, of the Rehai series: a long, thin odachi of blue steel with veins of yellow lightning, a small gold guard, a long grip of yellow cord laced over blue
+  denkirehai: () => { const S = '#7fa6dc', D = '#34527e', Y = '#ffd83a', H = '#fff6b0', G = '#d8ac44', C = '#e8a91e', B = '#3f78c8';
+    const rows = [[.08, .017, .015, .0046, 0], [.40, .016, .015, .0042, -.010], [.75, .016, .014, .0038, -.020], [1.05, .016, .013, .0032, -.016], [1.24, .014, .011, .0026, .002], [1.36, .001, .001, .0005, .030]];
+    const at = y => { let i = 0; while (i < rows.length - 2 && y > rows[i + 1][0]) i++; const a = rows[i], b = rows[i + 1], u = (y - a[0]) / (b[0] - a[0]); return [a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u]; };
+    // the veins run over both faces of the blade, forking on the way up
+    const vein = (pts, r, col) => [-1, 1].map(s => [bar(pts.map(([y, z]) => { const [h, c] = at(y); return [s * (h + .0006), y, c + z]; }), r, pts.length * 3), col, 7]);
+    return { w: { y0: .16, y1: 1.36 }, hold: { lo: -.36, hi: 1.36, r: .015, handle: .0155 }, geo: build([
+      [gem(rows), S, 4], [bar(rows.map(r => [0, r[0], r[4] - r[2] + .001]), .0038, 30), D, 4],
+      ...vein([[.09, .000], [.16, .006], [.22, -.004], [.31, .002], [.37, -.008], [.47, -.005], [.55, -.016], [.66, -.012], [.74, -.022]], .0017, Y), ...vein([[.22, -.004], [.29, .010], [.36, .008], [.44, .012]], .0011, H), ...vein([[.47, -.005], [.56, .004], [.63, -.001], [.72, .000]], .0010, Y),
+      ...vein([[.74, -.022], [.84, -.014], [.93, -.022], [1.02, -.014], [1.12, -.012]], .0010, H),
+      [cyl(.013, .015, .045, 10), G, 4, T(0, .085, 0, 0, 0, 0, [.8, 1, 1.25])], [cyl(.036, .036, .009, 20), G, 4, T(0, .056, 0, 0, 0, 0, [.8, 1, 1.15])], [new THREE.TorusGeometry(.036, .0042, 6, 20), '#f0d48a', 4, T(0, .056, 0, Math.PI / 2, 0, 0, [.8, 1.15, 1])],
+      [cyl(.0150, .0145, .43, 10), B, 0, T(0, -.165, 0, 0, 0, 0, [.95, 1, 1.2])], ...Array.from({ length: 11 }, (_, i) => [-1, 1].map(s => [new THREE.TorusGeometry(.0158, .0033, 5, 10), C, 0, T(0, .025 - i * .038, 0, Math.PI / 2 + s * .48, 0, 0, [1, 1.25, 1])])).flat(),
+      [cyl(.019, .017, .032, 10), G, 4, T(0, -.392, 0, 0, 0, 0, [.95, 1, 1.2])],
+    ]) }; },
   // Katana Caçadora: an old hunting katana. Golden steel with the curve, ridge, temper line and point of a true one, rust in its hollows; round pierced guard, diamond-wrapped grip
   cacadora: () => { const G = '#c89b38', H = '#f6e2a0', Y = '#8f6a22', R = '#94461f', K = '#54240f', D = '#2a1d18', W = '#d9cdb0', I = '#4d3a26', E = .030, B = .022;
     const sori = y => -.105 * Math.max(0, (y - .08) / 1.0) ** 1.8, rows = [.08, .22, .36, .50, .64, .78, .90, .985].map(y => [y, E - (y - .08) * .006, B - (y - .08) * .004, .0085 - (y - .08) * .003, sori(y)]);
@@ -241,5 +255,44 @@ export const PROPS = {
     [new THREE.TorusGeometry(.024, .0038, 5, 14), '#30343f', 4, T(0, .055, .040, 0, Math.PI / 2)], [box(.006, .008, .022), '#c9a24e', 4, T(0, .055, .036)], [cyl(.005, .005, .052, 6), '#aab2c4', 4, T(-.034, .045, -.018, 0, 0, Math.PI / 2 - .3)], [new THREE.SphereGeometry(.0095, 8, 6), '#aab2c4', 4, T(-.060, .037, -.018)],
     [cyl(.0135, .0135, .19, 12), '#262a34', 4, T(0, .115, -.066)], [cyl(.0195, .0145, .045, 12), '#262a34', 4, T(0, .225, -.066)], [cyl(.0145, .0175, .035, 12), '#262a34', 4, T(0, .010, -.066)], [cyl(.0160, .0160, .003, 12), '#9effe6', 7, T(0, .249, -.066)], ...[.07, .16].map(y => [box(.012, .014, .034), '#c9a24e', 4, T(0, y, -.044)]), [box(.040, .020, .042), '#c9a24e', 4, T(0, .42, .006)],
   ]) }),
+  // ---- the relics of the story (not equipment: no gear.js entry) ----
+  // the Key of Solomon (chapter 7.3): a grimoire of dark leather, three seals of metal and a clasp shaped as a sword. Origin at its centre, cover +z, spine -x, head +y
+  salomao: () => {
+    const leather = '#3a241c', leather2 = '#2a1812', page = '#e2d3ac', edge = '#b9a67e', metal = '#b99a5a', metal2 = '#8a7244', steel = '#c9ced8', W = .22, H = .30, D = .036;
+    const ring = (x, y, r, t, c) => [new THREE.TorusGeometry(r, t, 6, 36), c, 4, T(x, y, D + .006)], bar_ = (x, y, l, a, w = .0028) => [box(l, w, .003), metal, 4, T(x, y, D + .0065, 0, 0, a)];
+    // a seal of its own design: two rings, an inner polygon and rays between the rings
+    const seal = (x, y, r, n, turn) => [[cyl(r, r, .004, 32), metal2, 4, T(x, y, D + .003, Math.PI / 2)], ring(x, y, r, .0032, metal), ring(x, y, r * .66, .0022, metal),
+      ...Array.from({ length: n }, (_, i) => { const a = turn + i / n * 6.2832, b = turn + (i + 2) / n * 6.2832, P = q => [x + Math.cos(q) * r * .64, y + Math.sin(q) * r * .64], [x0, y0] = P(a), [x1, y1] = P(b); return bar_((x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0), Math.atan2(y1 - y0, x1 - x0), .0022); }),
+      ...Array.from({ length: n * 2 }, (_, i) => { const a = turn + i / n * 3.1416 + .2; return bar_(x + Math.cos(a) * r * .83, y + Math.sin(a) * r * .83, r * (i % 2 ? .20 : .30), a); }),
+      [new THREE.SphereGeometry(r * .11, 10, 8), metal, 4, T(x, y, D + .006)]];
+    return { w: { y0: -H / 2, y1: H / 2 }, hold: { lo: 0, hi: 0, r: .02, handle: .02 }, geo: build([
+      [box(W, H, .010), leather, 5, T(0, 0, D - .002)], [box(W, H, .010), leather, 5, T(0, 0, -D + .002)], [cyl(D + .003, D + .003, H, 16), leather2, 5, T(-W / 2 + .004, 0, 0, 0, 0, 0, [.55, 1, 1])],
+      ...[-.10, -.035, .035, .10].map(y => [new THREE.TorusGeometry(D + .003, .005, 6, 20), leather, 5, T(-W / 2 + .004, y, 0, Math.PI / 2, 0, 0, [.58, 1, 1])]),
+      [box(W - .016, H - .018, D * 2 - .014), page, 0, T(.002, 0, 0)], ...[-2, -1, 0, 1, 2].map(i => [box(.001, H - .02, .002), edge, 0, T(W / 2 - .005, 0, i * .010)]),
+      ...[-1, 1].flatMap(sx => [-1, 1].map(sy => [plate([[0, 0], [.036, 0], [.029, .010], [.010, .029], [0, .036]].map(([a, b]) => [a, b]), .0022, .002).rotateY(Math.PI / 2), metal2, 4, T(sx * (W / 2 - .002), sy * (H / 2 - .002), D + .003, 0, 0, Math.atan2(-sy, -sx) - Math.PI / 4)])),
+      ...seal(-.006, .078, .052, 7, 1.5708), ...seal(-.046, -.078, .036, 5, 1.5708), ...seal(.040, -.078, .036, 6, 0),
+      // the clasp: a sword lying across the cover, its guard on the fore edge and its point held in a loop
+      [gem([[0, .011, .011, .0045], [.135, .010, .010, .004], [.165, .001, .001, .001]]), steel, 4, T(.078, 0, D + .009, 0, 0, Math.PI / 2)],
+      [box(.010, .070, .012), metal, 4, T(.082, 0, D + .009)], ...[-1, 1].map(q => [new THREE.SphereGeometry(.008, 8, 6), metal, 4, T(.082, q * .038, D + .009)]),
+      [cyl(.0058, .0058, .036, 8), leather2, 5, T(.105, 0, D + .009, 0, 0, Math.PI / 2)], [new THREE.OctahedronGeometry(.011), metal, 4, T(.129, 0, D + .009)],
+      [box(.012, .034, .008), metal2, 4, T(-.060, 0, D + .012)],
+      [box(.028, .030, .006), leather2, 5, T(W / 2 + .004, 0, D + .002, 0, .6)], [box(.006, .030, D * 2 + .004), leather2, 5, T(W / 2 + .012, 0, 0)], [box(.040, .030, .006), leather2, 5, T(W / 2 - .008, 0, -D - .004)],
+    ]) };
+  },
+  // Gadreel's fragment (chapter 9.3): a long, cracked shard of red meteor with a sign in ember on its crown. Origin at its middle, point down, about 42 cm
+  fragmento: () => {
+    // an uneven six-sided stone: rows of [height, radius, turn]; flat faces
+    const shard = (rows, k = [1, .78, 1.12, .9, 1.05, .72]) => { const P = [], at = ([y, r, a = 0, lean = 0]) => k.map((q, i) => { const t = a + i / k.length * 6.2832; return [Math.cos(t) * r * q, y - lean * Math.sin(t), Math.sin(t) * r * q * .8]; }); for (let i = 0; i < rows.length - 1; i++) { const a = at(rows[i]), b = at(rows[i + 1]); for (let q = 0; q < 6; q++) { const n = (q + 1) % 6; P.push(...a[q], ...b[n], ...a[n], ...a[q], ...b[q], ...b[n]); } } const top = at(rows[rows.length - 1]), c = [0, rows[rows.length - 1][0], 0]; for (let q = 0; q < 6; q++) P.push(...top[q], ...c, ...top[(q + 1) % 6]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; };
+    const red = '#8e0c18', deep = '#3a040b', hot = '#d81a10', ember = '#ff9a24', flame = (pts, r = .0045) => [bar(pts.map(([x, z]) => [x, .1925 - z * .66, z]), r, 16), ember, 7];
+    return { w: { y0: -.22, y1: .22 }, hold: { lo: -.10, hi: .10, r: .05, handle: .04 }, geo: build([
+      [shard([[-.215, .002], [-.150, .022, .3], [-.130, .017, .5], [-.065, .040, .2], [-.045, .034, .7], [.020, .058, .4], [.040, .050, .9], [.105, .071, .6], [.125, .062, .2], [.185, .068, .5], [.190, .058, .5, .034]]), red, 5],
+      ...[[.052, -.02, .030, .5], [-.050, .045, -.024, -.6], [.028, .080, -.042, .3], [-.042, -.040, .030, -.4], [.034, -.090, .010, .25]].map(([x, y, z, tilt], i) => [shard([[-.060 - (i % 2) * .02, .001], [-.010, .018, i], [.040, .022, i + .4], [.062, .010, i, .008]]), i % 2 ? deep : red, 5, T(x, y, z, z * 4, 0, -tilt * .5)]),
+      // cracks that burn
+      ...[[[.010, -.170, .017], [-.012, -.090, .030], [.016, -.030, .043], [-.008, .040, .050], [.020, .100, .060], [.002, .180, .058]], [[.016, -.030, .043], [.040, .010, .030], [.046, .060, .028]], [[-.010, -.110, -.028], [.014, -.030, -.040], [-.016, .050, -.052], [.006, .150, -.056]], [[-.008, .040, .050], [-.040, .075, .032], [-.050, .140, .030]]].flatMap(p => [[bar(p, .0016, 24), hot, 7]]),
+      // the sign: a flame of three tongues inside a broken ring
+      flame([[-.030, .012], [-.014, .024], [.006, .020], [.018, .004], [.030, -.020]]), flame([[-.010, .020], [-.012, .000], [.000, -.014], [.004, -.032]]), flame([[.004, .006], [.016, .018], [.034, .014]], .0036),
+      flame([[-.020, -.030], [-.040, -.008], [-.038, .020]], .0028), flame([[.030, .030], [.008, .040], [-.014, .036]], .0028),
+    ]) };
+  },
 };
 const made = {}; export const prop = id => made[id] ||= PROPS[id]();

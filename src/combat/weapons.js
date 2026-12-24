@@ -3,23 +3,23 @@
 // The trait numbers are here, one entry per weapon. They count only for blows of the weapon or the body: never for skills, ultimates, shots or a partner.
 import { HEROES, MOVES, TUNE } from './tuning.js';
 export const TRAITS = {
-  katana: { name: 'Iaijutsu', text: 'The first blow within 3 s of a perfect parry or a perfect dodge hits 40% harder.', window: 3, dmg: 1.4 },
-  drill: { name: 'Grinding', text: 'Each blow of an unbroken string adds 6% guard damage, up to 48%.', step: .06, max: .48 },
-  hatchet: { name: 'Cull', text: 'Hits 30% harder on a foe under 30% health.', below: .3, dmg: 1.3 },
-  rapier: { name: 'Point', text: 'A blow landed with the last third of the reach hits 25% harder.', from: .66, dmg: 1.25 },
-  karate: { name: 'Flow', text: 'Blows give back 40% more aura.', aura: 1.4 },
-  brawl: { name: 'No Rules', text: 'Hits 35% harder while his guard is broken.', dmg: 1.35 },
-  sambo: { name: 'Thrower', text: 'Throws hit 35% harder.' },   // the number is MOVES.sambo.toss
-  rubra: { name: 'Ruby Edge', text: 'Each level of a charged blow adds 12% on top of the charge.', step: .12 },
-  maul: { name: 'Earthbreaker', text: 'A charged blow held to any level does double guard damage.', post: 2 },
-  cacadora: { name: 'Rust Bite', text: 'A heavy blow leaves a wound that does 30 damage over 3 s.', dmg: 30, ticks: 6, time: 3 },
-  saqueadora: { name: 'Plunder', text: 'A heavy blow that lands returns 8 extra aura.', aura: 8 },
-  retalhadora: { name: 'Tailwind', text: 'Hits 25% harder within 1.5 s of a dodge.', window: 1.5, dmg: 1.25 },
-  starcutter: { name: 'Overdrive', text: 'Hits 20% harder while aura is at 80 or more.', from: 80, dmg: 1.2 },
-  osso: { name: 'Marrow', text: 'Every blow that lands heals 0.8% of health.', heal: .008 },
-  geada: { name: 'Frostbite', text: 'A heavy blow chills him for 3 s: he waits longer between attacks.', time: 3 },
-  chifre: { name: 'Gore', text: 'Does 50% more guard damage to a foe in the middle of an attack.', post: 1.5 },
-  noite: { name: 'Last Night', text: 'Hits 25% harder while your health is under half.', below: .5, dmg: 1.25 },
+  katana: { name: 'Iaijutsu', text: 'O primeiro golpe até 3 s depois de uma aparada ou esquiva perfeita bate 40% mais forte.', window: 3, dmg: 1.4 },
+  drill: { name: 'Trituração', text: 'Cada golpe de uma sequência sem pausa soma 6% de quebra de guarda, até 48%.', step: .06, max: .48 },
+  hatchet: { name: 'Abate', text: 'Bate 30% mais forte em inimigo com menos de 30% de vida.', below: .3, dmg: 1.3 },
+  rapier: { name: 'Ponta', text: 'Um golpe que acerta no último terço do alcance bate 25% mais forte.', from: .66, dmg: 1.25 },
+  karate: { name: 'Fluxo', text: 'Os golpes devolvem 40% mais aura.', aura: 1.4 },
+  brawl: { name: 'Sem Regras', text: 'Bate 35% mais forte com a guarda do inimigo quebrada.', dmg: 1.35 },
+  sambo: { name: 'Arremessador', text: 'Arremessos batem 35% mais forte.' },   // the number is MOVES.sambo.toss
+  rubra: { name: 'Fio de Rubi', text: 'Cada nível do golpe carregado soma 12% além da carga.', step: .12 },
+  maul: { name: 'Quebra-Terra', text: 'Um golpe carregado, em qualquer nível, quebra o dobro de guarda.', post: 2 },
+  cacadora: { name: 'Ferrugem', text: 'O golpe pesado deixa uma ferida que causa 30 de dano em 3 s.', dmg: 30, ticks: 6, time: 3 },
+  saqueadora: { name: 'Saque', text: 'O golpe pesado que acerta devolve 8 de aura a mais.', aura: 8 },
+  retalhadora: { name: 'Vento a Favor', text: 'Bate 25% mais forte até 1,5 s depois de uma esquiva.', window: 1.5, dmg: 1.25 },
+  starcutter: { name: 'Sobrecarga', text: 'Bate 20% mais forte com 80 de aura ou mais.', from: 80, dmg: 1.2 },
+  osso: { name: 'Tutano', text: 'Cada golpe que acerta cura 0,8% da vida.', heal: .008 },
+  geada: { name: 'Congelamento', text: 'O golpe pesado gela o inimigo por 3 s: ele demora mais entre os ataques.', time: 3 },
+  chifre: { name: 'Chifrada', text: 'Quebra 50% mais guarda de um inimigo no meio de um ataque.', post: 1.5 },
+  noite: { name: 'Última Noite', text: 'Bate 25% mais forte com a sua vida abaixo da metade.', below: .5, dmg: 1.25 },
 };
 /** the trait at work on one blow, before the damage is dealt: what it multiplies */
 export function traitBlow(P, B, { d, range, heavy }) {
@@ -51,7 +51,7 @@ export function traitLanded(P, B, { heavy }) {
 }
 // ---- the numbers on the menu ----
 /** name shown, and the values that fill the bar from empty to full */
-export const STATS = { damage: ['Damage', 12, 38], speed: ['Speed', 2, 4.5], reach: ['Reach', 2.2, 4.3], guard: ['Guard break', .6, 1.65], charged: ['Charged', 35, 115] };
+export const STATS = { damage: ['Dano', 12, 38], speed: ['Velocidade', 2, 4.5], reach: ['Alcance', 2.2, 4.3], guard: ['Quebra de guarda', .6, 1.65], charged: ['Carregado', 35, 115] };
 const sum = a => a.reduce((n, v) => n + v, 0);
 /** weapon W (an entry of ITEMS) in the hands of hero id, as bars from 0 to 100. forge: levels added at the open world's forge (8% each, progress.js) */
 export function weaponStats(id, W, forge = 0) {

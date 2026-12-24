@@ -1,4 +1,4 @@
-// The end of the story. The list of chapters rolls by; the three heroes shine and show who made them; "The End?"; then the whole world, seen from above, burns (world/worldmap.js),
+// The end of the story. The list of chapters rolls by; the three heroes shine and show who made them; "Fim?"; then the whole world, seen from above, burns (world/worldmap.js),
 // and the two lines. Run by the finale (combat/finale.js) and again from the main menu. It draws on a canvas of its own, over the game, which stops drawing meanwhile.
 //   new Epilogue(game, { menu, done })   update(dt) is what a frame does: it calls it by itself, except under test (?test), where whoever drives the game does
 import * as THREE from 'three'; import { CAPITULOS } from '../campaign.js'; import { face } from '../characters/roster.js'; import { buildWorld, LENGTH } from '../world/worldmap.js'; import { clamp, smooth } from '../core/math.js';
@@ -27,11 +27,11 @@ export class Epilogue {
   constructor(g, { menu = false, done } = {}) {
     this.g = g; this.menu = menu; this.done = done; this.t = 0; this.stage = 'credits'; this.st = 0; this.did = {}; this.world = null; this.renderer = null; g.epilogue = this; g.input.flush(); document.exitPointerLock?.();
     const el = this.el = document.createElement('div'); el.id = 'epilogue'; const names = CAPITULOS.filter(c => c.foe).map(c => `<div style="font-size:clamp(20px,3.4vmin,30px);margin:1.1vmin 0">${c.nome}</div>`).join('');
-    el.innerHTML = `<style>${CSS}</style><canvas></canvas><div class="roll"><div class="h" style="font-size:clamp(34px,8vmin,72px);line-height:1.05;margin:0 4vw">Vínculos Além do Tempo</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:6vmin 0 2vmin;letter-spacing:.2em">THE ROAD TO THIS MORNING</div>${names}
-      <div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:12vmin 0 0;letter-spacing:.2em">THE THREE, AND WHO MADE THEM</div>
+    el.innerHTML = `<style>${CSS}</style><canvas></canvas><div class="roll"><div class="h" style="font-size:clamp(34px,8vmin,72px);line-height:1.05;margin:0 4vw">Vínculos Além do Tempo</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:6vmin 0 2vmin;letter-spacing:.2em">O CAMINHO ATÉ ESTA MANHÃ</div>${names}
+      <div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:12vmin 0 0;letter-spacing:.2em">OS TRÊS, E QUEM OS CRIOU</div>
       <div class="trio">${MAKERS.map(([id, name, who, col]) => `<div class="one" style="--c:${col}"><div class="pic"><img alt="${who}" src="campaign/maker-${who.toLowerCase()}.webp"><img alt="${name}" src="${face(id)}"></div><div class="name"><b>${name}</b><i style="opacity:0">${who}</i></div></div>`).join('')}</div>
-      <div style="margin-top:8vmin;opacity:.75;font-size:clamp(16px,2.6vmin,22px)">and Azrael, who did not finish his sentence</div><div class="h end" style="font-size:clamp(46px,11vmin,110px);margin:16vmin 0 60vh">The End?</div></div><div class="veil"></div>
-      <div class="lines"><div class="l1">They are coming for us</div><div class="l2">But we <span class="word"><b style="font-weight:inherit">must</b><i>will</i></span> stand.</div></div>${menu ? '<button class="close" type="button">Close</button>' : ''}`;
+      <div style="margin-top:8vmin;opacity:.75;font-size:clamp(16px,2.6vmin,22px)">e Azrael, que não terminou a frase</div><div class="h end" style="font-size:clamp(46px,11vmin,110px);margin:16vmin 0 60vh">Fim?</div></div><div class="veil"></div>
+      <div class="lines"><div class="l1">Eles vêm atrás de nós</div><div class="l2">Mas <span class="word"><b style="font-weight:inherit">precisamos</b><i>vamos</i></span> resistir.</div></div>${menu ? '<button class="close" type="button">Fechar</button>' : ''}`;
     if (menu) el.style.background = 'linear-gradient(#24335e,#7a3f5a 60%,#c9793f)'; else el.style.background = 'linear-gradient(#0000,#1a0c1455 50%,#0000)';
     el.querySelector('.close')?.addEventListener('click', e => { e.stopPropagation(); this.close(); }); document.body.append(el);
     this.roll = el.querySelector('.roll'); this.veil = el.querySelector('.veil'); this.canvas = el.querySelector('canvas'); this.y = innerHeight * .9; this.held = 0; this.roll.style.transform = `translateY(${this.y}px)`;

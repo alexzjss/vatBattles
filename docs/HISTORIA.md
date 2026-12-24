@@ -11,6 +11,41 @@ Substitui a antiga Campaign e reúne o Open World: atos e capítulos, um seletor
 - **Nunca criar personagem, criatura, cenário ou item sem referência visual ou descrição do mestre.** Faltou, ou ficou dúbio: pare, não invente, e devolva a pergunta a quem orquestra.
 - O seletor deixa todos os capítulos jogáveis abertos.
 
+## Onde a batalha pronta e a bíblia divergem
+
+Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, com as cenas de `scenes.js` no mesmo trecho.
+
+| Capítulo | Vale | O que muda |
+|---|---|---|
+| 1.1 | o jogo | nada: a invasão do Ômega é real |
+| 4.7 | o jogo | nada: Thomas não perde a mão |
+| 6.4 | a bíblia | Kaiser mata Alice e se sacrifica no portal. Três cruzes |
+| 6.5 | a bíblia | Touha e o Feiticeiro se sacrificam e a brecha se abre |
+| 7.3 | a bíblia | a Akademia explode e surge a Chave de Salomão |
+| 7.4 | a bíblia | o Duque no lugar da regente Ysolde, na cidade de Appel-Kai em vez de Velmara |
+| 8.5 | a bíblia | o velho da cabana existe e morre |
+| 9.3 | a bíblia | Gadreel foge com o fragmento |
+
+## Prólogo A (Shinkai): decisões
+
+- Shinkai de 14 anos: o modelo atual em menor (sem modelo novo).
+- Lobo do Void: lobo negro com energia preta e verde. A forma humana fica em segredo.
+- Nightslasher: duas fases; Ekklai é aliado na primeira e a morte dele vira a segunda. Lobo do Void e Red Fury são encontros do caminho.
+- Ekklai: franja preta, roupa civil. Dominik: detalhes roxos e faíscas. Ser de manto: capuz vermelho, sem rosto, contorno e rastro azuis, menos de dois segundos.
+- Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
+- As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
+
+## Finais refeitos: decisões
+
+- 6.4: Kaiser surge na luta contra o Príncipe Agouro e corta o vínculo matando Alice; só então o Agouro pode ser vencido. Kaiser se sacrifica no portal no fim.
+- 7.3: a Akademia explode numa cena depois da vitória; o trio acha a Chave nos escombros.
+- 7.4: o Duque sobrevive ao tiro e some depois da luta na torre, sem explicação.
+
+- 6.5: o Feiticeiro cai durante a última fase (a barreira dele some); Touha, numa cena final com as falas narradas.
+- 7.4: o Duque é o garoto de 10 a 12 anos dentro da carruagem; o adulto não leva o título. O jornal é fictício.
+- Feiticeiro: velho, capa de inverno pesada, capuz, varinha longa. Chave de Salomão: é um livro de couro escuro, selos originais de metal, fecho em espada. Velho da cabana: lenhador de uns 70 anos, barba branca, morto no porão. Fragmento de Gadreel: cristal vermelho longo e rachado com símbolo em brasa.
+- Referências de terceiros: só clima e silhueta, modelos originais, imagens fora do repositório.
+
 ## Arquivos
 
 | Arquivo | O que é |

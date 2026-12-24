@@ -26,13 +26,13 @@ const NAMES = { Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'Mouse 4', 
 const PADS = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', '▲', '▼', '◀', '▶', 'Guide'], ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', '▲', '▼', '◀', '▶', 'PS', 'Touchpad'] };
 let layout = null;   // what is printed on this keyboard, where the browser tells
 export const keyName = c => NAMES[c] || (layout?.get(c)?.length === 1 ? layout.get(c).toUpperCase() : c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ').replace(/^Mouse(\d+)$/, (_, n) => 'Mouse ' + (+n + 1)));
-export const padName = (b, dev) => (PADS[dev] || PADS.xbox)[b] || 'Button ' + b;
+export const padName = (b, dev) => (PADS[dev] || PADS.xbox)[b] || 'Botão ' + b;
 /** name of what is in a place; dev: kb, xbox or ps */
 export const nameOf = (v, dev) => v == null ? '' : dev === 'kb' ? keyName(v) : padName(v, dev);
 
 const MENU = { xbox: { confirm: 'A', back: 'B', tab: 'RB', clear: 'X', move: 'LS', look: 'RS' }, ps: { confirm: '✕', back: '○', tab: 'R1', clear: '□', move: 'LS', look: 'RS' }, kb: { confirm: 'Enter', back: 'Esc', tab: 'Q', clear: 'Del', look: 'Mouse' } };
 /** what every hint on screen says, by device. Rewritten in place whenever a binding changes */
-export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { jump: 'Jump', sprint: 'Run', slots: 'Skills', aim: 'Aim', light: 'Light', heavy: 'Heavy', dodge: 'Dodge', parry: 'Parry', skill: 'Special', lock: 'Lock', pause: 'Pause', move: 'Stick', look: 'Drag', confirm: '', back: '', tab: '', clear: '', charge: 'Charge', grab: 'Grab', ult: 'Ultimate', awaken: 'Awaken', assist0: '1', assist1: '2', flask: 'Flask', map: 'Map' } };
+export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { jump: 'Pular', sprint: 'Correr', slots: 'Skills', aim: 'Mirar', light: 'Leve', heavy: 'Pesado', dodge: 'Esquiva', parry: 'Aparar', skill: 'Especial', lock: 'Travar', pause: 'Pausa', move: 'Direcional', look: 'Arraste', confirm: '', back: '', tab: '', clear: '', charge: 'Carregar', grab: 'Agarrar', ult: 'Supremo', awaken: 'Transformar', assist0: '1', assist1: '2', flask: 'Frasco', map: 'Mapa' } };
 function refresh() {
   BINDS.kbOf = {}; for (const a in BINDS.kb) for (const c of BINDS.kb[a]) if (c) BINDS.kbOf[c] = a;
   for (const d of ['xbox', 'ps', 'kb']) { const B = BINDS[d === 'kb' ? 'kb' : 'pad'], L = LABELS[d]; Object.assign(L, MENU[d]); for (const a in B) L[a] = nameOf(B[a].find(v => v != null), d) || '–'; }
