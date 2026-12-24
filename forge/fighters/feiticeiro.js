@@ -1,7 +1,7 @@
 import { THREE, Builder, WEAPONS, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, skull, trousers, near, rolled, pieceGeo } from '../kit/tailor.js';
 import { strandlock, shell } from '../kit/hair.js';
 // The Sorcerer (chapter 6.5): the camp's strategist. An old man under a tall crooked hat, a standing collar, a striped scarf, a long heavy winter cloak and a staff that ends in a hook.
-// Original: the reference picture only gives the silhouette and the mood. He has a man's face, and his own ornaments.
+// Original: the reference picture only gives the silhouette and the mood. His face is never seen: shadow under the brim and two cold lights. His own ornaments.
 WEAPONS.staff = () => {
   const tube = (pts, r0, r1, n = 24) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p))), g = new THREE.TubeGeometry(c, n, 1, 8), P = g.attributes.position, q = new THREE.Vector3(); for (let i = 0; i <= n; i++) { const at = c.getPointAt(i / n), r = lerp(r0, r1, i / n) * (1 + .10 * Math.sin(i * 2.3)); for (let k = 0; k <= 8; k++) { const v = i * 9 + k; q.fromBufferAttribute(P, v).sub(at).multiplyScalar(r).add(at); P.setXYZ(v, q.x, q.y, q.z); } } g.computeVertexNormals(); return g; };
   return { y0: .45, y1: .92, geo: pieceGeo([
@@ -17,8 +17,8 @@ WEAPONS.staff = () => {
 };
 export default () => {
   const A = avatar({ ...ADULT, build: .25, headK: .95, wide: .026, neckK: .96, jaw: [.010, .90], browS: .10, browY: -.004, browH: 2.4, slant: -.02, eye: [1.08, .86], lid: .66, nose: [.006, .004], arm: prof([0, 1.16], [.3, 1.14], [.6, 1.0], [1, .92]) }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body }), R = rng(77);
-  const skin = '#d2a68c', hair = '#b9b6b4', hairT = '#e2e0de', hat = '#a8823a', hat2 = '#7d5e2a', band = '#7a3b2c', blue = '#46638c', blue2 = '#33496a', lining = '#232f46', trim = '#c49a48', scarf = '#d8ccae', stripe = '#a8603c', tunic = '#5b7496', shirt = '#5f7a5c', legs = '#8a9a92', leather = '#7a5a40', dark = '#2e2420', brass = '#b99a56';
-  skull(b, A, hair, skin, .085);
+  const skin = '#d2a68c', shade = '#0b0910', hair = '#b9b6b4', hairT = '#e2e0de', hat = '#a8823a', hat2 = '#7d5e2a', band = '#7a3b2c', blue = '#46638c', blue2 = '#33496a', lining = '#232f46', trim = '#c49a48', scarf = '#d8ccae', stripe = '#a8603c', tunic = '#5b7496', shirt = '#5f7a5c', legs = '#8a9a92', leather = '#7a5a40', dark = '#2e2420', brass = '#b99a56';
+  skull(b, A, shade, shade, .085); // under the hat there is only shadow: the hands alone show his age
   // shirt, short tunic with a skirt split in front, a green hem that shows under it
   b.mesh(body.clip((x, y) => min(y - .93, ny + .006 - y, wx - .055 - abs(x)))._relax(6).push((x, y) => .016 + .014 * smooth(sx, sx + .20, abs(x))), { color: tunic, inner: lining, th: .006, colorFn: (x, y, z, c) => z > 0 && abs(x - .012) < .009 && y < ny - .03 ? c.set(trim) : c });
   { const skirt = (y1, r1, col, off, gap) => { const w = (x, y) => { const k = smooth(.98, .60, y) * .66, s = smooth(-.10, .10, x); return { hips: 1 - k, thL: k * s, thR: k * (1 - s) }; }, r = 8, n = 40; for (const f of [0, 1]) { const Q = [], I = []; for (let j = 0; j <= r; j++) { const v = j / r; for (let i = 0; i <= n; i++) { const a = lerp(gap, 6.283 - gap, i / n), rr = lerp(.170, r1, v) + off - f * .008; Q.push(Math.sin(a) * rr * 1.08, lerp(1.0, y1, v), Math.cos(a) * rr * .94 - .004); } } for (let j = 0; j < r; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i, o = p + n + 1; f ? I.push(p, p + 1, o, p + 1, o + 1, o) : I.push(p, o, p + 1, p + 1, o, o + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); b.geo(g, w, f ? lining : col, 0); } };
@@ -46,7 +46,13 @@ export default () => {
   for (let i = 0; i < 2; i++) { const g = new THREE.TorusGeometry(.082 + i * .012, .030 - i * .004, 10, 48).rotateX(Math.PI / 2); const P = g.attributes.position, C = []; g.scale(1.08, 1, 1.02); for (let k = 0; k < 8; k++) { const part = new THREE.TorusGeometry(.082 + i * .012, (.030 - i * .004) * (k % 2 ? 1.0 : .995), 10, 6, Math.PI / 4).rotateX(Math.PI / 2).rotateY(k * Math.PI / 4); part.scale(1.08, 1, 1.02); b.geo(part, 'chest', k % 2 ? stripe : scarf, 0, T(0, ny + .012 - i * .040, -.002 + i * .016, .12 + i * .10, 0, i ? .08 : -.05)); } }
   for (let k = 0; k < 7; k++) { const y0 = ny - .035 - k * .040, w = .066 + k * .003; b.geo(new THREE.BoxGeometry(w, .042, .016), k > 3 ? 'mid' : 'chest', k % 2 ? stripe : scarf, 0, T(.055 + k * .006, y0, .158 - .002 * k * k * .4 + (k < 2 ? -.016 + k * .012 : 0), k < 2 ? -.35 : .05, 0, .16)); }
   for (let i = 0; i < 6; i++) b.geo(new THREE.CylinderGeometry(.004, .002, .050, 5), 'mid', scarf, 0, T(.070 + i * .012, ny - .325 + i * .002, .150, 0, 0, .16));
+  // the eyes of the painted face are pushed back out of sight, behind the dark skin
+  for (const g of ['EyeWhite', 'EyeIris', 'EyeHighlight', 'FaceEyelash', 'FaceEyeline', 'FaceBrow', 'FaceMouth']) for (const i of new Set(A.fm.G[g])) A.fm.P[i * 3 + 2] -= .06;
+  A.fm.Mo = {}; // nothing of a face that is not seen moves (no blink or open mouth showing through the dark)
   hairFit(b, A.fm.k, () => {
+    b.geo(new THREE.SphereGeometry(1, 20, 14), 'head', shade, 7, T(0, 1.622, .040, 0, 0, 0, [.092, .045, .058])); // dark behind the eye openings
+    // two cold points where the eyes would be
+    for (const s of [-1, 1]) b.geo(new THREE.SphereGeometry(1, 12, 8), 'head', '#a8dcff', 7, T(s * .037, 1.622, .118, 0, s * .28, s * .16, [.0125, .0042, .004]));
     shell(b, hair, { k: 1.07, brow: .80, side: .02, nape: -.60 });
     for (let i = 0; i < 26; i++) { const a = (74 + i / 25 * 212) * DEG, S = Math.sin(a), C = Math.cos(a); strandlock(b, hair, hairT, [V(S * .100, 1.725, C * .108), V(S * .132, 1.695, C * .138), V(S * .136, 1.620, C * .140), V(S * .122 + (R() - .5) * .02, 1.555 - R() * .03, C * .132)], .022, { th: .28, seg: 12 }); }
     // the hat: a wide wavy brim and a tall crown that bends twice
@@ -63,12 +69,5 @@ export default () => {
   });
   const cape = { name: 'cape', cols: 11, rows: 13, colorOut: blue2, colorIn: lining, trim, th: .012, grav: 8, drag: .982, wind: 1.1, stiff: 1.1, body: 1.2, bone: 'chest', pleat: 3, amp: .014, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .02, .44, Math.pow(v, .8)); return V(q * w, 1.42 - .030 * q * q * (1 - v) - 1.22 * v + .06 * v * v * ((u * 4 % 1) > .5 ? 1 : 0), -.170 + .075 * q * q - .10 * v); } };
   const side = (name, a) => { const S = Math.sin(a * DEG), C = Math.cos(a * DEG); return { name, bone: 'chest', cols: 4, rows: 11, flat: 1, colorOut: blue2, colorIn: lining, grav: 7, wind: 1.0, body: 1.15, th: .008, legScale: 1.5, rest: (u, v) => { const k = (u - .5) * (.12 + .07 * v), r = .190 + .06 * Math.min(1, v * 4) + .07 * v; return V(S * r * 1.08 + C * k, 1.40 - 1.02 * v, C * r * .9 - S * k - .015); } }; };
-  return { id: 'feiticeiro', A, b, scale: 1.0, lift: .02, sho: sx + .01, legScale: 1.6, weapon: 'staff', face: { skin, blush: '#b87e68', lash: '#4a4240', brow: '#c8c2bc', eye: { col: '#6c7f8c', dark: '#26323a', light: '#b8ccd6' }, iris: .80, bags: 1, mouth: 'flat', marks: g => wrinkles(g) }, cloth: [cape, side('sideL', 104), side('sideR', -104)] };
+  return { id: 'feiticeiro', A, b, scale: 1.0, lift: .02, sho: sx + .01, legScale: 1.6, weapon: 'staff', face: { skin: shade, blush: shade, lash: shade, brow: shade, sclera: shade, scleraShade: shade, inkCol: shade, eye: { col: shade, dark: shade, light: shade, line: shade }, iris: .5 }, cloth: [cape, side('sideL', 104), side('sideR', -104)] };
 };
-/** age on the painted face: brow furrows, crow's feet, the folds beside the mouth */
-function wrinkles(g) {
-  g.save(); g.lineCap = 'round'; g.strokeStyle = '#7a4434'; const l = (a, p) => { g.globalAlpha = a[0]; g.lineWidth = a[1]; g.beginPath(); g.moveTo(...p[0]); g.quadraticCurveTo(...p[1], ...p[2]); g.stroke(); };
-  for (const [y, w] of [[300, 150], [345, 190], [390, 120]]) l([.55, 4], [[512 - w, y + 8], [512, y - 12], [512 + w, y + 8]]);
-  for (const s of [1, -1]) { const X = x => 512 + s * x; l([.6, 4], [[X(22), 430], [X(30), 460], [X(24), 500]]); for (const d of [-22, 6, 32]) l([.55, 3.5], [[X(250), 555 + d * .3], [X(272), 560 + d * .8], [X(296), 556 + d * 1.6]]); l([.65, 5], [[X(58), 668], [X(112), 730], [X(108), 812]]); l([.5, 3.5], [[X(110), 630], [X(170), 668], [X(232), 624]]); l([.4, 3], [[X(180), 700], [X(196), 752], [X(176), 800]]); }
-  g.restore();
-}
