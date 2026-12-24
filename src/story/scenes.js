@@ -166,8 +166,9 @@ export const CENAS = {
     ],
     depois: [
       n('Alkor queria a energia deles para invocar algo maior.'),
-      n('A noite no castelo acaba sem festa.'),
+      n('Para cortar o vínculo, Kaiser matou Alice. Depois ficou no portal, para nunca mais voltar.'),
       f('thomas', 'Ganhar não devia ter esse gosto.'),
+      n('No cemitério da vila, três cruzes: Alice, Martie e Kaiser.'),
       n('Em seguida vem um vislumbre: o mundo três anos à frente, como um tempo que se repete.'),
     ],
   },

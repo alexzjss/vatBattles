@@ -49,7 +49,9 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Prólogo A: abre com a estrela vista pelos três ao som do sino, depois Domino City. Amaterasu fica para depois. Sem luz azulada nas ruas.
 - 1.3 e 1.4 ficam no norte da Nação da Natureza (N-25 e N-26).
 
-- 6.5, depois da primeira entrega: o acampamento é destruído antes do sacrifício; a fala do Feiticeiro ("Para dentro. A fenda não passa por aqui.") fica; o Shinkai não pode ser usado no capítulo (a dupla é Mikhail e Thomas); o Kaiser ferido aparece no começo da visão.
+- 6.5, depois da primeira entrega: o acampamento é destruído antes do sacrifício; o Feiticeiro não tem fala (a que havia saiu a pedido do mestre); o Shinkai não pode ser usado no capítulo (a dupla é Mikhail e Thomas); o Kaiser ferido aparece no começo da visão.
+
+- 6.4, depois da primeira entrega: as falas do Kaiser ficam (a bíblia não tem originais); no portal ele ergue um braço com o punho fechado, em homenagem, e entra no portal (no lugar do clarão de fogo); a cruz da Alice fica.
 
 ## Arquivos
 
