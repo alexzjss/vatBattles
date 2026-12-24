@@ -155,7 +155,7 @@ export class Stand {
 }
 export const REDGIANT = {
   redgiant: {
-    battle: 1, name: 'The Red Giant', focus: [.5, .2], own: GIANT, big: 2.2, girth: 1.7, blade: 1, task: Stand, goal: 'No way through the armour', attacks: REDGIANT_ATTACKS, clips: redgiantClips, stance: RG, style: { freq: .62, stride: .5, lean: 5 }, tune: TUNE.redgiant, opener: [[], ['quake', 'leap']], special: 'quake', fallback: 'sweep', aura: [1.0, .3, .06], glow: .08, warm: '#ffb070', eye: 4.0, wide: 3.8, arena: 'redcoliseum',
+    battle: 1, name: 'The Red Giant', focus: [.5, .2], own: GIANT, big: 2.2, back: 4.2, girth: 1.7, blade: 1, task: Stand, goal: 'No way through the armour', attacks: REDGIANT_ATTACKS, clips: redgiantClips, stance: RG, style: { freq: .62, stride: .5, lean: 5 }, tune: TUNE.redgiant, opener: [[], ['quake', 'leap']], special: 'quake', fallback: 'sweep', aura: [1.0, .3, .06], glow: .08, warm: '#ffb070', eye: 4.0, wide: 3.8, arena: 'redcoliseum',
     title: 'The Red Giant', vs: '#6a120c', phases: [['Armour without a weak place', 'The Red Giant'], ['The sand remembers him', 'Red Fury']], win: ['', ''], lose: ['The sand takes you', ['Gold can be parried, the sword wave too: it goes back to him. Red circles cannot.', 'The rings that run over the sand are dodged as they reach you, not before.', 'At the end the armour holds. Break his stance, run for the lance, and aim at his face before his sword comes down.']],
   },
 };
