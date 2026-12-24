@@ -272,6 +272,8 @@ void main(){
     } else if(mt>16.5&&mt<20.5){ // black leather: painted seams, creases and worn edges (forge/kit/leather.js) over three flat tones
       hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95); ndlBias=vFo.z*.7;
       float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vRN.x*5.+vR.y*9.,vRN.z*5.+vR.x*6.))-.5)*.10,e=fwidth(hl)+.008; spec=smoothstep(.955-e,.955+e,hl)+.45*smoothstep(.86-e,.86+e,hl);
+    } else if(mt==3.&&vFo.w>.6&&vFo.w<.9){ // hair copied from the character sheets (forge/kit/sheet.js): flat like the drawing, its streaks are painted geometry
+      ndlBias=0.;
     } else if(mt==3.&&vFo.w>.5){ // hair in big locks (flames() in forge/kit/hair.js): each has its own tone, one crescent of light and two strands
       float id=h11(floor(vFo.x)+3.),f=fract(vFo.x),u=abs(f-.5)*2.,t=vFo.y,e=fwidth(t)+.006; ndlBias=(id-.5)*.26-.12*u*u;
       vec2 sl=abs(vec2(f)-vec2(.34,.62)-(id-.5)*.12); float lw=.030*(1.-t)*smoothstep(.16,.45,t),le=fwidth(f)*.8+.002; line_=max(line_,(1.-smoothstep(lw,lw+le,min(sl.x,sl.y)))*step(.16,t)*.42);
@@ -378,6 +380,7 @@ void main(){
     vec3 tint=mix(vec3(.44,.43,.56),vec3(.58,.56,.72),smoothstep(.03,.5,lum)); // a cut shadow with a deeper tone inside it
     if(mt==1.||mt==2.||mt==8.)tint=vec3(.80,.49,.40);                                       // skin turns red in shadow
     if(mt==3.)tint=mix(vec3(.48,.46,.60),vec3(.56,.56,.76),smoothstep(.05,.6,lum));
+    if(mt==3.&&vFo.w>.6&&vFo.w<.9)tint=mix(tint,vec3(.62,.65,.73),smoothstep(.2,.6,lum)); // pale sheet hair shades to a neutral grey-blue, not lilac
     shd=base*tint*mix(mix(vec3(1.),skinCore?vec3(.80,.62,.60):vec3(.66,.64,.74),uDeepK),vec3(1.),deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35); shd=mix(base,shd,uShadowK);
   #endif
   #ifndef CHAR
@@ -394,7 +397,7 @@ void main(){
     else if(mt==0.||mt==5.||(mt>9.5&&mt<14.)||mt==16.){ float top=smoothstep(.74-da,.74+da,nd),sh2=smoothstep(.93-gw,.93+gw,nh); col+=(top*.16+sh2*(mt==16.?.34:.14))*lit*(1.-line_)*uGloss*(base*.9+.05); } // cloth: a third, lighter plane facing the key
     #endif
     col=mix(col,mt==1.?base*vec3(.20,.05,.035):col*.16,line_); // skin is inked in red-brown
-    if(mt==3.){ col=mix(col,base*1.28+vec3(.035,.04,.06),smoothstep(.50-da,.50+da,nd)*.8*min(1.,uGloss)); col=mix(col,base*1.85+vec3(.11,.13,.19),min(1.,spec*uGloss)*(.35+.6*lit)); } else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.7+vec3(.075,.08,.098); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi*1.35,clamp(spec*uGloss*.62,0.,.85)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
+    if(mt==3.){ col=mix(col,base*1.28+vec3(.035,.04,.06),smoothstep(.50-da,.50+da,nd)*(vFo.w>.6&&vFo.w<.9?.22:.8)*min(1.,uGloss)); col=mix(col,base*1.85+vec3(.11,.13,.19),min(1.,spec*uGloss)*(.35+.6*lit)); } else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.7+vec3(.075,.08,.098); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi*1.35,clamp(spec*uGloss*.62,0.,.85)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif

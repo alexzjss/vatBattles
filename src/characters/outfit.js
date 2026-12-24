@@ -23,7 +23,9 @@ export function loadOutfit(D, name, loader, unpack) {
   const key = D.id + '/' + name;
   if (!cache.has(key)) cache.set(key, loader.loadAsync(`fighters/${D.id}/gear/${name}.glb`).then(gltf => {
     const meshes = []; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-    return { geo: join([{ geo: D.parts.body.geo, keep: hair }, ...meshes.map(o => ({ geo: unpack(o).geo }))]) };
+    // under a hat the hair above its brim is left out: hat = [height at z 0, how much it rises per metre forward]
+    const hat = gltf.scene.userData.hat, under = hat ? (g, i) => hair(g, i) && g.attributes.position.getY(i) <= hat[0] + hat[1] * g.attributes.position.getZ(i) + .006 : hair;
+    return { geo: join([{ geo: D.parts.body.geo, keep: under }, ...meshes.map(o => ({ geo: unpack(o).geo }))]) };
   }).catch(e => { cache.delete(key); throw e; }));
   return cache.get(key);
 }

@@ -12,9 +12,9 @@ initBase(readFileSync(root + 'forge/base/base.bin'));
 
 /** what each hero's own recipe paints on the head */
 export const LOOK = {
-  shinkai: { skin: '#f2c3a4', scalp: '#131624', accent: '#3b66c8', cloth: '#232838' },
-  thomas: { skin: '#f7d5bf', scalp: '#837ba8', accent: '#2a8a50', cloth: '#22302a' },
-  mikhail: { skin: '#efb68e', scalp: '#141319', accent: '#7a52c4', cloth: '#2a2534' },
+  shinkai: { skin: '#f4d1b6', scalp: '#1c2029', accent: '#3b66c8', cloth: '#232838' },
+  thomas: { skin: '#f9dcc8', scalp: '#8c90a2', accent: '#2a8a50', cloth: '#22302a' },
+  mikhail: { skin: '#f5cfb4', scalp: '#2f2f33', accent: '#7a52c4', cloth: '#2a2534' },
 };
 
 export async function hero(id) {
@@ -50,7 +50,7 @@ function bvh(P, I) {
 }
 const RAYS = Array.from({ length: 28 }, (_, i) => { const r = Math.sqrt((i + .5) / 28), a = i * 2.39996; return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(Math.max(0, 1 - r * r))]; });
 function occlusion(P, N, I, extra, dist = .10) {
-  const aP = [...P, ...(extra?.P || [])], n0 = P.length / 3, aI = [...I, ...(extra ? extra.I.map(i => i + n0) : [])], hit = bvh(aP, aI), n = n0, O = new Float32Array(n);
+  const aP = P.concat(extra?.P || []), n0 = P.length / 3, aI = I.concat(extra ? extra.I.map(i => i + n0) : []), hit = bvh(aP, aI), n = n0, O = new Float32Array(n);
   for (let i = 0; i < n; i++) { const nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2], ax = Math.abs(nx) < .9 ? [1, 0, 0] : [0, 1, 0]; let tx = ny * ax[2] - nz * ax[1], ty = nz * ax[0] - nx * ax[2], tz = nx * ax[1] - ny * ax[0]; const l = Math.hypot(tx, ty, tz); tx /= l; ty /= l; tz /= l; const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx, o = [P[i * 3] + nx * .0015, P[i * 3 + 1] + ny * .0015, P[i * 3 + 2] + nz * .0015]; let h = 0; for (const [u, v, w] of RAYS) if (hit(o, [tx * u + bx * v + nx * w, ty * u + by * v + ny * w, tz * u + bz * v + nz * w], dist)) h++; O[i] = 1 - h / RAYS.length; }
   const sum = Float32Array.from(O), cnt = new Float32Array(n).fill(1); for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; sum[a] += O[b]; cnt[a]++; sum[b] += O[a]; cnt[b]++; }
   return O.map((v, i) => sum[i] / cnt[i]);
@@ -70,15 +70,15 @@ export function part(D, keep) { const re = new Map(), P = [], I = [], src = []; 
 /* ---------- writing ---------- */
 export const builder = () => new Builder();
 /** pieces: { name: Builder }. Lifts to the finished hero's proportions, shades the contacts and writes one file. raw: copied meshes, already lifted and shaded */
-export async function write(H, name, pieces, raw = []) {
+export async function write(H, name, pieces, raw = [], extras = {}) {
   const D = await fighterBody(H.id), hair = part(D, i => Math.abs(D.M[i] - 3) < .5);
   const list = Object.entries(pieces).map(([k, b]) => ({ name: k, a: b.a })).filter(q => q.a.mat.length);
-  const P = [], N = [], I = []; for (const q of list) { q.base = P.length / 3; const L = q.a.pos.slice(); if (H.lift) for (let i = 1; i < L.length; i += 3) L[i] = liftY(L[i], H.lift); q.P = L; P.push(...L); N.push(...q.a.nor); I.push(...q.a.idx.map(i => i + q.base)); }
+  const P = [], N = [], I = []; for (const q of list) { q.base = P.length / 3; const L = q.a.pos.slice(); if (H.lift) for (let i = 1; i < L.length; i += 3) L[i] = liftY(L[i], H.lift); q.P = L; for (const v of L) P.push(v); for (const v of q.a.nor) N.push(v); for (const i of q.a.idx) I.push(i + q.base); }
   const O = occlusion(P, N, I, hair);
   const meshes = list.map(({ name: k, a, base, P: L }) => { const n = a.mat.length, F = new Float32Array(n * 4); for (let i = 0; i < n; i++) { F[i * 4 + 2] = Math.max(-1, a.fo[i * 4 + 2] - (1 - O[base + i]) * .9); F[i * 4 + 3] = a.fo[i * 4 + 3]; }
     return { name: k, P: Float32Array.from(L), N: Float32Array.from(a.nor), S: Float32Array.from(a.sn), C: Float32Array.from(a.col), M: Uint8Array.from(a.mat), F, si: Uint8Array.from(a.si), sw: Float32Array.from(a.sw), I: Uint32Array.from(a.idx) }; });
   meshes.push(...raw);
-  const dir = `${root}fighters/${H.id}/gear`, file = `${dir}/${name}.glb`; mkdirSync(dir, { recursive: true }); await writeModel(file, { J: H.J, meshes, extras: { format: 'vat-gear/1' } });
+  const dir = `${root}fighters/${H.id}/gear`, file = `${dir}/${name}.glb`; mkdirSync(dir, { recursive: true }); await writeModel(file, { J: H.J, meshes, extras: { format: 'vat-gear/1', ...extras } });
   console.log(H.id, name, (statSync(file).size / 1e6).toFixed(2) + ' MB', meshes.reduce((s, m) => s + m.I.length / 3, 0) + ' triangles');
 }
 export { THREE, M };
