@@ -169,6 +169,7 @@ export const CENAS = {
       n('Faltam sete dias para o eclipse total. Até lá, o acampamento precisa aguentar.'),
     ],
     depois: [
+      n('O Feiticeiro e Touha se sacrificaram, e a brecha se abriu.'),
       f('thomas', 'Os relógios daqui pararam entre as sete e as oito da noite.'),
       n('O vislumbre se desfaz. O que vem depois são sete meses de coma no castelo de Dante.'),
       n('Quando acordam de vez, o navio de Jack Ward os leva à Nação do Metal.'),
