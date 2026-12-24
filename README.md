@@ -757,7 +757,7 @@ Código em `src/combat/hunts/` (uma `task` por caçada sobre `base.js`; as entra
 
 ### Open World
 
-Os três começam no alto da montanha, num acampamento com uma forja. Nenhum caminho é marcado: a Árvore dourada, a fumaça da fazenda e as torres do castelo servem de guia, e o mapa (M) só mostra por onde já se andou. O progresso fica em `localStorage`, chave `vat-wild`; **Begin again**, na pausa, apaga tudo.
+Os três começam dentro da montanha, num acampamento com uma forja, numa passagem que a atravessa: a boca norte dá para a terra da Árvore, a sul para o outro lado. Nenhum caminho é marcado: a Árvore dourada, a fumaça da fazenda e as torres do castelo servem de guia, e o mapa (M) só mostra por onde já se andou. O progresso fica em `localStorage`, chave `vat-wild`; **Begin again**, na pausa, apaga tudo.
 
 **Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
 
@@ -779,7 +779,7 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 | Cidade murada | **Bloqueada por enquanto.** Uma cidade de fronteira abandonada: rua de lama, casas de madeira escura, uma casa alta e clara no fundo e uma roda de ferro quebrada, vista pelas grades do portão. A história já escrita (um fica preso, dois são jogados longe, **Mamon**) volta com `CITY_LOCKED = false` em `src/world/wild/walled.js` |
 | A Árvore | Vista de toda parte; dá para andar pelas ruínas em volta, mas o portão ainda não abre |
 
-**O sul.** Atrás do acampamento, uma trilha desce a montanha para o lado oposto ao resto do mapa. A barreira roxa e as ravinas fecham as bordas.
+**O sul.** Pela boca sul da passagem, uma trilha desce a montanha para o lado oposto ao resto do mapa. A barreira roxa e as ravinas fecham as bordas.
 
 | Lugar | O que se faz |
 | --- | --- |

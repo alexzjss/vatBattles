@@ -28,8 +28,11 @@ export const LAKES = [[76, 975, 30], [-96, 896, 20], [262, 1285, 13]];
 export const WATER = 12.6;
 /** the wall of violet air: nobody goes past it */
 export const BARRIER = [[-330, 880], [-318, 990], [-282, 1075], [-222, 1150], [-140, 1225], [-62, 1288], [18, 1342], [72, 1420]];
-/** how far a point is from a line of [x, z, w?], and the width there */
-export function along(P, x, z) { let d = 1e9, w = 0; for (let i = 1; i < P.length; i++) { const [ax, az, aw = 0] = P[i - 1], [bx, bz, bw = 0] = P[i], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), q = Math.hypot(x - ax - ex * t, z - az - ez * t); if (q < d) { d = q; w = lerp(aw, bw, t); } } return { d, w }; }
+/** the passage through the mountain of the start, from its north mouth to its south one: [x, z, half width]. The widest part is the camp */
+export const PASS = [[24, 368, 8], [12, 388, 8.5], [2, 404, 15], [0, 418, 17], [2, 434, 13], [-4, 452, 8.5], [-6, 468, 8]];
+export const FLOOR = 60;
+/** how far a point is from a line of [x, z, w?], the width there and the nearest point of the line */
+export function along(P, x, z) { let d = 1e9, w = 0, px = 0, pz = 0; for (let i = 1; i < P.length; i++) { const [ax, az, aw = 0] = P[i - 1], [bx, bz, bw = 0] = P[i], ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), q = Math.hypot(x - ax - ex * t, z - az - ez * t); if (q < d) { d = q; w = lerp(aw, bw, t); px = ax + ex * t; pz = az + ez * t; } } return { d, w, px, pz }; }
 /** how deep into a crack a point is, 0 to 1. The bridge of rock is left whole */
 export function ravine(x, z) { if (z < SOUTH || x < 80) return 0; let k = 0; const n = (vn(x * .09, z * .09) - .5) * 7; for (const P of RAVINES) { const R = along(P, x, z); k = Math.max(k, smooth(R.w + 5, R.w - 2, R.d + n)); } return k && k * smooth(5.5, 9, along(BRIDGE, x, z).d); }
 /** how near the water: more than 0 is wet */
@@ -38,7 +41,7 @@ export function wet(x, z) { if (z < SOUTH + 300) return 0; let k = smooth(9, 0, 
 export function beyond(x, z) { if (z < 840 || x > 90) return -1e3; for (let i = 1; i < BARRIER.length; i++) { const [ax, az] = BARRIER[i - 1], [bx, bz] = BARRIER[i]; if (z >= az && z <= bz) return lerp(ax, bx, (z - az) / (bz - az)) - x; } return z < BARRIER[0][1] ? BARRIER[0][0] - x - (BARRIER[0][1] - z) * 1.5 : -1e3; }
 /** roads: [x, z, height] and how wide */
 export const ROADS = [
-  { w: 3.4, p: [[0, 408, 78], [18, 388, 72], [30, 370, 65], [4, 348, 58], [-25, 328, 50], [-8, 304, 42], [20, 284, 34], [8, 260, 26], [0, 236, 20], [0, 200, 17]] },
+  { w: 3.4, p: [[24, 368, 60], [30, 357, 59], [4, 348, 56], [-25, 328, 50], [-8, 304, 42], [20, 284, 34], [8, 260, 26], [0, 236, 20], [0, 200, 17]] },
   { w: 3.6, p: [[0, 200, 17], [-50, 206, 15], [-110, 196, 15], [-178, 190, 16], [-214, 191, 16], [-250, 194, 16]] },
   { w: 3.6, p: [[0, 200, 17], [60, 186, 17], [130, 150, 19], [220, 116, 24]] },
   { w: 3.6, p: [[0, 200, 17], [6, 130, 15], [-4, 70, 14], [0, -20, 14]] },
@@ -46,7 +49,7 @@ export const ROADS = [
   { w: 3.4, p: [[300, 30, 24], [286, -30, 25], [262, -90, 28], [250, -140, 30], [250, -160, 30]] },
   { w: 3.2, p: [[-292, -30, 22], [-210, -60, 17], [-140, -100, 14], [-104, -130, 14]] }, { w: 3.2, p: [[262, -90, 28], [190, -110, 20], [140, -130, 15], [104, -140, 14]] },
   // the trail down the back of the mountain, and the ways of the south
-  { w: 3.2, p: [[2, 418, 78], [-10, 437, 77], [-22, 459, 70], [12, 481, 61], [-18, 506, 50], [10, 531, 39], [-12, 557, 28], [2, 588, 19], [0, 622, 15]] },
+  { w: 3.2, p: [[-6, 468, 60], [-22, 478, 58], [12, 490, 55], [-18, 506, 50], [10, 531, 39], [-12, 557, 28], [2, 588, 19], [0, 622, 15]] },
   { w: 3.4, p: [[0, 622, 15], [-58, 648, 15], [-108, 702, 16], [-138, 724, 16]] },
   { w: 3.0, p: [[0, 622, 15], [42, 652, 14], [60, 690, 14]] },
   { w: 3.6, p: [[0, 622, 15], [-12, 760, 14], [-44, 862, 14], [-30, 950, 15]] },
@@ -92,7 +95,8 @@ function south(x, z) {
   const b = beyond(x, z); if (b > 4) h += smooth(4, 40, b) * (6 + 34 * Math.pow(ridge(x * .035, z * .035), 2));
   return h;
 }
-function raw(x, z) {
+/** solid: the mountain as if nobody had cut the passage through it */
+function raw(x, z, solid) {
   let h = 15 + (fbm(x * .0085, z * .0085) - .5) * 26 + (fbm(x * .035 + 40, z * .035) - .5) * 5;
   // mountains shut the north, the east and the west
   const e = Math.max(smooth(395, 545, Math.abs(x) + (fbm(z * .012, 7) - .5) * 60), smooth(-345, -520, z + (fbm(x * .012, 3) - .5) * 60)), ran = ridge(x * .0085 + 3, z * .0085); h += e * (60 + 120 * ran);
@@ -104,8 +108,19 @@ function raw(x, z) {
   for (const n in PLACE) { const P = PLACE[n], d = Math.hypot(x - P.x, z - P.z), out = n === 'start' ? 34 : P.r + (n === 'castle' ? 26 : 46); if (d < out) h = lerp(h, P.h, smooth(out, P.r, d)); }
   { const k = wet(x, z); if (k) h = lerp(h, WATER - 1.3, k); }
   const R = road(x, z); if (R.d < 26) h = lerp(h, R.h, smooth(R.w + 20, R.w + 1.5, R.d));
-  { const k = ravine(x, z); if (k) h = lerp(h, -30 + 6 * vn(x * .08, z * .08), k); } return h;
+  { const k = ravine(x, z); if (k) h = lerp(h, -30 + 6 * vn(x * .08, z * .08), k); }
+  if (!solid && inPass(x, z)) h = Math.min(h, FLOOR);
+  return h;
 }
+/** more than 0 room to spare: inside the walls of the passage, or within `by` of them */
+export function inPass(x, z, by = 0) { if (z < 350 || z > 490 || Math.abs(x) > 60) return false; const P = along(PASS, x, z); return P.d < P.w + by; }
+let whole = null;
+/** the corners of the cells with the mountain left whole: what the roof of the passage is made of */
+export function crest() { if (whole) return whole; const n = N + 1; whole = heights().slice(); for (let j = 0; j <= NZ; j++) for (let i = 0; i < n; i++) { const x = i * STEP - HALF, z = j * STEP - HALF; if (inPass(x, z)) whole[j * n + i] = raw(x, z, true); } return whole; }
+/** whether cell (i, j) keeps a roof: it was cut, and deep enough for one to walk under */
+export function roofed(i, j) { let cut = false; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const x = (i + a) * STEP - HALF, z = (j + b) * STEP - HALF; if (!inPass(x, z)) continue; cut = true; if (crest()[(j + b) * (N + 1) + i + a] < FLOOR + 9.5) return false; } return cut; }
+/** under the rock of the mountain */
+export function covered(x, z) { return inPass(x, z, 4) && roofed(Math.floor((x + HALF) / STEP), Math.floor((z + HALF) / STEP)); }
 let grid = null;
 /** heights at the corners of every cell, made once */
 export function heights() { if (grid) return grid; const n = N + 1; grid = new Float32Array(n * (NZ + 1)); for (let j = 0; j <= NZ; j++) for (let i = 0; i < n; i++) grid[j * n + i] = raw(i * STEP - HALF, j * STEP - HALF); return grid; }
