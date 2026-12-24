@@ -61,7 +61,7 @@ export class Omen {
   /** the thread goes with her: the marks leave her and she lies on the stone, Kaiser on one knee beside her. quiet: a retry, it has already happened */
   free(quiet) { const g = this.g, a = this.al, A = g.arena; this.bound = false; this.strands = 0; this.untie(); this.k = 0; goal('Agora ele pode cair. Acabe com isso'); g.things.drop(this.thing); a.hide(); const f = this.alf = new Actor(g, g.figs.alicef, aliceClips, AIS, { freq: 1, stride: .1, lean: 0 }, PAL.agouro); f.pos.copy(quiet ? POSTS[0] : a.pos).setY(0); f.y = 0; f.yaw = quiet ? 0 : a.yaw; f.an.play(aliceClips.fall, { t: quiet ? 4 : 0, blend: .01 }); f.shown = 1; for (const l of A.lamps) l.to = 1; A.fillTo = 0; if (quiet) this.beside(); }
   /** where he stays for the rest of the fight */
-  beside() { const g = this.g, f = this.alf, k = this.kai ||= kaiser(g), d = yawDir(f.yaw); k.pos.copy(f.pos).addScaledVector(V(d.z, 0, -d.x), .9); g.arena.clampIn(k.pos); k.yaw = Math.atan2(f.pos.x - k.pos.x, f.pos.z - k.pos.z); k.an.play(kaiserClips.vigil); }
+  beside(from) { const g = this.g, f = this.alf, k = this.kai ||= kaiser(g), d = yawDir(f.yaw), o = V(d.z, 0, -d.x); if (from && o.dot(from) > 0) o.negate(); /* never between her and the camera */ k.pos.copy(f.pos).addScaledVector(o, .9); g.arena.clampIn(k.pos); k.yaw = Math.atan2(f.pos.x - k.pos.x, f.pos.z - k.pos.z); k.an.play(kaiserClips.vigil); }
   step(dt) {
     const g = this.g, A = g.arena, B = this.B, P = g.player, T = O_(), al = this.al; A.face.copy(P.pos).setY(1.4); if (g.over) A.face.set(0, 1.4, 11); if (this.st === 'in') return this.enter(dt); if (this.sc) { this.sc.step(dt); return; } if (g.over || g.cine) { this.drift(dt); return; } this.t += dt; this.drift(dt); if (this.fade > 0) this.leaveCast(dt); if (!this.bound) return;
     this.once('tip', 2.2, () => g.hud.call('Um fio vai das costas dela até as dele', PALE, 1)); if ((this.guardT -= dt) < 0) this.k = Math.min(1, this.k + T.alice.mend * dt); if (this.held) return this.hold(dt); if (['phase', 'exec', 'execDown'].includes(B.st) || P.st === 'exec') return;
@@ -119,7 +119,7 @@ class Cut extends Scene {
     const { g, task, B } = this, P = g.player, t = this.t += dt, k = task.kai; const n = 3 - task.strands; /* rings already held */
     if (!this.gone) { k.pos.lerp(this.K0.clone().lerp(this.K1, n / 3.6), 1 - Math.exp(-7 * dt)); P.pos.lerp(this.m, 1 - Math.exp(-9 * dt)); P.yaw = Math.atan2(this.d.x, this.d.z); B.pos.lerp(this.m.clone().addScaledVector(this.d, 2.1), 1 - Math.exp(-7 * dt)); B.yaw = Math.atan2(-this.d.x, -this.d.z); g.arena.clampIn(B.pos); }
     P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); if (this.gone) return this.freed(dt);
-    this.once('who', .25, () => g.hud.talk('Kaiser', 'Segurem ele. Ela é comigo.'));
+    this.once('who', .25, () => g.hud.talk('Kaiser', 'Segurem ele. Dela cuido eu.'));
     if (!task.beat && t > this.at && !this.wait) { this.wait = 1; g.hud.talk(); const key = ['light', 'parry', 'heavy'][n]; task.prompt = key + '|Segure o Agouro'; g.input.flush(); task.beat = new Beat(key, O_().beat, 'cut' + task.strands + t.toFixed(1)); P.an.play(P.clips.charge || P.clips.heavy); B.an.rate = .8; B.an.play(agouroClips[['wings', 'rend', 'pierce'][n]], { hits: [] }); g.audio.tone(400 + n * 120, 900, O_().beat, .1, 'sine', { a: .4 }); } this.play(dt);
   }
   beatDone(good) {
@@ -135,7 +135,7 @@ class Cut extends Scene {
     on('blow', 1.25, () => k.an.play(kaiserClips.heavy));
     on('cut', 1.6, () => { const c = task.al.rig.world('chest'); g.slow(.2, .8); g.hitstop(.16); g.impact(1, '#ffffff', c); g.shake(.8); g.fx.glass(c, THREAD, 40, 11); g.fx.sparks(c, PAL.kaiser.a, 50, 14); g.audio.glass(1.2); g.audio.boom(1); g.audio.bell(); task.strands = 0; task.free(); });
     on('say', 2.7, () => g.hud.talk('Alice', 'Está quieto. Finalmente está quieto.'));
-    on('kneel', 3.8, () => task.beside());
+    on('kneel', 3.8, () => task.beside(this.s));
     on('sorry', 4.6, () => g.hud.talk('Kaiser', 'Me perdoa.'));
     on('roar', 6.0, () => { g.hud.talk('Agouro', 'Alice!'); B.an.play(agouroClips.phase); g.audio.roar(); g.shake(.5); });
     if (u > 7.2) this.close();

@@ -50,7 +50,7 @@ export class Flight {
     g.shake(dt * (this.et < .7 ? 2 : .8)); this.once('dark', 4.4, () => g.hud.dark(true), this.et); return this.et > 5.4;
   }
   next() { return null; } get staged() { return true; }
-  cam() { const g = this.g, P = g.player, z = P.pos.z, x = P.pos.x; if (g.over === 'exit' && this.et >= .7) return { pos: V(-.9, 1.5, -LEN + 2.6 - 5.4), look: V(.6, 1.25, -LEN + 2.6), fov: 50, kp: this.et < .75 ? 60 : 3 }; if (this.t < 1.5) return { pos: V(2.2, 1.2, z - 5.2), look: V(-.4, 1.7, z + 6), fov: 58, kp: this.t < .1 ? 60 : 8 }; return { pos: V(x * .6, 3.1, z + 5.6), look: V(x * .35, 1.0 + (this.pit ? Math.max(-3, P.alt) * .5 : 0), z - 7), fov: 62, kp: 9 }; }
+  cam() { const g = this.g, P = g.player, z = P.pos.z, x = P.pos.x; if (g.over === 'exit' && this.et >= .7) return { pos: V(-.9, 1.5, -LEN + 2.6 + 4.6), look: V(.4, 1.3, -LEN + 2.6), fov: 50, kp: this.et < .75 ? 60 : 3 }; if (this.t < 1.5) return { pos: V(2.2, 1.2, z - 5.2), look: V(-.4, 1.7, z + 6), fov: 58, kp: this.t < .1 ? 60 : 8 }; return { pos: V(x * .6, 3.1, z + 5.6), look: V(x * .35, 1.0 + (this.pit ? Math.max(-3, P.alt) * .5 : 0), z - 7), fov: 62, kp: 9 }; }
   card() { return { title: 'O castelo se foi', line: 'O trio saiu do outro lado. Kaiser ficou no portal, e atrás dele só restou um buraco na noite.', rows: [['Vida restante', Math.ceil(this.g.player.hp)]], rank: 1 }; }
   dispose() { for (const c of this.cast) c.hide(); this.g.kaiEmber?.off(); this.g.arena.resetTower?.(); }
 }
