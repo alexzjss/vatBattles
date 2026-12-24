@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { shell, drape, flames } from '../kit/hair.js';
 // The Duke (chapter 7.4): a boy of ten to twelve in a dark dress uniform with a sash and gilt buttons, neat parted hair, and frightened.
@@ -23,5 +24,7 @@ export default () => {
     flames(b, hair, sheen, [{ el: 70, az: [-180, 180], n: 11, L: .12, w: .056, rise: .12, dir: [.8, -.6, -.2] }, { el: 40, az: [70, 290], n: 12, L: .11, w: .050, rise: .08, dir: [.2, -1, -.1] }, { el: 12, az: [92, 268], n: 10, L: .09, w: .042, rise: .1, dir: [0, -1, 0] }], { seed: 74 });
     drape(b, hair, sheen, [[-70, 46, -.132, 1.630, .030, .012, 0, .008], [-46, 60, -.118, 1.668, .046, .018, -.03], [-6, 68, -.090, 1.690, .052, .026, -.05], [30, 68, -.040, 1.700, .050, .030, -.05], [50, 60, .096, 1.696, .034, .018, .02], [70, 46, .132, 1.636, .028, .012, .006]]);
   });
+  // the boy duke: an order on a ribbon, a second medal, a gilt belt clasp
+  { const D = dress(b, A); D.badge('#c9a24a', '#8a6a20', { x: -.062, y: 1.29, r: .018, off: .032, ribbon: '#8a1a24' }); D.badge('#c8ccd8', '#c9a24a', { x: -.098, y: 1.29, r: .016, off: .032, ribbon: '#2a62b8' }); D.strap('#8a1a24', { dir: 1, y: 1.20, w: .022, off: .028 }); }
   return { id: 'duque', A, b, scale: .80, lift: 0, sho: sx + .01, weapon: null, face: { skin, blush: '#e29a8a', lash: '#3a2014', brow: '#5a3418', eye: { col: '#4a78a8', dark: '#122844', light: '#a8d0ee' }, iris: .90, mouth: 'flat' }, cloth: [] };
 };

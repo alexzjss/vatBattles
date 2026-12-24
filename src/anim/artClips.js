@@ -2,19 +2,20 @@
 import { airClips, jumpClips } from './airClips.js'; import { SIGNATURE_CLIPS } from './signatureClips.js';
 // The katana and the Messer are drawn here; the other weapons and the empty hands bring their own finishers (weaponClips.js, fistClips.js).
 // What belongs to a hero and not to his weapon is at the end, in OWN.
-import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js'; import { HERO } from './heroPoses.js';
+import { clip, sample } from './pose.js'; import { AT, K, turns, turned } from './strikes.js'; import { HERO } from './heroPoses.js';
 /** which blow of the string opens from a run: the longest one */
+const BARE = { karate: 1, brawl: 1, sambo: 1 };
 export const RUN = { drill: 'l1', hatchet: 'l1', maul: 'l1', sambo: 'l2' };
 /** string existing cuts into one clip, each landing exactly at its time: [name, time, wind-up length, pose override] */
 export function chain(P, S, list, rest = .4, end) {
   const first = clip(S, [K(0, {}), K(1, {})]).K[0], out = []; let last = -1;
   for (let [n, T, wind = .2, over = {}] of list) {
     if (P[n].limb && /^(ft|sh)/.test(P[n].limb)) over = {}; // a kick keeps its own legs, in the air too
-    const h = AT[n], src = P[n].K, a = src.filter(k => k.t < h - .035), b = src.filter(k => k.t >= h - .035 && k.t < h + .16), s = Math.max(last + .015, T - wind);
+    const h = AT[n], by = turns(out[out.length - 1]?.p || {}), src = P[n].K.map(k => ({ ...k, p: turned(k.p, by) })), a = src.filter(k => k.t < h - .035), b = src.filter(k => k.t >= h - .035 && k.t < h + .16), s = Math.max(last + .015, T - wind);
     a.forEach((k, i) => out.push({ ...k, p: { ...k.p, ...over }, t: a.length < 2 ? s : s + (T - .06 - s) * i / (a.length - 1) }));
     b.forEach(k => { const t = T + k.t - h; if (t > (out[out.length - 1]?.t ?? -1)) out.push({ ...k, p: { ...k.p, ...over }, t }); }); last = out[out.length - 1].t;
   }
-  const L = out[out.length - 1], T = list[list.length - 1][1], z = Math.max(last + .02, T + rest * .55); out.push({ ...L, t: z }, { ...first, p: { ...first.p, ...(end || {}) }, t: Math.max(z + .05, T + rest) });
+  const L = out[out.length - 1], T = list[list.length - 1][1], z = Math.max(last + .02, T + rest * .55); out.push({ ...L, t: z }, { ...first, p: { ...first.p, ...turns(L.p), ...(end || {}) }, t: Math.max(z + .05, T + rest) });
   return { K: out, dur: out[out.length - 1].t, blend: .05, loop: false, trail: [Math.max(0, list[0][1] - .07), T + .08], limb: list.map(([n, t]) => [t + .06, P[n].limb]) };
 }
 const AIR = { h: [0, .9, .04], LF: [.14, .20, .20, 0, 26], RF: [-.14, .10, -.26, 0, 52] }, AIR2 = { h: [0, .9, .04], LF: [.14, .08, -.22, 0, 50], RF: [-.14, .24, .18, 0, 22] };
@@ -115,16 +116,18 @@ const OWN = {
   },
 };
 /** adds every art to the basic set of a style */
-export function artClips(mv, S, P, who) {
-  const c = (k, o) => clip(S, k, o), rest = { two: 0, ...restOf(mv, S) }, own = { ...{ katana, sword }[mv]?.(S, P) }, B = { ...P, ...own }, run = { h: [0, .74, .06], hr: [22, 0, 0], s: [14, 0, 0], hd: [-14, 0, 0] }, trailing = mv === 'drill' ? {} : { R: [-.44, 1.02, -.24] };
+export function artClips(mv, S, P, who, hero, set = P) {
+  const c = (k, o) => clip(S, k, o), rest = { two: 0, ...restOf(mv, S) }, own = { ...{ katana, sword }[mv]?.(S, P), ...hero }, B = { ...P, ...own }, run = { h: [0, .74, .06], hr: [22, 0, 0], s: [14, 0, 0], hd: [-14, 0, 0] }, trailing = mv === 'drill' ? {} : { R: [-.44, 1.02, -.24] };
   // power against power: the long thrust held, or, for those who finish with a kick, everything braced behind both hands
   const shove = S.arm ? { two: 1, grip: .20, R: [-.20, 1.34, .52], w: [.88, .44, .14], e: [0, .3, .95] } : { R: [-.15, 1.34, .66], L: [.15, 1.34, .66], fR: .1, fL: .1 }, brace = B.blast.limb ? { ...S, ...shove, hr: [16, 0, 0], s: [16, 0, 0], h: [0, .70, .26], LF: [.15, 0, .52, 6, 0], RF: [-.18, 0, -.36, -44, 38] } : sample(B.blast, .43);
+  // a card fought with blades is fought with the blade: where his own light blow is a kick, the cut of the weapon takes its place
+  const edge = { ...set, ...{ katana, sword }[mv]?.(S, set) }, blades = BARE[mv] ? B : { ...B, ...Object.fromEntries(['l1', 'l2', 'l3', 'l4'].filter(n => B[n].limb).map(n => [n, edge[n]])) };
   return {
     ...own, ...OWN[who]?.(S, P, rest, mv),
     ...SIGNATURE_CLIPS[who]?.(S, B, rest, mv, chain),
     run: chain(P, S, [[RUN[mv] || 'l3', .2, .2]], .5), dodgeAtk: chain(P, S, [['l2', .13, .13]], .42),
     storm: chain(P, S, [['l1', .22, .22], ['l2', .36, .1], ['l3', .5, .1], ['l2', .64, .1], ['l1', .78, .1], ['l4', 1.1, .26]], .6),
-    ...airClips(mv, S), ...jumpClips(S, restOf(mv, S)), chase: chain(P, S, [['l3', .12, .12]], .42),
+    ...airClips(mv, S, who), ...jumpClips(S, restOf(mv, S)), chase: chain(P, S, [['l3', .12, .12]], .42),
     // the free hand takes him by the collar, the hips throw him
     grab: c([K(0, { ...rest, h: [0, .78, -.04], hr: [2, 24, 0], s: [4, 14, 0], L: [.36, 1.16, .04], fL: 0, Lg: [-.2, .9, .3] }), K(.12, { L: [.38, 1.16, -.02] }), K(.2, { L: [.08, 1.34, .68], hr: [8, -18, 0], s: [8, -14, 0], h: [0, .78, .22], LF: [.13, 0, .5, 4, 0], RF: [-.18, 0, -.2, -40, 30], fL: .3 }, 'snap'), K(.42, { fL: 1 }), K(.74, { ...S })], { blend: .05 }),
     toss: c([K(0, { ...rest, h: [0, .74, .16], hr: [6, -26, 0], s: [8, -20, 0], L: [.06, 1.3, .56], fL: 1, LF: [.14, 0, .44, 4, 0], RF: [-.18, 0, -.24, -40, 30] }), K(.2, { L: [.1, 1.22, .46], hr: [8, -44, 0], s: [10, -24, 0], h: [0, .68, .1] }), K(.34, { L: [.62, 1.3, .3], hr: [2, 36, 0], s: [2, 26, 0], h: [0, .8, .14], fL: 0 }, 'snap'), K(.56, {}), K(.86, { ...S })], { blend: .06 }),
@@ -150,14 +153,14 @@ export function artClips(mv, S, P, who) {
     // Soco de Tornado: coiled over the back leg, one full turn of the body in the dash, and the whole turn comes out of the right fist
     cyclone: c([K(0, { ...rest, arm: 0, R: [-.40, 1.06, -.02], fR: 1, L: [.14, 1.30, .46], fL: .1, h: [0, .72, -.06], hr: [6, -34, 0], s: [8, -20, 0], hd: [0, 36, 0], LF: [.17, 0, .30, 8, 0], RF: [-.22, 0, -.36, -54, 14] }), K(.27, { R: [-.44, .84, -.26], L: [.06, 1.12, .58], h: [0, .56, -.16], hr: [12, -52, 0], s: [16, -28, 0], hd: [-4, 56, 0] }), K(.38, { R: [-.26, 1.10, .10], L: [.20, 1.16, .24], fL: 1, h: [0, .86, .06], hr: [30, -20, 0], s: [14, -10, 0], hd: [-16, 14, 0], y: .16, sp: 200, LF: [.10, .10, -.22, 0, 50], RF: [-.10, .14, -.30, 0, 60] }, 'in'), K(.48, { R: [-.02, 1.34, .80], L: [.40, 1.06, -.22], h: [0, .68, .34], hr: [14, 40, 0], s: [14, 26, 0], hd: [-10, -46, 0], y: 0, sp: 360, LF: [.18, 0, .66, 8, 0], RF: [-.20, 0, -.42, -46, 44] }, 'lin'), K(.78, { R: [-.02, 1.33, .78], h: [0, .66, .32] }), K(1.12, { ...S, sp: 360 })], { blend: .07, limb: 'haR', trail: [.32, .52] }),
     // Azrael: the cuts of the string, one on top of the other, and a last one with the whole body
-    azraelCuts: chain(B, S, [['l1', .40, .16], ['l2', .52, .1], ['l3', .64, .1], ['l1', .76, .1], ['l2', .88, .1], ['l4', 1.14, .2]], .5),
+    azraelCuts: chain(blades, S, [['l1', .40, .16], ['l2', .52, .1], ['l3', .64, .1], ['l1', .76, .1], ['l2', .88, .1], ['l4', 1.14, .2]], .5),
     // Lâmina da Irmandade and Ataque de Trio: two quick cuts and one with the whole body
-    twinCut: chain(B, S, [['l1', .24, .18], ['l2', .38, .12], ['l4', .52, .28]], .5),
+    twinCut: chain(blades, S, [['l1', .24, .18], ['l2', .38, .12], ['l4', .52, .28]], .5),
     // Canhão Gélido: jump, one arm aimed down, the sight walking away along the floor
     skyRay: c([K(0, { ...rest, L: [.36, 1.0, .10], fL: .2, h: [0, .62, 0], s: [20, 0, 0] }), K(.14, { h: [0, .56, 0] }), K(.34, { ...AIR, L: [.34, 1.70, .06], h: [0, .9, 0], s: [-16, 14, 0] }, 'out'), K(.46, { L: [.08, 1.0, .66], s: [28, -18, 0], hr: [12, -16, 0], hd: [20, 0, 0] }, 'snap'), K(.92, { L: [.10, 1.40, .72], s: [6, -18, 0], hd: [0, 0, 0] }), K(1.12, { h: [0, .6, 0], s: [20, 0, 0], LF: [.2, 0, .2, 8, 0], RF: [-.22, 0, -.2, -30, 0] }), K(1.42, { ...S })], { blend: .07 }),
     palm: c([K(0, { ...rest, L: [.40, 1.0, .02], fL: .2, hr: [6, 30, 0], s: [8, 18, 0], h: [0, .72, -.06], LF: [.15, 0, .24, 6, 0], RF: [-.18, 0, -.34, -40, 16] }), K(.42, { L: [.42, 1.02, -.04], h: [0, .66, -.1] }), K(.62, { L: [.08, 1.24, .74], hr: [12, -26, 0], s: [12, -18, 0], h: [0, .7, .32], LF: [.14, 0, .7, 4, 0], RF: [-.18, 0, -.26, -40, 40] }, 'snap'), K(.86, {}), K(1.14, { ...S })], { blend: .07 }),
     shot: c([K(0, { ...rest, L: [.34, 1.12, .16], fL: .2, hr: [2, 26, 0], s: [4, 16, 0], h: [0, .76, -.06], LF: [.14, 0, .28, 6, 0], RF: [-.18, 0, -.36, -40, 14] }), K(.32, { L: [.36, 1.12, .06], h: [0, .72, -.1] }), K(.4, { L: [.10, 1.34, .70], hr: [6, -20, 0], s: [6, -14, 0], h: [0, .74, .16], LF: [.14, 0, .5, 4, 0] }, 'snap'), K(.76, {}), K(1.04, { ...S })], { blend: .07 }),
-    whip: c([K(0, { ...rest, L: [.56, 1.3, .1], fL: .2, hr: [2, 28, 0], s: [4, 18, 0], h: [0, .74, 0], LF: [.16, 0, .3, 6, 0], RF: [-.2, 0, -.3, -40, 10] }), K(.22, {}), K(.34, { L: [-.02, 1.24, .60], hr: [6, -22, 0], s: [8, -18, 0] }, 'out'), K(.46, { L: [-.06, 1.2, .54] }), K(.6, { L: [.58, 1.24, .30], hr: [4, 26, 0], s: [4, 18, 0] }, 'out'), K(.72, { L: [.38, 1.68, .08], h: [0, .8, 0] }), K(.86, { L: [.12, 1.02, .66], hr: [12, -14, 0], s: [16, -10, 0], h: [0, .68, .16] }, 'snap'), K(1.0, {}), K(1.26, { ...S })], { blend: .07 }),
+    whip: c([K(0, { ...rest, L: [.56, 1.3, .1], fL: .2, hr: [2, 28, 0], s: [4, 18, 0], h: [0, .74, 0], LF: [.16, 0, .3, 6, 0], RF: [-.2, 0, -.3, -40, 10] }), K(.22, { h: [0, .68, -.08] }), K(.26, { hr: [4, 0, 0] }), K(.34, { L: [-.02, 1.24, .60], hr: [6, -22, 0], s: [8, -18, 0], h: [0, .70, .08] }, 'out'), K(.46, { L: [-.06, 1.2, .54] }), K(.52, { hr: [4, 0, 0] }), K(.6, { L: [.58, 1.24, .30], hr: [4, 26, 0], s: [4, 18, 0] }, 'out'), K(.72, { L: [.38, 1.68, .08], h: [0, .8, -.04], hr: [-2, 30, 0], s: [-8, 18, 0] }), K(.86, { L: [.12, 1.02, .66], hr: [12, -14, 0], s: [16, -10, 0], h: [0, .68, .16] }, 'snap'), K(1.0, {}), K(1.26, { ...S })], { blend: .07 }),
     dualPunch: c([K(0, { ...rest, L: [.42, 1.08, -.06], fL: 1, hr: [6, 34, 0], s: [8, 20, 0], h: [0, .70, -.08], LF: [.15, 0, .22, 6, 0], RF: [-.18, 0, -.38, -40, 20] }), K(.38, { h: [0, .66, -.1] }), K(.5, { L: [.06, 1.32, .76], hr: [12, -28, 0], s: [12, -20, 0], h: [0, .7, .34], LF: [.14, 0, .72, 4, 0], RF: [-.18, 0, -.26, -40, 42] }, 'snap'), K(.8, {}), K(1.12, { ...S })], { blend: .07 }),
     // a round kick with the whole hip behind it
     sickKick: c([K(0, { ...rest, L: [.2, 1.36, .4], h: [.05, .8, .02], hr: [0, 6, -4], s: [6, -10, 4], RF: [-.3, .1, -.3, -40, 40], LF: [.13, 0, .16, 30, 0] }), K(.28, { h: [.07, .87, .08], hr: [-2, 26, -16], s: [6, -8, 8], RF: [-.5, .8, -.1, -40, 50], LF: [.13, 0, .2, 62, 6] }), K(.42, { h: [.05, .89, .18], hr: [-4, 66, -30], s: [2, 0, 16], RF: [.02, 1.2, .98, 74, 46], LF: [.13, 0, .18, 104, 12] }, 'snap'), K(.56, { hr: [-2, 84, -24], RF: [.3, 1.0, .72, 96, 40] }), K(.74, { h: [0, .8, .06], hr: [2, 30, -6], s: [4, 6, 4], RF: [-.14, .2, .2, 10, 20], LF: [.13, 0, .1, 40, 4] }), K(.98, { ...S })], { blend: .06 }),

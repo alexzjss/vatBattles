@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // The referee of the Coliseum: black hair in a high knot with two gold pins, a high-collared crimson coat to the knee with cream cuffs and a gold hem, dark trousers, short boots. Her parasol is drawn by the battle (src/combat/coliseum.js).
@@ -17,5 +18,7 @@ export default () => {
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.738); lay(b, hair, '#3a2a3e', [[92, 15, 54, .034, .24, -.004], [118, 14, 58, .036, .26, -.010], [70, 12, 52, .038, .30, .006], [44, 9, 44, .036, .34, .012]], { seed: 8, k: 1.05, brow: .48, side: -.46, nape: -.9 });
     b.geo(new THREE.SphereGeometry(1, 24, 18).scale(.066, .062, .062), 'head', hair, 0, T(0, 1.806, -.040));
     for (const s of [-1, 1]) { b.geo(new THREE.CylinderGeometry(.0045, .0045, .20, 6), 'head', gold, 4, T(s * .040, 1.836, -.040, 0, 0, -s * .75)); b.geo(new THREE.SphereGeometry(.012, 10, 8), 'head', cream, 4, T(s * .108, 1.908, -.040)); } });
+  // the referee: the Coliseum's seal, a gold cord and her score roll
+  { const D = dress(b, A); D.badge('#e0ac3c', '#6a1018', { x: .072, y: 1.34, r: .026, off: .028 }); D.strap('#e0ac3c', { dir: -1, y: 1.20, w: .008, off: .030 }); D.roll('#ede4d0', '#b0222e', { y: .99, len: .18, r: .026, off: .12 }); }
   return { id: 'colref', A, b, scale: .96, lift: .02, sho: sx + .01, weapon: null, lod: 30000, face: { skin, blush: '#d98a80', lash: '#160c12', brow: '#24161c', eye: { col: '#8a3a2a', dark: '#3a1208', light: '#f0a880' }, iris: .90, mouth: 'smirk' }, cloth: [] };
 };

@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Ray Dux, champion of the Wind (battle 20, the Coliseum): sandy hair swept back, sleeveless teal vest with a white edge over bare arms, loose white trousers tied at the ankle, a long jade sash, wrapped forearms, flat fighting shoes. Bare hands.
@@ -23,5 +24,7 @@ export default () => {
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.738); lay(b, hair, tip, [[64, 17, 74, .048, .34, .018], [88, 18, 74, .048, .30, .012], [112, 16, 64, .046, .28, .006], [136, 13, 54, .042, .26, .000], [42, 13, 62, .044, .40, .024], [24, 9, 46, .042, .46, .030]], { seed: 21, k: 1.09, brow: .47, side: -.40, tilt: 40, swirl: 10 });
     // the fringe: swept up off the hairline and falling across to his right, over the brow
     for (const [x0, x1, y1, w] of [[.060, .020, 1.742, .040], [.040, -.020, 1.722, .044], [.015, -.052, 1.712, .046], [-.012, -.074, 1.706, .040], [-.040, -.098, 1.690, .034], [.070, .092, 1.712, .030]]) strandlock(b, hair, tip, [V(x0, 1.766, .074), V(x0 - .004, 1.812, .110), V((x0 + x1) / 2, 1.802, .142), V(x1, y1 + .030, .140), V(x1 - .012, y1, .122)], w, { th: .45, seg: 22, sharp: .9, puff: .55 }); });
+  // champion of the Wind: a jade talisman, a jade armband, a wind cord across the vest
+  { const D = dress(b, A); D.pendant('#201c22', '#48d6a4', { shape: 'ring', y: 1.29, off: .016, r: .028, mat: 7 }); D.armband('#48d6a4', { side: 'L', at: .48, trim: '#e7cd92' }); D.strap('#e2d8c4', { dir: 1, y: 1.17, w: .010, off: .026 }); }
   return { id: 'colray', A, b, scale: 1.0, lift: .05, sho: sx + .01, weapon: null, face: { skin, blush: '#c07a5c', lash: '#2a1a10', brow: '#7a5a30', eye: { col: '#2aa88a', dark: '#0c4a40', light: '#a8f2d8' }, iris: .80, mouth: 'smirk' }, cloth: [] };
 };

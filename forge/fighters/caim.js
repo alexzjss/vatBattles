@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, T, lerp, avatar, ADULT, smooth, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { shell, flames, strandlock } from '../kit/hair.js';
 import { surf, boneAt } from '../kit/prologo.js';
@@ -34,5 +35,7 @@ export default () => {
       tuft([s * .004, 1.556, .128], [s * .052, 1.528, .108], .0115, hair); }
     for (let i = -2; i <= 2; i++) tuft([i * .019, 1.516, .108 - abs(i) * .006], [i * .020, 1.452 + abs(i) * .008, .104 - abs(i) * .006], .024, i % 2 ? grey : '#a9a39c');
   });
+  // beekeeper and brewer: a tool belt, a smoker's flask, rolled cloth bracers, the old war's tag
+  { const D = dress(b, A); D.belt('#4a2c1c', { y: .965, off: .044, metal: '#a8803c' }); D.pouch('#6a4428', '#3a261c', { x: -.15 }); D.roll('#8d8a86', '#3a261c', { y: .93, len: .10, r: .040, off: .07, tilt: 1.57 }); D.pendant('#3a3a42', '#b8bcc8', { shape: 'tag', y: 1.27, off: .030 }); D.bracer('#4a2c1c', null, { side: 'L', from: .66, to: .95 }); }
   return { id: 'caim', A, b, scale: 1.02, lift: .035, sho: sx + .01, weapon: 'garrafa', face: { skin, blush: '#b97a66', lash: '#1d1614', brow: '#3a302c', eye: { col: '#8fc2e8', dark: '#2f5a80', light: '#e4f6ff' }, iris: .72, sheet: 1, mouthW: 44, lines: (g, ln) => { g.globalAlpha = .45; for (const s of [1, -1]) { const X = x => 512 + s * x; ln(g, '#6a3a2a', 4, [[X(96), 622], [X(160), 646], [X(222), 624]]); ln(g, '#6a3a2a', 4, [[X(62), 660], [X(104), 720], [X(112), 780]]); } for (const y of [318, 360]) ln(g, '#6a3a2a', 4, [[400, y + 10], [512, y], [624, y + 10]]); } }, cloth: [] };
 };

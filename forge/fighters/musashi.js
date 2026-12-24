@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, T, lerp, avatar, YOUNG, smooth, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart, bladeGeo, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js';
 // Musashi Museigen: pale unkempt hair, a dark mark over his left eye, a high collar, no memory. His sword has no scabbard: long, black-spined, with an amber edge and thorns.
@@ -28,5 +29,7 @@ export default () => {
     ], { seed: 47 });
     drape(b, hair, sheen, [[-84, 36, -.130, 1.570, .030, .022, 0, .020], [84, 36, .132, 1.575, .030, .022, 0, -.020], [-56, 50, -.102, 1.628, .034, .034, -.01, .020], [-28, 60, -.064, 1.644, .036, .046, .02, .016], [0, 64, -.030, 1.664, .038, .050, .02, .014], [26, 62, .030, 1.670, .034, .048, .03, .014], [52, 52, .100, 1.640, .034, .034, .01, -.020]]);
   });
+  // no memory, only what he kept: wrapped forearms, a bead string, a rope belt with a small gourd
+  { const D = dress(b, A); D.bracer('#b8b0a0', '#4a3a30', { side: 'R', from: .30, to: .95, at: [.15, .5, .85] }); D.belt('#8a6a3a', { y: .99, h: .022, off: .050 }); D.belt('#8a6a3a', { y: .955, h: .022, off: .052 }); D.pouch('#a8742c', '#5a3a1c', { x: .13, w: .055, h: .09, y: .89 }); D.pendant('#2a2018', '#d8902c', { shape: 'tooth', y: 1.28 }); D.shin(null, '#8a7a5a', { y0: .14, y1: .30, off: .016, at: [.2, .8] }); }
   return { id: 'musashi', A, b, scale: .95, lift: .03, sho: sx + .01, weapon: 'museigen', face: { skin, blush: '#dca08c', lash: '#4a4038', brow: '#8d8272', eye: { col: '#b98a3a', dark: '#5a3a12', light: '#ffe0a0' }, iris: .85, sheet: 1, mouthW: 48, marks: mark }, cloth: [] };
 };

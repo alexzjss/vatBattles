@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Connor, a street brawler (battle 20, the Coliseum): a shock of red hair, pale skin, a sleeveless moss-green top with its hood down, worn jeans, a broad belt, brown work boots, tape across the knuckles.
@@ -15,5 +16,7 @@ export default () => {
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.736); lay(b, hair, tip, [[62, 14, 56, .052, .62, .030], [86, 16, 58, .056, .66, .034], [112, 14, 54, .052, .56, .024], [136, 12, 46, .046, .46, .012], [38, 11, 46, .050, .66, .034], [20, 7, 36, .044, .60, .030]], { seed: 31, k: 1.10, brow: .52, side: -.42, tilt: 30, swirl: 22, sharp: 1.3 });
     // side whiskers
     both(s => strandlock(b, hair, tip, [V(s * .102, 1.700, .030), V(s * .112, 1.668, .040), V(s * .112, 1.636, .044), V(s * .104, 1.604, .046), V(s * .096, 1.584, .050)], .026, { th: .5, seg: 14 })); });
+  // a street brawler: a strap bag at the back, a chain on the hip, one sweatband
+  { const D = dress(b, A); D.strap('#3a261c', { dir: -1, off: .044, buckle: '#b8bcc8' }); D.roll('#6a4428', '#2a1c14', { y: 1.0, len: .20, r: .045 }); D.armband('#d8d0bc', { side: 'R', at: .62, h: .03 }); for (let i = 0; i <= 8; i++) { const x = -.06 - i * .014; b.geo(new THREE.TorusGeometry(.010, .0032, 6, 10), 'hips', '#b8bcc8', 4, T(x, .945 - .070 * Math.sin(i / 8 * Math.PI), D.surf(x, .93) + .05, 0, i % 2 ? 1.2 : 0, 0)); } }
   return { id: 'colconnor', A, b, scale: 1.0, lift: .03, sho: sx + .01, weapon: null, face: { skin, blush: '#e08a72', lash: '#4a1c0c', brow: '#8a2c10', eye: { col: '#4a7ab0', dark: '#16304a', light: '#b0d4f0' }, iris: .76, mouth: 'smirk' }, cloth: [] };
 };

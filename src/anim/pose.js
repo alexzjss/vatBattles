@@ -3,7 +3,7 @@ import { EASE, clamp, lerp, TAU } from '../core/math.js'; import { TUNE } from '
 export const NEUTRAL = {
   h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, flip: 0, point: 0, tilt: [0, 0],
   R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
-  RF: [-.17, 0, -.12, -25, 0], LF: [.17, 0, .14, 8, 0], w: [0, 1, .2], e: [0, -.2, 1], two: 0, arm: 0, grip: -.13, fR: 1, fL: 1, sheath: 0,
+  RF: [-.17, 0, -.12, -25, 0], LF: [.17, 0, .14, 8, 0], w: [0, 1, .2], e: [0, -.2, 1], two: 0, arm: 0, grip: -.13, fR: 1, fL: 1, sheath: 0, hang: 0,
 };
 const KEYS = Object.keys(NEUTRAL), SH = { R: [-.19, 1.4, 0], L: [.19, 1.4, 0] }, DIR = new Set(['w', 'e', 'Rg', 'Lg', 'Rp', 'Lp']);
 export const clone = p => { const o = {}; for (const k of KEYS) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
@@ -100,6 +100,13 @@ export function plant(who, P, pos, yaw, scale, dt, on) {
   return out;
 }
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
+/** Standing still, out of any action, a fighter straightens up and lets both arms hang long (hang: rig.js). Whoever is sat, knelt or bent low by his stance keeps it. */
+function atEase(P, k) {
+  const R = { ...P, two: 0, hang: 1, h: [0, .93, 0], hr: [0, 0, 0], s: [P.s[0] * .15, 0, 0], hd: [2, 0, 0], RF: [-.12, 0, -.01, -10, 0], LF: [.12, 0, .02, 10, 0] };
+  return mix(P, R, EASE.io(k));
+}
+/** seconds of standing before the guard is let down, and how long that takes */
+const EASE_AFTER = .9, EASE_IN = .6;
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; this.mass = 1; this.steps = 0; this.beat = 0; }
   /** what is on screen keeps moving while the next action takes over */
@@ -128,6 +135,10 @@ export class Animator {
         to('LF', leg(this.phase, 1)); to('RF', leg(this.phase + Math.PI, -1));
         to('h', [0, S.h[1] - .09 + Math.abs(s) * .09, .05]); to('hr', [24, -s * 9, 0]); to('s', [12, s * 14, 0]); to('hd', [-18, 0, 0]);
         to('R', [-.34, 1.0 + c * .07, .02 - c * .3]); to('L', [.3, 1.06 - c * .1, .08 + c * .38]); to('w', [-.25, -.25, -1]);
+        // each hero his own run. sprint: upright, knees high, arms pumping. shinobi: folded forward, both arms streaming behind. dart: low and level, one hand forward
+        if (st.gait === 'sprint') { to('h', [0, S.h[1] - .04 + Math.abs(s) * .1, .02]); to('hr', [10, -s * 14, 0]); to('s', [6, s * 20, 0]); to('hd', [-6, 0, 0]); to('R', [-.26, 1.14 + c * .22, .08 - c * .38]); to('L', [.26, 1.14 - c * .22, .08 + c * .38]); }
+        else if (st.gait === 'shinobi') { to('h', [0, S.h[1] - .02 + Math.abs(s) * .06, .14]); to('hr', [42, -s * 7, 0]); to('s', [22, s * 8, 0]); to('hd', [-46, 0, 0]); to('R', [-.42, 1.02 + s * .02, -.46]); to('L', [.42, 1.02 - s * .02, -.46]); to('w', [-.12, -.10, -1]); }
+        else if (st.gait === 'dart') { to('h', [0, S.h[1] - .12 + Math.abs(s) * .05, .12]); to('hr', [32, -16, 0]); to('s', [16, -10 + s * 6, 0]); to('hd', [-32, 16, 0]); to('R', [-.40, .94, -.34]); to('L', [.14, 1.12, .40]); to('w', [-.20, -.14, -1]); }
         if (r > .5) P.two = 0;
       }
       { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight
@@ -136,6 +147,7 @@ export class Animator {
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
     let P; if (this.clip) { this.t += dt * this.rate; let now = this.t; const G = this.grab; if (G) { G.t += dt; if (G.t >= G.dur) this.grab = null; else now = Math.max(0, now - G.back * Math.sin(Math.PI * (G.t / G.dur) ** .6)); } const at = this.hits ? snapTime(now, this.hits, TUNE.anim.snap) : now; P = sample(this.clip, at); if (this.weight && this.hits) P = carryOn(weigh(P, this.clip, at, this.hits, this.mass), this.clip, now, this.hits, (this.heft || 1) * this.mass); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    { const c = this.clip, idle = (!c || (c.rest && this.t >= c.dur)) && Math.hypot(vx, vz) < maxV * .04 && this.stance.h[1] >= .62; this.still = idle ? (this.still || 0) + dt : 0; const to = clamp((this.still - (c ? 0 : EASE_AFTER)) / EASE_IN); if (to > 0) P = atEase(P, to); }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
     this.worn = (this.worn || 0) + ((this.tired || 0) - (this.worn || 0)) * (1 - Math.exp(-3 * dt));

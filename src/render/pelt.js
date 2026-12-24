@@ -3,7 +3,7 @@
 // _MAT: 0 fur, 1 bone and claw, 2 eye, 3 inside of the mouth, 4 tail, 5 black. aFold: direction of the hair (xyz) and place along a tail or a lock (w); on bone, w is how much light shines through (the spine).
 import * as THREE from 'three'; import { G, NOISE } from './cel.js';
 export const peltUniforms = () => ({ uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uRage: { value: 0 }, uPulse: { value: 0 }, uSpine: { value: 0 }, uEye: { value: 1 }, uNear: { value: 7.5 }, uEdge: { value: .075 }, uHot: { value: new THREE.Color(2.3, .36, .08) }, uFlashPos: { value: new THREE.Vector4(0, 0, 0, 0) },
-  /* names the game sets on every fighter */ uFace: { value: 0 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uSmear: { value: new THREE.Vector3() }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) } });
+  /* names the game sets on every fighter */ uFace: { value: 0 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uSmear: { value: new THREE.Vector3() }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) } });
 const VS = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>

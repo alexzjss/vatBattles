@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Azrael (battle 20, the Coliseum): tall and drawn, ashen skin, long black hair falling over one eye, red eyes. A high-collared black coat without sleeves, split to the calf, lined and seamed in red; bare arms with red lines that run like lightning under the skin; black trousers wrapped in red at the shin, black boots. No weapon.
@@ -26,5 +27,7 @@ export default () => {
     // one long fall across the forehead to the side, and two that frame the face down to the collar
     for (const [x0, x1, y1, w] of [[.052, .006, 1.752, .040], [.040, -.040, 1.730, .046], [.012, -.078, 1.712, .044], [-.022, -.104, 1.664, .036]]) strandlock(b, hair, tip, [V(x0, 1.766, .074), V(x0 - .004, 1.812, .110), V((x0 + x1) / 2, 1.802, .142), V(x1, y1 + .030, .138), V(x1 - .012, y1, .118)], w, { th: .45, seg: 22, sharp: 1.0, puff: .5 });
     both(s => strandlock(b, hair, tip, [V(s * .090, 1.752, .020), V(s * .122, 1.690, .030), V(s * .122, 1.610, .026), V(s * .112, 1.520, .030), V(s * .120, 1.430, .046)], .046, { th: .5, seg: 20, sharp: 1.1 })); });
+  // a buckled strap over the coat, a red cord with a shard, iron bands on the wrists
+  { const D = dress(b, A); D.strap('#2a1418', { dir: -1, off: .030, buckle: '#8a8a96' }); D.belt('#0d0b10', { y: .985, off: .050, metal: '#9a9aa8' }); D.bracer('#100d12', '#8a0e1a', { from: .66, to: .95, at: [.5] }); }
   return { id: 'colazrael', A, b, scale: 1.04, lift: .05, sho: sx + .01, weapon: null, face: { skin, blush: '#b49aa0', lash: '#08060a', brow: hair, sclera: '#f4ecec', scleraShade: '#c0a0a6', eye: { col: '#e01420', dark: '#4a040a', light: '#ff8a70' }, iris: .78, bags: 1, mouth: 'smirk', marks: bolts }, cloth: [] };
 };

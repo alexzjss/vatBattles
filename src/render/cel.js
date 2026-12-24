@@ -11,6 +11,8 @@ function noiseTexture() {
 }
 
 /** Uniforms shared by reference across all cel materials: change once, everything follows. */
+/** additive light that leaves the alpha alone: post.js reads there what each pixel is */
+export const LIT_ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export const G = {
   uTime: { value: 0 },
   uFour: { value: 4 }, // a loop bound the shader compiler cannot see through
@@ -39,7 +41,8 @@ export const G = {
   uWild: { value: 0 },       // 1 in the open world: thinner haze near the ground, and mist down in the abyss
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
-  uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy },
+  uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy }, uInkK: { value: 1 }, // share of the painted leather lines
+  uPaint: { value: TUNE.look.paint }, // 0..1: the scenery as a painted backdrop: broad flat colour, little texture, thin haze
 };
 
 const NOISE = /* glsl */`
@@ -50,6 +53,10 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
 export { NOISE };
+/** Every fighter is drawn the full way (own shadow, soft ramps, painted stuff, little shine). `map`/`m` are his window on the shadow maps that
+ *  shadows.js lends to whoever is on stage; without one he reads the blank map, far outside its square. */
+export const FIGURES = new Set(), NOSELF = { map: null, m: new THREE.Matrix4().set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1) };
+export function realLook(u, f) { f.self = { map: { value: NOSELF.map }, m: { value: NOSELF.m.clone() } }; FIGURES.add(f); Object.assign(u, { uReal: { value: 1 }, uSelf: f.self.map, uSelfM: f.self.m, uGloss: { value: .22 }, uRimK: { value: .55 }, uRim2K: { value: .35 } }); }
 // The same noise for the cel shader, its four corners read from a texture in one go. vn() is called dozens of times here, and
 // Windows' shader compiler copies the whole of it at every call: written out in arithmetic it took seconds of loading per shader.
 const CEL_NOISE = 'uniform highp sampler2D uNoise;' + NOISE.replace(/float vn\(vec2 p\)\{.*\}\n/, 'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=texelFetch(uNoise,ivec2(i)&255,0);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}\n');
@@ -126,7 +133,11 @@ void main(){
   #ifdef OUTLINE
     float d=length(cameraPosition-w.xyz); float lw=1.;
     #ifdef CHAR
-      lw=mix(1.45,.8,smoothstep(-.5,.75,dot(wsn,uKey)))*uLineK; lw*=.92+.16*sin(position.y*19.+position.x*11.); if(aMat>2.5&&aMat<3.5)lw*=.8; // brush line: heavy in shadow, thin towards the light
+      lw=mix(1.45,.8,smoothstep(-.5,.75,dot(wsn,uKey)))*uLineK;
+      #ifdef REAL
+        lw=mix(.92,.30,smoothstep(-.5,.75,dot(wsn,uKey)))*uLineK;
+      #endif
+      lw*=.92+.16*sin(position.y*19.+position.x*11.); if(aMat>2.5&&aMat<3.5)lw*=.8; // brush line: heavy in shadow, thin towards the light
     #endif
     #ifdef GLOW
       lw=lw*1.1+uEdgeK*(1.7+.5*sin(uTime*23.+position.y*17.)); // a second, wider hull behind the ink: the burning outline
@@ -146,11 +157,11 @@ precision highp float;
 #else
 #define WHO 1.
 #endif
-uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform float uPaint,uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
+uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
-varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
+varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK,uInkK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -160,12 +171,15 @@ varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWil
 varying vec4 vLay;
 #endif
 ${CEL_NOISE}
+#ifdef REAL
+uniform highp sampler2DShadow uSelf; uniform mat4 uSelfM;
+#endif
 float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   if(uFlat>.5)return 1.;
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
   // four looks, each already a blend of four compares: a continuous ramp, which the caller sharpens into a clean cel edge
   float z=c.z-bias,o=.7/px; return .25*(texture(t,vec3(c.xy+vec2(-o,-o),z))+texture(t,vec3(c.xy+vec2(o,-o),z))+texture(t,vec3(c.xy+vec2(-o,o),z))+texture(t,vec3(c.xy+vec2(o,o),z))); }
-vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
+vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z*(1.-.5*uPaint)); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
 #ifndef CHAR
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
@@ -258,6 +272,9 @@ void main(){
     vec3 oc=mix(base*.10,uInk,.55);
     #ifdef CHAR
       oc=mix(base*base*.16+base*.03,uInk,.38); if(mod(floor(vMat+.5),10.)<2.5&&vMat<2.5&&vMat>.5)oc=mix(vec3(.12,.022,.012),uInk,vMat>1.5?.7:.25); // skin is drawn in red-brown, the rest in its own darkest colour
+      #ifdef REAL
+        oc*=.6;
+      #endif
     #endif
     oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),WHO); return;
   #else
@@ -273,13 +290,16 @@ void main(){
       #ifndef FACE
       float mk=tight?.7:uInkBody; if(mk>0.)line_=max(line_,muscle(vR)*mk);
       vec2 an_=anatomy(); ndlBias=(tight?-.8:-1.5)*an_.x; line_=max(line_,an_.y*(tight?.7:1.));
+      #ifdef REAL
+        ndlBias=(tight?-1.3:-2.4)*an_.x; line_*=.6; // muscle is shade more than ink
+      #endif
       #endif
     } else if(mt>10.5&&mt<14.){ // traced folds: a few chosen shapes, the light only decides the big planes
       vec2 fd=folds(mt); float w=fwidth(fd.x)*.7+.02; drawn=smoothstep(.5-w,.5+w,fd.x); line_=max(line_,smoothstep(.35,.6,fd.y)*.85); ndlBias=.16+min(0.,vFo.z)*.25;
     } else if(mt==10.){ // sewn cloth: shadow shapes and crease ink were baked from the simulated folds
       ndlBias=vFo.z*1.15; line_=max(line_,smoothstep(.42,.62,vFo.w)*.72);
     } else if(mt>16.5&&mt<20.5){ // black leather: painted seams, creases and worn edges (forge/kit/leather.js) over three flat tones
-      hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95); ndlBias=vFo.z*.7;
+      hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95*uInkK); ndlBias=vFo.z*.7;
       float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vRN.x*5.+vR.y*9.,vRN.z*5.+vR.x*6.))-.5)*.10,e=fwidth(hl)+.008; spec=smoothstep(.955-e,.955+e,hl)+.45*smoothstep(.86-e,.86+e,hl);
     } else if(mt==3.&&vFo.w>.6&&vFo.w<.9){ // hair copied from the character sheets (forge/kit/sheet.js): flat like the drawing, its streaks are painted geometry
       ndlBias=0.;
@@ -351,6 +371,22 @@ void main(){
     } else if(mt==7.){ emi=1.; emc=base*3.; }
     base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
   #endif
+  // a painted backdrop: each surface keeps its own colour in two or three broad patches, and the small texture goes
+  #if !defined(CHAR)&&!defined(WILD)
+    if(uPaint>0.&&mt!=7.){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
+      vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
+  #endif
+  #if defined(REAL)&&!defined(FACE)
+    // painted stuff, fixed to the body: skin is mottled, leather creased and scuffed, cloth grained and dirtied from the ground up
+    if(mt!=3.&&mt!=8.&&mt!=9.){ vec3 q=vR; float big=vn(q.xy*9.+q.z*7.+3.)-.5,mid=vn(q.zy*34.+q.x*23.)-.5,fine=(vn(q.xy*170.+q.z*130.)-.5)*clamp(1.6-fwidth(q.x+q.y)*200.,0.,1.);
+      if(mt==1.||mt==2.){ base*=1.+big*.12+mid*.07+fine*.05; base*=mix(vec3(1.),vec3(1.05,.93,.90),smoothstep(.05,.35,vn(q.xy*21.+q.z*17.)-.45)); }
+      else if(mt>16.5&&mt<20.5){ base*=1.+big*.05+mid*.06+fine*.10; base+=vec3(.014,.012,.010)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); }
+      else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
+        float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
+  #endif
+  #ifdef REAL
+    base*=mix(1.,.82,smoothstep(.55,.92,dot(base,vec3(.3,.55,.15)))); // whites and pale skin held back, so they keep their shading
+  #endif
   // --- lighting: two hard bands + deep band ---
   #ifdef CHAR
   // Fighters are lit like a drawing: their own key light, two flat tones and one deep tone. The world's shadows never land on them.
@@ -395,6 +431,21 @@ void main(){
   #ifndef CHAR
     if(uWild>.5)shd+=base*uFogCol*.20*max(Ns.y,0.); // open air: what the sun misses, the sky still reaches
   #endif
+  #ifdef REAL
+  { // a soft turn from light to shade, what the body throws on itself, and the colour of the place on both sides of it
+    float own=smoothstep(.25,.75,shade1(uSelf,uSelfM,vW+N*.010+uKey*.012,.0022,460.));
+    #ifdef FACE
+      own=mix(1.,own,.55); // a face keeps most of its light: the hair's shadow is a tint over it, not a stain
+    #endif
+    if(mt!=9.){ lit=mix(lit,smoothstep(-.10,.70,nd),.6); lit*=mix(1.,own,.92); }
+    vec3 key=uSunCol/max(max(uSunCol.r,uSunCol.g),max(uSunCol.b,.001)),amb=uShade/max(max(uShade.r,uShade.g),max(uShade.b,.001));
+    sun=mix(vec3(1.),key,.6)*.99; shd*=mix(vec3(1.),amb,.55)*(.78+.30*clamp(Ns.y*.5+.5,0.,1.));
+    shd+=base*uFogCol*.10*max(-Ns.y*.5+.5,0.);
+    #ifdef FACE
+      if(mt!=9.)shd=base*vec3(.80,.56,.52); // skin turns warm in shadow, never grey
+    #endif
+  }
+  #endif
   vec3 col=mix(shd,base*sun,lit);
   #ifdef WILD
     col*=mix(.60,1.,vLay.w); // hollows and the floor of the woods hold less of the sky
@@ -409,6 +460,16 @@ void main(){
     if(mt==3.){ col=mix(col,base*1.28+vec3(.035,.04,.06),smoothstep(.50-da,.50+da,nd)*(vFo.w>.6&&vFo.w<.9?.22:.8)*min(1.,uGloss)); col=mix(col,base*1.85+vec3(.11,.13,.19),min(1.,spec*uGloss)*(.35+.6*lit)); } else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.7+vec3(.075,.08,.098); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi*1.35,clamp(spec*uGloss*.62,0.,.85)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
+  #endif
+  #if defined(REAL)&&!defined(FACE)
+    if(mt==3.){ // the finish on hair, paint alone: the shape is the model's. Strands run down the head, a broken band of shine circles it, the under layers sit darker
+      float a=atan(vR.x,vR.z+.004),fade=clamp(1.5-fwidth(a)*70.,0.,1.),n1=vn(vec2(a*34.,vR.y*7.))-.5,n2=(vn(vec2(a*105.+7.,vR.y*15.))-.5)*fade,pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15)));
+      col*=1.+(n1*.30+n2*.26)*(1.-.45*pale);
+      col*=1.-.30*smoothstep(.22,.34,n2*.9+n1*.3)*fade; // a few dark partings between bundles
+      col=mix(col,col*vec3(.66,.69,.84),pale*fade*max(smoothstep(.04,.24,n2),.8*smoothstep(.14,.30,n1))); // pale hair has no shine to show: its strands are drawn in the grey-blue of its shade
+      vec3 T=normalize(vec3(0.,1.,0.)-Ns*Ns.y+1e-4),H=normalize(uKey+Vd); float th=dot(T,H)+n1*.34+n2*.22,ring=1.-smoothstep(.03,.17,abs(th-.06)); ring*=smoothstep(-.12,.10,n2+n1*.4);
+      col=mix(col,col+(base*1.1+vec3(.085,.10,.15))*(1.-.75*pale),ring*(.20+.65*lit)*(1.-line_));
+      col*=mix(.74,1.,smoothstep(1.52,1.76,vR.y)); }
   #endif
   // rim: hard-edged, biased to the light side and to the top
   float fr=1.-max(dot(Ns,Vd),0.); 
@@ -431,6 +492,9 @@ void main(){
       inked=vUv.x<.5&&vUv.y<.34&&ft.b>ft.r&&max(ft.r,max(ft.g,ft.b))<.12; // a hairline painted on the forehead is hair too
     #endif
     if(uAwake>.01&&(mt==3.||inked))col=mix(col,mix(uAwakeCol*.55,vec3(1.15),smoothstep(.12,.55,lum+lit*.22)*.7)*(.7+.5*lit),uAwake*.82); // awakened hair burns in his colour
+    #ifdef FACE
+      if(uEye>.01&&mt==9.){ float hi=max(ft.r,max(ft.g,ft.b)),blue=(ft.b-ft.g)/max(hi,.01); col=mix(col,uEyeCol*(.12+.95*hi),uEye*smoothstep(.10,.28,blue)*step(ft.r,ft.b)); } // the iris changes colour with the form that asks for it
+    #endif
     if(uVein>.01){ // poison in the blood (combat/signature.js): branching lines that pulse outwards from the heart, clearest on bare skin
       vec3 vq=vR*vec3(19.,13.,19.); vq+=vec3(vn(vq.xy*.6),vn(vq.yz*.6),vn(vq.zx*.6))*2.6; float vl=1.-smoothstep(.012,.055,abs(vn(vec2(vq.x+vq.z*.8,vq.y))-.5)); float beat=.7+.3*sin(uTime*8.-length(vR.xy-vec2(0.,1.3))*11.);
       col=mix(col,vec3(.28,1.35,.16)*beat,vl*uVein*(mt==1.?1.:.3)); col+=vec3(.01,.07,0.)*uVein*beat; }
@@ -457,15 +521,15 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
-export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
-export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
+export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
+export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
 /** the burning outline of a powered fighter: drawn behind the ink, brighter than white can hold */
 export function glowChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, GLOW: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
-export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
-export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
+export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, ...LIT_ADD }); }
+export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }
 
 /** the ground of the open world: earth, road, rock and snow chosen pixel by pixel from the attribute aLay */

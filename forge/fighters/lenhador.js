@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, boots, hairFit, skull, skinPart, armF, trousers, near, rolled } from '../kit/tailor.js';
 import { strandlock, shell } from '../kit/hair.js';
 // The old man of the hut (chapter 8.5): a woodcutter of about seventy, thin white beard, a patched hide coat, hands crusted with salt. No weapon: none was described.
@@ -29,6 +30,8 @@ export default () => {
     for (const s of [1, -1]) strandlock(b, hair, hairT, [V(s * .006, 1.582, .134), V(s * .032, 1.580, .136), V(s * .054, 1.562, .124), V(s * .066, 1.530, .112)], .012, { th: .4, seg: 12 });
     for (const s of [1, -1]) strandlock(b, hair, hairT, [V(s * .104, 1.660, .048), V(s * .118, 1.615, .052), V(s * .098, 1.562, .070), V(s * .076, 1.540, .092)], .018, { th: .28, seg: 12 });
   });
+  // seventy winters of work: rope belt, whetstone pouch, a bundle on his back, bound shins
+  { const D = dress(b, A); D.belt('#a8905a', { y: .99, h: .020, off: .085 }); D.pouch('#5a3a24', '#3a2616', { x: .17, w: .085, off: .10 }); D.roll('#7a5a3a', '#a8905a', { y: 1.02, len: .26, r: .055, off: .13 }); D.shin(null, '#a8905a', { y0: .20, y1: .36, off: .022, at: [.15, .85] }); }
   return { id: 'lenhador', A, b, scale: 1.0, lift: .01, sho: sx + .01, weapon: null, face: { skin, blush: '#b87862', lash: '#7a706a', brow: '#d0cbc4', eye: { col: '#5e6e62', dark: '#242c26', light: '#a8b8aa' }, iris: .76, bags: 1, mouth: 'flat', marks: g => wrinkles(g) }, cloth: [] };
 };
 function wrinkles(g) {

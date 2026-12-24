@@ -5,7 +5,7 @@
 //   the arm     his last reach is held by Thomas, and wind, thunder and fire take the arm (Severing)
 // REAPER_ATTACKS: the format of azazel.js. LongTable is a task like Ritual (see ritual.js).
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { AZAZEL_ATTACKS as Z, choke } from './azazel.js'; import { Scene, Actor, Beat, FIRE, WIND, BOLT, ACID } from './cataclysm.js'; import { grains } from './kansas.js';
-import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js'; import { Room } from './room.js';
+import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js'; import { Room } from './room.js';
 const T = () => TUNE.reaper, BLOOD = PAL.azazel, RED = '#ff2a3c', SALT = '#eef2ff', EYES = '#ffd21a', loud = g => (g.task?.loud ?? 1) > .3;
 
 /** blood through the floor at p. Salt under the hero takes the blow for him */
@@ -63,7 +63,7 @@ export class LongTable {
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   nextDark() { this.next_ = rand(...T().dark.every[this.B.phase]); }
   /** salt between him and the blood: it holds, and some of it is gone */
-  ward(P) { const g = this.g, s = this.A.saltAt(P.pos); if (!s) return false; s.hp--; g.fx.ring(SALT, s.p, .3, 1.6, .4, { w: .3 }); g.fx.ring(SALT, P.pos.clone().setY(.9), .3, 1.6, .3, { up: true, face: P.toBoss(), w: .12 }); for (let i = 0; i < 4; i++) grains(g, s.p.clone().add(V(rand(-.7, .7), 0, rand(-.7, .7))), 10, 4); lights.flash(P.pos.clone().setY(.8), SALT, 7, .4, 1); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.call(s.hp ? 'O sal aguenta' : 'Era o último deste sal', SALT, 1); return true; }
+  ward(P) { const g = this.g, s = this.A.saltAt(P.pos); if (!s) return false; s.hp--; g.fx.ring(SALT, s.p, .3, 1.6, .4, { w: .3 }); g.fx.ring(SALT, P.pos.clone().setY(.9), .3, 1.6, .3, { up: true, face: P.toBoss(), w: .12 }); for (let i = 0; i < 4; i++) grains(g, s.p.clone().add(V(rand(-.7, .7), 0, rand(-.7, .7))), 10, 4); lights.flash(P.pos.clone().setY(.8), SALT, 7, .4, 1); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.hint(s.hp ? 'O sal aguenta' : 'Era o último deste sal', SALT, 1); return true; }
   /** the lantern wakes, and he is already sitting there */
   enter(dt) {
     const g = this.g, B = this.B, A = this.A, P = g.player, t = this.t += dt; this.once('set', 0, () => { P.pos.set(.2, 0, ROOM.z - 1.6); P.yaw = Math.PI; B.pos.copy(HEAD); B.yaw = 0; B.seize('scene', 'sit'); B.gone = false; g.audio.music(-1); g.hud.dark(false); g.cine = true; g.hud.cine(true); });
@@ -76,13 +76,13 @@ export class LongTable {
     const g = this.g, B = this.B, P = g.player; if (this.sc) { this.sc.step(dt); return; } if (g.over) return; if (this.stage_) return this.enter(dt); this.room.step(dt); this.prompt = g.cine || this.dk ? null : this.room.prompt(P); if (!g.cine) this.hint(dt);
     const v = Math.hypot(P.vel.x, P.vel.z), noisy = P.st === 'choked' ? 0 : !['move', 'parry', 'hurt', 'fall'].includes(P.st) || v > (this.dk ? 9 : 1.1) && P.st === 'move'; this.loud = damp(this.loud, noisy ? 1 : 0, noisy ? 26 : 5.5, dt); this.k = this.loud; this.state = this.loud > .3 ? 'heard' : 'quiet';
     if (this.dk) { this.dk.step(dt); if (this.dk.over) this.dk = null; return; }
-    const ear = B.st === 'attack' && B.atk?.listen; if (ear && !this.was) g.hud.call('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
+    const ear = B.st === 'attack' && B.atk?.listen; if (ear && !this.was) g.hud.hint('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
     const D = g.duel; if (!g.cine && (this.next_ -= dt) <= 0 && B.st === 'idle' && B.hittable && P.st === 'move' && !D.u && !D.c && !D.r && !D.p && !D.window) this.dk = new Dark(this);
   }
   /** the grab button next to something that can be used */
   grab(P) { return !this.sc && !this.dk && !this.stage_ && this.room.use(P); }
   /** what the room can do, once, when it matters */
-  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.call('A mesa está no caminho. Uma esquiva passa por cima', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('O sangue não atravessa o sal', SALT, 1), this.t9); this.once('h3', 18, () => g.hud.call('Cadeiras e lâmpadas podem ser arremessadas. A mesa pode ser virada', '#e8d8c0', 1), this.t9); }
+  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.hint('A mesa está no caminho. Uma esquiva passa por cima', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('O sangue não atravessa o sal', SALT, 1), this.t9); this.once('h3', 18, () => g.hud.hint('Cadeiras e lâmpadas podem ser arremessadas. A mesa pode ser virada', '#e8d8c0', 1), this.t9); }
   hit() { }
   /** the last of his bar: he reaches for a throat */
   won() { const g = this.g, B = this.B; g.over = null; if (this.sc) return; g.duel.p?.end(); g.duel.p = null; g.cine = true; this.prompt = null; this.sc = new Severing(this); }
@@ -117,7 +117,7 @@ export class Severing extends Scene {
   /** where the arm is: between the elbow and the glove */
   arm() { return this.B.rig.world('foR').lerp(this.B.rig.world('haR'), .5); }
   show(id) {
-    const { g } = this, P = g.player; if (this.cast[id]) return; const p = this.spot(id), pal = id === 'kaiser' ? FIRE : PAL[id]; let c; if (id === P.id) { c = P; P.toMove(); P.fig.ghost(P.pal.a, .4); } else if (id === 'kaiser') { c = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); c.ember = g.ember ||= new Ember(g); c.ember.on(c.fig); } else { const mv = fightingAs(id).moves; c = new Actor(g, g.figs[id], playerClips(mv, id), STANCES[mv], STYLE[mv], PAL[id]); }
+    const { g } = this, P = g.player; if (this.cast[id]) return; const p = this.spot(id), pal = id === 'kaiser' ? FIRE : PAL[id]; let c; if (id === P.id) { c = P; P.toMove(); P.fig.ghost(P.pal.a, .4); } else if (id === 'kaiser') { c = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); c.ember = g.ember ||= new Ember(g); c.ember.on(c.fig); } else { const mv = fightingAs(id).moves; c = new Actor(g, g.figs[id], playerClips(mv, id), stanceOf(id, mv), styleOf(id, mv), PAL[id]); }
     c.pos.copy(p); if (c === P) { P.vel.set(0, 0, 0); P.alt = 0; P.set('ult'); P.fig.u.uFace.value = 1; } const a = id === 'thomas' ? this.C : this.at(0, 1); c.yaw = Math.atan2(a.x - p.x, a.z - p.z); this.cast[id] = c; g.fx.ring(pal.a, p, .3, 3, .4, { w: .2 }); g.fx.puff(p, id === 'kaiser' ? '#ff9a4a' : '#efe9df', 6, .9, 2, .6); g.audio.vanish(); this.look = { who: id, t: this.t };
   }
   act(id, k, o) { const c = this.cast[id]; c.an.play(c.clips[k] || c.clips.heavy, o || {}); }

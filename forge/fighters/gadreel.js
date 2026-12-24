@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, rolled, trousers, near } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js'; import { printer } from '../kit/suit.js';
 // Gadreel: a boy of an angel, fallen. Short wild blond hair swept to one side, amber eyes. An ivory shirt that was white once, a short black waistcoat whose hem has
@@ -43,5 +44,7 @@ export default () => {
   // the long end of the sash, and two tails of the waistcoat that are mostly tatters
   const tail = (name, u0, u1, len, y, col, inner, amp) => ({ name, cols: 4, rows: 9, colorOut: col, colorIn: inner, trim: col, th: .007, grav: 9, drag: .982, wind: 1.2, stiff: 1.1, body: 1.12, bone: 'hips', skirt: 1, pleat: 2, amp, rest: (u, v) => { const a = lerp(u0, u1, u) * DEG, r = lerp(.158, .215, v); return V(Math.sin(a) * r, y - len * v - .06 * v * v * abs(u - .5) * 2, Math.cos(a) * r * .86); } });
   const cloth = [tail('sashEnd', 296, 326, .46, .985, crim, '#5c0c1a', .010), tail('tailL', 142, 176, .34, 1.07, black, plum, .010), tail('tailR', 186, 220, .40, 1.07, black, plum, .010)];
+  // a fallen angel: a tarnished halo-ring on a cord, worn leather bracers
+  { const D = dress(b, A); D.pendant('#3a1c14', '#c9a24a', { shape: 'ring', y: 1.27, off: .030, r: .030 }); D.bracer('#4a2c1c', '#c9a24a', { from: .52, to: .93, at: [.5] }); }
   return { id: 'gadreel', A, b, scale: .865, lift: .015, sho: sx + .008, legScale: 1.2, weapon: 'fang', face: { skin, lash: '#5a3a14', brow: '#a8761e', blush: '#e89a86', smirk: 1, mouth: 'smirk', eye: { col: '#ffab1e', dark: '#8a3a08', light: '#ffe08a', line: '#2a1206' }, iris: .92 }, cloth };
 };
