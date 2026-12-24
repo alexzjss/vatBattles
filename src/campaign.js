@@ -11,7 +11,7 @@ export const CHAPTERS = [
   { id: 'beast', foe: 'beast', name: 'The Beast of Kansas', text: 'It feeds on suffering, and the harbour is full of people.', art: 'campaign/beast.webp', pos: '35% 75%' },
   { id: 'castle', foe: 'castle', name: 'Castle Machiavelli', text: 'A prince, a crypt and a giant skull.', art: 'campaign/castle.webp' },
   { id: 'eclipse', foe: 'eclipse', name: 'Breach of the Eclipse', text: 'Hold the camp until the sun goes out.', art: 'campaign/eclipse.webp' },
-  { id: 'hour', foe: 'cronos', name: 'The Last Hour', text: 'Akademia. A ruined courtyard, and three hours until time runs out.' },
+  { id: 'hour', foe: 'akademia', name: 'The Last Hour', text: 'Akademia. The school on the hill has been taken, and time is running out.', art: 'campaign/akademia.webp' },
   { id: 'appelkai', foe: 'procession', name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'campaign/appelkai.webp' },
   { id: 'hunts', foe: 'hunts', name: 'The Hunts', text: 'A wall of open cases: a river, a mine, a swamp, a cliff, the snow and a black storm.', art: 'campaign/hunts.webp' },
   { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },

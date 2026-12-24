@@ -33,10 +33,10 @@ export const HERO = {
     };
   },
   thomas(S, P, rest, mv, chain) {
-    const c = (k, o) => clip(S, k, o);
+    const c = (k, o) => clip(S, k, o), wide = { h: [0, .80, 0], hr: [0, 0, 0], s: [3, 0, 0], hd: [28, 0, 0], L: [.36, 1.0, .34], R: [-.36, 1.0, .34], Lp: [-.4, -1, 0], Rp: [.4, -1, 0], Lg: [1, 0, 0], Rg: [-1, 0, 0], fL: 1, fR: 1, two: 0, w: [-.45, -.6, .65], LF: [.34, 0, .02, 28, 0], RF: [-.34, 0, .02, -28, 0] };
     return {
-      // squat, the knuckles on the floor: he pulls it up out of the ground
-      charge: c([K(0, { ...rest, h: [0, .50, 0], hr: [22, 0, 0], s: [30, -6, 0], hd: [-24, 6, 0], L: [.20, .30, .42], fL: 1, LF: [.32, 0, .18, 28, 0], RF: [-.30, 0, -.16, -34, 10] }), ...shiver(.1, .92, { h: [0, .49, 0], s: [31, -6, 0], L: [.20, .30, .42] }, .010), K(1, { h: [0, .50, 0], s: [30, -6, 0], L: [.20, .30, .42] })], { loop: true, blend: .14 }),
+      // ibuki: feet wide and planted, both fists clenched low outside the hips, elbows flared, head down; the whole body shakes with it
+      charge: c([K(0, { ...rest, ...wide }), ...shiver(.08, .92, { ...wide, h: [0, .79, 0], s: [5, 0, 0] }, .012).map(k => ({ ...k, R: [-k.L[0], k.L[1], k.L[2]] })), K(1, { ...wide })], { loop: true, blend: .14 }),
       // the whole back goes into it: up on his toes, then through the floor
       finale: after(S, wind(chain(P, S, [['l4', .60, .30]], .3), { h: [0, .92, -.10], hr: [-10, -16, 0], s: [-22, -14, 0], hd: [-14, 10, 0], LF: [.2, 0, .24, 10, 20], RF: [-.22, 0, -.2, -30, 30] }, .26), .70, [K(0, { h: [0, .50, .16], hr: [26, 10, 0], s: [36, 8, 0], hd: [-10, 0, 0], LF: [.22, 0, .46, 10, 0], RF: [-.22, .02, -.34, -30, 50] }), K(.30, {}), K(.52, { h: [0, .84, .04], hr: [0, 8, 0], s: [-6, 10, 0], hd: [-10, -8, 0], L: [.40, 1.0, -.06], fL: 1 }, 'out'), K(.72, {}), K(.94, { ...S })]),
     };

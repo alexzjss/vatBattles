@@ -107,6 +107,7 @@ Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última 
 | Omega | Black Sun | O sol negro empurra para fora; chegue perto dele antes que caia |
 | White Thunder | Judgement of Babel | Não pare de andar, depois fique entre as linhas |
 | Omega, no ritual | The Serpent Closes | Os anéis fecham de fora para dentro; esquive através deles |
+| Azazel, em Akademia | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel, em Kansas | Nobody Leaves the Table | Fileira por fileira, ache a abertura; depois a luz apaga e ele vem por trás |
 | The One | Red Sky | Corra do olhar, saia de baixo quando ele cair |
@@ -165,7 +166,7 @@ A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é
 | Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
 | Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
-O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
+O **Escudo de Metal** é um acessório só do Mikhail: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
 
 **Cartas do trio**
 
@@ -360,9 +361,32 @@ No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrot
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
+### Akademia
+
+Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `akademia` em `MODES`. O Cronos antigo, do pátio, continua no Duel.
+
+**A subida.** Do rio até o portão da escola, com quatro pistas.
+
+**O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida devolve 25 de vida e vira ponto de retorno.
+
+**A sala do diretor.** Azazel, a mesma figura do Ritual e de Kansas, numa barra só; a luta acaba a 15%.
+
+- **Linha de sal:** enquanto ela está inteira ele não passa por cima, e o sangue quebra nela cinco vezes.
+- **Golpes novos:** a serpente de fogo (aparada, volta nele), a mão que sai do chão e arremessa (saia do círculo) e a chuva de sangue.
+- **A 70% os selos falham:** ele toma os dons (nenhuma skill, supremo, transformação ou parceiro) e apaga as cinco velas da estrela. Agarrar perto de uma vela a acende; com as cinco, tudo volta e a guarda dele quebra.
+- **A 42% o telhado já se foi:** duas serpentes de uma vez e a chuva.
+- **O fim** mostra os três perigos (as torres com alunos, o portal e o Cronos) e leva ao estádio.
+
+**O estádio.** Os três perigos ao mesmo tempo, num campo só. O chefe é o Cronos meio máquina (`forge/fighters/engine.js`): cabeça, sorriso, olhos de relógio e punho direito são dele; o braço esquerdo, o coração, o pé esquerdo e a roda nas costas são engrenagem.
+
+- **Cronos:** os socos que dobram o espaço, engrenagens atiradas (aparadas, voltam nele), uma roda que atravessa o campo pela linha vermelha e uma chuva de engrenagens. Três fases numa barra; a luta acaba a 8%.
+- **O portal** enche o tempo todo. Acertar um para-raios aceso tira 40% da carga. Cheio, ele solta o Juízo: raios no campo inteiro, e Cronos recupera vida por cada torre ainda presa.
+- **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
+- **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
+
 ### Appel-Kai
 
-Capítulo 13 da campanha, em três partes mais uma caminhada (`FOE=procession` no robô, `FROM=roofs` começa nos telhados e `FROM=tower` no confronto). A cidade de Velmara, a regente Ysolde, Ilyan e o brasão dos três arcos são inventados.
+Batalha 14, o capítulo `appelkai` da campanha, em três partes mais uma caminhada (`FOE=procession` no robô, `FROM=roofs` começa nos telhados e `FROM=tower` no confronto). A cidade de Velmara, a regente Ysolde, Ilyan e o brasão dos três arcos são inventados.
 
 **Antes.** A avenida na manhã do desfile, com quatro pistas.
 
@@ -407,7 +431,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 
 | Antes de | Caminho | O que se vê |
 |---|---|---|
-| Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
+| Cronos (antigo; fora da campanha desde a batalha 13) | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
 | Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
 | White Thunder | The Nest of Charlie | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
 | Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
@@ -417,6 +441,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | Trent | The Mountain Trail | A subida da montanha na neve, um acampamento abandonado, a cidade lá embaixo e o dragão negro passando |
 | A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
 | A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
+| Akademia | The Hill Road | A ponte sobre o rio, a encosta com corujas e o portão da escola |
 | Rhadamanthus | The Pilgrims' Path | A trilha dos peregrinos ao lado do abismo, com o juiz sentado na montanha ao fundo |
 | Appel-Kai | Before the Parade | A avenida na manhã do desfile, com as barracas sendo montadas |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
@@ -425,7 +450,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Cronos (Duel) | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 

@@ -97,6 +97,8 @@ export const LAST = {
       for (let i = 0; i < n; i++) { const r = R - i * (R - 2.6) / (n - 1), w = 1.75 / r, b = a += turn * lerp(.5, .95, i / n), c = V(Math.sin(b) * r, 0, Math.cos(b) * r), m = Math.max(9, Math.round(TAU * r / 1.9)), pts = Array.from({ length: m }, (_, k) => k / m * TAU).filter(q => Math.abs(wrap(q - b)) > w).map(q => V(Math.sin(q) * r, 0, Math.cos(q) * r)); L.at(.25 + i * .84, () => L.blood(pts, c, 1.6, .95, 13, P => Math.abs(P.pos.length() - r) < 1.15 && Math.abs(wrap(Math.atan2(P.pos.x, P.pos.z) - b)) > w, (f, d) => { f.ring(RED, V(), r + .5, r + .5, d, { w: 1 / (r + .5), pow: .8 }); f.ring(RED, V(), r + .1, r + .1, d, { w: .05, pow: 1.6 }); })); }
       L.at(6.3, () => { B.blink(around(g.player, g.player.yaw + Math.PI, 3)); }); L.at(6.6, () => L.blow('claw', 2, .85, { fin: 1, dmg: 20 }));
     }, step(L, B) { if (L.t < 6.3) B.an.t = Math.min(B.an.t, 4); } },
+  // the headmaster's room is as much his floor as the tower was
+  get headmaster() { return this.azazel; },
   // the whole floor of the house, board by board, and then the light goes out
   reaper: { who: 'Azazel', name: 'Nobody Leaves the Table', sub: 'The house is hungry', say: 'You came as a guest. You stay as the supper.', clip: 'feast', time: 8.2,
     run(L, B, g) {

@@ -36,6 +36,7 @@ const theme = (bpm, roots, thirds, o = {}) => ({ bpm, roots, thirds, drums: 'epi
 const BASE = theme([140, 148, 156], [48, 44, 51, 46, 48, 44, 41, 43], [3, 4, 4, 4, 3, 4, 3, 4]);
 
 export const THEMES = {
+  akademia: theme([132, 142, 152], [46, 45, 41, 43, 46, 48, 41, 45], [3, 4, 4, 3, 3, 4, 4, 4], { drums: 'clock', tune: 'chant', lead: 'flute', chant: 1 }),
   procession: theme([112, 124, 136], [50, 43, 46, 45, 50, 53, 48, 45], [3, 3, 4, 4, 3, 4, 4, 4], { drums: 'march', tune: 'fanfare', pad: 'low' }),
   marksman: theme([138, 150, 162], [45, 41, 46, 44, 45, 50, 43, 44], [3, 4, 4, 4, 3, 3, 4, 4], { drums: 'clock', tune: 'devil', lead: 'harp' }),
   cronos: theme([138, 146, 156], [50, 46, 43, 45, 50, 46, 41, 45], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'clock', tune: 'clock', toll: 1 }),
@@ -74,6 +75,7 @@ export const THEMES = {
   primordial: theme([116, 128, 142], [40, 41, 40, 38, 40, 41, 43, 41], [3, 4, 3, 3, 3, 4, 4, 4], { drums: 'march', tune: 'chant', pad: 'low', toll: 1 }),
   raven: theme([146, 156, 170], [46, 47, 46, 42, 46, 47, 49, 47], [3, 4, 3, 4, 3, 4, 4, 4], { drums: 'heavy', tune: 'devil', lead: 'organ', crash: 2 }),
 };
+THEMES.headmaster = THEMES.azazel; THEMES.engine = THEMES.cronos;
 const of = id => THEMES[id] || BASE;
 export const bpm = (l, id) => l < 1 || l > 3 ? 72 : of(id).bpm[l - 1];
 

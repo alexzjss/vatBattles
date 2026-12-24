@@ -40,7 +40,7 @@ export const Techniques = {
     const mod = I.held('charge');
     if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }
     if (free && (I.buffered('ult') || (mod && I.buffered('skill')))) { I.consume('ult'); I.consume('skill'); if (g.task?.ult?.()) return true; if (ITEMS[this.kit?.ult]?.start ? this.startWakaze() : g.duel.ult()) return true; }
-    if (free && (I.buffered('awaken') || (mod && this.H.form && I.buffered('heavy')))) { I.consume('awaken'); if (this.H.form) I.consume('heavy'); if (this.startAwaken()) return true; }
+    if (free && (I.buffered('awaken') || (mod && this.H.form && I.buffered('heavy')))) { if (g.task?.seal?.('awaken')) { I.consume('awaken'); I.consume('heavy'); g.task.fizzle('awaken'); return false; } I.consume('awaken'); if (this.H.form) I.consume('heavy'); if (this.startAwaken()) return true; }
     if (busy) return false;
     if (this.canAir > 0 && B.st === 'air' && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { I.consume('dodge'); this.startAir(); return true; }
     if (I.buffered('grab') && g.task?.grab?.(this)) { I.consume('grab'); return true; }
