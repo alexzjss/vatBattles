@@ -16,6 +16,7 @@ export const MODES = {
   beast: { name: 'The Beast of Kansas', text: 'A harbour full of people, and something the size of a building.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
   dragons: { name: 'Battle of the Dragons', text: 'Trent holds an old bridge in the snow. After it, the sky, and the ruins where he fell.', art: 'thomas', foe: 'trent', team: 3, foes: ['trent'] },
   prison: { name: 'The Buried Prison', text: 'Seven turns of stair under an old temple, and something chained at the bottom that walked beside you all the way.', art: 'thomas', foe: 'prison', team: 3, foes: ['prison'] },
+  coliseum: { name: 'Tournament of the Coliseum', text: 'Five arenas and one rule: bare hands.', art: 'shinkai', foe: 'colray', foes: ['colray'] },
   akademia: { name: 'Akademia', text: 'A school on a hill, taken from the inside. Its own pupils bar the way.', art: 'shinkai', foe: 'akademia', team: 3, foes: ['akademia'] },
   castle: { name: 'Castle Machiavelli', text: 'A prince who keeps an army in his halls, a skull in his crypt, and somebody he should have let go.', art: 'shinkai', foe: 'castle', team: 3, foes: ['castle'] },
   eclipse: { name: 'Breach of the Eclipse', text: 'Something frozen in the mine, an army on its way up the hill, and a sun that is about to go out.', art: 'shinkai', foe: 'eclipse', team: 3, foes: ['eclipse'] },
@@ -51,7 +52,8 @@ export class Front {
   lend() { this.lent = 1; this.at = 'controls'; this.binds.open(); this.g.hud.screen('controls'); this.tips(); }
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
-  get mode() { return MODES[this.g.setup.mode]; }
+  /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
+  get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CHAPTERS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : M; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load'; return { hero: f, boss: f && !(state === 'select' && this.at === 'equip') }; }
   say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }

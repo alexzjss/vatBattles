@@ -616,6 +616,30 @@ Com a guarda quebrada a cabeça cai na ponte e abre a execução. A cada fase um
 
 Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadamanthus npm run test:duel` (`FROM=royal` ou `FROM=sirius`). Números em `TUNE.judge`, `court`, `headsman` e `sirius`.
 
+### Tournament of the Coliseum
+
+Batalha 20, o capítulo `coliseum` da campanha. Oito lutas seguidas, um contra um, só com as mãos nuas dos dois lados, cada uma num dos cinco ringues, com juíza e plateia. Na campanha leva um herói só. Também abre direto por `play.html?coliseum`, e cada lutador aparece no Duel.
+
+| Luta | Adversário | Como luta |
+|---|---|---|
+| 1 | Ray Dux, campeão do Vento | Palmas, chutes e uma rajada que volta se aparada; vermelhos: calcanhar em salto e ciclone |
+| 2 | Kung Lee, kung fu | Palmas, rasteira e chute da garça. **Ilusão:** atravessar um golpe dele com a esquiva o faz atacar a sombra, aberto |
+| 3 | Allan Vance, boxe | Sequências rápidas; o golpe no fígado é vermelho |
+| 4 | Connor, briga de rua | Soco pesado, cotovelo e joelho; cabeçada e investida são vermelhas |
+| 5 | Bowie Wick, dança | Chutes girando; rasteira e estrela são vermelhas |
+| 6 | Clint, o grandalhão | Lento e pesado, difícil de quebrar. **Abraço de urso:** aperte um ataque sem parar para sair |
+| 7 | Gracie, jiu-jitsu | Mergulho nas pernas e **chave de braço**: esquive, ou aperte um ataque sem parar |
+| Fim | Azrael | Não está na lista. Três partes numa barra só |
+
+**Azrael.** Na primeira parte, só as mãos; na segunda, raios vermelhos (um atirado, que volta se aparado, e outros que caem onde o herói está) e uma explosão em volta dele; na terceira, os jarros de água arrebentam e ele eletrifica as poças: quando ficarem vermelhas, pise em pedra seca.
+- **Ligamentos:** o agarrão vermelho rasga o braço (golpes mais fracos e lentos) e o chute baixo, a perna (corrida lenta, esquiva cara). Passa em 9 s.
+- **Feitiço de Domínio:** a 10% de vida ele se levanta, a juíza fecha uma cúpula azul sobre ele, e o herói o empurra de volta com o golpe pesado quando o anel fechar (errar só repete). Ele é selado, não morre: volta no fim da história.
+
+- **Entre as lutas:** a vida volta cheia e a aura acumulada passa para a próxima. Perder oferece recomeçar da luta perdida (contra o Azrael, também da parte), ou do começo.
+- **Mãos nuas:** a arma equipada dá lugar ao estilo desarmado do herói. Ficam fora rifle, picareta, gancho, escudo, sal, Disparo Elétrico, Lâmina da Irmandade e a lâmina Azrael (na Forma Dourada o espaço 1 vira Caça-Relâmpago e o 2 mantém a carta equipada). O equipamento salvo não muda.
+
+Código: `src/combat/coliseum.js` (a `task` `Bout`, a ordem, o agarrão, a ilusão, a água, os ligamentos e o clímax), `src/combat/coliseumFighters.js` (golpes e números), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `col*`. Testar uma luta: `FOE=colray FROM=colazrael npm run test:duel`.
+
 ### The Buried Prison
 
 São três partes: a descida, o Módulo T e a Sombra do Mal.
