@@ -1,6 +1,6 @@
 # Menu
 
-Título, menu principal, capítulo (só na Campaign), personagens, equipamentos, luta. O Duel vai direto para os personagens. Nele há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
+Título, menu principal, capítulo (só na História), personagens, equipamentos, luta. O Duel vai direto para os personagens. Nele há o cenário entre os personagens e os equipamentos. Training escolhe só o herói: o adversário é sempre o boneco. Tudo antes da luta fica em `src/ui/front.js` (lógica), `src/ui/front.css` (visual) e nas seções de `play.html`.
 
 ## Visual
 
@@ -12,7 +12,7 @@ As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, 
 
 ## Modos
 
-`MODES`, em `front.js`. O menu principal só abre `campaign` (pelos capítulos), `duel` e `training`; as demais entradas são usadas pelas ferramentas de `tools/`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.
+`MODES`, em `front.js`. O menu principal (História, Duelo, Treino, Equipamento, Controles, Opções e, com a história vista até o fim, O fim) só abre `campaign` (pelos capítulos), `duel` e `training`, e o mundo aberto pelo botão Explorar do seletor; as demais entradas são usadas pelas ferramentas de `tools/`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.
 
 A escolha fica em `game.setup`: `{ mode, team: [ids], foes: [ids], stage }`. O primeiro de cada lista começa. Em luta, `game.reserve` são os heróis de pé que esperam: eles aparecem como parceiros e entram, em ordem, quando o atual cai (`tagIn`). Entre chefes, `enter` mantém a vida e devolve `REST` pontos.
 
@@ -24,11 +24,15 @@ Uma entrada com `secret: 1` (o Trickster) só existe no modo com `secret: 1` (Du
 
 Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cenário novo aparece sozinho. `setup.stage` troca só o que se vê: as regras continuam na arena do chefe (`game.arena`), e `game.skin` é o cenário mostrado. As peças da arena que a luta usa (sal, cadeiras, estacas, monumentos) são levadas junto, pela lista que a arena devolve em `props()`.
 
-## Campanha
+## História
 
-`src/campaign.js` lista os capítulos: `foe` é o chefe, `art` troca a imagem (senão é a splash do chefe) e `pos` é o `object-position` dela, quando o corte padrão esconde o que importa. Os 21 capítulos seguem a ordem do guia de batalhas. Sem `foe`, o capítulo aparece como "Coming soon" e ninguém espera por ele: um capítulo abre quando o jogável anterior é vencido (`near`, `open`). Para ligar uma batalha pronta, ponha o id dela em `foe`; uma batalha fixa, como `ritual`, também serve. Os vencidos ficam em `localStorage`, chave `vat-campaign`, pelo `id` do capítulo, que por isso não deve mudar.
+`src/story/chapters.js` tem `ATOS` e `CAPITULOS` (o contrato está em `docs/HISTORIA.md`); `src/campaign.js` guarda o que foi vencido (`localStorage`, chave `vat-campaign`, pelo `id`). Todo capítulo jogável fica aberto. O `hunts` de saves antigos vale como as seis caçadas vencidas.
 
-A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em foco (`#show`, preenchida por `showChapter`). A dificuldade é um medidor de três barras; os nomes na tela são `DIFF[k].name` (Easy, Medium, Hard).
+A tela (`#story`) tem os atos em cima (`#acts`), os capítulos do ato em uma trilha (`#chapters`) e a página do capítulo em foco atrás (`#show`). Q ou RB passa de ato, e andar além da ponta da trilha também. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js`) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
+
+`from` começa a batalha numa parte posterior (`Game.opening`): `{ boss, arena }` é um trecho para `shift()`, e `{ hunt }` é um caso das Caçadas, que ao ser vencido vai à tela final em vez de voltar ao acampamento. `abre: 'wild'` abre o terreno aberto.
+
+As cenas (`src/story/scene.js`, falas em `scenes.js`) passam antes da luta (depois de equipe e equipamento, não em tentar de novo) e por cima da tela final na vitória. Confirmar, clique ou toque avança; Voltar, o botão Pular ou segurar pula. Com `?test` são puladas sozinhas; `?test&cenas` as mostra.
 
 ## Boneco de treino
 
@@ -40,9 +44,9 @@ A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em
 
 | De onde | Como | O que faz |
 |---|---|---|
-| Menu principal, **Equipment** | `front.armory()` | Os três heróis, sem adversário |
+| Menu principal, **Equipamento** | `front.armory()` | Os três heróis, sem adversário |
 | Antes da luta | `front.go('equip')` | Escolhe e começa |
-| Pausa de qualquer modo, **View equipment** | `front.lend('equip', { view: true })` | Só consulta e compara |
+| Pausa de qualquer modo, **Ver equipamento** | `front.lend('equip', { view: true })` | Só consulta e compara |
 | Fogueira do Open World | `front.lend('equip', { change, done })` | Escolhe, com o equipamento e a forja daquele modo |
 
 No Open World, `BOON.open` fecha as skills que a árvore não abriu, `BOON.forge` dá o `+N` das armas e `BOON.has` esconde as não achadas. O equipamento desse modo continua salvo à parte.
