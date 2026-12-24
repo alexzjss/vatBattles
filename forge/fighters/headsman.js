@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, trousers, near, skinPart, armF } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // The Executioner of the Castle: enormous, bare arms, a black hood with two eye holes, a leather apron stained dark, an iron collar, a great crescent axe.
@@ -23,5 +24,7 @@ export default () => {
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .6; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .6; F[i * 3 + 2] *= .6; } }
   // the hood falls over the shoulders
   b.mesh(body.clip((x, y, z) => min(y - 1.37 - .05 * Math.abs(Math.sin(x * 40)), ny + .03 - y, .21 - abs(x))).push(() => .032), { color: hood, th: .012, mat: 0 });
+  // the Executioner: iron-studded bracers and a key ring for the cells
+  { const D = dress(b, A); D.bracer('#2a1c16', '#5a5a62', { from: .40, to: .95, off: .014, at: [.1, .5, .9] }); { const x = .17, y = .93, z = D.surf(x, y) + .09; b.geo(new THREE.TorusGeometry(.040, .006, 6, 20), 'hips', '#6a6a72', 4, T(x, y, z)); for (let i = 0; i < 4; i++) b.geo(new THREE.BoxGeometry(.008, .085, .006), 'hips', '#8d8a86', 4, T(x + (i - 1.5) * .014, y - .075, z + .004, 0, 0, (i - 1.5) * .18)); } }
   return { id: 'headsman', A, b, scale: 1.19, lift: .07, sho: sx + .012, weapon: 'greataxe', face: { skin, lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [] };
 };

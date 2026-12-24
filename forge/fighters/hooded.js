@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, trousers, near, rolled } from '../kit/tailor.js';
 // The Hooded One: a robe in rags with the frost grown into its hem, a deep hood with nothing in it but one faint light, wrapped hands and two short blades (the left one is held point down, sewn to the hand).
 export default () => {
@@ -29,5 +30,7 @@ export default () => {
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .6; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .6; F[i * 3 + 2] *= .5; } }
   const cape = { name: 'cape', cols: 9, rows: 13, colorOut: '#1b1a26', colorIn: '#0d0c14', trim: '#9fe6fa', th: .008, grav: 7, drag: .984, wind: 1.5, stiff: 1.0, body: 1.15, bone: 'chest', pleat: 7, amp: .026, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx - .01, .36, Math.pow(v, .8)); return V(q * w, 1.41 - .030 * q * q * (1 - v) - 1.12 * v + .14 * v * v * ((u * 5 % 1) > .5 ? 1 : 0), -.150 + .060 * q * q * (1 - v) - .11 * v); } };
+  // frost: an iron clasp with a cold stone, rag bindings on the shins
+  { const D = dress(b, A); D.badge('#3a4250', '#8ad8ff', { x: 0, y: 1.36, r: .024, off: .060 }); D.bracer('#4a5060', '#8a93a8', { from: .34, to: .70, off: .030, at: [.2, .8] }); }
   return { id: 'hooded', A, b, scale: 1.03, lift: .03, sho: sx + .01, weapon: 'rime', lod: 46000, face: { skin: '#0a0a10', lash: '#040407', brow: '#040407', eye: { col: '#0a0a10', dark: '#040407', light: '#0a0a10' }, iris: .4 }, cloth: [cape] };
 };

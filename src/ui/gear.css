@@ -39,4 +39,3 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 #ui .wst>div{grid-template-columns:104px minmax(30px,1fr) 24px 30px;gap:4px}
 @media(max-width:760px),(max-height:560px){#ui .wst>div{grid-template-columns:92px minmax(20px,1fr) 20px 27px}}
 /* the camp's shop on a phone: two-line names still leave room for the price */
-@media(max-width:900px),(max-height:520px){#ui #wm .ware b{font-size:13px;line-height:1.05;gap:1px}#ui #wm .ware i{width:40px;height:40px}}

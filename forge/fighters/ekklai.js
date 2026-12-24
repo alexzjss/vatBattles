@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, T, avatar, YOUNG, smooth, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { shell, curtain, strandlock, lay, drape } from '../kit/hair.js';
 // Ekklai (Grovyy), 14: black straight hair over part of the eyes, a blank look, plain street clothes. Carries a katana like Shinkai's.
@@ -16,5 +17,7 @@ export default () => {
     drape(b, hair, sheen, [[-40, 66, -.050, 1.660, .040, .020], [0, 68, .000, 1.658, .044, .022], [38, 66, .048, 1.650, .040, .020]]);
     for (const s of [-1, 1]) strandlock(b, hair, sheen, [V(s * .096, 1.735, .050), V(s * .124, 1.680, .050), V(s * .122, 1.610, .040), V(s * .108, 1.530, .034)], .030, { th: .3, seg: 16 });
   });
+  // plain street clothes, and the sword needs carrying: a sword strap, a wrist band, a plain belt
+  { const D = dress(b, A); D.strap('#2a2630', { dir: -1, off: .028, buckle: '#8d8a86' }); D.belt('#1c1a20', { y: .975, off: .040, metal: '#6a6a72' }); D.bracer('#22202a', '#4a4656', { side: 'R', from: .72, to: .96, at: [.5] }); }
   return { id: 'ekklai', A, b, scale: .86, lift: .01, sho: sx + .01, weapon: 'katana', face: { skin, blush: '#dfa08e', lash: '#121118', brow: '#15141b', eye: { col: '#4a4652', dark: '#17151d', light: '#7d7888' }, iris: .9, sheet: 1, mouthW: 46 }, cloth: [] };
 };

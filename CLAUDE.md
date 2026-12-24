@@ -1,0 +1,55 @@
+# Vínculos Além do Tempo: como trabalhar neste jogo
+
+Responda em português. Estas são decisões do autor do jogo; siga-as a menos que ele peça outra coisa.
+
+## Direção visual
+
+- Referências: *Demon Slayer: The Hinokami Chronicles* e *Naruto Shippuden: Ultimate Ninja Storm 4*. Copie o método (luz, shader, cor, desenho dos efeitos), nunca arte, personagens ou interface.
+- Mais sério, menos brilhante e menos infantil.
+- **O cenário nunca disputa atenção com os golpes e os poderes.** Cada arena é marcada pela hora e pelo clima que tem (`src/world/moods.js`). O pátio em ruínas é `sombrio`; isso não vale para todas, depende da iluminação de cada uma.
+
+## Golpes
+
+- O traçado sai da arma, ou da mão e do pé que batem, seguindo o movimento real (`Trail` em `src/vfx/vfx.js`).
+- Ataque básico: traço fino e discreto. Golpe pesado e especial: traço pintado, com impacto.
+- **Efeitos de poder são semirrealistas** (aprovado e publicado): raio ramificado com núcleo claro e halo, fogo, vento, água e veneno translúcidos, fumaça com luz; sem contorno preto, sem cor chapada e sem mundo pintado. Os especiais têm cena média, de cerca de 1,2 s: close, impacto com a arena escurecida, volta à arena; feixes, supremos e troca de fase só escurecem a arena. O jogador pode pular o close. Ataque básico não tem cena. A pintura fica em `src/vfx/real.js`, `tinta.js` e `formas.js`.
+- **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
+- **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
+
+## Personagens
+
+- Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
+- **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
+- Rosto e proporções: não mexer sem pedido.
+- Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
+
+## Menus
+
+- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo. Menu principal: mostrador de relógio à esquerda. Os dois sobre o cume de `src/ui/palco.js`, trocando os três em contraluz. Desenho próprio, inspirado na composição do *Storm 4*.
+- **Parado, o personagem fica em pé, com os braços soltos e esticados**, nunca com o cotovelo dobrado (`hang` na pose).
+- Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
+- A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
+- Falta refazer no mesmo estilo: campanha, cenários, equipamento, opções e controles.
+
+## Como propor mudanças visuais
+
+- Mostre antes e depois em imagem, tiradas do jogo.
+- Ofereça opções para ele escolher.
+- Teste em um ou dois personagens ou em uma arena, peça aprovação, depois espalhe.
+
+## Técnica
+
+- `npm run build` recompila `index.html` e `assets.json`, que são versionados: rode antes de cada commit que mexe no código.
+- Um push na `main` publica o jogo no GitHub Pages.
+- Testes: `npm run test:duel` (`FOE=cronos|ritual|kansas`). O robô usa sorte, então uma derrota isolada não prova regressão. `lab.html?items=<id>:idle:0:<giro>&d=&y=` com `tools/shot.mjs` fotografa um lutador (precisa do `vite` na porta 5199).
+- O alfa do quadro diz o que é cada pixel (0 energia, 1 cenário, 2 lutador): material aditivo usa `LIT_ADD`.
+- Efeito novo entra em `warm()` (`src/vfx/power.js`).
+- As arenas reescrevem as cores da luz a cada quadro; ajuste de clima vai em `moods.js` ou no pós-processamento.
+- Modelos: `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>`. O passo das dobras precisa das fichas de arte, que não estão no repositório: se falhar, copie `fighters/<id>/folds.webp` para `forge/.work/<id>/` e rode `node forge/pack.mjs <id>`.
+
+## Em aberto
+
+- Conferir se o figurino novo atravessa corpo ou arma nos golpes (`node tools/joints.mjs -v`); o Mikhail tem contatos de arma e braço.
+- Textos de caçadas, Fronteira e outros que ainda falam em brilho dourado.
+- Manchas tipo camuflagem na pintura do couro dos casacos escuros.
+- Figurino das criaturas sem receita (`beast`, `horseman`, `wendigo` etc.) e clima das outras arenas.

@@ -1,7 +1,7 @@
 // What stands in the middle of the Ritual of Ouroboros: a serpent drawn on the floor that swallows its own tail as the ritual advances,
 // a covered body and a revolver held in the air above it, and the column of light. Also the emerald book that follows Omega.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { M4, box } from './arena.js'; import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, clamp, damp, lerp, smooth, rand, yawDir, TAU } from '../core/math.js';
+import { M4, box } from './arena.js'; import { LIT_ADD, celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, clamp, damp, lerp, smooth, rand, yawDir, TAU } from '../core/math.js';
 export const JADE = { a: '#2fe08a', b: '#0a5a3c', hot: '#eafff2', style: 1 };
 const cyl = (r0, r1, l, m, c, mat = 4, n = 14) => prep(new THREE.CylinderGeometry(r1, r0, l, n).toNonIndexed().applyMatrix4(m), c, mat);
 const VW = `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -44,7 +44,7 @@ export class Rite {
     this.scene = scene; this.t = 0; const mat = celEnv(), plane = new THREE.PlaneGeometry(10.4, 10.4).rotateX(-Math.PI / 2).translate(0, .034, 0);
     this.ring = new THREE.Mesh(plane, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: G.uTime, k: { value: 0 }, heat: { value: 0 }, on: { value: 1 } }, vertexShader: VW, fragmentShader: RING })); this.ring.renderOrder = 1;
     this.body = new THREE.Mesh(shroud(), mat); this.gun = new THREE.Mesh(colt(), mat); this.body.scale.setScalar(1.15); this.gun.scale.setScalar(2.1);
-    this.col = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 3.6, 34, 40, 1, true).translate(0, 17, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: G.uTime, on: { value: 0 } }, vertexShader: VW, fragmentShader: COL })); this.col.renderOrder = 8; this.col.frustumCulled = false;
+    this.col = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 3.6, 34, 40, 1, true).translate(0, 17, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, side: THREE.DoubleSide, uniforms: { uTime: G.uTime, on: { value: 0 } }, vertexShader: VW, fragmentShader: COL })); this.col.renderOrder = 8; this.col.frustumCulled = false;
     for (const m of [this.ring, this.body, this.gun, this.col]) scene.add(m); this.reset();
   }
   reset() { this.want = 0; this.k = 0; this.heat = this.heatTo = 0; this.beam = this.beamTo = 0; this.rise = 0; this.body.visible = this.gun.visible = this.ring.visible = true; this.ring.material.uniforms.on.value = 1; this.jolt = 0; }

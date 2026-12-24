@@ -1,4 +1,4 @@
-// The roofs of Velmara, at the end of the afternoon: a course of houses with streets between them, a wide terrace halfway and the town hall tower at the end. Everything walkable is at height 0; the street is far below.
+// The roofs of Appel-Kai, at the end of the afternoon: a course of houses with streets between them, a wide terrace halfway and the town hall tower at the end. Everything walkable is at height 0; the street is far below.
 // The course runs towards -z. ROOFS, CHIMNEYS and WALLS are what combat/chase.js holds the runner to; track.hold is handed over to it, as arenas with a track do (see descent.js).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Arena, box } from './arena.js'; import { celEnv, G } from '../render/cel.js'; import { V, rng } from '../core/math.js'; import { bit, cyl } from './kit.js'; import { Kai, hall } from './kai.js';

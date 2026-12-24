@@ -36,7 +36,7 @@ export class Camp extends Hunt {
   }
   run() { this.once('in', 0, () => this.begin()); if (this.card_) { const c = this.card_; if (Math.abs(this.g.player.pos.x - c.x) > 1.8 || this.g.player.pos.z > MURAL + 4) { this.card_ = null; this.picked = null; this.g.hud.clue(); } } }
   read(c, i) {
-    const g = this.g; if (this.status(c) === 'shut') { g.hud.call('Encerre os outros cinco primeiro', '#ff9a8a', 1); g.audio.ui(2); return; }
+    const g = this.g; if (this.status(c) === 'shut') { g.hud.hint('Encerre os outros cinco primeiro', '#ff9a8a', 1); g.audio.ui(2); return; }
     if (this.picked !== c) { this.picked = c; this.card_ = { x: SHEETS[i] }; g.hud.talk(); this.lines_ = []; g.hud.clue({ name: c.name, text: c.text, hint: c.hint, left: i > 2 }); g.audio.ui(1); return; }
     g.hud.clue(); this.go(c.id);
   }

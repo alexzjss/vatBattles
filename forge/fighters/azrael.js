@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, smooth, avatar, YOUNG, skull, skinPart, armF, hairFit, rolled, trousers, boots, both, min, max, abs } from '../kit/tailor.js';
 import { shell, drape, flames } from '../kit/hair.js'; import { printer } from '../kit/suit.js';
 // Azrael (battle 22): the ally who dies for it. Short golden hair burnt to orange at the points, a black uniform with a white belt, wide trousers bound at the shin,
@@ -30,5 +31,7 @@ export default () => {
   });
   // the skirt of the coat: panels that swing
   const panel = (name, a, w, y, l, r) => { const S = Math.sin(a * Math.PI / 180), C = Math.cos(a * Math.PI / 180); return { name, bone: 'hips', cols: 4, rows: 8, flat: 1, colorOut: ember, colorIn: '#f3e6c8', grav: 7, wind: 1.1, body: 1.1, th: .006, legScale: 1.4, rest: (u, v) => { const k = (u - .5) * w * (1 + .25 * v); return V(S * (r + .06 * v) + C * k, y - l * v, C * (r + .06 * v) - S * k); } }; };
+  // the ally who dies for it: a white star on a cord, a bound sword arm, a charm at the belt
+  { const D = dress(b, A); D.pendant('#17151c', '#f2efe8', { y: 1.27, off: .030 }); D.bracer('#f2efe8', '#17151c', { side: 'R', from: .60, to: .95, at: [.2, .8] }); D.pouch('#f08a28', '#c05a10', { x: .12, w: .045, h: .07, y: .89, off: .07 }); }
   return { id: 'azrael', A, b, scale: 1.0, lift: .07, sho: sx + .01, legScale: 1.6, weapon: 'katana', face: { skin, lash: '#3a2208', brow: '#8a5a10', eye: { col: '#d98a1c', dark: '#5a3004', light: '#ffd878' }, iris: .76 }, cloth: [panel('b1', 180, .20, 1.02, .46, .150), panel('b2', 133, .15, 1.02, .44, .165), panel('b3', -133, .15, 1.02, .44, .165), panel('s1', 90, .15, 1.02, .40, .185), panel('s2', -90, .15, 1.02, .40, .185), panel('f1', 48, .09, 1.02, .36, .170), panel('f2', -48, .09, 1.02, .36, .170)] };
 };

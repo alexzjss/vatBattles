@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, T, avatar, YOUNG, smooth, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart, bladeGeo, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js';
 // Mizu ("Pino"), 14: messy dark hair, green eyes, an orange t-shirt, and the water blade (Mizurehai), a katana with water turning round it.
@@ -25,5 +26,7 @@ export default () => {
     ], { seed: 33 });
     drape(b, hair, sheen, [[-80, 40, -.122, 1.622, .030, .022, 0, .012], [80, 40, .122, 1.622, .030, .022, 0, -.012], [-50, 54, -.082, 1.672, .038, .034, -.02, .014], [-20, 62, -.056, 1.650, .040, .046, -.02, .016], [8, 64, -.020, 1.662, .042, .050, -.03, .015], [34, 60, .030, 1.680, .040, .046, -.02, .012]]);
   });
+  // Pino: a canteen for the water blade, a braided bracelet, a blue cord
+  { const D = dress(b, A); D.belt('#3a2c26', { y: .975, off: .040, metal: '#8d8a86' }); D.roll('#2f7f9a', '#3a2c26', { y: .93, len: .12, r: .046, off: .07, tilt: .15 }); D.beads('#2fb4e8', '#e8e2d4', { side: 'L', size: .008, r: .033, n: 16 }); D.strap('#3a2c26', { dir: 1, off: .022 }); }
   return { id: 'mizu', A, b, scale: .87, lift: .015, sho: sx + .01, weapon: 'mizurehai', face: { skin, blush: '#d99478', lash: '#180f0f', brow: '#221816', eye: { col: '#3fc98a', dark: '#0f5a3e', light: '#b6ffd8' }, iris: 1.0, sheet: 1 }, cloth: [] };
 };

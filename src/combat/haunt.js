@@ -1,4 +1,5 @@
 // Module T while nobody has seen him: a black figure with two eyes that watches, follows and rushes out of the dark. Shared by both parts of the Buried Prison.
+import { LIT_ADD } from '../render/cel.js';
 import * as THREE from 'three'; import { V, clamp, damp, dampAngle, lerp, rand, wrap, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { lights } from '../vfx/vfx.js'; import { Animator, NEUTRAL } from '../anim/pose.js'; import { Chain } from '../world/chain.js'; import { MID, R0, R1 } from '../world/prison.js';
 const T = () => TUNE.prison, COLD = '#cfe0ff', SHADE = '#0d0a12';
 /** iron on stone: links dragged, or shaken */
@@ -11,7 +12,7 @@ export function shade(f) { const m = new THREE.MeshBasicMaterial({ color: '#0302
 export class Prowler {
   constructor(g) {
     const f = g.figs.prison; this.g = g; this.fig = shade(new f.constructor(f.D)); this.rig = this.fig.rig; g.scene.add(this.fig.group); this.an = new Animator(BENT, { freq: 2.0, stride: .52, lean: 12 }); this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.show = false; this.k = 0; this.glow = 0; this.look = 0;
-    const eye = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;vec4 m=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);m.xy+=position.xy*(.22+.006*-m.z);m.z+=.16;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 v;uniform float k;void main(){vec2 p=v*vec2(1.,2.1-k*.5);float r=length(p);float a=smoothstep(.34,.26,r)*2.6+max(0.,1.-length(v))*.22;gl_FragColor=vec4(vec3(.80,.90,1.15)*a*k,1.);}' });
+    const eye = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;vec4 m=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);m.xy+=position.xy*(.22+.006*-m.z);m.z+=.16;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 v;uniform float k;void main(){vec2 p=v*vec2(1.,2.1-k*.5);float r=length(p);float a=smoothstep(.34,.26,r)*2.6+max(0.,1.-length(v))*.22;gl_FragColor=vec4(vec3(.80,.90,1.15)*a*k,1.);}' });
     this.eyes = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), eye); m.frustumCulled = false; m.renderOrder = 8; g.scene.add(m); return m; }); this.eye = eye; this.chains = [0, 1].map(() => { const c = new Chain(g.arena.scene, 15, COLD, .5); c.visible = false; return c; });
   }
   /** a: where on the stair he stands (or null: beside the hero, on his floor) */

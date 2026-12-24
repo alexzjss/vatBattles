@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, armF, skinPart } from '../kit/tailor.js';
 import { fringe } from '../kit/hair.js';
 import { veins } from './pupil.js';
@@ -21,5 +22,7 @@ export default () => {
       const w = (x, y) => { const k = smooth(1.58, 1.42, y); return { head: 1 - k, chest: k }; };
       for (const f of [0, 1]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q.map((x, i) => i % 3 === 1 || !f ? x : x * .96), 3)); g.setIndex(f ? I : I.map((_, i) => I[i - i % 3 + [0, 2, 1][i % 3]])); g.computeVertexNormals(); b.geo(g, w, f ? '#170c14' : hair, 3); } }
     fringe(b, hair, [[-40, 62, -.070, 1.668, .030, .030], [-16, 66, -.028, 1.690, .030, .040], [12, 66, .020, 1.664, .034, .044], [38, 62, .064, 1.682, .030, .032], [-70, 48, -.108, 1.59, .024, .020], [70, 48, .108, 1.58, .024, .020]]); });
+  // the other pupil: the house armband on the other arm, a waist belt, a ribbon end
+  { const D = dress(b, A); D.armband('#8a1a24', { side: 'R', at: .5, trim: '#c9a24a' }); D.belt('#17151c', { y: .99, h: .030, off: .046, metal: '#c9a24a' }); D.hang('ribbon', .10, { z: .13, len: .26, w: .05, color: '#8a1a24', y: .985 }); }
   return { id: 'pupilb', A, b, scale: .95, lift: .02, sho: sx + .01, weapon: 'baton', lod: 26000, face: { skin, blush: '#9a6a8a', lash: '#150e1a', brow: hair, sclera: '#d9c8dc', scleraShade: '#7a5a86', eye: { col: '#c04cff', dark: '#3a0a5a', light: '#f0c8ff' }, iris: .86, marks: veins }, cloth: [] };
 };

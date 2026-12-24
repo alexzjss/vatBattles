@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, clamp, T, avatar, ADULT, min, max, abs, rolled, skull, skinPart, hairFit, keepSide, near, HC, hk } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // Mamon: a black school-cut jacket with a hood of blood red, short sleeves, two bands on the wrist, marks on the face. From the right elbow down there is no arm, only a blade.
@@ -43,5 +44,7 @@ export default () => {
     g.save(); g.lineCap = g.lineJoin = 'round'; g.globalAlpha = 1; const c = ink, blade = (p, wd) => { const n = 18, L = [], Q = []; const at = t => { const [a, m, e] = p; return [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * t * (1 - t) * m[i] + t * t * e[i]); }; for (let i = 0; i <= n; i++) { const t = i / n, [x, y] = at(t), [x2, y2] = at(min(1, t + .02)), [x1, y1] = at(max(0, t - .02)), l = Math.hypot(x2 - x1, y2 - y1) || 1, h = wd * Math.pow(Math.sin(Math.PI * clamp(t * .85 + .10)), .8); L.push([x - (y2 - y1) / l * h, y + (x2 - x1) / l * h]); Q.unshift([x + (y2 - y1) / l * h, y - (x2 - x1) / l * h]); } g.fillStyle = c; g.beginPath(); [...L, ...Q].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); };
     for (const s of [1, -1]) { const X = x => 512 + s * x; blade([[X(16), 296], [X(78), 330], [X(34), 398]], 11); blade([[X(92), 300], [X(66), 352], [X(104), 402]], 9); blade([[X(262), 560], [X(306), 600], [X(286), 668]], 11); blade([[X(212), 662], [X(262), 690], [X(300), 744]], 10); blade([[X(300), 520], [X(340), 560], [X(344), 616]], 8); blade([[X(22), 618], [X(66), 598], [X(112), 634]], 9); blade([[X(44), 842], [X(62), 872], [X(48), 914]], 9); }
     g.fillStyle = c; g.beginPath(); g.moveTo(512, 328); g.lineTo(530, 366); g.lineTo(512, 420); g.lineTo(494, 366); g.closePath(); g.fill(); blade([[512, 846], [512, 880], [512, 930]], 10); g.restore(); };
+  // Mamon: a second wrist band and a red cord at the waist
+  { const D = dress(b, A); D.belt('#8a1018', { y: .985, h: .022, off: .048, metal: '#c9a24a' }); D.hang('cordA', -.12, { z: .12, len: .28, w: .04, color: '#8a1018', y: .975 }); D.bracer('#17151c', '#8a1018', { side: 'L', from: .60, to: .94, at: [.3, .7] }); }
   return { id: 'mamon', A, b, scale: 1.09, lift: .085, sho: sx + .01, inkBody: .6, legScale: 1.45, weapon: null, face: { skin, bold: 1, smirk: 1, blush: '#d79a78', shade: '#a8623f', lash: '#1a1015', brow: '#6d2229', eye: { col: '#e01c2c', dark: '#4a060e', light: '#ff8a80' }, iris: .62, marks } };
 };

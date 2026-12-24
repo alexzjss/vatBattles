@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, trousers, near, span } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // Royal Guard of the Castle of the Wind: white enamel armour edged in gold over deep blue, a closed helmet with a tall crest, a long blue cloak. A straight sword.
@@ -25,5 +26,7 @@ export default () => {
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .78; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .78; F[i * 3 + 2] *= .74; } }
   const cape = { name: 'cape', cols: 9, rows: 12, colorOut: blue, colorIn: dark, trim: gold, th: .009, grav: 8, drag: .982, wind: 1.1, stiff: 1.2, body: 1.1, bone: 'chest', pleat: 6, amp: .012, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .010, .36, Math.pow(v, .8)); return V(q * w, 1.450 - .032 * q * q * (1 - v) - 1.10 * v, -.140 + .070 * q * q * (1 - v) - .030 * smooth(0, .12, v) - .08 * v); } };
+  // Royal Guard: the castle's sunburst on the breast, gilt knee plates
+  { const D = dress(b, A); D.badge('#e0ac3c', '#2456a8', { x: 0, y: 1.30, r: .034, off: .070 }); D.knee('#eeeae8', '#d8a83c', { r: .062, fwd: .048 }); }
   return { id: 'royal', A, b, scale: 1.05, lift: .06, sho: sx + .01, weapon: 'sword', face: { skin: '#c99a7a', lash: '#101014', brow: '#101014', eye: { col: '#57c9ff', dark: '#135', light: '#bdf' }, iris: .8 }, cloth: [cape] };
 };

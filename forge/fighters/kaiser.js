@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, skinPart, armF, trousers, near, legA, HC } from '../kit/tailor.js';
 import { strandlock } from '../kit/hair.js';
 // Kaiser: lean, brown skin, a curly mohawk swept back over shaved sides with a zig-zag cut, red eyes, a pale stud. Loose black t-shirt with red bars, black jogging trousers with a white-to-red side stripe, high-tops. No logos, no letters.
@@ -33,5 +34,7 @@ export default () => {
     for (let i = 0; i < zz.length - 1; i++) { const [z0, y0] = zz[i], [z1, y1] = zz[i + 1], l = Math.hypot(z1 - z0, y1 - y0), x = -.1150; b.geo(new THREE.BoxGeometry(.004, .0085, l + .008), 'head', skin, 1, T(x, (y0 + y1) / 2, (z0 + z1) / 2, -Math.atan2(y1 - y0, z1 - z0))); }
     both(s => { b.geo(new THREE.CylinderGeometry(.0115, .0115, .010, 18), 'head', '#e8e6ee', 4, T(s * .112, 1.622, -.004, 0, 0, Math.PI / 2)); b.geo(new THREE.CylinderGeometry(.0050, .0050, .012, 12), 'head', '#8d8a96', 4, T(s * .113, 1.622, -.004, 0, 0, Math.PI / 2)); });
   });
+  // street fighter: red wraps, a chain, a sweat band high on the arm
+  { const D = dress(b, A); D.bracer('#c8202c', '#eeeae0', { from: .62, to: .96, at: [.9] }); D.pendant('#c8ccd8', '#c8ccd8', { shape: 'tag', y: 1.28, off: .022 }); D.armband('#17151c', { side: 'L', at: .5, trim: '#c8202c' }); }
   return { id: 'kaiser', A, b, scale: .985, lift: .06, sho: sx + .01, weapon: null, face: { skin, blush: '#9a4a3a', lash: '#140b0a', brow: '#1c0f0c', eye: { col: '#d8222a', dark: '#6a0a10', light: '#ff7a62', line: '#2a0406' }, iris: .78 }, cloth: [] };
 };

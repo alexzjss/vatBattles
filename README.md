@@ -56,6 +56,16 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Ultimate, Transform, Partner 1 e 2 | Supremo, transformação (Shinkai e Mikhail) e parceiros |
 | Lock, Pause | Travar mira e pausar |
 
+## Barras de vida
+
+Chefes têm a barra no topo, no estilo soulsborne: nome sobre ela e a postura por baixo. As fases não são contadas na tela. Inimigos comuns (os esquadrões e as criaturas do mundo aberto) têm uma barra pequena sobre a cabeça, e o topo fica só com o objetivo. Ver `src/ui/boss.css` e `src/ui/foes.js`; uma tarefa com `elite` usa a barra de chefe (o portão da Frontier).
+
+## Tom da interface
+
+- **Entrada do chefe:** a câmera se aproxima devagar, com o nome e, abaixo, o nome da batalha (`C.epithet` troca essa segunda linha).
+- **Fim da luta:** "Presa abatida", "Você morreu" ou "Você falhou" numa faixa escura, com um sino grave.
+- **Sem gritos de combate:** `hud.call` não escreve nada. O que é preciso saber para vencer uma luta usa `hud.hint` (uma linha pequena); o que falta para uma ação (aura, estamina, recarga, parceiro) brilha, com `hud.lack`.
+
 ## Modos
 
 | Menu | Modo | Heróis | Chefes |

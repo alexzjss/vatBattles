@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, WEAPONS, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, skull, trousers, near, rolled, pieceGeo } from '../kit/tailor.js';
 import { strandlock, shell } from '../kit/hair.js';
 // The Sorcerer (chapter 6.5): the camp's strategist. An old man under a tall crooked hat, a standing collar, a striped scarf, a long heavy winter cloak and a staff that ends in a hook.
@@ -69,5 +70,7 @@ export default () => {
   });
   const cape = { name: 'cape', cols: 11, rows: 13, colorOut: blue2, colorIn: lining, trim, th: .012, grav: 8, drag: .982, wind: 1.1, stiff: 1.1, body: 1.2, bone: 'chest', pleat: 3, amp: .014, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .02, .44, Math.pow(v, .8)); return V(q * w, 1.42 - .030 * q * q * (1 - v) - 1.22 * v + .06 * v * v * ((u * 4 % 1) > .5 ? 1 : 0), -.170 + .075 * q * q - .10 * v); } };
   const side = (name, a) => { const S = Math.sin(a * DEG), C = Math.cos(a * DEG); return { name, bone: 'chest', cols: 4, rows: 11, flat: 1, colorOut: blue2, colorIn: lining, grav: 7, wind: 1.0, body: 1.15, th: .008, legScale: 1.5, rest: (u, v) => { const k = (u - .5) * (.12 + .07 * v), r = .190 + .06 * Math.min(1, v * 4) + .07 * v; return V(S * r * 1.08 + C * k, 1.40 - 1.02 * v, C * r * .9 - S * k - .015); } }; };
+  // the strategist: scroll case at his back, herb pouches, a bronze seal
+  { const D = dress(b, A); D.roll('#5a3a24', '#a8803c', { y: 1.0, len: .28, r: .040, off: .15, tilt: .35 }); D.pouch('#6a4a2a', '#3a2616', { x: -.18, off: .11 }); D.pouch('#4a5a3a', '#2a361e', { x: -.11, w: .055, h: .07, y: .90, off: .12 }); D.badge('#a8803c', '#5a3a14', { x: .08, y: 1.30, r: .030, off: .085 }); }
   return { id: 'feiticeiro', A, b, scale: 1.0, lift: .02, sho: sx + .01, legScale: 1.6, weapon: 'staff', face: { skin: shade, blush: shade, lash: shade, brow: shade, sclera: shade, scleraShade: shade, inkCol: shade, eye: { col: shade, dark: shade, light: shade, line: shade }, iris: .5 }, cloth: [cape, side('sideL', 104), side('sideR', -104)] };
 };

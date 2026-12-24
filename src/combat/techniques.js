@@ -5,11 +5,11 @@ import { V, clamp, damp, lerp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
-import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
+import { CAP, ITEMS } from './gear.js'; import { formaStep, formaCam, formaStart } from './forma.js';
 const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
-  resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
+  resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.fig.u.uEye.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
   at(y) { return this.pos.clone().setY(y + this.alt); },
   toBoss() { const b = this.g.boss.pos; return V(b.x - this.pos.x, 0, b.z - this.pos.z).normalize(); },
@@ -62,7 +62,7 @@ export const Techniques = {
     }
     if (I.buffered('light')) {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }
-      const i = this.combo, r = this.H.rate * this.haste; this.combo = (i + 1) % 4; this.ci = i; this.set('attack', 'l' + (i + 1), { rate: r, hits: [this.H.hits[i]] }); this.cancelT = this.H.cancel[i] / r; this.comboT = this.cancelT + .42; g.audio.swing(i === 3); return true;
+      if (this.combo === 2 && this.delayAt && this.time >= this.delayAt && this.arts.delay) { this.startArt('delay'); return true; } const i = this.combo, r = this.H.rate * this.haste; /* a beat of patience before the third makes it another blow */ this.delayAt = this.cueAt = i === 1 ? this.time + this.H.cancel[1] / r + .18 : 0; this.combo = (i + 1) % 4; this.ci = i; this.set('attack', 'l' + (i + 1), { rate: r, hits: [this.H.hits[i]] }); this.cancelT = this.H.cancel[i] / r; this.comboT = this.cancelT + .42; g.audio.swing(i === 3); return true;
     }
     if (mod && (st === 'move' || !busy && st !== 'charge') && (this.energy < 100 || !this.zenReady)) { this.set('charge', 'charge'); this.g.audio.aura(); return true; }
     return false;
@@ -71,7 +71,7 @@ export const Techniques = {
   get comboLive() { return this.st === 'attack' && this.g.boss.st !== 'kneel' && this.g.input.buffered('heavy') && this.ci >= 1; },
 
   // ---- arts: every data-driven move ----
-  startArt(id, own) { const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
+  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); if (!A.ink) { this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); this.g.fx.dustRing(this.pos, 1.6); } lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } if (A.cena) this.g.filmar(A.cena); },
   /** a special of his own: an entry of arts.js */
   startSpecial(k) { const up = this.stored * SKILLS.absorve.store; this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
@@ -128,43 +128,21 @@ export const Techniques = {
   get formPal() { return FORMS[this.H.form]?.pal || this.pal; },
   /** the world holds its breath while he transforms: game.js steps nobody else */
   get transforming() { return this.st === 'awaken'; },
-  /** only those with a form of their own can transform (form, in fighter.json) */
+  /** only those with a form of their own can transform (form, in fighter.json). The scene itself: combat/forma.js */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('Ele não tem outra forma', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Aura cheia ou vida baixa', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.audio.ultimate(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.lack('#me .en'); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
+    if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.vel.set(0, 0, 0); this.face(9); g.input.flush(); g.hud.cine(true); formaStart(this); return true;
   },
-  /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */
-  awakenStep(dt, t) {
-    const g = this.g, f = g.fx, A = this.formPal, T = FORMA, c = this.chest(), gold = this.el === 'Lightning', I = g.input; this.vel.set(0, 0, 0);
-    if (!this.fired && t > T.look && t < T.burst - .2 && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { this.t = t = this.an.t = T.burst - .1; } I.press = {};
-    if (this.veil && t >= T.look) { this.veil.end(); this.veil = null; g.shake(.25); f.dustRing(this.pos, 2.4); f.ring(A.a, this.pos, .3, 4, .4, { w: .16 }); g.audio.boom(.5); }
-    if (t > T.look && !this.fired) { // it gathers: faster and faster
-      const k = (t - T.look) / (T.burst - T.look); g.shake(.015 + .05 * k); f.storm(A, .35 + .5 * k); if ((this.fs -= dt) <= 0) { this.fs = lerp(.13, .05, k); const q = rand(6.283), r = rand(1.6, 3.4), p = V(this.pos.x + Math.sin(q) * r, rand(.1, 2.4), this.pos.z + Math.cos(q) * r);
-        if (gold) { f.bolt(p, c, rand() < .3 ? '#ffffff' : A.a, .03 + .03 * k, .13, .5); if (rand() < .5) f.chunks(p.setY(0), 1, 3.5); if (rand() < k * .5) f.bolt(p.clone().setY(9), p.clone().setY(.05), A.a, .06, .16, .9); }
-        else { f.arc(A, this.pos.clone().setY(.3 + rand(1.7)), q, rand(-.25, .25), 1.1 + rand(.9), .34); f.add.emit({ p, v: c.clone().sub(p).multiplyScalar(2.2), life: .42, s: .07, c: A.a, pow: 1.8 }); }
-        lights.flash(c, A.a, 5 + 8 * k, .14, .8 + k); g.audio.noise(.09, .10 + .1 * k, 300 + 900 * k, 1400 + 1600 * k, { Q: 2 }); } }
-    if (!this.fired && t >= T.burst) {
-      this.fired = 1; this.awake = R.awake.time; this.tint(); const B = g.boss; f.burst(c, A, 2.4); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : A.a, this.pos, .4, 6 + i * 3, .45 + i * .12, { w: .2 }); f.crack(this.pos, 4.2, 6, A.a); f.chunks(this.pos, 30, 12); f.dustRing(this.pos, 5); f.storm(A, 1, 1.4); lights.flash(c, A.a, 26, 1, 2.2); g.audio.boom(1.2); g.audio.zap(.8); g.shake(.8); g.impact(1, A.a, c, 1); g.hud.stroke(FORMS[this.H.form].name, A);
-      if (gold) for (let i = 0; i < 7; i++) { const q = i * .9; f.bolt(this.pos.clone().setY(13).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone().add(V(Math.sin(q) * i * .35, .05, Math.cos(q) * i * .35)), i % 3 ? A.a : '#ffffff', .13, .4, 1.1); } else { f.tornado(A, this.pos, 2.9, 7, .5); for (let i = 0; i < 7; i++) f.arc(A, this.pos.clone().setY(.4 + i * .32), i * 1.3, rand(-.4, .4), 2 + i * .22, .5, i % 2 ? 1 : -1); }
-      if (this.pos.distanceTo(B.pos) < 5.5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 500);
-    }
-    if (t > T.held && this.fired === 1) { this.fired = 2; f.dustRing(this.pos, 1.8); f.ring(A.a, this.pos, .3, 3, .3, { w: .2 }); }
-    if (t > T.end) { g.hud.cine(false); this.toMove(); }
-  },
-  /** the lens stays on him: eyes, a slow turn round the gathering, then low and wide for the burst */
-  awakenCam() {
-    const t = this.t, T = FORMA, d = yawDir(this.yaw), s = V(d.z, 0, -d.x), h = this.rig.world('head'), p = this.pos;
-    if (t < T.look) { const k = t / T.look; return { pos: h.clone().addScaledVector(d, 1.02 - k * .22).addScaledVector(s, .34 - k * .22).add(V(0, .02, 0)), look: h.clone().add(V(0, .05, 0)), fov: 30, kp: 90 }; }
-    if (t < T.burst) { const k = (t - T.look) / (T.burst - T.look), a = -1 + k * 1.5, r = 2.9 - k * .9; return { pos: p.clone().addScaledVector(d, Math.cos(a) * r).addScaledVector(s, Math.sin(a) * r).setY(.55 + k * .45), look: p.clone().setY(1.02 + k * .2), fov: 44, kp: 60 }; }
-    const k = clamp((t - T.burst) / (T.end - T.burst)); return { pos: p.clone().addScaledVector(d, 1.7 + k * .5).addScaledVector(s, 3.2 + k * .5).setY(.42 + k * .4), look: p.clone().setY(1.4), fov: 54 - k * 8, kp: 60 };
-  },
+  awakenStep(dt, t) { formaStep(this, dt, t); },
+  awakenCam() { return formaCam(this); },
   // ---- stamina ----
   /** pays for a dodge or a rush. With too little left the button does nothing but say so. */
   tire(n) { n *= this.swift?.tire || 1; if (this.stamina < n) { this.g.hud.winded(); return false; } this.stamina -= n; this.rest = R.stamina.delay; return true; },
   recoverStamina(dt) { const S = R.stamina; if (this.st === 'dodge' || this.st === 'cdash') return; if (this.rest > 0) { this.rest -= dt; return; } this.stamina = Math.min(S.max, this.stamina + S.regen * dt * (this.swift?.regen || 1) * (this.st === 'move' && this.vel.lengthSq() < 1 || this.awake > 0 ? S.idle : 1)); },
   /** timers that run whatever he is doing */
   artTimers(dt) {
-    const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
+    const g = this.g; if (this.cueAt && this.time >= this.cueAt) { this.cueAt = 0; if (this.combo === 2 && this.comboT > 0 && this.arts.delay) g.fx.glint(this.tip(), '#ffffff', .8); } // now the third blow is another one
+    this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('A luz se apaga', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
     if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { const J = TUNE.jump; this.valt = Math.max(-J.cap, (this.valt || 0) - ((this.valt || 0) > 0 ? J.rise : J.fall) * dt); this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.touch(-this.valt); this.valt = 0; } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
