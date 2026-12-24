@@ -30,3 +30,13 @@ Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `ba
 2. Em `src/combat/gear.js`, crie o item `kind: 'outfit'` com `wear: '<nome>'` e ponha o id na lista dos heróis.
 
 Para olhar parado numa pose: `lab.html?items=shinkai:heavy:.5:30::plate`. Para testar a troca no jogo: `node tools/play.mjs tools/outfit.mjs`.
+
+## Na tela
+
+A tela de equipamento (`ui/equip.js`, a mesma no menu, antes da luta, na pausa e na fogueira) usa `ui/gearcards.js` e `ui/gear.css`: um quadro de espaços com cor e forma por tipo, e, ao abrir um espaço, uma grade com tudo o que cabe nele. A figura de cada traje é `fighters/<id>/gear/<item>.webp`. Para refazer, com `npm run dev` rodando:
+
+```bash
+node tools/outfit-art.mjs
+```
+
+Um traje novo precisa de uma linha em `FIT`, nesse script.
