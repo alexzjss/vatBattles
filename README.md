@@ -329,7 +329,7 @@ Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
 ### Appel-Kai (em construção)
 
-Capítulo 14, ainda fora da campanha (`foe: null`): por enquanto só existe a primeira parte, registrada em `MODES` como `appelkai` (`FOE=procession` no robô). Velmara, Ysolde e o brasão dos três arcos são inventados.
+Capítulo 14, ainda fora da campanha (`foe: null`): por enquanto existem as duas primeiras partes, registrada em `MODES` como `appelkai` (`FOE=procession` no robô). Velmara, Ysolde e o brasão dos três arcos são inventados.
 
 **O desfile.** A regente segue num carro aberto até a prefeitura e o herói a escolta; a barra Regent é a vida dela.
 
@@ -337,7 +337,16 @@ Capítulo 14, ainda fora da campanha (`foe: null`): por enquanto só existe a pr
 - **Possuídos:** homens de olhos negros saem da multidão e o carro para. São derrubados, não mortos. Quem vai até o carro é parado por qualquer golpe.
 - **O tiro negro:** na escada da prefeitura, segure a linha e acerte dois de três anéis, um botão para cada.
 
-Quem perde depois da metade da avenida pode recomeçar dali. O cenário é `src/world/kai.js` (a rua corre por baixo do carro), a batalha é `src/combat/parade.js` e os números estão em `TUNE.parade`.
+Quem perde depois da metade da avenida pode recomeçar dali.
+
+**Os telhados.** O atirador foge e o herói vai atrás; a barra Marksman diz a distância, e quem fica longe demais o perde.
+
+- **Vãos e muretas:** esquiva na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
+- **Tiros correndo:** o dourado se apara e o faz tropeçar; do vermelho se sai. Perto demais, ele some em fumaça negra e reaparece adiante.
+- **O terraço:** possuídos seguram a passagem enquanto ele atira da casa da frente.
+- **O grande salto:** um anel, esquiva, até o telhado da prefeitura, onde a parte 2 termina.
+
+Há um ponto de retorno depois do terraço. Os cenários são `src/world/kai.js` (a rua corre por baixo do carro) e `roofs.js`, as partes são `src/combat/parade.js` e `chase.js`, e os números estão em `TUNE.parade` e `TUNE.chase`.
 ## O Trickster (oponente secreto)
 
 No Duel há uma carta sem rosto, "???". Ela é revelada quando todos os capítulos da Campanha que têm adversário foram vencidos, e junto com ela o cenário dele, a pequena vila. Ele fica fora do Team Battle e do Boss Rush.

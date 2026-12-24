@@ -45,7 +45,7 @@ function stretch(k) {
   return mergeGeometries(g);
 }
 /** the town hall: steps, an arcade, a balcony and a clock. Its front is the plane z = 0, facing the car */
-function hall() {
+export function hall() {
   const g = [], bx = (...a) => g.push(box(...a)); bx(21, .2, 24, .7, -.13, 12, '#8d857a'); for (let j = 0; j < 20; j++) for (let i = 0; i < 16; i++) g.push(box(1.22, .02, 1.14, -9 + i * 1.29 + (j % 2) * .3, -.025, .6 + j * 1.2, ['#8f877c', '#989084', '#857d74', '#a0978a'][(i * 7 + j * 3) % 4])); bx(30, 10, 8, 1, 5, -5, '#e0cfa8'); bx(31, .6, 9, 1, 10.2, -5, PALE); bx(30, 1.1, 8.4, 1, .55, -5, DARK); for (let i = 0; i < 4; i++) bx(13 - i * .2, .22, .5, 0, .11 + i * .2, -i * .34, PALE);
   for (let i = -4; i <= 4; i++) { const x = i * 3; if (Math.abs(i) < 4) { g.push(arch(2.0, 2.6, .5, x, .9, -.9, 0, STONE, 0, .45)); bx(2, 3.4, .2, x, 2.6, -1.05, '#40313c', 2); } bx(.5, 3.2, .4, x + 1.5, 6.9, -.95, PALE); bx(1.3, 2.1, .12, x, 6.9, -1.0, GLASS, 2); bx(.08, 2.1, .14, x, 6.9, -.98, IVORY, 2); bx(1.7, .2, .4, x, 8.1, -.9, PALE); }
   bx(8, .3, 1.6, 0, 5.2, -.3, PALE); for (let i = 0; i < 17; i++) bx(.12, .8, .12, -3.8 + i * .475, 5.75, .42, STONE); bx(8, .14, .24, 0, 6.2, .42, PALE); for (const x of [-10.5, -4.5, 4.5, 10.5]) g.push(...banner(1.7, 4.6, x, 9.6, -.55));

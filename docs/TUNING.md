@@ -294,3 +294,18 @@ Em `walk`. A chegada de Kansas usa `kansas.pace` e `kansas.look`; o resto vale p
 | `threat`, `calm` | 3 / 7 | Tempo para parar quem chegou ao carro; intervalo entre essas investidas |
 | `crossfire` | 9,5 | Segundos entre tiros durante uma emboscada |
 | `ring`, `patience` | 0,95 / 9 | Cada anel do tiro negro; quanto ele segura o tiro |
+
+`chase`, a segunda parte (os telhados).
+
+| Valor | Padrão | Efeito |
+|---|---|---|
+| `pace` | 1,1 | Velocidade da corrida do herói |
+| `sprint`, `run`, `wait` | 9,4 / 6,2 / 3 | Velocidade do atirador com o herói perto (`near`), no meio e longe (`far`) |
+| `lost` | 46 | Metros em que ele é perdido |
+| `clear`, `blink` | 15 / 19 | Distância mínima para mirar; para onde a fumaça o leva |
+| `reach`, `leap` | 3,8 / 11 | Distância da beirada em que a esquiva salta; velocidade do salto |
+| `aim`, `red`, `blast` | 1,35 / 1,25 / 2,3 | Aviso do tiro dourado e do vermelho; raio do vermelho |
+| `bullet`, `burst`, `pit` | 14 / 18 / 14 | Dano da bala, da explosão e da queda |
+| `stun` | 1,6 | Segundos que a bala devolvida o para |
+| `terrace`, `crossfire` | 5 / 7 | Homens no terraço; segundos entre os tiros durante a briga |
+| `ring` | 1,0 | O anel do grande salto |

@@ -1,14 +1,12 @@
 // Appel-Kai, first part: the parade. The regent stands in an open car that creeps down the avenue, a marksman fires from the eaves, and men with black eyes come out of the crowd. Nobody here is killed: they are knocked out, and wake up.
 // Parade is a task like Square (see ritual.js for the names Game calls). The street runs under the car (world/kai.js). A shot is turned by standing on its mark and parrying as the ring closes. The numbers are in TUNE.parade.
-import { V, clamp, lerp, rand, smooth, turnTo } from '../core/math.js'; import { TUNE } from './tuning.js'; import { Squad } from './squad.js'; import { Citizen, LOOKS } from './folk.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips, guardClips } from '../anim/guardClips.js'; import { STANCES } from '../anim/playerClips.js'; import { lights } from '../vfx/vfx.js'; import { ROUTE, ROOF, CAR, HALL_Z } from '../world/kai.js';
+import { V, clamp, lerp, rand, smooth, turnTo } from '../core/math.js'; import { TUNE } from './tuning.js'; import { Squad } from './squad.js'; import { Citizen, LOOKS } from './folk.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips, guardClips } from '../anim/guardClips.js'; import { STANCES } from '../anim/playerClips.js'; import { rifle, tip, MOVES } from './marksman.js'; import { Chase } from './chase.js'; import { lights } from '../vfx/vfx.js'; import { ROUTE, ROOF, CAR, HALL_Z } from '../world/kai.js';
 const T = () => TUNE.parade, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff', SEAT = V(0, .72, 1.05), HIT = V(0, 1.85, 1.05);
 /** the cheering of the crowd and the wave of the regent, in the civilians' stance */
 const wave = clip(CS, [K(0, { R: [-.46, 1.62, .16], fR: 0, Rg: [0, 1, .2], hd: [-4, -10, 0] }), K(.35, { R: [-.30, 1.70, .18] }), K(.7, { R: [-.48, 1.60, .16], hd: [-4, 12, 0] }), K(1.05, { R: [-.30, 1.70, .18] }), K(1.4, { R: [-.46, 1.62, .16], hd: [-4, -10, 0] })], { loop: true, blend: .2 });
 const cheer = clip(CS, [K(0, { R: [-.34, 1.66, .12], L: [.34, 1.50, .14], fR: 0, fL: 0, h: [0, .92, 0] }), K(.3, { R: [-.40, 1.80, .10], L: [.40, 1.70, .12], h: [0, .95, 0] }), K(.6, { R: [-.34, 1.66, .12], L: [.34, 1.50, .14], h: [0, .91, 0] })], { loop: true, blend: .2 });
-/** the rifle at the shoulder (the hero's own aim, artClips.js) */
-const rifle = clip(STANCES.katana, [K(0, { arm: 1, two: 1, grip: .27, R: [-.19, 1.425, .23], L: [-.16, 1.385, .43], w: [0, 0, 1], e: [0, -1, 0], Rp: [-1.45, -.24, -.52], Lp: [.7, -.8, .1], h: [0, .84, -.02], hr: [2, -30, 0], s: [4, -22, 0], hd: [6, 0, -7], LF: [.13, 0, .24, 6, 0], RF: [-.19, 0, -.26, -50, 0] }), K(9, {})], { blend: .11 });
 export class Parade {
-  constructor(g, leg) { this.g = g; this.label = 'Regent'; this.from = leg?.from || 0; this.k = leg?.regent ?? 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.dist = this.from; this.halt = false; this.shots = []; this.queue = []; this.turned = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = V(); this.built = false; this.orb = [0, 0]; this.hurtT = 0; this.ambush = null; g.arena.setPhase(0, true); g.arena.drive(this.dist); }
+  constructor(g, leg) { this.g = g; this.label = 'Regent'; this.from = leg?.from || 0; this.k = leg?.regent ?? 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.dist = this.from; this.halt = false; this.shots = []; this.queue = []; this.turned = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = V(); this.built = false; this.orb = [0, 0]; this.hurtT = 0; this.ambush = null; g.arena.setPhase(0, true); g.arena.drive?.(this.dist); /* Game makes one before a later part takes its place */ }
   get foes() { return this.sq?.live || []; }
   /** no bar for the enemy while there is none */
   get solo() { return !this.sq?.live.length; }
@@ -144,7 +142,7 @@ export class Parade {
   /** the end: he runs for it */
   frame(dt) {
     const g = this.g, M = this.man; this.et += dt; this.drift.set(0, 0, 0); this.once('turn', 1.7, () => this.say('Marksman', 'Not... my hand. Get it out of my head!', 3.2), this.et);
-    if (this.et > 2.6) this.flee(this.et - 2.6);
+    if (this.et > 2.6) this.flee(this.et - 2.6); if (this.et > 6.9) g.hud.dark(true);
     this.once('she', 4.4, () => this.say('Regent Ysolde', 'He is running for the roofs. Do not kill him. Bring him back to himself.', 4), this.et);
     if (this.et > 7.6) g.hud.talk(); return this.et > 7.6;
   }
@@ -154,9 +152,8 @@ export class Parade {
     if (t < .5) M.pos.lerpVectors(A, B, t / .5); else if (t < 1.4) { const k = (t - .5) / .9; M.pos.lerpVectors(B, C, k); M.pos.y += Math.sin(k * Math.PI) * 2.6; this.once('leap', .5, () => g.audio.noise(.4, .3, 500, 1800, { Q: 1 }), t); } else M.pos.lerpVectors(C, D, clamp((t - 1.4) / 2.6));
     M.yaw = t < .5 ? Math.PI : t < 1.4 ? Math.atan2(C.x - B.x, C.z - B.z) : -Math.PI / 2; if (t > 1.4) this.once('land', 1.4, () => g.fx.dustRing(M.pos.clone(), 1.6), t); M.gone = t >= 4;
   }
-  card() { return { title: 'The regent lives', line: 'The marksman flees across the roofs of Velmara, and something black goes with him.', rank: 1, rows: [['Shots turned back', this.turned], ['Regent', `${Math.round(this.k * 100)}%`]] }; }
   get shame() { return Math.round((1 - this.k) * 30); }
-  next() { return null; }
+  next() { return { boss: 'procession', arena: 'roofs', task: Chase, retry: 'Try again from the rooftops' }; }
   /** behind the hero and above, looking down the avenue with the eaves in sight. The right stick swings it */
   cam(dt = this.g.rdt, cut = false) {
     const g = this.g, P = g.player, I = g.input, O = this.orb, free = Math.hypot(I.look.x, I.look.y) > .05; if (free) { O[0] = clamp(O[0] - I.look.x * 2.4 * dt, -1.1, 1.1); O[1] = clamp(O[1] + I.look.y * 1.4 * dt, -.5, .8); } else { O[0] *= Math.exp(-1.2 * dt); O[1] *= Math.exp(-1.2 * dt); }
@@ -176,7 +173,3 @@ export class Parade {
   }
   dispose() { this.quiet(); this.last?.line?.end(); this.last = null; this.g.cine = false; this.g.hud.cine(false); if (!this.built) return; this.sq.dispose(); for (const c of this.folk) c.fig.group.visible = false; this.regent.fig.group.visible = this.man.fig.group.visible = false; this.built = false; }
 }
-/** arms, gun and chest lean as one, down towards the street (as Kit.kitPose does for the hero) */
-function tip(P, q) { const c = Math.cos(q), n = Math.sin(q), Y = 1.22, rot = v => [v[0], v[1] * c + v[2] * n, v[2] * c - v[1] * n], arm = v => { const r = rot([v[0], v[1] - Y, v[2]]); return [r[0], r[1] + Y, r[2]]; }; return { ...P, w: rot(P.w), R: arm(P.R), L: arm(P.L), s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; }
-/** id, how far away it starts from, how often */
-const MOVES = [{ id: 'swing', from: 2.9, w: 3 }, { id: 'jab', from: 3.1, w: 2 }, { id: 'slam', from: 2.6, w: 1 }];
