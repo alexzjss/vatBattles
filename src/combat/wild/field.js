@@ -56,7 +56,7 @@ export class Field {
     const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('The flask is empty. Rest at a camp', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Nobody is hurt', '#d9cfc4');
     S.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
   }
-  extras() { return [{ label: 'Map', go: () => this.panel.open('map') }, { label: 'Pack and notes', go: () => this.panel.open('pack') }, { label: 'Begin again', go: () => this.panel.open('again') }]; }
+  extras() { return [{ label: 'Map', icon: 'map', go: () => this.panel.open('map') }, { label: 'Pack and notes', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Begin again', icon: 'restart', go: () => this.panel.open('again') }]; }
   // ---- the loop ----
   get staged() { return this.shotT > 0 || !!this.holdCam || !this.g.lock && !this.g.over && this.g.player.st !== 'aim' && this.g.player.st !== 'beam' && !this.g.duel.u; }
   tick(dt) {

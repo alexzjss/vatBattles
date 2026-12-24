@@ -2,7 +2,7 @@ import './style.css';
 import './status.css';
 import { LABELS } from '../core/input.js'; import { BINDS } from '../core/binds.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { RULES } from '../combat/arts.js';
 import { kbd, paintKbd } from './glyph.js';
-import { face, portrait, splash } from '../characters/roster.js'; import { ILL, SKILLS } from '../combat/skills.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js'; import { seals } from './seals.js'; const $ = s => document.querySelector(s);
+import { face, portrait, splash } from '../characters/roster.js'; import { ILL, SKILLS } from '../combat/skills.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js'; import { seals } from './seals.js'; import { mark } from './marks.js'; const $ = s => document.querySelector(s);
 const clamp01 = v => Math.max(0, Math.min(1, v));
 /** a bar's energy, 0 to 1 */
 const fill = (e, v) => { const k = (clamp01(v) * 100).toFixed(1) + '%'; if (e._v !== k) { e._v = k; e.style.width = k; } };
@@ -60,8 +60,13 @@ export class Hud {
   /** the name of a great move, painted across the screen in one stroke. It lives outside #hud: scenes hide everything else */
   stroke(name, pal) { let e = $('#stroke'); if (!e) { $('#ui').insertAdjacentHTML('beforeend', `<div id="stroke"><svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><path d="M6 128C120 66 260 70 420 74S760 40 992 52C984 74 990 86 996 98 900 104 930 116 986 124 860 132 720 150 560 158S240 176 96 190C130 172 90 168 34 172 70 158 40 146 6 128Z"/><path class="d" d="M60 200C300 178 640 170 940 146 700 186 380 204 60 200ZM120 62C340 42 620 44 900 26 640 58 360 60 120 62Z"/></svg><b></b></div>`); e = $('#stroke'); } e.children[1].textContent = name; e.children[1].style.fontSize = `min(${Math.min(8.4, 92 / Math.max(8, name.length)).toFixed(2)}vw,118px)`; e.style.setProperty('--c', pal.a); e.style.setProperty('--d', pal.b); this.re(e, 'go'); }
   cutin(id, name, small) { this.g.audio.cut(); const e = $('#cut'); splash(e.children[0], id); e.children[1].textContent = name; e.style.setProperty('--c', PAL[id].a); e.style.setProperty('--d', PAL[id].b); this.re(e, 'go' + (small ? ' sm' : '')); }
-  menu(el, items) { this.mi = 0; this.items = items; this.mel = $(el); const draw = () => { this.mel.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${i === this.mi ? 'f' : ''}">${it.label}${it.value ? `<span>${it.value()}</span>` : ''}</button>`).join(''); }; draw(); this.draw = draw; this.mel.onclick = e => { const b = e.target.closest('button'); if (!b) return; this.mi = +b.dataset.i; this.act(1, true); }; }
+  /** items: [{ label, icon, value, meter, change, go }]; html replaces the label, cls and style place the button. One with `change` is a setting, the others are medallions */
+  menu(el, items) {
+    this.mi = 0; this.items = items; this.mel = $(el); const draw = () => { this.mel.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it.cls || ''}${it.change ? ' set' : ''}${i === this.mi ? ' f' : ''}"${it.style ? ` style="${it.style}"` : ''}>${it.html ?? `${it.icon ? `<i>${mark(it.icon)}</i>` : ''}<b>${it.label}</b>`}${it.meter ? `<s style="--v:${it.meter()}"></s>` : ''}${it.value ? `<span>${it.value()}</span>` : ''}${it.change ? '<u class="prev">\u2039</u><u class="nxt">\u203a</u>' : ''}</button>`).join(''); }; draw(); this.draw = draw;
+    this.mel.onclick = e => { const b = e.target.closest('button'); if (!b) return; this.mi = +b.dataset.i; this.act(e.target.closest('.prev') ? -1 : 1, true); };
+  }
   act(d, ok) { const it = this.items?.[this.mi]; if (!it) return; if (it.change) { it.change(d); this.draw(); } else if (ok) it.go(); this.g.audio.ui(ok ? 1 : 0); }
-  nav(a) { if (!this.items) return; if (a === 'up' || a === 'down') { this.mi = (this.mi + (a === 'up' ? -1 : 1) + this.items.length) % this.items.length; this.draw(); this.g.audio.ui(0); } else if (a === 'left') this.act(-1); else if (a === 'right') this.act(1); else if (a === 'confirm') this.act(1, true); }
+  /** left and right change a setting, and walk along the medallions otherwise */
+  nav(a) { if (!this.items) return; const side = a === 'left' || a === 'right'; if (side && this.items[this.mi]?.change) this.act(a === 'left' ? -1 : 1); else if (side || a === 'up' || a === 'down') { this.mi = (this.mi + (a === 'up' || a === 'left' ? -1 : 1) + this.items.length) % this.items.length; this.draw(); this.g.audio.ui(0); } else if (a === 'confirm') this.act(1, true); }
   end(win, d) { $('#et').textContent = d.title; $('#es').textContent = d.line; $('#ed').innerHTML = d.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); }
 }
