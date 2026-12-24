@@ -5,6 +5,8 @@ Os três heróis (Shinkai, Thomas, Mikhail) podem trocar de roupa na tela de equ
 | Item (`gear.js`) | Arquivo | O que é |
 |---|---|---|
 | `traje` (padrão) | `fighters/<id>/model.glb` | a roupa de sempre, com `cloth.js` e `soft.js`, sem nenhuma mudança |
+| `original` | `fighters/<id>/gear/original.glb` | o Traje Original de cada um: haori com o kanji do vento (Mikhail), camisa branca sobre blusa preta (Shinkai), roupas reais pretas (Thomas) |
+| `akademia` | `fighters/<id>/gear/akademia.glb` | Uniforme da Akademia: roxo (Mikhail), dourado (Shinkai), metade de cada (Thomas) |
 | `armadura` | `fighters/<id>/gear/plate.glb` | placas góticas sem capacete, sobre gibão de armar e malha |
 | `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Mikhail de Papai Noel, Thomas de duende, Shinkai de suéter com galhada |
 | `vestes` | `fighters/<id>/gear/hunter.glb` | casaco longo, capa nos ombros, tricórnio e máscara, iguais para os três |
@@ -16,13 +18,17 @@ Cada `gear/*.glb` é um corpo inteiro nas mesmas 56 juntas. Ao carregar, `src/ch
 
 Um chapéu esconde o cabelo acima da aba: a receita devolve `extras.hat = [altura, inclinação]`, gravado no `.glb`, e `outfit.js` deixa de copiar o cabelo que fica acima dessa linha.
 
+## Tronco
+
+`src/characters/trunk.js` alarga a cintura e as costelas dos três (e estreita de leve o quadril) na hora em que as malhas são carregadas: modelo, tecido e todos os trajes. Os arquivos ficam como a forja os escreveu.
+
 ## Gerar
 
 ```bash
 npm run gear
 ```
 
-Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `base.mjs`, `plate.mjs`, `xmas.mjs`, `hunter.mjs` e `lib.mjs` (corpo do herói, pesos, sombra de contato e escrita do arquivo). O corpo é o mesmo que a forja usa para cortar as roupas (`forge/fighters/<id>.js`).
+Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `base.mjs`, `plate.mjs`, `xmas.mjs`, `hunter.mjs`, `original.mjs`, `akademia.mjs` (com as peças comuns em `tailoring.mjs`) e `lib.mjs` (corpo do herói, pesos, sombra de contato e escrita do arquivo). O corpo é o mesmo que a forja usa para cortar as roupas (`forge/fighters/<id>.js`).
 
 ## Criar outro equipamento
 
