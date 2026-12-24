@@ -124,3 +124,7 @@ Low quality turns off the near tufts, the flowers, the shafts and what drifts in
 - `brush()` (vfx.js): cortes em camadas (lavagem, cor, núcleo branco, borda de tinta), línguas na borda, cauda em fios e gotas.
 - Acerto (power.js `hitMark`): riscos de luz, brasas, onda de choque (`lens.shock`), pedras e poeira. `burst()` solta `blast()`, fogo que vira fumaça.
 - Golpe pesado chama `game.impact()` (quadro de impacto, no máximo um a cada 0,55 s; respeita a opção de flash).
+
+## Clima de cada cenário
+
+A regra: cada arena é marcada pela hora e pelo tempo que faz nela, mas o cenário nunca disputa atenção com os golpes e os poderes. Cada arena já acende a própria luz; por cima, `src/world/moods.js` define o quanto o cenário (só ele) perde cor, luz e brilho em `post.js`, e quanto brilho os lutadores têm ali. `padrao` vale para todas; `sombrio` (escuro, seco, sem brilho) está no pátio em ruínas. Um clima novo entra em `MOODS` e é ligado à arena em `OF`.

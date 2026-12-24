@@ -32,12 +32,12 @@ export class Post {
   constructor(renderer, w, h) {
     this.r = renderer; this.quad = new FullScreenQuad();
     this.fx = { chroma: 0, radial: 0, speed: 0, impact: 0, flash: 0, vign: 0, desat: 0, red: 0, glass: 0, dark: 0, tintK: 0, power: 0 }; this.mode = 0; this.reach = 8; this.tint = new THREE.Color(1, 1, 1); this.floor = new THREE.Vector4(); this.center = new THREE.Vector2(.5, .5); this.flashCol = new THREE.Color(1, 1, 1); this.bloomOn = true;
-    this.down = mk(`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float th;void main(){if(th>0.){vec3 o=vec3(0.);for(int i=0;i<4;i++){vec4 s=texture2D(t,vUv+px*(vec2(i&1,i>>1)*2.-1.));float m=max(s.r,max(s.g,s.b)),n=min(s.r,min(s.g,s.b));vec3 lit=min(s.rgb,vec3(12.))*smoothstep(th,th+.7,m);float en=(1.-clamp(s.a,0.,1.))*smoothstep(.12,.45,(m-n)/(m+.01)+step(1.25,m));vec3 e=s.rgb*min(1.,1.5/(m+.001))*smoothstep(.45,.95,m)*en;e=max(mix(vec3(dot(e,vec3(.333))),e,1.4),0.);o+=max(lit*(1.-.5*en),e);}gl_FragColor=vec4(o*.25,1.);return;}vec3 c=vec3(0.);c+=texture2D(t,vUv+px*vec2(-1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(-1,1)).rgb;c+=texture2D(t,vUv+px*vec2(1,1)).rgb;c*=.25;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0 } });
+    this.down = mk(`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float th,mBloom;void main(){if(th>0.){vec3 o=vec3(0.);for(int i=0;i<4;i++){vec4 s=texture2D(t,vUv+px*(vec2(i&1,i>>1)*2.-1.));float m=max(s.r,max(s.g,s.b)),n=min(s.r,min(s.g,s.b));vec3 lit=min(s.rgb,vec3(12.))*smoothstep(th,th+.7,m)*mix(1.,mBloom,clamp(1.-abs(s.a-1.),0.,1.));float en=(1.-clamp(s.a,0.,1.))*smoothstep(.12,.45,(m-n)/(m+.01)+step(1.25,m));vec3 e=s.rgb*min(1.,1.5/(m+.001))*smoothstep(.45,.95,m)*en;e=max(mix(vec3(dot(e,vec3(.333))),e,1.4),0.);o+=max(lit*(1.-.5*en),e);}gl_FragColor=vec4(o*.25,1.);return;}vec3 c=vec3(0.);c+=texture2D(t,vUv+px*vec2(-1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(1,-1)).rgb;c+=texture2D(t,vUv+px*vec2(-1,1)).rgb;c+=texture2D(t,vUv+px*vec2(1,1)).rgb;c*=.25;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, px: { value: new THREE.Vector2() }, mBloom: { value: 1 }, th: { value: 0 } });
     this.up = mk(`varying vec2 vUv;uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*4.;c+=(texture2D(t,vUv+px*vec2(-1,0)).rgb+texture2D(t,vUv+px*vec2(1,0)).rgb+texture2D(t,vUv+px*vec2(0,1)).rgb+texture2D(t,vUv+px*vec2(0,-1)).rgb)*2.;c+=texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+px*vec2(1,-1)).rgb+texture2D(t,vUv+px*vec2(-1,1)).rgb;gl_FragColor=vec4(texture2D(b,vUv).rgb+c/16.*k,1.);}`, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, k: { value: .85 } });
     this.comp = mk(/* glsl */`varying vec2 vUv;uniform sampler2D tC,tB;uniform highp sampler2D tD;uniform vec2 px;uniform float near,far,uTime,chroma,radial,speed,impact,flash,vign,desat,red,asp,edge;uniform vec2 ctr;uniform vec3 flashCol,uInk;
 ${NOISE}
 float iz(vec2 u){ float d=texture2D(tD,u).r; return (far-d*(far-near))/(near*far); } // 1/viewZ: linear across any plane
-uniform float sat,glow,contrast,dim,power,uPaint;
+uniform float sat,glow,contrast,dim,power,uPaint,mSat,mExpo;uniform vec3 mTint;
 // paint stays paint: brightness is compressed on the strongest channel only, so colours keep their hue instead of washing out like film
 vec3 tone(vec3 x){ x=max(x,0.); float m=max(x.r,max(x.g,x.b))+1e-5,k=m<.62?m:.62+.38*(1.-exp(-(m-.62)/.38)); return mix(x*(k/m),vec3(k),smoothstep(1.3,5.,m)*.85); }
 uniform float glass,dark,tintK,reach;uniform vec3 tint;uniform vec4 floor_;uniform int mode;
@@ -55,13 +55,16 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
   { vec3 g=texture2D(tB,u).rgb*.5*glow; float m=max(g.r,max(g.g,g.b)); c+=g/(1.+.55*m); } // a great light saturates instead of whiting out the screen
   if(speed>.01){ vec2 a=dv*vec2(asp,1.); float an=atan(a.y,a.x),r=length(a); float s=floor(uTime*24.); float n=vn(vec2(an*26.+s*7.,s))*vn(vec2(an*61.,s*3.)); float l=smoothstep(.40,.46,n)*smoothstep(.34+n*.25,.85,r); c=mix(c,vec3(1.6),l*speed*.8); }
   c+=vec3(.55,.95,1.5)*gl*min(1.,glass*1.6);
-  float hot=smoothstep(1.3,2.4,max(c.r,max(c.g,c.b))); c=tone(c*1.28); c=pow(c,vec3(1./2.2));
+  float hot=smoothstep(1.3,2.4,max(c.r,max(c.g,c.b))); float raw=max(c.r,max(c.g,c.b)),chr=(raw-min(c.r,min(c.g,c.b)))/(raw+.001); c=tone(c*1.28); c=pow(c,vec3(1./2.2));
   float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,sat*(1.-desat)); c=clamp((c-.46)*contrast+.46,0.,1.);
   // the backdrop is graded apart from the fighters: richer and a step darker, its shadows turned towards blue, so that they stand out of it
   if(uPaint>0.){ float al=texture2D(tC,u).a,sc=clamp(1.-abs(al-1.),0.,1.)*uPaint,fig=clamp(al-1.,0.,1.)*uPaint; float l=dot(c,vec3(.3,.59,.11));
     vec3 b=mix(vec3(l),c,1.10); b=(b-.55)*1.18+.47; b*=mix(vec3(.80,.90,1.18),vec3(1.03,1.0,.95),smoothstep(.25,.75,l)); c=mix(c,clamp(b,0.,1.),sc*(1.-hot));
     c=mix(c,c*vec3(.80,.90,1.10)+vec3(.035,.06,.12),farK*.75*(1.-hot));
     c=mix(c,clamp((mix(vec3(l),c,1.18)-.5)*1.10+.54,0.,1.),fig); }
+  // the stage's mood (world/moods.js), on the scenery alone: light that a blow adds over it is bright and coloured, and is let through
+  { float al=texture2D(tC,u).a,keep=max(smoothstep(.9,1.4,raw)*smoothstep(.2,.55,chr),smoothstep(3.,5.,raw)),w=clamp(1.-abs(al-1.),0.,1.)*(1.-keep);
+    vec3 d=mix(vec3(dot(c,vec3(.3,.59,.11))),c,mSat)*mExpo*mTint; d-=max(d-.66,0.)*.45*step(mExpo,.8); c=mix(c,d,w); }
   float vg=smoothstep(.35,1.05,length((u-.5)*vec2(asp*.75,1.))); c*=1.-vg*(.12+vign*.6); c=mix(c,vec3(.55,.02,.08)*(.4+L),vg*red);
   c*=mix(vec3(1.),mix(vec3(.30,.36,.54),vec3(1.),hot),dark); // the light is out: only what burns by itself is seen
   if(tintK>.01){ vec3 q=tint/max(.001,max(tint.r,max(tint.g,tint.b))); c=mix(c,c*(q*1.25+.12)+q*.04,tintK*.58); }
@@ -73,7 +76,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
     else { float a=step(.60+.14*vn(u*vec2(9.,60.)),L); m=mix(vec3(.015,.0,.03),mix(vec3(1.),flashCol,.12),1.-a); m=mix(mix(vec3(.02),flashCol,a),m,inv); }
     c=m; }
   c=mix(c,flashCol,flash); c+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,
-      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, uPaint: G.uPaint, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
+      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, uPaint: G.uPaint, mSat: { value: 1 }, mExpo: { value: 1 }, mTint: { value: new THREE.Vector3(1, 1, 1) }, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
     this.smooth = mk(SMOOTH, { t: { value: null }, px: { value: new THREE.Vector2() }, sharp: { value: 0 } }); this.aa = true; this.samples = 4; this.size(w, h);
   }
   size(w, h) {
@@ -81,6 +84,8 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
     this.mips = []; let a = w, b = h; for (let i = 0; i < 5; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); const o = { type: THREE.HalfFloatType, depthBuffer: false }; this.mips.push([new THREE.WebGLRenderTarget(a, b, o), new THREE.WebGLRenderTarget(a, b, o)]); }
   }
+  /** how the backdrop of this stage is to be shown (world/moods.js) */
+  mood(M) { const c = this.comp.uniforms; c.mSat.value = M.sat; c.mExpo.value = M.expo; c.mTint.value.fromArray(M.tint); this.down.uniforms.mBloom.value = M.bloom; }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.quad.render(this.r); }
   render(scene, cam, out = null) {
     const r = this.r; r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); let src = this.rt.texture, sw = this.w, sh = this.h;
