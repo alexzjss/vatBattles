@@ -151,3 +151,7 @@ Aliado de batalha: `task.guest` é o id de quem ocupa o botão do segundo parcei
 Modelo em `forge/fighters/kaiser.js`. Hoje só aparece no Cataclismo de The One; não é jogável. O estilo previsto para quando entrar em combate é **luta sem armas com fogo vermelho** (`moves: karate`, `element: Fire` em `fighter.json`; o elemento Fire ainda não tem efeito no código do jogador).
 
 Para usá-lo em outra batalha: ponha `'kaiser'` no `then` do registro, use a figura `g.figs.kaiser` com os clipes de `src/anim/kaiserClips.js` (`KS` é a postura) e acenda o poder com `Ember` (`src/characters/kaiser.js`): `on(fig)`, `step(dt)` a cada quadro e `off()`.
+
+## O Gigante Vermelho (capítulo `giant`, em construção)
+
+Pronta só a travessia: `src/world/redwaste.js` (céu, areia e coliseu), `src/world/roads/redway.js` (deserto, ponte que toca sozinha, colina do empalado), `src/combat/redroad.js` (a caminhada e o final dela) e `src/world/lance.js` (a Lança do Empalador do Abismo, para a luta reaproveitar). As entradas ficam em `src/combat/redgiant.js`. `foe` só entra em `src/campaign.js` com a batalha completa; até lá, `node tools/testpage.mjs <pasta>` monta uma página de teste com atalho.

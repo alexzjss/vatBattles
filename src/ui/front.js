@@ -12,6 +12,7 @@ export const MODES = {
   ritual: { name: 'Ritual of Ouroboros', text: 'Omega is calling something down on top of a tower in the sky. Beat him before the ritual ends.', art: 'shinkai', foe: 'ritual', team: 3, foes: ['ritual'] },
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
+  redgiant: { name: 'The Red Giant', text: 'A red world, a hill with somebody on a lance, and armour without a weak spot.', art: 'thomas', foe: 'redgiant', team: 3, foes: ['redgiant'] },
   kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
   beast: { name: 'The Beast of Kansas', text: 'A harbour full of people, and something the size of a building.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
   dragons: { name: 'Battle of the Dragons', text: 'Trent holds an old bridge in the snow. After it, the sky, and the ruins where he fell.', art: 'thomas', foe: 'trent', team: 3, foes: ['trent'] },
