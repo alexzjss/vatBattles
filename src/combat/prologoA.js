@@ -30,8 +30,9 @@ export class Walk extends Journey {
     const g = this.g, R = this.leg.road, A = g.arena; if (!this.friends) { young(g); this.path = A.track; this.friends = FRIENDS.map(id => friend(g, id)); if (R.golem) { const G_ = this.golem = g.figs.golem; g.scene.add(G_.group); G_.group.visible = true; G_.boss = null; const z = -6; G_.rig.pos.set(this.path.edge(z, 1, .5), 0, z); G_.rig.yaw = -1.9; } }
     super.step(dt); if (this.at !== undefined && this.fast) return; const P = g.player, z = this.path.of(P.pos);
     this.friends.forEach((f, i) => {
-      const back = .2 + i * .9, q = this.path.point(clamp(z + back, END, START + 3)); q.x += (i ? 1.45 : -1.45); if (!f.put) { f.put = 1; f.pos.copy(q); }
-      const d = V(q.x - f.pos.x, 0, q.z - f.pos.z), L = d.length(), v = L > .25 ? d.multiplyScalar(Math.min(4.2, L * 2.6) / L) : V(); f.vel = v; f.pos.addScaledVector(v, dt); const want = v.lengthSq() > .4 ? Math.atan2(v.x, v.z) : this.path.yaw(z); f.yaw += wrap(want - f.yaw) * Math.min(1, dt * 8);
+      const back = i ? .5 : -.9, q = this.path.point(clamp(z + back, END - 1, START + 3)); q.x += (i ? 1.5 : -1.5); if (!f.put) { f.put = 1; f.pos.copy(q); }
+      // they keep his pace, and close what is left of the distance
+      const d = V(q.x - f.pos.x, 0, q.z - f.pos.z), L = d.length(), v = V(P.vel.x, 0, P.vel.z).addScaledVector(d, 3).clampLength(0, 8); if (L > 6) f.pos.copy(q); if (L < .2 && v.lengthSq() < .5) v.set(0, 0, 0); f.vel = v; f.pos.addScaledVector(v, dt); const want = v.lengthSq() > .4 ? Math.atan2(v.x, v.z) : this.path.yaw(z); f.yaw += wrap(want - f.yaw) * Math.min(1, dt * 8);
     });
     if (R.bell !== undefined && !this.rung && z < R.bell) { this.rung = true; A.silence(true); g.audio.bell(); g.audio.tone(98, 96, 4, .28, 'sine', { a: .02, wet: .9 }); g.shake(.2); }
     const l = R.lines?.[this.said]; if (l && z < l[0] && !g.cine) { this.said++; A.voice(l[1], l[2]); this.hush_ = l[3] || 3.6; }
@@ -196,7 +197,7 @@ export class Night {
   resume(n) { if (n) { this.done.swap = 1; this.stage_ = false; if (this.ally) { this.ally.gone = true; this.ally.fig.group.visible = false; } } }
   // ---- the end ----
   won() {
-    const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.over = 'exit'; g.endT = 0; this.morph(false); this.fc.set(V(), V(), 0); this.chain = null; this.end = { t: 0 }; g.audio.music(-1);
+    const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.over = 'exit'; g.endT = 0; g.hud.cine(true); this.morph(false); this.fc.set(V(), V(), 0); this.chain = null; this.end = { t: 0 }; g.audio.music(-1);
   }
   shatter(dt) {
     const g = this.g, B = this.B, E = this.end; E.t += dt; const t = E.t, once = (k, at, fn) => this.once('e' + k, at, fn, t);
@@ -236,13 +237,13 @@ const lose = (title, ...tips) => [title, tips];
 const PLAIN = { battle: 1, part: 1, clips: {}, stance: NSB, style: STYLE.nsblade, opener: [[]], aura: [0, 0, 0], tune: {}, phases: [['', '']], attacks: {}, arena: 'arvore' };
 export const PROLOGO_A = {
   nightslasher: {
-    ...tune(creature({ name: 'Nightslasher', figure: undefined, clips: nightslasherClips, stance: NF, style: STYLE.nightslasher, attacks: {}, arena: 'dominoStreet', title: 'A floresta sob a cúpula', phases: [['Prólogo A', 'A floresta sob a cúpula']] }), [3000]), art: undefined, solo: 1, only: 'shinkai', task: Opening,
-    then: ['pro_shinkai14', 'ekklai', 'mizu', 'musashi', 'redcloak', 'golem', 'voidwolf', 'redfury', 'nsblade', 'nswolf'], legs: ['dominoStreet', 'ponte', 'trilhaCogumelos', 'subidaArvore', 'cogumelos', 'cachoeira', 'arvore'],
+    ...tune(creature({ name: 'Nightslasher', figure: undefined, clips: nightslasherClips, stance: NF, style: STYLE.nightslasher, attacks: {}, arena: 'domino', title: 'A floresta sob a cúpula', phases: [['Prólogo A', 'A floresta sob a cúpula']] }), [3000]), art: undefined, solo: 1, only: 'shinkai', task: Opening,
+    then: ['pro_shinkai14', 'ekklai', 'mizu', 'musashi', 'redcloak', 'golem', 'voidwolf', 'redfury', 'nsblade', 'nswolf'], legs: ['domino', 'dominoStreet', 'ponte', 'trilhaCogumelos', 'subidaArvore', 'cogumelos', 'cachoeira', 'arvore'],
   },
-  voidwolf: tune(creature({ name: 'Lobo do Void', title: 'Prólogo A', phases: [['Ele fareja vocês', 'Lobo do Void']], figure: PROLOGUE_BODIES.voidwolf, own: BODY, clips: stills({ orb: 2, rush: 1.7, sniff: 1.7 }), attacks: WOLF_ATTACKS, fallback: 'orb', special: 'orb', arena: 'cogumelos', art: undefined, eye: 1.3, wide: 1.4, aura: [0, .5, .25], task: Meet, lose: lose('O faro dele é melhor', 'As esferas se dividem em três e perseguem: apare uma a uma ou role para o lado.', 'A investida pode ser aparada.') }), [1700], { gap: [[.7, 1.2]] }),
-  redfury: tune(creature({ name: 'Red Fury', title: 'Prólogo A', phases: [['Ele fica invisível', 'Red Fury']], clips: { ...redfuryClips, stalk: redfuryClips.pounce }, stance: RFS, style: STYLE.redfury, blade: 1, attacks: FURY_ATTACKS, fallback: 'claws', special: 'stalk', arena: 'cachoeira', art: undefined, task: Meet, lose: lose('Ele veio por trás', 'Quando ele sumir, olhe o chão e esteja pronto para aparar pelas costas.', 'O planar pode ser aparado.') }), [2100], { gap: [[.6, 1.0]] }),
+  voidwolf: tune(creature({ name: 'Lobo do Void', title: 'Prólogo A', phases: [['Ele fareja vocês', 'Lobo do Void']], figure: PROLOGUE_BODIES.voidwolf, own: BODY, clips: stills({ orb: 2, rush: 1.7, sniff: 1.7 }), attacks: WOLF_ATTACKS, fallback: 'orb', special: 'orb', arena: 'cogumelos', art: undefined, eye: 1.3, wide: 1.4, aura: [0, .5, .25], task: Meet, lose: lose('O faro dele é melhor', 'As esferas se dividem em três e perseguem: apare uma a uma ou role para o lado.', 'A investida dele pode ser aparada.') }), [1700], { gap: [[.7, 1.2]] }),
+  redfury: tune(creature({ name: 'Red Fury', title: 'Prólogo A', phases: [['Ele fica invisível', 'Red Fury']], clips: { ...redfuryClips, stalk: redfuryClips.pounce }, stance: RFS, style: STYLE.redfury, blade: 1, attacks: FURY_ATTACKS, fallback: 'claws', special: 'stalk', arena: 'cachoeira', art: undefined, task: Meet, lose: lose('Ele veio por trás', 'Quando ele sumir, espere o ataque pelas costas.', 'O planar pode ser aparado.') }), [2100], { gap: [[.6, 1.0]] }),
   nsblade: tune(creature({ name: 'Nightslasher', clips: { ...nsbladeClips, wolf: still(1.9) }, own: { leave() { } }, stance: NSB, style: STYLE.nsblade, blade: 1, attacks: NIGHT_ATTACKS, fallback: 'twin', special: 'wolf', arena: 'arvore', art: undefined, task: Night, counter: ['twin', 'twin'], title: 'Nightslasher', phases: [['Guardião de artefatos amaldiçoados', 'Nightslasher'], ['Ekklai caiu', 'A árvore em chamas']], opener: [[], ['dash', 'wall']], aura: [.6, .05, .1], eye: 1.8,
-    lose: ['A árvore queima sobre você', ['Apare os dois cortes em sequência. O brilho dourado se apara, a corrente também.', 'O arremesso e a queda da parede não se aparam: esquive. A forma de lobo ataca duas vezes.']] }), [2300, 2700], { gap: [[.7, 1.1], [.45, .8]], rate: [1, 1.1] }),
+    lose: ['A árvore queima sobre você', ['Apare os dois cortes em sequência. A corrente também pode ser aparada.', 'O arremesso e a queda da parede não se aparam: esquive. A forma de lobo ataca duas vezes.']] }), [2300, 2700], { gap: [[.7, 1.1], [.45, .8]], rate: [1, 1.1] }),
   pro_shinkai14: { ...PLAIN, figure: () => youngShinkai() },
 };
 PROLOGO_A.golem = { ...PLAIN, figure: PROLOGUE_BODIES.golem };

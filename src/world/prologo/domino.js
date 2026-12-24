@@ -5,7 +5,7 @@ import { walk, along, deck, START, END } from '../walk.js'; import { box, bit, c
 import { Stage, LOOK, seaSky, motes, fish, greyer, floor } from './stage.js';
 
 const WALLS = ['#cfc3ad', '#b9c4c2', '#c7ab98', '#a9b7c4', '#d8cdb8'], ROOFS = ['#3f7a80', '#9a5f56', '#4b6690', '#6a5b86'], TRIM = '#e6ddc8', DARK = '#3c3a48', WOOD = '#6e5244', STONE = '#8f97a6', LIT = '#d9a85c', GLASS = '#2b3b52';
-const LOOKS = [LOOK([.82, .80, .80], [.30, .40, .58], [.14, .20, .36], [.6, 1.0, 1.15], [.10, .30, .40]), LOOK([.78, .78, .80], [.40, .40, .42], [.20, .20, .22], [1.0, 1.0, 1.05], [.22, .23, .25])];
+const LOOKS = [LOOK([.96, .88, .76], [.42, .40, .46], [.22, .20, .26], [1.0, .98, .92], [.20, .28, .34]), LOOK([.78, .78, .80], [.40, .40, .42], [.20, .20, .22], [1.0, 1.0, 1.05], [.22, .23, .25])];
 
 /** uma casa de w por d e h, a porta para +z. lit: as janelas acesas vão para esta lista */
 function house(g, lit, R, w, h, d) {
