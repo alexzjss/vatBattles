@@ -142,6 +142,13 @@ export const PROPS = {
     [gem([[.075, .030, .030, .009], [.30, .026, .026, .009], [.52, .036, .034, .009], [.78, .028, .028, .008], [.90, .018, .018, .006], [1.02, .001, .001, .001]]), '#16121c', 4], [gem([[.10, .004, .004, .0102], [.50, .005, .005, .0102], [.82, .002, .002, .0086]]), '#2dff88', 7],
     [cyl(.0155, .015, .20, 8), '#0d0b12', 0, T(0, -.045, 0)], [box(.028, .022, .150), '#8f7a3a', 4, T(0, .060, 0)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, .085, .7)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, -.085, -.7)], [new THREE.SphereGeometry(.022, 9, 7), '#8f7a3a', 4, T(0, -.165, 0, 0, 0, 0, [.8, 1.25, 1])], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(.016, -.162, .008)], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(-.016, -.162, .008)],
   ]) }),
+  // the dagger Azazel gave to Gadreel: short black steel with a serrated back and a seam of violet light, a guard of two horns and an amber eye at the cross
+  gadreelblade: () => ({ w: { y0: .12, y1: .54 }, hold: { lo: -.14, hi: .54, r: .016, handle: .016 }, geo: build([
+    [gem([[.070, .030, .028, .011], [.18, .046, .034, .012], [.27, .042, .058, .011], [.29, .044, .032, .011], [.38, .048, .040, .010], [.48, .030, .030, .007], [.56, -.006, .006, .001]]), '#19121f', 4],
+    [gem([[.085, .006, .006, .0132], [.30, .006, .006, .0122], [.46, .002, .002, .0090]]), '#b050ff', 7], [cyl(.0155, .0148, .165, 8), '#1c0c10', 0, T(0, -.030, 0)], ...[0, 1, 2].map(i => [new THREE.TorusGeometry(.0160, .0030, 5, 8), '#5a1a70', 0, T(0, -.085 + i * .044, 0, Math.PI / 2 + .35)]),
+    [box(.030, .028, .075), '#3a2a34', 4, T(0, .056, 0)], ...[-1, 1].map(s => [new THREE.ConeGeometry(.018, .095, 5), '#3a2a34', 4, T(0, .082, s * .068, s * .85)]),
+    [new THREE.SphereGeometry(.016, 10, 8), '#ffb020', 7, T(0, .057, 0, 0, 0, 0, [1.15, 1, 1])], [new THREE.OctahedronGeometry(.020), '#3a2a34', 4, T(0, -.125, 0)],
+  ]) }),
   /** empty hands */
   bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
   // Marreta: a long hickory haft, a block of forged iron banded at both faces

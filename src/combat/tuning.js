@@ -204,3 +204,6 @@ export function attrOf(points) {
 export const FAR = 28;
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};
+// Gadreel. One bar, as Omega's, and short pauses: he is fast. ray: the line of dark energy (width, seconds of warning, damage). spike: a knot of tentacles under the feet (radius, seconds of warning, damage). lash: the whip from the trees; posture and hurt: what parrying it costs him. snare: the ring that takes hold (tap: how much one press frees, drain: health per second, hold: seconds until it crushes).
+// cage: radius of the ring and of each knot, seconds of warning, the middle one and how much later it comes. wild: seconds between two lashes of the forest by itself, in the second and third phases.
+TUNE.gadreel = { hp: 8400, winAt: .03, steps: [.70, .38], postureDecay: 2.2, strikePosture: .46, rate: [1.04, 1.12, 1.2], gap: [[.4, .7], [.26, .5], [.14, .36]], brokenFor: 3.6, tell: .40, rift: { r: 1.4, delay: .7, dmg: 14 }, ray: { w: 1.4, delay: .8, dmg: 15 }, spike: { r: 1.3, delay: .72, dmg: 13 }, lash: { delay: 1.25, dmg: 14, posture: 22, hurt: 70 }, snare: { delay: 1.1, drain: 4, tap: .14, hold: 2.6, dmg: 12 }, cage: { ring: 2.4, r: .95, core: 1.5, delay: .95, after: .55 }, wild: [[7, 10], [4.5, 7]], heal: { n: 3, at: 8.5, hp: 3, rate: 45, hurt: 120, dry: 18 } };
