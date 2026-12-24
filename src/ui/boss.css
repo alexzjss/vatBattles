@@ -1,0 +1,43 @@
+/* the boss's health, soulsborne style: along the foot of the screen, his name over it. A common enemy has no bar here: it wears its own over its head (foes.js) */
+@font-face{font-family:'EB Garamond';font-style:normal;font-display:swap;font-weight:500;src:url('@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2') format('woff2')}
+/* left and right leave room for the hero's dial in the corner; on a wide screen the bar sits in the middle */
+#boss{top:auto;bottom:4.6vh;left:max(3vw,calc(50% - 460px));right:max(330px,calc(50% - 460px));width:auto;transform:none}
+#boss .nm{justify-content:space-between;align-items:flex-end;margin:0 0 6px 6px}
+#boss .nm b{font:500 28px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#ece4d6;text-shadow:0 1px 2px #000,0 0 8px #000}
+#goal{font:500 18px/1 'EB Garamond',Georgia,serif;color:#d8cdb8;text-shadow:0 1px 3px #000}
+#boss .b{transform:none}
+#boss .b.hp{height:12px;overflow:visible;background:rgba(8,6,7,.72);box-shadow:0 0 0 1px #000,0 0 0 2px #8d7c62,0 3px 10px rgba(0,0,0,.6)}
+#boss .b.hp:before,#boss .b.hp:after{content:'';position:absolute;top:-5px;bottom:-5px;width:3px;background:linear-gradient(#d9c9a4,#6e5f45);box-shadow:0 0 0 1px #000;z-index:1}
+#boss .b.hp:before{left:-4px}#boss .b.hp:after{right:-4px}
+#boss .hp i{background:linear-gradient(#b3231c,#7d100d 45%,#4e0807)}
+#boss .hp u{background:#c9a15a}
+#boss .po{height:4px;margin-top:5px;width:62%;background:rgba(8,6,7,.55);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
+#boss .po i{background:linear-gradient(90deg,#c2521c,#f2c15c 50%,#c2521c)}#boss.crit .po i{background:#fff}
+/* one red light for each life he still has */
+#pips{position:absolute;bottom:100%;left:2px;gap:4px;margin-bottom:4px}
+#pips i{width:22px;height:22px;transform:none;border-radius:50%;box-shadow:none;background:radial-gradient(circle,#ffe9c0 0 10%,#ff5326 24%,#b80f08 46%,rgba(140,0,0,.35) 60%,rgba(120,0,0,0) 72%)}
+#pips i.x{background:radial-gradient(circle,rgba(10,6,8,.8) 0 34%,rgba(141,124,98,.8) 36% 44%,rgba(0,0,0,0) 50%)}
+/* scenes: the bar goes, what is being asked of the player stays */
+#boss .nm,#boss>.b{transition:opacity .3s}#hud.cine #boss .nm,#hud.cine #boss>.b{opacity:0}
+/* a squad: no bar for whoever is in front, only the line that says what the fight is about, at the top */
+#boss.mob{top:2.4vh;bottom:auto;left:50%;right:auto;width:min(460px,60vw);transform:translateX(-50%)}
+#boss.mob .nm{justify-content:center;margin:0}#boss.mob .nm b{font-size:21px}#boss.mob>.b,#boss.mob #pips,#boss.mob #goal{display:none}
+#boss.mob.bare .nm{display:none}
+#grab{top:16vh;bottom:auto}
+/* the bars over the heads */
+#foes{position:absolute;inset:0;overflow:hidden}
+#foes>div{position:absolute;left:0;top:0;width:76px;margin:-8px 0 0 -38px;will-change:transform}
+#foes>div[hidden]{display:none}
+#foes .f{position:relative;height:5px;background:rgba(8,6,7,.75);box-shadow:0 0 0 1px #000,0 0 0 2px rgba(141,124,98,.55)}
+#foes .f i,#foes .f u{position:absolute;inset:0;transform-origin:0 50%;text-decoration:none}
+#foes .f u{background:#c9a15a}#foes .f i{background:linear-gradient(#b3231c,#6b0c0a)}
+#foes>div.aim{width:96px;margin-left:-48px}#foes>div.aim .f{height:6px;box-shadow:0 0 0 1px #000,0 0 0 2px #e6d6ae}
+#foes>div.great{width:150px;margin-left:-75px}
+#foes b{display:none;font:500 15px/1.2 'EB Garamond',Georgia,serif;text-align:center;white-space:nowrap;color:#ece4d6;text-shadow:0 1px 2px #000,0 0 6px #000}#foes>div.great b{display:block}
+/* a shield still on its arm */
+#foes>div.shield .f:before{content:'';position:absolute;left:0;right:0;top:-5px;height:2px;background:#6fa8e8;box-shadow:0 0 0 1px #000}
+#hud.cine #foes{opacity:0}
+@media(max-width:700px),(max-height:500px){#boss{right:max(240px,calc(50% - 460px))}#boss .nm b{font-size:20px}#goal{font-size:14px}#pips i{width:16px;height:16px}#boss .b.hp{height:9px}}
+/* on a touch screen the thumbs have the foot of the screen: the bar stays at the top */
+body.touch #boss{top:30px;bottom:auto;left:50%;right:auto;width:min(520px,36vw);transform:translateX(-50%)}body.touch #boss .nm b{font-size:20px}
+@media(orientation:portrait){body.touch #boss{top:104px;width:80vw}}
