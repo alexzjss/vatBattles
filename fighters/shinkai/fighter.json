@@ -7,7 +7,7 @@
   "passive": "Perfect parries call down a bolt",
   "skill": "Thunder Step",
   "form": "dourada",
-  "attr": { "strength": 2, "vigor": 2, "agility": 5, "range": 3, "control": 3 },
+  "attr": { "strength": 3, "vigor": 3, "agility": 5, "range": 3, "control": 3 },
   "palette": {
     "a": "#7fc4ff",
     "b": "#2f6bff",
