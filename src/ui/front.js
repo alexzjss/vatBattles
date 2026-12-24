@@ -65,7 +65,7 @@ export class Front {
   go(at) {
     const back = this.at; this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = [...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'The Ending', 'Watch the end of the story again']] : []), ...MENU.slice(4)].map(([k, n, t]) => `<button data-go="${k}" class="${t ? '' : 'minor'}"><i>${mark(k)}</i><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`).join('');
-    if (at === 'story') this.drawStory(); if (at === 'stage') this.drawStages();
+    if (at === 'story') { this.drawStory(); const won = cleared(), c = CHAPTERS.find((c, i) => open(i) && !won.includes(c.id)); if (c) this.g.foresee([c.foe]); } if (at === 'stage') this.drawStages();
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
     this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('.next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }

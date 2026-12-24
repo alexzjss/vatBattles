@@ -34,7 +34,7 @@ export const Techniques = {
     if (st === 'glide') { if (this.fly.t > .3 && (I.buffered('jump') || I.buffered('dodge', .1) && I.device === 'kb')) { I.consume('jump'); I.consume('dodge'); this.glideEnd(false); return true; } return false; }
     for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
-    const spent = (st === 'heavy' && this.fired >= 1) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
+    const spent = (st === 'heavy' && this.fired >= 1 && !this.whiffed) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
     const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06, cast: 1, passo: t < SKILLS[this.step_]?.next }[st];
     // defence cuts offence at almost any time: that is what keeps it responsive. After a heavy blow it costs a little aura.
     const defOk = !busy || st === 'attack' || (st === 'heavy' && t < .3) || (st === 'parry' && t > .12) || (st === 'dodge' && this.el === 'Wind' && this.airSteps < 2 && t > .2) || (st === 'art' && !A.special && t < A.hits[0]?.t * .55);
