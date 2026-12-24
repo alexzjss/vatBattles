@@ -77,7 +77,7 @@ export const THEMES = {
 };
 THEMES.cell = theme([92, 108, 108], [45, 45, 44, 45, 43, 43, 44, 45], [3, 3, 3, 3, 3, 4, 3, 3], { drums: 'heart', tune: 'lull', lead: 'box' }); /* battle 18: a lullaby that starts to run */
 THEMES.sick_shinkai = THEMES.sick_thomas = THEMES.sick_mikhail = theme([128, 140, 140], [45, 45, 44, 45, 43, 43, 44, 45], [3, 3, 3, 3, 3, 4, 3, 3], { drums: 'tribal', tune: 'lull', lead: 'flute' });
-THEMES.headmaster = THEMES.azazel; THEMES.engine = THEMES.cronos;
+THEMES.mamonfury = THEMES.mamon; THEMES.blackring = THEMES.shade; THEMES.headmaster = THEMES.azazel; THEMES.engine = THEMES.cronos;
 const of = id => THEMES[id] || BASE;
 export const bpm = (l, id) => l < 1 || l > 3 ? 72 : of(id).bpm[l - 1];
 

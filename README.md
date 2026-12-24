@@ -74,6 +74,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
 | Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão, e depois o aliado que desce doente (batalha 18) |
 | Campaign | The Red Giant | até 3 | Deserto, ponte e colina; o Gigante Vermelho no coliseu, e a lança em chamas atirada no rosto |
+| Campaign | The Dark Enemy | até 3 | Mamon no cume e na floresta em chamas, com Azrael como aliado; no alto da Torre Negra, o Inimigo Sombrio, a Forma Dourada do Shinkai e o encerramento do jogo |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -118,6 +119,8 @@ Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última 
 | The Guardian | Every Chain at Once | Uma onda de cada poste, depois os dois punhos |
 | Cronos, em Hades | No Distance | Apare os punhos dourados, saia do chão vermelho |
 | Mamon | With Both Hands | Fique entre as linhas; apare o corte final |
+| Mamon, no cume | Burn With Me | Saia do chão vermelho, atravesse a parede de fogo esquivando e apare o fim |
+| Dark Enemy | Always Behind You | Apare os cortes pelas costas e saia do círculo |
 
 ### Recomeçar da fase
 

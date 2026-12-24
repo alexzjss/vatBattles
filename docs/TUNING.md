@@ -188,6 +188,37 @@ Em `TUNE.azazel.bell`: `n` e `at` são quantos sinos descem e a que distância d
 
 `TUNE.omega.mirror`: `n` espelhos a `at` metros do centro; quebrar o verdadeiro causa `dmg` e `posture`. Está em `src/combat/mirrors.js`. Espelhos e sinos usam `src/combat/things.js`, a lista de coisas da sala que podem ser golpeadas.
 
+## Mamon no Reino das Trevas (Batalha 22)
+
+Em `TUNE.mamonfury`; a lógica está em `src/combat/gloam.js` e os dois cenários em `src/world/gloam.js`. Os golpes e o dano de cada corte ficam em `FURY_ATTACKS`.
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `steps` | 8800; 0,66 e 0,34 | Vida; no primeiro ponto as raízes levam todos para a floresta, no segundo ela pega fogo |
+| `roots` | raio 1,25, aviso 0,72 s, dano 15 | Fila de raízes que corre até o herói |
+| `snare` | aviso 0,85 s, `tap` 0,15, `slip` 0,22, `hold` 2,6 s, `crush` 16 | Raiz que agarra: quanto cada aperto solta, quanto se perde por segundo, prazo e dano se não soltar |
+| `pyre` | raio 2,1, aviso 0,9 s, dano 14 | Fogo que cai no especial |
+| `fire` | `near` 1,1 m, a cada 0,7 s, dano 5 | Queimadura na borda do anel de fogo |
+
+Em `TUNE.azrael` (o aliado; `src/combat/angel.js`, que também tem a cena da morte):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `at` | 0,52 | Fração da vida do Mamon em que ele entra |
+| `every`, `dmg`, `posture` | 3,2 a 4,6 s, 70, 5 | Os raios que ele solta sozinho |
+| `first`, `cool`, `big`, `bigPosture` | 6 s, 16 s, 300, 30 | O raio forte do segundo botão de parceiro |
+| `spare` | 0,06 | Ele nunca leva o Mamon abaixo desta fração: o golpe final é do herói |
+| `free`, `keep` | 12 s, 5,5 m | Intervalo para queimar as raízes do herói e distância que guarda do Mamon |
+
+Em `TUNE.blackring` (o Inimigo Sombrio; `src/combat/blackring.js`, e a finalização com o encerramento em `src/combat/finale.js`):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `hp`, `steps` | 9400; 0,68 e 0,36 | Vida e mudanças de fase |
+| `beam` | largura 1,3, aviso 0,85 s, dano 16 | A linha vermelha da caixa do peito |
+| `stab` | 14 | Dano de cada golpe pelas costas no escuro |
+| `credits` | 30 s | Quanto a lista final leva para passar (qualquer botão de ataque ou esquiva pula) |
+
 ## A Besta de Kansas
 
 Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis e a queda da cidade estão em `src/combat/suffering.js`; a escalada e o fim, em `src/combat/spine.js`; os prédios que desabam, em `src/world/wreck.js`.
