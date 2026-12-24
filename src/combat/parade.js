@@ -112,7 +112,7 @@ export class Parade {
     } else if (L.ph === 'hold') {
       const hand = P.rig.world('haR'), mid = m.clone().lerp(hand, .93 - .03 * L.i); L.line.set(m, mid, .12 + .03 * Math.sin(L.t * 30), 1); if (Math.random() < dt * 50) f.sparks(mid, Math.random() < .5 ? DARK : P.pal.a, 3, 10); if (Math.random() < dt * 14) f.bolt(mid, mid.clone().add(V(rand(-1.6, 1.6), rand(-.8, 1.8), rand(-1.6, 1.6))), P.pal.a, .05, .18, .6); P.shakeT = .1; g.shake(.02);
       const b = this.beat; if (!b) return; if (b.gap > 0) { b.gap -= dt; if (b.gap <= 0) g.input.flush(); return; } b.t += dt; const hit = ['light', 'heavy', 'parry', 'dodge'].find(a => g.input.buffered(a, .1)); if (hit) g.input.consume(hit); const ok = hit === b.key && b.t > b.max * .55;
-      if (!hit && b.t < b.max + .16) return;
+      if (!hit && b.t < b.max + .16) return; g.hud.ink.hit(ok);
       if (ok) { L.good++; f.bolt(V(mid.x, 14, mid.z), mid, P.pal.a, .18, .3, 1.2); f.star(mid, P.pal.hot, 2.6, .16, 3); lights.flash(mid, P.pal.a, 14, .35, 1.8); g.audio.parry(1); g.audio.zap(.8); g.hitstop(.08); g.shake(.35); } else { g.audio.guard(); g.shake(.2); g.hud.call('Ele atravessa', '#c8a0ff', 1); }
       L.i++; if (L.i < 3) this.ask(); else this.verdict(m);
     }

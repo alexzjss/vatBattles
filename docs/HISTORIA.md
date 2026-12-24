@@ -33,6 +33,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Nightslasher: duas fases; Ekklai é aliado na primeira e a morte dele vira a segunda. Lobo do Void e Red Fury são encontros do caminho.
 - Ekklai: franja preta, roupa civil. Dominik: detalhes roxos e faíscas. Ser de manto: capuz vermelho, sem rosto, contorno e rastro azuis, menos de dois segundos.
 - Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
+- Capítulo pronto: nada acontece com Mizu na árvore; o ser de manto aparece depois da vitória; o Lobo do Void tem a investida além das esferas; o que vem depois da luta fica em texto.
 - As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
 
 ## Finais refeitos: decisões
@@ -49,7 +50,15 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Prólogo A: abre com a estrela vista pelos três ao som do sino, depois Domino City. Amaterasu fica para depois. Sem luz azulada nas ruas.
 - 1.3 e 1.4 ficam no norte da Nação da Natureza (N-25 e N-26).
 
-- 6.5, depois da primeira entrega: o acampamento é destruído antes do sacrifício; a fala do Feiticeiro ("Para dentro. A fenda não passa por aqui.") fica; o Shinkai não pode ser usado no capítulo (a dupla é Mikhail e Thomas); o Kaiser ferido aparece no começo da visão.
+- 6.5, depois da primeira entrega: o acampamento é destruído antes do sacrifício; o Feiticeiro não tem fala (a que havia saiu a pedido do mestre); o Shinkai não pode ser usado no capítulo (a dupla é Mikhail e Thomas); o Kaiser ferido aparece no começo da visão.
+
+- 6.4, depois da primeira entrega: as falas do Kaiser ficam (a bíblia não tem originais); no portal ele ergue um braço com o punho fechado, em homenagem, e entra no portal (no lugar do clarão de fogo); a cruz da Alice fica.
+
+- 6.5: o Shinkai também não pode ser usado no modo avulso "A brecha do eclipse".
+
+- Ato I (1.2 a 1.5): Rei Yamanaka é mulher, sem máscara (Rainha Yamanaka); Kamui é o de casaco azul e branco e Kei o de capuz; a filha da Yae é outra pessoa que não a Alice Maquiavel e se chama Ayame; o chefe do 1.5 é o Mikhail possuído, sem matar.
+
+- Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos
 
@@ -75,7 +84,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 | Código | id | Usa |
 |---|---|---|
-| A, B, C | `pro-shinkai`, `pro-mikhail`, `pro-thomas` | em produção |
+| A | `pro-shinkai` | `nightslasher` (o capítulo inteiro: `combat/prologoA.js`) |
+| B, C | `pro-mikhail`, `pro-thomas` | em produção |
 | 1.1 | `door` | `omega` |
 | 1.2 a 1.5 | `norte`, `sol`, `vale`, `pecado` | em produção |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |

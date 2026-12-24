@@ -294,5 +294,41 @@ export const PROPS = {
       flame([[-.020, -.030], [-.040, -.008], [-.038, .020]], .0028), flame([[.030, .030], [.008, .040], [-.014, .036]], .0028),
     ]) };
   },
+  // ---- the Lance of Creation (chapter 1.5), Thomas's: born of a phoenix, two forms. The serpent and the motes are vfx/ato1Fx.js (LanceAura). Not yet in gear.js
+  // Ra: a dark red haft, a collar of feathers of gold, a long blade of gold with a burning heart, two ribbons, an amber point at the foot
+  lancara: () => { const G = '#e0a838', D = '#9a5a1c', R = '#6a1612', H = '#ff5a14', Y = '#ffd870', I = '#f4ead0';
+    const leaf = (y, a, len, out, col) => [plate([[0, 0], [out * .55, len * .22], [out, len * .62], [out * .86, len], [out * .62, len * .66], [out * .24, len * .42], [0, len * .30]], .0042, .003), col, 4, T(0, y, 0, 0, a)];
+    const ribbon = (col, side, drop, k) => [plate([[0, 0], [.035 * k, -.10], [.085 * k, -drop * .42], [.070 * k, -drop * .72], [.120 * k, -drop], [.038 * k, -drop * .80], [.040 * k, -drop * .48], [.006 * k, -.14], [-.008 * k, -.02]], .0014, .001), col, 0, T(0, 1.02, side * .012, 0, side < 0 ? Math.PI : 0)];
+    return { w: { y0: 1.10, y1: 1.82 }, hold: { lo: -.66, hi: 1.60, r: .016, handle: .0155 }, geo: build([
+      [cyl(.0150, .0165, 1.66, 10), R, 0, T(0, .24, 0)], ...[-.42, -.02, .72].map(y => [new THREE.TorusGeometry(.0170, .0035, 5, 10), G, 4, T(0, y, 0, Math.PI / 2)]),
+      // the foot: a spindle of amber in a setting of gold
+      [gem([[-.80, .001, .001, .001], [-.70, .030, .030, .020], [-.64, .016, .016, .012], [-.60, .034, .034, .022], [-.55, .018, .018, .016]]), '#d8641a', 4], [gem([[-.77, .001, .001, .001], [-.69, .006, .006, .0215], [-.60, .007, .007, .0232], [-.57, .002, .002, .017]]), Y, 7], [cyl(.024, .019, .045, 10), G, 4, T(0, -.565, 0)],
+      // the wrapping and the ribbons under the collar
+      ...[0, 1, 2].map(i => [new THREE.TorusGeometry(.0185, .0050, 5, 12), Y, 0, T(0, 1.02 + i * .022, 0, Math.PI / 2 + .12)]), ribbon('#e8b04a', 1, .62, 1), ribbon(I, -1, .48, .9), ribbon('#c8881c', -1, .34, .6),
+      // the collar: three crowns of feathers
+      [lathe([[.020, 1.07], [.038, 1.11], [.026, 1.17], [.042, 1.24], [.022, 1.31]], 10), D, 4],
+      ...[0, 1, 2, 3, 4, 5].map(i => leaf(1.11, i * Math.PI / 3, .17, .105, i % 2 ? G : I)), ...[0, 1, 2, 3, 4, 5].map(i => leaf(1.19, i * Math.PI / 3 + .52, .16, .082, i % 2 ? Y : G)), ...[0, 1, 2, 3].map(i => leaf(1.08, i * Math.PI / 2 + .79, .10, .120, D)),
+      [new THREE.OctahedronGeometry(.026), H, 7, T(0, 1.20, .035, 0, 0, 0, [.8, 1.5, .7])], [new THREE.OctahedronGeometry(.026), H, 7, T(0, 1.20, -.035, 0, 0, 0, [.8, 1.5, .7])],
+      // the blade: stepped, with two barbs below and a hooked shoulder, a red core
+      [gem([[1.28, .026, .026, .012], [1.36, .052, .052, .012], [1.40, .034, .034, .011], [1.54, .040, .040, .010], [1.60, .056, .056, .009], [1.64, .030, .030, .008], [1.82, .001, .001, .001]]), G, 4],
+      [gem([[1.30, .010, .010, .0140], [1.38, .018, .018, .0138], [1.45, .007, .007, .0130], [1.54, .015, .015, .0120], [1.64, .006, .006, .0104], [1.74, .002, .002, .0060]]), H, 7],
+      ...[-1, 1].flatMap(s => [[plate([[s * .040, 1.33], [s * .092, 1.40], [s * .074, 1.47], [s * .066, 1.415], [s * .034, 1.385]], .004, .0025), D, 4], [plate([[s * .048, 1.58], [s * .082, 1.66], [s * .034, 1.645]], .003, .002), Y, 4]]),
+    ]) }; },
+  // Serpent: a red haft, fittings of gold, a silver blade with two crescents and a long trident of gold at the foot
+  lancaserp: () => { const S = '#dfe4ee', D = '#9aa2b4', G = '#d8a83c', K = '#7a5a20', R = '#a8161e', E = '#3dff8a';
+    const moon = (s, y, k, col) => [plate([[s * .022, y], [s * .075 * k, y + .012], [s * .125 * k, y + .085], [s * .118 * k, y + .20 * k], [s * .096 * k, y + .115], [s * .062 * k, y + .070], [s * .022, y + .062]], .0048, .003), col, 4];
+    const scroll = (y, z, r, a, col = G) => [new THREE.TorusGeometry(r, r * .28, 5, 14, 4.7), col, 4, T(0, y, z, 0, Math.PI / 2, a)];
+    return { w: { y0: 1.10, y1: 1.80 }, hold: { lo: -.66, hi: 1.60, r: .016, handle: .0155 }, geo: build([
+      [cyl(.0145, .0155, 1.62, 10), R, 0, T(0, .24, 0)], ...[-.50, -.20, .38, .96].map(y => [cyl(.0185, .0185, .040, 10), G, 4, T(0, y, 0)]),
+      // the foot: an openwork knot and three points downward
+      [cyl(.024, .022, .07, 8), G, 4, T(0, -.60, 0)], ...[-1, 1].flatMap(s => [scroll(-.62, s * .034, .026, s > 0 ? 0 : 3.14), [plate([[s * .024, -.63], [s * .078, -.70], [s * .040, -.76], [s * .048, -.71], [s * .016, -.66]], .004, .0025), G, 4]]), [gem([[-.82, .001, .001, .001], [-.72, .022, .022, .010], [-.64, .012, .012, .008]]), S, 4], [new THREE.OctahedronGeometry(.016), E, 7, T(0, -.60, .022)], [new THREE.OctahedronGeometry(.016), E, 7, T(0, -.60, -.022)],
+      // socket, guard of scrolls and the crescents
+      [lathe([[.019, 1.02], [.030, 1.06], [.020, 1.10], [.026, 1.16], [.022, 1.22]], 10), G, 4], [new THREE.TorusGeometry(.028, .007, 6, 14), K, 4, T(0, 1.05, 0, Math.PI / 2)],
+      [box(.026, .050, .19), K, 4, T(0, 1.22, 0)], ...[-1, 1].flatMap(s => [scroll(1.215, s * .085, .034, s > 0 ? .4 : 2.7), scroll(1.17, s * .048, .020, s > 0 ? 3.6 : 5.8), moon(s, 1.24, 1, S), moon(s, 1.20, .62, D), [plate([[s * .03, 1.20], [s * .15, 1.155], [s * .10, 1.215]], .003, .002), S, 4]]),
+      [new THREE.SphereGeometry(.026, 12, 9), E, 7, T(0, 1.225, 0, 0, 0, 0, [1.15, 1, 1])],
+      // the long blade
+      [gem([[1.25, .020, .020, .012], [1.34, .044, .044, .011], [1.46, .028, .028, .010], [1.62, .034, .034, .009], [1.82, .001, .001, .001]]), S, 4], [gem([[1.27, .006, .006, .0134], [1.40, .007, .007, .0124], [1.70, .002, .002, .0080]]), D, 4],
+      [gem([[1.30, .0022, .0022, .0142], [1.60, .0022, .0022, .0112]]), E, 7],
+    ]) }; },
 };
 const made = {}; export const prop = id => made[id] ||= PROPS[id]();

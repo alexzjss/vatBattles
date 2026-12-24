@@ -16,6 +16,13 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
+## Interações (botões em cena)
+
+- Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.
+- Agarrões passam por `src/combat/struggle.js` (ritmo por dificuldade e força do inimigo, que também pesa no choque de poderes).
+- Anel de cena julgado chama `g.hud.ink.hit(acertou)`.
+- Trava de lâminas e levantar-se (uma vez por luta) ficam em `src/combat/duel.js`; os números, em `TUNE.lock` e `TUNE.rise`.
+
 ## Personagens
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).

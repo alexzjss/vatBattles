@@ -7,7 +7,7 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { formaStep, formaCam, formaStart } from './forma.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'downed', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.fig.u.uEye.value = 0; this.resetKit(); },

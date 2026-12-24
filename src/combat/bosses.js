@@ -6,6 +6,7 @@ import { REDGIANT } from './redgiant.js';
 import { Judgement, ENGINE_ATTACKS } from './judgement.js'; import { cronoClips as engineClips } from '../anim/cronoClips.js'; import { HEADMASTER_ATTACKS, Tyranny } from './headmaster.js'; import { Assault } from './akademia.js'; import { PUPIL_ATTACKS, LANCER_ATTACKS, HOODED_ATTACKS } from './pupils.js'; import { scytheClips, SS, lanceClips, LS, nightClips, NS } from '../anim/pupilClips.js';
 import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from './tower.js'; import { marksmanClips, MS as MKS } from '../anim/marksmanClips.js';
 import { GADREEL } from './gadreel.js'; import { WILD } from './wild/bosses.js';
+import { PROLOGO_A } from './prologoA.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -205,6 +206,8 @@ Object.assign(BOSSES, COLISEUM);
 Object.assign(BOSSES, GADREEL);
 /** The Red Giant: combat/redgiant.js */
 Object.assign(BOSSES, REDGIANT);
+/** Prologue A: combat/prologoA.js */
+Object.assign(BOSSES, PROLOGO_A);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {

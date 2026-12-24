@@ -1,5 +1,6 @@
 // The Trickster, the secret opponent of the Duel. Pure Toon Force: he never stands still, pulls a different weapon out of nowhere every other attack
 // (every one there is in the game), and between blows he plays with you: moves you, freezes you, turns your controls round, shrinks you, drops things.
+import { show, wrench } from './struggle.js';
 import * as THREE from 'three';
 import { V, clamp, lerp, rand, pick, smooth, yawDir } from '../core/math.js';
 import { clip, NEUTRAL } from '../anim/pose.js'; import { playerClips, STANCES } from '../anim/playerClips.js'; import { AT } from '../anim/strikes.js'; import { bossClips } from '../anim/bossClips.js'; import { trovaoClips } from '../anim/trovaoClips.js';
@@ -138,7 +139,7 @@ export class Mischief {
 
   use(I) {
     const P = this.g.player; if (this.turned > 0 && P.wish) P.wish.negate();
-    if (this.held > 0 && I) for (const k of ['light', 'heavy', 'dodge', 'parry']) if (I.buffered(k)) { I.consume(k); this.held -= .2; P.shakeT = .1; this.g.audio.tone(700, 900, .05, .12, 'triangle'); }
+    if (this.held > 0 && I) { const sh = show(this.g, 1 - this.held / 2.6); for (const k of ['light', 'heavy', 'dodge', 'parry']) if (I.buffered(k)) { I.consume(k); this.held -= .14; wrench(this.g, sh); } }
     return false;
   }
   restore() {

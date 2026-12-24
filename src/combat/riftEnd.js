@@ -15,13 +15,13 @@ export class Ward {
   get pos() { return this.a?.pos; }
   raise() {
     const g = this.g, a = this.a = actor(g, 'feiticeiro'); this.st = 'up'; this.t = 0; a.pos.copy(this.p); a.yaw = Math.atan2(BREACH.x - this.p.x, BREACH.z - this.p.z); a.fig.u.uDissolve.value = 0; a.an.play(HELD); const m = this.m = bubble(); m.position.copy(this.p); m.renderOrder = 5; g.scene.add(m);
-    g.fx.ring(ARC.a, this.p, .4, W_().r, .6, { w: .2 }); g.fx.puff(this.p, '#efe9df', 9, 1.2, 2.5, .7); lights.flash(this.p.clone().setY(2), ARC.a, 16, .6, 1.6); g.audio.bell(); g.hud.talk('O Feiticeiro', 'Para dentro. A fenda não passa por aqui.'); g.hud.hint('A barreira do Feiticeiro segura a fenda', ARC.a);
+    g.fx.ring(ARC.a, this.p, .4, W_().r, .6, { w: .2 }); g.fx.puff(this.p, '#efe9df', 9, 1.2, 2.5, .7); lights.flash(this.p.clone().setY(2), ARC.a, 16, .6, 1.6); g.audio.bell(); g.hud.hint('A barreira do Feiticeiro segura a fenda', ARC.a);
   }
   step(dt) {
     const { g, B, task } = this, P = g.player;
     if (this.st === 'none') { if (B.phase === B.final && B.st !== 'phase' && !task.H) this.raise(); return; }
     if (this.W) return this.strike(dt); // he finishes the blow even though the man is already down
-    if (this.st === 'fallen') return; const t = this.t += dt; if (t > 2.8 && !this.quiet) { this.quiet = 1; g.hud.talk(); }
+    if (this.st === 'fallen') return; const t = this.t += dt;
     if (this.shelters(P.pos)) task.frost.k = Math.max(0, task.frost.k - W_().melt * dt);
     const free = B.st === 'idle' && !task.M && !task.S && !task.H && !g.duel.u && !g.duel.c && !g.duel.r && P.st !== 'ult' && P.st !== 'exec';
     if (t > 3 && free && (B.hp <= B.maxHp * W_().falls || t > W_().time)) this.go();
@@ -46,7 +46,7 @@ export class Ward {
   /** the battle was won before the Hooded One got to him: he falls with the last blow all the same */
   lose() { if (this.st === 'none') return; this.W = null; if (this.st === 'up') this.fall(); }
   render(dt) { if (!this.a || this.st === 'none') return; if (this.m) { this.k = Math.min(1, this.k + dt * 2.5); const u = this.m.material.uniforms; u.k.value = this.k; u.t.value += dt; this.m.scale.setScalar(W_().r * smooth(0, 1, this.k)); } this.a.render(dt); }
-  end() { if (this.m) { this.m.removeFromParent(); this.m.material.dispose(); this.m.geometry.dispose(); this.m = null; } this.a?.hide(); this.a = null; this.W = null; this.st = 'none'; this.k = this.t = 0; this.quiet = 0; }
+  end() { if (this.m) { this.m.removeFromParent(); this.m.material.dispose(); this.m.geometry.dispose(); this.m = null; } this.a?.hide(); this.a = null; this.W = null; this.st = 'none'; this.k = this.t = 0; }
 }
 /** blocks of ice in a row, taller than a man, that come up out of the snow and then burst. Clear in the middle, bright where they turn away from the eye, with cracks inside */
 const ice = () => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, vertexShader: 'varying vec3 n,v,p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v,p;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),2.),l=max(0.,dot(N,normalize(vec3(.4,.7,.6)))),c=vn(vec2((p.x+p.z)*5.,p.y*1.6)),crack=smoothstep(.06,.0,abs(c-.5));vec3 col=mix(vec3(.16,.36,.55),vec3(.62,.82,.94),l*.7+vn(p.xy*2.3)*.3);col+=vec3(.55,.75,.90)*(f*.8+crack*.45)+vec3(.25)*pow(l,8.);gl_FragColor=vec4(col,.72+f*.25+crack*.2);}' });
@@ -61,7 +61,7 @@ export class Last {
     this.sc = sc; const g = this.g = sc.g, P = g.player; this.t = -RUIN; this.did = {};
     // the two stand facing the camp; Touha is between them and it, the breach at their backs
     this.d = sc.d.clone(); this.s = sc.s.clone(); this.p = sc.p.clone(); this.wallAt = this.p.clone().addScaledVector(this.d, -2.1); this.tp = this.p.clone().addScaledVector(this.d, -4.4);
-    const other = { mikhail: 'thomas', thomas: 'mikhail' }[P.id]; if (other) { const mv = fightingAs(other).moves; this.o = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); this.o.pos.copy(this.p).addScaledVector(this.s, 1.15); this.o.yaw = Math.atan2(-this.d.x, -this.d.z); this.o.fig.u.uDissolve.value = 0; }
+    const other = { mikhail: 'thomas', thomas: 'mikhail' }[P.id]; if (other) { const mv = fightingAs(other).moves; this.o = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); this.o.pos.copy(this.p).addScaledVector(this.s, 1.15); this.o.yaw = Math.atan2(-this.d.x, -this.d.z); this.o.fig.u.uDissolve.value = 0; sc.task.cast = { [other]: 1 }; /* he is in the scene, not on the field as a partner (trio.js) */ }
     this.mid = this.p.clone(); if (this.o) this.mid.addScaledVector(this.s, .57);
   }
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }

@@ -28,10 +28,10 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #title{background:linear-gradient(transparent 62%,rgba(9,14,32,.45));padding:0;align-items:center;justify-content:center;text-align:center}
 #title .tx{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:29vh}
 /* the game's mark (ui/art/logo.webp), said once here so it is inlined once */
-.wordmark{margin:0;aspect-ratio:1400/764;background:url(./art/logo.webp) 50% 50%/contain no-repeat;filter:drop-shadow(0 .6vh 1.6vh rgba(9,12,30,.55))}
+.wordmark{margin:0;aspect-ratio:1400/655;background:url(./art/logo.webp) 50% 50%/contain no-repeat;filter:drop-shadow(0 .6vh 1.6vh rgba(9,12,30,.55))}
 #load .wordmark{width:min(78vw,86vh)}
 /* the dial makes the right of the mark heavier: moved left so its weight, not its box, sits on the middle */
-#title .wordmark{position:relative;width:min(82vw,78vh);translate:-2.4% 0}
+#title .wordmark{position:relative;width:min(70vw,66vh);translate:-2.4% 0}
 #title .go{position:relative;margin-top:8vh;justify-content:center;text-shadow:0 2px 8px #0b1026,0 0 3px #0b1026}
 #padmsg,#slow{position:fixed;left:3vw;margin:0;text-align:left;text-shadow:0 1px 4px #0b1026}#padmsg{bottom:3vh}#slow{bottom:8vh}
 /* the main menu: the face of a clock over the stage (ui/palco.js) */
