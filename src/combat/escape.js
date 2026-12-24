@@ -1,12 +1,12 @@
 // Last part of the Ritual of Ouroboros: down the falling tower with the blood at his heels, through the portal and into the bunker. Nobody to fight, only a way to run.
 // Escape and Refuge are tasks like Ritual (see ritual.js). solo: the boss's bars are hidden, only the task's own bar stays. prompt: a hint over the HUD, "action|text". pace: how much faster the hero runs.
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, yawDir, smooth, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { STAIR, END, GAPS, portalM } from '../world/descent.js'; import { rock } from '../world/arena.js'; import { celEnv, prep } from '../render/cel.js';
-const T = () => TUNE.escape, BLOOD = PAL.azazel, RED = '#ff2a3c', JUMPS = ['dodge', 'cdash'], M = STAIR.mid;
+const T = () => TUNE.escape, BLOOD = PAL.azazel, RED = '#ff2a3c', JUMPS = ['hop', 'dodge', 'cdash'], M = STAIR.mid;
 /** bars of tentacles that shut one side of the stair: [angle, 1 = the wall side, -1 = the open side] */
 export const BARS = [[4.6, 1], [7.4, -1], [9.9, 1], [10.35, -1], [12.4, -1], [14.5, 1], [16.4, -1], [16.8, 1], [18.4, 1]];
 export class Escape {
   constructor(g, leg) {
-    this.g = g; this.leg = leg; this.solo = true; this.label = 'Fuga'; this.k = 0; this.state = 'run'; this.pace = T().pace; this.t = 0; this.c = .1 - 9 / M; this.next_ = 2.2; this.done = {}; this.lift = []; this.bars = BARS.map(([a, s]) => ({ a, s })); this.k_ = 0; this.stones = 0; this.hurtT = 0; this.lesson = ['Soterrado', 'Continue correndo. Esquive para saltar os vãos, fique fora dos círculos e siga pelo lado livre quando o sangue fechar o outro.'];
+    this.g = g; this.leg = leg; this.solo = true; this.alone = true; this.label = 'Fuga'; this.k = 0; this.state = 'run'; this.pace = T().pace; this.t = 0; this.c = .1 - 9 / M; this.next_ = 2.2; this.done = {}; this.lift = []; this.bars = BARS.map(([a, s]) => ({ a, s })); this.k_ = 0; this.stones = 0; this.hurtT = 0; this.lesson = ['Soterrado', 'Continue correndo. Esquive para saltar os vãos, fique fora dos círculos e siga pelo lado livre quando o sangue fechar o outro.'];
     const B = g.boss, P = g.player; B.gone = true; B.inv = true; B.seize('scene'); g.lock = false; this.tr = g.arena.track; this.tr.reset(); P.alt = 0; this.tr.at(.1, M, P.pos); const d = this.tr.dir(); P.yaw = Math.atan2(d.x, d.z); g.camYaw = P.yaw;
   }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -20,7 +20,7 @@ export class Escape {
     this.once('call', .1, () => { g.hud.talk('Azazel', 'Corram, cordeirinhos.'); g.audio.roar(); g.shake(.7); g.audio.music(3); }); this.once('go', 1.5, () => { g.cine = false; g.hud.cine(false); g.input.flush(); g.hud.phaseCard('A torre está desabando', 'Corra'); }); this.once('hush', 3.4, () => g.hud.talk());
     if (this.pit) return this.pitStep(dt);
     // gaps: a dodge or a rush carries him over, anything else drops him
-    const G = GAPS.find(([a, w]) => tr.a < a + w + .02 && tr.a > a - .55), jump = JUMPS.includes(P.st) || P.st === 'art' && (P.artId === 'hound' || P.artId === 'ventania'); this.prompt = null; if (G) { const [a, w] = G, near = (a - tr.a) * M; if (near < 4.6 && near > -.1 && !jump) this.prompt = 'dodge|Saltar'; if (jump && near < 2.4 || this.leap) { if (!this.leap && (P.vel.dot(tr.dir()) > 0 || P.st === 'cdash')) { this.leap = { from: tr.a, to: Math.max(a + w + .06, tr.a + .12) }; g.audio.dodge(1); } } if (!this.leap && tr.a > a + .012 && tr.a < a + w - .012) return this.fall(a + w); }
+    const G = GAPS.find(([a, w]) => tr.a < a + w + .02 && tr.a > a - .55), jump = JUMPS.includes(P.st) || P.st === 'art' && (P.artId === 'hound' || P.artId === 'ventania'); this.prompt = null; if (G) { const [a, w] = G, near = (a - tr.a) * M; if (near < 4.6 && near > -.1 && !jump) this.prompt = 'jump|Saltar'; if (jump && near < 2.4 || this.leap) { if (!this.leap && (P.vel.dot(tr.dir()) > 0 || P.st === 'cdash')) { this.leap = { from: tr.a, to: Math.max(a + w + .06, tr.a + .12) }; g.audio.dodge(1); } } if (!this.leap && tr.a > a + .012 && tr.a < a + w - .012) return this.fall(a + w); }
     if (this.leap) { const L = this.leap, u = clamp((tr.a - L.from) / (L.to - L.from)); if (u >= 1) { this.leap = null; P.alt = P.valt = 0; g.fx.dustRing(P.pos, 1.8); g.shake(.12); } else { const v = tr.dir().multiplyScalar(E.leap); P.pos.addScaledVector(v, dt); if (P.vel.dot(v) > 0) P.vel.multiplyScalar(.2); tr.hold(P); P.alt = Math.sin(u * Math.PI) * .95; P.valt = 0; P.inv = Math.max(P.inv, .05); if (P.st === 'move') P.vel.copy(v); } }
     this.k = clamp(tr.a / END); this.chase(dt); this.rain(dt); this.shut(dt); if (tr.a > END + .34) this.through();
   }
@@ -55,7 +55,7 @@ export class Escape {
 }
 /** The bunker. He stumbles out of the portal, something follows him, and the vault door ends it. */
 export class Refuge {
-  constructor(g) { this.g = g; this.solo = true; this.hush = true; this.t = 0; this.done = {}; this.staged = true; this.et = 0; const B = g.boss, P = g.player; B.gone = true; B.seize('scene'); this.z = -26; P.pos.set(0, 0, this.z); P.yaw = 0; const m = this.gate = g.arena.portal ||= (() => { const o = new THREE.Mesh(new THREE.CircleGeometry(3.6, 44), portalM()); o.position.set(0, 4.1, -27.5); g.arena.scene.add(o); return o; })(); m.visible = true; m.scale.setScalar(1); g.arena.vault(0); }
+  constructor(g) { this.g = g; this.solo = true; this.hush = true; this.alone = true; this.t = 0; this.done = {}; this.staged = true; this.et = 0; const B = g.boss, P = g.player; B.gone = true; B.seize('scene'); this.z = -26; P.pos.set(0, 0, this.z); P.yaw = 0; const m = this.gate = g.arena.portal ||= (() => { const o = new THREE.Mesh(new THREE.CircleGeometry(3.6, 44), portalM()); o.position.set(0, 4.1, -27.5); g.arena.scene.add(o); return o; })(); m.visible = true; m.scale.setScalar(1); g.arena.vault(0); }
   once(k, at, fn) { if (this.t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   step(dt) {
     const g = this.g, P = g.player, B = g.boss, t = this.t += dt, f = g.fx; B.gone = true; B.pos.set(0, 0, 9); if (g.over) { this.place(); return; } const z = t < 2.1 ? lerp(-26, -12.5, t / 2.1) : lerp(-12.5, -11, smooth(2.1, 2.7, t)); P.vel.set(0, 0, t < 2.1 ? 6.2 : 1.5 * (1 - smooth(2.1, 2.7, t))); this.z = z; if (P.st !== 'move' && P.st !== 'win') P.toMove(); P.yaw = t < 2.7 ? 0 : lerp(0, Math.PI, smooth(2.7, 3.1, t)); this.place();

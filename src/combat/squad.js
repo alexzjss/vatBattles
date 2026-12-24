@@ -69,7 +69,7 @@ export class Squad {
   /** where the stick points, or whoever is about to strike: that is the one the hero faces */
   choose(dt) {
     const g = this.g, P = g.player, B = g.boss, D = g.duel; this.dwell += dt; if (D.u || D.c || D.r || D.window || ['exec', 'riposte', 'toss', 'suplex', 'passo', 'cast', 'air', 'chase', 'ult', 'wakaze', 'cdash'].includes(P.st) || P.canAir > 0 && B.airborne || B.st === 'held') return; const gone = B.dead || B.out || B.doomed, L = this.live; if (!L.length || !gone && (this.dwell < .45 || P.st !== 'move' && P.st !== 'dodge')) return;
-    const w = P.wish, on = w.lengthSq() > .2, cost = M => { const d = near(M.pos, P.pos), a = on ? wrap(Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z) - Math.atan2(w.x, w.z)) : 0; return d + (on ? Math.abs(a) * 2.6 : 0) - (M === B ? 1.8 : 0) - (M.st === 'attack' ? 1.6 : 0) - (M.st === 'hunt' ? 1 : 0) + (M.st === 'enter' ? 6 : 0); }; this.aim(L.reduce((a, b) => cost(b) < cost(a) ? b : a));
+    const w = P.wish, on = !!w && w.lengthSq() > .2, cost = M => { const d = near(M.pos, P.pos), a = on ? wrap(Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z) - Math.atan2(w.x, w.z)) : 0; return d + (on ? Math.abs(a) * 2.6 : 0) - (M === B ? 1.8 : 0) - (M.st === 'attack' ? 1.6 : 0) - (M.st === 'hunt' ? 1 : 0) + (M.st === 'enter' ? 6 : 0); }; this.aim(L.reduce((a, b) => cost(b) < cost(a) ? b : a));
   }
   step(dt) {
     for (const B of this.all) { B.step(dt); B.stepped = false; } this.choose(dt); const L = this.live, P = this.g.player; if (this.token && (this.token.dead || this.token.doomed || this.token.out || this.token.st === 'hunt')) this.token = null;

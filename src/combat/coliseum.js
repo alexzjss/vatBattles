@@ -110,7 +110,7 @@ export class Bout {
   /** the next one steps up: a fresh corner for the hero, the salute, and on */
   enter(dt) {
     const g = this.g, P = g.player, B = g.boss, t = this.in += dt, on = (k, at, fn) => this.once(k, at, t, fn); g.cine = true; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0);
-    on('set', 0, () => { P.pos.set(0, 0, 4.5); P.yaw = g.camYaw = Math.PI; P.toMove(); P.used = null; P.hp = P.hpGhost = P.maxHp; B.pos.set(0, 0, -4.5); B.yaw = 0; B.seize('scene', 'intro'); g.audio.music(-1); g.camPos.set(2.6, 1.3, .2); g.camLook.set(0, 1.2, -4.5); });
+    on('set', 0, () => { P.pos.set(0, 0, 4.5); P.yaw = g.camYaw = Math.PI; P.toMove(); P.used = null; B.pos.set(0, 0, -4.5); B.yaw = 0; B.seize('scene', 'intro'); g.audio.music(-1); g.camPos.set(2.6, 1.3, .2); g.camLook.set(0, 1.2, -4.5); });
     const last = B.C.bout === BOSS;
     if (!last) { on('name', .5, () => { g.hud.phaseCard(...B.C.phases[0]); this.cheer(.8); }); on('call', 2.2, () => { this.ref.an.play(refClips.begin); g.hud.talk('Árbitra', 'Lutem!'); g.audio.bell(); }); }
     else {

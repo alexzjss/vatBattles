@@ -15,10 +15,7 @@ export const MENU_PAD = { 0: 'confirm', 1: 'back', 2: 'clear', 5: 'tab', 12: 'up
 const TAKEN = /^(Escape|F5|F11|F12|Meta.*|ContextMenu|PrintScreen)$/, KEY = 'vat-binds', copy = o => JSON.parse(JSON.stringify(o));
 const valid = { kb: c => typeof c === 'string' && /^\w{1,24}$/.test(c) && !TAKEN.test(c), pad: b => Number.isInteger(b) && b >= 0 && b < 20 };
 /** kb, pad: action -> its places, null for an empty one. kbOf: code -> action */
-export const BINDS = { kb: {}, pad: {}, kbOf: {}, roam: false };
-/** Jumping and running belong to the open world. Anywhere else their keys dodge, as they always did */
-export const acting = a => !BINDS.roam && (a === 'jump' || a === 'sprint') ? 'dodge' : a;
-export function setRoam(v) { if (BINDS.roam !== !!v) { BINDS.roam = !!v; refresh(); } }
+export const BINDS = { kb: {}, pad: {}, kbOf: {} };
 /** actions on a gamepad button. Two only when the rifle's sight shares one, and only while a rifle is carried does the sight win */
 export const pads = i => Object.keys(BINDS.pad).filter(a => BINDS.pad[a].includes(i));
 
@@ -36,7 +33,6 @@ export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { jump: 'Pular', sprint
 function refresh() {
   BINDS.kbOf = {}; for (const a in BINDS.kb) for (const c of BINDS.kb[a]) if (c) BINDS.kbOf[c] = a;
   for (const d of ['xbox', 'ps', 'kb']) { const B = BINDS[d === 'kb' ? 'kb' : 'pad'], L = LABELS[d]; Object.assign(L, MENU[d]); for (const a in B) L[a] = nameOf(B[a].find(v => v != null), d) || '–'; }
-  if (!BINDS.roam) for (const d of ['xbox', 'ps', 'kb']) LABELS[d].dodge = LABELS[d].jump;
   const k = LABELS.kb, dirs = [k.goU, k.goL, k.goD, k.goR]; k.move = dirs.join(dirs.every(s => s.length === 1) ? '' : ' '); k.slots = [k.slot0, k.slot1, k.slot2].join(' '); if (k.pause === '–') k.pause = 'Esc'; for (const d of ['xbox', 'ps']) { const L = LABELS[d]; L.slots = `${L.skill} + ${L.light} ${L.heavy} ${L.parry}`; }
 }
 /** the player's layout over the defaults. Anything odd in storage is dropped */
