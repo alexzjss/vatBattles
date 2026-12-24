@@ -141,7 +141,7 @@ export class Game {
     if (!ok) this.lost();
   }
   /** every battle is fought by three, as in the open world: the places left empty on the character screen are filled. Not where the battle is one against one */
-  company() { const S = this.setup, c = S.mode === 'campaign' && CAPITULOS[S.chapter]; if (['wild', 'armory', 'coliseum'].includes(S.mode) || BOSSES[c ? c.foe : S.foes[0]]?.solo) return; S.team = [...S.team, ...TEAM.filter(id => !S.team.includes(id))].slice(0, 3); }
+  company() { const S = this.setup, c = S.mode === 'campaign' && CAPITULOS[S.chapter]; if (['wild', 'armory', 'coliseum'].includes(S.mode) || BOSSES[c ? c.foe : S.foes[0]]?.solo) return; const L = this.front.cast || TEAM; /* a chapter may allow only some */ S.team = [...S.team.filter(id => L.includes(id)), ...L.filter(id => !S.team.includes(id))].slice(0, 3); }
   /** where a chapter that starts partway through its battle starts (from, in story/chapters.js), as a leg for shift(); head: it stands for "start over" */
   opening() { const F = this.setup.mode === 'campaign' && CAPITULOS[this.setup.chapter]?.from; return !F ? null : F.hunt ? { ...ROUTES[F.hunt], walked: 1, head: 1, retry: 'Tentar o caso de novo' } : { ...F, head: 1 }; }
   /** the next opponent in a row */

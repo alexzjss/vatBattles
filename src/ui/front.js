@@ -29,7 +29,7 @@ export const MODES = {
   coliseum: { name: 'Torneio do Coliseu', text: 'Cinco arenas e uma regra: só as mãos.', art: 'shinkai', foe: 'colray', foes: ['colray'] },
   akademia: { name: 'Akademia', text: 'Uma escola numa colina, tomada por dentro. Os próprios alunos barram o caminho.', art: 'shinkai', foe: 'akademia', team: 3, foes: ['akademia'] },
   castle: { name: 'Castelo Maquiavel', text: 'Um príncipe com um exército nos salões, uma caveira na cripta e alguém que ele devia ter deixado partir.', art: 'shinkai', foe: 'castle', team: 3, foes: ['castle'] },
-  eclipse: { name: 'A brecha do eclipse', text: 'Algo congelado na mina, um exército subindo a colina e um sol prestes a apagar.', art: 'shinkai', foe: 'eclipse', team: 3, foes: ['eclipse'] },
+  eclipse: { name: 'A brecha do eclipse', text: 'Algo congelado na mina, um exército subindo a colina e um sol prestes a apagar.', art: 'shinkai', foe: 'eclipse', heroes: ['mikhail', 'thomas'], team: 3, foes: ['eclipse'] },
   wild: { name: 'Explorar', team: 3, foe: 'wild', foes: ['wild'] },
   hunts: { name: 'As Caçadas', text: 'Um mural de casos abertos num acampamento de caçadores. A ordem é livre; a tempestade fica por último.', art: 'shinkai', foe: 'hunts', team: 3, foes: ['hunts'] },
   frontier: { name: 'A Fronteira', text: 'Um juiz na montanha guarda a ponte, e um filho dourado espera no castelo ao vento.', art: 'shinkai', foe: 'rhadamanthus', team: 3, foes: ['rhadamanthus'] },
@@ -74,8 +74,8 @@ export class Front {
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
   /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
   get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CAPITULOS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : this.cast ? { ...M, team: Math.min(M.team, this.cast.length) } : M; }
-  /** the heroes a chapter of the story allows (absent = any) */
-  get cast() { return this.g.setup.mode === 'campaign' && CAPITULOS[this.g.setup.chapter]?.heroes || null; }
+  /** the heroes a chapter of the story, or a mode, allows (absent = any) */
+  get cast() { const S = this.g.setup; return (S.mode === 'campaign' ? CAPITULOS[S.chapter] : MODES[S.mode])?.heroes || null; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load', one = state === 'select' && this.at === 'chars'; /* there, only whoever is being chosen */ return { hero: f && !(one && this.side), boss: f && !(state === 'select' && this.at === 'equip') && !(one && !this.side) }; }
   say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }

@@ -5,6 +5,8 @@ const c = (k, o = {}) => clip(KS, k, { blend: .1, ...o }), lead = { RF: [-.16, 0
 /** the fist held up before the face, fire climbing it */
 const show = { R: [-.10, 1.36, .40], Rg: [.9, .3, .1], Rp: [-.5, -.9, 0], L: [.30, .96, .08], fL: .2, hr: [2, -40, 0], s: [-2, -18, 0], hd: [8, 36, 0], h: [0, .88, 0] };
 export const kaiserClips = {
+  /** Castle Machiavelli: on one knee beside her, head down, hands empty */
+  vigil: c([K(0, { h: [0, .52, 0], hr: [10, 0, 0], s: [24, 0, 0], hd: [28, 0, 0], R: [-.20, .48, .34], L: [.22, .62, .30], fR: .2, fL: .2, RF: [-.14, 0, -.42, -6, 62], LF: [.16, 0, .28, 10, 0] }), K(30, {})], { blend: .5 }),
   charge: c([K(0, {}), K(.28, show, 'out'), K(1.2, { R: [-.11, 1.39, .39] }), K(2.6, { R: [-.10, 1.37, .40] })], { blend: .08 }),
   heavy: c([K(0, show), K(.2, { R: [-.40, .98, -.22], hr: [8, -56, 0], s: [14, -30, 0], h: [0, .68, -.14] }), K(.34, { R: [-.04, 1.28, .92], Rp: [-.8, -.5, -.2], L: [.34, 1.0, -.10], hr: [12, 34, 0], s: [10, 26, 0], hd: [-6, -20, 0], h: [0, .68, .30], ...lead }, 'snap'), K(1.0, {}), K(1.5, KS)]),
   /** the release: from the hip, the whole body behind it, and it stays out while the fire runs */
