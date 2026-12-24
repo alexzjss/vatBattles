@@ -1,11 +1,13 @@
 // The open world's company and flask in every other battle. The two who are not played stand on the field (combat/wild/allies.js), fight on their own,
 // are caught by the blows that reach where they are, fall and are helped up; the assist buttons make the player one of them. The open world keeps its own (wild/field.js).
 // Their health lives in Game.bench and the fallen in Game.down, so both carry over from one opponent to the next. Nothing gives health back by itself: only the flask.
-import { V, wrap, yawDir } from '../core/math.js'; import { HEROES } from './tuning.js'; import { Ally } from './wild/allies.js'; import { paintVial } from '../ui/wild.js';
+import { V, wrap, yawDir, pick } from '../core/math.js'; import { HEROES } from './tuning.js'; import { Ally } from './wild/allies.js'; import { paintVial } from '../ui/wild.js';
 export const TEAM = ['shinkai', 'thomas', 'mikhail'];
 const FLASKS = 4, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a';
 /** no changing places in the middle of these */
 const DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
+/** a blow a partner can be the mark of: one with no scripted part (cues) and no hold, which are written for the one played */
+const plain = A => !!A && !A.cues && A.hits.every(h => h.s && !h.grab); /* big bosses that swing by their own rules have no shape here */
 export class Trio {
   constructor(g) { this.g = g; this.plain = true; /* nothing learned in the open world reaches here */ this.mates = {}; this.flask = FLASKS; this.cool = 0; this.drinkT = 0; this.fallT = 0; this.prompt = null; this.fell = new Set(); /* who fell here: anybody else in Game.down was taken away by the story, and is not on the field */ }
   get wild() { return this.g.setup.mode === 'wild' || this.g.task?.mates !== undefined; }
@@ -32,14 +34,22 @@ export class Trio {
     for (const a of this.party) a.step(dt); this.blows(); this.keep(); if (g.cine) return;
     const P = g.player, d = this.party.find(a => !a.up && near(a.pos, P.pos) < 2.1); if (d && P.st === 'move') { this.near = d; this.prompt = 'heavy|Levantar ' + HEROES[d.id].name; } else this.near = null;
   }
-  /** a foe's blow, or what it left on the floor, reaches whoever else is standing there */
+  /** the boss's step. As in the open world's great fights, when about to move he picks whoever he likes; while his mark is a partner, the partner is
+   *  Game.player to him. Squads (soldiers, students) and winged bosses keep to the one played */
+  boss(dt) {
+    const g = this.g, B = g.boss, P = g.player; B.aimed = null; if (!this.on) return B.step(dt);
+    if (B.st === 'idle' && B.was_ !== 'idle') { const L = this.standing.filter(a => near(a.pos, B.pos) < 14); B.prey = L.length && Math.random() < .42 ? pick(L) : null; } B.was_ = B.st;
+    const X = B.prey, T = g.task; if (!X || !X.up || this.mates[X.id] !== X || g.cine || g.over || B.beams || B.sq0 || B.wings || T?.sq || T?.foes || !(B.st === 'idle' || B.st === 'attack' && plain(B.atk))) return B.step(dt);
+    B.aimed = X; g.player = X; try { B.step(dt); } finally { g.player = P; }
+  }
+  /** a foe's blow, or what it left on the floor, reaches whoever else is standing there: the one played too, when the swing was meant for a partner */
   blows() {
-    const g = this.g, L = this.standing; if (!L.length) return;
+    const g = this.g, S = this.standing; if (!S.length) return;
     for (const B of this.targets) {
-      const A = B.st === 'attack' && B.atk; if (!A) continue; if (B.swept?.atk !== A || B.at < B.swept.at) B.swept = { atk: A, done: new Set() }; B.swept.at = B.at;
-      A.hits.forEach((h, i) => { if (B.at < h.t || B.at >= h.t + .07 * B.rate) return; for (const a of L) { const k = a.id + i; if (B.swept.done.has(k)) continue; const dx = a.pos.x - B.pos.x, dz = a.pos.z - B.pos.z, d = Math.hypot(dx, dz); if (d >= h.s.r || h.s.type !== 'circle' && Math.abs(wrap(Math.atan2(dx, dz) - B.yaw)) >= h.s.a * Math.PI / 180) continue; B.swept.done.add(k); a.receive({ kind: h.kind, dmg: h.dmg, heavy: h.heavy, fin: h.fin, boss: true, by: B, src: B.pos.clone() }); } });
+      const A = B.st === 'attack' && B.atk; if (!A) continue; const L = B.aimed ? [g.player, ...S.filter(a => a !== B.aimed)] : S; if (B.swept?.atk !== A || B.at < B.swept.at) B.swept = { atk: A, done: new Set() }; B.swept.at = B.at;
+      A.hits.forEach((h, i) => { if (!h.s || B.at < h.t || B.at >= h.t + .07 * B.rate) return; for (const a of L) { const k = a.id + i; if (B.swept.done.has(k)) continue; const dx = a.pos.x - B.pos.x, dz = a.pos.z - B.pos.z, d = Math.hypot(dx, dz); if (d >= h.s.r || h.s.type !== 'circle' && Math.abs(wrap(Math.atan2(dx, dz) - B.yaw)) >= h.s.a * Math.PI / 180) continue; B.swept.done.add(k); a.receive({ kind: h.kind, dmg: h.dmg, heavy: h.heavy, fin: h.fin, boss: true, by: B, src: B.pos.clone() }); } });
     }
-    for (const z of g.haz) if (z.inside && !z.friendly && z.delay !== undefined && !z.swept && z.t >= z.delay) { z.swept = 1; for (const a of L) if (z.inside(a)) a.receive({ kind: 'r', dmg: 14, heavy: 1, src: a.pos.clone().add(V(0, 0, 1)) }); }
+    for (const z of g.haz) if (z.inside && !z.friendly && z.delay !== undefined && !z.swept && z.t >= z.delay) { z.swept = 1; for (const a of S) if (z.inside(a)) a.receive({ kind: 'r', dmg: 14, heavy: 1, src: a.pos.clone().add(V(0, 0, 1)) }); }
   }
   // ---- keys ----
   /** an assist button: the player becomes that partner. False: this one is not of the company (a guest, or nobody on the field) */
