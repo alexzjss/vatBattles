@@ -6,10 +6,10 @@ import { stubble, wraps } from '../kit/norte.js';
 export default () => {
   const A = avatar({ ...ADULT, build: 1.85, headK: .90, wide: .080, neckK: 1.52, armL: 1.12, hand: 1.24, footK: 1.08, jaw: [.008, 1.14], browS: .62, browY: -.014, browH: 2.0, slant: .24, eye: [1.04, .80], arm: prof([0, 1.70], [.24, 1.74], [.45, 1.36], [.57, 1.62], [.72, 1.44], [.88, 1.16], [1, 1.16]), leg: prof([0, 1.32], [.3, 1.30], [.5, 1.02], [.68, 1.22], [1, 1.0]), X: prof([1.0, 1.02], [1.15, 1.10], [1.32, 1.50], [1.5, 1.28]), Z: prof([1.0, 1.06], [1.15, 1.02], [1.32, 1.32], [1.5, 1.14]) }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
   const skin = '#6f767c', stub = '#4a4446', vein = '#3c2a3a', wrap = '#cfc4ae', dirt = '#8c7e68', trunks = '#3a1d1e', hem = '#1c1012', boot = '#201a1c', iron = '#3c3942', rust = '#6a4a3a';
-  skull(b, A, stub, skin, .16);
+  skull(b, A, stub, skin, .075);
   // the bare trunk and arms; old wounds and dark veins crawl out from the plates
-  b.mesh(body.clip((x, y) => min(y - .955, wx - .02 - abs(x), ny + .01 - y)), { color: skin, mat: 1 });
-  const P = printer(b, body, J);
+  b.mesh(body.clip((x, y) => min(y - .955, wx - .02 - abs(x), abs(x) < .12 ? ny + .01 - y : 1)), { color: skin, mat: 1 }); // the neck limit holds at the neck only: his shoulders rise above it
+  const P = printer(b, body.compact(), J); // compact: the loose points of the mould are NaN and would blind the ray that lays the veins
   both(s => { const K = P.claw; K('trunk', s, [1.33, 150], [1.20, 66], .0046, vein, { off: .0022 }); K('trunk', s, [1.30, 140], [1.36, 70], .0036, vein, { off: .0022 }); K('trunk', s, [1.25, 160], [1.08, 112], .0042, vein, { off: .0022 }); K('trunk', s, [1.22, 104], [1.12, 58], .0030, vein, { off: .0022 }); K('arm', s, [sx + .02, 70], [sx + .14, 20], .0036, vein, { off: .0022 }); K('arm', s, [sx + .10, 40], [sx + .21, 95], .0026, vein, { off: .0022 }); });
   // bandages: round the ribs, one across the chest and over the left shoulder, the right upper arm; each with torn ends
   const cw = new THREE.Color(wrap), cd = new THREE.Color(dirt), weave = (p, q) => (x, y, z, c) => c.copy(((p(x, y, z) % 1) + 1) % 1 < .18 || Math.sin(x * 41 + z * 57 + y * 23) > .86 ? cd : cw);
