@@ -5,7 +5,7 @@
 //   the arm     his last reach is held by Thomas, and wind, thunder and fire take the arm (Severing)
 // REAPER_ATTACKS: the format of azazel.js. LongTable is a task like Ritual (see ritual.js).
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { AZAZEL_ATTACKS as Z, choke } from './azazel.js'; import { Scene, Actor, Beat, FIRE, WIND, BOLT, ACID } from './cataclysm.js'; import { grains } from './kansas.js';
-import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js'; import { Room } from './room.js';
+import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { Ember } from '../characters/kaiser.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { celChar } from '../render/cel.js'; import { BONES, BI } from '../characters/rig.js'; import { ROOM, HEAD } from '../world/parlor.js'; import { Room } from './room.js';
 const T = () => TUNE.reaper, BLOOD = PAL.azazel, RED = '#ff2a3c', SALT = '#eef2ff', EYES = '#ffd21a', loud = g => (g.task?.loud ?? 1) > .3;
 
 /** blood through the floor at p. Salt under the hero takes the blow for him */
@@ -117,7 +117,7 @@ export class Severing extends Scene {
   /** where the arm is: between the elbow and the glove */
   arm() { return this.B.rig.world('foR').lerp(this.B.rig.world('haR'), .5); }
   show(id) {
-    const { g } = this, P = g.player; if (this.cast[id]) return; const p = this.spot(id), pal = id === 'kaiser' ? FIRE : PAL[id]; let c; if (id === P.id) { c = P; P.toMove(); P.fig.ghost(P.pal.a, .4); } else if (id === 'kaiser') { c = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); c.ember = g.ember ||= new Ember(g); c.ember.on(c.fig); } else { const mv = fightingAs(id).moves; c = new Actor(g, g.figs[id], playerClips(mv, id), STANCES[mv], STYLE[mv], PAL[id]); }
+    const { g } = this, P = g.player; if (this.cast[id]) return; const p = this.spot(id), pal = id === 'kaiser' ? FIRE : PAL[id]; let c; if (id === P.id) { c = P; P.toMove(); P.fig.ghost(P.pal.a, .4); } else if (id === 'kaiser') { c = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); c.ember = g.ember ||= new Ember(g); c.ember.on(c.fig); } else { const mv = fightingAs(id).moves; c = new Actor(g, g.figs[id], playerClips(mv, id), stanceOf(id, mv), styleOf(id, mv), PAL[id]); }
     c.pos.copy(p); if (c === P) { P.vel.set(0, 0, 0); P.alt = 0; P.set('ult'); P.fig.u.uFace.value = 1; } const a = id === 'thomas' ? this.C : this.at(0, 1); c.yaw = Math.atan2(a.x - p.x, a.z - p.z); this.cast[id] = c; g.fx.ring(pal.a, p, .3, 3, .4, { w: .2 }); g.fx.puff(p, id === 'kaiser' ? '#ff9a4a' : '#efe9df', 6, .9, 2, .6); g.audio.vanish(); this.look = { who: id, t: this.t };
   }
   act(id, k, o) { const c = this.cast[id]; c.an.play(c.clips[k] || c.clips.heavy, o || {}); }

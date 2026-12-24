@@ -2,7 +2,7 @@
 //   hits: [{t, dmg, post, react}]  react: what it does to a boss who can be moved (combat/reactions.js)
 //   cancel: when the next action may start   reach: how far the step carries   ev: [[time, (player, game, boss, fx) => ...]]
 import { V, rand, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
+import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js'; import { HERO_STYLE } from '../anim/heroStyle.js';
 export const RULES = {
   cost: { special: 40, cancel: 15 }, charge: { rate: 17, wind: .3, extraDamage: 1.35 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
@@ -35,6 +35,13 @@ export const SHAPE = {
   brawl: from({ l1: fist(1), l2: fist(1.2), l3: fist(1.4), l4: fist(1.8), heavy: fist(2.4), brk: fist(1.7), launch: fist(1.7), sweep: BOOT, blast: fist(2.6), riposte: [fist(1.8), fist(2)], exec: [fist(1.5), fist(1.6), fist(2.8)] }),
   sambo: from({ l1: fist(.8), l2: fist(1.1), l3: fist(1.1), l4: fist(1.7), heavy: kick(.12, 1, 2, { life: .32 }), brk: fist(1.5), launch: fist(1.6), sweep: BOOT, blast: fist(2.4), run: fist(1.3), riposte: [fist(1.8), fist(1.6)], exec: [fist(1.5), fist(1.5), fist(2.6)] }),
 };
+/** what each mark of heroStyle.js paints */
+const MARK = { round: kick(.1, 1, 1.5), rise: kick(-1.45, -1, 1.4), sweep: BOOT, flying: fist(2.4), axe: kick(1.5, 1, 1.6, { pitch: -.2 }), blunt: fist(1.5), jab: fist(1), palm: fist(2.2), draw: cut(-.05, 1), turn: cut(.05, -1, { life: .32 }), point: poke(1.7), drop: DOWN, leap: cut(-.2, 1, { life: .34 }), climb: cut(-1, -1) };
+/** the shapes of his weapon, with what he does his own way painted as what it is */
+export function shapeOf(id, mv) {
+  const S = SHAPE[mv], own = HERO_STYLE[id]?.vfx(mv); if (!own) return S; const o = { ...S }; for (const k in own) o[k] = MARK[own[k]];
+  if (own.l1) o.retreat = own.retreat ? o.retreat : o.l1; if (own.l2) o.dodgeAtk = o.l2; if (own.l3) { o.run = o.l3; o.chase = [o.l3, o.l3, o.l3]; } o.storm = [o.l1, o.l2, o.l3, o.l2, o.l1, o.l4]; return o;
+}
 const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
 /** moves everyone has, in the shape of his weapon */
 const shared = (k, S) => ({
@@ -76,5 +83,5 @@ const OWN = {
     windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
 /** every art of hero id with style mv */
-export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...(FINALE[id] ? { finale: FINALE[id](K[mv], SHAPE[mv]) } : {}), ...OWN[id] });
+export const artsOf = (id, mv) => ({ ...shared(K[mv], shapeOf(id, mv)), ...(FINALE[id] ? { finale: FINALE[id](K[mv], shapeOf(id, mv)) } : {}), ...OWN[id] });
 export { near, ahead };

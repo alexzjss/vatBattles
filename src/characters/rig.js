@@ -17,7 +17,7 @@ export { frame };
 const _d = V(0, -1, 0), _u = V(), _f = V(), _r = V(), _l = V(), _k = V(), _s = Q(), _ic = Q();
 const over = (x, m) => Math.max(0, x - m), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = x => x * x * (3 - 2 * x);
 /** Human joint limits, in degrees. Every pose goes through them, whatever the clip asks for. */
-export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 38 };
+export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 38, hipFlex: 130, hipExt: 50, hipOut: 95, hipIn: 45 };
 /** keep the turn of q about axis and its tilt away from it inside limits */
 function cone(q, axis, turn, tilt) {
   const d = q.x * axis.x + q.y * axis.y + q.z * axis.z, a = wrap(2 * Math.atan2(d, q.w)), t = Q().setFromAxisAngle(axis, a), s = q.clone().multiply(t.clone().invert()); if (s.w < 0) s.set(-s.x, -s.y, -s.z, -s.w); const w = 2 * Math.acos(Math.min(1, s.w)); if (Math.abs(a) <= turn && w <= tilt) return q;
@@ -146,6 +146,15 @@ export class Rig {
     u.applyQuaternion(qc); v.applyQuaternion(qc); p[E].copy(p[A]).addScaledVector(u, this.L['up' + s]); p[H].copy(p[E]).addScaledVector(v, this.L['fo' + s]); const n = p[H].clone().sub(p[A]).normalize(), pl = u.clone().addScaledVector(n, -u.dot(n)); if (pl.lengthSq() < 1e-5) pl.copy(this.pl[A]); pl.normalize();
     frame(u, pl, q[A]).multiply(this['arm0' + s]); frame(v, pl, q[E]).multiply(this['arm0' + s]); return v;
   }
+  /** The hip: a thigh goes far forward, well out, little behind or across. One asked further takes the whole leg back with it. */
+  hipLimit(s) {
+    const { p, q } = this, H = BI['th' + s], K = BI['sh' + s], A = BI['ft' + s], sg = s === 'L' ? 1 : -1;
+    const u = _u.copy(p[K]).sub(p[H]).normalize().applyQuaternion(_ic.copy(q[BI.hips]).invert()), flat = Math.hypot(u.x, u.z); if (flat < 1e-4) return;
+    const from = Math.acos(clamp(-u.y, -1, 1)), c = u.z / flat, o = u.x * sg / flat, most = DEG / Math.hypot(c / (c > 0 ? JOINT.hipFlex : JOINT.hipExt), o / (o > 0 ? JOINT.hipOut : JOINT.hipIn)); if (from <= most) return;
+    const k = Math.sin(most) / flat; _f.set(u.x * k, -Math.cos(most), u.z * k).applyQuaternion(q[BI.hips]); u.applyQuaternion(q[BI.hips]); _s.setFromUnitVectors(u, _f);
+    for (const b of [K, A]) p[b].sub(p[H]).applyQuaternion(_s).add(p[H]);
+    for (const b of [H, K, A]) q[b].premultiply(_s);
+  }
   /** Solve pose -> bone matrices. */
   solve(P) {
     const { J, p, q } = this, B = BI, qa = Q(), t = V();
@@ -164,6 +173,7 @@ export class Rig {
       const F = feet[s], fq = this.eul([F[4] || 0, F[3] || 0, 0], q[B['ft' + s]]).clone(); const ank = V(0, this.J['ft' + s].y, -.055).applyQuaternion(fq).add(V(F[0], F[1], F[2])); ank.y = Math.max(ank.y, .06);
       const kp = V(Math.sin((F[3] || 0) * DEG) + sg * .12, .12, Math.cos((F[3] || 0) * DEG)); if (P[s + 'k']) kp.set(...P[s + 'k']); if (F[1] > .35) { const n = V().subVectors(ank, hip).normalize(), d = V().copy(kp).addScaledVector(n, -kp.dot(n)).normalize(); kp.y += clamp((F[1] - .35) / .25) * clamp(-d.y * 2) * 3; } /* the knee of a raised leg never bends towards the floor */ if (this.kn) kp.add(this.kn[s]);
       this.limb(hip, ank, kp, B['th' + s], B['sh' + s], B['ft' + s], this['leg0' + s], this.L['th' + s], this.L['sh' + s]); { const r = qa.copy(q[B['sh' + s]]).invert().multiply(q[B['ft' + s]]); q[B['ft' + s]].copy(q[B['sh' + s]]).multiply(cone(r, this['ld' + s], JOINT.footTwist * DEG, JOINT.footBend * DEG)); }
+      if (F[1] >= .06 || P.y > .02) this.hipLimit(s); // a foot standing on the floor stays where it is
       { const k = B['to' + s], fb = B['ft' + s]; p[k].copy(J['to' + s]).sub(J['ft' + s]).applyQuaternion(q[fb]).add(p[fb]); q[k].copy(q[fb]); const lift = clamp((F[4] || 0) / 60); if (lift > 0) q[k].multiply(this.eul([-46 * lift, 0, 0], qa)); }
     }
     if (this.vol) { this.place(...SOLID); this.knees(); } this.armed = this.body?.weapon && P.arm > .5;

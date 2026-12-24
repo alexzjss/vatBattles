@@ -1,11 +1,11 @@
 // What is his and nobody else's: how each hero gathers energy, transforms and ends his string. Laid over the shared arts at the end of artClips.js.
-import { clip } from './pose.js'; import { K } from './strikes.js';
+import { clip } from './pose.js'; import { K, turns, turned } from './strikes.js';
 /** transformation, seconds of the clip: eyes until `look`, the body gathers until `burst`, then he holds it until `end` */
 export const FORMA = { look: .75, burst: 1.55, held: 2.15, end: 2.75 };
 /** deep wind-up before a chained blow: the first pose, exaggerated */
 const wind = (C, o, hold = .14) => { const a = C.K[0], p = { ...a.p, ...o }; C.K = [{ ...a, t: 0, p }, { ...a, t: hold, p }, ...C.K.filter(k => k.t > hold + .04)]; return C; };
 /** what he does after the last blow, instead of just walking back to guard */
-const after = (S, C, from, keys) => { const kept = C.K.filter(k => k.t <= from), e = clip({ ...S, ...kept[kept.length - 1].p }, keys); C.K = [...kept.filter(k => k.t < from - .01), ...e.K.map(k => ({ ...k, t: k.t + from }))]; C.dur = C.K[C.K.length - 1].t; return C; };
+const after = (S, C, from, keys) => { const kept = C.K.filter(k => k.t <= from), was = kept[kept.length - 1].p, by = turns(was), e = clip({ ...S, ...was, sp: (was.sp || 0) - by.sp, flip: (was.flip || 0) - by.flip }, keys); C.K = [...kept.filter(k => k.t < from - .01), ...e.K.map(k => ({ ...k, p: turned(k.p, by), t: k.t + from }))]; C.dur = C.K[C.K.length - 1].t; return C; };
 /** fists that shake with what they hold: the same pose, a hair to each side */
 const shiver = (t0, t1, o, d = .012) => { const out = []; let i = 0; for (let t = t0; t < t1; t += .07) { const s = i++ % 2 ? 1 : -1; out.push(K(t, { ...o, h: [o.h[0] + s * d * .5, o.h[1] + s * d * .3, o.h[2]], s: [o.s[0] + s * 1.6, o.s[1] + s * 1.2, o.s[2] || 0], L: [o.L[0] + s * d, o.L[1] - s * d, o.L[2]] })); } return out; };
 export const HERO = {

@@ -2,7 +2,7 @@
 // JUDGE_ATTACKS: dur, hits (parryable blows), run(B, g, t, on, S). JUDGE: laid over Boss (bosses.js: own). B.pos is the ground under the part the hero faces. Judgement: the task (names in ritual.js).
 import * as THREE from 'three';
 import { V, clamp, damp, lerp, rand, pick, smooth, wrap, yawDir } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { spot } from './guardian.js'; import { Actor } from './cataclysm.js'; import { ghostChar } from '../render/cel.js';
-import { thunderbird } from '../characters/judge.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { trovaoClips, TS } from '../anim/trovaoClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { cleared } from '../campaign.js'; import { BOSSES } from './bosses.js';
+import { thunderbird } from '../characters/judge.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { trovaoClips, TS } from '../anim/trovaoClips.js'; import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { cleared } from '../campaign.js'; import { BOSSES } from './bosses.js';
 const X = () => TUNE.judge, RED = '#ff2a3c', GOLD = '#ffd27a', VIOLET = '#a45cff', BOLTS = { a: '#b77bff', b: '#30106a', hot: '#efe0ff', style: 3 }, EYES = { a: '#c58cff', b: '#3a1a7a', hot: '#f4ecff', style: 3 };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), sgn = s => s === 'L' ? 1 : -1, up = B => Object.getPrototypeOf(B);
 /** keeps a point on what is left of the bridge */
@@ -171,7 +171,7 @@ export class Judgement {
   }
   /** the hero's own blow */
   mirror() {
-    const g = this.g, P = g.player, mv = fightingAs(P.id).moves, s = this.spirit('self' + P.id, P.id, playerClips(mv, P.id), STANCES[mv], STYLE[mv], '#b77bff'); if (!s) return; g.hud.call(`Seu próprio golpe, ${HEROES[P.id].name}`, '#cbb0ff', 1); const lead = X().echo.lead + .1; this.haunt(s, 'heavy', .4, lead, Math.random() < .5 ? 1 : -1, { back: .6 }); this.blow(s, lead, X().echo.self, '#b77bff');
+    const g = this.g, P = g.player, mv = fightingAs(P.id).moves, s = this.spirit('self' + P.id, P.id, playerClips(mv, P.id), stanceOf(P.id, mv), styleOf(P.id, mv), '#b77bff'); if (!s) return; g.hud.call(`Seu próprio golpe, ${HEROES[P.id].name}`, '#cbb0ff', 1); const lead = X().echo.lead + .1; this.haunt(s, 'heavy', .4, lead, Math.random() < .5 ? 1 : -1, { back: .6 }); this.blow(s, lead, X().echo.self, '#b77bff');
   }
   // ---- the Thunderbird ----
   bird(phase) {

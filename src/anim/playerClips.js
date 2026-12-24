@@ -1,4 +1,4 @@
-import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js';
+import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
@@ -8,6 +8,10 @@ export const STANCES = {
   hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
 };
 export const STYLE = { maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
+const worn = {};
+/** how he waits and how he moves: the weapon sets it, the hero makes it his own (heroStyle.js) */
+export const stanceOf = (who, mv) => HERO_STYLE[who] ? worn[who + mv] ||= HERO_STYLE[who].stance(mv, STANCES[mv]) : STANCES[mv];
+export const styleOf = (who, mv) => ({ ...STYLE[mv], ...HERO_STYLE[who]?.loco });
 const SETS = { katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });
 /** Shinkai: Japanese sword. Both hands, small steps with the right foot leading, big cuts that start above and stop level (kenjutsu and iaido). */
@@ -65,16 +69,18 @@ function messer(S) {
 /** every clip of a style (mv, his weapon) plus the ones that belong to the hero (who) */
 export function playerClips(mv, who) {
   // the drill is worn, so the arm that carries it keeps it level through everything it does not strike with
-  const S = STANCES[mv], hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
+  const S = stanceOf(who, mv), hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
+  // Thomas slips it with the palm still out, Mikhail leaves low with his arms behind him, Shinkai is simply not there
+  const own = { thomas: [{ L: [.06, 1.24, .60], fL: 0 }, { h: [0, .70, 0] }], mikhail: [{ R: [-.46, 1.04, -.28], L: [.46, 1.04, -.28], fL: 0 }, {}], shinkai: [{ h: [0, .52, 0], hd: [-24, 0, 0] }, {}] }[who] || [{}, {}];
   const dodge = (dx, dz) => c([
     K(0, { two: 0, h: [-dx * .06, .63, -dz * .07], hr: [-dz * 6, 0, dx * 8], s: [16, 0, dx * 4], R: [-.36, .90, .02], w: [-.4, .1, .9], L: [.34, .92, .06], LF: [.19, 0, .14, 8, 0], RF: [-.19, 0, -.15, -28, 0] }), // the legs load away from where he goes
-    K(.06, { h: [dx * .13, .66, dz * .15], hr: [dz * 28, 0, -dx * 26], s: [dz > 0 ? 18 : 2, 0, -dx * 10], R: [-.40, .92, -.10], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.38, .95, -.12], LF: [.14 - dx * .14, .07, .12 - dz * .55, 0, 36], RF: [-.14 - dx * .14, .05, -.1 - dz * .4, 0, 46] }, 'out'),
-    K(.18, { h: [dx * .05, .58, dz * .04] }),
+    K(.06, { h: [dx * .13, .66, dz * .15], hr: [dz * 28, 0, -dx * 26], s: [dz > 0 ? 18 : 2, 0, -dx * 10], R: [-.40, .92, -.10], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.38, .95, -.12], LF: [.14 - dx * .14, .07, .12 - dz * .55, 0, 36], RF: [-.14 - dx * .14, .05, -.1 - dz * .4, 0, 46], ...own[0] }, 'out'),
+    K(.18, { h: [dx * .05, .58, dz * .04], ...own[1] }),
     K(.29, { h: [-dx * .09, .56, -dz * .11], hr: [-dz * 13, 0, dx * 12], s: [12, 0, dx * 6], R: [-.46, .86, .12], L: [.46, .90, .10], LF: [.19 + dx * .24, 0, .12 + dz * .3, 8, 0], RF: [-.19 + dx * .24, 0, -.12 + dz * .3, -32, 0] }, 'out'), // and digs in against it
     K(.44, { ...S })], { blend: .035 });
-  const base = SETS[mv](S);
+  const set = SETS[mv](S), hero = heroStrikes(who, mv, S, set), base = { ...set, ...hero };
   return {
-    ...base, ...artClips(mv, S, base, who), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
+    ...base, ...artClips(mv, S, base, who, hero), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
 
     dodgeF: dodge(0, 1), dodgeB: dodge(0, -1), dodgeL: dodge(1, 0), dodgeR: dodge(-1, 0),
     hurt: c([K(0, { two: 0, h: [0, .8, -.12], hr: [-18, 10, 6], s: [-20, 14, 6], hd: [-22, 10, 0], R: [-.5, 1.1, .2], L: [.5, 1.2, .25], w: [-.6, .3, .6], RF: [-.2, 0, -.38, -40, 0] }), K(.16, { hr: [-8, 6, 4], s: [2, 8, 4], h: [0, .74, -.06] }), K(.42, { ...S })], { blend: .03 }),

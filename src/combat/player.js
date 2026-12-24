@@ -4,10 +4,10 @@ import { BINDS } from '../core/binds.js';
 import { V, clamp, lerp, damp, turnTo, yawDir, wrap, rand, DEG } from '../core/math.js';
 import { TUNE, HEROES, FAR } from './tuning.js';
 import { Animator, plant } from '../anim/pose.js';
-import { playerClips, STANCES, STYLE } from '../anim/playerClips.js';
+import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
 import { PAL, Trail, lights } from '../vfx/vfx.js';
 import { traitBlow, traitLanded } from './weapons.js';
-import { Techniques, SAFE } from './techniques.js'; import { RULES, SHAPE, artsOf } from './arts.js'; import { Skills, SKILLS } from './skills.js'; import { Kit } from './kit.js'; import { Rays } from './ray.js'; import { Travel } from './travel.js'; import { ITEMS, fightingAs } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
+import { Techniques, SAFE } from './techniques.js'; import { RULES, shapeOf, artsOf } from './arts.js'; import { Skills, SKILLS } from './skills.js'; import { Kit } from './kit.js'; import { Rays } from './ray.js'; import { Travel } from './travel.js'; import { ITEMS, fightingAs } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
 /** the bone before each striking one: where a blow of the body points */
 const BEFORE = { ha: 'fo', fo: 'up', ft: 'sh', sh: 'th', up: 'chest', head: 'chest' }, PAST = { ha: .32, ft: .28, fo: .1, sh: .12, up: .1, head: .3 };
 export class Player {
@@ -15,7 +15,7 @@ export class Player {
     this.g = game; this.id = id; this.pal = PAL[id]; this.el = HEROES[id].element; this.fig = fig; this.rig = this.fig.rig; this.restyle(); this.trail = new Trail(game.scene, this.pal); game.scene.add(this.fig.group); this.pos = V(); this.vel = V(); this.yaw = Math.PI; this.stats = { parries: 0, perfect: 0, hits: 0, dodges: 0, ripostes: 0 }; this.reset();
   }
   /** takes up the style of the weapon in his hand (gear.js). el, his element, never changes */
-  restyle() { const H = this.H = fightingAs(this.id, this.empty); if (this.mv === H.moves) return; const mv = this.mv = H.moves; this.shape = SHAPE[mv]; this.arts = artsOf(this.id, mv); this.clips = playerClips(mv, this.id); this.an = new Animator(STANCES[mv], { ...STYLE[mv], run: 1 }); this.an.weight = true; this.an.mass = TUNE.mass[mv] || 1; }
+  restyle() { const H = this.H = fightingAs(this.id, this.empty); if (this.mv === H.moves) return; const mv = this.mv = H.moves; this.shape = shapeOf(this.id, mv); this.arts = artsOf(this.id, mv); this.clips = playerClips(mv, this.id); this.an = new Animator(stanceOf(this.id, mv), { ...styleOf(this.id, mv), run: 1 }); this.an.weight = true; this.an.mass = TUNE.mass[mv] || 1; }
   dispose() { this.dismount?.(true); this.endTools(); this.resetSkills(); this.g.scene.remove(this.fig.group, this.trail.m); }
   /** full health: his Vigor over the common number */
   get maxHp() { return Math.round(TUNE.player.hp * this.H.attr.vigor); }
