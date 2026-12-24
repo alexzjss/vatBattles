@@ -5,7 +5,7 @@ const T = () => TUNE.one.cape, EYE = { a: '#ff2a2a', b: '#7a0008', hot: '#ffe0c8
 export class Cape extends Scene {
   constructor(task) {
     super(task); const { g, B } = this, P = g.player, f = g.fx; this.C = B.pos.clone().setY(0); if (this.C.length() > g.arenaR - 6) this.C.setLength(Math.max(0, g.arenaR - 6)); this.a = Math.atan2(B.pos.x - this.C.x, B.pos.z - this.C.z); this.n = this.good = 0; this.from = B.alt; this.was = P.pos.clone(); this.d = B.do_.d.clone(); this.close = 1.02; this.left = B.plan;
-    g.cine = true; B.settle(); g.clearHazards(); g.duel.shut(); P.pending = null; P.combo = 0; P.vel.set(0, 0, 0); P.set('ult'); P.an.play(P.clips.cling); P.fig.u.uFace.value = 1; B.seize('scene', 'soar'); B.inv = true; B.fig.u.uFace.value = 2; const p = P.chest(); f.star(p, P.pal.a, 2.2, .14); f.ring(P.pal.a, p, .2, 3, .35, { up: true, face: this.d, w: .16 }); f.dustRing(P.pos, 3); g.audio.guard(); g.audio.noise(1, .5, 300, 1700, { Q: 1, a: .2 }); g.hitstop(.10); g.shake(.5); g.input.rumble(.9, .7, 260); g.hud.call('You have him by the cape', P.pal.a);
+    g.cine = true; B.settle(); g.clearHazards(); g.duel.shut(); P.pending = null; P.combo = 0; P.vel.set(0, 0, 0); P.set('ult'); P.an.play(P.clips.cling); P.fig.u.uFace.value = 1; B.seize('scene', 'soar'); B.inv = true; B.fig.u.uFace.value = 2; const p = P.chest(); f.star(p, P.pal.a, 2.2, .14); f.ring(P.pal.a, p, .2, 3, .35, { up: true, face: this.d, w: .16 }); f.dustRing(P.pos, 3); g.audio.guard(); g.audio.noise(1, .5, 300, 1700, { Q: 1, a: .2 }); g.hitstop(.10); g.shake(.5); g.input.rumble(.9, .7, 260); g.hud.call('Você o pegou pela capa', P.pal.a);
   }
   step(dt) {
     const { g, B } = this, P = g.player, f = g.fx, t = this.t += dt, u = smooth(0, 1.1, t); if (this.fin) return this.after(t - this.fin, dt);
@@ -24,8 +24,8 @@ export class Cape extends Scene {
   /** health off his bar from inside a scene: it never ends a phase by itself */
   wound(d, heavy) { const B = this.B; B.inv = false; B.floor = true; B.damage(d, 0, { heavy }); B.floor = false; B.inv = true; }
   close_() {
-    const { g, B } = this, P = g.player, f = g.fx; this.fin = this.t; this.won = this.good >= T().need && this.last; if (this.won) { P.an.play(P.clips.toss); g.hud.call('Down you go', P.pal.a); g.audio.swing(1); g.audio.noise(.6, .4, 400, 1500, { Q: 1, a: .3 }); g.slow(.6, .3); return; }
-    f.burst(B.rig.world('chest'), EYE, 1.8); g.audio.roar(); g.shake(.5); g.hud.call('The cape slips out of your hand', '#ff8a90', 1); this.release(); P.alt = B.alt - .5; P.valt = -10; P.plunge(1); B.inv = false; B.st = 'fly'; B.t = 0; B.plan = this.left; B.an.play(B.C.clips.hang); B.next('drift');
+    const { g, B } = this, P = g.player, f = g.fx; this.fin = this.t; this.won = this.good >= T().need && this.last; if (this.won) { P.an.play(P.clips.toss); g.hud.call('Para baixo', P.pal.a); g.audio.swing(1); g.audio.noise(.6, .4, 400, 1500, { Q: 1, a: .3 }); g.slow(.6, .3); return; }
+    f.burst(B.rig.world('chest'), EYE, 1.8); g.audio.roar(); g.shake(.5); g.hud.call('A capa escapa da sua mão', '#ff8a90', 1); this.release(); P.alt = B.alt - .5; P.valt = -10; P.plunge(1); B.inv = false; B.st = 'fly'; B.t = 0; B.plan = this.left; B.an.play(B.C.clips.hang); B.next('drift');
   }
   after(t, dt) {
     const { g, B } = this, P = g.player, f = g.fx; B.vel.set(0, 0, 0); P.st = 'ult'; P.inv = .3; const w = this.spin = (this.spin || 0) + dt * (6 + 16 * smooth(0, .6, t)), a = this.a0 ??= Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); P.yaw = a + w; B.pos.copy(P.pos).addScaledVector(yawDir(a + w), 1.25); B.yaw = a + w + Math.PI; B.alt = P.alt + .1; if (Math.random() < .5) f.arc(P.pal, P.chest(), P.yaw, 0, 2.1, .2, 1);

@@ -62,13 +62,13 @@ class Cannon extends Scene {
   facing(p) { return Math.atan2(this.C.x - p.x, this.C.z - p.z); }
   step(dt) {
     const { g, B, task } = this, P = g.player; this.t += dt; const t = this.t; g.cine = true; B.pos.lerp(this.C, 1 - Math.exp(-6 * dt)); B.yaw = Math.atan2(this.d.x, this.d.z);
-    if (this.phase === 'wait') { if (t > .8) { task.prompt = 'ult|Aura Cannon'; for (const k of ['ult', 'heavy', 'light']) if (g.input.buffered(k, .15)) { g.input.flush(); task.prompt = null; this.begin(); break; } } return; }
+    if (this.phase === 'wait') { if (t > .8) { task.prompt = 'ult|Canhão de Aura'; for (const k of ['ult', 'heavy', 'light']) if (g.input.buffered(k, .15)) { g.input.flush(); task.prompt = null; this.begin(); break; } } return; }
     this.play(dt); const F = this.focus(); for (const r of this.rays) r.ray.set(r.who.rig.world('haR'), F, .09 + .02 * Math.sin(t * 34 + r.k), .95); if (this.rays.length && Math.random() < dt * 40) g.fx.sparks(F, VIOLET, 3, 7);
     const seg = (who, at, key, name, pal) => { this.once(who, at, () => { this.show(who); this.act(who, 'charge'); g.hud.phaseCard(who[0].toUpperCase() + who.slice(1), name); g.audio.noise(1, .3, 200, 1200, { Q: 1, a: .7 }); }); this.once(who + 'b', at + .6, () => { g.input.flush(); this.now = { who, pal }; task.beat = new Beat(key, TUNE.one.beat.team, who + this.t.toFixed(2)); }); };
-    seg('thomas', .3, 'heavy', 'Venom', ACID); seg('mikhail', 2.6, 'light', 'Wind', WIND); seg('shinkai', 4.9, 'parry', 'Lightning', BOLT);
+    seg('thomas', .3, 'heavy', 'Veneno', ACID); seg('mikhail', 2.6, 'light', 'Vento', WIND); seg('shinkai', 4.9, 'parry', 'Raio', BOLT);
     this.once('end', 7.3, () => this.good >= 2 ? task.fire() : this.fail());
   }
-  begin() { const g = this.g, P = g.player; this.phase = 'show'; this.t = 0; this.did = {}; g.hud.cutin(P.id, 'Aura Cannon'); g.audio.bell(); g.impact(.7, P.pal.hot); this.show(P.id); this.act(P.id, 'charge'); }
+  begin() { const g = this.g, P = g.player; this.phase = 'show'; this.t = 0; this.did = {}; g.hud.cutin(P.id, 'Canhão de Aura'); g.audio.bell(); g.impact(.7, P.pal.hot); this.show(P.id); this.act(P.id, 'charge'); }
   focus() { return this.spot(0, 4).setY(2.1); }
   /** the player's own hero, or one that comes to stand beside them */
   show(id) {
@@ -78,11 +78,11 @@ class Cannon extends Scene {
   }
   act(id, k) { const c = this.cast[id]; c.an.play(c.clips[k] || c.clips.heavy, k === 'heavy' ? { hits: [] } : {}); }
   beatDone(good) {
-    const { g } = this, n = this.now, f = g.fx; this.now = null; if (good) this.good++; this.act(n.who, 'awaken'); this.cast[n.who].an.t = .62; g.hud.call(good ? 'Perfect' : 'Weak', good ? n.pal.a : '#9a94a4', 1); g.input.rumble(good ? 1 : .3, .6, 240); this.look = null;
+    const { g } = this, n = this.now, f = g.fx; this.now = null; if (good) this.good++; this.act(n.who, 'awaken'); this.cast[n.who].an.t = .62; g.hud.call(good ? 'Perfeito' : 'Fraco', good ? n.pal.a : '#9a94a4', 1); g.input.rumble(good ? 1 : .3, .6, 240); this.look = null;
     const ray = f.ray(PAL[n.who]); this.rays.push({ ray, who: this.cast[n.who], k: this.rays.length * 2 }); const F = this.focus(); f.burst(F, PAL[n.who], good ? 2 : 1); lights.flash(F, PAL[n.who].a, 20, .6, 2); g.shake(.4); g.audio.boom(.6);
   }
   fail() {
-    const { g, B, task } = this, P = g.player; this.end(); B.pos.y = 0; g.fx.burst(B.rig.world('chest'), B.pal, 2.4); g.fx.ring(B.pal.a, B.pos, .5, 9, .5, { w: .25 }); g.audio.roar(); g.shake(.7); g.hud.call('The beam breaks. Again!', '#ff8a90');
+    const { g, B, task } = this, P = g.player; this.end(); B.pos.y = 0; g.fx.burst(B.rig.world('chest'), B.pal, 2.4); g.fx.ring(B.pal.a, B.pos, .5, 9, .5, { w: .25 }); g.audio.roar(); g.shake(.7); g.hud.call('O raio se desfaz. De novo!', '#ff8a90');
     B.inv = B.dead = false; B.hp = B.hpGhost = B.maxHp * T().back; B.fig.u.uFace.value = 0; B.set('idle'); if (P.st === 'ult') P.toMove(); P.inv = 1.5; g.cine = false; g.hud.cine(false); task.sc = null; task.beat = null; B.recover(.8); task.rods(); g.audio.music(3); g.input.flush();
   }
   end() { this.rays.forEach(r => r.ray.end()); this.rays = []; for (const id in this.cast) if (this.cast[id] !== this.g.player) this.cast[id].hide(); this.task.prompt = null; this.task.beat = null; }
@@ -96,35 +96,35 @@ class Cannon extends Scene {
 
 /** The fight itself: the entrance, the gate, the towers, and the end. */
 export class Judgement {
-  constructor(g, leg) { this.g = g; this.B = g.boss; this.leg = leg || {}; this.t = this.et = 0; this.done = {}; this.staged = true; this.idle = true; this.k = 0; this.label = 'Last Judgement'; this.state = 'held'; this.text = 'the gate charges'; this.prompt = null; this.beat = null; this.sc = null; this.locks = [0, 1].map(i => ({ i, hp: T().lock, open: 0, t: 0, obj: null })); this.rod = [0, 1].map(i => ({ i, wait: 3 + i * 2, obj: null })); this.arena = g.arena; }
+  constructor(g, leg) { this.g = g; this.B = g.boss; this.leg = leg || {}; this.t = this.et = 0; this.done = {}; this.staged = true; this.idle = true; this.k = 0; this.label = 'Juízo Final'; this.state = 'held'; this.text = 'o portal carrega'; this.prompt = null; this.beat = null; this.sc = null; this.locks = [0, 1].map(i => ({ i, hp: T().lock, open: 0, t: 0, obj: null })); this.rod = [0, 1].map(i => ({ i, wait: 3 + i * 2, obj: null })); this.arena = g.arena; }
   get hush() { return this.g.over === 'exit'; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   get free() { return this.locks.filter(l => l.open).length; }
   enter(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t += dt; this.once('set', 0, () => { P.pos.set(0, 0, 10); P.yaw = Math.PI; B.pos.set(0, 0, -7); B.yaw = 0; B.seize('scene', 'intro'); B.an.stop(.01); g.audio.music(-1); g.hud.dark(false); g.cine = true; g.hud.cine(true); });
-    this.once('say', 1.2, () => g.hud.talk('Cronos', 'He offered me every hour that was left. I took them. Look what they made of me.')); this.once('gate', 4.6, () => { g.hud.talk(); g.hud.phaseCard('Three at once', 'The towers, the gate, the hour'); g.audio.thunder(1); this.arena.thunder(1); g.shake(.5); });
-    this.once('up', 6.4, () => { g.audio.boom(1); g.fx.dustRing(B.pos, 5); g.shake(.6); }); this.once('go', 7.6, () => { this.staged = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .9; g.audio.music(1); g.hud.phaseCard(...B.C.phases[0]); g.hud.call('Break the chains. Strike the rods to drain the gate', VIOLET, 1); this.towers(); g.input.flush(); });
+    this.once('say', 1.2, () => g.hud.talk('Cronos', 'Ele me ofereceu todas as horas que restavam. Eu aceitei. Olhe o que fizeram de mim.')); this.once('gate', 4.6, () => { g.hud.talk(); g.hud.phaseCard('Três de uma vez', 'As torres, o portal, a hora'); g.audio.thunder(1); this.arena.thunder(1); g.shake(.5); });
+    this.once('up', 6.4, () => { g.audio.boom(1); g.fx.dustRing(B.pos, 5); g.shake(.6); }); this.once('go', 7.6, () => { this.staged = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .9; g.audio.music(1); g.hud.phaseCard(...B.C.phases[0]); g.hud.call('Quebre as correntes. Golpeie as hastes para drenar o portal', VIOLET, 1); this.towers(); g.input.flush(); });
   }
   towers() { const g = this.g; for (const l of this.locks) if (!l.open && !l.obj) l.obj = g.things.add({ p: LOCKS[l.i], r: .75, y: 1.5, hit: (P, dmg) => this.strikeLock(l, dmg) }); }
   /** both rods are put back on the field (the ready ones) */
   rods() { for (const r of this.rod) { r.obj = null; r.wait = 4; this.arena.rod(r.i, false); } this.towers(); }
   strikeLock(l, dmg) {
     const g = this.g, f = g.fx, p = LOCKS[l.i].clone().setY(1.6); if (l.open) return; l.hp -= dmg; f.sparks(p, GOLD, 8, 7); g.audio.noise(.12, .25, 3200, 1400, { Q: 3 }); if (l.hp > 0) return;
-    l.open = 1; l.t = 5; g.things.drop(l.obj); l.obj = null; this.arena.cage(l.i); f.burst(p, { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.8); f.chunks(p, 24, 9, '#8a86a0'); f.ring(GOLD, LOCKS[l.i], .4, 6, .6, { w: .2 }); g.audio.break_(); g.audio.bell(); g.shake(.5); const P = g.player; P.hp = Math.min(TUNE.player.hp, P.hp + T().rest); P.energy = 100; g.hud.phaseCard(this.free === 2 ? 'Every pupil is free' : 'One tower is open', 'They fight from up there');
+    l.open = 1; l.t = 5; g.things.drop(l.obj); l.obj = null; this.arena.cage(l.i); f.burst(p, { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.8); f.chunks(p, 24, 9, '#8a86a0'); f.ring(GOLD, LOCKS[l.i], .4, 6, .6, { w: .2 }); g.audio.break_(); g.audio.bell(); g.shake(.5); const P = g.player; P.hp = Math.min(TUNE.player.hp, P.hp + T().rest); P.energy = 100; g.hud.phaseCard(this.free === 2 ? 'Todos os alunos estão livres' : 'Uma torre está aberta', 'Eles lutam lá de cima');
   }
   strikeRod(r) {
-    const g = this.g, f = g.fx, p = RODS[r.i].clone().setY(3.1), B = this.B; g.things.drop(r.obj); r.obj = null; r.wait = T().rod; this.arena.rod(r.i, false); this.k = Math.max(0, this.k - T().drain); f.bolt(p, V(0, 16, -40), VIOLET, .2, .5, 1.6); f.bolt(p, B.rig.world('chest'), VIOLET, .14, .4, 1.2); f.burst(p, BOLT, 1.4); g.audio.zap(1.2); g.shake(.35); lights.flash(p, VIOLET, 20, .5, 2); g.hud.call('The gate bleeds', VIOLET, 1); if (B.hittable) B.damage(T().zap, 12, { quiet: 1 });
+    const g = this.g, f = g.fx, p = RODS[r.i].clone().setY(3.1), B = this.B; g.things.drop(r.obj); r.obj = null; r.wait = T().rod; this.arena.rod(r.i, false); this.k = Math.max(0, this.k - T().drain); f.bolt(p, V(0, 16, -40), VIOLET, .2, .5, 1.6); f.bolt(p, B.rig.world('chest'), VIOLET, .14, .4, 1.2); f.burst(p, BOLT, 1.4); g.audio.zap(1.2); g.shake(.35); lights.flash(p, VIOLET, 20, .5, 2); g.hud.call('O portal sangra', VIOLET, 1); if (B.hittable) B.damage(T().zap, 12, { quiet: 1 });
   }
   /** the gate is full */
   strike() {
-    const g = this.g, B = this.B, f = g.fx; this.k = 0; this.arena.thunder(1); g.audio.thunder(1); g.hud.call('The Last Judgement', VIOLET, 1); g.impact(.7, VIOLET, B.rig.world('chest')); judge(g, lead(g, .5)); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + rand(.4), r = 4 + (i % 3) * 4; judge(g, inField(V(Math.sin(a) * r, 0, Math.cos(a) * r))); }
-    const caged = 2 - this.free; if (caged && B.hittable) { const top = B.T.steps[B.phase - 1] ?? 1; B.hp = Math.min(B.maxHp * top, B.hp + B.maxHp * T().feed * caged); B.hpGhost = Math.max(B.hpGhost, B.hp); for (const l of this.locks) if (!l.open) f.bolt(LOCKS[l.i].clone().setY(11), B.rig.world('chest'), RED, .12, .6, 1); g.hud.call('He drinks from the caged', '#ff9a9a', 1); }
+    const g = this.g, B = this.B, f = g.fx; this.k = 0; this.arena.thunder(1); g.audio.thunder(1); g.hud.call('O Juízo Final', VIOLET, 1); g.impact(.7, VIOLET, B.rig.world('chest')); judge(g, lead(g, .5)); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + rand(.4), r = 4 + (i % 3) * 4; judge(g, inField(V(Math.sin(a) * r, 0, Math.cos(a) * r))); }
+    const caged = 2 - this.free; if (caged && B.hittable) { const top = B.T.steps[B.phase - 1] ?? 1; B.hp = Math.min(B.maxHp * top, B.hp + B.maxHp * T().feed * caged); B.hpGhost = Math.max(B.hpGhost, B.hp); for (const l of this.locks) if (!l.open) f.bolt(LOCKS[l.i].clone().setY(11), B.rig.world('chest'), RED, .12, .6, 1); g.hud.call('Ele bebe dos enjaulados', '#ff9a9a', 1); }
   }
   step(dt) {
     const g = this.g, B = this.B; if (g.over) return; if (this.staged) return this.enter(dt); if (this.sc) return this.sc.step(dt);
     const calm = B.st === 'phase' || B.st === 'yield' || g.cine; if (!calm) this.k = Math.min(1, this.k + dt / T().fill[B.phase]); this.arena.charge(this.k); this.state = this.k > .75 ? 'close' : 'held'; this.text = `${Math.round(this.k * 100)}%`; if (this.k >= 1) this.strike();
     for (const r of this.rod) if (!r.obj && (r.wait -= dt) <= 0) { this.arena.rod(r.i, true); r.obj = g.things.add({ p: RODS[r.i], r: .55, y: 2.2, hit: () => this.strikeRod(r) }); }
-    for (const l of this.locks) if (l.open && !calm && (l.t -= dt) <= 0 && B.hittable) { l.t = T().aid.every; const from = LOCKS[l.i].clone().setX(Math.sign(LOCKS[l.i].x) * 21).setY(11), to = B.rig.world('chest'); g.fx.bolt(from, to, GOLD, .14, .5, .8); g.fx.burst(to, { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.1); g.audio.bell(); g.hud.call('The pupils seal him', GOLD, 1); B.damage(T().aid.dmg, T().aid.post, { quiet: 1 }); }
+    for (const l of this.locks) if (l.open && !calm && (l.t -= dt) <= 0 && B.hittable) { l.t = T().aid.every; const from = LOCKS[l.i].clone().setX(Math.sign(LOCKS[l.i].x) * 21).setY(11), to = B.rig.world('chest'); g.fx.bolt(from, to, GOLD, .14, .5, .8); g.fx.burst(to, { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.1); g.audio.bell(); g.hud.call('Os alunos o selam', GOLD, 1); B.damage(T().aid.dmg, T().aid.post, { quiet: 1 }); }
   }
   hit() { }
   resume() { }
@@ -141,11 +141,11 @@ export class Judgement {
     once('gone', 2.8, () => { const p = B.rig.world('chest'); this.core.end(); this.core = null; sc.rays.forEach(r => r.ray.end()); sc.rays = []; B.gone = true; f.burst(p, BOLT, 4); for (let i = 0; i < 3; i++) f.chunks(p, 30, 14 + i * 4, [BRASS, '#6a3c9c', '#9a96b0'][i]); f.dustRing(B.pos, 8); f.crack(B.pos, 8, 14, '#b06aff'); g.audio.boom(1.8); g.audio.glass(1.6); g.shake(1); g.impact(1, '#ffffff', p); for (const id in sc.cast) sc.act(id, 'win'); });
     once('gate', 4.2, () => { this.arena.shut(); this.arena.thunder(1); g.audio.thunder(1); g.shake(.6); });
     once('towers', 5.6, () => { for (const l of this.locks) if (!l.open) { l.open = 1; this.arena.cage(l.i); f.burst(LOCKS[l.i].clone().setY(1.6), { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.8); } g.audio.break_(); g.audio.bell(); });
-    once('say', 7.0, () => g.hud.talk('Azazel', 'Keep your little school. My children are in every other one.')); once('card', 9.6, () => { g.hud.talk(); g.hud.phaseCard('The last hour is over', 'The hill is quiet'); g.audio.music(4); g.audio.sting('win'); }); once('dark', 12.2, () => g.hud.dark(true));
+    once('say', 7.0, () => g.hud.talk('Azazel', 'Fiquem com a sua escolinha. Meus filhos estão em todas as outras.')); once('card', 9.6, () => { g.hud.talk(); g.hud.phaseCard('A última hora acabou', 'A colina está em silêncio'); g.audio.music(4); g.audio.sting('win'); }); once('dark', 12.2, () => g.hud.dark(true));
     return t > 13;
   }
   next() { return null; }
-  card() { return { title: 'The last hour', line: 'The gate is torn down, the cages are open and the machine is scrap. The school on the hill still stands.', rows: [['Towers opened by hand', `${this.locks.filter(l => l.hp <= 0).length} of 2`]], rank: 1 }; }
+  card() { return { title: 'A última hora', line: 'O portal foi derrubado, as jaulas estão abertas e a máquina virou sucata. A escola na colina continua de pé.', rows: [['Torres abertas à mão', `${this.locks.filter(l => l.hp <= 0).length} de 2`]], rank: 1 }; }
   cam() {
     const g = this.g, B = this.B; if (this.sc && !this.out) return this.sc.cam();
     if (!this.out) { const t = this.t; if (t < 4.6) { const k = smooth(0, 4.6, t); return { pos: V(lerp(9, 3.2, k), lerp(5, 1.4, k), lerp(8, 1.5, k)), look: V(0, lerp(2.5, 4, k), -7), fov: lerp(60, 50, k), kp: t < .1 ? 60 : 6 }; } if (t < 6.4) return { pos: V(0, 3.4, 18), look: V(0, 9, -30), fov: 62, kp: 3 }; return { pos: V(2.6, 2.4, 15), look: V(0, 2.8, -6), fov: 56, kp: 4 }; }

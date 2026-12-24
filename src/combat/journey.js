@@ -10,7 +10,7 @@ export class Seeker {
   near() { const p = this.g.player.pos, h = this.g.arena.track?.floor?.(); let k = -1, d = T().reach; this.finds.forEach((f, i) => { if (h !== undefined && Math.abs(f.at.y - h) > 3) return; const q = Math.hypot(f.at.x - p.x, f.at.z - p.z); if (q < d) { d = q; k = i; } }); return k; }
   /** true once the skip button has been held long enough */
   step(dt) { const g = this.g; this.k = this.near(); if (this.on !== undefined) { this.left -= dt; const f = this.finds[this.on].at, p = g.player.pos; if (this.left < 0 || Math.hypot(f.x - p.x, f.z - p.z) > T().leave) this.close(); } this.held = g.input.held('charge') ? this.held + dt : 0; g.hud.skip(clamp(this.held / T().skip)); return this.held >= T().skip; }
-  get prompt() { return this.on !== undefined ? 'light|Close' : this.k >= 0 ? 'light|' + (this.found.has(this.k) ? 'Look again' : 'Examine') : null; }
+  get prompt() { return this.on !== undefined ? 'light|Fechar' : this.k >= 0 ? 'light|' + (this.found.has(this.k) ? 'Olhar de novo' : 'Examinar') : null; }
   /** what a press of the light attack does here */
   use() { if (this.on !== undefined) return this.close(); if (this.k < 0) return; const g = this.g, i = this.on = this.k, f = this.finds[i]; this.left = T().read; g.hud.talk(); const m = f.at.clone().sub(g.camPos), y = yawDir(g.camYaw); g.hud.clue({ ...f, left: m.z * y.x - m.x * y.z > 0 }); if (this.found.has(i)) return g.audio.ui(0); this.found.add(i); g.clues[this.key].push({ name: f.name, hint: f.hint }); this.mark?.(i, false); g.audio.tone(587, 587, .5, .10, 'sine', { a: .01, wet: .7 }); g.audio.tone(880, 880, .8, .08, 'sine', { a: .01, wet: .8, at: .09 }); this.show(); }
   close() { this.on = undefined; this.g.hud.clue(); }
@@ -30,7 +30,7 @@ export class Journey {
   step(dt) {
     const g = this.g, P = g.player, B = g.boss; this.once('place', 0, () => this.place()); const t = this.t += dt; B.gone = true; if (B.st !== 'scene') B.seize('scene'); if (g.over) return; B.pos.copy(this.path.point(this.path.of(P.pos) - 3)); B.alt = 0; g.lock = false; if (this.hush_ > 0 && (this.hush_ -= dt) <= 0) g.hud.talk();
     if (this.at !== undefined) return this.leave(dt); if (this.seek.step(dt)) return this.exit(); if (t < T().look) return; this.once('go', 0, () => { g.cine = false; g.hud.cine(false); g.input.flush(); });
-    const v = Math.hypot(P.vel.x, P.vel.z); this.k = this.path.a; this.idle = v > .6 ? 0 : (this.idle || 0) + dt; if (this.k > .05) this.moved = 1; this.prompt = this.seek.prompt || (this.idle > 1.6 && !this.moved ? 'move|Walk on' : null); if ((this.steps += v * dt) > 1.35) { this.steps = 0; g.audio.noise(.07, .06, 1300, 380, { Q: .8 }); }
+    const v = Math.hypot(P.vel.x, P.vel.z); this.k = this.path.a; this.idle = v > .6 ? 0 : (this.idle || 0) + dt; if (this.k > .05) this.moved = 1; this.prompt = this.seek.prompt || (this.idle > 1.6 && !this.moved ? 'move|Siga em frente' : null); if ((this.steps += v * dt) > 1.35) { this.steps = 0; g.audio.noise(.07, .06, 1300, 380, { Q: .8 }); }
     g.arena.pass(P, g, dt); if (this.path.of(P.pos) < END + .6) this.exit();
   }
   /** through the arch by himself, and into the dark */

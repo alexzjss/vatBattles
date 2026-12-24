@@ -9,10 +9,10 @@ export class Pilgrim extends walk(Pass) {
   fit() { }
   trail() { return { mid: z => 2.6 * Math.sin((z - 4) * .058), half: () => 2.8, rise: climb, nooks: [[32, -1, 3.8, 10], [10, 1, 2.8, 8], [-13, -1, 3.2, 9], [-33, 1, 3.0, 8]] }; }
   things(T) { this.accent = '#cbb0ff'; return [
-    { at: [T.edge(32, -1) + 2.0, 32], h: 1.6, name: 'Coins that nobody took', text: 'A stone bowl full of old coins, two for every name scratched around it. The fare was paid. Somebody else decided they would not cross.', hint: 'Strike what he leaves on the stone: a hand, and his head when his guard breaks.' },
-    { at: [T.edge(10, 1) - 1.1, 10], h: 2.3, name: 'A scale cut in the rock', text: 'Two pans, one far lower than the other. Under it, many hands have written the same word and then tried to scrape it off.', hint: 'Gold can be parried, spirits included. Red circles and red lines cannot.' },
-    { at: [T.edge(-13, -1) + 1.7, -13], h: 1.6, name: 'A broken slab', text: 'A flagstone split clean through and shaken loose. Whoever stood on it left one boot print near the edge, pointing the wrong way.', hint: 'Shaking slabs are about to fall. Get off them.' },
-    { at: [T.edge(-33, 1) - 1.3, -33], h: 1.8, name: 'A black feather', text: 'As long as your arm, stuck in the ground, and it still crackles. The grass around it lies flat in one straight line.', hint: 'The bird crosses in a line: step out of it, or parry it when it dives at you.' }]; }
+    { at: [T.edge(32, -1) + 2.0, 32], h: 1.6, name: 'Moedas que ninguém levou', text: 'Uma tigela de pedra cheia de moedas antigas, duas para cada nome riscado em volta. A passagem foi paga. Outra pessoa decidiu que eles não atravessariam.', hint: 'Golpeie o que ele deixa sobre a pedra: uma mão, e a cabeça quando a guarda quebrar.' },
+    { at: [T.edge(10, 1) - 1.1, 10], h: 2.3, name: 'Uma balança talhada na rocha', text: 'Dois pratos, um muito mais baixo que o outro. Embaixo, muitas mãos escreveram a mesma palavra e depois tentaram raspá-la.', hint: 'O dourado pode ser aparado, inclusive os espíritos. Círculos e linhas vermelhas não.' },
+    { at: [T.edge(-13, -1) + 1.7, -13], h: 1.6, name: 'Uma laje quebrada', text: 'Uma laje rachada de ponta a ponta e solta. Quem estava em cima deixou uma única pegada perto da beirada, apontando para o lado errado.', hint: 'Lajes tremendo estão prestes a cair. Saia delas.' },
+    { at: [T.edge(-33, 1) - 1.3, -33], h: 1.8, name: 'Uma pena negra', text: 'Do tamanho de um braço, cravada no chão, e ainda estala. A grama em volta está deitada numa única linha reta.', hint: 'O pássaro cruza em linha: saia dela, ou apare quando ele mergulhar em você.' }]; }
   lay(add, R, T) {
     const Y = T.rise, g = [...deck(T, { c: z => Math.round(z * 2) % 7 ? '#4a4764' : '#3c3954', m: 2, h: 1.2, over: .8 })];
     this.tiles = []; this.cliffs = []; this.open_ = 0; this.bolt = 0; this.gust = 0;

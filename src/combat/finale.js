@@ -36,18 +36,18 @@ export class Finale {
     const g = this.g, B = this.B, f = g.fx; let P = g.player; this.t += dt; this.st += dt; g.cine = true; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); g.hud.cine(true); P.inv = 9; const S = this.step_;
     if (S !== 'ring' && S !== 'dawn' && S !== 'blast' && Math.random() < dt * 14) { const p = B.rig.world(['chest', 'shL', 'shR', 'hips'][Math.floor(rand(4))]); f.sparks(p, SPARK, 8, 5, { life: .4, s: .04 }); f.bolt(p, p.clone().add(V(rand(-.5, .5), rand(-.5, .5), rand(-.5, .5))), SPARK, .022, .1, .3); }
     if (S === 'down') {
-      this.once('b', .8, () => g.audio.noise(1.2, .4, 800, 120, { Q: 8, a: .1 })); this.once('s1', 1.6, () => this.say('Dark Enemy', 'You cannot... cut away... what you are made of.')); this.once('up', 3.6, () => { B.seize('scene', 'recoil'); g.shake(.25); g.audio.boom(.4); }); this.once('end', 6.2, () => { g.hud.talk(); this.to(this.shinkai ? 'gift' : 'swap'); });
+      this.once('b', .8, () => g.audio.noise(1.2, .4, 800, 120, { Q: 8, a: .1 })); this.once('s1', 1.6, () => this.say('Inimigo Sombrio', 'Você não pode... arrancar... aquilo de que é feito.')); this.once('up', 3.6, () => { B.seize('scene', 'recoil'); g.shake(.25); g.audio.boom(.4); }); this.once('end', 6.2, () => { g.hud.talk(); this.to(this.shinkai ? 'gift' : 'swap'); });
     } else if (S === 'swap') { // the blow is not for them to give
-      this.once('call', .3, () => this.say(HEROES[P.id].name, 'Shinkai. This one carries your name.')); this.once('tag', 2.4, () => { g.hud.talk(); const at = V(0, 0, 4.2); f.puff(at, '#efe9df', 9, 1, 2, .6); g.audio.vanish(); g.mkPlayer('shinkai', g.figs.shinkai); P = g.player; P.pos.copy(at); P.yaw = Math.PI; P.inv = 9; g.hud.hero('shinkai'); g.hud.cutin('shinkai', 'Shinkai'); }); this.once('end', 4.2, () => this.to('gift'));
+      this.once('call', .3, () => this.say(HEROES[P.id].name, 'Shinkai. Este carrega o seu nome.')); this.once('tag', 2.4, () => { g.hud.talk(); const at = V(0, 0, 4.2); f.puff(at, '#efe9df', 9, 1, 2, .6); g.audio.vanish(); g.mkPlayer('shinkai', g.figs.shinkai); P = g.player; P.pos.copy(at); P.yaw = Math.PI; P.inv = 9; g.hud.hero('shinkai'); g.hud.cutin('shinkai', 'Shinkai'); }); this.once('end', 4.2, () => this.to('gift'));
     } else if (S === 'gift') { // Azrael's light finds him
       this.once('in', 0, () => { this.orb = f.orb(GOLD); g.audio.bell(); }); if (this.orb) { const u = smooth(.3, 3.0, this.st), p = P.pos.clone().add(V(-1.3, 3.0, 1.6)).lerp(P.chest(), u); this.orb.set(p, .24 + .08 * Math.sin(this.st * 12), 1); if (Math.random() < dt * 60) f.add.emit({ p, v: V(rand(-.5, .5), rand(-.4, .6), rand(-.5, .5)), life: rand(.5, 1), s: .06, c: '#ffd86a', pow: 2.4 }); }
-      this.once('word', 1.0, () => this.say('Azrael', 'Take it. Finish what I was saying.')); this.once('got', 3.0, () => { this.orb?.end(); this.orb = null; f.ring(G, P.chest(), .2, 3, .5, { up: true, face: V(0, 0, 1), w: .2 }); lights.flash(P.chest(), G, 20, .9, 2.2); g.audio.parry(1); g.hud.talk(); });
+      this.once('word', 1.0, () => this.say('Azrael', 'Pegue. Termine o que eu estava dizendo.')); this.once('got', 3.0, () => { this.orb?.end(); this.orb = null; f.ring(G, P.chest(), .2, 3, .5, { up: true, face: V(0, 0, 1), w: .2 }); lights.flash(P.chest(), G, 20, .9, 2.2); g.audio.parry(1); g.hud.talk(); });
       this.once('go', 3.8, () => { g.hud.talk(); P.energy = 100; this.gold = P.startAwaken() ? 1 : 0; this.to('gold'); });
     } else if (S === 'gold') { // the transformation is the player's own; this task sleeps while it runs
       this.once('end', .2, () => { P.awake = Math.max(P.awake, 30); P.tint?.(); this.arm(); });
     } else if (S === 'aim') {
       P.yaw = Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); if (P.an.t > .55) P.an.rate = 0; this.ch = Math.min(1, this.ch + dt / 2.4); const m = this.muzzle(); this.orb.set(m, .10 + .30 * this.ch + .02 * Math.sin(this.st * 30), 1); g.shake(.01 + .03 * this.ch); lights.flash(m, G, 5 + 10 * this.ch, .12, 1); if (Math.random() < dt * 70) { const q = m.clone().add(V(rand(-1.6, 1.6), rand(-1.2, 1.4), rand(-1.6, 1.6))); f.add.emit({ p: q, v: m.clone().sub(q).multiplyScalar(2.6), life: .36, s: .06, c: Math.random() < .3 ? '#ffffff' : G, pow: 2.2 }); }
-      if (this.st > 1.2) { this.task.prompt = 'heavy|Fire'; let go = this.st > 9; for (const a of ['heavy', 'light']) if (g.input.buffered(a, .15)) { g.input.consume(a); go = true; } if (go) this.fire(); }
+      if (this.st > 1.2) { this.task.prompt = 'heavy|Disparar'; let go = this.st > 9; for (const a of ['heavy', 'light']) if (g.input.buffered(a, .15)) { g.input.consume(a); go = true; } if (go) this.fire(); }
     } else if (S === 'blast') this.blast(dt);
     else if (S === 'ring') this.ringStep(dt);
     else if (S === 'dawn') this.dawnStep(dt);
@@ -60,7 +60,7 @@ export class Finale {
   aimDir() { return V(this.B.pos.x - this.g.player.pos.x, 0, this.B.pos.z - this.g.player.pos.z).normalize(); }
   muzzle() { const P = this.g.player, a = P.rig.world('haL'), b = P.rig.world('haR'); return a.lerp(b, .5).addScaledVector(this.aimDir(), 1.0); }
   fire() {
-    const g = this.g, P = g.player, B = this.B, f = g.fx; this.task.prompt = null; P.an.rate = 1; this.orb?.end(); this.orb = null; this.ray = f.ray(GOLD); this.to('blast'); g.audio.boom(1.5); g.audio.zap(1.4); g.audio.noise(2.0, .8, 1600, 200, { Q: .6 }); g.shake(1); g.impact(1, '#fff7d2', B.rig.world('chest')); g.input.rumble(1, 1, 1200); g.hud.stroke('Golden Cannon', GOLD);
+    const g = this.g, P = g.player, B = this.B, f = g.fx; this.task.prompt = null; P.an.rate = 1; this.orb?.end(); this.orb = null; this.ray = f.ray(GOLD); this.to('blast'); g.audio.boom(1.5); g.audio.zap(1.4); g.audio.noise(2.0, .8, 1600, 200, { Q: .6 }); g.shake(1); g.impact(1, '#fff7d2', B.rig.world('chest')); g.input.rumble(1, 1, 1200); g.hud.stroke('Canhão Dourado', GOLD);
   }
   blast(dt) {
     const g = this.g, P = g.player, B = this.B, f = g.fx, t = this.st, d = this.aimDir(), m = this.muzzle(), end = B.pos.clone().addScaledVector(d, 30).setY(1.3);
@@ -74,7 +74,7 @@ export class Finale {
     const p = from.lerp(to, u); p.x += Math.sin(u * 7) * .35 * (1 - u); const roll = V(to.x - this.B.pos.x, 0, to.z - this.B.pos.z).length() * u / r, fall = smooth(3.0, 3.9, t), wob = t > 3.9 ? Math.sin((t - 3.9) * 22) * .25 * Math.exp(-(t - 3.9) * 3) : 0;
     // on its edge while it rolls, then flat on the floor, the name turned up to the lens
     o.position.set(p.x, lerp(r, .062, fall), p.z); o.rotation.set(0, 0, 0); o.rotateY(Math.atan2(to.x - this.B.pos.x, to.z - this.B.pos.z) + Math.PI / 2); o.rotateZ(wob); o.rotateX((1 - fall) * Math.PI / 2); o.rotateY(roll); if (fall > 0) o.quaternion.slerp(this.rest ||= new THREE.Quaternion().setFromAxisAngle(UP, -Math.PI / 2), fall); // the first cut of the name ends towards the lens
-    this.once('tick', 3.6, () => { g.audio.glass(.5); g.audio.tone(900, 500, .25, .18, 'triangle', { wet: .6 }); }); this.once('look', 4.6, () => { P.st = 'cannon'; P.an.play(azraelClips.kneel); }); this.once('s1', 5.6, () => this.say(HEROES[P.id].name, '"Black."')); this.once('s2', 8.2, () => this.say(HEROES[P.id].name, 'That is my name. Why was it wearing my name?')); this.once('s3', 11.6, () => this.say(HEROES[P.id].name, '...Keep the answer. I will come and ask.')); this.once('end', 14.8, () => { g.hud.talk(); this.to('dawn'); });
+    this.once('tick', 3.6, () => { g.audio.glass(.5); g.audio.tone(900, 500, .25, .18, 'triangle', { wet: .6 }); }); this.once('look', 4.6, () => { P.st = 'cannon'; P.an.play(azraelClips.kneel); }); this.once('s1', 5.6, () => this.say(HEROES[P.id].name, '"Black."')); this.once('s2', 8.2, () => this.say(HEROES[P.id].name, 'Esse é o meu nome. Por que aquilo estava usando o meu nome?')); this.once('s3', 11.6, () => this.say(HEROES[P.id].name, '...Keep the answer. I will come and ask.')); this.once('end', 14.8, () => { g.hud.talk(); this.to('dawn'); });
   }
   dawnStep(dt) {
     const g = this.g, P = g.player; this.once('sun', 0, () => { g.arena.dawnTo = 1; P.an.stop(.4); P.toMove(); P.yaw = Math.PI; g.audio.music(4); g.audio.bell(); });

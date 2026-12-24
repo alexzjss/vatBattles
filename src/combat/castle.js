@@ -24,16 +24,16 @@ export const armed = B => { if (!B.pike) { B.pike = 1; Object.defineProperties(B
 
 /** the two groups of guards. The first is on watch between the cells; the second comes down the stair behind him */
 export class Ward {
-  constructor(g) { this.g = g; this.label = 'Guards'; this.k = 1; this.state = 'run'; this.text = ''; this.et = 0; this.t = 0; this.done = {}; this.wave = 0; this.gap = 0; this.tips = 0; g.arena.resetTower(); g.arena.dimTo = 0; }
+  constructor(g) { this.g = g; this.label = 'Guardas'; this.k = 1; this.state = 'run'; this.text = ''; this.et = 0; this.t = 0; this.done = {}; this.wave = 0; this.gap = 0; this.tips = 0; g.arena.resetTower(); g.arena.dimTo = 0; }
   get hush() { return this.g.over === 'exit'; } get foes() { return this.sq?.live || [this.g.boss]; }
   build() { const g = this.g; this.built = true; this.sq = new Squad(g, 4, { down: () => this.down(), hit: () => { } }); this.sq.all.forEach(armed); this.all = C_().groups[0] + C_().groups[1]; this.left = this.all; this.queue = C_().groups[1]; [[0, -5.5, 0], [-3.4, -4.0, .5], [3.5, -6.6, -.4]].slice(0, C_().groups[0]).forEach(([x, z, a], i) => { const B = this.sq.all[i]; B.enlist(this.sq, V(x, 0, z), a); B.set('intro', 'intro'); B.an.t = i * .18; }); this.tell(); }
-  tell() { this.k = this.left / this.all; this.text = this.left > 1 ? `${this.left} left` : 'The last one'; const e = document.querySelector('#bn'); if (e) e.textContent = 'Castle Guard'; }
+  tell() { this.k = this.left / this.all; this.text = this.left > 1 ? `Faltam ${this.left}` : 'O último'; const e = document.querySelector('#bn'); if (e) e.textContent = 'Guarda do Castelo'; }
   down() { this.left--; this.gap = Math.max(this.gap, .5); this.tell(); }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   step(dt) {
     if (!this.built) this.build(); const g = this.g, S = this.sq, P = g.player; for (const B of S.all) { if (B.st === 'intro' && !g.cine) { B.set('idle'); B.an.stop(.3); } B.passing = B.st === 'enter' && B.pos.z > HALL.z - 1; } S.step(dt); for (const B of S.all) if (!B.out && B !== g.boss) g.arena.fit(B); if (g.over || g.cine) return; this.t += dt;
-    this.once('tip', 1.4, () => g.hud.call('A halberd reaches far. Turn it aside and step in', '#d8d4e6', 1)); S.drill(dt, MOVES);
-    if (this.wave === 0 && S.live.length <= 1) { this.wave = 1; this.gap = 1.5; g.audio.noise(.5, .3, 700, 1500, { Q: 5, wet: .7 }); g.audio.tone(392, 392, .7, .16, 'sawtooth', { a: .05, wet: .8 }); g.audio.tone(523, 523, .9, .14, 'sawtooth', { a: .05, at: .35, wet: .8 }); g.hud.call('More of them, on the stair', '#ff9aa4', 1); }
+    this.once('tip', 1.4, () => g.hud.call('Uma alabarda alcança longe. Desvie o golpe e avance', '#d8d4e6', 1)); S.drill(dt, MOVES);
+    if (this.wave === 0 && S.live.length <= 1) { this.wave = 1; this.gap = 1.5; g.audio.noise(.5, .3, 700, 1500, { Q: 5, wet: .7 }); g.audio.tone(392, 392, .7, .16, 'sawtooth', { a: .05, wet: .8 }); g.audio.tone(523, 523, .9, .14, 'sawtooth', { a: .05, at: .35, wet: .8 }); g.hud.call('Mais deles, na escada', '#ff9aa4', 1); }
     if (this.wave === 1 && this.queue > 0 && S.live.length < 3 && (this.gap -= dt) < 0) { const to = V(rand(-2.6, 2.6), 0, HALL.z - 2.4), B = S.send(STAIR.clone().add(V(rand(-.6, .6), 0, 0)), to); if (B) { this.queue--; this.gap = C_().gapIn; g.audio.footfall(1); } }
     if (this.left <= 0 && S.all.every(B => B.dead || B.out)) this.clear();
   }
@@ -44,7 +44,7 @@ export class Ward {
   frame(dt) { const g = this.g, A = g.arena, P = g.player, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); P.vel.multiplyScalar(Math.exp(-6 * dt)); if (P.st === 'move') P.yaw = turnTo(P.yaw, Math.atan2(CELL.x - P.pos.x, CELL.z - P.pos.z), 4 * dt); for (const [i, s] of [.9, 1.7, 2.3].entries()) on('k' + i, s, () => { g.audio.boom(.5 + i * .3); rattle(g.audio, 1 + i * .3, 10); g.shake(.25 + i * .14); g.fx.puff(V(rand(-1.5, 1.5), 3.6, -HALL.z + .4), DUST, 6, .9, 1.6, .6); A.fire.forEach((f, q) => { f.gutter = q % 3 <= i ? 1 : 0; }); }); on('dim', 1.2, () => { A.dimTo = 1; }); on('card', 2.5, () => g.audio.roar()); on('dark', 3.3, () => g.hud.dark(true)); return t > 4.2; }
   get staged() { return this.g.over === 'exit' && this.et > .35; }
   cam() { const u = clamp(this.et / 3.6); return { pos: V(2.2 - u * .8, 1.5, lerp(-2.2, -5.4, smooth(0, 1, u))), look: V(0, 1.9, -HALL.z), fov: 48, kp: 5 }; }
-  next() { return { boss: 'claw', arena: 'dungeon', retry: 'Try again from the last cell' }; }
+  next() { return { boss: 'claw', arena: 'dungeon', retry: 'Tentar de novo a partir da última cela' }; }
   render(dt) { const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build(); this.sq.render(dt); }
   dispose() { this.g.arena.dimTo = 0; this.g.arena.fire?.forEach(f => { f.gutter = 0; }); if (!this.built) return; this.sq.dispose(); this.built = false; }
 }
@@ -83,21 +83,21 @@ class Loot {
 }
 export class Turnkey {
   /** leg: how he got here. Absent in a duel, where the bars are already down */
-  constructor(g, leg) { this.g = g; this.leg = leg; this.state = 'run'; this.label = 'Its grip'; this.k = 1; this.text = ''; this.st = leg ? 'cell' : 'fight'; this.t = 0; this.et = 0; this.done = {}; this.loot = null; this.took = 0; const A = g.arena; A.resetTower(); A.dimTo = leg ? 1 : 0; if (!leg) { A.grate.visible = false; } }
+  constructor(g, leg) { this.g = g; this.leg = leg; this.state = 'run'; this.label = 'O aperto dela'; this.k = 1; this.text = ''; this.st = leg ? 'cell' : 'fight'; this.t = 0; this.et = 0; this.done = {}; this.loot = null; this.took = 0; const A = g.arena; A.resetTower(); A.dimTo = leg ? 1 : 0; if (!leg) { A.grate.visible = false; } }
   get hush() { return this.g.over === 'exit' || this.st === 'cell'; } get idle() { return !this.loot || this.loot.fly > 0; } get entering() { return this.st === 'cell'; } get staged() { return this.st === 'cell' || this.g.over === 'exit' && this.et > 1.6; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   step(dt) {
     const g = this.g, B = g.boss, P = g.player; this.t += dt; if (this.st === 'cell') return this.cell(dt); if (this.owner && this.owner !== P) this.forget(); if (this.loot?.fly > 0 && this.loot.home(dt)) this.regain(); if (g.over) return;
-    if (B.phase === 1 && !this.snatched && B.st === 'phase' && B.t > 1.05) { this.snatched = 1; if (!this.loot) this.take(1); } if (this.loot && !this.loot.fly) this.text = 'Strike it to get your weapon back';
+    if (B.phase === 1 && !this.snatched && B.st === 'phase' && B.t > 1.05) { this.snatched = 1; if (!this.loot) this.take(1); } if (this.loot && !this.loot.fly) this.text = 'Golpeie para recuperar a arma';
   }
   /** its fingers close on the weapon. forced: the pull at the change of phase, which nobody avoids */
   take(forced) {
-    const g = this.g, P = g.player, B = g.boss, f = g.fx; if (this.loot || P.st === 'dead' || g.over) return; if (P.fig.bare) { if (forced) g.hud.call('It finds nothing in your hands', '#d8d4e6', 1); return; }
+    const g = this.g, P = g.player, B = g.boss, f = g.fx; if (this.loot || P.st === 'dead' || g.over) return; if (P.fig.bare) { if (forced) g.hud.call('Ela não acha nada nas suas mãos', '#d8d4e6', 1); return; }
     this.loot = new Loot(g, P.fig.kit[P.fig.wielding === 1 ? 0 : P.fig.wielding].geo); this.owner = P; this.k = 1; this.took++; P.empty = 1; P.fig.arm('bare', P.gun && ITEMS[P.gun].prop); P.trail.clear(); P.restyle(); if (P.st !== 'fall' && P.st !== 'hurt') P.toMove(); g.combo.reset(); g.duel.shut(); this.loot.held(B);
-    const p = P.chest(); f.sparks(p, GOLD, 34, 12); f.ring('#ffe6c0', p, 1.8, .2, .22, { up: true, face: P.toBoss(), w: .2 }); g.audio.break_(); g.audio.guard(); g.shake(.5); g.slow(.3, .4); g.input.rumble(.8, .6, 280); g.hud.call('It has your weapon', '#ff8a90'); if (!this.done.tip) { this.done.tip = 1; g.addHaz({ friendly: 1, t: 0, step: d => (this.tipT = (this.tipT || 0) + d) < 1.5, end: () => { if (this.loot && !g.over) g.hud.call('Bare hands. Hit it until it lets go', '#ffe0a0', 1); } }); }
+    const p = P.chest(); f.sparks(p, GOLD, 34, 12); f.ring('#ffe6c0', p, 1.8, .2, .22, { up: true, face: P.toBoss(), w: .2 }); g.audio.break_(); g.audio.guard(); g.shake(.5); g.slow(.3, .4); g.input.rumble(.8, .6, 280); g.hud.call('Ela pegou a sua arma', '#ff8a90'); if (!this.done.tip) { this.done.tip = 1; g.addHaz({ friendly: 1, t: 0, step: d => (this.tipT = (this.tipT || 0) + d) < 1.5, end: () => { if (this.loot && !g.over) g.hud.call('Mãos nuas. Bata até ela soltar', '#ffe0a0', 1); } }); }
   }
   hit(d) { const L = this.loot, g = this.g, B = g.boss; if (!L || L.fly) return; this.k = Math.max(0, this.k - d / K_().grip); g.fx.sparks(L.p, GOLD, 5, 6); g.audio.guard(); if (this.k > 0) return; L.fly = .0001; g.audio.parry(1); g.fx.star(L.p, GOLD, 3, .2, 3); lights.flash(L.p, GOLD, 12, .4, 1.4); g.slow(.35, .35); if (!['phase', 'kneel', 'broken', 'exec', 'dying'].includes(B.st) && !B.airborne) { B.clearHaz(); B.atk = null; B.set('recoil', 'recoil'); B.fig.u.uFace.value = 2; B.posture = Math.min(99, B.posture + K_().loosen); } }
-  regain() { const g = this.g, P = this.owner; this.loot.end(); this.loot = null; this.owner = null; P.empty = 0; dress(P.fig, P.id); P.trail.clear(); P.restyle(); if (P.st === 'attack' || P.st === 'heavy' || P.st === 'art') P.toMove(); g.fx.ring(P.pal.a, P.chest(), .2, 2.6, .3, { up: true, face: P.toBoss(), w: .18 }); g.fx.sparks(P.rig.world('haR'), P.pal.a, 24, 9); g.audio.sting?.('phase'); g.hud.call('Weapon recovered', P.pal.a); }
+  regain() { const g = this.g, P = this.owner; this.loot.end(); this.loot = null; this.owner = null; P.empty = 0; dress(P.fig, P.id); P.trail.clear(); P.restyle(); if (P.st === 'attack' || P.st === 'heavy' || P.st === 'art') P.toMove(); g.fx.ring(P.pal.a, P.chest(), .2, 2.6, .3, { up: true, face: P.toBoss(), w: .18 }); g.fx.sparks(P.rig.world('haR'), P.pal.a, 24, 9); g.audio.sting?.('phase'); g.hud.call('Arma recuperada', P.pal.a); }
   /** nothing of this outlives the fight, or the hero it belonged to */
   forget() { const P = this.owner; this.loot?.end(); this.loot = null; this.owner = null; if (P) { P.empty = 0; dress(P.fig, P.id); if (P === this.g.player) P.restyle(); } }
   /** two hands on the bars */
@@ -113,11 +113,11 @@ export class Turnkey {
   won() { const g = this.g; if (g.over) return; if (this.loot) { this.loot.fly = 9; this.regain(); } g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; this.et = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.hud.cine(true); g.audio.music(-1); g.duel.shut(); }
   /** behind its cell the wall is hollow, and there is a stair */
   frame(dt) {
-    const g = this.g, P = g.player, A = g.arena, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); if (!this.leg && this.g.setup.mode === 'duel') return t > 3.6; on('set', 1.6, () => { P.toMove(); P.alt = 0; P.passing = 1; P.pos.set(0, 0, -5.4); P.yaw = Math.PI; A.dimTo = .4; }); if (t > 1.7) { P.yaw = Math.PI; P.vel.set(0, 0, -2.6); } if (t < 1.7) P.vel.multiplyScalar(Math.exp(-5 * dt)); on('say', 2.1, () => g.hud.phaseCard('Behind the cell, a stair', 'Up, to the hall')); on('dark', 4.0, () => g.hud.dark(true)); return t > 5;
+    const g = this.g, P = g.player, A = g.arena, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); if (!this.leg && this.g.setup.mode === 'duel') return t > 3.6; on('set', 1.6, () => { P.toMove(); P.alt = 0; P.passing = 1; P.pos.set(0, 0, -5.4); P.yaw = Math.PI; A.dimTo = .4; }); if (t > 1.7) { P.yaw = Math.PI; P.vel.set(0, 0, -2.6); } if (t < 1.7) P.vel.multiplyScalar(Math.exp(-5 * dt)); on('say', 2.1, () => g.hud.phaseCard('Atrás da cela, uma escada', 'Suba até o salão')); on('dark', 4.0, () => g.hud.dark(true)); return t > 5;
   }
   cam() { const g = this.g, P = g.player; if (this.st === 'cell') { const t = this.t, u = smooth(0, 2.3, t); return t < 2.4 ? { pos: V(lerp(1.7, .8, u), 1.3, lerp(-7.0, -8.4, u)), look: V(0, 1.6, -HALL.z), fov: 46, kp: 5 } : { pos: V(-2.6, 1.0, -.9), look: g.boss.pos.clone().setY(1.6 + g.boss.alt * .6), fov: 52, kp: 9 }; } return { pos: V(1.5, 1.5, P.pos.z + 3.4), look: V(0, 1.5, -HALL.z - 2), fov: 50, kp: 3 }; }
-  next() { return !this.leg && this.g.setup.mode === 'duel' ? null : { boss: 'muster', arena: 'dome', retry: 'Try again from the hall' }; }
-  card() { return { title: 'The dungeons are open', line: 'Behind the last cell a stair goes up, and there is moonlight on it.', rows: [['Times it took your weapon', this.took]], rank: 1 }; }
+  next() { return !this.leg && this.g.setup.mode === 'duel' ? null : { boss: 'muster', arena: 'dome', retry: 'Tentar de novo a partir do salão' }; }
+  card() { return { title: 'As masmorras estão abertas', line: 'Atrás da última cela sobe uma escada, e há luar nela.', rows: [['Vezes que tomou a sua arma', this.took]], rank: 1 }; }
   render(dt) { const s = this.g.state; if (this.loot && !this.loot.fly && (s === 'fight' || s === 'end')) this.loot.held(this.g.boss, dt); }
   dispose() { this.forget(); this.g.arena.dimTo = 0; this.g.player.passing = 0; this.g.boss.passing = 0; }
 }

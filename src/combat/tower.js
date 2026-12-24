@@ -22,14 +22,14 @@ export const MARKSMAN_ATTACKS = {
   volley: { hits: [], cues: [shot(.28, 1.10), shot(1.14, 1.80), shot(1.84, 2.50)], range: [5, 30], w: [1.4, 2.6] },
   step: { hits: [h(.9, 13), h(1.7, 19, fin)], blinks: [.45, 1.28], moves: near([[.62, .9], [1.45, 1.7]], 1.9, 15), range: [0, 30], w: [1.4, 2.4] },
   shades: { hits: [], rifts: [.55, .9, 1.25], range: [0, 30], w: [0, 2.2] },
-  ricochet: { hits: [], center: 1, inv: [0, 3.5], cues: [[.3, (B, g) => g.hud.call('The shots fill the air: stay off the lines', '#c8a0ff', 1)]], lanes: { t: .6, n: 6, gap: .46 }, break: 3.5, range: [0, 30], w: [0, 0] },
+  ricochet: { hits: [], center: 1, inv: [0, 3.5], cues: [[.3, (B, g) => g.hud.call('Os tiros enchem o ar: fique fora das linhas', '#c8a0ff', 1)]], lanes: { t: .6, n: 6, gap: .46 }, break: 3.5, range: [0, 30], w: [0, 0] },
 };
 /** down on one knee with nothing left, and the regent standing by */
 const KNEEL = { ...NEUTRAL, h: [0, .50, -.06], hr: [10, 0, 0], s: [24, 0, 0], hd: [20, 0, 0], R: [-.30, .46, .22], L: [.20, .66, .34], fR: .5, fL: .5, RF: [-.14, 0, -.40, -8, 54], LF: [.16, 0, .26, 8, 0] };
 const kneel = clip(KNEEL, [K(0, {}), K(1.2, { h: [0, .49, -.06], s: [26, 0, 0] }), K(2.4, {})], { loop: true, blend: .2 }), rise = clip(KNEEL, [K(0, {}), K(1.2, { hd: [-14, 0, 0], s: [8, 0, 0], h: [0, .52, -.04] }), K(9, { hd: [-14, 0, 0], s: [8, 0, 0], h: [0, .52, -.04] })], { blend: .5 });
 const KEYS = ['light', 'parry', 'heavy'];
 export class Tower {
-  constructor(g, leg) { this.g = g; this.leg = leg; this.label = 'His mind'; this.k = 0; this.state = 'run'; this.text = ''; this.t = 0; this.done = {}; this.ph = leg ? 'enter' : 'fight'; this.et = 0; this.beat = null; this.sc = null; this.prompt = null; this.talk = 0; g.arena.setPhase(0, true); g.boss.fig.arm?.('rifle'); }
+  constructor(g, leg) { this.g = g; this.leg = leg; this.label = 'A mente dele'; this.k = 0; this.state = 'run'; this.text = ''; this.t = 0; this.done = {}; this.ph = leg ? 'enter' : 'fight'; this.et = 0; this.beat = null; this.sc = null; this.prompt = null; this.talk = 0; g.arena.setPhase(0, true); g.boss.fig.arm?.('rifle'); }
   get idle() { return this.ph === 'fight' || this.ph === 'enter'; }
   get entering() { return this.ph === 'enter'; }
   get staged() { return this.ph !== 'fight'; }
@@ -43,7 +43,7 @@ export class Tower {
   /** straight from the roofs: a few words before the first blow */
   enter() {
     const g = this.g, B = g.boss, P = g.player; this.once('set', 0, () => { g.cine = true; g.hud.cine(true); B.pos.set(0, 0, -6); B.yaw = 0; P.pos.set(0, 0, 4.5); P.yaw = Math.PI; B.set('intro', 'intro'); g.audio.music(-1); });
-    B.wait = B.t + 1; this.once('a', .2, () => this.say('Marksman', 'Please. I wound this clock every morning. I do not want this.', 2.2)); this.once('b', 2.4, () => this.say('', '"He is mine until the last shot is fired."', 1.9));
+    B.wait = B.t + 1; this.once('a', .2, () => this.say('O Atirador', 'Por favor. Eu dava corda neste relógio toda manhã. Eu não quero isso.', 2.2)); this.once('b', 2.4, () => this.say('', '"Ele é meu até o último tiro ser disparado."', 1.9));
     this.once('go', 4.3, () => { this.ph = 'fight'; g.cine = false; g.hud.cine(false); g.hud.talk(); B.set('idle'); B.an.stop(.3); B.wait = 1; B.queue = [...B.C.opener[0]]; g.input.flush(); g.audio.music(1); g.hud.phaseCard(...B.C.phases[0]); });
   }
   /** he has no fight left in him (boss.yield): from here on nothing can be lost */
@@ -56,33 +56,33 @@ export class Tower {
   }
   free(dt) {
     const g = this.g, B = g.boss, P = g.player, f = g.fx, t = this.t; const to = B.pos.clone().addScaledVector(V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z).normalize(), 1.8), d = Math.hypot(to.x - P.pos.x, to.z - P.pos.z);
-    this.k = this.i / 3; this.text = `${this.i} of 3`; this.state = 'close'; this.dark(dt, 1 - this.i * .26); this.once('plea', .5, () => this.say('Marksman', 'It has my hand. Get it out... please, get it out!', 3));
-    if (this.walking) { if (t > 1.4) { if (d > .12 && t < 4.5) { if (P.st !== 'move') P.toMove(); P.vel.set((to.x - P.pos.x) / d * 2.6, 0, (to.z - P.pos.z) / d * 2.6); P.pos.addScaledVector(P.vel, dt); P.yaw = turnTo(P.yaw, Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z), 9 * dt); } else { this.walking = 0; P.vel.set(0, 0, 0); P.pos.copy(to); P.yaw = Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); P.set('choked', 'parry'); this.sc = 1; this.say('', 'Take hold of it. Press as each ring closes.', 2.4); this.ask(1.1); } } else P.vel.set(0, 0, 0); return; }
+    this.k = this.i / 3; this.text = `${this.i} de 3`; this.state = 'close'; this.dark(dt, 1 - this.i * .26); this.once('plea', .5, () => this.say('O Atirador', 'Está com a minha mão. Tirem isso... por favor, tirem!', 3));
+    if (this.walking) { if (t > 1.4) { if (d > .12 && t < 4.5) { if (P.st !== 'move') P.toMove(); P.vel.set((to.x - P.pos.x) / d * 2.6, 0, (to.z - P.pos.z) / d * 2.6); P.pos.addScaledVector(P.vel, dt); P.yaw = turnTo(P.yaw, Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z), 9 * dt); } else { this.walking = 0; P.vel.set(0, 0, 0); P.pos.copy(to); P.yaw = Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); P.set('choked', 'parry'); this.sc = 1; this.say('', 'Agarre aquilo. Aperte quando cada anel fechar.', 2.4); this.ask(1.1); } } else P.vel.set(0, 0, 0); return; }
     P.vel.set(0, 0, 0); const hand = P.rig.world('haR'), c = B.pos.clone().setY(1.6); if (Math.random() < dt * 30) f.bolt(hand, c.clone().add(V(rand(-.4, .4), rand(-.3, .8), rand(-.4, .4))), P.pal.a, .03, .12, .6); g.shake(.012);
     const b = this.beat; if (!b) { if ((this.gap -= dt) < 0) this.ask(.4); return; } if (b.gap > 0) { if ((b.gap -= dt) <= 0) g.input.flush(); return; } b.t += dt; const hit = ['light', 'heavy', 'parry', 'dodge'].find(a => g.input.buffered(a, .1)); if (hit) g.input.consume(hit); if (!hit && b.t < b.max + .18) return; const ok = hit === b.key && b.t > b.max * .55; this.beat = null; this.gap = .5;
     if (ok) { this.i++; f.bolt(V(c.x, 14, c.z), c, P.pal.a, .2, .35, 1.2); f.star(c, P.pal.hot, 3, .18, 3); f.sparks(c, P.pal.a, 40, 13); f.ring(P.pal.a, B.pos, .4, 4 + this.i, .45, { w: .2 }); lights.flash(c, P.pal.a, 14, .4, 1.8); g.audio.parry(1); g.audio.zap(.7); g.hitstop(.1); g.shake(.4); B.an.impulse(-200, rand(-120, 120)); if (this.i >= 3) this.burst(); }
-    else { f.star(hand, DARK, 2.4, .16, 2); g.audio.hurt(); g.shake(.3); g.post.fx.red = .8; g.hud.call('It holds on', '#c8a0ff', 1); P.hp = Math.max(1, P.hp - T().lash * g.diff.dmg); g.hud.hurt(); }
+    else { f.star(hand, DARK, 2.4, .16, 2); g.audio.hurt(); g.shake(.3); g.post.fx.red = .8; g.hud.call('Aquilo não solta', '#c8a0ff', 1); P.hp = Math.max(1, P.hp - T().lash * g.diff.dmg); g.hud.hurt(); }
   }
   ask(gap) { this.beat = { key: KEYS[this.i], i: this.i, t: 0, max: T().ring, gap }; }
   /** it comes out: a flash, and the man who was under it */
   burst() {
-    const g = this.g, B = g.boss, P = g.player, f = g.fx, c = B.pos.clone().setY(1.6); this.ph = 'wake'; this.t = 0; this.done = {}; this.sc = null; this.beat = null; this.k = 1; this.text = 'Free';
-    for (let i = 0; i < 8; i++) f.bolt(V(c.x + rand(-3, 3), 16, c.z + rand(-3, 3)), c, i % 2 ? P.pal.a : P.pal.hot, .2 - i * .018, .45, 1.4); f.puff(c, '#100818', 26, 2.4, 7, 2.4, 1.3); f.sparks(c, DARK, 60, 14); f.ring('#ffffff', B.pos, .4, 11, .7, { w: .16 }); g.impact(1, '#ffffff', c); g.audio.boom(1.2); g.audio.glass(1); g.hitstop(.2); g.shake(.9); g.slow(.3, 1); g.hud.stroke?.('Let him go', P.pal);
+    const g = this.g, B = g.boss, P = g.player, f = g.fx, c = B.pos.clone().setY(1.6); this.ph = 'wake'; this.t = 0; this.done = {}; this.sc = null; this.beat = null; this.k = 1; this.text = 'Livre';
+    for (let i = 0; i < 8; i++) f.bolt(V(c.x + rand(-3, 3), 16, c.z + rand(-3, 3)), c, i % 2 ? P.pal.a : P.pal.hot, .2 - i * .018, .45, 1.4); f.puff(c, '#100818', 26, 2.4, 7, 2.4, 1.3); f.sparks(c, DARK, 60, 14); f.ring('#ffffff', B.pos, .4, 11, .7, { w: .16 }); g.impact(1, '#ffffff', c); g.audio.boom(1.2); g.audio.glass(1); g.hitstop(.2); g.shake(.9); g.slow(.3, 1); g.hud.stroke?.('Solte-o', P.pal);
     const man = id => { const F = g.figs[id]; g.scene.add(F.group); F.group.visible = true; for (const q of F.cloths) q.ready = false; return F; };
     this.man = { fig: man('ilyan'), an: new Animator(KNEEL, { freq: 1, stride: .3, lean: 2 }), pos: B.pos.clone(), yaw: B.yaw, v: 0 }; this.man.an.play(kneel);
     const s = P.pos.x > B.pos.x ? -1 : 1; this.she = { fig: man('regent'), an: new Animator(CS, { freq: 1.6, stride: .3, lean: 4 }), pos: V(clamp(B.pos.x + s * 7, -9, 9), 0, clamp(B.pos.z - 1, -8, 8)), yaw: 0, v: 0 }; this.she.fig.group.visible = false; B.gone = true; B.pos.set(0, -40, 0); P.toMove(); g.arena.dawn?.(); g.audio.music(4);
   }
   wake(dt) {
     const g = this.g, P = g.player, M = this.man, S = this.she; g.boss.gone = true; P.vel.set(0, 0, 0); P.yaw = turnTo(P.yaw, Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z), 4 * dt);
-    this.once('a', 1.6, () => { this.say('Ilyan', 'Where... the parade. I was winding the clock, and somebody whispered.', 3.6); M.an.play(rise); });
-    this.once('b', 5.4, () => this.say('Ilyan', 'Did I hit anyone?', 2.2)); this.once('her', 5.0, () => { S.fig.group.visible = true; S.on = 1; });
-    this.once('c', 8.0, () => this.say('Regent Ysolde', 'No one. You are home, Ilyan.', 2.8)); this.once('d', 11.0, () => this.say('Regent Ysolde', 'Whoever held your hand has let go. We will find out who it was.', 3.6));
+    this.once('a', 1.6, () => { this.say('Ilyan', 'Onde... o desfile. Eu dava corda no relógio, e alguém sussurrou.', 3.6); M.an.play(rise); });
+    this.once('b', 5.4, () => this.say('Ilyan', 'Eu acertei alguém?', 2.2)); this.once('her', 5.0, () => { S.fig.group.visible = true; S.on = 1; });
+    this.once('c', 8.0, () => this.say('Regente Ysolde', 'Ninguém. Você está em casa, Ilyan.', 2.8)); this.once('d', 11.0, () => this.say('Regente Ysolde', 'Quem segurava a sua mão soltou. Vamos descobrir quem era.', 3.6));
     if (S.on) { const side = V(S.pos.x - M.pos.x, 0, S.pos.z - M.pos.z), d = side.length(); if (d > 1.3) { S.pos.addScaledVector(side.normalize(), -Math.min(d - 1.3, 2.0 * dt)); S.v = 2; S.yaw = Math.atan2(-side.x, -side.z); } else { S.v = 0; S.yaw = turnTo(S.yaw, Math.atan2(-side.x, -side.z), 6 * dt); M.yaw = turnTo(M.yaw, Math.atan2(side.x, side.z), 2 * dt); } }
     if (this.t > 14.8) { g.hud.talk(); g.over = 'exit'; g.endT = 0; }
   }
   frame(dt) { this.et += dt; return this.et > .8; }
   next() { return null; }
-  card() { return { title: 'Ilyan comes home', line: 'The regent lives, nobody was killed, and whatever held the marksman has lost its hold on Velmara.', rank: 1, rows: [] }; }
+  card() { return { title: 'Ilyan volta para casa', line: 'A regente vive, ninguém morreu, e o que prendia o atirador perdeu o poder sobre Velmara.', rank: 1, rows: [] }; }
   cam() {
     const g = this.g, P = g.player, B = g.boss, t = this.t; if (this.ph === 'fight') return null;
     if (this.ph === 'enter') return t < 2.6 ? { pos: V(1.6 - t * .3, 1.4, B.pos.z + 3.4), look: V(0, 1.55, B.pos.z), fov: 38, kp: 50 } : { pos: V(3.2, 2.4, 9), look: V(0, 1.4, -3), fov: 50, kp: 3 };
