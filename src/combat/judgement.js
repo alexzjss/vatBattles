@@ -85,7 +85,7 @@ class Cannon extends Scene {
     const { g, B, task } = this, P = g.player; this.end(); B.pos.y = 0; g.fx.burst(B.rig.world('chest'), B.pal, 2.4); g.fx.ring(B.pal.a, B.pos, .5, 9, .5, { w: .25 }); g.audio.roar(); g.shake(.7); g.hud.call('O raio se desfaz. De novo!', '#ff8a90');
     B.inv = B.dead = false; B.hp = B.hpGhost = B.maxHp * T().back; B.fig.u.uFace.value = 0; B.set('idle'); if (P.st === 'ult') P.toMove(); P.inv = 1.5; g.cine = false; g.hud.cine(false); task.sc = null; task.beat = null; B.recover(.8); task.rods(); g.audio.music(3); g.input.flush();
   }
-  end() { this.rays.forEach(r => r.ray.end()); this.rays = []; for (const id in this.cast) if (this.cast[id] !== this.g.player) this.cast[id].hide(); this.task.prompt = null; this.task.beat = null; }
+  end() { this.rays.forEach(r => r.ray.end()); this.rays = []; for (const id in this.cast) if (this.cast[id] !== this.g.player) this.cast[id].hide?.(); /* after a won fight the hero in the cast is no longer the player: a new one was made */ this.task.prompt = null; this.task.beat = null; }
   render(dt) { for (const id in this.cast) { const c = this.cast[id]; if (c !== this.g.player) c.render(dt); } }
   cam() {
     const { C, t, d, s } = this; if (this.phase === 'wait') { const u = clamp(t / 6); return { pos: C.clone().addScaledVector(d, 8.5 - u * 2).addScaledVector(s, 2.2).setY(1.5), look: C.clone().setY(2.6), fov: 52, kp: 4 }; }
