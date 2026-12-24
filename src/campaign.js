@@ -15,7 +15,7 @@ export const CHAPTERS = [
   { id: 'appelkai', foe: 'procession', name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'campaign/appelkai.webp' },
   { id: 'hunts', foe: 'hunts', name: 'The Hunts', text: 'A wall of open cases: a river, a mine, a swamp, a cliff, the snow and a black storm.', art: 'campaign/hunts.webp' },
   { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },
-  { id: 'cell', foe: null, name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
+  { id: 'cell', foe: 'cell', name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
   { id: 'gadreel', foe: 'gadreel', name: 'Gadreel', text: 'A fallen angel in a forest of blood.', art: 'campaign/gadreel.webp' },
   { id: 'coliseum', foe: 'colray', name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another. Bare hands only.', art: 'campaign/coliseum.webp' },
   { id: 'giant', foe: 'redgiant', name: 'The Red Giant', text: 'A red world, and armour without a weak spot.' },
