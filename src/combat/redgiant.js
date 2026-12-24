@@ -65,9 +65,9 @@ export class Stand {
     if (!this.placed) { this.placed = 1; B.pos.set(0, 0, -10); g.player.pos.set(0, 0, 8); }
     if (this.aim) return this.aiming(dt); if (this.fly) return this.flying(dt); this.burning(dt);
     if (!this.floored && B.hp <= this.floor + 2 && !['phase', 'exec', 'execDown'].includes(B.st)) { this.floored = true; B.T.brokenFor = 9; B.T.postureDecay = 1; B.clearHaz(); g.clearHazards(); B.breakGuard(); g.audio.bell(); g.hud.phaseCard('Nada atravessa a armadura', 'A Lança'); }
-    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.call('Ele se levantou. Quebre a postura dele', '#ff9b8a', 1); } /* too slow: it has to be earned again */
+    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.hint('Ele se levantou. Quebre a postura dele', '#ff9b8a', 1); } /* too slow: it has to be earned again */
     if (B.posture >= 99 && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
-    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.call('A lança! Corra', '#ffb070', 1); } this.was = on;
+    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.hint('A lança! Corra', '#ffb070', 1); } this.was = on;
   }
   /** the grab button, asked before the hero makes a grab of his own */
   grab() { if (this.g.over || !this.chance || !this.reaches()) return false; this.take(); return true; }
@@ -99,7 +99,7 @@ export class Stand {
     const ox = q.x + Math.sin(t * 2.1) * .34 * q.sway + Math.sin(t * 5.3) * .08 * q.sway, oy = q.y + Math.sin(t * 2.9 + 1) * .26 * q.sway, on = Math.hypot(ox, oy) < q.near; if (on && !q.on) g.audio.tone(880, 1320, .12, .14, 'triangle'); q.on = on; q.ox = ox; q.oy = oy;
     const d = V(B.pos.x - P.pos.x, 0, B.pos.z - P.pos.z).normalize(), side = V(-d.z, 0, d.x); q.target = this.face().addScaledVector(side, ox).add(V(0, oy, 0));
     // he does not wait for ever
-    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.call('Arremesse, ou esquive e solte', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
+    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.hint('Arremesse, ou esquive e solte', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
     if (I.buffered('dodge', .12)) { I.consume('dodge'); this.release('Você soltou'); P.startDodge?.(); return; }
     if (t >= AIM_END) { this.release(); P.inv = 0; g.shake(.8); g.audio.boom(1.4); f.crack(P.pos, 3.4, 5, '#ff5a2a'); f.chunks(P.pos, 18, 10, '#8a3a30'); P.receive({ kind: 'r', dmg: 45, heavy: 1, boss: true, by: B, src: B.pos.clone() }); return; }
     if (t > q.pull + .35 && (I.buffered('light', .15) || I.buffered('heavy', .15))) { I.consume('light'); I.consume('heavy'); this.toss(); }

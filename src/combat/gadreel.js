@@ -47,7 +47,7 @@ function seize(g, B) {
     end: () => { holds.forEach(h => h.L.end()); if (P.st === 'choked') P.toMove(); P.hold = 0; } });
 }
 /** a ring of them around the hero, and then one in the middle of it: stand, then leave */
-function cage(B, g) { const c = g.player.pos.clone(), T = X().cage; g.hud.call('Parado, depois saia', '#ff8a90', 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; spike(g, c.clone().add(V(Math.sin(a) * T.ring, 0, Math.cos(a) * T.ring)), { r: T.r, delay: T.delay }); } spike(g, c, { r: T.core, delay: T.delay + T.after }); }
+function cage(B, g) { const c = g.player.pos.clone(), T = X().cage; g.hud.hint('Parado, depois saia', '#ff8a90', 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; spike(g, c.clone().add(V(Math.sin(a) * T.ring, 0, Math.cos(a) * T.ring)), { r: T.r, delay: T.delay }); } spike(g, c, { r: T.core, delay: T.delay + T.after }); }
 const roots = (B, g) => { const P = g.player, D = X().spike.delay; spike(g, P.pos.clone().addScaledVector(P.vel, D * .8)); if (B.phase) for (const s of [-1, 1]) { const f = yawDir(B.yaw); spike(g, P.pos.clone().add(V(f.z * s * 2.6, 0, -f.x * s * 2.6)), { r: 1.0, delay: D + .14 }); } };
 const whip = (B, g) => { lash(g); if (B.phase === 2) lash(g, { delay: X().lash.delay + .3 }); };
 
@@ -85,14 +85,14 @@ export class Thicket {
   sprout() {
     const g = this.g, P = g.player, H = X().heal, a0 = rand(TAU); let n = 0;
     for (let i = 0; i < H.n; i++) { let a = a0 + i / H.n * TAU, p = V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(H.at); if (p.distanceTo(P.pos) < 3) p = V(Math.sin(a + .7), 0, Math.cos(a + .7)).multiplyScalar(H.at); const k = new Knot(g.scene, p); k.hp = H.hp; k.hit = (Q, dmg, heavy) => this.cut(k, heavy); g.things.add(Object.assign(k, { r: .7, y: 1.0, first: 1 })); this.knots.push(k); g.fx.splash(p.clone().setY(.5), 22, 8); g.fx.chunks(p.clone().setY(.2), 10, 6, '#3a201c'); g.fx.crack(p, 1.8, 2, BLOOD); n++; }
-    g.audio.splash(1.2); g.audio.boom(.5); g.shake(.3); g.arena.surge = 1; g.hud.call('A floresta o alimenta. Corte as raízes', '#ff8a90'); if (!this.told) { this.told = 1; g.hud.talk('Gadreel', 'Corte o quanto quiser. A mata me mantém inteiro.'); this.quiet = this.t + 4; }
+    g.audio.splash(1.2); g.audio.boom(.5); g.shake(.3); g.arena.surge = 1; g.hud.hint('A floresta o alimenta. Corte as raízes', '#ff8a90'); if (!this.told) { this.told = 1; g.hud.talk('Gadreel', 'Corte o quanto quiser. A mata me mantém inteiro.'); this.quiet = this.t + 4; }
   }
   /** a blow on a heart: heavy ones count double */
   cut(k, heavy) {
     const g = this.g, B = g.boss, H = X().heal; if (!this.knots.includes(k)) return; k.hp -= heavy ? 2 : 1; k.shake = .25; g.audio.splash(.7); g.fx.splash(k.core.position, 12, 7); if (k.hp > 0) return;
     this.knots.splice(this.knots.indexOf(k), 1); g.things.drop(k); const p = k.core.position.clone(); g.fx.splash(p, 40, 10); g.fx.ring(GOLD, p, .3, 2.6, .35, { up: true, face: g.player.toBoss(), w: .2 }); lights.flash(p, '#ff6040', 14, .4, 1.4); k.end(); g.audio.break_(); g.shake(.35); g.hitstop(.08);
     if (B.hittable) B.damage(H.hurt, 0, { quiet: 1 });
-    if (this.knots.length) return g.hud.call(this.knots.length > 1 ? 'Faltam duas' : 'Falta uma', GOLD, 1);
+    if (this.knots.length) return g.hud.hint(this.knots.length > 1 ? 'Faltam duas' : 'Falta uma', GOLD, 1);
     this.dry = H.dry; this.warned = 0; g.hud.call('Separado da floresta', GOLD); if (B.hittable && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
   }
   step(dt) {
@@ -138,7 +138,7 @@ export class Thicket {
 
 /** he cannot fall while the forest holds him up; and when he does, he stays where he fell */
 const OWN = {
-  lastHold(end) { const T = this.g.task; if (T?.knots?.length) { this.hp = end + 1; if (!T.warned) { T.warned = 1; this.g.hud.call('A floresta o mantém de pé. Corte as raízes', '#ff8a90'); } return true; } if (!this.g.last.wants(this)) return false; this.hp = end + 1; this.lasted = 1; return true; },
+  lastHold(end) { const T = this.g.task; if (T?.knots?.length) { this.hp = end + 1; if (!T.warned) { T.warned = 1; this.g.hud.hint('A floresta o mantém de pé. Corte as raízes', '#ff8a90'); } return true; } if (!this.g.last.wants(this)) return false; this.hp = end + 1; this.lasted = 1; return true; },
   leave() { },
 };
 /** the last breath (combat/last.js): the cage, the dark, the trees from both sides, and then himself */

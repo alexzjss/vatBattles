@@ -63,7 +63,7 @@ export class LongTable {
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   nextDark() { this.next_ = rand(...T().dark.every[this.B.phase]); }
   /** salt between him and the blood: it holds, and some of it is gone */
-  ward(P) { const g = this.g, s = this.A.saltAt(P.pos); if (!s) return false; s.hp--; g.fx.ring(SALT, s.p, .3, 1.6, .4, { w: .3 }); g.fx.ring(SALT, P.pos.clone().setY(.9), .3, 1.6, .3, { up: true, face: P.toBoss(), w: .12 }); for (let i = 0; i < 4; i++) grains(g, s.p.clone().add(V(rand(-.7, .7), 0, rand(-.7, .7))), 10, 4); lights.flash(P.pos.clone().setY(.8), SALT, 7, .4, 1); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.call(s.hp ? 'O sal aguenta' : 'Era o último deste sal', SALT, 1); return true; }
+  ward(P) { const g = this.g, s = this.A.saltAt(P.pos); if (!s) return false; s.hp--; g.fx.ring(SALT, s.p, .3, 1.6, .4, { w: .3 }); g.fx.ring(SALT, P.pos.clone().setY(.9), .3, 1.6, .3, { up: true, face: P.toBoss(), w: .12 }); for (let i = 0; i < 4; i++) grains(g, s.p.clone().add(V(rand(-.7, .7), 0, rand(-.7, .7))), 10, 4); lights.flash(P.pos.clone().setY(.8), SALT, 7, .4, 1); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.hint(s.hp ? 'O sal aguenta' : 'Era o último deste sal', SALT, 1); return true; }
   /** the lantern wakes, and he is already sitting there */
   enter(dt) {
     const g = this.g, B = this.B, A = this.A, P = g.player, t = this.t += dt; this.once('set', 0, () => { P.pos.set(.2, 0, ROOM.z - 1.6); P.yaw = Math.PI; B.pos.copy(HEAD); B.yaw = 0; B.seize('scene', 'sit'); B.gone = false; g.audio.music(-1); g.hud.dark(false); g.cine = true; g.hud.cine(true); });
@@ -76,13 +76,13 @@ export class LongTable {
     const g = this.g, B = this.B, P = g.player; if (this.sc) { this.sc.step(dt); return; } if (g.over) return; if (this.stage_) return this.enter(dt); this.room.step(dt); this.prompt = g.cine || this.dk ? null : this.room.prompt(P); if (!g.cine) this.hint(dt);
     const v = Math.hypot(P.vel.x, P.vel.z), noisy = P.st === 'choked' ? 0 : !['move', 'parry', 'hurt', 'fall'].includes(P.st) || v > (this.dk ? 9 : 1.1) && P.st === 'move'; this.loud = damp(this.loud, noisy ? 1 : 0, noisy ? 26 : 5.5, dt); this.k = this.loud; this.state = this.loud > .3 ? 'heard' : 'quiet';
     if (this.dk) { this.dk.step(dt); if (this.dk.over) this.dk = null; return; }
-    const ear = B.st === 'attack' && B.atk?.listen; if (ear && !this.was) g.hud.call('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
+    const ear = B.st === 'attack' && B.atk?.listen; if (ear && !this.was) g.hud.hint('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
     const D = g.duel; if (!g.cine && (this.next_ -= dt) <= 0 && B.st === 'idle' && B.hittable && P.st === 'move' && !D.u && !D.c && !D.r && !D.p && !D.window) this.dk = new Dark(this);
   }
   /** the grab button next to something that can be used */
   grab(P) { return !this.sc && !this.dk && !this.stage_ && this.room.use(P); }
   /** what the room can do, once, when it matters */
-  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.call('A mesa está no caminho. Uma esquiva passa por cima', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('O sangue não atravessa o sal', SALT, 1), this.t9); this.once('h3', 18, () => g.hud.call('Cadeiras e lâmpadas podem ser arremessadas. A mesa pode ser virada', '#e8d8c0', 1), this.t9); }
+  hint(dt) { this.t9 += dt; const g = this.g; this.once('h1', 4, () => g.hud.hint('A mesa está no caminho. Uma esquiva passa por cima', '#e8d8c0', 1), this.t9); this.once('h2', 11, () => g.hud.call('O sangue não atravessa o sal', SALT, 1), this.t9); this.once('h3', 18, () => g.hud.hint('Cadeiras e lâmpadas podem ser arremessadas. A mesa pode ser virada', '#e8d8c0', 1), this.t9); }
   hit() { }
   /** the last of his bar: he reaches for a throat */
   won() { const g = this.g, B = this.B; g.over = null; if (this.sc) return; g.duel.p?.end(); g.duel.p = null; g.cine = true; this.prompt = null; this.sc = new Severing(this); }

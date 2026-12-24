@@ -9,7 +9,7 @@ void main(){vec2 p=(v-.5)*2.;float r=length(p),an=atan(p.x,p.y);float c=smoothst
   m.rotation.x = -Math.PI / 2; m.renderOrder = 3; g.scene.add(m); return m;
 }
 const turn = (B, g) => {
-  const f = g.fx, m = face(g, B.pal), A = B.atk, trail = [...B.past].reverse(), t0 = B.at; let gone = 0, e = 0, tick = 0; g.hud.call('Ele está voltando a hora. Bata com força!', GOLD); g.audio.tell(1); g.audio.tone(900, 180, 2.4, .16, 'triangle', { a: .1, wet: .8 }); g.audio.noise(2.4, .3, 2600, 300, { Q: 1, a: 1.6, wet: .5 }); B.fig.u.uFace.value = 1;
+  const f = g.fx, m = face(g, B.pal), A = B.atk, trail = [...B.past].reverse(), t0 = B.at; let gone = 0, e = 0, tick = 0; g.hud.hint('Ele está voltando a hora. Bata com força!', GOLD); g.audio.tell(1); g.audio.tone(900, 180, 2.4, .16, 'triangle', { a: .1, wet: .8 }); g.audio.noise(2.4, .3, 2600, 300, { Q: 1, a: 1.6, wet: .5 }); B.fig.u.uFace.value = 1;
   g.addHaz({ friendly: 1, step: dt => {
     const on = B.atk === A && B.st === 'attack' && !g.over, u = clamp((B.at - t0) / (T().end - t0)); if (!on || u >= 1) gone += dt; m.position.set(B.pos.x, .08, B.pos.z); m.material.uniforms.k.value = Math.min(1, u * 6 + (gone ? 1 : 0)) * Math.max(0, 1 - gone * 4); m.material.uniforms.t.value += dt * (1.2 + 2.4 * u) * (gone ? 0 : 1); if (gone) return gone < .25;
     // where he has been in those seconds gives him back what he left there

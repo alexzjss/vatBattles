@@ -24,7 +24,7 @@ export class Angel extends Actor {
   hide() { this.clear(); super.hide(); }
   /** the partner button. @returns false if he cannot just now */
   strike() { const B = this.g.boss; if (!this.on || this.act || B.dead || B.inv || BUSY.has(B.st)) return false; this.begin('burst'); return true; }
-  begin(kind) { const g = this.g; this.act = { kind, t: 0, done: 0 }; this.an.play(azraelClips[kind]); this.orb = g.fx.orb(PAL.azrael); g.audio.noise(kind === 'burst' ? 1 : .5, .25, 300, 2200, { Q: 1.2, a: .3 }); if (kind === 'burst') g.hud.call('Afaste-se', PAL.azrael.a, 1); }
+  begin(kind) { const g = this.g; this.act = { kind, t: 0, done: 0 }; this.an.play(azraelClips[kind]); this.orb = g.fx.orb(PAL.azrael); g.audio.noise(kind === 'burst' ? 1 : .5, .25, 300, 2200, { Q: 1.2, a: .3 }); if (kind === 'burst') g.hud.hint('Afaste-se', PAL.azrael.a, 1); }
   /** red light from his hand to p */
   shoot(p, w, life) { const g = this.g, f = g.fx, a = this.rig.world('haL'), ray = f.ray(PAL.azrael); let t = 0; const q = p.clone(); f.bolt(a, q, PAL.azrael.a, w * .7, .2, .5); f.bolt(a, q, '#ffffff', w * .25, .14, .5); g.addHaz({ friendly: 1, step: dt => { t += dt; const u = t / life; ray.set(a, q, w * (1 - u * u), 1 - u); return t < life; }, end: () => ray.end() }); f.sparks(q, PAL.azrael.a, 26, 10, { life: .6 }); f.ring(PAL.azrael.a, q, .2, 1.6 + w * 6, .3, { up: true, face: q.clone().sub(a).setY(0).normalize(), w: .14 }); lights.flash(q, PAL.azrael.a, 12, .35, 1.4); g.audio.zap(.8); }
   /** quiet: nothing of his own to do (scenes, the last breath) */

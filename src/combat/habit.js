@@ -22,7 +22,7 @@ export class Habit {
   get free() { return this.B.st === 'idle' && !this.B.inv; }
   aside(P, again) {
     const B = this.B, g = B.g, f = g.fx, d = P.toBoss(), p = B.hitPoint(P.pos).addScaledVector(d, -.35);
-    if (!again) { g.hud.call(this.told ? 'Ele já leu o golpe' : 'Ele já leu esse golpe. Mude', ASIDE, 1); this.told = 1; if (!B.huge && Math.random() < T().slip) { B.slip(); B.wait = B.t + .3; return 0; } if (B.mind && B.answer(B.mind.riposte)) B.wait = B.t + T().answer; }
+    if (!again) { g.hud.hint(this.told ? 'Ele já leu o golpe' : 'Ele já leu esse golpe. Mude', ASIDE, 1); this.told = 1; if (!B.huge && Math.random() < T().slip) { B.slip(); B.wait = B.t + .3; return 0; } if (B.mind && B.answer(B.mind.riposte)) B.wait = B.t + T().answer; }
     else if (Math.hypot(B.vel.x, B.vel.z) > 6) return 0;
     f.ring(ASIDE, p, .1, 1.5, .22, { up: true, face: d, w: .2 }); f.sparks(p, '#ffe6b0', 12, 9, { dir: d.clone().negate(), spread: .8 }); lights.flash(p, ASIDE, 7, .18, .9); g.audio.guard(); g.hitstop(.04); g.shake(.12, d); g.input.rumble(.4, .2, 80); B.an.impulse(-60, rand(-50, 50)); B.brace = .5; P.vel.addScaledVector(yawDir(P.yaw), -3); B.wait = Math.min(B.wait, B.t + T().answer); return 0;
   }

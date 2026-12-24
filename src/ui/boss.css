@@ -20,6 +20,32 @@
 #boss.mob{top:2.4vh;width:min(460px,60vw)}
 #boss.mob .nm{justify-content:center;margin:0}#boss.mob .nm b{font-size:21px}#boss.mob>.b,#boss.mob #goal{display:none}
 #boss.mob.bare .nm{display:none}
+/* the latest damage */
+#goal{margin-left:auto}#dmg{font:500 22px/1 'EB Garamond',Georgia,serif;color:#ece4d6;text-shadow:0 1px 2px #000,0 0 6px #000;min-width:2.5em;text-align:right}#boss.mob #dmg{display:none}
+/* no shouting: no combo counter, no painted names of blows */
+#combo,#stroke,#cut b{display:none!important}
+#hint{position:absolute;left:50%;bottom:10vh;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font:500 21px/1.3 'EB Garamond',Georgia,serif;color:#e6ddc9;text-shadow:0 1px 2px #000,0 0 8px #000;opacity:0}
+#hint.go{animation:hint 3.4s ease}@keyframes hint{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
+/* what is missing lights up */
+#me .flow.lack{animation:lackbar .75s ease-out}@keyframes lackbar{0%,30%,60%{background-color:#ff3b2f;filter:brightness(1.7)}45%{filter:none}}
+#slots.lack>div,#slots>div.lack,#ass>span.lack,#touch .lack{animation:lack .75s ease-out;border-radius:50%}@keyframes lack{0%,30%,60%{filter:drop-shadow(0 0 7px #ff3b2f) drop-shadow(0 0 3px #ff3b2f) brightness(1.5)}}
+/* speech and subtitles */
+#talk b{font:500 22px/1 'EB Garamond',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#bfae86}#talk p{font:500 clamp(21px,2.4vw,30px)/1.3 'EB Garamond',Georgia,serif;color:#f1eadd}
+/* the boss comes in */
+#intro,#fate{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+#intro:before,#intro:after{content:'';position:absolute;left:0;right:0;height:10vh;background:#000}#intro:before{top:0}#intro:after{bottom:0}
+#intro b,#intro span{position:absolute;left:8vw;font-family:'EB Garamond',Georgia,serif;font-weight:500;color:#ece4d6;text-shadow:0 2px 4px #000,0 0 18px #000}
+#intro b{bottom:21vh;font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:.06em}#intro span{bottom:15.5vh;font-size:clamp(18px,2vw,28px);letter-spacing:.22em;text-transform:uppercase;color:#bfae86}
+#intro.go{visibility:visible;animation:intro 4.3s forwards}@keyframes intro{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
+#intro.go b,#intro.go span{animation:name 4.3s forwards}@keyframes name{0%,14%{opacity:0}34%,82%{opacity:1}100%{opacity:0}}
+/* the end of a battle */
+#fate{z-index:4;display:grid;place-items:center}
+#fate b{width:100%;padding:4.5vh 0;text-align:center;font:500 clamp(36px,7vw,96px)/1 'EB Garamond',Georgia,serif;letter-spacing:.18em;color:#a3150f;text-shadow:0 0 12px #000;background:linear-gradient(transparent,rgba(0,0,0,.86) 28% 72%,transparent)}
+#fate.win b{color:#d9b866}
+#fate.go{visibility:visible;animation:fate 4.2s forwards}@keyframes fate{0%,8%{opacity:0}26%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+#fate.go b{animation:spread 4.2s forwards}@keyframes spread{from{letter-spacing:.1em}to{letter-spacing:.26em}}
+#ui:has(#pause.on) #intro,#ui:has(#pause.on) #hint{opacity:0;animation-play-state:paused}
+body.touch #hint{bottom:auto;top:24vh;font-size:17px}
 /* the bars over the heads */
 #foes{position:absolute;inset:0;overflow:hidden}
 #foes>div{position:absolute;left:0;top:0;width:76px;margin:-8px 0 0 -38px;will-change:transform}
