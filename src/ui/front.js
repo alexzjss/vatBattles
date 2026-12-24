@@ -13,16 +13,19 @@ export const MODES = {
   shadow: { name: 'The Dark Enemy', text: 'Mamon waits on a summit of the dark kingdom, and somebody waits behind him.', art: 'mikhail', foe: 'mamonfury', team: 3, foes: ['mamonfury'] },
   hades: { name: 'Claws of Hades', text: 'Four chains hold a giant on the bank of the Styx, and Cronos waits in a burning city.', art: 'thomas', foe: 'guardian', team: 3, foes: ['guardian'] },
   theone: { name: 'The One', text: 'A city kneels to one man. Get its people to safety, then bring down the hero in the blue cape.', art: 'mikhail', foe: 'one', team: 3, foes: ['square'] },
+  redgiant: { name: 'The Red Giant', text: 'A red world, a hill with somebody on a lance, and armour without a weak spot.', art: 'thomas', foe: 'redgiant', team: 3, foes: ['redgiant'] },
   kansas: { name: 'The House in Kansas', text: 'A sealed house, a host who hears every step, and a suit of armour with nobody inside.', art: 'mikhail', foe: 'kansas', team: 3, foes: ['kansas'] },
   beast: { name: 'The Beast of Kansas', text: 'A harbour full of people, and something the size of a building.', art: 'shinkai', foe: 'beast', team: 3, foes: ['beast'] },
   dragons: { name: 'Battle of the Dragons', text: 'Trent holds an old bridge in the snow. After it, the sky, and the ruins where he fell.', art: 'thomas', foe: 'trent', team: 3, foes: ['trent'] },
   prison: { name: 'The Buried Prison', text: 'Seven turns of stair under an old temple, and something chained at the bottom that walked beside you all the way.', art: 'thomas', foe: 'prison', team: 3, foes: ['prison'] },
+  coliseum: { name: 'Tournament of the Coliseum', text: 'Five arenas and one rule: bare hands.', art: 'shinkai', foe: 'colray', foes: ['colray'] },
   akademia: { name: 'Akademia', text: 'A school on a hill, taken from the inside. Its own pupils bar the way.', art: 'shinkai', foe: 'akademia', team: 3, foes: ['akademia'] },
   castle: { name: 'Castle Machiavelli', text: 'A prince who keeps an army in his halls, a skull in his crypt, and somebody he should have let go.', art: 'shinkai', foe: 'castle', team: 3, foes: ['castle'] },
   eclipse: { name: 'Breach of the Eclipse', text: 'Something frozen in the mine, an army on its way up the hill, and a sun that is about to go out.', art: 'shinkai', foe: 'eclipse', team: 3, foes: ['eclipse'] },
   hunts: { name: 'The Hunts', text: 'A wall of open cases at a hunters\' camp. Take them in any order; the storm over Dakota waits for last.', art: 'shinkai', foe: 'hunts', team: 3, foes: ['hunts'] },
   frontier: { name: 'The Frontier', text: 'A judge in the mountain holds the bridge, and a golden son waits in the castle on the wind.', art: 'shinkai', foe: 'rhadamanthus', team: 3, foes: ['rhadamanthus'] },
   appelkai: { name: 'Appel-Kai', text: 'A parade, a rooftop and a single shot.', art: 'shinkai', foe: 'procession', team: 3, foes: ['procession'] },
+  cell: { name: 'The Beast in the Cell', text: 'Something is crying under a trapdoor. It is small for what it looks like, and the room is smaller.', art: 'thomas', foe: 'cell', team: 3, foes: ['cell'] },
   training: { name: 'Training', text: 'Nobody falls. Practise on the dummy.', foes: ['dummy'] },
 };
 /** the opponents a player can meet. any: every boss of the game, those of the fixed battles too. The dummy is for training only */
@@ -51,7 +54,8 @@ export class Front {
   lend() { this.lent = 1; this.at = 'controls'; this.binds.open(); this.g.hud.screen('controls'); this.tips(); }
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
-  get mode() { return MODES[this.g.setup.mode]; }
+  /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
+  get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CHAPTERS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : M; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load'; return { hero: f, boss: f && !(state === 'select' && this.at === 'equip') }; }
   say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }

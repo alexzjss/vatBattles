@@ -72,6 +72,8 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
 | Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
+| Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão, e depois o aliado que desce doente (batalha 18) |
+| Campaign | The Red Giant | até 3 | Deserto, ponte e colina; o Gigante Vermelho no coliseu, e a lança em chamas atirada no rosto |
 | Campaign | The Dark Enemy | até 3 | Mamon no cume e na floresta em chamas, com Azrael como aliado; no alto da Torre Negra, o Inimigo Sombrio, a Forma Dourada do Shinkai e o encerramento do jogo |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
@@ -553,6 +555,34 @@ O supremo dos três heróis tem uma cena própria contra ela.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
 
+### The Beast in the Cell
+
+Batalha 18, o capítulo `cell` da campanha e o modo de mesmo nome. A entrada é o alçapão: um olho abre lá embaixo.
+
+**Parte 1, a Besta.**
+
+A besta é a de Kansas, contida: pequena, amarela e acorrentada, num porão redondo em que não há para onde ir.
+
+| Golpe | O que fazer |
+|---|---|
+| Patadas e mordida (dourado) | Apare; aparar a última abre a riposta |
+| Investida (círculo que corre com ela) e salto | Esquive |
+| Caudas em volta | Saia do círculo ou esquive quando o anel fechar |
+| Choro | Um anel de som varre a sala: atravesse-o com a esquiva. Um golpe pesado enquanto ela puxa o ar corta o choro. Quem é pego fica atordoado: aperte os ataques para se soltar antes, porque a investida vem em seguida |
+
+A 55% da vida a corrente arrebenta e ela passa a saltar e a chorar duas vezes. A 6% ela se encolhe num canto.
+
+**Parte 2, o aliado doente.** Desce pelo alçapão o próximo herói do time (sozinho: Thomas, ou Shinkai se o jogador for o Thomas), tosse, abre um olho verde e puxa o machado. Enquanto está doente ele sai dos parceiros; os outros continuam valendo. A Besta fica no canto, só olhando.
+
+| Golpe | O que fazer |
+|---|---|
+| Cortes e gancho de machado (dourado) | Apare; o último abre a riposta |
+| Soco de energia verde (investida) | Saia da frente ou esquive |
+| Soco no chão | Saia do círculo e atravesse a onda |
+| Tosse | Não é golpe: é a abertura. Cada acerto vale 35% mais |
+
+Vencido, ele não morre: ajoelha, o verde sai dele e a Besta para de chorar. Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=cell npm run test:duel`, ou `play.html?cell` (`&hero=thomas`). Código em `src/combat/cell.js` e `turned.js`, corpo em `src/characters/caged.js`, cela em `src/world/oubliette.js`, números em `TUNE.cell` e `TUNE.turned`.
+
 ### Breach of the Eclipse
 
 São três partes seguidas. Em Duel, The Icebound e The Hooded One também aparecem sozinhos.
@@ -589,6 +619,30 @@ Com a guarda quebrada a cabeça cai na ponte e abre a execução. A cada fase um
 **Parte 3, Sirius.** Socos e investidas (dourado, aparar), explosão (círculo), lasers mirados pelos olhos (aparar devolve), uma linha vermelha arrastada pelo salão (esquive através dela) e, no fim, uma grade de linhas. Se a mão dele fechar quando o anel se apertar, o herói sai pela janela e volta escalando a parede de fora, um botão por apoio, desviando do laser. Vencido, ele é redimido: o cabelo escurece e cai uma lágrima negra.
 
 Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadamanthus npm run test:duel` (`FROM=royal` ou `FROM=sirius`). Números em `TUNE.judge`, `court`, `headsman` e `sirius`.
+
+### Tournament of the Coliseum
+
+Batalha 20, o capítulo `coliseum` da campanha. Oito lutas seguidas, um contra um, só com as mãos nuas dos dois lados, cada uma num dos cinco ringues, com juíza e plateia. Na campanha leva um herói só. Também abre direto por `play.html?coliseum`, e cada lutador aparece no Duel.
+
+| Luta | Adversário | Como luta |
+|---|---|---|
+| 1 | Ray Dux, campeão do Vento | Palmas, chutes e uma rajada que volta se aparada; vermelhos: calcanhar em salto e ciclone |
+| 2 | Kung Lee, kung fu | Palmas, rasteira e chute da garça. **Ilusão:** atravessar um golpe dele com a esquiva o faz atacar a sombra, aberto |
+| 3 | Allan Vance, boxe | Sequências rápidas; o golpe no fígado é vermelho |
+| 4 | Connor, briga de rua | Soco pesado, cotovelo e joelho; cabeçada e investida são vermelhas |
+| 5 | Bowie Wick, dança | Chutes girando; rasteira e estrela são vermelhas |
+| 6 | Clint, o grandalhão | Lento e pesado, difícil de quebrar. **Abraço de urso:** aperte um ataque sem parar para sair |
+| 7 | Gracie, jiu-jitsu | Mergulho nas pernas e **chave de braço**: esquive, ou aperte um ataque sem parar |
+| Fim | Azrael | Não está na lista. Três partes numa barra só |
+
+**Azrael.** Na primeira parte, só as mãos; na segunda, raios vermelhos (um atirado, que volta se aparado, e outros que caem onde o herói está) e uma explosão em volta dele; na terceira, os jarros de água arrebentam e ele eletrifica as poças: quando ficarem vermelhas, pise em pedra seca.
+- **Ligamentos:** o agarrão vermelho rasga o braço (golpes mais fracos e lentos) e o chute baixo, a perna (corrida lenta, esquiva cara). Passa em 9 s.
+- **Feitiço de Domínio:** a 10% de vida ele se levanta, a juíza fecha uma cúpula azul sobre ele, e o herói o empurra de volta com o golpe pesado quando o anel fechar (errar só repete). Ele é selado, não morre: volta no fim da história.
+
+- **Entre as lutas:** a vida volta cheia e a aura acumulada passa para a próxima. Perder oferece recomeçar da luta perdida (contra o Azrael, também da parte), ou do começo.
+- **Mãos nuas:** a arma equipada dá lugar ao estilo desarmado do herói. Ficam fora rifle, picareta, gancho, escudo, sal, Disparo Elétrico, Lâmina da Irmandade e a lâmina Azrael (na Forma Dourada o espaço 1 vira Caça-Relâmpago e o 2 mantém a carta equipada). O equipamento salvo não muda.
+
+Código: `src/combat/coliseum.js` (a `task` `Bout`, a ordem, o agarrão, a ilusão, a água, os ligamentos e o clímax), `src/combat/coliseumFighters.js` (golpes e números), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `col*`. Testar uma luta: `FOE=colray FROM=colazrael npm run test:duel`.
 
 ### The Buried Prison
 

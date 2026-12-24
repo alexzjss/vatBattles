@@ -128,5 +128,7 @@ PAL.crono = { ...PAL.cronos }; PAL.engine = { a: '#d86aff', b: '#3a0a6a', hot: '
 PAL.azrael = { a: '#ff2438', b: '#7a0010', hot: '#ffe0d8', style: 2 }; PAL.blackring = { a: '#ff1a2c', b: '#1a0206', hot: '#ffc8c8', style: 3 };
 PAL.mamonfury = { a: '#ff6a1a', b: '#8a0e02', hot: '#fff0b0', style: 1 };
 PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
+PAL.cell = { a: '#ffc21a', b: '#4a2e04', hot: '#fff3b0', style: 1 }; // battle 18: the same beast, contained, in amber
+for (const id of ['shinkai', 'thomas', 'mikhail']) PAL['sick_' + id] = { a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
 PAL.beast = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the energy that runs away in battle 9
 export { lights };

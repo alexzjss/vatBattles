@@ -248,6 +248,12 @@ Em `TUNE.within`; a lógica está em `src/combat/within.js`.
 | `thrown` | 160 | Dano na raiz quando o último golpe dourado é aparado |
 | `vein`, `tell`, `gap` | 14; 0,55; 0,6 a 1,2 s | Os círculos no chão, o aviso dos golpes e a pausa entre eles |
 
+## O Gigante Vermelho
+
+Em `TUNE.redgiant`. Vida e fases usam os mesmos campos de Ômega; `winAt` é a parte da barra que o aço não tira. O dano, o alcance e os anéis de cada golpe estão em `src/combat/redgiant.js`, e a janela da lança (9 s) em `Stand.step`.
+
+A mira está em `Stand.take` e `Stand.aiming`: `near` é o raio do acerto em metros (1,15, 0,9 e 0,7 por dificuldade), `sway` o quanto ela balança, e `AIM_END` (9,4 s, em `redgiantClips.js`) quando a espada desce.
+
 ## White Thunder
 
 Duas fases, cada uma com a própria barra em `TUNE.trovao.phaseHp`: na primeira ele luta sozinho com a adaga, na segunda montado em Charlie. `rift` são os raios, `bolt` o sopro do dragão, `dive` o rasante e `lane` as linhas do golpe especial.
