@@ -74,7 +74,7 @@ export class Game {
   // ---- flow ----
   onAction(a) {
     this.audio.start(); const s = this.state; if (this.starting) return; if (this.epilogue?.menu) { if (a === 'back' || a === 'pause') this.epilogue.close(); return; } if (s === 'title' || s === 'select' || this.front.over) this.front.act(a);
-    else if (s === 'fight' || s === 'intro') { if (a === 'pause' && !this.over) { this.audio.ui(1); this.pause(true); } if (s === 'fight' && !this.over) this.task?.key?.(a); if (a === 'lock' && s === 'fight' && !this.task?.solo) { this.lock = !this.lock; this.audio.ui(0); this.hud.call(this.lock ? 'Locked on' : 'Free camera', '#f3e9da', 1); } } else if (s === 'pause') { if (this.task?.panel?.act(a)) return; if (a === 'pause' || (a === 'back' && this.pT > .2)) this.pause(false); else this.hud.nav(a); } else if (s === 'end') this.hud.nav(a);
+    else if (s === 'fight' || s === 'intro') { if (a === 'pause' && !this.over) { this.audio.ui(1); this.pause(true); } if (s === 'fight' && !this.over) this.task?.key?.(a); if (a === 'lock' && s === 'fight' && (!this.task?.solo || this.task.lockable)) { this.lock = !this.lock; this.audio.ui(0); this.hud.call(this.lock ? 'Locked on' : 'Free camera', '#f3e9da', 1); } } else if (s === 'pause') { if (this.task?.panel?.act(a)) return; if (a === 'pause' || (a === 'back' && this.pT > .2)) this.pause(false); else this.hud.nav(a); } else if (s === 'end') this.hud.nav(a);
   }
   get solo() { return !MODES[this.setup.mode].team; }
   leave() { this.wait.sign(); this.over = this.leg = this.mark = null; this.cine = false; this.execCam = 0; this.input.wantLock = false; document.exitPointerLock?.(); this.hud.items = null; this.audio.music(0); this.player.reset(); this.resetWorld(0); }

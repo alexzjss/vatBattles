@@ -25,6 +25,9 @@ export const Techniques = {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
     if (LOCKED.has(st)) return false; if (st === 'air') return this.airKeys(I);
+    // in the saddle or on the wind only these: get down, jump, let go
+    if (st === 'ride') return this.rideKeys(I);
+    if (st === 'glide') { if (this.fly.t > .3 && (I.buffered('jump') || I.buffered('dodge', .1) && I.device === 'kb')) { I.consume('jump'); I.consume('dodge'); this.glideEnd(false); return true; } return false; }
     for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
     const spent = (st === 'heavy' && this.fired >= 1) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
@@ -159,6 +162,6 @@ export const Techniques = {
   artTimers(dt) {
     const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
-    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.an.land(-this.valt / 11); this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
+    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.an.land(-this.valt / 11); this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
 };

@@ -170,13 +170,13 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira. No Open World a mira procura o inimigo mais perto de onde a câmera aponta, ou fica reta à frente.
 
 | Acessório | Efeito |
 |---|---|
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
-| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+| Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo (no Open World, se cair longe, volta sozinha depois de alguns segundos) |
 | Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
 | Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
@@ -723,6 +723,12 @@ Os três começam no alto da montanha, num acampamento com uma forja. Nenhum cam
 **Os três em campo.** Os parceiros andam e lutam ao lado do jogador; os botões de parceiro (C e X) trocam na hora quem se controla, também no meio da luta. Quem cai pode ser levantado de perto (golpe leve). Se os três caem, voltam ao último acampamento e as almas ficam no lugar da queda até alguém buscar. H bebe do frasco, que enche no acampamento.
 
 **Andar.** Espaço pula (passa por cercas e muretas), Shift segurado corre mais rápido (dentro de um combate, gasta estamina) e F esquiva.
+
+**Itens.** No mundo aberto Mikhail leva rifle, corda e picareta, Shinkai o rifle, e Thomas a teia e o sal; saves antigos recebem os itens nos espaços vazios. O alcance da mira e da corda é maior que nas arenas, e a corda também sobe em pontos altos. A trava (Tab ou R3) liga sozinha quando começa uma luta.
+
+**Cavalos perdidos.** Há cavalos soltos pelo mapa. Perto de um, o golpe leve monta. Montado: o direcional guia, Shift (ou segurar a esquiva) galopa, Espaço pula e o golpe leve desce. Um golpe pesado do inimigo derruba o cavaleiro. Os parceiros somem enquanto se cavalga e voltam ao desmontar.
+
+**Planar.** Caindo de um lugar alto, Mikhail abre os braços e plana no vento, sem dano na queda. Empurrar para a frente mergulha, puxar para trás freia, e o pulo (ou a esquiva, no teclado) solta.
 
 **Crescer.** Almas compram níveis (Strength, Vigor, Agility, Spirit); pontos encontrados pelo mundo abrem a árvore de habilidades de cada um; a forja melhora qualquer arma e cria duas (Lança de Geada, Machado de Chifre); relíquias aumentam a vida. As armas deste modo só valem nele.
 
