@@ -23,7 +23,8 @@ export class Boss {
   get mounted() { return !!this.beast && (this.depart > 0 || this.ridden && !OFF.has(this.st) && !(this.st === 'phase' && !this.ph) && !(this.st === 'attack' && this.atk?.foot)); }
   get rate() { return this.T.rate[this.phase] * (this.cold ? .74 : 1) * (this.g.player?.hex?.rate ?? 1); }
   get hittable() { return !this.dead && !this.inv && this.fig.group.visible; } get solid() { return !this.dead && this.airY < 1 && this.fig.group.visible; }
-  set(st, clip, o) { this.st = st; this.t = 0; if (clip) this.an.play(this.C.clips[clip], o); }
+  /** an attack that cannot be struck through gives that up with any change of what he is doing: cut short (the hero falls, a new one steps in) it would otherwise stay on for good */
+  set(st, clip, o) { if (this.atkInv) this.inv = this.atkInv = false; this.st = st; this.t = 0; if (clip) this.an.play(this.C.clips[clip], o); }
   hitPoint(from) { const p = this.rig.world('chest'); const d = V(from.x - this.pos.x, 0, from.z - this.pos.z).normalize(); p.addScaledVector(d, .35); p.y = clamp(p.y - this.alt, .5, 1.75) + this.alt + rand(-.15, .15); return p; }
   at(y) { return this.pos.clone().setY(y + this.alt); }
   dist() { return this.pos.distanceTo(this.g.player.pos); }
@@ -71,7 +72,7 @@ export class Boss {
     if (!mv) this.vel.multiplyScalar(Math.exp(-13 * dt));
     if (A.blink && cross(A.blink)) { const a = P.yaw + Math.PI + rand(-.5, .5); this.blink(P.pos.clone().addScaledVector(yawDir(a), 3.1)); }
     if (A.blinks) A.blinks.forEach((b, i) => { if (cross(b)) { const a = i % 2 ? P.yaw + rand(-.7, .7) : P.yaw + Math.PI + rand(-.6, .6); this.blink(P.pos.clone().addScaledVector(yawDir(a), 3.3)); } });
-    if (A.inv) this.inv = t >= A.inv[0] && t < A.inv[1];
+    if (A.inv) this.inv = this.atkInv = t >= A.inv[0] && t < A.inv[1];
     if (A.rifts) { const n = this.phase === this.final ? 2 : 1, R0 = this.T.rift; A.rifts.forEach(b => { if (cross(b)) { g.audio.swing(1); this.smearCut(); for (let i = 0; i < n; i++) { const p = P.pos.clone().addScaledVector(P.vel, i ? .75 : .22); g.rift(p, R0.r, R0.delay + i * .18, R0.dmg); } } }); }
     if (A.cues) for (const [b, fn] of A.cues) if (cross(b)) { fn(this, g); if (this.st !== 'attack' || this.atk !== A) return; }
     if (A.serpents) A.serpents.forEach((b, i) => { if (cross(b - .42)) this.tome.spit(g); });
