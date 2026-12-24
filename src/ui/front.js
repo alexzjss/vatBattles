@@ -1,6 +1,6 @@
 // Everything before the fight: title, main menu, characters, equipment, options, controls. See docs/MENU.md.
 import './front.css';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face, splash } from '../characters/roster.js'; import { CHAPTERS, cleared, beaten, near, open } from '../campaign.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js';
 const $ = s => document.querySelector(s);
 /** team: how many heroes may be taken (absent = one). foes: how many opponents may be picked, 'all' = the whole roster in order, a list = always those (fixed battles). */
 /** fixed: the opponent comes from the chapter and is not chosen. */
@@ -108,7 +108,7 @@ export class Front {
   drawDiff() { const D = Object.keys(DIFF), at = D.indexOf(this.g.diffName); $('#diff').dataset.at = at; $('#diff').innerHTML = D.map((k, i) => `<button data-diff="${k}" class="${i === at ? 's' : ''}${i <= at ? ' lit' : ''}" aria-pressed="${i === at}"><i></i>${DIFF[k].name}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
   drawSides() {
     const H = HEROES[this.view.hero], B = BOSSES[this.view.boss], R = document.documentElement.style; R.setProperty('--me', PAL[this.view.hero].a); R.setProperty('--foe', this.view.boss === 'cronos' ? '#ff4f86' : PAL[this.view.boss].a);
-    $('#pl').innerHTML = `<h2>${H.name}</h2><p>${ITEMS[loadout(this.view.hero)?.weapon]?.name || H.weapon}, ${H.element.toLowerCase()}</p><div class="st">${['Speed', 'Reach', 'Power'].map((n, i) => `<div>${n}<i style="--v:${H.stats[i] * 20}%"></i></div>`).join('')}</div>`;
+    $('#pl').innerHTML = `<h2>${H.name}</h2><p>${ITEMS[loadout(this.view.hero)?.weapon]?.name || H.weapon}, ${H.element.toLowerCase()}</p><div class="st">${Object.entries(ATTRS).map(([k, n]) => `<div>${n}<i style="--v:${H.points[k] * 20}%"></i></div>`).join('')}</div>`;
     $('#pr').innerHTML = `<h2>${B.name}</h2><p>${B.title}</p><p class="pc">${ARENAS[B.arena]?.[1] || ''}</p>`; splash($('#sl'), this.view.hero); splash($('#sr'), this.view.boss);
   }
   drawPicks() {

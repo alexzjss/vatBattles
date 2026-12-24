@@ -175,10 +175,16 @@ export const MOVES = {
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
   sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
-/** What sets the heroes apart, on top of any weapon they carry ("attr" in fighter.json). All are multipliers.
- *  speed: attacks   run: feet   reach: how far a blow reaches   power, post: close damage and guard damage   ranged: rays, shots and whatever strikes from afar
- *  dodge: stamina a dodge costs   window: width of the perfect parry   aura: aura gained   reload: seconds a tool takes to come back */
-export const ATTR = { speed: 1, run: 1, reach: 1, power: 1, post: 1, ranged: 1, dodge: 1, window: 1, aura: 1, reload: 1 };
+/** What sets the heroes apart, on top of any weapon they carry: five attributes from 1 to 5 ("attr" in fighter.json), 15 points each.
+ *  3 changes nothing; every point above or below moves the numbers in attrOf. The bars on the selection screen are these points. */
+export const ATTRS = { strength: 'Strength', vigor: 'Vigor', agility: 'Agility', range: 'Range', control: 'Control' };
+/** the points as multipliers.
+ *  power, post: close damage and guard damage   vigor: health   speed: attacks   run: feet   dodge: stamina a dodge costs   window: width of the perfect parry
+ *  ranged: rays, shots and whatever strikes from afar   reach: how far a blow reaches   hold: how long ice, fields and pools last   aura: aura gained   reload: seconds a tool takes to come back */
+export function attrOf(points) {
+  const d = k => (points?.[k] ?? 3) - 3, s = d('strength'), a = d('agility'), r = d('range'), c = d('control');
+  return { power: 1 + .08 * s, post: 1 + .08 * s, vigor: 1 + .1 * d('vigor'), speed: 1 + .05 * a, run: 1 + .06 * a, dodge: 1 - .08 * a, window: 1 + .05 * a, ranged: 1 + .12 * r, reach: 1 + .04 * r, hold: 1 + .15 * c, aura: 1 + .07 * c, reload: 1 - .1 * c };
+}
 /** from this reach on, a blow counts as struck from afar: it takes `ranged` and pays no aura */
 export const FAR = 28;
 /** Filled from fighters/roster.json at start-up. */

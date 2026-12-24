@@ -124,15 +124,17 @@ Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a ab
 
 Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
-**Atributos.** Cada herói tem os seus, por cima de qualquer arma que carregue (`attr` em `fighters/<id>/fighter.json`; o que cada número faz está em `ATTR`, em `src/combat/tuning.js`).
+**Atributos.** Cinco, de 1 a 5, com 15 pontos para cada herói (`attr` em `fighters/<id>/fighter.json`). Valem por cima de qualquer arma, e são as barras da tela de seleção. O 3 não muda nada; cada ponto acima ou abaixo muda o combate (`attrOf`, em `src/combat/tuning.js`).
 
-| Herói | Papel | O que muda |
-|---|---|---|
-| Thomas | Curto alcance, dano bruto | +22% de dano e +20% de quebra de postura de perto; alcance −8%, golpes −7% e passos −4% mais lentos |
-| Shinkai | Velocidade e destreza | Golpes +12% e corrida +14% mais rápidos, esquiva 20% mais barata, parry perfeito 10% mais largo; dano −14% |
-| Mikhail | Estratégia e distância | +25% de dano em feixes, tiros, picareta e vento lançado; ferramentas voltam 25% antes, +15% de aura, alcance +10%; dano de perto −10% |
+| Atributo | Cada ponto | Thomas | Shinkai | Mikhail |
+|---|---|---|---|---|
+| Força (Strength) | 8% de dano de perto e de quebra de postura | 5 | 2 | 2 |
+| Vigor | 10% de vida máxima | 5 | 2 | 2 |
+| Agilidade (Agility) | 5% nos golpes e no parry perfeito, 6% na corrida, 8% no custo da esquiva | 2 | 5 | 2 |
+| Alcance (Range) | 12% de dano à distância, 4% de alcance da arma | 1 | 3 | 5 |
+| Controle (Control) | 15% na duração de gelo, poças, Campo de Dente-de-Leão e sal; 7% de aura; 10% na recarga das ferramentas | 2 | 3 | 4 |
 
-Supremos e o golpe do parceiro não mudam com os atributos.
+Supremos e o golpe do parceiro não mudam com Força nem Alcance.
 
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
