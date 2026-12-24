@@ -175,5 +175,11 @@ export const MOVES = {
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
   sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
+/** What sets the heroes apart, on top of any weapon they carry ("attr" in fighter.json). All are multipliers.
+ *  speed: attacks   run: feet   reach: how far a blow reaches   power, post: close damage and guard damage   ranged: rays, shots and whatever strikes from afar
+ *  dodge: stamina a dodge costs   window: width of the perfect parry   aura: aura gained   reload: seconds a tool takes to come back */
+export const ATTR = { speed: 1, run: 1, reach: 1, power: 1, post: 1, ranged: 1, dodge: 1, window: 1, aura: 1, reload: 1 };
+/** from this reach on, a blow counts as struck from afar: it takes `ranged` and pays no aura */
+export const FAR = 28;
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};
