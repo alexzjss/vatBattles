@@ -1,6 +1,7 @@
 // Battle 20, the Tournament of the Coliseum (chapter `coliseum`): short bouts, one against one, bare hands on both sides.
 // COLISEUM holds one entry of BOSSES per opponent; Bout is the task all of them share.
 // The bare-hands rule lives in Bout.bare(): it works on the fighter in the ring and never touches the saved equipment.
+import { struggle } from './struggle.js';
 import { V, damp, rand, turnTo } from '../core/math.js'; import { Animator } from '../anim/pose.js'; import { PAL, lights } from '../vfx/vfx.js';
 import { rayClips, RAS, REF, refClips, cheer, watch, caught } from '../anim/coliseumClips.js'; import { FIGHTERS } from './coliseumFighters.js'; import { bossClips } from '../anim/bossClips.js';
 import { parasol, puddle, jar, domain, PUDDLES, JARS, RING_R, DROP } from '../world/coliseum.js'; import { Citizen, LOOKS } from './folk.js'; import { MINDS } from './mind.js';
@@ -63,8 +64,8 @@ function hold(B, g, how) {
     if (P !== g.player || P.st !== 'choked' || B.st !== 'scene' || g.over) { free(true); return false; }
     t += dt; const y = B.yaw = Math.atan2(P.pos.x - B.pos.x, P.pos.z - B.pos.z), want = B.pos.clone().add(V(Math.sin(y), 0, Math.cos(y)).multiplyScalar(A ? .9 : .62)); P.pos.x = damp(P.pos.x, want.x, 14, dt); P.pos.z = damp(P.pos.z, want.z, 14, dt); P.yaw = y + Math.PI; P.inv = Math.max(P.inv, .15); B.wait = B.t + .6;
     if ((tick += dt) > .5) { tick = 0; P.hp = Math.max(1, P.hp - 2 * g.diff.dmg); g.audio.noise(.08, .14, 300, 140); g.shake(.08); }
-    for (const b of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(b, .12)) { g.input.consume(b); k += .14; P.shakeT = .08; g.audio.noise(.06, .12, 900, 1600); }
-    k = Math.max(0, k - .2 * dt); P.hold = k; if (k >= 1) { free(true); return false; } if (t > 2.8) { free(false); return false; } return true;
+    k = struggle(g, k, dt, { t, T: 2.8 });
+    if (k >= 1) { free(true); return false; } if (t > 2.8) { free(false); return false; } return true;
   } });
 }
 
@@ -203,7 +204,7 @@ export class Bout {
     if (this.done.bind && !this.done.strike && t >= 8.6) {
       const R = this.ring ||= { i: 0, t: 0, max: 1.15, key: 'heavy', gap: 0 }; if (!this.asked) { this.asked = 1; I.flush(); g.hud.talk('Árbitra', 'Sozinha ela não segura. Ponha-o de volta lá dentro!'); }
       R.t += dt; this.beat = R; if (R.gap > 0) { R.gap -= dt; if (R.gap <= 0) { R.t = 0; R.i++; I.flush(); } }
-      else { const u = R.t / R.max; if (I.buffered(R.key, .1)) { I.consume(R.key); if (u > .62 && u < 1.18) { this.done.strike = t; this.beat = undefined; } else { R.gap = .5; g.audio.ui(2); g.hud.call('Cedo demais', '#d9cfc4', 1); } } else if (u > 1.2) { R.gap = .5; g.audio.ui(2); g.hud.call('De novo', '#d9cfc4', 1); } }
+      else { const u = R.t / R.max; if (I.buffered(R.key, .1)) { I.consume(R.key); const ok = u > .62 && u < 1.18; g.hud.ink.hit(ok); if (ok) { this.done.strike = t; this.beat = undefined; } else { R.gap = .5; g.audio.ui(2); g.hud.call('Cedo demais', '#d9cfc4', 1); } } else if (u > 1.2) { g.hud.ink.hit(false); R.gap = .5; g.audio.ui(2); g.hud.call('De novo', '#d9cfc4', 1); } }
       this.et = Math.min(this.et, 8.7);
     }
     if (this.done.strike) {

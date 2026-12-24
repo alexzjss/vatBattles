@@ -48,7 +48,7 @@ export class Chase {
   great() { const g = this.g, P = g.player; for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.sc = 1; g.cine = true; g.hud.cine(true); P.vel.set(0, 0, 0); P.yaw = Math.PI; P.set('choked'); g.input.flush(); g.slow(.35, 1.2); this.beat = { key: 'jump', i: 0, t: 0, max: T().ring, gap: .25 }; this.say('', 'Largo demais para passar correndo. Salte quando o anel fechar.', 2); }
   greatStep(dt) {
     const g = this.g, P = g.player, b = this.beat; if (!b) return; if (b.gap > 0) { if ((b.gap -= dt) <= 0) g.input.flush(); return; } b.t += dt; const hit = g.input.buffered('jump', .1) || g.input.buffered('dodge', .1); if (hit) { g.input.consume('jump'); g.input.consume('dodge'); } if (!hit && b.t < b.max + .18) return;
-    const ok = hit && b.t > b.max * .55; this.beat = null; this.sc = null; g.cine = false; g.hud.cine(false); g.hud.talk(); P.toMove(); if (!ok) { P.pos.z = ROOFS[this.roof].z1 - .3; this.fall(); return; }
+    const ok = hit && b.t > b.max * .55; g.hud.ink.hit(ok); this.beat = null; this.sc = null; g.cine = false; g.hud.cine(false); g.hud.talk(); P.toMove(); if (!ok) { P.pos.z = ROOFS[this.roof].z1 - .3; this.fall(); return; }
     const hr = ROOFS[LAST]; this.leap = { from: P.pos.z, to: hr.z0 - 4, x0: P.pos.x, x1: hr.x, y: 2.8, v: 11 }; g.audio.dodge(1); g.audio.zap(.5); g.fx.dustRing(P.pos, 2.4); g.slow(.45, .8);
   }
   // ---- him ----

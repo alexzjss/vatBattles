@@ -2,6 +2,7 @@
 // While he lies there the hero may climb on. Charlie takes his true size, carries both above the clouds, and the duel goes on across his back until he throws them off.
 // Flight: the bar under the boss and everything above, as the task of the battle (names in ritual.js, plus exec, aloft). RIDER: what White Thunder does differently from Boss (bosses.js: own).
 // Up there the floor is still y = 0: it is the tower that sinks. B.aloft tells dragon.js where to hold his back: { c: middle of it in the world, s: how much he has grown, yaw, roll }.
+import { struggle } from './struggle.js';
 import { Raycaster } from 'three'; import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { ARENA_R } from '../world/arena.js'; import { G, lights } from '../render/cel.js';
 const T = () => TUNE.slash, GOLD = '#ffd27a', RIDE = ['combo', 'flurry', 'step', 'rush', 'storm'], BUSY = new Set(['broken', 'exec', 'execDown', 'scene', 'clash', 'rush', 'held']);
 const up = B => Object.getPrototypeOf(B), get = (B, k) => Object.getOwnPropertyDescriptor(up(B), k).get.call(B);
@@ -95,7 +96,7 @@ export class Flight {
   /** holding on by the fingers while the boss walks over to step on them */
   hang(dt) {
     const g = this.g, B = this.B, P = g.player, H = this.hung, N = T().hang, f = g.fx, edge = H.o.clone().multiplyScalar(H.r).setY(H.y), t = H.t += dt; this.left -= dt; B.aloft.roll *= Math.exp(-2 * dt); P.st = 'ult'; P.inv = .3; P.vel.set(0, 0, 0); P.pos.lerp(edge.clone().addScaledVector(H.o, .32).setY(0), 1 - Math.exp(-9 * dt)); P.alt = lerp(P.alt, H.y - 1.98 + .55 * H.k, 1 - Math.exp(-12 * dt)); P.yaw = Math.atan2(-H.o.x, -H.o.z); this.wind(dt, 1.6);
-    for (const a of ['light', 'heavy', 'grab', 'dodge', 'parry']) if (g.input.buffered(a, .12)) { g.input.consume(a); H.k += N.tap / (g.diff.dmg > 1 ? 1.15 : 1); P.shakeT = .06; g.audio.noise(.06, .14, 900, 1600); f.sparks(edge.clone(), '#dfe6ff', 3, 3); } H.k = clamp(H.k - N.slip * dt); P.hold = H.k;
+    H.k = struggle(g, H.k, dt, { T: 3, slip: N.slip, k0: N.grip, open: true, press: () => f.sparks(edge.clone(), '#dfe6ff', 3, 3) });
     const spot = edge.clone().addScaledVector(H.o, -.8).setY(0), d = spot.clone().sub(B.pos).setY(0), l = d.length(), left = H.next - t; B.yaw = Math.atan2(d.x + H.o.x, d.z + H.o.z); if (!H.step) B.vel.copy(d.normalize()).multiplyScalar(Math.min(l * 6, Math.max(2.4, l / Math.max(.15, left - .7)))); else { B.vel.set(0, 0, 0); B.pos.lerp(spot, 1 - Math.exp(-10 * dt)); }
     B.alt = H.y * clamp((Math.hypot(B.pos.x, B.pos.z) - 3.5) / (H.r - 4)); B.valt = 0;
     if (!H.step && left < .56) { H.step = 1; B.an.play(B.C.clips.talon, { t: .5 }); g.audio.tell(1); f.ring('#ff2a3c', edge, 1.5, .3, .5, { w: .2 }); }

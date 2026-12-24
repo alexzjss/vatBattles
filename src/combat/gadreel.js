@@ -1,6 +1,7 @@
 // Gadreel, a fallen angel in a forest that has gone to blood. He is small and very fast, fights with the dagger Azazel gave him and throws dark energy, and the tentacles around the clearing are his: they burst out under the hero, take hold of him,
 // and from the second phase on whip in from the trees by themselves. Beaten, he does not stay: the fragment of red meteor he carries throws Shinkai's hand off, answers his sword, and leaves with him (Parting, below).
 // Entry in the format of bosses.js, which lays it into BOSSES. Same move format as attacks.js, plus cues: [[time, (boss, game) => ...]].
+import { struggle } from './struggle.js';
 import { V, clamp, lerp, rand, yawDir, TAU, smooth } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { MINDS } from './mind.js'; import { THEMES } from '../audio/score.js';
 import { gadreelClips, GD } from '../anim/gadreelClips.js'; import { gadreelFigure } from '../characters/gadreel.js'; import { Lash, Knot, ROOTS } from '../world/bloodwood.js'; import { LAST } from './last.js';
 import * as THREE from 'three'; import { celChar, charUniforms, outlineChar } from '../render/cel.js'; import { prop } from '../characters/props.js'; import { dress } from '../characters/roster.js'; import { Actor } from './angel.js'; import { fightingAs } from './gear.js';
@@ -45,8 +46,8 @@ function seize(g, B) {
   g.addHaz({ friendly: 1, step: dt => {
     if (P !== g.player || P.st !== 'choked') return false; if (g.over || B.st === 'phase' || B.st === 'broken' || B.dead) { free(1); return false; } t += dt; const n = P.chest(); P.hp = Math.max(1, P.hp - T.drain * g.diff.dmg * dt);
     holds.forEach(({ L, a }, i) => { const from = P.pos.clone().add(V(Math.sin(a) * 1.5, -.1, Math.cos(a) * 1.5)), grab = clamp(t * 5), to = P.pos.clone().add(V(Math.sin(a + 3.6) * .28, .5 + i * .38, Math.cos(a + 3.6) * .28)); L.set(from, from.clone().lerp(to, grab), .9 + .1 * Math.sin(t * 12 + i), .17, 0, .06 + P.shakeT); });
-    if (Math.random() < dt * 14) f.splash(n, 1, 2); for (const a of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(a, .12)) { g.input.consume(a); k += T.tap; P.shakeT = .08; g.audio.noise(.06, .12, 900, 1600); }
-    if (g.input.buffered('assist0', .12) && g.duel.partners.length && g.duel.cool.a0 <= 0) { g.input.consume('assist0'); free(1); g.duel.assist(0); return false; } k = Math.max(0, k - .2 * dt); P.hold = k; if (k >= 1) { free(1); return false; } if (t > T.hold) { free(0); P.inv = 0; P.takeHit({ dmg: T.dmg, heavy: 1, src: P.pos.clone().add(yawDir(P.yaw)) }); return false; } return true; },
+    if (Math.random() < dt * 14) f.splash(n, 1, 2); k = struggle(g, k, dt, { t, T: T.hold, slip: .2 });
+    if (g.input.buffered('assist0', .12) && g.duel.partners.length && g.duel.cool.a0 <= 0) { g.input.consume('assist0'); if (g.struggle) g.struggle.saved = true; free(1); g.duel.assist(0); return false; } if (k >= 1) { free(1); return false; } if (t > T.hold) { free(0); P.inv = 0; P.takeHit({ dmg: T.dmg, heavy: 1, src: P.pos.clone().add(yawDir(P.yaw)) }); return false; } return true; },
     end: () => { holds.forEach(h => h.L.end()); if (P.st === 'choked') P.toMove(); P.hold = 0; } });
 }
 /** a ring of them around the hero, and then one in the middle of it: stand, then leave */

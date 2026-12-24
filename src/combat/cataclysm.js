@@ -11,7 +11,7 @@ export class Scene {
   constructor(task) { this.task = task; this.g = task.g; this.B = task.B; this.t = 0; this.did = {}; this.g.input.flush(); this.g.hud.cine(true); }
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
   /** runs the ring on screen; calls back once with true or false */
-  play(dt) { const b = this.task.beat; if (!b) return; b.t += dt; let hit = null; for (const k of KEYS) if (this.g.input.buffered(k, .1)) { this.g.input.consume(k); if (b.t > .12) hit = k === b.key && b.good; } if (hit === null && b.late) hit = false; if (hit === null) return; this.task.beat = null; this.beatDone(hit); }
+  play(dt) { const b = this.task.beat; if (!b) return; b.t += dt; let hit = null; for (const k of KEYS) if (this.g.input.buffered(k, .1)) { this.g.input.consume(k); if (b.t > .12) hit = k === b.key && b.good; } if (hit === null && b.late) hit = false; if (hit === null) return; this.task.beat = null; this.g.hud.ink.hit(hit); this.beatDone(hit); }
   center(r) { const c = this.B.pos.clone().setY(0); if (c.length() > r) c.setLength(r); return c; }
 }
 export class Eye extends Scene {
@@ -34,7 +34,7 @@ export class Eye extends Scene {
 /** a borrowed figure that only acts */
 export class Actor {
   constructor(g, fig, clips, stance, style, pal) { Object.assign(this, { g, fig, clips, pal }); this.rig = fig.rig; this.an = new Animator(stance, style); this.pos = V(); this.yaw = 0; if (!fig.group.parent) g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; }
-  render(dt) { this.fig.group.visible = true; this.rig.pos.copy(this.pos); this.rig.yaw = this.yaw; this.rig.look = null; this.fig.act = true; this.fig.rdt = this.g.rdt; this.fig.still = this.g.freeze > 0; this.fig.update(dt, this.an.update(dt, 0, 0, 5)); }
+  render(dt) { this.fig.group.visible = true; this.rig.pos.copy(this.pos); this.rig.yaw = this.yaw; this.rig.look = null; this.fig.act = true; this.fig.rdt = this.g.rdt; this.fig.still = this.g.freeze > 0; this.fig.update(dt, this.an.update(dt, 0, this.gait || 0, 5)); }
   hide() { this.fig.group.visible = false; }
 }
 const RING = 5.4, SPOTS = { thomas: Math.PI, kaiser: 2.05, mikhail: -2.05, shinkai: 0 };

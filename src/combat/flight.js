@@ -40,17 +40,18 @@ export class Flight {
   }
   through() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; this.et = 0; g.hud.cine(true); g.audio.vanish(); g.audio.bell(); g.impact(.7, '#e6d8ff'); g.clearHazards(); g.bestCombo = Math.max(g.bestCombo, g.combo.best); }
   won() { } hit() { } render(dt) { for (const c of this.cast) if (c.shown) { const y = c.y; c.pos.y = y; c.render(dt); c.pos.y = 0; } if (this.kai.shown) this.g.kaiEmber.step(dt); }
-  /** through the light; Kaiser does not come: he stays at the mouth of it and the castle closes on him */
+  /** through the light; Kaiser stays a moment at the mouth of it, raises a closed fist for what is left behind, and walks in after them */
   frame(dt) {
     const g = this.g, P = g.player, k = this.kai; this.et += dt; if (this.et < .7) { P.pos.z -= 6 * dt; P.vel.set(0, 0, -6); } else { P.vel.set(0, 0, 0); P.fig.group.visible = false; }
-    this.once('turn', .7, () => { for (const c of this.cast) if (c !== k) { c.shown = 0; c.hide(); } k.s = LEN - 2.6; k.pos.set(.6, 0, -k.s); k.yaw = 0; k.y = 0; }, this.et);
+    this.once('turn', .7, () => { for (const c of this.cast) if (c !== k) { c.shown = 0; c.hide(); } k.s = LEN - 2.6; k.pos.set(.4, 0, -k.s); k.yaw = 0; k.y = 0; k.an.stop(.01); k.an.still = 9; /* already at ease: arms down */ }, this.et);
     this.once('say', 1.1, () => g.hud.talk('Kaiser', 'Vão. Eu fico.'), this.et);
-    this.once('fire', 2.4, () => { k.an.play(kaiserClips.charge); g.audio.tone(120, 620, 1.2, .18, 'sawtooth', { a: .8, wet: .6 }); g.fx.ring(PAL.kaiser.a, V(0, 2.4, -LEN + .3), .4, 4.5, 1.4, { up: true, face: V(0, 0, 1), w: .2 }); }, this.et);
-    this.once('flash', 3.9, () => { g.hud.talk(); g.impact(1, PAL.kaiser.hot, k.pos.clone().setY(1.2)); g.audio.boom(2); g.fx.sparks(k.pos.clone().setY(1.2), PAL.kaiser.a, 80, 16); k.shown = 0; k.hide(); g.kaiEmber.off(); }, this.et);
-    g.shake(dt * (this.et < .7 ? 2 : .8)); this.once('dark', 4.4, () => g.hud.dark(true), this.et); return this.et > 5.4;
+    this.once('fist', 2.6, () => { g.hud.talk(); k.an.play(kaiserClips.salute); g.audio.bell(); }, this.et);
+    this.once('fire', 3.2, () => g.fx.sparks(k.rig.world('haR'), PAL.kaiser.a, 24, 3), this.et);
+    if (this.et > 5.2 && k.shown) { k.yaw = turnTo(k.yaw, Math.PI, 7 * dt); if (this.et > 5.6) { this.once('walk', 5.6, () => k.an.stop(.3), this.et); k.gait = 1.4; k.pos.z -= k.gait * dt; k.pos.x = damp(k.pos.x, 0, 2, dt); if (k.pos.z < -LEN + .2) { g.fx.ring(PAL.kaiser.a, V(0, 1.4, -LEN + .3), .3, 3, .5, { up: true, face: V(0, 0, 1), w: .2 }); g.fx.sparks(k.pos.clone().setY(1.2), PAL.kaiser.a, 40, 8); g.audio.vanish(); k.shown = 0; k.hide(); g.kaiEmber.off(); } } }
+    g.shake(dt * (this.et < .7 ? 2 : .4)); this.once('dark', 8.4, () => g.hud.dark(true), this.et); return this.et > 9.4;
   }
   next() { return null; } get staged() { return true; }
-  cam() { const g = this.g, P = g.player, z = P.pos.z, x = P.pos.x; if (g.over === 'exit' && this.et >= .7) return { pos: V(-.9, 1.5, -LEN + 2.6 + 4.6), look: V(.4, 1.3, -LEN + 2.6), fov: 50, kp: this.et < .75 ? 60 : 3 }; if (this.t < 1.5) return { pos: V(2.2, 1.2, z - 5.2), look: V(-.4, 1.7, z + 6), fov: 58, kp: this.t < .1 ? 60 : 8 }; return { pos: V(x * .6, 3.1, z + 5.6), look: V(x * .35, 1.0 + (this.pit ? Math.max(-3, P.alt) * .5 : 0), z - 7), fov: 62, kp: 9 }; }
-  card() { return { title: 'O castelo se foi', line: 'O trio saiu do outro lado. Kaiser ficou no portal, e atrás dele só restou um buraco na noite.', rows: [['Vida restante', Math.ceil(this.g.player.hp)]], rank: 1 }; }
+  cam() { const g = this.g, P = g.player, z = P.pos.z, x = P.pos.x; if (g.over === 'exit' && this.et >= .7) return { pos: V(-.9, 1.5, -LEN + 2.6 + 4.6), look: V(.3, 1.25, -LEN + 2.4), fov: 50, kp: this.et < .75 ? 60 : 3 }; if (this.t < 1.5) return { pos: V(2.2, 1.2, z - 5.2), look: V(-.4, 1.7, z + 6), fov: 58, kp: this.t < .1 ? 60 : 8 }; return { pos: V(x * .6, 3.1, z + 5.6), look: V(x * .35, 1.0 + (this.pit ? Math.max(-3, P.alt) * .5 : 0), z - 7), fov: 62, kp: 9 }; }
+  card() { return { title: 'O castelo se foi', line: 'O trio saiu do outro lado. Kaiser entrou no portal depois deles, e atrás só restou um buraco na noite.', rows: [['Vida restante', Math.ceil(this.g.player.hp)]], rank: 1 }; }
   dispose() { for (const c of this.cast) c.hide(); this.g.kaiEmber?.off(); this.g.arena.resetTower?.(); }
 }

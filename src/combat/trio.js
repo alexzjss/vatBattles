@@ -5,7 +5,7 @@ import { V, wrap, yawDir, pick } from '../core/math.js'; import { HEROES } from 
 export const TEAM = ['shinkai', 'thomas', 'mikhail'];
 const FLASKS = 4, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a';
 /** no changing places in the middle of these */
-const DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
+const DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'downed', 'awaken', 'zip', 'riposte', 'air']);
 /** a blow a partner can be the mark of: one with no scripted part (cues) and no hold, which are written for the one played */
 const plain = A => !!A && !A.cues && A.hits.every(h => h.s && !h.grab); /* big bosses that swing by their own rules have no shape here */
 export class Trio {
@@ -71,7 +71,7 @@ export class Trio {
   use(I) { const a = this.near; if (!a || !I.buffered('heavy', .15)) return false; I.consume('heavy'); this.near = this.prompt = null; a.rise(.4); this.g.audio.ui(1); this.g.hud.call(`${HEROES[a.id].name} está de pé`, a.pal.a, 1); this.keep(); return true; }
   key(a) { if (a === 'flask' && !this.wild && !this.g.cine) this.drink(); }
   drink() {
-    const g = this.g, P = g.player; if (P.st === 'dead' || g.over || this.drinkT > 0) return;
+    const g = this.g, P = g.player; if (P.st === 'dead' || P.st === 'downed' || g.over || this.drinkT > 0) return;
     if (!this.flask) { g.hud.call('O frasco está vazio', '#d9cfc4', 1); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return g.hud.call('Ninguém está ferido', '#d9cfc4', 1);
     this.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); this.keep(); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
   }
