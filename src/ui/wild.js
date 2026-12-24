@@ -1,21 +1,25 @@
 // The pages of the open world, over the paused game: the camp, the forge, the tree, equipment, the map that fills in as the land is walked, the pack. And the small things the HUD shows only here: souls, flask, what was just picked up.
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
-import { weaponCard } from './stats.js';
+import { weaponCard } from './stats.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
 import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
 const $ = q => document.querySelector(q), CELL = 36, SIZE = 280, TALL = NZ;
+const NIGHT = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
 const HOURS = [['morning', 'Manhã', 'Esperar a manhã', .32], ['dusk', 'Anoitecer', 'Esperar o anoitecer', .74], ['night', 'Noite', 'Esperar a noite', .92]];
 /** relics are saved by their English names (combat/wild): only what is shown changes */
 const RELICS = { 'Sorcerer\'s ward': 'Selo do feiticeiro', 'Charm of the hunt': 'Amuleto da caçada', 'Ring of the one who watched': 'Anel de quem observava', 'Salazar\'s spare key': 'Chave reserva de Salazar', 'Water that never froze': 'Água que nunca congelou', 'Snape wedding ring': 'Aliança dos Snape', 'Brass eyelid': 'Pálpebra de latão', 'Frozen lark': 'Cotovia congelada', 'Cracked halo': 'Auréola rachada', 'Golden splinter': 'Lasca dourada', 'Tooth of the first Snape': 'Dente do primeiro Snape', 'Violet ember': 'Brasa violeta', 'Coin from the still pool': 'Moeda do poço parado', 'Peg of the lord\'s lute': 'Cravelha do alaúde do senhor', 'String of the endless castle': 'Corda do castelo infinito', 'Knight\'s last breath': 'Último suspiro do cavaleiro', 'Velvet of the Antlered One': 'Veludo do Galhudo' };
 const relic = r => RELICS[r] || r;
 const at = (x, y, more = '') => `--x:${x};--y:${y};${more}`;
+/* the flask beside the hero's ribbons: a glass vial, the liquid stepped by the doses, one mark per dose */
+const VIAL = '<svg viewBox="0 0 40 112" aria-hidden="true"><clipPath id="vialc"><path d="M9 25l7-10h8l7 10v77l-5 6H14l-5-6Z"/></clipPath><path class="glass" d="M13 2h14v12l8 10v78l-6 8H11l-6-8V24l8-10Z"/><g clip-path="url(#vialc)"><g class="liq"><path class="body" d="M7 26c7-4 15 4 26 0v100H7Z"/><path class="top" d="M7 26c7-4 15 4 26 0"/></g></g><g class="marks"></g><path class="shine" d="M11 28v68"/><path class="cork" d="M12 2h16"/></svg><b></b><kbd></kbd>';
 const coin = id => `<img src="${face(id)}" alt="" style="--c:${PAL[id].a}">`;
 const card = (title, body = '') => `<h2>${title}</h2>${body}`;
 const pips = (n, of, col = '') => `<span class="pips"${col ? ` style="--c:${col}"` : ''}>${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-let el, hud, chart;
+let el, hud, vial, purse, chart;
 function build() {
   if (el) return; el = document.createElement('section'); el.id = 'wild'; el.className = 'scr'; el.innerHTML = '<div class="hd"><h1></h1><p class="pur"></p></div><div class="stage"><div class="board"><div class="under"></div><div id="wm"></div></div><div class="info"></div></div><p class="keys"></p>'; $('#pause').after(el);
-  hud = document.createElement('div'); hud.id = 'purse'; hud.innerHTML = '<span class="so"></span><span class="fl"></span><ul></ul>'; $('#hud').append(hud);
+  hud = document.createElement('div'); hud.id = 'purse'; hud.innerHTML = '<ul></ul>'; $('#hud').append(hud);
+  vial = document.createElement('div'); vial.id = 'vial'; vial.innerHTML = VIAL; purse = document.createElement('div'); purse.id = 'souls'; purse.innerHTML = '<i></i><b></b><span>almas</span>'; $('#me .bars').append(vial, purse);
 }
 /** the land from above, painted once: height, water of mist, woods, snow, roads */
 function chartOf() {
@@ -53,7 +57,8 @@ export class Panel {
     const P = this['p_' + this.at](), S = load(), H = this.g.hud; this.heroPage = !!P.heroes; el.dataset.p = this.at; el.querySelector('h1').textContent = P.title;
     el.querySelector('.pur').innerHTML = `<span>${mark('souls')}<b>${S.souls}</b> almas</span><span>${mark('tree')}<b>${S.pts}</b> ${S.pts === 1 ? 'ponto' : 'pontos'}</span>`;
     const heroes = P.heroes ? TEAM.map((id, i) => ({ cls: 'hero' + (id === this.who ? ' on' : ''), style: at(0, i), html: `${coin(id)}<b>${HEROES[id].name}<small>Nível ${level(id)}</small></b>`, go: () => { this.who = id; queueMicrotask(() => this.redo()); }, info: P.heroInfo })) : [];
-    const items = heroes.concat(P.items, { cls: 'out', html: `<i>${mark('back')}</i><b>${this.up ? 'Voltar' : this.at === 'rest' ? 'Levantar' : 'Fechar'}</b>`, go: () => this.back() }); this.items = items;
+    const column = this.at === 'rest' || this.at === 'time';
+    const items = heroes.concat(P.items, { cls: column ? 'row out' : 'out', style: column ? at(0, P.items.length) : '', html: `<i>${mark('back')}</i><b>${this.up ? 'Voltar' : this.at === 'rest' ? 'Levantar' : 'Fechar'}</b>`, go: () => this.back() }); this.items = items;
     const mi = Math.min(this.mi ?? heroes.length, items.length - 1); el.querySelector('.under').replaceChildren(); const u = typeof P.under === 'function' ? P.under() : P.under; if (u instanceof Node) el.querySelector('.under').append(u); else el.querySelector('.under').innerHTML = u || '';
     H.menu('#wm', items); H.mi = this.mi = mi; H.draw(); this.text = P.info; this.info();
     el.querySelector('.keys').textContent = H.dev === 'touch' || !P.heroes ? '' : `${H.dev === 'kb' ? 'Q' : 'RB'}: próximo herói`;
@@ -62,21 +67,21 @@ export class Panel {
   info(i = this.g.hud.mi) { const it = this.items[i], I = el.querySelector('.info'), t = (typeof it?.info === 'function' ? it.info() : it?.info) ?? (typeof this.text === 'function' ? this.text() : this.text) ?? ''; if (t instanceof Node) I.replaceChildren(t); else I.innerHTML = t; }
   redo() { this.mi = this.g.hud.mi; this.draw(); }
   no() { this.g.audio.ui(2); }
-  /** what each of the three is made of, beside the fire */
-  team() { const S = load(); return `<div class="team">${TEAM.map(id => `<div style="--c:${PAL[id].a}">${coin(id)}<p><b>${HEROES[id].name}</b><small>Nível ${level(id)} · ${weaponName(loadout(id).weapon)}</small>${Object.keys(ATTR).map(k => `<span title="${ATTR[k].name}">${mark(k)}${S.at[id][k]}</span>`).join('')}</p></div>`).join('')}</div>`; }
   // ---- pages ----
-  /** the ring around the fire */
+  /** at the fire: a plain column at the left, the three and the land left in sight */
   p_rest() {
-    const T = this.T, S = load(), C = SPOTS.camps[S.camp];
-    const ring = [['level', 'Subir nível', 'Gaste almas para fortalecer um herói.'], ['tree', 'Habilidades', 'Gaste pontos em artes novas.'], ['gear', 'Equipamento', 'Armas, skills e ferramentas.'], ...(S.camp === 'start' ? [['forge', 'Forja', 'Faça as armas baterem mais forte.']] : []), ['travel', 'Viajar', 'Vá até qualquer acampamento já aceso.'], ['map', 'Mapa', 'O que já foi visto.'], ['pack', 'Mochila', 'Materiais, relíquias e anotações.']];
-    const night = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
-    const t = this.T.A.time ?? S.time, a = (t - .5) * Math.PI * 2, hour = t < .22 || t > .84 ? 'Noite' : t < .45 ? 'Manhã' : t < .66 ? 'Dia' : 'Anoitecer';
-    return {
-      title: C.name,
-      under: `<div class="circle"></div>${this.team()}<div class="clock"><svg viewBox="0 0 100 100"><path d="M10 50a40 40 0 0 1 80 0" class="day"/><path d="M90 50a40 40 0 0 1-80 0" class="dark"/><circle cx="${(50 + Math.sin(a) * 40).toFixed(1)}" cy="${(50 - Math.cos(a) * 40).toFixed(1)}" r="8" class="${hour === 'Noite' ? 'moon' : 'sun'}"/></svg><b>${hour}</b></div>`,
-      items: [...ring.map(([k, n, text], i) => { const q = i / ring.length * Math.PI * 2; return { cls: 'orb', style: at(Math.sin(q).toFixed(3), (-Math.cos(q)).toFixed(3)), html: `<i>${mark(k)}</i><b>${n}</b>`, info: card(n, `<p>${text}</p>`), go: () => this.sub(k) }; }),
-      ...HOURS.map(([k, n, title, to], i) => ({ cls: 'hour', style: at(i, 0), html: `<i>${mark(k)}</i><b>${n}</b>`, info: card(title, `<p>${night}</p>`), go: () => { T.wait(to); this.g.audio.bell(); this.redo(); } }))],
-    };
+    const S = load(), C = SPOTS.camps[S.camp];
+    const list = [['level', 'Subir nível', 'Gaste almas para fortalecer um herói.'], ['tree', 'Habilidades', 'Gaste pontos em artes novas.'], ['gear', 'Equipamento', 'Armas, skills e ferramentas.'], ...(S.camp === 'start' ? [['forge', 'Forja', 'Faça as armas baterem mais forte.']] : []), ['travel', 'Viajar', 'Vá até qualquer acampamento já aceso.'], ['map', 'Mapa', 'O que já foi visto.'], ['pack', 'Mochila', 'Materiais, relíquias e anotações.'], ['time', 'Passar o tempo', NIGHT]];
+    return { title: C.name, under: this.tally(), items: list.map(([k, n, text], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${text}</p>`, go: () => this.sub(k) })) };
+  }
+  /** the hours that can be waited for */
+  p_time() {
+    return { title: 'Passar o tempo', under: this.tally(), items: HOURS.map(([k, n, title, to], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${title}. ${NIGHT}</p>`, go: () => { this.T.wait(to); this.g.audio.bell(); this.back(); } })) };
+  }
+  /** what is held, and what time it is, at the foot of the fire's pages */
+  tally() {
+    const S = load(), t = this.T.A.time ?? S.time, hour = t < .22 || t > .84 ? 'Noite' : t < .45 ? 'Manhã' : t < .66 ? 'Dia' : 'Anoitecer';
+    return `<dl class="tally"><dt>Almas</dt><dd>${S.souls}</dd><dt>Pontos</dt><dd>${S.pts}</dd><dt>Frascos</dt><dd>${S.flask} / ${S.flasks}</dd><dt>Hora</dt><dd>${hour}</dd></dl>`;
   }
   p_level() {
     const id = this.who, S = load(), c = cost(id), K = Object.keys(ATTR), top = Math.max(10, ...K.map(k => S.at[id][k] + 1));
@@ -147,6 +152,13 @@ export class Panel {
   hammer() { const A = this.g.audio; for (let i = 0; i < 3; i++) { A.tone(1900 - i * 160, 1500, .22, .14, 'triangle', { at: i * .17, wet: .4 }); A.tone(420, 380, .12, .14, 'square', { at: i * .17 }); } }
   // ---- on the screen while walking ----
   news(t) { const li = document.createElement('li'); li.textContent = t; hud.lastChild.append(li); setTimeout(() => li.remove(), 4200); while (hud.lastChild.children.length > 5) hud.lastChild.firstChild.remove(); }
-  hud(dt) { const S = load(), T = this.T, k = [S.souls, S.flask, S.flasks, T.gainT > 0 ? T.gain : 0].join(); if (T.gainT > 0 && (T.gainT -= dt) <= 0) T.gain = 0; if (k === this.hk) return; this.hk = k; hud.children[0].innerHTML = `<b>${S.souls}</b> almas${T.gain ? `<i>+${T.gain}</i>` : ''}`; hud.children[1].innerHTML = '<u></u>'.repeat(S.flask) + '<s></s>'.repeat(Math.max(0, S.flasks - S.flask)); }
+  hud(dt) {
+    const S = load(), T = this.T, dev = this.g.hud.dev, k = [S.souls, S.flask, S.flasks, T.gainT > 0 ? T.gain : 0, dev].join(); if (T.gainT > 0 && (T.gainT -= dt) <= 0) T.gain = 0; if (k === this.hk) return; this.hk = k;
+    purse.children[0].textContent = T.gain ? `+${T.gain}` : ''; purse.children[1].textContent = S.souls;
+    const q = c => vial.querySelector(c), n = S.flasks; vial.classList.toggle('empty', !S.flask); vial.setAttribute('aria-label', `Frasco: ${S.flask} de ${n}`); q('b').textContent = S.flask;
+    q('.liq').style.transform = `translateY(${(S.flask ? (1 - S.flask / n) * 80 : 90).toFixed(1)}px)`;
+    q('.marks').innerHTML = Array.from({ length: n - 1 }, (_, i) => { const y = (106 - (i + 1) * 80 / n).toFixed(1); return `<path d="M5 ${y}h9M26 ${y}h9"/>`; }).join('');
+    paintKbd(q('kbd'), LABELS[dev].flask, dev);
+  }
   dispose() { this.close(); hud.hidden = true; hud.lastChild.innerHTML = ''; document.body.classList.remove('wild'); }
 }
