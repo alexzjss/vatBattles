@@ -7,10 +7,12 @@ export const STANCES = {
   sword: st({ h: [0, .83, -.02], hr: [2, -26, 0], s: [6, -4, 0], R: [-.33, 1.33, .13], w: [-.12, .90, -.42], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.08, 1.22, .32], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.18, 0, -.28, -50, 0], LF: [.13, 0, .24, 4, 0] }),
   hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
 };
+// Mikhail's own guard with the long knife: low and wide, the shoulders coiled, the blade thrown back and the free hand reaching for the foe
+const WILD = st({ h: [0, .76, -.04], hr: [8, -36, 0], s: [16, -12, -4], hd: [-8, 14, 0], R: [-.40, 1.30, -.02], w: [-.30, .60, -.74], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.14, 1.10, .50], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.24, 0, -.34, -58, 0], LF: [.16, 0, .34, 6, 0] });
 export const STYLE = { maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
 const worn = {};
 /** how he waits and how he moves: the weapon sets it, the hero makes it his own (heroStyle.js) */
-export const stanceOf = (who, mv) => HERO_STYLE[who] ? worn[who + mv] ||= HERO_STYLE[who].stance(mv, STANCES[mv]) : STANCES[mv];
+export const stanceOf = (who, mv) => who === 'mikhail' && mv === 'sword' ? WILD /* his own guard with the long knife */ : HERO_STYLE[who] ? worn[who + mv] ||= HERO_STYLE[who].stance(mv, STANCES[mv]) : STANCES[mv];
 export const styleOf = (who, mv) => ({ ...STYLE[mv], ...HERO_STYLE[who]?.loco });
 const SETS = { katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });

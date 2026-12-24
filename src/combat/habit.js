@@ -13,7 +13,7 @@ export class Habit {
   fade(dt) { for (const k in this.n) this.n[k] = Math.max(0, this.n[k] - T().forget * dt); }
   /** called for every blow. Returns the factor of its damage, or 0 if it was turned aside */
   judge(P) {
-    const k = this.awake && name(P); if (!k) return 1; const start = P.time - P.t, same = this.use && this.use.k === k && (Math.abs(this.use.at - start) < .02 || k === 'string' && P.ci > 0 && P.time - this.use.seen < 1.2);
+    const k = this.awake && name(P); if (!k) return 1; const start = P.time - P.t, same = this.use && this.use.k === k && (Math.abs(this.use.at - start) < .02 || k === 'string' && P.ci > 0 && P.time - this.use.seen < 1.2 || P.st === 'art' && P.more > 0 && P.time - this.use.seen < .5 /* extra cuts wind the clip back: still the one art */);
     if (same) { this.use.seen = P.time; return this.verdict === 'read' && this.free ? this.aside(P, 1) : this.gain; }
     this.use = { k, at: start, seen: P.time }; const known = this.n[k] || 0; for (const q in this.n) if (q !== k) this.n[q] *= T().other; this.n[k] = Math.min(T().read[0] + 1, known + 1); this.last = [k, ...this.last].slice(0, 4); this.gain = 1 + T().fresh * (new Set(this.last).size - 1);
     this.verdict = known >= this.limit ? 'read' : null; return this.verdict && this.free ? this.aside(P) : this.gain;

@@ -1,7 +1,7 @@
 // The ground the hunts stand on. A Wild is an Arena made of a sky, a light and a list of painted pieces: put() collects them, flush() turns them into one mesh.
 // light: the colours of the air at the start of a fight and in its worst moment: { sun, shade, deep, rim, fog, top, low, cloud, far: [from, to, strength] }.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box, rock } from '../arena.js'; import { celEnv, prep, G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../../core/math.js';
+import { Arena, M4, box, rock } from '../arena.js'; import { LIT_ADD, celEnv, prep, G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../../core/math.js';
 export { M4, box, rock, prep, THREE, V, rng, TAU, G, NOISE, celEnv };
 const flat = g => g.index ? g.toNonIndexed() : g;
 export const piece = (geo, c, m, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => prep(flat(geo).applyMatrix4(M4(x, y, z, ry, rx, rz, sx, sy, sz)), c, m);
@@ -9,7 +9,7 @@ export const cyl = (c, r0, r1, h, x, y, z, m = 2, n = 10, rx = 0, rz = 0) => pie
 export const ball = (c, r, x, y, z, m = 2, sx = 1, sy = 1, sz = 1, n = 10) => piece(new THREE.SphereGeometry(r, n, Math.ceil(n * .7)), c, m, x, y, z, 0, 0, 0, sx, sy, sz);
 export const cone = (c, r, h, x, y, z, m = 2, n = 7, rx = 0, rz = 0) => piece(new THREE.ConeGeometry(r, h, n), c, m, x, y + h / 2, z, 0, rx, rz);
 export const bar = (c, a, b, r0, r1 = r0, m = 2, n = 7) => { const A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(); return prep(new THREE.CylinderGeometry(r1, r0, l, n).toNonIndexed().applyMatrix4(new THREE.Matrix4().compose(A.lerp(B, .5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1))), c, m); };
-export const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+export const ADD = { transparent: true, depthWrite: false, ...LIT_ADD };
 export class Wild extends Arena {
   build(scene) { this.parts = []; this.mat = celEnv(); this.bare = 1; this.R = 15; this.camR = 18; this.phase = this.target = 0; this.t = 0; this.live_ = []; this.make(scene); this.flush(); }
   put(...g) { this.parts.push(...g); }

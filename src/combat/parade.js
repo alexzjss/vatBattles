@@ -92,7 +92,7 @@ export class Parade {
   wound(d, line) {
     if (this.g.over || this.lost) return; this.k = Math.max(0, this.k - d); this.hurtT = 1.2; this.state = 'close'; const g = this.g; g.fx.star(HIT, '#ff5a6e', 2, .16); g.audio.hurt(); g.shake(.4); g.hud.call(line, '#ff5a6e'); g.post.fx.red = .8; if (this.k <= .001) this.fail();
   }
-  fail() { const g = this.g; this.lost = 1; this.regent.an.play(folkClips.fall); g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['A regente caiu', 'Fique no anel dourado entre o atirador e o carro, e apare quando ele fechar. Quem se aproxima do carro é detido por qualquer golpe.']; this.reached = `${Math.round(this.dist / ROUTE * 100)}% da avenida`; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
+  fail() { const g = this.g; this.lost = 1; this.regent.an.play(folkClips.fall); g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['A regente caiu', 'Fique no anel dourado entre o atirador e o carro, e apare o tiro. Quem se aproxima do carro é detido por qualquer golpe.']; this.reached = `${Math.round(this.dist / ROUTE * 100)}% da avenida`; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
   quiet() { for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.prompt = null; this.beat = null; this.g.hud.talk(); }
   // ---- the black shot, at the steps of the town hall ----
   blackShot() {
@@ -133,7 +133,7 @@ export class Parade {
     this.raids(dt); this.shooting(dt); this.finale(dt);
     this.hurtT -= dt; if (this.hurtT <= 0 && !this.prey && this.state === 'close') this.state = 'run'; this.text = this.halt ? (S.live.length ? 'O carro parou' : 'Na prefeitura') : `Prefeitura: ${Math.max(0, Math.round(ROUTE - this.dist))} m`;
     this.regent.t -= dt; if (this.regent.t <= 0 && this.regent.an.clip === folkClips.cower && !this.prey) this.regent.an.play(wave);
-    if (this.shots.some(s => s.first && s.t > 0)) this.prompt = 'parry|Fique no anel dourado. Apare quando fechar'; else if (this.prompt?.startsWith('parry')) this.prompt = null;
+    if (this.shots.some(s => s.first && s.t > 0)) this.prompt = null; else if (this.prompt?.startsWith('parry')) this.prompt = null;
   }
   /** the street carries along whatever stands on it and is not the car */
   carry(d) { for (const c of this.folk) { c.pos.z += d; if (c.pos.z > 13) c.pos.z -= 27.6; if (c.pos.z < HALL_Z + (ROUTE - this.dist) + 2) c.pos.z += 27.6; } }

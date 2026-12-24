@@ -2,7 +2,7 @@
 // green veins and corrosive grip. SIGNATURE holds the cards (same format as skillset.js, which takes them in); Signature is mixed into Player.
 // Times in every art are clip seconds and must match the clips of the same name in anim/signatureClips.js.
 import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js';
+import { lights } from '../vfx/vfx.js'; import { TINTA } from '../vfx/tinta.js'; import { Quaternion } from 'three';
 
 export const RAI = { hero: 1, a: '#ffd93c', b: '#d98a00', hot: '#fffbe0', style: 0 };
 export const VENOM = { hero: 1, a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
@@ -30,15 +30,30 @@ const facing = (P, d) => { if (d.lengthSq() > 1e-4) P.yaw = Math.atan2(d.x, d.z)
 const after = (P, dt, col, every = .03, life = .22) => { if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = every; P.fig.ghost(col, life); return true; } return false; };
 const bolts = (f, a, b, col, w = .07, life = .26) => { f.bolt(a, b, '#ffffff', w * .7, life * .8, .35); f.bolt(a, b, col, w * 1.6, life, .6); };
 
-// ---- Raijin: the dash that lights him ----
+// ---- Raijin: the dash that lights him. Drawn in ink (vfx/tinta.js) and staged as a scene (combat/cena.js) ----
+/** a branch of lightning that crawls round a body, drawn */
+const galho = (f, P, r = 1.1, life = .22) => { const q = rand(6.283), y = rand(.15, 1.9), c = P.pos.clone().setY(P.alt + y), a = V(Math.sin(q), rand(-.5, .5), Math.cos(q)); const Q = P.g.cena; if (Q?.on && !Q.parte) c.addScaledVector(Q.d, -.75).addScaledVector(Q.s, -.5); /* behind him while the lens is on his face */ f.risca('feixe', TINTA.ouro, c.clone().addScaledVector(a, -r * .35), life, { b: c.clone().addScaledVector(a, r * rand(.6, 1.1)), s: .26, inn: .10, order: Math.random() < .5 ? 10 : 13 }); };
+/** the bolt he leaves behind him as he flies: drawn in long legs, so the zigzag has room */
+const rasto = (P, f, R, y) => { const q = P.pos.clone().setY(y + P.alt), L = q.distanceTo(R.last); if (L < 1.7) return; if (L < 12) { f.risca('feixe', TINTA.ouro, R.last, .42, { b: q, s: .8, inn: .15, order: 11 }); f.risca('feixe', TINTA.raio, R.last.clone().add(V(0, -.35, 0)), .36, { b: q.clone().add(V(0, -.35, 0)), s: .45, inn: .10, order: 10 }); } R.last = q; };
 const raijinStep = (P, k, dt) => {
   const g = P.g, f = g.fx, B = g.boss;
-  if (k < .22) { P.face(22 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); if (Math.random() < .5) P.arcing(['shL', 'shR', 'foL', 'foR', 'chest', 'ftL', 'ftR'], .022); return; }
-  if (!P.run) { const d = P.toBoss(), D = P.pos.distanceTo(B.pos), from = P.pos.clone(), to = inside(g, from.clone().addScaledVector(d, D < 10 ? D + 2.4 : 9)); P.run = { from, to, d, last: P.chest(), lit: 0 }; facing(P, d); P.trail.clear(); g.audio.zap(1.3); g.audio.dodge(1); g.fov(10); f.dustRing(from, 2.6); f.ring(P.pal.a, P.chest(), .2, 2.6, .24, { up: true, face: d, w: .2 }); lights.flash(P.chest(), P.pal.a, 14, .35, 1.6); }
+  if (k < .22) { P.face(22 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = .04; galho(f, P, 1.1); if (Math.random() < .4) f.risca('fagulha', TINTA.ouro, P.chest(), .6, { s: 1.7, dens: 9, order: 14 }); } return; }
+  if (!P.run) {
+    const d = P.toBoss(), D = P.pos.distanceTo(B.pos), from = P.pos.clone(), to = inside(g, from.clone().addScaledVector(d, D < 10 ? D + 2.4 : 9)); P.run = { from, to, d, lit: 0 }; facing(P, d); P.trail.clear(); g.audio.zap(1.3); g.audio.dodge(1); g.fov(10); lights.flash(P.chest(), P.pal.a, 14, .35, 1.6);
+    // the path is drawn before he is seen on it: one great bolt, a thin one beside it, and the floor torn along it
+    const a = from.clone().setY(1.15), b = to.clone().setY(1.05), L = a.distanceTo(b); f.risca('feixe', TINTA.ouro, a, .42, { b, s: .95, inn: .15, order: 11 }); f.risca('feixe', TINTA.raio, a.clone().setY(.5), .45, { b: b.clone().setY(.45), s: .5, inn: .11, order: 10 }); f.risca('chao', TINTA.ouro, from.clone().lerp(to, .5).setY(.42), .55, { s: .34, sx: L * .55, order: 9, face: new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(d.x, d.z) + Math.PI / 2) });
+  }
   const R = P.run;
-  if (k < .38) { put(P, R.from.clone().lerp(R.to, ease(span(k, .22, .38))), 0); facing(P, R.d); const q = P.pos.clone().setY(1.1); if (after(P, dt, P.pal.a, .014, .34)) { bolts(f, R.last, q, P.pal.a, .08, .34); f.speedLines(q, R.d, P.pal.a, 6); f.sparks(q.clone().setY(.1), P.pal.a, 4, 6, { life: .3 }); R.last = q; } return; }
-  if (!R.lit) { R.lit = 1; put(P, R.to, 0); P.fig.flash(P.pal.hot, .5, 9); f.ring(P.pal.a, P.pos, .2, 2.4, .3, { w: .2 }); }
-  P.vel.multiplyScalar(Math.exp(-14 * dt));
+  if (k < .38) { put(P, R.from.clone().lerp(R.to, ease(span(k, .22, .38))), 0); facing(P, R.d); after(P, dt, P.pal.a, .02, .2); return; }
+  if (!R.lit) { R.lit = 1; put(P, R.to, 0); P.fig.flash(P.pal.hot, .3, 12); f.risca('fagulha', TINTA.ouro, P.chest(), .8, { s: 2, dens: 9, order: 14 }); }
+  P.vel.multiplyScalar(Math.exp(-14 * dt)); if ((P.gT = (P.gT || 0) - dt) < 0) { P.gT = .06; galho(f, P, .9); }
+};
+/** where it lands: the cross of light, a crescent the size of the blow, bolts let out of him */
+const raijinHit = (P, g, B, f) => {
+  const c = B.pos.clone().setY(1.2 + B.alt), to = V().subVectors(g.cam.position, c).normalize(), q = new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(to.x, to.z)), m = V(1, 0, 0).applyQuaternion(q).dot(P.run?.d || P.toBoss()) < 0; if (g.cena) f.risca('cruz', TINTA.ouro, c.clone().addScaledVector(to, .6), .42, { s: 4.6, rot: .62, order: 17 });
+  const o = { face: m ? q.clone().multiply(new Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI)) : q, a0: 2.9, a1: -.85, rot: m ? -.25 : .25 }; f.risca('arco', TINTA.ouro, c.clone().addScaledVector(to, -.5), .62, { ...o, s: 2.7, inn: .5, order: 10 }); if (!f.low) f.risca('arco', TINTA.ouro, c.clone().addScaledVector(to, -.7), .55, { ...o, s: 3, inn: .74, light: 1, order: 9 });
+  for (let i = 0; i < 4; i++) { const a = i * 1.571 + rand(.7); f.risca('feixe', i % 2 ? TINTA.raio : TINTA.ouro, c, rand(.3, .5), { b: c.clone().add(V(Math.sin(a) * rand(1.4, 2.6), rand(-.9, 1.9), Math.cos(a) * rand(1.4, 2.6))), s: .45, inn: .13, order: 13 }); }
+  f.scar('cut', B.pos, 2.6, RAI, P.yaw); g.audio.thunder(.8); g.shake(.4);
 };
 // ---- Raijin, pressed again: off the walls, cut after cut. Legs: up to the first wall, three through him, one that ends in front of him ----
 const LEGS = [[.10, .28], [.32, .50], [.54, .72], [.76, .94], [1.00, 1.14]];
@@ -51,7 +66,7 @@ const wallStep = (P, k, dt) => {
   if (R.i !== i) { R.i = i; if (i) { const q = A.clone().setY(2.6); f.ring(P.pal.a, q, .2, 2.2, .26, { up: true, face: c.clone().sub(A).normalize(), w: .2 }); f.sparks(q, P.pal.a, 14, 9, { life: .3 }); f.puff(q, '#c9bdb4', 5, .9, 3, .3); g.audio.punch(); g.shake(.14); } else f.dustRing(P.pos, 2); g.audio.dodge(1); P.trail.clear(); }
   const through = i > 0 && !final, p = through ? u < .5 ? A.clone().lerp(c, u * 2) : c.clone().lerp(Z, u * 2 - 1) : A.clone().lerp(Z, u), alt = through ? lerp(u < .5 ? h0 : .7, u < .5 ? .7 : h1, u < .5 ? u * 2 : u * 2 - 1) : lerp(h0, h1, u) + (i ? 0 : Math.sin(u * Math.PI) * .6);
   facing(P, (through && u < .5 ? c : Z).clone().sub(P.pos).setY(0)); put(P, p, alt);
-  if (after(P, dt, P.pal.a, .014, .3)) { const q = P.pos.clone().setY(1.1 + P.alt); bolts(f, R.last, q, P.pal.a, .07, .34); R.last = q; }
+  after(P, dt, P.pal.a, .014, .3); rasto(P, f, R, 1.1);
 };
 /** one of the wall cuts landing: light across him */
 const zig = i => (P, g, B) => { const f = g.fx, p = B.hitPoint(P.pos); f.arc(P.pal, B.pos.clone().setY(1.2 + B.alt), P.yaw, [.5, -.6, .2, 1.4][i], 3.2, .26, i % 2 ? -1 : 1); f.bolt(p, p.clone().add(V(rand(-1.4, 1.4), rand(-.8, 1.2), rand(-1.4, 1.4))), P.pal.a, .05, .18, .4); g.audio.zap(1 + i * .1); };
@@ -67,7 +82,7 @@ const supStep = (P, k, dt) => {
     let p, alt; if (k < .72) { const u = ease(span(k, .22, .72)), v = 1 - u; p = V(v * v * R.from.x + 2 * v * u * curve.x + u * u * apex.x, 0, v * v * R.from.z + 2 * v * u * curve.z + u * u * apex.z); alt = v * v * 0 + 2 * v * u * (R.top + .4) + u * u * R.top; }
     else { const u = span(k, .74, .92) ** 2; p = apex.clone().lerp(behind, u); alt = lerp(R.top, nape, u); }
     facing(P, k < .72 ? p.clone().sub(P.pos).setY(0) : c.clone().sub(p)); put(P, p, alt);
-    if (after(P, dt, P.pal.a, .016, .36)) { const q = P.pos.clone().setY(1 + P.alt); bolts(f, R.last, q, P.pal.a, k > .72 ? .14 : .09, .42); R.last = q; }
+    after(P, dt, P.pal.a, .016, .36); rasto(P, f, R, 1);
     return;
   }
   if (!R.hit) { R.hit = 1; put(P, behind, nape); facing(P, c.clone().sub(behind)); }
@@ -99,9 +114,9 @@ const spinBody = (P, k, dt) => {
   if (k < .62) { const u = smooth(.14, .34, k); put(P, R.from.clone().lerp(R.to, u), Math.sin(span(k, .14, .62) * Math.PI) * .45); facing(P, R.d); if ((R.em -= dt) <= 0) { R.em = .12; const q = P.pos.clone().setY(1.15 + P.alt).addScaledVector(R.d, .7); bladeRing(P, f, R.n++, 1.2); f.sparks(q, '#ffffff', 4, 8, { dir: R.d.clone().negate(), life: .25 }); after(P, .1, P.pal.b); } return; }
   P.alt = 0; P.vel.multiplyScalar(Math.exp(-12 * dt));
 };
-const SPIN_OVER = { special: 1, pal: GALE, clip: 'spinOver', step: spinOver, ghost: 1, cuts: [.1, .72], cancel: .74, reach: 0,
+const SPIN_OVER = { special: 1, pal: GALE, clip: 'spinOver', ink: 1, cena: { vai: 0.12, bate: 0.475, fim: 0.66, mundo: 'prata', far: 7 }, step: spinOver, ghost: 1, cuts: [.1, .72], cancel: .74, reach: 0,
   hits: [.32, .40, .48].map((t, i) => ({ t, dmg: i === 2 ? 58 : 34, post: i === 2 ? 10 : 4, react: i === 2 ? 'break' : 'light', heavy: i === 2, range: 3.6 })) };
-const SPIN_BODY = { special: 1, pal: GALE, clip: 'spinBody', step: spinBody, ghost: 1, cuts: [.1, .66], cancel: .72, reach: 0,
+const SPIN_BODY = { special: 1, pal: GALE, clip: 'spinBody', ink: 1, cena: { vai: 0.14, bate: 0.575, fim: 0.7, mundo: 'prata', far: 9 }, step: spinBody, ghost: 1, cuts: [.1, .66], cancel: .72, reach: 0,
   hits: [.32, .40, .48, .58].map((t, i) => ({ t, dmg: i === 3 ? 56 : 26, post: i === 3 ? 12 : 3, react: i === 3 ? 'blast' : 'light', heavy: i === 3, range: 2.6 })),
   // this one he does with a dagger, drawn for the spin and put away after it
   ev: [[0, P => P.drawKnife()]] };
@@ -153,7 +168,7 @@ const launch = (P, g, B, f) => {
 
 // ---- Genjutsu ----
 const reachStep = (P, k, dt) => { const g = P.g, B = g.boss; if (k < .3) { P.face(18 * dt); const D = P.pos.distanceTo(B.pos); P.vel.copy(P.toBoss()).multiplyScalar(D < 6 ? clamp((D - 1.25 - B.girth) * 9, 0, 18) : 0); } else P.vel.multiplyScalar(Math.exp(-14 * dt)); };
-const AURA = { hero: 1, a: '#e8f4ff', b: '#4aa8ff', hot: '#ffffff', style: 2 };
+const AURA = { hero: 1, a: '#c4e2ff', b: '#2f7fe0', hot: '#ffffff', style: 2 };
 const MIND = { a: '#ff5a7a', b: '#3a0a4a', hot: '#ffe8f0', style: 2 };
 /** what the touch does to him, how long for, and how he looks while it lasts */
 const TRANCE = [
@@ -215,22 +230,22 @@ const punchBlast = (P, g, B, f) => {
 export const SIGNATURE = {
   // ---- Shinkai ----
   raijin: { name: 'Raijin', icon: 'raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Raio dourado enche o corpo: tudo fica mais rápido por 10 s, e ele atravessa o inimigo num corte carregado. Aperte de novo para saltar de parede em parede e cortá-lo várias vezes',
-    art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
-      ev: [[0, (P, g, B, f) => { P.run = null; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; for (let i = 0; i < 4; i++) f.bolt(P.pos.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), P.chest(), i % 2 ? '#ffffff' : RAI.a, .09, .3, .8); f.ring(RAI.a, P.pos, .4, 4, .4, { w: .22 }); P.fig.flash(RAI.hot, .6, 6); g.audio.thunder(.6); }], [.35, (P, g, B, f) => { const c = B.pos.clone().setY(1.2 + B.alt); f.scar('cut', B.pos, 2.6, RAI, P.yaw); for (let i = 0; i < 5; i++) f.bolt(c, c.clone().add(V(rand(-2.4, 2.4), rand(-1, 2), rand(-2.4, 2.4))), i % 2 ? '#ffffff' : RAI.a, .07, .24, .5); g.impact(.6, RAI.hot); }]] },
-    walls: { name: 'Raijin: parede a parede', special: 1, clip: 'raijinWall', reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep,
+    art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, ink: 'ouro', cena: { vai: .22, bate: .345, fim: .50, mundo: 'noite', far: 10 }, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
+      ev: [[0, (P, g, B, f) => { P.run = null; P.gT = 0; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; const o = P.pos.clone().setY(.05); for (let i = 0; i < 2; i++) f.risca('feixe', i ? TINTA.raio : TINTA.ouro, o.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), .4, { b: o, s: .7, inn: .10, order: 10 }); P.fig.flash(RAI.hot, .35, 9); g.audio.thunder(.6); }], [.341, raijinHit]] },
+    walls: { name: 'Raijin: parede a parede', special: 1, clip: 'raijinWall', ink: 'ouro', cena: { vai: 0, bate: 1.125, fim: 1.28, mundo: 'noite', far: 14, larga: 2.1 }, reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep,
       hits: [{ t: .41, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .63, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .85, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: 1.13, dmg: 96, post: 18, react: 'blast', heavy: 1, range: 6, hs: .17 }],
       ev: [[0, P => { P.run = null; }], [.40, zig(0)], [.62, zig(1)], [.84, zig(2)], [1.12, zig(3)]] } },
   raijinS: { name: 'Raijin Superior', icon: 'raijins', cost: 60, cool: 9, note: 'Salta, faz a curva no ar e crava a arma carregada na nuca do inimigo. O raio explode no impacto',
-    art: { special: 1, clip: 'raijinSup', reach: 0, cancel: 1.36, inv: [.2, 1.3], ghost: 1, pal: RAI, step: supStep, hits: [{ t: .93, dmg: 265, post: 34, react: 'break', heavy: 1, range: 5, hs: .24 }],
+    art: { special: 1, clip: 'raijinSup', ink: 'ouro', cena: { vai: .22, bate: .925, fim: 1.22, mundo: 'noite', far: 14, larga: 1.25 }, reach: 0, cancel: 1.36, inv: [.2, 1.3], ghost: 1, pal: RAI, step: supStep, hits: [{ t: .93, dmg: 265, post: 34, react: 'break', heavy: 1, range: 5, hs: .24 }],
       ev: [[0, (P, g) => { P.run = null; g.audio.tone(200, 1600, .6, .2, 'sawtooth', { a: .2 }); }], [.93, supBlast]] } },
 
   // ---- Mikhail ----
   spin: { name: 'Spin', icon: 'spin', cost: 28, note: 'Salta girando com a lâmina no vento e corta o que vier. Direcional à frente: passa por cima da cabeça e cai nas costas; sem ele, fura o abdômen com uma adaga',
     pick: P => { const B = P.g.boss; P.run = null; return P.lean() === 'fwd' && !B.huge && !B.mounted ? SPIN_OVER : SPIN_BODY; } },
   cinetico: { name: 'Tornado Cinético', icon: 'vortex', cost: 55, cool: 10, note: 'Uma massa de aura vira um tornado que caça o inimigo. Ele bebe outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do inimigo) e vira um tornado elemental',
-    art: { special: 1, clip: 'cinetico', reach: 0, cancel: 1.02, inv: [.45, .8], hits: [], tick: gather, ev: [[0, (P, g) => { g.audio.noise(.8, .4, 200, 2400, { Q: 1.2, a: .6 }); g.audio.tone(120, 520, .65, .2, 'sawtooth', { a: .5 }); }], [.68, launch]] } },
+    art: { special: 1, clip: 'cinetico', ink: 1, cena: { vai: 0.6, bate: 0.675, fim: 1.0, mundo: 'vento', far: 16, solta: 1 }, reach: 0, cancel: 1.02, inv: [.45, .8], hits: [], tick: gather, ev: [[0, (P, g) => { g.audio.noise(.8, .4, 200, 2400, { Q: 1.2, a: .6 }); g.audio.tone(120, 520, .65, .2, 'sawtooth', { a: .5 }); }], [.68, launch]] } },
   genjutsu: { name: 'Genjutsu', icon: 'genjutsu', cost: 20, breath: 35, cool: 8, note: 'Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. Gasta estamina, o inimigo pode resistir e o esforço às vezes recai em Mikhail. Aperte de novo para empurrar o indefeso à equipe',
-    art: { special: 1, clip: 'genjutsu', reach: 0, cancel: .66, hits: [], step: reachStep, ev: [[0, P => { P.stamina = Math.max(0, P.stamina - SIGNATURE.genjutsu.breath); P.rest = 1; }], [.32, touch]] },
+    art: { special: 1, clip: 'genjutsu', ink: 1, cena: { vai: 0.12, bate: 0.315, fim: 0.6, mundo: 'doente', far: 7 }, reach: 0, cancel: .66, hits: [], step: reachStep, ev: [[0, P => { P.stamina = Math.max(0, P.stamina - SIGNATURE.genjutsu.breath); P.rest = 1; }], [.32, touch]] },
     push: { named: 1, name: 'Empurrão', clip: 'shove', reach: 0, cancel: .44, hits: [], step: reachStep, ev: [[.3, shove]] } },
   ventania: { name: 'Salto de Ventania', icon: 'leap', cost: 14, quick: 1, note: 'Fūhaku nos pés: um salto muito longo na direção escolhida, ou muito alto parado, por cima de ondas e vãos. Emende no Passo do Cão-de-Caça ou no Wakaze',
     art: { named: 1, clip: 'ventania', reach: 0, cancel: .36, inv: [.08, .66], ghost: 1, hits: [], step: leapStep, ev: [[0, P => { P.run = null; }]] } },
@@ -239,12 +254,12 @@ export const SIGNATURE = {
   shukoudan: { name: 'Shukoudan', icon: 'finger', cost: 40, pal: AURA, note: 'A energia do corpo todo na ponta do dedo, a outra mão segurando o pulso. Segure para carregar e solte: um único disparo de aura pura',
     ray: { clip: 'shukoudan', hold: .42, go: .50, keep: .66, bare: 1, finger: 1, recoil: 11, charge: .85, time: [.1, .18], w: [.2, .5], drag: .15, every: 1, dmg: 24, post: 6, more: .9, end: { dmg: 130, post: 26, react: 'blast' } } },
   socoaura: { name: 'Soco de Aura', icon: 'aurafist', cost: 30, cool: 5, note: 'Aura no punho: o golpe explode através do inimigo e o lança',
-    art: { special: 1, clip: 'socoAura', reach: 0, cancel: .78, pal: AURA, step: punchStep, hits: [{ t: .50, dmg: 140, post: 30, react: 'blast', heavy: 1, range: 3.2, hs: .18 }], ev: [[0, (P, g) => { g.audio.tone(140, 700, .4, .2, 'sawtooth', { a: .25 }); }], [.48, punchBlast]] } },
+    art: { special: 1, clip: 'socoAura', ink: 1, cena: { vai: 0.34, bate: 0.475, fim: 0.74, mundo: 'alma', far: 9 }, reach: 0, cancel: .78, pal: AURA, step: punchStep, hits: [{ t: .50, dmg: 140, post: 30, react: 'blast', heavy: 1, range: 3.2, hs: .18 }], ev: [[0, (P, g) => { g.audio.tone(140, 700, .4, .2, 'sawtooth', { a: .25 }); }], [.48, punchBlast]] } },
   rastro: { name: 'Rastro Venenoso', icon: 'mist', cost: 32, cool: 6, note: 'Um corte com névoa verde que atravessa o inimigo, envenena e desnorteia',
-    art: { special: 1, clip: 'rastro', reach: 1.6, cancel: .7, pal: VENOM, hits: [{ t: .36, dmg: 46, post: 8, react: 'light', range: 3.2 }], ev: [[.05, (P, g, B, f) => { haze(f, P.rig.world('haR', V()), 12, .2, .3); g.audio.noise(.4, .25, 300, 900, { Q: 3 }); }], [.345, mist]] } },
+    art: { special: 1, clip: 'rastro', ink: 1, cena: { vai: 0.22, bate: 0.34, fim: 0.62, mundo: 'veneno', far: 6 }, reach: 1.6, cancel: .7, pal: VENOM, hits: [{ t: .36, dmg: 46, post: 8, react: 'light', range: 3.2 }], ev: [[.05, (P, g, B, f) => { haze(f, P.rig.world('haR', V()), 12, .2, .3); g.audio.noise(.4, .25, 300, 900, { Q: 3 }); }], [.345, mist]] } },
   veneno: { name: 'Veias Verdes', icon: 'veins', cost: 30, time: 16, clip: 'veins', at: .42, end: .72, dmg: 1.15, every: 4, note: 'As veias acendem em verde: todo golpe envenena e bate mais forte, mas a Doença sobe um estágio a cada quatro golpes' },
   derreter: { name: 'Abraço Corrosivo', icon: 'melt', cost: 40, sick: 1, note: 'Agarra o inimigo e despeja energia pelas mãos até o metal derreter como cera. Soma 1 de Doença',
-    art: { special: 1, clip: 'grab', hits: [], cancel: .7, reach: 3.2, grab: 'melt', pal: VENOM } },
+    art: { special: 1, clip: 'grab', ink: 1, hits: [], cancel: .7, reach: 3.2, grab: 'melt', pal: VENOM } },
 };
 
 export const Signature = {

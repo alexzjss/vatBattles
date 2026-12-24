@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { loadOutfit } from './outfit.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { loadOutfit } from './outfit.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar, realLook } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -32,7 +32,11 @@ export class Fighter {
 /** how far each elbow is bent, 0 straight .. 1 closed: drives the elbow bone and the biceps */
   bend() { const p = this.rig.p, a = V(), b = V(), e = this.u.uElb.value; ['L', 'R'].forEach((s, i) => { a.subVectors(p[BI['fo' + s]], p[BI['up' + s]]); b.subVectors(p[BI['ha' + s]], p[BI['fo' + s]]); e.setComponent(2 + i, Math.min(1, a.angleTo(b) / 1.9)); }); }
   constructor(D) {
-    this.D = D; const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0, D.body ||= solid(D), x.sheath); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
+    this.D = D; const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0, D.body ||= solid(D), x.sheath); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; 
+    // a fighter's own look (recipe `look`): gloss and leather ink over the common ones, hold = seconds each pose of a blow is kept, like a drawing
+    const L = x.look || {}; if (L.gloss !== undefined) u.uGloss = { value: L.gloss }; if (L.ink !== undefined) u.uInkK = { value: L.ink }; if (L.hold !== undefined) this.hold = L.hold;
+    realLook(u, this);
+   this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
     const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
     if (x.soft && geo.attributes.aSoftI) { this.soft = new Soft(this.rig, x.soft); u.uSoft.value = this.soft.tex; } const live = !!this.soft;
     this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map, live)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map, live)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }

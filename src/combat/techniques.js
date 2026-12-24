@@ -1,6 +1,6 @@
 // What a hero can do beyond the basic string: combo tree, air combo, chase, grab, specials, aura, awakening, stamina, dash.
 // Mixed into Player. Data lives in arts.js, moments shared by both fighters in duel.js.
-import { BINDS } from '../core/binds.js';
+import { mundoDe } from '../vfx/tinta.js'; import { BINDS } from '../core/binds.js';
 import { V, clamp, damp, lerp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
@@ -71,7 +71,7 @@ export const Techniques = {
   get comboLive() { return this.st === 'attack' && this.g.boss.st !== 'kneel' && this.g.input.buffered('heavy') && this.ci >= 1; },
 
   // ---- arts: every data-driven move ----
-  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
+  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); if (!A.ink) { this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); this.g.fx.dustRing(this.pos, 1.6); } lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } if (A.cena) this.g.filmar(A.cena); },
   /** a special of his own: an entry of arts.js */
   startSpecial(k) { const up = this.stored * SKILLS.absorve.store; this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
@@ -144,7 +144,7 @@ export const Techniques = {
         else { f.arc(A, this.pos.clone().setY(.3 + rand(1.7)), q, rand(-.25, .25), 1.1 + rand(.9), .34); f.add.emit({ p, v: c.clone().sub(p).multiplyScalar(2.2), life: .42, s: .07, c: A.a, pow: 1.8 }); }
         lights.flash(c, A.a, 5 + 8 * k, .14, .8 + k); g.audio.noise(.09, .10 + .1 * k, 300 + 900 * k, 1400 + 1600 * k, { Q: 2 }); } }
     if (!this.fired && t >= T.burst) {
-      this.fired = 1; this.awake = R.awake.time; this.tint(); const B = g.boss; f.burst(c, A, 2.4); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : A.a, this.pos, .4, 6 + i * 3, .45 + i * .12, { w: .2 }); f.crack(this.pos, 4.2, 6, A.a); f.chunks(this.pos, 30, 12); f.dustRing(this.pos, 5); f.storm(A, 1, 1.4); lights.flash(c, A.a, 26, 1, 2.2); g.audio.boom(1.2); g.audio.zap(.8); g.shake(.8); g.impact(1, A.a, c, 1); g.hud.stroke(FORMS[this.H.form].name, A);
+      this.fired = 1; this.awake = R.awake.time; this.tint(); const B = g.boss; f.burst(c, A, 2.4); for (let i = 0; i < 3; i++) f.ring(i % 2 ? '#ffffff' : A.a, this.pos, .4, 6 + i * 3, .45 + i * .12, { w: .2 }); f.crack(this.pos, 4.2, 6, A.a); f.chunks(this.pos, 30, 12); f.dustRing(this.pos, 5); f.storm(A, 1, 1.4); lights.flash(c, A.a, 26, 1, 2.2); g.audio.boom(1.2); g.audio.zap(.8); g.shake(.8); g.clarao(mundoDe(A), .7, c); g.hud.stroke(FORMS[this.H.form].name, A);
       if (gold) for (let i = 0; i < 7; i++) { const q = i * .9; f.bolt(this.pos.clone().setY(13).add(V(rand(-2, 2), 0, rand(-2, 2))), this.pos.clone().add(V(Math.sin(q) * i * .35, .05, Math.cos(q) * i * .35)), i % 3 ? A.a : '#ffffff', .13, .4, 1.1); } else { f.tornado(A, this.pos, 2.9, 7, .5); for (let i = 0; i < 7; i++) f.arc(A, this.pos.clone().setY(.4 + i * .32), i * 1.3, rand(-.4, .4), 2 + i * .22, .5, i % 2 ? 1 : -1); }
       if (this.pos.distanceTo(B.pos) < 5.5) B.react('break', this.toBoss()); g.input.rumble(1, 1, 500);
     }
