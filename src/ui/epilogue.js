@@ -5,10 +5,6 @@ import * as THREE from 'three'; import { CHAPTERS } from '../campaign.js'; impor
 
 /** the three, and who made each of them at the table */
 const MAKERS = [['thomas', 'Thomas', 'Felipe', '#7dff5a'], ['mikhail', 'Mikhail', 'Pedro', '#cdd6ff'], ['shinkai', 'Shinkai', 'Davi', '#6fb4ff']];
-/** somebody seen against a light: head and shoulders, each with hair of their own */
-const SHAPES = ['M50 14c13 0 22 10 22 24 0 9-3 16-8 21l1 8c16 4 28 13 31 33H4c3-20 15-29 31-33l1-8c-5-5-8-12-8-21 0-14 9-24 22-24z',
-  'M50 9l7 7 9-3 2 9 9 4-5 7c1 3 1 8 0 12-1 7-4 11-8 14l1 8c16 4 28 13 31 33H4c3-20 15-29 31-33l1-8c-6-5-9-13-9-22l-4-9 8-2 2-10 9 3z',
-  'M50 12c16 0 25 11 24 27l-3 4c0 8-3 13-7 16l1 8c16 4 28 13 31 33H4c3-20 15-29 31-33l1-8c-5-4-8-10-8-17l-5-5c2-15 11-25 27-25z'];
 const CSS = `#epilogue{position:fixed;inset:0;z-index:40;overflow:hidden;color:#fff4e0;font-family:"Barlow Condensed",system-ui,sans-serif;text-align:center;touch-action:none;user-select:none}
 #epilogue canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
 #epilogue .roll{position:absolute;left:0;right:0;top:0;will-change:transform;text-shadow:0 2px 8px #000,0 0 3px #000}
@@ -16,7 +12,7 @@ const CSS = `#epilogue{position:fixed;inset:0;z-index:40;overflow:hidden;color:#
 #epilogue .trio{display:flex;justify-content:center;gap:3vmin;margin:4vmin 2vw}
 #epilogue .one{width:min(30vw,30vmin);min-width:0}
 #epilogue .pic{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:visible}
-#epilogue .pic img,#epilogue .pic svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#1a1220}
+#epilogue .pic img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#1a1220}
 #epilogue .name{position:relative;margin-top:2vmin;font:clamp(26px,6vmin,56px)/1.1 "Grenze Gotisch",Georgia,serif}
 #epilogue .name b,#epilogue .name i{display:block;font-weight:400;font-style:normal}
 #epilogue .name i{position:absolute;left:0;right:0;top:0;color:#ffd86a}
@@ -33,7 +29,7 @@ export class Epilogue {
     const el = this.el = document.createElement('div'); el.id = 'epilogue'; const names = CHAPTERS.map(c => `<div style="font-size:clamp(20px,3.4vmin,30px);margin:1.1vmin 0">${c.name}</div>`).join('');
     el.innerHTML = `<style>${CSS}</style><canvas></canvas><div class="roll"><div class="h" style="font-size:clamp(34px,8vmin,72px);line-height:1.05;margin:0 4vw">Vínculos Além do Tempo</div><div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:6vmin 0 2vmin;letter-spacing:.2em">THE ROAD TO THIS MORNING</div>${names}
       <div style="opacity:.75;font-size:clamp(16px,2.6vmin,22px);margin:12vmin 0 0;letter-spacing:.2em">THE THREE, AND WHO MADE THEM</div>
-      <div class="trio">${MAKERS.map(([id, name, who, col], i) => `<div class="one" style="--c:${col}"><div class="pic"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffcf6a"/><circle cx="50" cy="42" r="46" fill="#ffe9b0"/><path d="${SHAPES[i]}" fill="#1c1020"/></svg><img alt="" src="${face(id)}"></div><div class="name"><b>${name}</b><i style="opacity:0">${who}</i></div></div>`).join('')}</div>
+      <div class="trio">${MAKERS.map(([id, name, who, col]) => `<div class="one" style="--c:${col}"><div class="pic"><img alt="${who}" src="campaign/maker-${who.toLowerCase()}.webp"><img alt="${name}" src="${face(id)}"></div><div class="name"><b>${name}</b><i style="opacity:0">${who}</i></div></div>`).join('')}</div>
       <div style="margin-top:8vmin;opacity:.75;font-size:clamp(16px,2.6vmin,22px)">and Azrael, who did not finish his sentence</div><div class="h end" style="font-size:clamp(46px,11vmin,110px);margin:16vmin 0 60vh">The End?</div></div><div class="veil"></div>
       <div class="lines"><div class="l1">They are coming for us</div><div class="l2">But we <span class="word"><b style="font-weight:inherit">must</b><i>will</i></span> stand.</div></div>${menu ? '<button class="close" type="button">Close</button>' : ''}`;
     if (menu) el.style.background = 'linear-gradient(#24335e,#7a3f5a 60%,#c9793f)'; else el.style.background = 'linear-gradient(#0000,#1a0c1455 50%,#0000)';
@@ -57,7 +53,7 @@ export class Epilogue {
   reveal(dt) {
     const g = this.g, h = this.h = (this.h || 0) + dt, ones = [...this.el.querySelectorAll('.one')];
     ones.forEach((o, i) => { const glow = smooth(.6 + i * .45, 2.4 + i * .45, h), turn = smooth(3.4 + i * .5, 4.2 + i * .5, h), col = MAKERS[i][3], pic = o.querySelector('.pic');
-      pic.style.boxShadow = `0 0 ${glow * 7}vmin ${glow * 1.6}vmin ${turn > .5 ? '#ffd86a' : col}`; pic.style.transform = `scale(${1 + .06 * glow + .12 * Math.sin(clamp(turn) * Math.PI)})`; const img = pic.querySelector('img'); img.style.opacity = 1 - turn; img.style.filter = `brightness(${1 + glow * 1.4 + Math.sin(clamp(turn) * Math.PI) * 4})`;
+      pic.style.boxShadow = `0 0 ${glow * 7}vmin ${glow * 1.6}vmin ${turn > .5 ? '#ffd86a' : col}`; pic.style.transform = `scale(${1 + .06 * glow + .12 * Math.sin(clamp(turn) * Math.PI)})`; const img = pic.lastElementChild; /* the hero, over the player */ img.style.opacity = 1 - turn; img.style.filter = `brightness(${1 + glow * 1.4 + Math.sin(clamp(turn) * Math.PI) * 4})`;
       const [hero, player] = o.querySelector('.name').children, flash = Math.sin(clamp(turn) * Math.PI); hero.style.opacity = 1 - smooth(0, .6, turn); player.style.opacity = smooth(.4, 1, turn); o.querySelector('.name').style.textShadow = `0 0 ${flash * 4}vmin #fff2c0, 0 2px 8px #000`; });
     for (let i = 0; i < 3; i++) { this.once('g' + i, .6 + i * .45, () => g.audio.tone(330 * [1, 1.26, 1.5][i], 660 * [1, 1.26, 1.5][i], 1.6, .12, 'sine', { a: .8, wet: .8 }), h); this.once('r' + i, 3.6 + i * .5, () => { g.audio.bell(); g.audio.parry(0); }, h); }
     if (h > 9) this.did.shown = 1;
