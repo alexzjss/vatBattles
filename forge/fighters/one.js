@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, skull, rolled } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js'; import { lay } from '../kit/hair.js';
 // The One: the city's hero. Charcoal suit cut like armour, a gold "1" on the chest, black gloves and boots, a long blue cape clasped at the shoulders, fair hair combed back.
@@ -18,5 +19,7 @@ export default () => {
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.730); lay(b, hair, '#f0d488', [[6, 7, 78, .044, .46, .022], [22, 9, 74, .040, .40, .018], [44, 13, 76, .042, .42, .018], [70, 14, 70, .040, .40, .012], [98, 14, 58, .036, .34, .004], [124, 13, 46, .032, .30, -.002]], { seed: 6, tilt: -58, swirl: 10, k: 1.10, brow: .62, side: -.32 }); });
   // cape: from shoulder to shoulder, falling to the calves and spreading
   const cape = { name: 'cape', cols: 9, rows: 13, colorOut: '#12347e', colorIn: blue, trim: gold, th: .009, grav: 8, drag: .982, wind: 1.1, stiff: 1.2, body: 1.1, bone: 'chest', pleat: 6, amp: .010, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .015, .40, Math.pow(v, .8)); return V(q * w, 1.452 - .030 * q * q * (1 - v) - 1.22 * v, -.105 + .060 * q * q * (1 - v) - .030 * smooth(0, .12, v) - .10 * v); } };
+  // the city's hero: armoured spaulders under the cape and gilt cuffs
+  { const D = dress(b, A); D.pauldron('#1c2030', '#b8903c', { side: null, r: .072, plates: 2, lift: .004 }); D.bracer('#17151c', '#e0ac3c', { from: .46, to: .93, at: [.06, .94] }); }
   return { id: 'one', A, b, scale: 1.10, lift: .07, sho: sx + .01, weapon: null, face: { skin, blush: '#dc9c80', lash: '#3a2a1c', brow: '#b98f42', eye: { col: '#3f86e8', dark: '#143a86', light: '#a8d4ff', line: '#0c1a3c' }, iris: .9 }, cloth: [cape] };
 };

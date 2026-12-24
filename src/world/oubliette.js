@@ -1,7 +1,7 @@
 // The cell of the Beast in the Cell: a small round room of stone under a trapdoor. Tight on purpose.
 // A wall is only drawn while the camera is on the inner side of it (eye). Away from the fight, at LOFT, stands the floor above with the trapdoor itself, seen only as the battle opens.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, box } from './arena.js'; import { Chain } from './chain.js'; import { Torches } from './torch.js'; import { celEnv, prep, G } from '../render/cel.js'; import { V, rng, clamp, damp, lerp, TAU } from '../core/math.js';
+import { Arena, box } from './arena.js'; import { Chain } from './chain.js'; import { Torches } from './torch.js'; import { LIT_ADD, celEnv, prep, G } from '../render/cel.js'; import { V, rng, clamp, damp, lerp, TAU } from '../core/math.js';
 const S = '#857a68', D = '#57504a', L = '#a3957a', DK = '#2c2824', IRON = '#34323a', RUST = '#5b3a2c', WOOD = '#4f3827', STRAW = '#8a7436', BONE = '#cfc3a6';
 export const R = 7.8;
 const WALL = 8.7, H = 6.4, N = 14, HOLE = 1.25;
@@ -31,7 +31,7 @@ export class Oubliette extends Arena {
     // the vault, with the hole of the trapdoor in it. Only seen from below
     { const g = [prep(new THREE.RingGeometry(HOLE * 1.35, WALL + .6, 48, 1).toNonIndexed().rotateX(Math.PI / 2).translate(0, H, 0), DK, 0)]; for (const [x, z, bw, d] of [[0, HOLE + .12, HOLE * 2 + .5, .24], [0, -HOLE - .12, HOLE * 2 + .5, .24], [HOLE + .12, 0, .24, HOLE * 2], [-HOLE - .12, 0, .24, HOLE * 2]]) g.push(box(bw, .3, d, x, H - .1, z, WOOD, 2)); for (let k = -2; k <= 2; k++) g.push(box(.08, .08, HOLE * 2, k * .46, H + .02, 0, IRON, 2)); for (let y = 2.9; y < H + .4; y += .42) g.push(box(.62, .06, .06, 0, y, HOLE - .1, RUST, 2)); for (const s of [-1, 1]) g.push(box(.06, H - 2.6, .06, s * .31, (H + 2.6) / 2, HOLE - .1, RUST, 2)); add(g, false); }
     // the only light that is not fire: what falls through the trapdoor
-    this.shaftM = new THREE.MeshBasicMaterial({ color: '#ffd46a', transparent: true, opacity: .04, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    this.shaftM = new THREE.MeshBasicMaterial({ color: '#ffd46a', transparent: true, opacity: .04, depthWrite: false, ...LIT_ADD, side: THREE.DoubleSide });
     this.shaft = new THREE.Mesh(new THREE.CylinderGeometry(HOLE * .9, HOLE * 2.3, H, 20, 1, true).translate(0, H / 2, 0), this.shaftM); this.shaft.renderOrder = 5; scene.add(this.shaft);
     { const fires = [], st = []; for (const i of [2, 5, 9, 12]) { const a = (i + .5) * w, r = WALL - .55, P = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r], at = (rr, y, bw, h, d, c) => st.push(box(bw, h, d, Math.sin(a) * rr, y, Math.cos(a) * rr, c, 2, a)); at(WALL - .35, 2.6, .1, .1, .5, IRON); at(r, 2.72, .12, .55, .12, WOOD); at(r, 3.0, .26, .15, .26, IRON); fires.push({ a, p: V(Math.sin(a) * r, 3.08, Math.cos(a) * r), s: 1.0, on: 1, lit: 1, on_: [[(u, v) => P(a + u * .20, WALL - .5, 2.8 + v * 2.4), 6, 2], [(u, v) => P(a + u * .24, lerp(WALL - .2, 5.0, (v + 1) / 2), .04), 10, 1]] }); } add(st); this.fire = fires; this.torch = new Torches(scene, fires); }
     this.chain = new Chain(scene, 30, '#ffc860', .78);

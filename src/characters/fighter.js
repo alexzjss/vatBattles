@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
-import { loadOutfit } from './outfit.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { loadOutfit } from './outfit.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar, realLook } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -26,12 +26,17 @@ const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test
 /** the fighter's volume, measured once on its own mesh */
 const solid = D => { const g = D.parts.body.geo, I = g.attributes.skinIndex, W = g.attributes.skinWeight; return measure(D.J, g.attributes.position.array, i => { let m = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, m)) m = q; return BONES[I.getComponent(i, m)]; }, D.parts.weapon?.geo.attributes.position.array); };
 const copyPose = (o, p) => { for (const k in o) if (!(k in p)) delete o[k]; for (const k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
+const TRIO = { shinkai: 1, thomas: 1, mikhail: 1 };
 export class Fighter {
   hold = TUNE.anim.hold;
 /** how far each elbow is bent, 0 straight .. 1 closed: drives the elbow bone and the biceps */
   bend() { const p = this.rig.p, a = V(), b = V(), e = this.u.uElb.value; ['L', 'R'].forEach((s, i) => { a.subVectors(p[BI['fo' + s]], p[BI['up' + s]]); b.subVectors(p[BI['ha' + s]], p[BI['fo' + s]]); e.setComponent(2 + i, Math.min(1, a.angleTo(b) / 1.9)); }); }
   constructor(D) {
-    this.D = D; const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0, D.body ||= solid(D), x.sheath); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
+    this.D = D; const { x, parts } = D, u = this.u = charUniforms(); this.id = D.id; this.rig = new Rig(D.J, x.scale, x.lift || 0, D.body ||= solid(D), x.sheath); u.uSho.value = x.sho || .2; u.uLift.value = x.lift || 0; u.uInkBody.value = x.inkBody || 0; if (x.hairY) u.uHairY.value = x.hairY; u.uElb.value.set(D.J.foL.x, D.J.foL.y, 0, 0); u.uElbZ.value = D.J.foL.z; const { geo, map } = parts.body; 
+    // a fighter's own look (recipe `look`): gloss and leather ink over the common ones, hold = seconds each pose of a blow is kept, like a drawing
+    const L = x.look || {}; if (L.gloss !== undefined) u.uGloss = { value: L.gloss }; if (L.ink !== undefined) u.uInkK = { value: L.ink }; if (L.hold !== undefined) this.hold = L.hold;
+    realLook(u, this);
+   this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
     const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
     if (x.soft && geo.attributes.aSoftI) { this.soft = new Soft(this.rig, x.soft); u.uSoft.value = this.soft.tex; } const live = !!this.soft;
     this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map, live)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map, live)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }
@@ -59,7 +64,7 @@ export class Fighter {
   }
   /** k 0..1: how much energy runs over him. It draws the outline and paints his body with its colour */
   power(col, k) { const u = this.u, e = G.uFine.value ? Math.max(0, (k - .56) / .44) * TUNE.look.edge : 0; u.uEdge.value.set(col); u.uEn.value.set(col); u.uEnK.value = Math.min(1, k) * TUNE.look.light; u.uEdgeK.value = e; for (const { m, h } of this.glows) m.visible = e > .02 && h.visible; }
-  ghost(col, life = .3) { const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
+  ghost(col, life = .3) { if (TRIO[this.id]) { if (this.ghosts.some(g => g.life > 0 && g.max - g.life < .09)) return; life *= .6; } /* one after-image at a time */ const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
   /** draws what he holds, or hides it. Empty hands stay empty. */
   steel(on = true) { const w = this.kit?.[this.wielding], v = on && !w?.bare; if (this.wm) this.wm.visible = this.wh.visible = v; if (this.dm) for (const m of this.dm) m.visible = v && !!w?.spin; }
   get bare() { return !!this.kit?.[this.wielding]?.bare; }
@@ -94,7 +99,7 @@ export class Fighter {
   /** pen strokes over the body for a moment, along the blow */
   geki(dir, a = 1) { this.u.uGekiDir.value.copy(dir); this.u.uGeki.value = Math.max(this.u.uGeki.value, a); }
   /** painted blur: how far each hand travelled since the last drawing */
-  streak(dt) { const S = this.sw ||= { L: [V(), V()], R: [V(), V()], n: 0 }, u = this.u; for (const k of ['L', 'R']) { const [p, q] = S[k], v = u['uSmear' + k].value; this.rig.world('ha' + k, q).sub(this.rig.pos); const r = 1 / (30 * Math.max(dt, .004)), d = q.distanceTo(p) * r; /* travel per thirtieth of a second, at any frame rate */ if (S.n && this.act && dt > 0 && d > .16 && d < 2.2) { v.copy(q).sub(p).multiplyScalar(TUNE.anim.smear * r); v.clampLength(0, .15); } else v.set(0, 0, 0); p.copy(q); } S.n = 1; }
+  streak(dt) { const S = this.sw ||= { L: [V(), V()], R: [V(), V()], n: 0 }, u = this.u; for (const k of ['L', 'R']) { const [p, q] = S[k], v = u['uSmear' + k].value; this.rig.world('ha' + k, q).sub(this.rig.pos); const r = 1 / (30 * Math.max(dt, .004)), d = q.distanceTo(p) * r; /* travel per thirtieth of a second, at any frame rate */ if (S.n && this.act && dt > 0 && d > .16 && d < 2.2) { v.copy(q).sub(p).multiplyScalar(TUNE.anim.smear * r * (TRIO[this.id] ? .5 : 1)); v.clampLength(0, .15); } else v.set(0, 0, 0); p.copy(q); } S.n = 1; }
   flash(col, a = 1, k = 9) { this.u.uFlashCol.value.set(col); this.u.uFlash.value = a; this.flashK = k; }
   update(dt, pose) {
     this.rig.dt = dt; if (this.wielding === 1 && this.kit?.[1]?.gun && this.rig.tw?.R > 0) this.rig.tw.R = -1.2; /* the trigger hand turns inwards, whatever sword grip it comes from */ if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { if (this.wielding === 1 && this.kit[1].gun) this.upright(this.rig.weapon.m); this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; if (this.dm?.[0].visible) { this.turn = (this.turn + dt * (this.rev || 0)) % (Math.PI * 2); this.dq.makeRotationY(this.turn); for (const m of this.dm) { m.matrix.multiplyMatrices(this.wm.matrix, this.dq); m.matrixWorldNeedsUpdate = true; } } }

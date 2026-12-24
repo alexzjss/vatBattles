@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, trousers, near } from '../kit/tailor.js';
 // Soldier of Castle Machiavelli: a tabard halved in the prince's black and white, mail under it, a pointed steel sallet with one dark slit and a black plume. Halberd in both hands.
 export default () => {
@@ -26,5 +27,7 @@ export default () => {
     for (let i = 0; i < 5; i++) b.lock({ path: [V(0, cy + .205, -.01), V((i - 2) * .018, cy + .290, -.045), V((i - 2) * .034, cy + .225, -.165), V((i - 2) * .040, cy + .060 - abs(i - 2) * .02, -.235)], w: .026, th: .5, color: '#1b1822', tip: i % 2 ? '#e4e0ea' : '#322c3c', c: [0, cy, 0], mat: 3, seg: 9, belly: .4 });
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .74; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .74; F[i * 3 + 2] *= .70; } } // the face stays inside the helmet
+  // Machiavelli's men: knee cops and a ration pouch
+  { const D = dress(b, A); D.knee('#9aa0ac', '#3a3a44', { r: .060, fwd: .048 }); D.pouch('#4a3022', '#2a1c14', { x: -.18, off: .09 }); }
   return { id: 'soldier', A, b, scale: 1.02, lift: .04, sho: sx + .01, weapon: 'halberd', lod: 34000, face: { skin: '#c99a7a', lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [] };
 };

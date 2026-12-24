@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, lerp, DEG, smooth, T, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { flames, drape, shell } from '../kit/hair.js';
 // Martie: the boy inside the Beast of Kansas. An original face, a red top with a white polo collar, grey trousers, brown shoes and a great deal of dark hair (the last scene turns it yellow at run time: combat/within.js).
@@ -20,5 +21,7 @@ export default () => {
     ], { seed: 21 });
     drape(b, hair, sheen, [[-84, 36, -.130, 1.590, .034, .025, 0, .012], [84, 36, .130, 1.590, .034, .025, 0, -.012], [-58, 50, -.102, 1.640, .040, .035, 0, .014], [58, 50, .100, 1.645, .040, .035, 0, -.014], [-30, 60, -.060, 1.664, .046, .045, -.01, .016], [4, 64, -.012, 1.668, .048, .05, .02, .016], [32, 60, .056, 1.662, .044, .045, .02, .015]]);
   });
+  // a boy: a bracelet, a satchel strap, a key on a string
+  { const D = dress(b, A); D.strap('#5a4434', { dir: -1, off: .030 }); D.pouch('#6a4a34', '#4a3022', { x: -.15, w: .09, y: .92, off: .06 }); D.pendant('#3a2c26', '#c9a24a', { shape: 'ring', y: 1.30, r: .018 }); D.beads('#c8202c', '#eeeae0', { side: 'R', size: .007, r: .030, n: 16 }); }
   return { id: 'martie', A, b, scale: .80, lift: 0, sho: sx + .01, weapon: null, face: { skin, blush: '#dc9a86', lash: '#1a1016', brow: '#241c24', eye: { col: '#4b3326', dark: '#1e120c', light: '#9a7456' }, iris: 1.0 }, cloth: [] };
 };

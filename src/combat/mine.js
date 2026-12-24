@@ -37,10 +37,10 @@ export const RIME = {
   },
   react(kind, dir, o) { if (this.blocked) { this.blocked = false; return false; } if (this.low <= 0 && this.guarded) return false; return up(this).react.call(this, kind, dir, o); },
   /** the door is knocked aside for a while */
-  open(why) { const g = this.g, f = g.fx, p = this.rig.world('haL'); this.low = R_().low; this.dent = 0; g.task && (g.task.opened = (g.task.opened || 0) + 1); f.star(p, ICE, 3.4, .2, 3); f.glass(p, FROST, 26, 9); f.ring(FROST.a, p, .2, 3, .3, { up: true, face: yawDir(this.yaw), w: .2 }); lights.flash(p, FROST.a, 12, .35, 1.3); g.audio.break_(); g.shake(.4); g.hud.call(why, '#bff0ff'); if (this.st === 'idle' || this.st === 'attack' || this.st === 'run' || this.st === 'runAim') { this.clearHaz(); this.atk = null; this.airY = 0; this.set('recoil', 'recoil'); this.fig.u.uFace.value = 2; this.vel.copy(yawDir(this.yaw)).multiplyScalar(-3); } },
+  open(why) { const g = this.g, f = g.fx, p = this.rig.world('haL'); this.low = R_().low; this.dent = 0; g.task && (g.task.opened = (g.task.opened || 0) + 1); f.star(p, ICE, 3.4, .2, 3); f.glass(p, FROST, 26, 9); f.ring(FROST.a, p, .2, 3, .3, { up: true, face: yawDir(this.yaw), w: .2 }); lights.flash(p, FROST.a, 12, .35, 1.3); g.audio.break_(); g.shake(.4); g.hud.hint(why, '#bff0ff'); if (this.st === 'idle' || this.st === 'attack' || this.st === 'run' || this.st === 'runAim') { this.clearHaz(); this.atk = null; this.airY = 0; this.set('recoil', 'recoil'); this.fig.u.uFace.value = 2; this.vel.copy(yawDir(this.yaw)).multiplyScalar(-3); } },
   parried(H) { up(this).parried.call(this, H); if (H.fin && this.st !== 'broken' && !this.dead) this.open('Guarda aberta'); },
   /** he bends behind the door and runs. Nothing in front stops him, and he cannot turn */
-  beginRun() { const g = this.g; this.atk = null; this.set('runAim', 'aim'); this.vel.set(0, 0, 0); this.lane = g.fx.beam(WARN); this.runYaw = this.toPlayer(); g.audio.tell(1); g.audio.noise(1, .3, 120, 420, { Q: 2, a: .8 }); if (!g.toldRun) { g.toldRun = 1; g.hud.call('Deixe a parede pará-lo', '#bff0ff', 1); } },
+  beginRun() { const g = this.g; this.atk = null; this.set('runAim', 'aim'); this.vel.set(0, 0, 0); this.lane = g.fx.beam(WARN); this.runYaw = this.toPlayer(); g.audio.tell(1); g.audio.noise(1, .3, 120, 420, { Q: 2, a: .8 }); if (!g.toldRun) { g.toldRun = 1; g.hud.hint('Deixe a parede pará-lo', '#bff0ff', 1); } },
   far(yaw) { const p = this.pos, d = yawDir(yaw), l = this.g.arenaR - .9, b = p.x * d.x + p.z * d.z; return Math.max(.4, -b + Math.sqrt(Math.max(0, b * b - (p.x * p.x + p.z * p.z - l * l)))); },
   runStep(dt) {
     const g = this.g, T = R_().run, P = g.player, f = g.fx; this.t += dt; this.alive(dt); this.chillT = Math.max(0, this.chillT - dt); if (this.low > 0) this.low = Math.max(0, this.low - dt);
@@ -65,7 +65,7 @@ export class Pit {
   get entering() { return this.st === 'in'; } get hush() { return this.g.over === 'exit' || this.st === 'in'; } get staged() { return this.st === 'in' || this.g.over === 'exit' && this.et > 1.5; }
   get k() { const l = this.g.boss.low || 0; return l > 0 ? 1 - l / R_().low : 1; } get state() { return this.g.boss.low > 0 ? 'stopped' : 'held'; } get text() { return this.g.boss.low > 0 ? 'Abaixada: bata agora' : 'Erguida: apare ou dê a volta'; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
-  hit() { } refused() { if (this.refusals > 2 || this.g.time - (this.rT || -9) < 6) return; this.rT = this.g.time; this.refusals++; this.g.hud.call(this.refusals % 2 ? 'A porta segura' : 'Contorne-o, ou apare', '#bff0ff', 1); }
+  hit() { } refused() { if (this.refusals > 2 || this.g.time - (this.rT || -9) < 6) return; this.rT = this.g.time; this.refusals++; this.g.hud.hint(this.refusals % 2 ? 'A porta segura' : 'Contorne-o, ou apare', '#bff0ff', 1); }
   step(dt) { this.t += dt; if (this.st === 'in') this.enter(dt); }
   /** down the rails with the lamps going out one after another, to a heap of ice that is breathing */
   enter(dt) {

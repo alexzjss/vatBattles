@@ -39,11 +39,11 @@ export class PiasaHunt extends Hunt {
   get both() { return this.live[0] > 0 && this.live[1] > 0; }
   /** it is behind the two bolts, seen from the gun */
   get lined() { const B = this.B; return B.pos.z < -2 && Math.abs(B.pos.x) < 6.5 && !B.gone && this.downT <= 0; }
-  raise(i) { const g = this.g, p = RODS[i]; this.live[i] = T().stand; g.audio.zap(1.2); g.audio.thunder?.(.8); g.arena.thunder(1.2); g.shake(.35); g.fx.bolt(p.clone().setY(22), p.clone().setY(4.7), VOLT, .3, .4, 1.6); g.fx.ring(VOLT, p, .4, 3, .4, { w: .2 }); lights.flash(p.clone().setY(3), VOLT, 22, .5, 2); g.hud.call(this.both ? 'Os dois de pé. Atire através deles' : 'Um. Agora o outro', VOLT, 1); }
+  raise(i) { const g = this.g, p = RODS[i]; this.live[i] = T().stand; g.audio.zap(1.2); g.audio.thunder?.(.8); g.arena.thunder(1.2); g.shake(.35); g.fx.bolt(p.clone().setY(22), p.clone().setY(4.7), VOLT, .3, .4, 1.6); g.fx.ring(VOLT, p, .4, 3, .4, { w: .2 }); lights.flash(p.clone().setY(3), VOLT, 22, .5, 2); g.hud.hint(this.both ? 'Os dois de pé. Atire através deles' : 'Um. Agora o outro', VOLT, 1); }
   shoot() {
     const g = this.g, f = g.fx, B = this.B, P = g.player; if (this.shotT2 > 0) return; this.shotT2 = 1.2; const m = GUN.clone().add(V(0, 1.15, -1.5)), lined = this.lined, to = lined ? B.rig.world('chest') : m.clone().add(V(0, 1.5, -26)); P.yaw = Math.atan2(to.x - P.pos.x, to.z - P.pos.z);
     const r = f.ray({ a: '#9fd4ff', b: '#2a5cff', hot: '#ffffff', style: 0 }); r.life(.3, k => r.set(m, to, (lined ? .22 : .05) * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 2.4, .1, 3); f.puff(m, '#e9e0d8', 8, .5, 2, .6, .6); g.audio.noise(.09, 1, 5200, 1400, { Q: .4 }); g.audio.tone(170, 36, .35, .9); g.shake(.4);
-    if (!lined) { g.hud.call('Espere ele passar atrás dos raios', '#d9cfc4', 1); return; } this.strikeDown();
+    if (!lined) { g.hud.hint('Espere ele passar atrás dos raios', '#d9cfc4', 1); return; } this.strikeDown();
   }
   strikeDown() {
     const g = this.g, f = g.fx, B = this.B, p = B.rig.world('chest'); for (const q of RODS) f.bolt(q.clone().setY(4.6), p, VOLT, .16, .5, .8); g.impact(1, '#ffffff', p); g.hitstop(.22); g.slow(.3, .9); g.shake(.9); g.audio.zap(1.5); g.audio.boom(1.2); f.sparks(p, VOLT, 60, 16, { life: 1 }); lights.flash(p, VOLT, 34, .7, 3);

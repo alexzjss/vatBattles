@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, skull, hairFit, cap, HC } from '../kit/tailor.js';
 import { hunter } from '../kit/hunter.js'; import { lay, strandlock } from '../kit/hair.js';
 // Azazel: tall and thin, white hat with a black band pulled over the eyes, black suit with beaded lapels, white tie and gloves
@@ -32,5 +33,7 @@ export default () => {
     const down = brim.map(r => r.map(p => p.clone().add(V(0, -.006, 0)))); skinIt(brim, white); skinIt(down, '#8d889a', 1); skinIt([down[0], brim[0]], white); skinIt(crown, white); skinIt([ring(.1295, .012), ring(.1290, .030), ring(.1268, .050)], '#17151b'); skinIt([ring(.1268, .050), ring(.1215, .051)], '#17151b');
     b.geo(new THREE.BoxGeometry(.010, .034, .052), 'head', '#0d0c11', 5, new THREE.Matrix4().makeTranslation(...put(.127, .031, .01).toArray()));
   });
+  // the suit: a watch chain, a lapel pin, cuff links
+  { const D = dress(b, A); D.badge('#c8121e', '#c9a24a', { x: .082, y: 1.34, r: .013, off: .040 }); for (let i = 0; i <= 14; i++) { const x = lerp(-.02, -.12, i / 14), y = 1.09 - .040 * Math.sin(i / 14 * Math.PI); b.geo(new THREE.SphereGeometry(.0052, 7, 5), 'spine', '#c9a24a', 4, T(x, y, D.surf(x, y) + .048)); } }
   return { id: 'azazel', A, b, scale: 1.17, lift: .115, sho: A.sx + .01, legScale: 1.2, weapon: null, face: { skin, blush: '#d9cdd6', lash: '#0f0c14', brow: '#0f0c14', sclera: '#ffd84a', scleraShade: '#e8a81c', eye: { slit: 1, col: '#ffd21f', dark: '#c47a08', light: '#ffee7a', line: '#5a3204' }, iris: .82, inkCol: '#2a2230', veil: '#4b4458' }, cloth: suit.cloth, folds: suit.folds };
 };

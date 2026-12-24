@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, smooth, T, both, avatar, ADULT, min, max, abs, hairFit, rng, waist } from '../kit/tailor.js';
 // Module T, X09, once he has turned: a grey chimera. The left half still remembers the man, bleached hair included; the right half is the demon, horned, plated and split by red light.
 export default () => {
@@ -41,5 +42,7 @@ export default () => {
   { const crack = (pts, r, back) => { const L = []; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const t = k / 4, p = near(lerp(pts[i][0], pts[i + 1][0], t) + (R() - .5) * .012, lerp(pts[i][1], pts[i + 1][1], t) + (R() - .5) * .012, back); p.z += back ? -.002 : .002; L.push(p); } const cv = new THREE.CatmullRomCurve3(L), n = L.length * 2, g = new THREE.TubeGeometry(cv, n, r, 5), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const t = Math.floor(i / 6) / n, c = cv.getPoint(t), v = V().fromBufferAttribute(q, i).sub(c).multiplyScalar(1 - .85 * t); q.setXYZ(i, ...c.add(v).toArray()); } g.computeVertexNormals(); b.geo(g, (x, y) => y > 1.22 ? { chest: 1 } : y > 1.1 ? { mid: 1 } : { spine: 1 }, hot, 7); }, h = [-.050, 1.345];
     for (const p of [[h, [-.11, 1.38], [-.18, 1.38], [-.24, 1.41]], [h, [-.05, 1.27], [-.02, 1.20], [-.05, 1.12], [-.03, 1.05]], [h, [.02, 1.37], [.08, 1.35]], [h, [-.03, 1.42], [-.05, 1.46]], [[-.02, 1.20], [.04, 1.15]]]) crack(p, .0060); for (const p of [[[-.04, 1.38], [-.11, 1.36], [-.18, 1.39], [-.23, 1.37]], [[-.05, 1.36], [-.07, 1.24], [-.04, 1.12]]]) crack(p, .0062, 1); }
   const rag = (n, x, w, l, z, k) => ({ name: 'rag' + n, cols: 5, rows: 9, colorOut: '#2e2a33', colorIn: '#17151b', grav: 8, wind: .5, body: 1.12, th: .006, bone: 'hips', flat: 1, rest: (u, v) => V(x + (u - .5) * w * (1 - .25 * v), .945 - l * v * (1 - .22 * abs(u - .4)), z + .03 * v * Math.sign(z) + k * (u - .5) ** 2) });
+  // the man's half keeps its tags
+  { const D = dress(b, A); D.pendant('#8d929c', '#c8ccd8', { shape: 'tag', y: 1.27, off: .060 }); }
   return { id: 'x09', A, b, scale: 1.95, lift: -.01, sho: A.sx + .01, legScale: 1.35, capScale: 1.15, weapon: null, inkBody: .9, face: { skin, blush: skin, lash: black, brow: black, sclera: '#e8efff', scleraShade: '#9aa6c0', eye: { col: '#c8d8ff', dark: '#33405e', light: '#ffffff', line: '#0a0c14' }, iris: .8, inkCol: black }, cloth: [rag('F', .010, .14, .40, .205, -.6), rag('H', .120, .09, .26, .175, -.6), rag('B', -.09, .13, .42, -.180, .6), rag('C', .10, .11, .36, -.175, .6)] };
 };

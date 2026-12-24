@@ -1,7 +1,7 @@
 // The forest taken by tentacles of blood (Gadreel): dead trees strangled by them, living ones around the clearing, veins that carry something to the middle of it, and the smell of sulfur.
 // Bloodwood: the arena. Lash: one of its tentacles coming out of the trees at somebody (combat/gadreel.js drives it). ROOTS: where the big ones grow.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../core/math.js'; import { M4, rock } from './arena.js'; import { bar, tube } from './kit.js';
+import { LIT_ADD, celEnv, prep, G, NOISE, lights } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, TAU } from '../core/math.js'; import { M4, rock } from './arena.js'; import { bar, tube } from './kit.js';
 export const WOOD_R = 14;
 /** the eight thick ones that stand at the edge of the clearing: the lashes come out of these */
 export const ROOTS = Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * TAU; return V(Math.sin(a) * 16.6, 0, Math.cos(a) * 16.6); });
@@ -105,7 +105,7 @@ export class Bloodwood {
   /** sparks of sulfur and flecks of red that rise slowly */
   motes(R) {
     const n = 260, p = new Float32Array(n * 3), s = new Float32Array(n * 2); for (let i = 0; i < n; i++) { p.set([R(), R(), R()], i * 3); s.set([R(), R()], i * 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 2));
-    this.em = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: G.uTime, uH: { value: 700 } }, vertexShader: `attribute vec2 s;uniform float uTime,uH;varying float vA,vR;void main(){float t=uTime*(.012+s.x*.022);vec3 p=vec3(fract(position.x+sin(uTime*.3+s.y*9.)*.012)*40.-20.,fract(position.y+t)*7.,fract(position.z+cos(uTime*.25+s.x*7.)*.012)*40.-20.);vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=(.03+s.y*.035)*uH/max(1.,-m.z);vA=sin(fract(position.y+t)*3.14159);vR=step(.62,s.y);}`, fragmentShader: `varying float vA,vR;void main(){float a=smoothstep(.5,.1,length(gl_PointCoord-.5));gl_FragColor=vec4(mix(vec3(.85,.66,.14),vec3(.80,.06,.08),vR)*vA*a,a);}` }); const m = new THREE.Points(g, this.em); m.frustumCulled = false; this.scene.add(m);
+    this.em = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, uniforms: { uTime: G.uTime, uH: { value: 700 } }, vertexShader: `attribute vec2 s;uniform float uTime,uH;varying float vA,vR;void main(){float t=uTime*(.012+s.x*.022);vec3 p=vec3(fract(position.x+sin(uTime*.3+s.y*9.)*.012)*40.-20.,fract(position.y+t)*7.,fract(position.z+cos(uTime*.25+s.x*7.)*.012)*40.-20.);vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=(.03+s.y*.035)*uH/max(1.,-m.z);vA=sin(fract(position.y+t)*3.14159);vR=step(.62,s.y);}`, fragmentShader: `varying float vA,vR;void main(){float a=smoothstep(.5,.1,length(gl_PointCoord-.5));gl_FragColor=vec4(mix(vec3(.85,.66,.14),vec3(.80,.06,.08),vR)*vA*a,a);}` }); const m = new THREE.Points(g, this.em); m.frustumCulled = false; this.scene.add(m);
   }
   setPhase(n, instant) { this.phase = this.target = n; if (instant) { this.k = n; this.shadowDirty = true; return; } lights.flash(V(0, 6, 0), '#ff2438', 30, 1.2, 1.6); this.surge = 1; }
   resetTower() { this.surge = 0; this.calm = this.c = 0; }

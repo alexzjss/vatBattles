@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, trousers } from '../kit/tailor.js';
 // The Dark Enemy (battle 22): a tall figure in black. A hood over a closed mask with a narrow visor shaped like a T and a ribbed breather, plates on the shoulders and chest,
 // a box of small lights over the heart, a cloak to the ankles and a red sabre. Inside it is a machine (stage 3).
@@ -42,6 +43,8 @@ export default () => {
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .60; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .62; F[i * 3 + 2] *= .50; } } // the face of the base body stays inside the mask
   // the cloak: from the shoulders to the ankles, in five falls that overlap
   const fall = (name, x, a, w, l, d) => ({ name, bone: 'chest', cols: 5, rows: 12, flat: 1, colorOut: '#2a070e', colorIn: '#0f0d14', grav: 7, wind: 1.3, body: 1.1, th: .006, legScale: 1.3, rest: (u, v) => V(x + (u - .5) * w * (1 + .9 * v) + x * .9 * v, 1.47 - abs(x) * .30 - l * v, d - .10 * v - .02 * Math.sin(u * 9) * v + a * v * v) });
+  // ammunition cells on the belt
+  { const D = dress(b, A); for (const x of [-.14, -.10, .10, .14]) b.geo(new THREE.BoxGeometry(.030, .056, .028), 'hips', '#4a4c58', 4, T(x, .96, D.surf(x, .96) + .068, 0, x * 4, 0)); }
   return { id: 'blackring', A, b, scale: 1.12, lift: .09, sho: sx + .01, inkBody: .4, capScale: 1.15, weapon: 'sabre', face: { skin: '#08060a', lash: '#000', brow: '#000', eye: { col: '#111', dark: '#000', light: '#222' }, iris: .8 },
     cloth: [fall('c0', 0, 0, .21, 1.36, -.160), fall('cl', .100, 0, .18, 1.30, -.150), fall('cr', -.100, 0, .18, 1.30, -.150), fall('sl', .185, .05, .09, 1.18, -.095), fall('sr', -.185, .05, .09, 1.18, -.095)] };
 };

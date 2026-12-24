@@ -1,11 +1,12 @@
 // Moments that belong to both fighters: combo counter, chase window, clash of powers, fast exchange, ultimates and partner assists.
-import { V, clamp, damp, lerp, rand, pick, yawDir, smooth } from '../core/math.js';
+import { MUNDO, mundoDe } from '../vfx/tinta.js'; import { V, clamp, damp, lerp, rand, pick, yawDir, smooth } from '../core/math.js';
 import { TUNE, HEROES } from './tuning.js';
 import { RULES as R } from './arts.js';
 import { Animator } from '../anim/pose.js';
-import { playerClips, STANCES, STYLE } from '../anim/playerClips.js';
+import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { fighter, dress } from '../characters/roster.js'; import { ITEMS, fightingAs } from './gear.js'; import { SKILLS } from './skillset.js';
+const FINISHERS = new Set(['brk', 'launch', 'sweep', 'blast', 'storm', 'finale']);
 const GRADES = [[900, 'Atemporal'], [620, 'Lendário'], [400, 'Selvagem'], [240, 'Feroz'], [120, 'Limpo']], flat = v => v.setY(0).normalize();
 export class Combo {
   constructor(g) { this.g = g; this.reset(); this.best = 0; }
@@ -78,17 +79,29 @@ export class Duel {
 
   // ---- partners ----
   /** a partner's button went down: let go and he strikes and leaves, hold and the player becomes him */
-  press(i) { if (this.g.task?.call?.(i)) return; this.hold = { i, t: 0 }; }
+  press(i) { if (this.g.task?.call?.(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
+  /** a partner's button in the middle of a finisher that landed: they change places and the newcomer carries the string on.
+   *  It costs what a call costs. False: nothing of the sort now, the button does what it always did */
+  relay(i) {
+    const g = this.g, P = g.player, B = g.boss, id = this.partners[i], task = g.task;
+    if (P.st !== 'art' || !FINISHERS.has(P.artId) || !P.artHit || !id || !g.figs[id] || this.cool['a' + i] > 0 || i === 1 && task?.guest || task?.sealed || task?.sc || task?.keys || g.over || g.cine || this.u || this.c || this.r || g.last?.on || B.st === 'held' || !B.hittable || P.alt > .15) return false;
+    const chase = this.window, was = P.pos.clone(); this.p?.end(); this.p = null; P.fig.ghost(P.pal.a, .45); const wait = Object.fromEntries(this.partners.map((k, j) => [k, this.cool['a' + j] || 0])); g.swapTo(id); this.partners.forEach((k, j) => { this.cool['a' + j] = wait[k] || 0; }); this.cool['a' + i] = R.assist.cool;
+    const Q = g.player, d = Q.toBoss(); g.fx.speedLines(Q.chest(), d, Q.pal.a, 16); g.hud.call('Troca no combo', Q.pal.a, 1); g.impact(.5, Q.pal.hot);
+    if (chase) { this.window = chase; Q.startChase(); } // sent flying: the newcomer meets him on the way
+    else if (B.airborne) Q.startAir();
+    else { if (!g.arena.track) { Q.pos.copy(B.pos).addScaledVector(d, -2.6).add(V(d.z, 0, -d.x).multiplyScalar(was.x * d.z - was.z * d.x > B.pos.x * d.z - B.pos.z * d.x ? -.9 : .9)); const r = Math.hypot(Q.pos.x, Q.pos.z), lim = g.arenaR - .7; if (r > lim) Q.pos.multiplyScalar(lim / r); } const to = Q.toBoss(); Q.yaw = Math.atan2(to.x, to.z); Q.startArt('relay', { ...Q.arts.run, clip: 'run', next: 2 }); }
+    return true;
+  }
   holding(dt) { const h = this.hold; if (!h) return; if (this.g.over || this.g.cine) this.hold = null; else if (!this.g.input.held('assist' + h.i)) { this.hold = null; this.assist(h.i); } else if ((h.t += dt) >= R.swap.hold) { this.hold = null; this.swap(h.i); } }
   /** why the two cannot change places now; empty when they can */
   stuck(i) {
     const g = this.g, P = g.player, id = this.partners[i], task = g.task; if (!id || !g.figs[id] || i === 1 && task?.guest) return 'Sem ninguém para trocar'; if (task?.sealed || task?.sc || task?.keys) return 'Aqui não'; if (this.cool.swap > 0) return 'Cedo demais para trocar';
     if (g.over || g.cine || this.u || this.c || this.r || g.last?.on || g.boss.st === 'held' || P.alt > .15 || !['move', 'attack', 'heavy', 'parry', 'dodge', 'charge', 'cdash'].includes(P.st)) return 'Agora não'; return '';
   }
-  swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.call(why, '#d9cfc4', 1); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
+  swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
   async assist(i) {
     if (this.g.task?.call?.(i)) return;
-    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' precisa de um instante', '#d9cfc4', 1); g.audio.ui(2); return; }
+    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.lack(`#ass [data-i="${i}"], [data-a=assist${i}]`); g.audio.ui(2); return; }
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; const windy = g.player.on('alice'), was = windy && g.player.changePlaces(); this.cool['a' + i] = windy ? SKILLS.alice.swap : R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 0, was);
   }
 
@@ -99,13 +112,13 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Exige os três', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.lack('#ass>span'); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
-    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('A aura precisa estar cheia', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (!paid && !P.zenReady) { g.hud.call(P.zen > 0 ? 'O Zênite ainda não encheu' : 'Segure carregar para encher o Zênite', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
+    if (!paid && !P.zenReady) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
     if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Longe demais', '#d9cfc4', 1); return false; } return true;
   }
   scene(make, name, gap) {
@@ -121,7 +134,7 @@ export class Duel {
     if (!u.cue) { u.cue = 1; g.hud.call('Agora', '#ffffff', 1); g.fx.glint(P.chest().setY(P.chest().y + .4), '#ffffff', 1.5); g.audio.tone(1500, 1900, .16, .16, 'triangle', { wet: .4 }); } if (u.t > to) { u.sealed = 1; return; }
     if (hit) { u.sealed = 1; u.more = R.ult.seal; const c = P.chest(); g.hud.call('Final perfeito', P.pal.a); g.fx.star(c, P.pal.a, 3, .2, 3); g.fx.ring('#ffffff', c, .3, 5, .4, { up: true, face: u.d, w: .14 }); g.audio.bell(); g.input.rumble(.8, 1, 160); }
   }
-  ultFinal(share) { const g = this.g, P = g.player, B = g.boss; B.floor = false; this.ultHit(share * (this.u.more || 1), .2); if (B.st === 'scene') { B.st = 'idle'; B.react('blast', this.u.d, { force: 1, speed: 17 }); } }
+  ultFinal(share) { const g = this.g, P = g.player, B = g.boss; g.luz = 0; g.clarao(mundoDe(P.pal), .75, B.rig.world('chest')); B.floor = false; this.ultHit(share * (this.u.more || 1), .2); if (B.st === 'scene') { B.st = 'idle'; B.react('blast', this.u.d, { force: 1, speed: 17 }); } }
   ultEnd() { const g = this.g, P = g.player, B = g.boss; this.u = null; B.floor = false; g.cine = false; g.hud.cine(false); if (B.st === 'scene') { B.st = 'idle'; B.stand(.3); } if (P.st === 'ult') P.alt > .1 ? P.fall() : P.toMove(); P.inv = Math.max(P.inv, .4); g.input.flush(); }
 
   /** camera for the shared moments; null = the usual one */
@@ -136,7 +149,7 @@ export class Duel {
 /** another hero drops in for one blow */
 class Partner {
   constructor(g, id, fig, done, twin, from) {
-    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(STANCES[this.mv], STYLE[this.mv]); this.an.weight = true; this.an.mass = TUNE.mass[this.mv] || 1; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
+    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(stanceOf(id, this.mv), styleOf(id, this.mv)); this.an.weight = true; this.an.mass = TUNE.mass[this.mv] || 1; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
     this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, el: { value: this.el }, pos: { value: this.pos }, H: { value: H }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, kit: { value: null }, wind: { value: 0 }, alt: { get: () => this.alt } });
     if (twin === 'act') { this.act = 1; this.puff(); return; } /* a scene moves him */
@@ -178,7 +191,7 @@ const SCENES = {
   thousand(D, g, P, B, d) {
     const f = g.fx, s = V(d.z, 0, -d.x), C = B.pos.clone(), show = v => { P.fig.group.visible = v; };
     const ev = [[0, () => P.an.play(P.clips.drawn)], [.35, () => { f.ring(P.pal.a, P.pos, 3, .3, .6, { w: .1 }); }],
-      [1.05, () => { const a = P.chest(); for (let i = 0; i < 4; i++) P.fig.ghost(i % 2 ? P.pal.b : P.pal.a, .5); P.an.play(P.clips.skill, { t: .28, blend: .02 }); P.pos.copy(C).addScaledVector(d, 3); for (let i = 0; i < 5; i++) f.bolt(a, P.chest().copy(P.pos).setY(1.2), i ? P.pal.a : '#ffffff', i ? .06 : .16, .35, .5); g.audio.zap(1.3); g.impact(1, P.pal.hot); g.shake(.5); g.fov(10); D.ultHit(.05); }],
+      [1.05, () => { const a = P.chest(); for (let i = 0; i < 4; i++) P.fig.ghost(i % 2 ? P.pal.b : P.pal.a, .5); P.an.play(P.clips.skill, { t: .28, blend: .02 }); P.pos.copy(C).addScaledVector(d, 3); for (let i = 0; i < 5; i++) f.bolt(a, P.chest().copy(P.pos).setY(1.2), i ? P.pal.a : '#ffffff', i ? .06 : .16, .35, .5); g.audio.zap(1.3); g.clarao(MUNDO.tempestade, 1.65, null, 1); g.shake(.5); g.fov(10); D.ultHit(.05); }],
       ...rows(11, 1.32, .125, i => { const a = i * 2.4, q = yawDir(a); P.pos.copy(C).addScaledVector(q, 2.1); P.yaw = a + Math.PI; P.alt = i % 3 * .5; P.an.play(P.clips[['l1', 'l2', 'l3'][i % 3]], { t: .11, blend: .01 }); P.fig.ghost(P.pal.a, .3); f.arc(P.pal, C.clone().setY(1 + i % 3 * .35), a, rand(-1.3, 1.3), 2.8, .34, i % 2 ? 1 : -1); f.ring('#ffffff', C.clone().setY(1.2), .2, 2.6, .2, { up: true, face: q, w: .08 }); B.an.impulse(rand(-120, 120), rand(-120, 120)); D.ultHit(.028); g.shake(.16); if (i % 4 === 1) g.impact(.6, P.pal.hot); }),
       [2.8, () => { P.alt = 0; P.pos.copy(C).addScaledVector(d, 4); P.yaw = Math.atan2(d.x, d.z); P.an.play(P.clips.noto, { blend: .05 }); P.trail.clear(); g.slow(.6, .5); }], [3.7, () => { g.audio.tone(2400, 2300, .5, .22, 'sine', { wet: .9 }); f.glint(P.rig.world('haR'), '#ffffff', 1.2); }],
       [4.0, () => { for (let i = 0; i < 12; i++) f.arc(P.pal, C.clone().setY(rand(.6, 1.9)), rand(6), rand(-1.5, 1.5), 3.2, .5, pick([1, -1])); for (let i = 0; i < 9; i++) f.bolt(C.clone().setY(14).add(V(rand(-3, 3), 0, rand(-3, 3))), C.clone().add(V(rand(-1, 1), .1, rand(-1, 1))), i % 3 ? P.pal.a : '#ffffff', .16, .5, 1.2); f.crack(C, 5, 6, P.pal.a); f.burst(C.clone().setY(1.2), P.pal, 2.6); f.ring(P.pal.a, C, .5, 11, .6, { w: .2 }); f.chunks(C, 26, 12); g.audio.boom(1.4); g.audio.thunder(1); g.shake(1); g.impact(1, P.pal.hot); D.ultFinal(.64); }]];
@@ -188,7 +201,7 @@ const SCENES = {
   wakaze(D, g, P, B, d) {
     const f = g.fx, s = V(d.z, 0, -d.x), C = B.pos.clone(), ride = B.huge, cold = ITEMS[P.kit.ult].cold, frost = (at, n, r) => { for (let i = 0; i < n; i++) { const q = i / n * 6.283 + rand(.3), e = at.clone().setY(0).add(V(Math.sin(q) * r, 0, Math.cos(q) * r)); f.pane(P.pal, e.clone().setY(rand(.6, 1.3)), q, rand(1.2, 2), .9); f.bolt(e, e.clone().setY(rand(1, 2.4)), P.pal.a, .1, .5, .15); } f.glass(at, P.pal, n * 4, 9); g.audio.glass(Math.min(1.4, .3 + n * .1)); }, O = P.orb || f.rasen(P.pal), home = V(); P.orb = O; let r = .3, want = .5, fly = 0, spin = 0, out = 0, hold = V();
     const heart = () => B.rig.world('chest'), ev = [
-      [0, () => P.an.play(P.clips.waHit)], [.07, () => { g.audio.boom(.6); g.audio.zap(.6); g.shake(.4); f.star(P.palmL(), P.pal.a, 2.6, .16, 3); D.ultHit(.06, .1); }],
+      [0, () => P.an.play(P.clips.waHit)], [.07, () => { g.clarao(mundoDe(P.pal), 1.6, P.palmL()); g.audio.boom(.6); g.audio.zap(.6); g.shake(.4); f.star(P.palmL(), P.pal.a, 2.6, .16, 3); D.ultHit(.06, .1); }],
       ...rows(13, .22, .115, i => { const p = P.palmL().addScaledVector(d, r * .6), a = i * 1.9; want = .42 + i * .022; for (let k = 0; k < 3; k++) { const q = a + k * 2.09, o = s.clone().multiplyScalar(Math.cos(q)).add(V(0, Math.sin(q), 0)); f.sparks(p.clone().addScaledVector(o, r), P.pal.a, 5, 12, { dir: o.applyAxisAngle(d, 1.4), spread: .35, life: .35 }); } f.ring(i % 2 ? '#ffffff' : P.pal.a, p, r, r + 1.5, .24, { up: true, face: d, w: .1 }); B.an.impulse(rand(-90, 90), rand(-60, 60)); if (cold && i % 3 === 0) frost(heart(), 2 + (i / 3 | 0), 1.1); if (i % 2) f.puff(P.pos, '#d9cbbd', 2, .4, 3, .3); g.audio.noise(.16, .2, 1200 + i * 160, 3000 + i * 200, { Q: 2 }); g.shake(.1); D.ultHit(.018); }),
       [1.78, () => { want = .26; g.slow(.45, .32); g.audio.noise(.6, .4, 300, 4200, { Q: 1, a: .4 }); f.speedLines(P.chest(), d, P.pal.a, 20); }],
       [2.12, () => { fly = ride ? 0 : 1; out = 1; want = 1.15; hold.copy(B.pos); P.an.play(P.clips.waHit, { t: .02 }); if (!ride) B.an.play(B.C.clips.blown || B.C.clips.air, { blend: .06 }); f.crack(P.pos, 3, 5, P.pal.a); f.dustRing(P.pos, 4); f.chunks(P.pos, 16, 9); for (let i = 0; i < 4; i++) f.ring(i % 2 ? '#ffffff' : P.pal.a, P.palmL().addScaledVector(d, i * .9), .3, 2.2 + i * .5, .35 + i * .07, { up: true, face: d, w: .16 }); g.audio.boom(.9); g.audio.dodge(1); g.shake(.6); g.impact(.8, P.pal.hot); g.fov(9); D.ultHit(.1, .1); }],

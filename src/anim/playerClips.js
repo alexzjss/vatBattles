@@ -1,4 +1,4 @@
-import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js';
+import { NEUTRAL, clip } from './pose.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
@@ -7,9 +7,23 @@ export const STANCES = {
   sword: st({ h: [0, .83, -.02], hr: [2, -26, 0], s: [6, -4, 0], R: [-.33, 1.33, .13], w: [-.12, .90, -.42], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.08, 1.22, .32], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.18, 0, -.28, -50, 0], LF: [.13, 0, .24, 4, 0] }),
   hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
 };
+// Mikhail's own guard with the long knife: low and wide, the shoulders coiled, the blade thrown back and the free hand reaching for the foe
+const WILD = st({ h: [0, .76, -.04], hr: [8, -36, 0], s: [16, -12, -4], hd: [-8, 14, 0], R: [-.40, 1.30, -.02], w: [-.30, .60, -.74], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.14, 1.10, .50], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.24, 0, -.34, -58, 0], LF: [.16, 0, .34, 6, 0] });
 export const STYLE = { maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
+const worn = {};
+/** how he waits and how he moves: the weapon sets it, the hero makes it his own (heroStyle.js) */
+export const stanceOf = (who, mv) => who === 'mikhail' && mv === 'sword' ? WILD /* his own guard with the long knife */ : HERO_STYLE[who] ? worn[who + mv] ||= HERO_STYLE[who].stance(mv, STANCES[mv]) : STANCES[mv];
+export const styleOf = (who, mv) => ({ ...STYLE[mv], ...HERO_STYLE[who]?.loco });
 const SETS = { katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });
+/** the gesture each hero makes with his weapon when he steps onto the character screen */
+function pickClip(c, S, who) {
+  const up = { two: 0, h: [0, .93, 0], hr: [0, 0, 0], s: [0, 0, 0], hd: [0, 0, 0], R: [-.3, .86, .05], w: [-.2, -.75, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }, to = (t, o, ease) => K(t, { ...up, ...o }, ease);
+  if (who === 'thomas') /* a salute: the blade upright before his face, then cast down */ { const salute = { R: [-.27, 1.27, .32], w: [0, 1, .04], hd: [9, 0, 0] }; return c([to(0), to(.34, salute, 'out'), to(.8, salute), to(.96, { R: [-.48, .95, .3], w: [-.55, -.4, .75], s: [2, -12, 0], hd: [2, -6, 0] }, 'snap'), to(1.2, { R: [-.48, .93, .3], w: [-.55, -.45, .7], s: [2, -12, 0] }), to(1.7)], { blend: .01, trail: [.8, 1.0], rest: true }); }
+  if (who === 'mikhail') /* swung up and laid back over the shoulder */ { const rest = { R: [-.34, 1.36, -.02], w: [.15, .55, -.82], L: [.3, .98, .08], hr: [0, -14, 0], s: [-6, -14, 0], hd: [-6, 14, 0] }; return c([to(0), to(.26, { R: [-.46, 1.15, .35], w: [-.5, .1, .86], s: [4, 10, 0] }), to(.5, { R: [-.3, 1.56, .16], w: [.1, 1, 0] }), to(.74, rest, 'out'), to(1.45, rest), to(1.95)], { blend: .01, trail: [.2, .7], rest: true }); }
+  /* Shinkai: the blade raised before him, then the blood shaken off it */ const shown = { R: [-.06, 1.24, .42], w: [.2, .9, .36], s: [0, 8, 0] }, flicked = { R: [-.52, .92, .2], w: [-.8, -.45, .4], s: [4, -14, 0], hr: [0, -8, 0], hd: [6, 10, 0] };
+  return c([to(0), to(.3, shown, 'out'), to(.56, shown), to(.68, flicked, 'snap'), to(1.15, flicked), to(1.65)], { blend: .01, trail: [.55, .76], rest: true });
+}
 /** Shinkai: Japanese sword. Both hands, small steps with the right foot leading, big cuts that start above and stop level (kenjutsu and iaido). */
 function katana(S) {
   const c = (k, o) => clip(S, k, o), step = (z, x = 0) => ({ RF: [-.11, 0, z, -4, 0], LF: [.13 + x, 0, z - .56, 16, 34] }), T = { two: 1, grip: -.16 };
@@ -65,16 +79,18 @@ function messer(S) {
 /** every clip of a style (mv, his weapon) plus the ones that belong to the hero (who) */
 export function playerClips(mv, who) {
   // the drill is worn, so the arm that carries it keeps it level through everything it does not strike with
-  const S = STANCES[mv], hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
+  const S = stanceOf(who, mv), hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
+  // Thomas slips it with the palm still out, Mikhail leaves low with his arms behind him, Shinkai is simply not there
+  const own = { thomas: [{ L: [.06, 1.24, .60], fL: 0 }, { h: [0, .70, 0] }], mikhail: [{ R: [-.46, 1.04, -.28], L: [.46, 1.04, -.28], fL: 0 }, {}], shinkai: [{ h: [0, .52, 0], hd: [-24, 0, 0] }, {}] }[who] || [{}, {}];
   const dodge = (dx, dz) => c([
     K(0, { two: 0, h: [-dx * .06, .63, -dz * .07], hr: [-dz * 6, 0, dx * 8], s: [16, 0, dx * 4], R: [-.36, .90, .02], w: [-.4, .1, .9], L: [.34, .92, .06], LF: [.19, 0, .14, 8, 0], RF: [-.19, 0, -.15, -28, 0] }), // the legs load away from where he goes
-    K(.06, { h: [dx * .13, .66, dz * .15], hr: [dz * 28, 0, -dx * 26], s: [dz > 0 ? 18 : 2, 0, -dx * 10], R: [-.40, .92, -.10], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.38, .95, -.12], LF: [.14 - dx * .14, .07, .12 - dz * .55, 0, 36], RF: [-.14 - dx * .14, .05, -.1 - dz * .4, 0, 46] }, 'out'),
-    K(.18, { h: [dx * .05, .58, dz * .04] }),
+    K(.06, { h: [dx * .13, .66, dz * .15], hr: [dz * 28, 0, -dx * 26], s: [dz > 0 ? 18 : 2, 0, -dx * 10], R: [-.40, .92, -.10], w: [-.35 - dx * .4, -.12, -.9 * (dz || 1)], L: [.38, .95, -.12], LF: [.14 - dx * .14, .07, .12 - dz * .55, 0, 36], RF: [-.14 - dx * .14, .05, -.1 - dz * .4, 0, 46], ...own[0] }, 'out'),
+    K(.18, { h: [dx * .05, .58, dz * .04], ...own[1] }),
     K(.29, { h: [-dx * .09, .56, -dz * .11], hr: [-dz * 13, 0, dx * 12], s: [12, 0, dx * 6], R: [-.46, .86, .12], L: [.46, .90, .10], LF: [.19 + dx * .24, 0, .12 + dz * .3, 8, 0], RF: [-.19 + dx * .24, 0, -.12 + dz * .3, -32, 0] }, 'out'), // and digs in against it
     K(.44, { ...S })], { blend: .035 });
-  const base = SETS[mv](S);
+  const set = SETS[mv](S), hero = heroStrikes(who, mv, S, set), base = { ...set, ...hero };
   return {
-    ...base, ...artClips(mv, S, base, who), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
+    ...base, ...artClips(mv, S, base, who, hero, set), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
 
     dodgeF: dodge(0, 1), dodgeB: dodge(0, -1), dodgeL: dodge(1, 0), dodgeR: dodge(-1, 0),
     hurt: c([K(0, { two: 0, h: [0, .8, -.12], hr: [-18, 10, 6], s: [-20, 14, 6], hd: [-22, 10, 0], R: [-.5, 1.1, .2], L: [.5, 1.2, .25], w: [-.6, .3, .6], RF: [-.2, 0, -.38, -40, 0] }), K(.16, { hr: [-8, 6, 4], s: [2, 8, 4], h: [0, .74, -.06] }), K(.42, { ...S })], { blend: .03 }),
@@ -91,7 +107,8 @@ export function playerClips(mv, who) {
     rideTrot: c([K(0, { two: 0, h: [0, .86, 0], hr: [6, 0, 0], s: [10, 0, 0], hd: [-6, 0, 0], R: [-.12, 1.06, .40], L: [.12, 1.06, .40], Rp: [-.9, -.5, -.2], Lp: [.9, -.5, -.2], w: [-.3, -.7, -.6], RF: [-.42, .30, .18, -14, -6], LF: [.42, .30, .18, 14, -6] }), K(.18, { h: [0, .92, 0], s: [13, 0, 0] }, 'out'), K(.36, { h: [0, .86, 0], s: [10, 0, 0] })], { loop: true, blend: .2 }),
     rideGallop: c([K(0, { two: 0, h: [0, .90, -.04], hr: [26, 0, 0], s: [22, 0, 0], hd: [-30, 0, 0], R: [-.11, 1.06, .52], L: [.11, 1.06, .52], Rp: [-.9, -.4, -.3], Lp: [.9, -.4, -.3], w: [-.3, -.7, -.6], RF: [-.42, .34, .06, -14, 10], LF: [.42, .34, .06, 14, 10] }), K(.2, { h: [0, .96, -.02], s: [28, 0, 0], R: [-.11, 1.04, .58], L: [.11, 1.04, .58] }), K(.42, { h: [0, .90, -.04], s: [22, 0, 0], R: [-.11, 1.06, .52], L: [.11, 1.06, .52] })], { loop: true, blend: .2 }),
     die: c([K(0, { two: 0, h: [0, .8, -.05], hr: [-10, 0, 0], s: [-14, 0, 0], hd: [-14, 0, 0], R: [-.4, 1, .2], L: [.4, 1, .2], w: [-.4, .4, .8] }), K(.5, { h: [0, .46, -.05], hr: [4, 0, 0], s: [22, 0, 0], hd: [22, 0, 0], R: [-.34, .5, .26], w: [-.4, -.1, .9], L: [.2, .56, .22], RF: [-.16, 0, -.4, -8, 60], LF: [.16, 0, -.34, 8, 60] }), K(1.3, { h: [0, .42, -.05], s: [34, 0, 0], hd: [34, 0, 0] })], { blend: .1 }),
-    intro: c([K(0, { two: 0, h: [0, .93, 0], hr: [0, 0, 0], s: [0, 0, 0], hd: [10, 0, 0], R: [-.3, .86, .05], w: [-.2, -.75, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(1.1, { hd: [0, 0, 0] }), K(1.45, { R: [-.46, 1.4, .1], w: [-.5, .85, .1], s: [-4, -14, 0] }), K(1.62, { R: [-.4, .95, .3], w: [-.5, -.2, .85], s: [6, 6, 0] }, 'snap'), K(2.2, { ...S })], { blend: .01, trail: [1.42, 1.72] }),
-    win: c([K(0, { two: 0 }), K(.6, { h: [0, .93, 0], hr: [0, 0, 0], s: [-2, 0, 0], hd: [4, 0, 0], R: [-.34, .9, .06], w: [-.35, -.72, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(3, {})], { blend: .2 }),
+    intro: c([K(0, { two: 0, h: [0, .93, 0], hr: [0, 0, 0], s: [0, 0, 0], hd: [10, 0, 0], R: [-.3, .86, .05], w: [-.2, -.75, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(1.1, { hd: [0, 0, 0] }), K(1.45, { R: [-.46, 1.4, .1], w: [-.5, .85, .1], s: [-4, -14, 0] }), K(1.62, { R: [-.4, .95, .3], w: [-.5, -.2, .85], s: [6, 6, 0] }, 'snap'), K(2.2, { ...S })], { blend: .01, trail: [1.42, 1.72], rest: true }),
+    pick: pickClip(c, S, who),
+    win: c([K(0, { two: 0 }), K(.6, { h: [0, .93, 0], hr: [0, 0, 0], s: [-2, 0, 0], hd: [4, 0, 0], R: [-.34, .9, .06], w: [-.35, -.72, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(3, {})], { blend: .2, rest: true }),
   };
 }

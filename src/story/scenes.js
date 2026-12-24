@@ -200,13 +200,16 @@ export const CENAS = {
   },
   appelkai: {
     antes: [
-      n('A Akademia está em obras e o mundo está sob a Lei Marcial de Sirius.'),
-      n('Em Appel-Kai, a cidade se enfeita para um desfile. Há um plano para matar quem desfila.'),
-      n('O atirador não age por vontade própria: tem os olhos negros de quem é controlado.'),
+      n('A Akademia está em obras, e o governo de Sirius decretou a Lei Marcial.'),
+      n('Em Appel-Kai, a cidade se enfeita para um desfile. O aviso diz que vão atentar contra o Duque.'),
+      f('duque', 'Tenho que passar na frente de toda essa gente?'),
+      n('Quem vai atirar não age por vontade própria: tem os olhos negros de quem é controlado.'),
       f('shinkai', 'Olho nos telhados. Um tiro basta.'),
     ],
     depois: [
-      n('Alguém moveu aquela mão, e não foi o dono dela.'),
+      n('No dia seguinte, os jornais de Appel-Kai só falam de uma coisa.'),
+      { quem: 'Jornal de Appel-Kai', texto: 'DUQUE ESCAPA DE ATENTADO E DESAPARECE. O menino sobreviveu ao tiro no desfile. Depois da luta na torre, ninguém mais o viu.' },
+      f('mikhail', 'A gente segurou aquele tiro. Então para onde ele foi?'),
       n('Dante e o padre Matias recrutam o trio para caçar na América.'),
       n('O lobo Fubuki fica para trás. O navio de Jack Ward segue para Nova York.'),
     ],
@@ -266,13 +269,14 @@ export const CENAS = {
   snow: {
     antes: [
       n('De Wisconsin a Minnesota, há geada fora de época e torres congeladas.'),
-      n('Numa cabana abandonada, um totem de ossos. Cavaleiros do Shogun rondam a região.'),
+      n('Numa cabana velha mora um lenhador. Na porta há um totem de ossos, e cavaleiros do Shogun rondam a região.'),
       n('O que caça aqui é um Wendigo Primordial, mais velho e mais duro que o de Nova York.'),
       f('thomas', 'O selo do frio antes. Depois, o peito.'),
     ],
     depois: [
       n('Caçado: o clima volta ao normal.'),
-      f('shinkai', 'Se eu nunca mais vir neve em pleno verão, já está ótimo.'),
+      n('O velho da cabana não foi salvo a tempo.'),
+      f('mikhail', 'O inverno acabou tarde demais para ele.'),
       n('Próxima parada: Dakota do Norte.'),
     ],
   },

@@ -90,7 +90,7 @@ export class Land extends Field {
   /** the hours go by at the fire */
   wait(t) { this.A.time = this.S.time = t; this.A.sky_ = this.sky = 'fair'; this.skyT = rand(90, 170); this.done_.clear(); this.pack.clear(); save(); }
   wipe() {
-    const g = this.g, S = this.S, P = g.player, A = this.A; if (this.wiped) return; this.wiped = 1; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.audio.sting('lose'); this.card('Os três caíram', 'As almas ficam onde eles caíram'); if (S.souls > 0) { const z = A.zone.id, q = z === 'land' ? (A.tr.safe || P.pos) : z === 'hollow' ? SPOTS.fire.clone().add(V(0, 0, 6)) : z === 'prairie' ? SPOTS.barn : z === 'infinity' ? SPOTS.stone.clone().add(V(0, 0, 8)) : SPOTS.hatch.clone().add(V(0, 0, 2)); S.drop = { n: S.souls, x: q.x, z: q.z }; S.souls = 0; } save();
+    const g = this.g, S = this.S, P = g.player, A = this.A; if (this.wiped) return; this.wiped = 1; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.audio.sting('lose'); g.hud.fate(false); g.hud.hint('As almas ficam onde eles caíram'); if (S.souls > 0) { const z = A.zone.id, q = z === 'land' ? (A.tr.safe || P.pos) : z === 'hollow' ? SPOTS.fire.clone().add(V(0, 0, 6)) : z === 'prairie' ? SPOTS.barn : z === 'infinity' ? SPOTS.stone.clone().add(V(0, 0, 8)) : SPOTS.hatch.clone().add(V(0, 0, 2)); S.drop = { n: S.souls, x: q.x, z: q.z }; S.souls = 0; } save();
     this.later(2.2, () => g.hud.dark(true)); this.later(3.1, () => { const C = SPOTS.camps[S.camp]; this.wiped = 0; this.done_.clear(); delete this.F_.breath; delete this.F_.breath2; this.heal(); this.place('land', C.at, C.yaw); this.heal(); g.cine = false; g.hud.dark(false); g.input.flush(); this.music(); save(); });
   }
   // ---- Snape Farm ----

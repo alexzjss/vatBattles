@@ -34,12 +34,12 @@ export const Kit = {
   kitKeys(I, S) {
     if (this.st === 'aim') return this.aimKeys(I); if (this.st === 'beam') return this.rayKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
-      const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Espaço vazio', '#d9cfc4', 1); g.audio.ui(2); return false; }
+      const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.lack('#slots'); g.audio.ui(2); return false; }
       if (this.recast(id)) { I.consume('slot' + i); return true; }
-      const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
+      const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.lack(`[data-s="${id}"]`); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Recarregando' : this.gun === 'picareta' ? 'Recupere a picareta' : 'Ainda não', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 

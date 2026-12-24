@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, skull, rolled } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js'; import { lay } from '../kit/hair.js';
 // Sirius: the golden son of the castle, the hero nobody dares to look in the eye. A heavy, dark reading of the part: a suit of night-blue scaled like armour over a huge chest, an eight-point star
@@ -41,6 +42,8 @@ export const sirius = fallen => {
   const face = { skin, blush: '#c08670', lash: '#100a0e', brow: fallen ? '#15121a' : '#4a3414', eye: fallen ? { col: '#4a586e', dark: '#141a28', light: '#98a6bc', line: '#06090f' } : { col: '#5b86b8', dark: '#15284a', light: '#b8d4f0', line: '#060c18' }, iris: .66, hatch: 1, bags: 1 };
   // the tear: black as ink, from the corner of the eye down to the jaw
   if (fallen) face.marks = g => { g.globalAlpha = 1; g.fillStyle = '#08060c'; g.beginPath(); g.moveTo(668, 516); g.quadraticCurveTo(690, 520, 688, 556); g.quadraticCurveTo(680, 640, 692, 720); g.quadraticCurveTo(702, 748, 682, 756); g.quadraticCurveTo(660, 752, 668, 722); g.quadraticCurveTo(674, 640, 664, 556); g.closePath(); g.fill(); };
+  // the golden son: bronze-banded vambraces and knee plates
+  { const D = dress(b, A); D.bracer('#14182e', '#8a6a34', { from: .46, to: .93, off: .018, at: [.08, .5, .92] }); D.knee('#1c2444', '#a8803c', { r: .050, fwd: .020 }); }
   return { id: fallen ? 'siriusfree' : 'sirius', A, b, scale: 1.08, lift: .07, sho: sx + .012, weapon: null, face, cloth: [cape] };
 };
 export default () => sirius(0);

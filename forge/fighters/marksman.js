@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, lerp, DEG, smooth, T, avatar, ADULT, min, max, abs, skull, hairFit, cap, HC } from '../kit/tailor.js';
 import { hunter, blacks } from '../kit/hunter.js';
 // The Marksman of Appel-Kai: a long closed coat in slate, a shoulder cape, a soft cap pulled low, a scarf of rust. Somebody else looks out of his eyes: they are black from lid to lid.
@@ -11,5 +12,7 @@ export default () => {
     cap(b, hair, 1.730);
     const g = new THREE.SphereGeometry(1, 34, 14, 0, 6.2832, 0, 1.55); g.scale(.160, .080, .176); b.geo(g, 'head', cloth, 5, T(0, 1.742, -.006, .10)); const v = new THREE.CylinderGeometry(1, 1, .08, 26, 1, false, -1.05, 2.1); v.scale(.134, .12, .104); b.geo(v, 'head', '#15151b', 5, T(0, 1.730, .094, .30));
   });
+  // cartridges on a bandolier over the long coat, a case at the back
+  { const D = dress(b, A); D.strap('#4a3022', { dir: 1, y: 1.18, off: .046, buckle: '#8d8a86' }); for (let i = -3; i <= 3; i++) { const x = i * .03, y = 1.18 + x * 1.12; b.geo(new THREE.CylinderGeometry(.008, .008, .040, 8), 'mid', '#c9a24a', 4, T(x, y, D.surf(x, y) + .062, 0, 0, -.84)); } D.pouch('#3a2c26', '#241a16', { x: -.17, off: .085 }); }
   return { id: 'marksman', A, b, scale: 1.05, lift: .07, sho: sx + .01, weapon: 'baton', face: { skin, blush: '#b89490', lash: '#0c0a10', brow: hair, sclera: '#0a090d', scleraShade: '#050406', eye: { col: '#141019', dark: '#050406', light: '#3a2430' }, iris: .9, inkCol: '#1a1620' }, cloth: coat.cloth, folds: coat.folds };
 };

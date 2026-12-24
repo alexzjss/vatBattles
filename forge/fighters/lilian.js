@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, hairFit, skull, armF, skinPart, bladeGeo, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { shell, curtain, strandlock, lay } from '../kit/hair.js';
 import { squadUniform, surf, flat } from '../kit/prologo.js';
@@ -28,5 +29,7 @@ export default () => {
     for (const s of [-1, 1]) { b.geo(flat([[.004, .004], [.040, .040], [.062, .026], [.040, .000], [.008, -.004]].map(([x, y]) => [x * s, y])), 'head', '#7fd8ff', 5, T(0, 1.755, -.138, .25)); b.geo(flat([[.006, -.006], [.036, -.012], [.030, -.038], [.010, -.026]].map(([x, y]) => [x * s, y])), 'head', '#c47cff', 5, T(0, 1.755, -.138, .25)); }
   });
   const mantle = { name: 'mantle', cols: 9, rows: 11, colorOut: '#cfc4e6', colorIn: white, trim: lilac, trimHem: 1, th: .006, grav: 8, drag: .980, wind: .9, stiff: 1.0, body: 1.12, bone: 'chest', pleat: 6, amp: .018, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(.235, .38, v); return V(q * w, 1.215 - .025 * q * q - .82 * v, -.150 + .105 * q * q * (1 - v * .4) - .10 * v); } };
+  // Butterflies: a butterfly clasp, a rainbow cord round the waist
+  { const D = dress(b, A); D.badge('#9a4ad8', '#eeeae0', { x: -.07, y: 1.33, r: .020, off: .036 }); ['#e8344a', '#f2d434', '#2fb4e8'].forEach((c, i) => D.belt(c, { y: .995 - i * .012, h: .008, off: .056 })); D.bracer('#2a1c3a', '#9a4ad8', { from: .62, to: .94, at: [.9] }); }
   return { id: 'lilian', A, b, scale: .92, lift: .02, sho: sx + .01, weapon: 'agulha', face: { skin, blush: '#e79a98', lash: '#23113a', brow: '#3a1c5e', eye: { col: '#9a5ae0', dark: '#351464', light: '#e6c4ff' }, iris: 1.05, sheet: 1, mouthW: 40 }, cloth: [mantle] };
 };

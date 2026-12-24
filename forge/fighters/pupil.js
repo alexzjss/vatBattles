@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart, rolled } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // A pupil of Akademia, taken: blazer with the school's star, loosened tie, one sleeve torn at the forearm, ash skin with black veins climbing from the collar and eyes that are not theirs.
@@ -16,5 +17,7 @@ export default () => {
   b.mesh(trousers(A, { top: .985, bot: .085, k: prof([.08, .026], [.2, .022], [.5, .020], [.8, .018], [1.0, .010]) }), { color: legs, th: .005, sim: { grow: (x, y) => .008 + .03 * near(y, .14, .08), pin: (x, y) => max(smooth(.90, .95, y), .14), soft: (x, y) => .25 * smooth(.45, .15, y), drop: .2 } });
   b.mesh(waist(A, .945, .988, .030), { color: boot, th: .012, mat: 5 }); boots(b, A, { color: boot, sole: '#09070b', top: .14, off: .010, low: 1 });
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.740); lay(b, hair, '#35263c', [[64, 13, 62, .040, .34, .014], [88, 15, 66, .042, .36, .010], [112, 14, 60, .040, .34, .004], [136, 10, 54, .038, .32, -.004], [40, 8, 46, .036, .30, .020]], { seed: 13, k: 1.09, brow: .50, side: -.5 }); });
+  // Akademia: the school tie pin, the house armband, a satchel strap torn loose
+  { const D = dress(b, A); D.armband('#8a1a24', { side: 'L', at: .5, trim: '#c9a24a' }); D.strap('#4a3022', { dir: -1, off: .036, buckle: '#c9a24a' }); D.belt('#17151c', { y: .975, off: .040, metal: '#c9a24a' }); }
   return { id: 'pupil', A, b, scale: .99, lift: .03, sho: sx + .01, weapon: 'baton', lod: 26000, face: { skin, blush: '#8a6a86', lash: '#150e1a', brow: hair, sclera: '#d9c8dc', scleraShade: '#7a5a86', eye: { col: '#c04cff', dark: '#3a0a5a', light: '#f0c8ff' }, iris: .78, mouth: 'smirk', bags: 1, marks: veins }, cloth: [] };
 };

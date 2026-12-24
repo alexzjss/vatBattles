@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, boots, hairFit, trousers, near, rolled, bladeGeo, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { surf, boneAt, bolt, noFace } from '../kit/prologo.js';
 // The Yaksha of Flames (Kaizer, the first Yaksha; not Kaiser Salazar, fighters/kaiser): black plate cracked with red light, a horned closed helm, a ragged black mantle, a great sword and a second glowing blade.
@@ -53,5 +54,7 @@ export default () => {
   });
   noFace(A);
   const cape = { name: 'cape', cols: 9, rows: 13, colorOut: '#42100a', colorIn: '#19161c', trim: '#d8280e', trimHem: 1, th: .008, grav: 8, drag: .982, wind: 1.3, stiff: 1.0, body: 1.3, bone: 'chest', pleat: 6, amp: .030, rest: (u, v) => { const q = (u - .5) * 2, w = lerp(sx + .06, .50, Math.pow(v, .8)); return V(q * w, 1.47 - .040 * q * q * (1 - v) - 1.30 * v + .18 * v * v * ((u * 5 % 1) > .5 ? 1 : 0), -.215 + .060 * q * q * (1 - v) - .16 * v); } };
+  // flames: rags burnt at the hip
+  { const D = dress(b, A); D.hang('ragF', -.13, { z: .17, len: .42, w: .085, color: '#2a1410', inner: '#8a2410', y: .98 }); D.hang('ragG', .13, { z: .17, len: .36, w: .08, color: '#2a1410', inner: '#8a2410', y: .98 }); }
   return { id: 'yaksha', A, b, scale: 1.12, lift: .05, sho: sx + .01, weapon: 'emberblade', face: { skin: '#0a0608', lash: '#040303', brow: '#040303', eye: { col: '#0a0608', dark: '#040303', light: '#0a0608' }, iris: .4 }, cloth: [cape] };
 };

@@ -51,25 +51,25 @@ export class Tyranny {
     this.once('go', 7.2, () => { this.staged = false; g.cine = false; g.hud.cine(false); g.hud.talk(); B.set('idle'); B.an.stop(.3); B.wait = .8; g.audio.music(1); g.hud.phaseCard(...B.C.phases[0]); g.input.flush(); });
   }
   /** salt between her and the blood: it holds, and some of it is gone */
-  ward(P) { const g = this.g; if (this.salt <= 0 || Math.hypot(P.pos.x, P.pos.z) > SALT_R) return false; this.salt--; const p = P.pos.clone(); g.fx.ring(SALT, p.clone().setY(.9), .3, 1.7, .35, { up: true, face: P.toBoss(), w: .12 }); g.fx.ring(SALT, V(), SALT_R, SALT_R, .45, { w: .06, pow: 2.4 }); for (let i = 0; i < 3; i++) grains(g, p.clone().add(V(rand(-.8, .8), 0, rand(-.8, .8))), 10, 4); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.call(this.salt ? 'O sal aguenta' : 'A linha se rompeu', SALT, 1); if (!this.salt) this.breakSalt(); return true; }
+  ward(P) { const g = this.g; if (this.salt <= 0 || Math.hypot(P.pos.x, P.pos.z) > SALT_R) return false; this.salt--; const p = P.pos.clone(); g.fx.ring(SALT, p.clone().setY(.9), .3, 1.7, .35, { up: true, face: P.toBoss(), w: .12 }); g.fx.ring(SALT, V(), SALT_R, SALT_R, .45, { w: .06, pow: 2.4 }); for (let i = 0; i < 3; i++) grains(g, p.clone().add(V(rand(-.8, .8), 0, rand(-.8, .8))), 10, 4); g.audio.noise(.3, .3, 6800, 3400, { Q: 1.2, wet: .4 }); g.audio.tone(1240, 1180, .5, .12, 'triangle', { wet: .6 }); g.hud.hint(this.salt ? 'O sal aguenta' : 'A linha se rompeu', SALT, 1); if (!this.salt) this.breakSalt(); return true; }
   breakSalt() { const g = this.g; this.salt = 0; this.A.salt(false); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; grains(g, V(Math.sin(a) * SALT_R, 0, Math.cos(a) * SALT_R), 8, 5); } g.audio.noise(.5, .4, 5000, 900, { Q: .8 }); }
   /** what is refused while the gifts are his */
   seal() { return this.sealed && !this.g.over ? 'Agora está com ele. Acenda as velas' : ''; }
-  fizzle() { const g = this.g, P = g.player; if (this.pulse > 0) return; this.pulse = .6; g.fx.ring(BLOOD.a, P.chest(), 1.5, .1, .35, { up: true, face: P.toBoss(), w: .18 }); g.audio.guard(); g.audio.tone(180, 60, .5, .22, 'sawtooth', { wet: .4 }); g.audio.ui(2); g.hud.call('Seus dons são dele. Acenda as cinco velas', '#ff9a9a', 1); }
+  fizzle() { const g = this.g, P = g.player; if (this.pulse > 0) return; this.pulse = .6; g.fx.ring(BLOOD.a, P.chest(), 1.5, .1, .35, { up: true, face: P.toBoss(), w: .18 }); g.audio.guard(); g.audio.tone(180, 60, .5, .22, 'sawtooth', { wet: .4 }); g.audio.ui(2); g.hud.hint('Seus dons são dele. Acenda as cinco velas', '#ff9a9a', 1); }
   call() { if (!this.sealed) return false; this.fizzle(); return true; }
   /** the gifts leave the hero: threads of them run into his glove */
   take(quiet) {
     const g = this.g, P = g.player, B = this.B; this.taken = this.sealed = true; this.idle = false; this.breakSalt(); this.A.torn(true); this.A.candles.forEach((_, i) => this.A.candle(i, false)); this.tell();
     P.awake = P.awake > 0 ? .01 : P.awake; P.wind = P.wind > 0 ? .01 : 0; if (P.buff) for (const k in P.buff) if (P.buff[k] > 0) P.buff[k] = .01; P.stored = 0; P.energy = 0;
     if (quiet) return; this.thief = { t: 0, ray: g.fx.ray({ ...P.pal }) }; g.hud.talk('Azazel', 'Meus filhos são imunes aos seus selos. Os seus? Os seus eu vou simplesmente tomar.'); g.audio.bell(); g.audio.splash(1.2); g.shake(.8); g.impact(.8, BLOOD.hot, P.chest()); g.fx.chunks(V(0, 6.5, 0), 60, 14, '#4e342e'); g.fx.chunks(V(2, 6.5, -2), 30, 10, '#6d687c'); g.audio.boom(1.4);
-    g.addHaz({ friendly: 1, step: dt => { const L = this.thief; if (!L) return false; L.t += dt; if (L.t > 2.6 || g.over || g.player !== P) { L.ray.end(); this.thief = null; g.hud.talk(); g.hud.call('Acenda as cinco velas', SALT); return false; } L.ray.set(P.chest(), B.rig.world('haR'), .05 + .02 * Math.sin(L.t * 30), .9 * (1 - L.t / 2.8)); if (Math.random() < dt * 40) g.fx.add.emit({ p: P.chest(), v: B.rig.world('haR').sub(P.chest()).multiplyScalar(1.6), life: .55, s: .08, c: P.pal.a, pow: 2.4 }); return true; }, end: () => { this.thief?.ray.end(); this.thief = null; g.hud.talk(); } });
+    g.addHaz({ friendly: 1, step: dt => { const L = this.thief; if (!L) return false; L.t += dt; if (L.t > 2.6 || g.over || g.player !== P) { L.ray.end(); this.thief = null; g.hud.talk(); g.hud.hint('Acenda as cinco velas', SALT); return false; } L.ray.set(P.chest(), B.rig.world('haR'), .05 + .02 * Math.sin(L.t * 30), .9 * (1 - L.t / 2.8)); if (Math.random() < dt * 40) g.fx.add.emit({ p: P.chest(), v: B.rig.world('haR').sub(P.chest()).multiplyScalar(1.6), life: .55, s: .08, c: P.pal.a, pow: 2.4 }); return true; }, end: () => { this.thief?.ray.end(); this.thief = null; g.hud.talk(); } });
   }
   tell() { const n = this.lit; this.k = n / 5; this.text = `${n} de 5`; this.state = n ? 'held' : 'close'; }
   near(P) { if (!this.sealed) return -1; let k = -1, d = 1.9; CANDLES.forEach((p, i) => { if (this.A.candles[i].on) return; const q = Math.hypot(p.x - P.pos.x, p.z - P.pos.z); if (q < d) { d = q; k = i; } }); return k; }
   /** the grab button at a candle that is out */
   grab(P) {
     const i = this.near(P); if (i < 0 || this.staged) return false; const g = this.g, p = CANDLES[i].clone(); this.A.candle(i, true); this.tell(); g.fx.ring('#ffd890', p.clone().setY(.1), .2, 2.6, .5, { w: .14 }); g.fx.sparks(p.clone().setY(1.5), '#ffd890', 24, 6, { dir: V(0, 1, 0), life: .7 }); lights.flash(p.clone().setY(1.5), '#ffb04a', 12, .7, 1.6); const n = this.lit; g.audio.tone(440 * 2 ** ([0, 2, 4, 7, 9][n - 1] / 12), 440 * 2 ** ([0, 2, 4, 7, 9][n - 1] / 12), 1.0, .14, 'sine', { a: .01, wet: .8 }); g.audio.noise(.3, .2, 800, 2600, { Q: 1, a: .1 });
-    if (n === 5) this.restore(); else g.hud.call(`${n} de 5`, '#ffd890', 1); return true;
+    if (n === 5) this.restore(); else g.hud.hint(`${n} de 5`, '#ffd890', 1); return true;
   }
   /** the star closes: everything comes back, and it takes his legs from under him */
   restore(quiet) {
@@ -80,7 +80,7 @@ export class Tyranny {
     const g = this.g, B = this.B, P = g.player; this.pulse = Math.max(0, (this.pulse || 0) - dt); if (g.over) return; if (this.staged) return this.enter(dt);
     if (B.phase >= 1 && !this.taken) this.take(); this.prompt = !g.cine && this.near(P) >= 0 ? 'grab|Acender a vela' : null;
     // while the line holds he stays outside it
-    if (this.salt > 0 && B.st !== 'scene' && B.alt < .5) { const r = Math.hypot(B.pos.x, B.pos.z), l = SALT_R + .55; if (r < l) { if (r < .1) B.pos.set(0, 0, -l); else { B.pos.x *= l / r; B.pos.z *= l / r; } if (!this.done.line) { this.done.line = 1; g.hud.call('Ele não atravessa o sal. O sangue só pode tentar', SALT, 1); } } }
+    if (this.salt > 0 && B.st !== 'scene' && B.alt < .5) { const r = Math.hypot(B.pos.x, B.pos.z), l = SALT_R + .55; if (r < l) { if (r < .1) B.pos.set(0, 0, -l); else { B.pos.x *= l / r; B.pos.z *= l / r; } if (!this.done.line) { this.done.line = 1; g.hud.hint('Ele não atravessa o sal. O sangue só pode tentar', SALT, 1); } } }
   }
   hit() { }
   /** skipTo: the fight is taken up again in phase n */

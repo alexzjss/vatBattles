@@ -46,7 +46,7 @@ export class MineHunt extends Hunt {
     this.spot({ at: NEST.clone().add(V(0, 0, 2.6)), r: 2.6, h: 2.6, label: 'Pôr o ovo no ninho', when: () => this.carry, go: () => this.home() });
     if (again) this.eggSpot.at.copy(this.eggPos);
   }
-  take() { const g = this.g; this.carry = true; this.hpWas = g.player.hp; this.text = 'Carregue-o até o ninho'; g.audio.tone(520, 700, .3, .2, 'sine', { wet: .5 }); g.hud.call('Apare e esquive. Não leve golpe', GOLD, 1); }
+  take() { const g = this.g; this.carry = true; this.hpWas = g.player.hp; this.text = 'Carregue-o até o ninho'; g.audio.tone(520, 700, .3, .2, 'sine', { wet: .5 }); g.hud.hint('Apare e esquive. Não leve golpe', GOLD, 1); }
   drop() { const g = this.g, P = g.player; this.carry = false; this.text = 'Pegue-o de novo'; this.eggPos.copy(P.pos).addScaledVector(yawDir(P.yaw), .8).setY(.42); this.eggSpot.at.set(this.eggPos.x, 0, this.eggPos.z); g.hud.call('O ovo cai', '#ff8a90', 1); g.audio.tone(300, 120, .4, .3, 'triangle'); g.fx.sparks(this.eggPos, GOLD, 14, 4); }
   home() {
     const g = this.g, B = this.B; this.carry = false; this.mode = 'home'; this.k = 1; this.text = 'Em casa'; this.eggPos.copy(NEST).setY(.95); this.spots = []; this.boss_ = 0; B.clearHaz(); g.clearHazards(); B.atk = null; B.inv = true; B.dead = true; B.set('yield', 'yield'); this.bow = 1; g.arena.calm(true); g.audio.music(-1); g.audio.bell(); g.impact(.7, '#fff0c0', this.eggPos); g.fx.burst(this.eggPos.clone().setY(1.6), { a: '#fff0a0', b: '#c98a18', hot: '#ffffff', style: 2 }, 1.6); g.hud.phaseCard('A tempestade se desfaz', 'O ovo voltou para casa'); close('mine', true);
@@ -55,7 +55,7 @@ export class MineHunt extends Hunt {
   /** beaten to the ground, it only gets up again */
   won() { const g = this.g, B = this.B; if (this.mode !== 'egg') return; B.dead = false; B.inv = false; B.execReady = false; B.hp = B.hpGhost = B.maxHp * .5; B.posture = 0; B.set('broken', 'broken'); g.audio.music(1); this.stunned = 1; if (!this.told) { this.told = 1; this.say('', 'Ele não morre nem para. Só quer o ovo de volta.', 3.2); } }
   seal(id) { return id === 'rifle' ? 'Balas não fazem nada nele' : ''; }
-  fizzle() { const g = this.g; g.hud.call('Balas não fazem nada nele', '#d9cfc4', 1); g.audio.ui(2); }
+  fizzle() { const g = this.g; g.hud.hint('Balas não fazem nada nele', '#d9cfc4', 1); g.audio.ui(2); }
   use(I) {
     if (this.sleep > 0) { if (I) I.press = {}; return !!I; }
     if (super.use(I)) return true; if (this.carry && I) { for (const a of ['light', 'heavy', 'skill', 'slot0', 'slot1', 'slot2', 'ult', 'grab', 'aim', 'assist0', 'assist1']) if (I.buffered(a)) I.consume(a); } return false;
