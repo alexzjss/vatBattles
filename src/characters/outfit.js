@@ -1,6 +1,7 @@
 // What a hero wears besides the clothes his model came with. fighters/<id>/gear/<name>.glb (made by forge/gear/) holds a whole body
 // for the same 56 joints; the hair is taken from the model, and the face, weapon and sheath stay as they are. See docs/EQUIPMENT.md.
 import * as THREE from 'three';
+import { shapeTrunk } from './trunk.js';
 
 /** the attributes every body shares; soft cloth (aSoftI, aSoftW) belongs to the original clothes only */
 const ATTR = ['position', 'normal', 'aSN', 'aColor', 'aMat', 'aFold', 'aArm', 'skinWeight', 'skinIndex'];
@@ -25,7 +26,7 @@ export function loadOutfit(D, name, loader, unpack) {
     const meshes = []; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
     // under a hat the hair above its brim is left out: hat = [height at z 0, how much it rises per metre forward]
     const hat = gltf.scene.userData.hat, under = hat ? (g, i) => hair(g, i) && g.attributes.position.getY(i) <= hat[0] + hat[1] * g.attributes.position.getZ(i) + .006 : hair;
-    return { geo: join([{ geo: D.parts.body.geo, keep: under }, ...meshes.map(o => ({ geo: unpack(o).geo }))]) };
+    return { geo: join([{ geo: D.parts.body.geo, keep: under }, ...meshes.map(o => ({ geo: shapeTrunk(D.id, unpack(o).geo, D.x.lift || 0) }))]) };
   }).catch(e => { cache.delete(key); throw e; }));
   return cache.get(key);
 }

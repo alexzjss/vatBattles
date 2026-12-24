@@ -11,3 +11,32 @@ export const MOODS = {
 /** arena id -> mood */
 const OF = { courtyard: 'sombrio' };
 export const moodOf = id => MOODS[OF[id] || 'padrao'];
+// Ato I, 1.2 e 1.3 (world/norte-sol/): hora e clima de cada cenário
+Object.assign(MOODS, {
+  /** fim de tarde encoberto nas ruas da cidade-fortaleza */
+  tardeNorte: { sat: .74, expo: .86, tint: [1.02, .98, .97], bloom: .5, gloss: .7, rim: .9, line: 1.05, glow: 1, dust: '#8a7c6e' },
+  /** noite de porão, só velas */
+  velas: { sat: .80, expo: .98, tint: [1.05, .97, .90], bloom: .55, gloss: .6, rim: .95, line: 1.05, glow: 1 },
+  /** galpão fechado sob lâmpadas */
+  galpao: { sat: .72, expo: .84, tint: [1.0, .98, .97], bloom: .45, gloss: .6, rim: .95, line: 1.1, glow: 1 },
+  /** dia frio de montanha: claro, mas contido para a neve não estourar */
+  diaDeNeve: { sat: .72, expo: .80, tint: [.95, .98, 1.05], bloom: .35, gloss: .6, rim: .85, line: 1.15, glow: 1, dust: '#e4ecf6' },
+  /** salão de pedra com luz branca de inverno */
+  salaoFrio: { sat: .72, expo: .84, tint: [.97, .99, 1.04], bloom: .45, gloss: .7, rim: .95, line: 1.05, glow: 1 },
+  /** a câmara verde e dourada, luz do alto */
+  jade: { sat: .78, expo: .82, tint: [1.0, 1.0, .95], bloom: .45, gloss: .8, rim: .95, line: 1.05, glow: 1 },
+  /** nevasca: quase sem cor */
+  nevasca: { sat: .55, expo: .76, tint: [.94, .97, 1.06], bloom: .3, gloss: .4, rim: .8, line: 1.25, glow: .95, dust: '#e4ecf6' },
+});
+Object.assign(OF, { cidadeNorte: 'tardeNorte', barVelas: 'velas', academia: 'galpao', temploAr: 'diaDeNeve', temploTrono: 'salaoFrio', camaraJade: 'jade', campoNeve: 'nevasca' });
+// Ato I, 1.4 e 1.5 (world/ato1b): a hora e o clima de cada cenário
+const P = MOODS.padrao;
+Object.assign(MOODS, {
+  alvorada: { ...P, sat: .74, expo: .84, tint: [.99, .99, 1.02], bloom: .40, gloss: .5 },
+  ocaso: { ...P, sat: .74, expo: .90, tint: [1.02, .97, .99], bloom: .40, gloss: .45 },
+  luar: { ...P, sat: .62, expo: .84, tint: [.93, .97, 1.06], bloom: .42, gloss: .4, line: 1.15, dust: '#5e5c5e' },
+  brasa: { ...P, sat: .80, expo: .94, tint: [1.03, .98, .95], bloom: .45 },
+  nevada: { ...P, sat: .62, expo: .80, tint: [.95, .98, 1.05], bloom: .30, gloss: .4, dust: '#b4bccc' },
+  alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
+});
+Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });

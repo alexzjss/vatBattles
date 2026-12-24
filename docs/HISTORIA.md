@@ -58,6 +58,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - Ato I (1.2 a 1.5): Rei Yamanaka é mulher, sem máscara (Rainha Yamanaka); Kamui é o de casaco azul e branco e Kei o de capuz; a filha da Yae é outra pessoa que não a Alice Maquiavel e se chama Ayame; o chefe do 1.5 é o Mikhail possuído, sem matar.
 
+- Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
+
 ## Arquivos
 
 | Arquivo | O que é |
