@@ -41,6 +41,8 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Tempo de compilação.** No Windows, o compilador copia cada função em todo lugar onde ela é chamada, e um shader grande leva segundos na abertura. Por isso o ruído do `cel.js` lê uma textura (`CEL_NOISE`, `uNoise`) em vez de fazer a conta, `muscle()` e `anatomy()` são chamadas uma vez só e os traços vêm de uma tabela (`ANA`, `ANW`). Antes de repetir uma chamada ou criar uma variante de shader, meça num PC com Windows.
 
+O título não mostra lutadores, então os shaders deles ficam fora do `warm()` e são compilados na primeira vez em que aparecem, com um aviso na tela (`introduce()` em `game.js`).
+
 **Cor final.** `tone()` em `post.js` comprime só o canal mais forte, para a cor não desbotar como em filme.
 
 **Impacto.** `post.fx` controla borrão radial, linhas de velocidade, aberração cromática e o quadro de impacto em alto contraste. O quadro de impacto respeita a opção "Impact flashes".
