@@ -1,8 +1,8 @@
 // A cozinha de Caim: velha, apertada, com o fogão antigo branco, as facas no bloco, madeira escura, cadeiras e a mesa marcada com um X. Para luta.
-// Fases: 0 a cozinha; 1 o gás (gas()); 2 a casa explode (explode()) e sobra o chão aberto para a cúpula. A parede do lado da câmera some.
+// Fases: 0 a cozinha; 1 o gás (gas()); 2 a casa explode (explode()) e sobra o chão aberto, com a floresta de cogumelos em volta. A parede do lado da câmera some.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { box, bit, cyl, ball, cone, bar, turn, pools } from '../kit.js'; import { tongues } from '../parlor.js'; import { prep, lights, G, NOISE } from '../../render/cel.js'; import { V, rng, damp, clamp, TAU } from '../../core/math.js';
-import { Stage, LOOK, seaSky, darkSky, motes, floor } from './stage.js';
+import { Stage, LOOK, seaSky, darkSky, motes, floor } from './stage.js'; import { shroom, tree } from './floresta.js';
 
 /** meia largura da cozinha e altura */
 export const HALF = 6.6, TALL = 3.8;
@@ -61,6 +61,8 @@ export class CaimKitchen extends Stage {
     this.fire = tongues(spots); this.fire.frustumCulled = false; scene.add(this.fire); this.embers_ = motes(scene, { n: 260, box: [20, 10, 20], color: '#ffae4a', size: .06, vel: [.2, 1.3, 0], alpha: 0 });
     this.night = darkSky(scene, '#0a0709'); this.open_ = seaSky(scene, { top: [.20, .40, .58], deep: [.03, .045, .11] }); this.night.renderOrder = -9;
     { const g = []; for (let i = 0; i < 150; i++) { const a = R() * TAU, d = 7.5 + R() * 9; g.push(box(.1 + R() * .3, .06 + R() * .14, .4 + R() * 1.6, Math.sin(a) * d, R() * .25, Math.cos(a) * d, [WOOD, WOOD2, WALL[0], '#3a2a24'][R() * 4 | 0], 2, R() * 6, R() - .5, R() - .5)); } this.rubble = add(g); }
+    // em volta da casa, a floresta de cogumelos: só aparece quando as paredes se vão
+    { const g = [], far = []; for (let i = 0; i < 70; i++) { const a = R() * TAU, d = 16 + R() * 14, h = .8 + R() * R() * 4; g.push(...shroom(Math.sin(a) * d, Math.cos(a) * d, h, .4 + h * .34, R)); } for (let i = 0; i < 90; i++) { const a = R() * TAU, d = 20 + R() * 28; far.push(...tree(Math.sin(a) * d, Math.cos(a) * d, R)); } this.woods = [add(g, false), add(far, false)]; }
     this.boom = 0; this.movers = [dt => this.live_(dt)]; this.live_(0);
   }
   live_(dt) {
@@ -72,7 +74,7 @@ export class CaimKitchen extends Stage {
     }
     this.roof.visible = b ? b < 1 : !(e && e.y > TALL - .15); this.roof.position.y = b * b * 30; this.lamp.visible = !gone; this.pool.visible = !gone;
     for (const m of this.loose) { const u = m.userData; m.position.set(u.x + u.v.x * b * 2.6, Math.sin(b * Math.PI) * 1.6, u.z + u.v.z * b * 2.6); m.rotation.set(b * 1.7, u.ry, b * .9); }
-    this.night.visible = !gone; this.rubble.visible = gone; this.fire.visible = gone; this.fire.material.uniforms.k.value = b; this.embers_.k.value = b;
+    this.night.visible = !gone; this.rubble.visible = gone; for (const m of this.woods) m.visible = gone; this.fire.visible = gone; this.fire.material.uniforms.k.value = b; this.embers_.k.value = b;
     const L = lights.pool[3]; L.life = L.max = 1; L.r = 16; L.pos.set(0, 2.8, 0); if (gone) L.col.setRGB(1.3, .5, .15).multiplyScalar(.8 + .2 * Math.sin(this.t * 13) * Math.sin(this.t * 5)); else L.col.setRGB(.55, .38, .18).multiplyScalar((1 - .5 * this.gasU.k.value) * (.96 + .04 * Math.sin(this.t * 17)));
   }
   entered(n, instant) { if (instant) { this.boom = n === 2 ? 1 : 0; this.gasU.k.value = n === 1 ? 1 : 0; this.live_(0); } this.shadowDirty = true; }
