@@ -313,11 +313,12 @@ export const CENAS = {
     antes: [
       n('Depois da cela, a trilha entra numa floresta tomada por tentáculos de sangue.'),
       n('No meio dela está Gadreel, o garoto loiro, anjo caído, que já foi companheiro de luta.'),
-      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento.'),
+      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento de meteoro vermelho.'),
       f('shinkai', 'Gadreel. Larga isso e vem com a gente.'),
     ],
     depois: [
-      n('A luta na floresta acaba, mas deixa um gosto amargo.'),
+      n('Gadreel some entre as árvores e leva o fragmento de meteoro vermelho.'),
+      n('A pedra repeliu a mão de Shinkai e ressoou com o sabre dele, que brilhou em azul.'),
       f('mikhail', 'Ele era um dos nossos.'),
       n('Num coliseu antigo, Touha e o velho Yamaji esperam para treinar a dupla.'),
     ],
