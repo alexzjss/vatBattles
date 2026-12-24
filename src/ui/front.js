@@ -51,7 +51,8 @@ export class Front {
   lend() { this.lent = 1; this.at = 'controls'; this.binds.open(); this.g.hud.screen('controls'); this.tips(); }
   /** opponents that nobody picks */
   get fixed() { const f = this.mode.foes; return f === 'all' ? rivals() : Array.isArray(f) ? f : null; }
-  get mode() { return MODES[this.g.setup.mode]; }
+  /** a chapter whose opponent is fought one against one (solo, in bosses.js) takes a single hero */
+  get mode() { const M = MODES[this.g.setup.mode]; return M.fixed && BOSSES[CHAPTERS[this.g.setup.chapter]?.foe]?.solo ? { ...M, team: 0 } : M; }
   /** which figures the 3D scene shows */
   shows(state) { const f = state !== 'title' && state !== 'load'; return { hero: f, boss: f && !(state === 'select' && this.at === 'equip') }; }
   say(t) { const e = $('#say'); e.textContent = t; e.classList.toggle('on', !!t); clearTimeout(this.sayT); if (t) this.sayT = setTimeout(() => e.classList.remove('on'), 5000); }

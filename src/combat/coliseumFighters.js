@@ -1,6 +1,6 @@
-// The six after Ray Dux (battle 20): how each one fights. The task they share, and the hold two of them use, are in coliseum.js.
+// The six after Ray Dux, and Azrael (battle 20): how each one fights. The task they share, and the hold two of them use, are in coliseum.js.
 // Hit times (clip seconds) lie on the strike poses of anim/coliseumClips.js. kind 'p' can be parried, 'r' only dodged. grab: instead of hurting, it takes hold.
-import { kungClips, KUS, boxClips, BXS, brawlClips, BRW, danceClips, DCS, heavyClips, HVS, jiuClips, GRS } from '../anim/coliseumClips.js';
+import { kungClips, KUS, boxClips, BXS, brawlClips, BRW, danceClips, DCS, heavyClips, HVS, jiuClips, GRS, azraelClips, AZS } from '../anim/coliseumClips.js';
 
 const arc = (r = 3.0, a = 75) => ({ type: 'arc', r, a }), round = r => ({ type: 'circle', r });
 const p = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = (t, dmg, o = {}) => p(t, dmg, { fin: 1, heavy: 1, ...o });
@@ -83,5 +83,23 @@ export const FIGHTERS = {
     special: 'shoot', fallback: 'shoot',
     mind: { keep: [2.4, 4.0], pace: 2.7, riposte: ['shoot', 'hands'], slips: .55, charge: ['shoot'], whiff: ['shoot', 'hands'], cast: ['shoot'], far: ['shoot'], wind: ['trip', 'shoot'], corner: ['shoot'], wary: ['trip', 'shoot'], kill: ['shoot'], follow: { hands: ['shoot', 'trip'], trip: ['shoot'] }, link: .4 },
     lose: 'Never let her take hold: the dive is red, so dodge it. Caught, mash any attack before the arm gives.',
+  },
+  // the last one is not on the list. Three parts in one bar: his hands, then the red lightning, then the water.
+  // tear: a blow of his that lands wrenches a ligament (coliseum.js). w: weight in each part
+  colazrael: {
+    name: 'Azrael', title: 'Not on the list', clips: azraelClips, stance: AZS, ring: 2, hp: 8200, pal: { a: '#ff2a3c', b: '#4a0008', hot: '#ffd8d4', style: 3 }, vs: '#3a0208', style: { freq: 1.3, stride: .42, lean: 9 }, poise: .42,
+    attacks: {
+      chain: { hits: [p(.50, 8, { hand: 'L' }), p(.90, 11, { foot: 1 }), fin(1.66, 18, { foot: 1, s: arc(3.4, 110) })], moves: [go(.18, .50), go(.64, .90, 1.5), go(1.2, 1.66, 1.8)], range: [0, 6], w: [3, 2.4, 2] },
+      lock: { hits: [red(.80, 14, arc(2.7, 60))], moves: [go(.62, .80, 1.3, 18)], range: [0, 5.5], w: [1.6, 1.6, 1.6], tear: 'arm', tellAt: .25 },
+      shin: { hits: [p(.74, 12, { foot: 1, s: arc(2.9, 70), heavy: 1 })], moves: [go(.5, .74, 1.6, 14)], range: [0, 5], w: [1.8, 1.6, 1.4], tear: 'leg' },
+      rush: { hits: [fin(.86, 18, { s: arc(3.0, 60) })], moves: [go(.72, .86, 1.7, 60)], range: [4.5, 30], w: [3, 2, 1.6], dash: 1 },
+      spark: { hits: [], proj: [{ t: .86, hand: 'R' }], v: 17, range: [4, 30], w: [0, 2.6, 2] },
+      skyfall: { hits: [], cues: [[.6, B => B.g.task.bolt(.95)], [1.0, B => B.g.task.bolt(.95)], [1.4, B => B.g.task.bolt(.95)]], range: [0, 30], w: [0, 1.8, 1.2] },
+      nova: { hits: [red(1.12, 23, round(4.0))], rings: [{ t: 1.14, v: 10, max: 16 }], range: [0, 7], w: [0, 1.6, 1.4], tellAt: .2 },
+      current: { hits: [], cues: [[.72, B => B.g.task.shock(1.25)]], range: [0, 30], w: [0, 0, 3.2] },
+    },
+    special: 'current', fallback: 'rush', opener: [[], ['spark', 'skyfall'], ['current']], specials: ['lock', 'shin', 'nova'],
+    mind: { keep: [2.6, 4.6], pace: 2.6, riposte: ['lock', 'chain'], slips: .65, charge: ['rush', 'shin'], whiff: ['chain', 'lock'], cast: ['rush', 'spark'], far: ['rush', 'spark'], wind: ['shin', 'rush'], corner: ['chain', 'nova'], wary: ['nova', 'lock'], kill: ['lock', 'rush'], follow: { chain: ['lock'], shin: ['chain'], spark: ['rush'] }, link: .4 },
+    lose: 'His red grab and his low kick tear what they touch: do not let them land. Red circles are lightning, and when the water glows, stand on dry stone.',
   },
 };
