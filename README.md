@@ -174,6 +174,30 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
+**Atributos da arma.** Cinco barras de 0 a 100: Damage (golpe leve), Speed, Reach, Guard break e Charged (golpe pesado). Elas são lidas dos mesmos números que a luta usa (`weaponStats`, em `src/combat/weapons.js`). Aparecem na escolha de personagem e em Equipment; destacar outra arma compara com a equipada, ganho em verde e perda em vermelho. No Open World aparecem no Equipment da fogueira e na forja, com o que o próximo nível acrescenta.
+
+**Traço.** Cada arma tem um, que vale só para golpes da arma ou do corpo (não para skills, supremos, tiros nem para o parceiro controlado pelo jogo).
+
+| Arma | Traço | Efeito |
+|---|---|---|
+| Katana | Iaijutsu | Primeiro golpe até 3 s depois de um parry ou esquiva perfeitos: +40% |
+| Perfuradora de Montanhas | Grinding | Cada golpe da sequência: +6% de quebra de postura, até 48% |
+| Machadinha de Combate | Cull | +30% contra chefe com menos de 30% de vida |
+| Katana Caçadora | Rust Bite | Golpe pesado deixa uma ferida: 30 de dano em 3 s |
+| Espada Saqueadora | Plunder | Golpe pesado devolve 8 de aura a mais |
+| Espada Rubra | Ruby Edge | Cada nível do golpe carregado: +12% |
+| Marreta | Earthbreaker | Golpe carregado quebra o dobro de postura |
+| Rapieira | Point | +25% no último terço do alcance |
+| Retalhadora de Nuvens | Tailwind | +25% até 1,5 s depois de esquivar |
+| Starcutter | Overdrive | +20% com 80 de aura ou mais |
+| Mãos Nuas (Shinkai) | Flow | 40% mais aura por golpe |
+| Mãos Nuas (Thomas) | No Rules | +35% com a postura do chefe quebrada |
+| Mãos Nuas (Mikhail) | Thrower | Arremessos 35% mais fortes |
+| Espada de Osso | Marrow | Cada golpe cura 0,8% da vida |
+| Lança de Geada | Frostbite | Golpe pesado gela o chefe por 3 s: ele demora mais entre os ataques |
+| Machado de Chifre | Gore | +50% de quebra de postura contra chefe no meio de um ataque |
+| Noite de Satã | Last Night | +25% com menos de metade da vida |
+
 A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira. No Open World a mira procura o inimigo mais perto de onde a câmera aponta, ou fica reta à frente.
 
 | Acessório | Efeito |
