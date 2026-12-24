@@ -134,7 +134,7 @@ precision highp float;
 #define WHO 1.
 #endif
 uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
 varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
@@ -272,6 +272,8 @@ void main(){
     } else if(mt>16.5&&mt<20.5){ // black leather: painted seams, creases and worn edges (forge/kit/leather.js) over three flat tones
       hd_=hide(mt); float w=fwidth(hd_.x)*.7+.03; drawn=smoothstep(.45-w,.45+w,hd_.x); line_=max(line_,smoothstep(.22,.60,hd_.y)*.95); ndlBias=vFo.z*.7;
       float hl=dot(Ns,normalize(uKey+Vd))-vFo.z*.10+(vn(vec2(vRN.x*5.+vR.y*9.,vRN.z*5.+vR.x*6.))-.5)*.10,e=fwidth(hl)+.008; spec=smoothstep(.955-e,.955+e,hl)+.45*smoothstep(.86-e,.86+e,hl);
+    } else if(mt==3.&&vFo.w>.6&&vFo.w<.9){ // hair copied from the character sheets (forge/kit/sheet.js): flat like the drawing, its streaks are painted geometry
+      ndlBias=0.;
     } else if(mt==3.&&vFo.w>.5){ // hair in big locks (flames() in forge/kit/hair.js): each has its own tone, one crescent of light and two strands
       float id=h11(floor(vFo.x)+3.),f=fract(vFo.x),u=abs(f-.5)*2.,t=vFo.y,e=fwidth(t)+.006; ndlBias=(id-.5)*.26-.12*u*u;
       vec2 sl=abs(vec2(f)-vec2(.34,.62)-(id-.5)*.12); float lw=.030*(1.-t)*smoothstep(.16,.45,t),le=fwidth(f)*.8+.002; line_=max(line_,(1.-smoothstep(lw,lw+le,min(sl.x,sl.y)))*step(.16,t)*.42);
@@ -378,6 +380,7 @@ void main(){
     vec3 tint=mix(vec3(.44,.43,.56),vec3(.58,.56,.72),smoothstep(.03,.5,lum)); // a cut shadow with a deeper tone inside it
     if(mt==1.||mt==2.||mt==8.)tint=vec3(.80,.49,.40);                                       // skin turns red in shadow
     if(mt==3.)tint=mix(vec3(.48,.46,.60),vec3(.56,.56,.76),smoothstep(.05,.6,lum));
+    if(mt==3.&&vFo.w>.6&&vFo.w<.9)tint=mix(tint,vec3(.62,.65,.73),smoothstep(.2,.6,lum)); // pale sheet hair shades to a neutral grey-blue, not lilac
     shd=base*tint*mix(mix(vec3(1.),skinCore?vec3(.80,.62,.60):vec3(.66,.64,.74),uDeepK),vec3(1.),deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35); shd=mix(base,shd,uShadowK);
   #endif
   #ifndef CHAR
@@ -394,7 +397,7 @@ void main(){
     else if(mt==0.||mt==5.||(mt>9.5&&mt<14.)||mt==16.){ float top=smoothstep(.74-da,.74+da,nd),sh2=smoothstep(.93-gw,.93+gw,nh); col+=(top*.16+sh2*(mt==16.?.34:.14))*lit*(1.-line_)*uGloss*(base*.9+.05); } // cloth: a third, lighter plane facing the key
     #endif
     col=mix(col,mt==1.?base*vec3(.20,.05,.035):col*.16,line_); // skin is inked in red-brown
-    if(mt==3.){ col=mix(col,base*1.28+vec3(.035,.04,.06),smoothstep(.50-da,.50+da,nd)*.8*min(1.,uGloss)); col=mix(col,base*1.85+vec3(.11,.13,.19),min(1.,spec*uGloss)*(.35+.6*lit)); } else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.7+vec3(.075,.08,.098); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi*1.35,clamp(spec*uGloss*.62,0.,.85)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
+    if(mt==3.){ col=mix(col,base*1.28+vec3(.035,.04,.06),smoothstep(.50-da,.50+da,nd)*(vFo.w>.6&&vFo.w<.9?.22:.8)*min(1.,uGloss)); col=mix(col,base*1.85+vec3(.11,.13,.19),min(1.,spec*uGloss)*(.35+.6*lit)); } else if(mt>16.5&&mt<20.5){ float dk=max(1.-smoothstep(-.34-aa,-.34+aa,nd),drawn*(1.-smoothstep(.10-aa,.10+aa,nd))); vec3 hi=base*1.7+vec3(.075,.08,.098); col=mix(base*uShade/max(max(uShade.r,uShade.g),uShade.b)*.50,base*sun*1.12,lit); col=mix(col,base*.24,dk); col=mix(col,hi*1.35,clamp(spec*uGloss*.62,0.,.85)*lit); col=mix(col,hi*1.25,hd_.z*(.30+.60*lit)); col=mix(col,base*.10,line_); } else col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4);
   #else
     col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); col+=spec*uSunCol*(.25+.75*lit)*mix(vec3(1.),base+.3,.4); // joints are painted in a darker stone colour, never in ink
   #endif
@@ -419,6 +422,9 @@ void main(){
       inked=vUv.x<.5&&vUv.y<.34&&ft.b>ft.r&&max(ft.r,max(ft.g,ft.b))<.12; // a hairline painted on the forehead is hair too
     #endif
     if(uAwake>.01&&(mt==3.||inked))col=mix(col,mix(uAwakeCol*.55,vec3(1.15),smoothstep(.12,.55,lum+lit*.22)*.7)*(.7+.5*lit),uAwake*.82); // awakened hair burns in his colour
+    if(uVein>.01){ // poison in the blood (combat/signature.js): branching lines that pulse outwards from the heart, clearest on bare skin
+      vec3 vq=vR*vec3(19.,13.,19.); vq+=vec3(vn(vq.xy*.6),vn(vq.yz*.6),vn(vq.zx*.6))*2.6; float vl=1.-smoothstep(.012,.055,abs(vn(vec2(vq.x+vq.z*.8,vq.y))-.5)); float beat=.7+.3*sin(uTime*8.-length(vR.xy-vec2(0.,1.3))*11.);
+      col=mix(col,vec3(.28,1.35,.16)*beat,vl*uVein*(mt==1.?1.:.3)); col+=vec3(.01,.07,0.)*uVein*beat; }
     if(uEnK>.01){ // his own energy lights him from below and from the far side, in two flat steps that flicker like the flames do
       vec3 sr=normalize(cross(Vd,vec3(0.,1.,0.))+1e-4),le=normalize(sr*(dot(sr,uKey)>0.?-.85:.85)+Vd*.12+vec3(0.,-.32,0.)); float ne=dot(Ns,le)+(vn(vec2(vR.x*7.+vR.z*7.,vR.y*6.-floor(uTime*14.)*.35))-.5)*.34,ew=fwidth(ne)+.01;
       float e1=smoothstep(.22-ew,.22+ew,ne),e2=smoothstep(.62-ew,.62+ew,ne); vec3 pc=uEn*(.30+base*1.15); col=mix(col,pc,(e1*.38+e2*.34)*uEnK*(1.-line_*.7)); }
@@ -442,7 +448,7 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }

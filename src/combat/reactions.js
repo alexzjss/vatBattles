@@ -1,7 +1,7 @@
 // What a combo does to a boss: he flinches, folds, flies, hits the walls, falls, and breaks free when it goes on too long.
 import { V, clamp, damp, rand, yawDir } from '../core/math.js';
 import { lights, Trail, PAL } from '../vfx/vfx.js';
-export const REACT = new Set(['stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'burst', 'scene', 'clash', 'rush']);
+export const REACT = new Set(['stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'daze', 'burst', 'scene', 'clash', 'rush']);
 const FIXED = new Set(['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'intro', 'burst', 'scene', 'clash', 'rush']);
 const G = 24, POISE = 4, CRUSH = 3.5, IRON = 3, WALL = 8;
 export const Reactions = {
@@ -15,6 +15,9 @@ export const Reactions = {
     if (!this.movable || !kind) return false; const st = this.st, loose = REACT.has(st);
     // right after an explosion nothing but a throw, a launch in the air or a finisher moves him: it is his turn
     if (this.iron > 0 && !o.force && !loose && st !== 'broken') return false;
+    // under a trance light blows do not wake him; anything that throws him does
+    if (st === 'daze' && (kind === 'light' || kind === 'poke' || kind === 'pop')) return false;
+    if (kind === 'daze') return this.daze(o.trance, dir);
     // his guard is not crushed, nor his legs swept, twice in a row
     if ((kind === 'break' || kind === 'trip') && !o.force && this.crush > 0 && st !== 'air') { kind = 'light'; o = { ...o, basic: 1 }; }
     // plain cuts do not interrupt him: a nudge, except in the air, and he holds his ground instead of stepping back. The last cut of a chain staggers, but only once every POISE seconds.
@@ -30,6 +33,8 @@ export const Reactions = {
     if (kind === 'blast' || kind === 'throw') { this.cut(); face(); this.set('blown', this.blow?.side ? this.own('blownSpin', 'blown') : 'blown'); this.skipped = 0; this.valt = 5.4; this.alt = Math.max(this.alt, .35); this.vel.copy(dir).setY(0).normalize().multiplyScalar(o.speed || 21); this.hang = 0; this.thrown = kind === 'throw'; g.fx.dustRing(this.pos, 2); return true; }
     return false;
   },
+  /** paralysed, stunned or out cold (combat/signature.js): time on his feet or on the floor; hold: the pose freezes there, rate: it crawls on */
+  daze(T, dir) { this.cut(); this.yaw = Math.atan2(-dir.x, -dir.z); const c = this.C.clips[T.clip] ? T.clip : this.C.clips.stagA ? 'stagA' : 'crumple'; this.trance = T; this.set('daze', c); if (T.rate) this.an.rate = T.rate; this.vel.set(0, 0, 0); return true; },
   /** which way the last blow bends him: see B.blow in player.js */
   how() { const b = this.blow || {}, c = b.up > 0 ? 'stagUp' : b.up < 0 ? 'stagDown' : b.low ? 'stagLeg' : b.straight ? this.flip ? 'stagHead' : 'stagGut' : b.side ? b.side > 0 ? 'stagA' : 'stagB' : null; return this.C.clips[c] ? c : this.flip ? 'stagA' : 'stagB'; },
   own(a, b) { return this.C.clips[a] ? a : b; },
@@ -58,6 +63,7 @@ export const Reactions = {
     const q = Math.min(1, 1.1 - .09 * this.juice), k = Math.max(.5, q), slow = Math.max(.7, q); // the longer it goes on, the sooner he is back
     if (st === 'stagger' && t > .7 * k) this.stand(.12); else if (st === 'crumple' && t > k) this.stand(.1); else if (st === 'wall') { this.alt = Math.max(0, this.alt - 3 * dt); if (t > 1.15 * slow) this.stand(.1); } else if (st === 'down' && t > 1.08 * slow) this.stand(.05);
     else if (st === 'held' && t > 2) this.stand(0);
+    else if (st === 'daze') { const T = this.trance; if (T.hold && t > T.hold) this.an.rate = 0; if (Math.random() < .1) f.sparks(this.rig.world('head'), T.name === 'Disoriented' ? '#7dff3a' : '#ff5a7a', 2, 2, { g: -2, life: .5 }); if (t > T.time) { this.an.rate = 1; this.stand(.15); } }
     else if (st === 'burst') { if (!this.blew && t > .46) { this.blew = 1; const P = g.player, p = this.rig.world('chest'); f.burst(p, this.pal, 2); f.ring(this.pal.a, this.pos, .5, 7, .45, { w: .25 }); f.dustRing(this.pos, 4.4); f.chunks(this.pos, 16, 9); lights.flash(p, this.pal.a, 18, .5, 1.8); g.audio.roar(); g.audio.boom(1); g.shake(.6); g.impact(.6, this.pal.hot, p); if (Math.hypot(P.pos.x - this.pos.x, P.pos.z - this.pos.z) < 4.3) P.receive({ kind: 'r', dmg: 9, heavy: 1, src: this.pos.clone() }); } if (t > 1.0) { this.inv = false; this.stand(-.2); } }
   },
   /** back on his feet; a full posture bar is settled now */

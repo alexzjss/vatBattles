@@ -208,6 +208,8 @@ Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.
 | Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
 | Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
 | Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
+| Raijin | 35 | 10 s de raios amarelos: tudo fica mais rápido, e ele atravessa o chefe num corte carregado. Aperte de novo, uma vez, para saltar de parede em parede e cortá-lo quatro vezes |
+| Raijin Superior | 60 | Salta, faz a curva no ar e mergulha na nuca do alvo, com explosão no impacto. Volta em 9 s |
 
 Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vira Azrael (55). Caça-Relâmpago é um feixe mirável, carregado nas duas mãos; Azrael é uma lâmina de aura dourada em seis cortes rápidos, e apertar golpe leve soma até 4 antes do último.
 
@@ -222,6 +224,11 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
 | Soco da Dualidade | 55 | Só com Thomas e Mikhail na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
 | Lâmina da Irmandade | 45 | O mesmo par, com as armas: dois cortes cruzados e um final. Golpe leve no último: +40% |
+| Shukoudan | 40 | Junta a Aura na ponta do dedo, segura o pulso e firma a base. Segure para carregar, mire e solte: um único disparo, com recuo |
+| Soco de Aura | 30 | Aura no punho: o golpe explode através do chefe e o lança. Volta em 5 s |
+| Rastro Venenoso | 32 | Um corte com névoa verde que atravessa a criatura, envenena e a desnorteia |
+| Veias Verdes | 30 | 16 s com as veias acesas: todo golpe envenena e bate 15% mais forte, mas a cada quatro golpes a Doença sobe um estágio |
+| Abraço Corrosivo | 40 | Agarrão: as duas mãos despejam energia até o metal derreter, e termina numa explosão com poça. Soma 1 de Doença |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -237,6 +244,10 @@ A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um e
 | Canhão de Aura | 35 | Feixe mirável de aura. Quanto mais carregado, mais longo, grosso e forte |
 | Canhão de Aura Gélido | 60 | Salta e, do ar, dispara um feixe mirável que congela. O gelo que ele deixa no chão estoura no fim |
 | Campo de Dente-de-Leão | 40 | 12 s de um campo de vento: dentro dele o chefe bate mais fraco e voa mais alto. Aperte de novo para fechá-lo: puxa o chefe ao centro e o lança |
+| Spin | 28 | Salta girando com a lâmina envolta em vento e corta o que vier na direção dele. Direcional à frente: giro vertical por cima da cabeça, saindo nas costas. Sem direcional: giro no abdômen, com uma adaga |
+| Tornado Cinético | 55 | Um tornado que caça o chefe. Absorve outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do próprio chefe) e vira um tornado elemental, mais forte. Volta em 10 s |
+| Genjutsu | 20 + fôlego | Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. O chefe pode resistir e o esforço às vezes recai sobre Mikhail. Aperte de novo para empurrar o indefeso para o grupo |
+| Salto de Ventania | 14 | Salto muito longo, na direção do movimento, ou muito alto, parado. Passa por cima de ondas e vãos, e emenda no Passo do Cão-de-Caça ou no Wakaze |
 | Wakaze (supremo) | 100 | Esfera de vento e investida. Se o chefe escapar, metade da aura volta |
 | Wakaze: Estilo Criogênico (supremo) | 100 | O mesmo Wakaze, feito de gelo: um pouco menos de dano, e o chefe sai congelado por 12 s. Escolha um dos dois em Equipment |
 
@@ -245,7 +256,7 @@ Na **Forma Prateada** (despertar), a skill 1 vira Alice (50) e a 2 vira Soco de 
 - **Alice** só pode ser usada uma vez por combate. O vento refaz a ordem dos turnos: o chefe perde o golpe que preparava e demora 2 s a mais para agir (gigantes e montados terminam o golpe antes), e os parceiros ficam prontos na hora. Por 12 s, um em cada dois golpes que acertariam Mikhail erra, a começar pelo primeiro, e o vento corta o chefe de volta. Nesse tempo, chamar um parceiro troca os dois de lugar, Mikhail sai atrás do chefe, e a espera entre chamadas cai de 16 s para 4 s. Sem equipe, só a troca fica de fora.
 - **Soco de Tornado** é uma investida girando que termina num soco: o tornado carrega o chefe pela arena e o fere mais três vezes onde parar. Volta em 6 s.
 
-**Feixes miráveis** (Raijin Lance, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
+**Feixes miráveis** (Raijin Lance, Shukoudan, Caça-Relâmpago, Canhão de Aura e Canhão de Aura Gélido): segure o botão para carregar e solte para disparar. A mira acompanha o chefe sozinha; o mouse, o analógico direito ou, no toque, arrastar o próprio botão a movem. Com o feixe aceso, os lados do movimento também o varrem, e ele vira devagar. Esquiva ou parry antes do disparo cancelam e devolvem a aura.
 
 **Supremos:** quando aparecer "Now", aperte golpe leve, pesado ou supremo para um final mais forte. Apertar pouco antes da hora perde a chance.
 

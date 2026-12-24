@@ -6,8 +6,8 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { FORMA } from '../anim/heroPoses.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
-export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'drop', 'plunge', 'choked']);
+const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
+export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.resetKit(); },
   get power() { const a = this.awake > 0 ? R.awake.dmg : 1; return this.wind > 0 ? Math.min(CAP.dmg, a * ITEMS.dandelion.dmg) : a; }, get haste() { const a = (this.awake > 0 ? R.awake.rate : 1) * (this.swift?.haste || 1); return this.wind > 0 ? Math.min(CAP.rate, a * ITEMS.dandelion.rate) : a; },
@@ -94,7 +94,7 @@ export const Techniques = {
   },
 
   // ---- grab and throw ----
-  seize() { const g = this.g, B = g.boss, d = this.pos.distanceTo(B.pos) - B.girth; if (d > R.grab.range || !B.hittable) return; if (!B.movable || (B.st === 'attack' && !B.open) || B.airborne) { g.hud.call('He breaks free', '#ff9b8a', 1); g.audio.guard(); g.fx.sparks(this.chest(), '#ffcf8a', 14, 8); this.set('hurt', 'hurt'); this.vel.copy(this.toBoss()).multiplyScalar(-9); this.fig.u.uFace.value = 2; return; } B.seize('held', 'held'); if (this.art.grab === 'suplex') { this.up = 0; this.rolls = 0; this.set('suplex', 'suplex'); } else this.set('toss', 'toss'); this.tossed = 0; g.audio.guard(); g.hitstop(.07); g.shake(.15); },
+  seize() { const g = this.g, B = g.boss, d = this.pos.distanceTo(B.pos) - B.girth; if (d > R.grab.range || !B.hittable) return; if (!B.movable || (B.st === 'attack' && !B.open) || B.airborne) { g.hud.call('He breaks free', '#ff9b8a', 1); g.audio.guard(); g.fx.sparks(this.chest(), '#ffcf8a', 14, 8); this.set('hurt', 'hurt'); this.vel.copy(this.toBoss()).multiplyScalar(-9); this.fig.u.uFace.value = 2; return; } B.seize('held', 'held'); if (this.art.grab === 'melt') this.startMelt(); else if (this.art.grab === 'suplex') { this.up = 0; this.rolls = 0; this.set('suplex', 'suplex'); } else this.set('toss', 'toss'); this.tossed = 0; g.audio.guard(); g.hitstop(.07); g.shake(.15); },
   tossStep(dt, t) { const g = this.g, B = g.boss; this.vel.multiplyScalar(Math.exp(-14 * dt)); if (!this.tossed) { const want = this.wish.lengthSq() > .1 ? this.wish.clone().normalize() : yawDir(this.yaw), y = Math.atan2(want.x, want.z); this.yaw = turnTo(this.yaw, y, 7 * dt); const f = yawDir(this.yaw); B.pos.copy(this.pos).addScaledVector(f, .92 + t * .3); B.yaw = this.yaw + Math.PI; B.alt = Math.min(.12, t); if (t >= .32) { this.tossed = 1; const w = g.ruins?.aim(this.pos, f) || f; this.strike(46 * this.power * (this.H.toss || 1), 10, { heavy: 1, range: 4, hs: .08 }); if (B.st === 'held') { B.st = 'idle'; if (B.react('throw', w, { force: 1, speed: 25 })) g.duel.open(0); } g.audio.punch(); g.impact(.4, this.pal.hot); g.fx.speedLines(this.chest(), w, this.pal.a, 14); } } if (t > .8) this.toMove(); },
 
   // ---- air ----
