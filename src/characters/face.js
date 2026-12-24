@@ -4,6 +4,7 @@ import { celFace, outlineChar } from '../render/cel.js';
 const EXPR = { // named weight sets
   0: { BRW_Angry: 1, EYE_Angry: 1, EYE_Close: .10 }, 1: { BRW_Angry: 1, EYE_Angry: .9, MTH_Angry: .75, MTH_A: .35 }, 2: { BRW_Sorrow: .3, BRW_Angry: .5, EYE_Close: .62, MTH_E: .55, MTH_Down: .5 }, 3: { BRW_Angry: .6, MTH_Joy: .4 },
   4: { BRW_Sorrow: .45, EYE_Close: .38 }, 5: { BRW_Sorrow: .5, EYE_Joy: .55, MTH_Fun: .9 }, 6: { EYE_Close: 1 }, // worn out; a tired smile; eyes shut and at peace
+  8: { EYE_Close: .06 }, 9: { BRW_Angry: 1.3, EYE_Surprised: .5, EYE_Angry: .8, MTH_Angry: .6, MTH_A: 1 }, 10: { BRW_Angry: 1.6, EYE_Angry: 1.4, EYE_Close: .12, MTH_Down: .7 }, 11: { BRW_Angry: 1.6, EYE_Angry: 1.2, MTH_Down: 1, MTH_E: .7 }, // calm and open; a scream; a glare; teeth clenched
   7: { BRW_Sorrow: 1, EYE_Surprised: 1, EYE_Sorrow: .35, MTH_A: .55, MTH_Down: .6 }, // frightened
 };
 export class Face {
