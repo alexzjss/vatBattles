@@ -6,7 +6,7 @@
 //   tip: leaves the weapon instead of the open hand; bare: no weapon in his hand; lift: he fires from the air; ice: freezes, and what it drew on the floor shatters at the end
 //   rod: bolts that fall on whoever was struck { n, every, dmg }
 import { V, clamp, damp, lerp, rand, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js'; import { SKILLS } from './skillset.js';
+import { lights } from '../vfx/vfx.js'; import { SKILLS } from './skillset.js'; import { mundoDe } from '../vfx/tinta.js';
 const SLOT = ['light', 'heavy', 'parry'], WAIT = 1.4, REACH = 30, UP = V(0, 1, 0);
 export const Rays = {
   /** over the shoulder: with a tool in hand, or a ray about to leave it */
@@ -50,7 +50,7 @@ export const Rays = {
     if (R.ice) { if (Math.random() < .4) f.glass(m, this.pal, 1, 2); } else if (this.el === 'Lightning') f.bolt(m.clone().add(q), m, Math.random() < .4 ? '#ffffff' : this.pal.a, .03, .12, .4); f.add.emit({ p: m.clone().add(q), v: q.multiplyScalar(-4.5), life: .2, s: .05, c: this.pal.a, pow: 1.8 }); if (Math.random() < .2) f.ring(this.pal.a, this.pos, 2.2, .3, .32, { w: .12 });
   },
   release(W) {
-    const g = this.g, f = g.fx, d = this.aimDir(), k = .6 + .4 * W.c; this.dropProp(); const p = this.muzzle(); f.burst(p, this.pal, .45 * k); for (let i = 0; i < 3; i++) f.ring(i ? this.pal.a : '#ffffff', p, .3, (2.2 + i * 1.2) * k, .28 + i * .07, { up: true, face: d, w: .2 }); if (!W.R.lift) { f.dustRing(this.pos, 3.4 * k); f.crack(this.pos, 2.4 * k, 5, this.pal.a); }
+    const g = this.g, f = g.fx, d = this.aimDir(), k = .6 + .4 * W.c; this.dropProp(); const p = this.muzzle(); if (W.c > .5) g.clarao(mundoDe(W.R.lit || this.pal), .34, p); f.burst(p, this.pal, .45 * k); for (let i = 0; i < 3; i++) f.ring(i ? this.pal.a : '#ffffff', p, .3, (2.2 + i * 1.2) * k, .28 + i * .07, { up: true, face: d, w: .2 }); if (!W.R.lift) { f.dustRing(this.pos, 3.4 * k); f.crack(this.pos, 2.4 * k, 5, this.pal.a); }
     if (W.R.recoil) { f.chunks(this.pos, 10, 6); f.puff(this.pos.clone().addScaledVector(d, -.8).setY(.2), '#d9cbbd', 8, 1.2, 3, .6); this.fig.ghost(this.pal.b, .3); g.audio.tone(90, 30, .35, .8); g.shake(.5, d.clone().negate()); } g.audio.wave(); g.audio.boom(1.1 * k); if (this.el === 'Lightning') g.audio.zap(1.4 * k); g.shake(.6 * k); g.impact(.7 * k, this.pal.hot); g.fov(8 * k); lights.flash(p, this.pal.a, 14 * k, .5, 1.8);
   },
   /** what it leaves on its way */
@@ -62,7 +62,7 @@ export const Rays = {
   bite(W, a, b, d, last) {
     const g = this.g, B = g.boss, R = W.R, wide = lerp(...R.w, W.c) * .6 + .1, far = b.clone().addScaledVector(d, .8), k = 1 + R.more * W.c, E = last ? R.end : R, hit = this.struck(a, far, 0, wide), flat = d.clone().setY(0); if (flat.lengthSq() < .01) flat.copy(this.toBoss()); flat.normalize();
     if (hit) { W.n++; if (this.strike(E.dmg * k, E.post, { heavy: last, range: 99, hs: last ? .12 : .02 }) && this.st === 'beam') {
-      if (R.ice && (W.n === 2 || last)) B.chill(7 * this.H.attr.hold); if (last) { if (B.react(R.end.react, flat, { speed: 22 }) && R.end.react === 'blast') { g.duel.open(0); g.slow(.4, .16); } g.impact(.7, this.pal.hot); this.g.fx.burst(b, this.pal, 1.3 + W.c); } else if (W.n % 3 === 1 && B.react('light', flat, { push: 3 })) B.juice = Math.max(0, B.juice - .5); /* a ray wears his patience half as much */ if (R.rod && W.n === 1) this.rod(R.rod); } }
+      if (R.ice && (W.n === 2 || last)) B.chill(7 * this.H.attr.hold); if (last) { if (B.react(R.end.react, flat, { speed: 22 }) && R.end.react === 'blast') { g.duel.open(0); g.slow(.4, .16); if (W.c > .5) g.clarao(mundoDe(W.R.lit || this.pal), .3, b); } g.impact(.7, this.pal.hot); this.g.fx.burst(b, this.pal, 1.3 + W.c); } else if (W.n % 3 === 1 && B.react('light', flat, { push: 3 })) B.juice = Math.max(0, B.juice - .5); /* a ray wears his patience half as much */ if (R.rod && W.n === 1) this.rod(R.rod); } }
     // the others in its path: guards of a squad, bells, mirrors
     const by = (p, r) => { const v = V(p.x - a.x, 0, p.z - a.z), L = Math.hypot(far.x - a.x, far.z - a.z), s = v.dot(flat); return s > 0 && s < L + r && v.addScaledVector(flat, -s).length() < r + wide; };
     for (const Q of g.task?.foes || []) if (Q !== B && Q.hittable && by(Q.pos, .5)) { Q.damage(E.dmg * k * this.power, E.post, { heavy: last }); if (!Q.doomed) Q.react(last ? 'break' : 'light', flat, { push: 3 }); } if (!hit) for (const o of [...g.things.list]) if (by(o.p, o.r)) o.hit(this, E.dmg * k, last);

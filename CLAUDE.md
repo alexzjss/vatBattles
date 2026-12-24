@@ -12,6 +12,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - O traçado sai da arma, ou da mão e do pé que batem, seguindo o movimento real (`Trail` em `src/vfx/vfx.js`).
 - Ataque básico: traço fino e discreto. Golpe pesado e especial: traço pintado, com impacto.
+- **Efeitos de poder são desenhados em tinta** (corpo chapado, contorno preto, rastro de luz). Os especiais têm cena média, de cerca de 1,2 s: close, impacto em mundo pintado, volta à arena; feixes, supremos e troca de fase têm só o mundo pintado, sem close. O jogador pode pular o close. Ataque básico não tem cena. Detalhes em `docs/SHADERS.md`.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
 ## Personagens

@@ -4,13 +4,24 @@
 import * as THREE from 'three';
 import { NOISE } from '../render/cel.js'; import { paint } from './power.js'; import { V, rand, clamp, lerp } from '../core/math.js';
 const C = (...h) => h.map(x => new THREE.Color(x));
-/** ink, deep, mid, bright, hot; el: how it is drawn (0 flame, 1 lightning, 2 wind, 3 venom) */
+/** ink, deep, mid, bright, hot; el: how it is drawn (0 flame, 1 lightning, 2 wind, 3 venom, 4 steel) */
 export const TINTA = {
   fogo: { el: 0, c: C('#1c0402', '#b80d04', '#ff5200', '#ffb60e', '#ffef9a') }, raio: { el: 1, c: C('#0a0a2e', '#1c46d8', '#2f9dff', '#9be4ff', '#ffffff') }, ouro: { el: 1, c: C('#1d0a02', '#b45200', '#ff9d0a', '#ffdf3c', '#fffbe0') },
   vento: { el: 2, c: C('#04211f', '#0f6f68', '#2fc4ac', '#a8f5e0', '#ffffff') }, veneno: { el: 3, c: C('#061204', '#175c10', '#46b51c', '#b4f23c', '#f6ffd0') },
 };
+const MADE = new Map(), LUM = c => c.r * .3 + c.g * .6 + c.b * .1;
+/** the paints of any palette { a, b, hot, style }: made once, kept */
+export const tintaDe = pal => {
+  if (pal.c) return pal; const key = pal.a + pal.b + pal.hot + pal.style + (pal.storm || ''); let T = MADE.get(key); if (T) return T;
+  const [a, b, hot] = C(pal.a, pal.b, pal.hot), h = a.getHSL({}), green = h.h > .2 && h.h < .45 && h.s > .4, mid = LUM(a) > .45 ? b.clone().lerp(a, .42) : a.clone().multiplyScalar(.92), deep = LUM(b) < .02 ? b.clone().lerp(a, .22) : b.clone(); if (green) mid.multiplyScalar(.72); else if (h.s > .2) mid.offsetHSL(0, .08, 0);
+  T = { el: pal.storm ? 1 : pal.style === 1 ? green ? 3 : 0 : [1, 0, 2, 4, 4][pal.style] ?? 4, c: [deep.clone().multiplyScalar(.10), deep, mid, a.clone().lerp(hot, LUM(a) > .6 ? .12 : .35).offsetHSL(0, green ? -.22 : 0, 0).multiplyScalar(green ? .74 : 1), hot] }; MADE.set(key, T); return T;
+};
+const WORLDS = new Map();
+/** the painted world of a palette that has none of its own */
+export const mundoDe = pal => { const T = tintaDe(pal); let W = WORLDS.get(T); if (!W) { const [c0, c1, c2, c3, c4] = T.c; WORLDS.set(T, W = [c0.clone().multiplyScalar(.5), c1.clone().multiplyScalar(.28), c1.clone().lerp(c2, .30).multiplyScalar(.75), c3, c4]); } return W; };
 /** what the arena turns into for a moment (post.js, uniform mundo) */
-export const MUNDO = { noite: C('#04040f', '#0c1140', '#2437a8', '#ffc61e', '#fff6c8') };
+export const MUNDO = { noite: C('#04040f', '#0c1140', '#2437a8', '#ffc61e', '#fff6c8'), vento: C('#020c12', '#08283a', '#17627a', '#8fe6d4', '#f2fff9'), veneno: C('#040803', '#0d2010', '#2a5e1c', '#a8e034', '#f4ffcc'),
+  doente: C('#0c0308', '#330a22', '#8a1840', '#ff6a4a', '#ffe6d0'), alma: C('#03060f', '#0b1c46', '#2458b8', '#9cd4ff', '#ffffff'), tempestade: C('#03050f', '#0c1746', '#2350c0', '#8fdcff', '#ffffff'), prata: C('#06060f', '#1c1a44', '#5a4fc0', '#cfd6ff', '#ffffff') };
 const LIB = /* glsl */`uniform vec3 c0,c1,c2,c3,c4;uniform float t,seed,k;uniform int el;${NOISE}
 vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,h=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=g+h22(i+g)-f;float d=dot(o,o);if(d<a){b=a;a=d;h=h21(i+g);}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),sqrt(a),h);}
 float jag(float s,float o){float i=floor(s),f=s-i;return mix(h11(i+o),h11(i+1.+o),f)-.5;} // straight between random points: a drawn bolt, not a wave
@@ -28,6 +39,7 @@ vec4 stroke(float s,float y,float w){
   float F=min(w*(.30+1.02*lick)-y,(y-.10*(1.-w)+.10*vn(vec2(q.x*3.,seed))-.05)*1.4);F=min(F,(.70+.25*w-vn(vec2(q.x*1.9+seed*2.,q.y*3.4)))*.9);return bands(F,.075,.20,.36);}
  if(el==1){float P=pix(y);vec4 o=vec4(0.);for(int i=0;i<4;i++){float j=float(i),e=seed+j*13.+floor(t*12.)*3.,m=.22+.21*j+jag(s*2.1,e)*.42+jag(s*5.7,e+5.)*.20;o=zap(o,abs(y-m)*.6,(i==1?.105:.045)*w*(1.+.9*jag(s*2.3,e+3.)),P);
    if(i==1||i==3){float q=s*1.3+h11(e),st=fract(q),b=floor(q)+e;if(h11(b+2.)>.35&&w>.25)o=zap(o,abs(y-m-(h11(b)>.5?1.:-1.)*st*.55-jag(s*8.,e+9.)*.14)*.55,.03*w*(1.-st),P);}}return o;}
+ if(el==4){float h=vn(vec2(s*.8-t*2.+seed,y*22.)),F=min(w*(.90+.10*vn(vec2(s*3.-t*3.,seed)))-y,(y-.55*(1.-w))*1.2);F=min(F,(h-.20)*.3+.05*w);return bands(F,.06,.16,.30+.25*(1.-w));}
  if(el==2){vec2 q=vec2(s-t*2.6,y+.10*sin(s*2.1+seed));float band=vn(vec2(q.x*.55+seed,q.y*7.)),hair=vn(vec2(q.x*.9+seed,q.y*26.));
   float F=min(w*(.86+.16*vn(vec2(q.x*2.4,seed)))-y,(y-.42*(1.-w))*1.2);F=min(F,min((band-.34)*.55,(hair-.16)*.3+.03));float p=px(F);if(p<0.)return vec4(0.);
   vec3 c=mix(c1,c2,step(.46,band+hair*.2));c=mix(c,c3,step(.62,band+hair*.22));c=mix(c,c4*1.2,step(.80,band*.7+y*.42/max(w,.01)+hair*.12));c=mix(c,c0,1.-smoothstep(1.8,2.8,p));return vec4(c,1.)*smoothstep(0.,1.,p);}
@@ -63,6 +75,8 @@ const KIND = {
 };
 /** for the ribbon a weapon leaves (Trail in vfx.js): the same stroke along the path of the edge */
 export const RISCO = LIB + STROKE + `varying vec2 v;void main(){float w=pow(smoothstep(0.,.55,v.x),.8)*(1.-.6*smoothstep(.92,1.,v.x)),y=el==1?(v.y-.62)/.38:(v.y-.30)/.70;vec4 c=el==1?vec4(0.):luz(v.x*5.,v.y,w*.9),q=y>-.02?stroke(v.x*(el==1?4.:6.),y,w):vec4(0.);c=vec4(q.rgb+c.rgb*(1.-q.a),q.a+c.a*(1.-q.a));if(c.a<.01)discard;gl_FragColor=c;}`;
+/** the same strokes for a mesh of its own (formas.js): 0..1 uv, the clock on twos */
+export const FORMA = 'varying vec2 v;varying vec3 w;uniform float uTime;\n' + LIB.replace('uniform float t,seed,k;', 'uniform float seed,k;').replace(NOISE, NOISE + '\n#define t (floor(uTime*12.)/12.)\n') + STROKE;
 export const inkU = () => ({ c0: { value: null }, c1: { value: null }, c2: { value: null }, c3: { value: null }, c4: { value: null }, el: { value: 0 }, t: { value: 0 }, seed: { value: 0 }, k: { value: 0 } });
 export const setInk = (u, ink) => { ink.c.forEach((c, i) => { u['c' + i].value = c; }); u.el.value = ink.el; };
 const X = V(), Y = V(), Z = V(), M = new THREE.Matrix4();

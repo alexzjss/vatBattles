@@ -73,7 +73,7 @@ const OWN = {
     // equipped skills: names and costs in gear.js, effects in kit.js. named: announced like a special, but never starts a clash
     hound: { clip: 'hound', hits: [], cancel: .44, inv: [0, .46], step: (P, k, dt) => P.houndStep(k, dt) },
     dandelion: { named: 1, name: ITEMS.dandelion.name, clip: 'dandelion', hits: [], cancel: .56, ev: [[.42, P => P.bloom()]] },
-    windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
+    windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', ink: 1, cena: { vai: .25, bate: .305, fim: .56, mundo: 'vento', far: 16, solta: 1 }, hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
 /** every art of hero id with style mv */
 export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...(FINALE[id] ? { finale: FINALE[id](K[mv], SHAPE[mv]) } : {}), ...OWN[id] });

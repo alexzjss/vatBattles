@@ -74,7 +74,13 @@ O título não mostra lutadores, então os shaders deles ficam fora do `warm()` 
 - Enquanto há tinta em cena, `post.fx.seco` segura o brilho da tela, senão o contorno some.
 - Um golpe passa para o estilo novo com `ink: 'ouro'` na sua arte: rastro da arma, impacto e aura velhos são trocados. Com `cena: { vai, bate, fim, mundo, far }` (segundos do clipe) ele ganha a cena de `src/combat/cena.js`: olhos, golpe no mundo pintado, volta à arena. Ninguém mais se move até o golpe acertar; qualquer ataque ou esquiva pula os olhos; a opção de cortes de câmera desliga tudo.
 - O mundo pintado fica em `post.js` (`mundo`): troca só os pixels do cenário, pelo alfa. As cores estão em `MUNDO`. Com "Impact flashes" reduzido ele usa só as cores escuras.
-- Feito até agora: Raijin.
+- Feito: todos os especiais de Shinkai, Mikhail e Thomas, os supremos, os feixes, as auras e os golpes dos chefes.
+
+- `src/vfx/formas.js`: as formas grandes (arco, meia-lua, estouro, cúpula, pilar, aura, raio, esfera, onda, muro, giro, tornado, relâmpago). Servem a heróis e chefes: basta passar a paleta.
+- `tintaDe(pal)` (`src/vfx/tinta.js`): transforma qualquer paleta `{a, b, hot, style}` nas cinco tintas e no elemento (chama, raio, vento, veneno, aço). `mundoDe(pal)` faz o mundo pintado da mesma cor.
+- Cena de um especial: `ink: 1, cena: { vai, bate, fim, mundo, far }` na ficha do golpe, em segundos do clipe. `vai: 0` dispensa o close; `solta` é para o que é arremessado; `larga` abre a câmera do avanço.
+- `g.clarao(mundo, segundos, ponto, quadro)`: o mundo pintado por um instante, sem mexer na câmera (feixe, supremo, despertar, troca de fase). Não aparece com os clarões reduzidos.
+- Durante o close (`fx.olhos`), nada desenhado cruza a frente do rosto; durante a cena (`fx.limpo`), não há poeira.
 
 ## Dobras desenhadas
 
