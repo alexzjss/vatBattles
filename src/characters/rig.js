@@ -167,7 +167,7 @@ export class Rig {
     // head keeps facing forward regardless of torso twist
     const hq = this.eul(P.hd, Q()); if (this.look) hq.premultiply(this.look); q[B.head].copy(q[B.chest]).slerp(hq, .85); { const r = _e.setFromQuaternion(qa.copy(q[B.chest]).invert().multiply(q[B.head]), 'YXZ'), J_ = JOINT, cl = (v, m) => clamp(v, -m * DEG, m * DEG); r.set(cl(r.x, J_.neckPitch), cl(r.y, J_.neckYaw), cl(r.z, J_.neckRoll), 'YXZ'); q[B.head].copy(q[B.chest]).multiply(qa.setFromEuler(r)); } q[B.neck].copy(q[B.chest]).slerp(q[B.head], .5); at('head', 'neck');
     const hg = P.hang > 0 ? Math.min(1, P.hang) : 0; this.hang = hg; // arms let down at ease: straight from the shoulder, a little out from the body, the weapon pointing down and ahead
-    const W = this.weapon, wd = this._wdir(P); if (hg) wd.lerp(_hang.set(-.16, -.8, .56).normalize(), hg).normalize(); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
+    const W = this.weapon, wd = this._wdir(P); if (hg) wd.lerp(P.pole > .5 ? _hang.set(-.07, .99, .10).normalize() /* a long pole stands in the hand, or it would go into the floor */ : _hang.set(-.16, -.8, .56).normalize(), hg).normalize(); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
     const feet = this.stride(P);
     for (const s of ['R', 'L']) {
       const sg = s === 'L' ? 1 : -1;

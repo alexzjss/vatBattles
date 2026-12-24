@@ -7,6 +7,7 @@ const P = {
   blade: '<path d="M6 41C30 38 42 26 43 5c-6 14-16 22-31 25 5 0 9-1 13-3-5 6-11 10-19 14z"/><path d="M4 26c9-1 16-5 20-13-6 5-12 8-20 9z" opacity=".7"/>',
   orb: '<circle cx="24" cy="24" r="8"/><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M24 5a19 19 0 0 1 18 13M43 27a19 19 0 0 1-13 15M22 43A19 19 0 0 1 6 31M5 21A19 19 0 0 1 17 6"/><path d="M36 17a14 14 0 0 1 0 14M12 31a14 14 0 0 1 0-14" stroke-width="2.4"/></g>',
   sword: '<path d="M43 4 40 17 20 36l-8-8L31 8z"/><path d="m7 25 16 16-3 3-6-5-7 6-4-4 6-7-5-6z"/>',
+  spear: '<path d="m31 1-3 11-5-5zM21 8l8 8-4 3-7-7zM19 15l2 2-17 16-3-3zM3 27l5 5-5 2z"/>',
   maul: '<path d="m27 17-22 22 4 4 22-22z"/><path d="m24 8 8-5 13 13-5 8-4-2-2 3-11-11 3-2z"/>',
   hook: '<path d="M30 6a7 7 0 1 1-1 13l1 12a11 11 0 0 1-21 4l-3-10 9 7-4 1a6 6 0 0 0 12-2l-1-13a7 7 0 0 1 8-12zm1 4a3 3 0 1 0 .1 0z"/><path d="M33 8c10 4 12 20 7 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   pick: '<path d="m24 18-19 23 4 3 19-23z"/><path d="M6 10c12-9 28-5 38 14l-8-5-6 6-10-9 5-6c-6-2-13-2-19 0z"/>',

@@ -82,6 +82,8 @@ export class SnowBurst {
     for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + rand(.2), d = V(Math.sin(a), 0, Math.cos(a)), R = rand(.3, 1); this.puff(at.clone().addScaledVector(d, r * R * .5).setY(r * rand(.04, .2)), r * rand(.35, .7), rand(.9, 1.7), d.multiplyScalar(r * 2.2 * R).add(V(0, rand(0, r * .5), 0))); }
     this.fx.chunks(at.clone(), 26, 6 + r, '#bcd8f4'); this.fx.crack(at, r * .7, 3, '#8fd8ff');
   }
+  /** snow flung off the hide while he shakes: call each frame with the Elemental and its fig.shaking */
+  shed(fig, k, dt) { if (k < .15 || (this.drop = (this.drop || 0) - dt) > 0) return; this.drop = .05; const p = V(); for (let i = 0; i < 3; i++) { fig.hold(1 + Math.floor(rand(fig.rungs - 1)), Math.random() < .5 ? 'l' : 'r', p); const out = p.clone().sub(fig.rig.pos).setY(0).normalize(); this.puff(p, fig.size * rand(.12, .28), rand(.5, 1), out.multiplyScalar(fig.size * 1.2).add(V(0, rand(0, 3), 0)), { dens: .6 * k }); if (Math.random() < .4) this.fx.chunks(p, 2, 6, '#cfe4f8'); } }
   /** a wall of snow that runs from `from` along `dir`; run.front is how far it has gone (metres) and run.width its width, for the damage test */
   avalanche(from, dir, { length = 40, width = 10, speed = 22 } = {}) { const run = { from: from.clone().setY(0), dir: dir.clone().setY(0).normalize(), length, width, speed, front: 0, next: 0, done: false }; this.runs.push(run); this.stomp(from, width * .5); return run; }
   update(dt) {
@@ -134,6 +136,7 @@ export class LanceAura {
     if (this.snake) { this.snake.mat.uniforms.uT.value = this.t; this.snake.group.matrix.copy(m).multiply(new THREE.Matrix4().makeRotationY(-this.t * 1.4)); this.snake.group.matrixWorldNeedsUpdate = true; }
     if ((this.glow = (this.glow || 0) - dt) < 0) { this.glow = .12; lights.flash(p, this.col, 3, .25, .45); }
   }
+  show(on) { this.cards.mesh.visible = on; if (this.snake) this.snake.group.visible = on; }
   dispose() { this.cards.dispose(); this.snake?.dispose(); }
 }
 

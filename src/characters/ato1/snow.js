@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { Quad } from './quad.js'; import { Sculpt, cone, ell, dice } from './sculpt.js'; import { snap } from '../hunts/creature.js'; import { V, smooth, TAU } from '../../core/math.js';
 
-export const SNOW_HITS = { stompL: 1.55, stompR: 1.55, avalanche: 2.3 };
-export const SNOW_CLIPS = { stompL: 2.8, stompR: 2.8, avalanche: 4.0 };
+export const SNOW_HITS = { stompL: 1.55, stompR: 1.55, avalanche: 2.3, shake: 1.1 };
+export const SNOW_CLIPS = { stompL: 2.8, stompR: 2.8, avalanche: 4.0, shake: 3.2 };
 /** the way up, from the ground to the eyes: name, bone, where it is wanted (left side, rest pose) */
 const WAY = [['paw', 'flP', [.60, .28, .66]], ['shin', 'flM', [.78, .55, .50]], ['elbow', 'flL', [.86, .92, .34]], ['shoulder', 'flU', [.82, 1.42, .42]], ['hump', 'chest', [.34, 1.98, .14]], ['nape', 'neck', [.16, 1.78, .68]], ['brow', 'head', [.14, 1.56, 1.14]]];
 
@@ -82,11 +82,13 @@ export class SnowElemental extends Quad {
   /** the i-th shelf of a side ('l' | 'r'), 0 at the paw; world position */
   hold(i, side = 'l', o = V()) { return this.at(`hold_${WAY[i][0]}_${side}`, o); }
   get rungs() { return WAY.length; }
+  /** how hard he is shaking now, 0..1: whoever hangs on a shelf is thrown when it passes what his grip can take */
+  shaking = 0;
   /** an eye (0 left, 1 right), where the core is struck */
   eye(i, o = V()) { return this.at(i ? 'eyeR' : 'eyeL', o); }
 
   moves(W, A, B, st) {
-    W.turn *= .5; W.neck += .05;
+    W.turn *= .5; W.neck += .05; this.shaking = 0;
     if (st === 'broken' || st === 'kneel' || st === 'exec' || st === 'execDown') { W.y = -.40; W.neck = .50; W.head = -.22; W.jaw = .5; W.pitch = .10; }
     if (st === 'dying' || st === 'die') { const k = smooth(0, this.spec.fall, this.since), k2 = smooth(.8, this.spec.fall + .4, this.since); // the knees go first, then the head
       W.roll = .46 * k2; W.loose = 0; W.x = .30 * k2; W.y = -.68 * k; W.pitch = .20 * k - .10 * k2; W.neck = .45 * k2; W.head = -.16 * k2; W.jaw = .35 * k; W.tail = -1.1 * k2;
@@ -95,6 +97,9 @@ export class SnowElemental extends Quad {
     if (A.id === 'stompL' || A.id === 'stompR') { // the paw goes up slowly, hangs, and falls with the weight behind it
       const l = A.id === 'stompL' ? 'fl' : 'fr', s = l === 'fl' ? 1 : -1, up = smooth(.15, 1.1, x) * (1 - smooth(h - .14, h, x)), land = snap(x, h, .6);
       W.feet[l] = [s * .10 * up, .80 * up, .38 * up + .16 * (x >= h ? 1 - smooth(2.1, 2.7, x) : 0)]; W.roll = -s * .09 * up; W.x = -s * .14 * up; W.pitch = -.10 * up + .08 * land; W.y += -.10 * land; W.neck += -.20 * up + .18 * land; W.jaw = up * .5 + land; W.turn = 0;
+    } else if (A.id === 'shake') { // like a soaked dog the size of a tower: the hips lead, the shoulders follow, the head last
+      const k = smooth(.2, SNOW_HITS.shake, x) * (1 - smooth(2.4, 3.0, x)), a = x * 13; this.shaking = k;
+      W.roll = Math.sin(a) * .20 * k; W.yaw = Math.sin(a - 1.1) * .10 * k; W.x = Math.sin(a + .6) * .09 * k; W.y += -.14 * smooth(0, .8, x) * (1 - smooth(2.6, 3.1, x)); W.neck += .12 * k; W.turn = Math.sin(a - 2.0) * 1.1 * k; W.head += Math.sin(a * .5) * .20 * k; W.jaw = .5 * k; W.tail = Math.sin(a - 2.6) * .6 * k;
     } else if (A.id === 'avalanche') { // up on its haunches and down with both forelegs: the snow runs
       const up = smooth(.2, 1.6, x) * (1 - smooth(h - .18, h, x)), land = x < h ? 0 : 1 - smooth(h + .4, h + 1.6, x);
       W.pitch = -.50 * up + .12 * land; W.y += .18 * up - .24 * land; W.z = -.18 * up + .12 * land; W.neck += -.35 * up + .30 * land; W.head += -.15 * up; W.jaw = Math.max(up, snap(x, h, .8)); W.turn = 0; W.tail = .5 * up;

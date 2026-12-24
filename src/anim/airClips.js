@@ -37,6 +37,8 @@ const thrust = {
   air4: [wind(-20, { ...arch, R: [.08, 1.58, .20], w: [.70, .60, -.38], L: [.40, 1.20, -.10] }), cut(10, { ...split, R: [-.20, 1.24, .62], w: [-.14, -.06, .99], L: [.46, 1.10, -.30] }), cut(28, { ...split, R: [-.52, 1.04, .30], w: [-.82, -.36, .44] })],
   airSlam: [{ ...up, ...arch, two: 0, R: [-.14, 1.70, .12], w: [.02, -.60, .80], L: [.44, 1.44, -.20] }, { ...over, ...dive, R: [-.08, .98, .56], w: [0, -.80, .60], L: [.50, 1.50, -.30] }, { ...over, ...dive, R: [-.08, .86, .46], w: [0, -.94, .34] }],
 };
+/** the long spear (lanceClips.js): the thrusts of the rapier with both hands on the haft */
+const spear = Object.fromEntries(Object.entries(thrust).map(([k, v]) => [k, v.map(p => ({ ...p, two: 1, grip: .38, R: [p.R[0], p.R[1], Math.min(p.R[2], .46)] }))]));
 /** the drill lance: it never leaves the forearm; the body aims it */
 const lance = {
   air1: [wind(-40, { ...tuck, R: [-.38, 1.10, -.06], w: [.06, .02, 1], L: [.20, 1.28, .40] }), cut(20, { ...split, R: [-.10, 1.28, .70], w: [.04, .02, 1], L: [.42, 1.06, -.14] }), cut(22, { ...split, R: [-.12, 1.26, .58], w: [.06, .08, .99] })],
@@ -81,7 +83,7 @@ function heroAir(who, mv, set) {
   if (who === 'shinkai') return [{ ...set, air2: rise, ...(bare ? { air3: round(), air4: heel } : {}) }, { air2: 'ftR', ...(bare ? { air3: 'ftR', air4: 'ftR' } : {}) }];
   return [set, {}];
 }
-const SETS = { katana: blade(true), sword: blade(false), hatchet: chop, rapier: thrust, drill: lance, maul: great, karate: fists('karate'), brawl: fists('brawl'), sambo: fists('sambo') };
+const SETS = { lance: spear, katana: blade(true), sword: blade(false), hatchet: chop, rapier: thrust, drill: lance, maul: great, karate: fists('karate'), brawl: fists('brawl'), sambo: fists('sambo') };
 const LIMB = { karate: { air4: 'ftR', airSlam: 'ftR' }, brawl: { air3: 'haR' }, hatchet: { air4: 'ftR' } };
 
 /** air1..air4 and airSlam of a way of fighting, over its stance S */

@@ -10,7 +10,7 @@ Corpos em código (`src/characters/ato1/`), feitos sem Blender: um escultor (`sc
 
 | Chave em `ATO1_BODIES` | Classe (opções) | Capítulo | Parado e andar | Poses e golpes (instante do acerto, s / duração) | Morte |
 |---|---|---|---|---|---|
-| `snow` | `SnowElemental({ height = 25 })` | 1.3 | sim | `stompL`, `stompR` (1.55 / 2.8), `avalanche` (2.3 / 4.0) | desaba: joelhos, depois a cabeça |
+| `snow` | `SnowElemental({ height = 25 })` | 1.3 | sim | `stompL`, `stompR` (1.55 / 2.8), `avalanche` (2.3 / 4.0), `shake` (sacode; cheio em 1.1 / 3.2) | desaba: joelhos, depois a cabeça |
 | `fubuki` | `Fubuki({ size = 1 })` | 1.3 | sim, corre | `state = 'sit'`, `bark = segundos` | companheiro, sem cena de morte |
 | `wolf` | `ValleyWolf({ size = 1.28 })` | 1.4 | sim, corre | `bite` (.75 / 1.5), `pounce` (1.05 / 2.0), `ward` (.45 / 2.6, ergue o escudo) | cai de lado |
 | `horse` | `FlameHorse({ size = 1.05 })` | 1.5 | sim, galopa | `state = 'rear'` (empina, 2 s) | cai e se desfaz em fogo |
@@ -21,7 +21,7 @@ Pontos: `fig.rig.world('head' | 'chest' | 'mouth' | 'haL'...)`; o cavalo tem `'s
 
 ### Escalar o Elemental
 
-`fig.rungs` degraus de cristal (7) sobem cada lado: `fig.hold(i, 'l' | 'r', v)` (0 = pata, 6 = testa) e `fig.eye(0 | 1, v)` dão posições no mundo, que acompanham a animação. Os nomes estão em `fig.holds`. A escalada em si (agarrar, andar, ser sacudido) é da batalha; `broken` deixa a cabeça baixa. Não há golpe de sacudir: não está descrito.
+`fig.rungs` degraus de cristal (7) sobem cada lado: `fig.hold(i, 'l' | 'r', v)` (0 = pata, 6 = testa) e `fig.eye(0 | 1, v)` dão posições no mundo, que acompanham a animação. Os nomes estão em `fig.holds`. A escalada em si (agarrar, andar, cair) é da batalha; `shake` sacode quem sobe (`fig.shaking`, 0..1, diz a força; a neve que voa é `SnowBurst.shed(fig, fig.shaking, dt)`); `broken` deixa a cabeça baixa.
 
 ## Registro
 
@@ -52,4 +52,6 @@ Montaria de John: `seat = horse.at('seat')`; `john.rig.pos.copy(seat); john.rig.
 
 ## Lança da Criação (`src/characters/props.js`)
 
-`prop('lancara')` e `prop('lancaserp')`, no formato das outras armas (palma na origem, +y até a ponta). `fig.arm('lancara')` troca a arma de um lutador que já tenha uma no modelo. Para equipar Thomas falta, em `gear.js`, o item e um **estilo de lança** (tempos, forma e clipes), que não existe.
+`prop('lancara')` e `prop('lancaserp')`, no formato das outras armas (palma na origem, +y até a ponta).
+
+**Thomas luta com ela** (pedido do mestre): itens `lancara` e `lancaserp` em `gear.js`, no menu de equipamento dele, com o estilo `lance` (`src/anim/lanceClips.js`; números em `MOVES.lance`, desenho dos golpes em `SHAPE.lance`). Com ela os cortes e estocadas são da lança; dos chutes dele ficam a subida, a rasteira, o salto para trás e o golpe atrasado. Quem leva o item tem `live`, e `Player` mantém o `LanceAura` na arma. Estão livres no menu; para só liberar no 1.5, marque `found: 1` e responda em `BOON.has`.

@@ -27,7 +27,7 @@ export const TUNE = {
   // curveFrom: faster than this he cannot change course on the spot: the way he is running swings round at curve radians per second. skid: braking from faster than this scrapes the floor.
   player: { hp: 100, run: 7.6, accel: 5, brake: 6, hurtInv: .75, turn: 12, turnRun: 7, curveFrom: 3, curve: 6, skid: 4.5 },
   // What the weapon weighs in the hand (the move set of it): how much the body loads and drives, how far the weapon runs on, how slowly he recovers and how hard the blow stops the picture and the camera.
-  mass: { maul: 1.45, drill: 1.25, hatchet: 1.1, brawl: 1.1, sword: 1.05, katana: 1, sambo: 1, karate: .85, rapier: .75 },
+  mass: { lance: 1.15, maul: 1.45, drill: 1.25, hatchet: 1.1, brawl: 1.1, sword: 1.05, katana: 1, sambo: 1, karate: .85, rapier: .75 },
   // after contact of a plain blow or a heavy one, how much slower he comes back to guard (times the mass of the weapon)
   recover: { light: .16, heavy: .26 },
   // coil: seconds crouched before he leaves the floor. up: speed of take-off. rise, fall: gravity going up and coming down. cap: fastest he falls.
@@ -243,6 +243,8 @@ export const MOVES = {
   katana: { ...TIME, rate: 1.14, range: 3.1, stop: 1.75, light: [15, 15, 18, 30], heavy: heavy(56) },
   sword: { ...TIME, rate: 1.08, range: 3.1, stop: 1.8, light: [15, 15, 19, 30], cancel: [.27, .26, .29, .43], heavy: heavy(58) },
   rapier: { ...TIME, rate: 1.2, range: 3.5, stop: 2.05, light: [13, 13, 16, 30], heavy: heavy(54) },
+  // the Lance of Creation: longer than a sword, shorter than the drill, between the two in weight
+  lance: { ...TIME, rate: 1.02, range: 3.8, stop: 2.3, light: [17, 17, 21, 36], heavy: heavy(66), weight: 1.15 },
   drill: { ...TIME, rate: .92, range: 4.1, stop: 2.3, light: [20, 20, 24, 40], heavy: heavy(78, .62), weight: 1.25 },
   // slow: how fast the charged blow plays (1 = as every other style)
   maul: { ...TIME, rate: .8, range: 3.2, stop: 1.85, light: [27, 27, 33, 54], heavy: heavy(108, .66), slow: .76, post: 1.5, weight: 1.6 },
