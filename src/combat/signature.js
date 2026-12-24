@@ -4,9 +4,9 @@
 import { V, clamp, lerp, rand, smooth, yawDir } from '../core/math.js';
 import { lights } from '../vfx/vfx.js';
 
-export const RAI = { a: '#ffd93c', b: '#d98a00', hot: '#fffbe0', style: 0 };
-export const VENOM = { a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
-const GALE = { a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
+export const RAI = { hero: 1, a: '#ffd93c', b: '#d98a00', hot: '#fffbe0', style: 0 };
+export const VENOM = { hero: 1, a: '#7dff3a', b: '#14480c', hot: '#eaffc8', style: 1 };
+const GALE = { hero: 1, a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
 /** what the Kinetic Tornado turns into when it drinks another element */
 const BLEND = {
   Lightning: { pal: RAI, name: 'Tornado de Trovão', col: '#ffd93c' },
@@ -54,7 +54,7 @@ const wallStep = (P, k, dt) => {
   if (after(P, dt, P.pal.a, .014, .3)) { const q = P.pos.clone().setY(1.1 + P.alt); bolts(f, R.last, q, P.pal.a, .07, .34); R.last = q; }
 };
 /** one of the wall cuts landing: light across him */
-const zig = i => (P, g, B) => { const f = g.fx, p = B.hitPoint(P.pos); f.arc(P.pal, B.pos.clone().setY(1.2 + B.alt), P.yaw, [.5, -.6, .2, 1.4][i], 3.2, .26, i % 2 ? -1 : 1); for (let n = 0; n < 3; n++) f.bolt(p, p.clone().add(V(rand(-2, 2), rand(-1, 1.6), rand(-2, 2))), n ? P.pal.a : '#ffffff', .05, .2, .4); g.audio.zap(1 + i * .1); };
+const zig = i => (P, g, B) => { const f = g.fx, p = B.hitPoint(P.pos); f.arc(P.pal, B.pos.clone().setY(1.2 + B.alt), P.yaw, [.5, -.6, .2, 1.4][i], 3.2, .26, i % 2 ? -1 : 1); f.bolt(p, p.clone().add(V(rand(-1.4, 1.4), rand(-.8, 1.2), rand(-1.4, 1.4))), P.pal.a, .05, .18, .4); g.audio.zap(1 + i * .1); };
 
 // ---- Raijin Superior: up, a curve in the air, down on the nape ----
 const supStep = (P, k, dt) => {
@@ -67,7 +67,7 @@ const supStep = (P, k, dt) => {
     let p, alt; if (k < .72) { const u = ease(span(k, .22, .72)), v = 1 - u; p = V(v * v * R.from.x + 2 * v * u * curve.x + u * u * apex.x, 0, v * v * R.from.z + 2 * v * u * curve.z + u * u * apex.z); alt = v * v * 0 + 2 * v * u * (R.top + .4) + u * u * R.top; }
     else { const u = span(k, .74, .92) ** 2; p = apex.clone().lerp(behind, u); alt = lerp(R.top, nape, u); }
     facing(P, k < .72 ? p.clone().sub(P.pos).setY(0) : c.clone().sub(p)); put(P, p, alt);
-    if (after(P, dt, P.pal.a, .016, .36)) { const q = P.pos.clone().setY(1 + P.alt); bolts(f, R.last, q, P.pal.a, k > .72 ? .14 : .09, .42); f.speedLines(q, k > .72 ? V(0, -1, 0) : R.d, P.pal.a, 4); R.last = q; }
+    if (after(P, dt, P.pal.a, .016, .36)) { const q = P.pos.clone().setY(1 + P.alt); bolts(f, R.last, q, P.pal.a, k > .72 ? .14 : .09, .42); R.last = q; }
     return;
   }
   if (!R.hit) { R.hit = 1; put(P, behind, nape); facing(P, c.clone().sub(behind)); }
@@ -75,20 +75,20 @@ const supStep = (P, k, dt) => {
 };
 const supBlast = (P, g, B, f) => {
   const p = B.rig.world('head', V()), q = B.pos.clone().setY(0);
-  for (let i = 0; i < 5; i++) bolts(f, p.clone().add(V(rand(-2.5, 2.5), 11, rand(-2.5, 2.5))), p.clone(), P.pal.a, i ? .1 : .2, .4);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; f.bolt(p, q.clone().add(V(Math.sin(a) * 5, .1, Math.cos(a) * 5)), i % 2 ? '#ffffff' : P.pal.a, .09, .36, .9); }
+  for (let i = 0; i < 2; i++) bolts(f, p.clone().add(V(rand(-1.5, 1.5), 11, rand(-1.5, 1.5))), p.clone(), P.pal.a, i ? .1 : .2, .4);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; f.bolt(p, q.clone().add(V(Math.sin(a) * 5, .1, Math.cos(a) * 5)), i % 2 ? '#ffffff' : P.pal.a, .09, .36, .9); }
   f.burst(p, P.pal, 1.5); f.star(p, '#ffffff', 3.4, .16, 2.4); f.ring('#ffffff', p, .3, 6, .34, { up: true, face: P.toBoss(), w: .16 }); f.ring(P.pal.a, q, .5, 11, .6, { w: .22 }); f.crack(q, 6, 7, P.pal.a); f.dustRing(q, 5); f.chunks(q, 28, 13); f.pillar(q, P.pal, .8, 9, .35);
   lights.flash(p, P.pal.a, 18, .5, 1.6); g.audio.thunder(1); g.audio.boom(1.6); g.shake(1); g.impact(.7, P.pal.hot, p); g.slow(.3, .4); g.fov(11);
 };
 
 // ---- Spin ----
-const bladeRing = (P, f, i, r = 1.7) => { const c = P.chest(); f.arc(P.pal, c, P.yaw + i * 2.1, (i % 2 ? .4 : -.4), r, .2, i % 2 ? 1 : -1); f.arc(GALE, c.clone(), P.yaw - i * 1.6, 1.3, r * .8, .18, 1); f.ring(P.pal.a, c, r * .9, .25, .2, { up: true, face: yawDir(P.yaw), w: .12 }); for (let n = 0; n < 3; n++) P.seed(c, 4); };
+const bladeRing = (P, f, i, r = 1.7) => { const c = P.chest(); f.arc(P.pal, c, P.yaw + i * 2.1, (i % 2 ? .4 : -.4), r, .2, i % 2 ? 1 : -1); for (let n = 0; n < 2; n++) P.seed(c, 4); };
 const spinOver = (P, k, dt) => {
   const g = P.g, f = g.fx, B = g.boss;
   if (k < .14) { P.face(24 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); return; }
   if (!P.run) { const d = P.toBoss(), from = P.pos.clone(), D = from.distanceTo(B.pos), over = D < 8; P.run = { from, d, over, to: inside(g, over ? B.pos.clone().setY(0).addScaledVector(d, 1.7 + B.girth) : from.clone().addScaledVector(d, 5)), top: Math.max(1.7, B.rig.world('head', V()).y - .3), em: 0, n: 0 }; facing(P, d); f.dustRing(from, 2.2); g.audio.dodge(1); g.audio.noise(.8, .4, 400, 3000, { Q: 1 }); }
   const R = P.run;
-  if (k < .66) { const u = span(k, .14, .66); put(P, R.from.clone().lerp(R.to, u), Math.sin(u * Math.PI) * R.top); facing(P, R.d); if ((R.em -= dt) <= 0) { R.em = .06; bladeRing(P, f, R.n++); after(P, .1, P.pal.a); } return; }
+  if (k < .66) { const u = span(k, .14, .66); put(P, R.from.clone().lerp(R.to, u), Math.sin(u * Math.PI) * R.top); facing(P, R.d); if ((R.em -= dt) <= 0) { R.em = .12; bladeRing(P, f, R.n++); after(P, .1, P.pal.a); } return; }
   if (R.over && k > .7) P.face(26 * dt); P.alt = 0; P.vel.multiplyScalar(Math.exp(-12 * dt));
 };
 const spinBody = (P, k, dt) => {
@@ -96,7 +96,7 @@ const spinBody = (P, k, dt) => {
   if (k < .14) { P.face(24 * dt); P.vel.multiplyScalar(Math.exp(-14 * dt)); return; }
   if (!P.run) { const d = P.toBoss(), from = P.pos.clone(), D = from.distanceTo(B.pos); P.run = { from, d, to: inside(g, from.clone().addScaledVector(d, clamp(D - 1.15 - B.girth, 0, 7))), em: 0, n: 0 }; facing(P, d); f.dustRing(from, 2); g.audio.dodge(1); g.audio.noise(.6, .4, 600, 3400, { Q: 1 }); }
   const R = P.run;
-  if (k < .62) { const u = smooth(.14, .34, k); put(P, R.from.clone().lerp(R.to, u), Math.sin(span(k, .14, .62) * Math.PI) * .45); facing(P, R.d); if ((R.em -= dt) <= 0) { R.em = .055; const q = P.pos.clone().setY(1.15 + P.alt).addScaledVector(R.d, .7); bladeRing(P, f, R.n++, 1.2); f.sparks(q, '#ffffff', 4, 8, { dir: R.d.clone().negate(), life: .25 }); after(P, .1, P.pal.b); } return; }
+  if (k < .62) { const u = smooth(.14, .34, k); put(P, R.from.clone().lerp(R.to, u), Math.sin(span(k, .14, .62) * Math.PI) * .45); facing(P, R.d); if ((R.em -= dt) <= 0) { R.em = .12; const q = P.pos.clone().setY(1.15 + P.alt).addScaledVector(R.d, .7); bladeRing(P, f, R.n++, 1.2); f.sparks(q, '#ffffff', 4, 8, { dir: R.d.clone().negate(), life: .25 }); after(P, .1, P.pal.b); } return; }
   P.alt = 0; P.vel.multiplyScalar(Math.exp(-12 * dt));
 };
 const SPIN_OVER = { special: 1, pal: GALE, clip: 'spinOver', step: spinOver, ghost: 1, cuts: [.1, .72], cancel: .74, reach: 0,
@@ -153,7 +153,7 @@ const launch = (P, g, B, f) => {
 
 // ---- Genjutsu ----
 const reachStep = (P, k, dt) => { const g = P.g, B = g.boss; if (k < .3) { P.face(18 * dt); const D = P.pos.distanceTo(B.pos); P.vel.copy(P.toBoss()).multiplyScalar(D < 6 ? clamp((D - 1.25 - B.girth) * 9, 0, 18) : 0); } else P.vel.multiplyScalar(Math.exp(-14 * dt)); };
-const AURA = { a: '#e8f4ff', b: '#4aa8ff', hot: '#ffffff', style: 2 };
+const AURA = { hero: 1, a: '#e8f4ff', b: '#4aa8ff', hot: '#ffffff', style: 2 };
 const MIND = { a: '#ff5a7a', b: '#3a0a4a', hot: '#ffe8f0', style: 2 };
 /** what the touch does to him, how long for, and how he looks while it lasts */
 const TRANCE = [
