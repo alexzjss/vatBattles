@@ -17,6 +17,22 @@ A dificuldade multiplica a janela: Easy 1,45, Medium 1, Hard 0,72 (no código: A
 
 Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em `src/anim/bossClips.js`.
 
+## Peso
+
+Em `tuning.js`:
+
+| Valor | Efeito |
+|---|---|
+| `jump.coil`, `up`, `rise`, `fall` | Agacho antes de sair, impulso e gravidade na subida e na descida |
+| `land` | Pouso: quanto o herói freia, por quanto tempo fica pesado e quanto a câmera afunda |
+| `jolt` | Tranco da câmera na direção do golpe |
+| `knock` | Quanto ele é jogado ao apanhar |
+| `hitstop.given` | Estica as pausas escritas em golpes específicos |
+| `anim.follow` | A arma passa do ponto e volta |
+| `player.accel`, `brake`, `turn` | Arranque, freada e curva |
+
+A curva da esquiva (carga, arranque, freada) está em `src/combat/player.js`, no estado `dodge`. A invencibilidade continua contando do começo.
+
 ## Duração do duelo
 
 `boss.phaseHp` define a vida por fase, `boss.strikePosture` quanto os golpes comuns quebram a postura e `boss.gap` a pausa entre ataques.

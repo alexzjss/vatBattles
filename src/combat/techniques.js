@@ -20,7 +20,11 @@ export const Techniques = {
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
   stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
-  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'jumpUp'); this.falling = false; this.valt = 9.2; this.alt = .02; this.g.fx.dustRing(p, .9); this.g.audio.noise(.1, .1, 600, 1400, { Q: 1 }); },
+  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'jumpCoil'); this.falling = false; this.valt = 0; this.coil = TUNE.jump.coil; this.g.fx.dustRing(p, .6); },
+  /** the legs let go */
+  liftoff() { const p = this.pos.clone().setY(this.alt); this.coil = 0; this.an.play(this.clips.jumpUp); this.valt = TUNE.jump.up; this.alt = .02; this.g.fx.dustRing(p, 1.2); this.g.fx.puff(p, '#c9bdb4', 3, .7, 2, .3); this.g.audio.noise(.14, .2, 500, 1600, { Q: 1 }); },
+  /** feet on the floor again: the longer the fall, the more it costs him */
+  touch(speed) { const g = this.g, L = TUNE.land, k = clamp((speed - L.soft) / (L.hard - L.soft), .2, 1); this.an.land(k); this.vel.multiplyScalar(1 - L.slow * k); this.heavyT = L.drag * k; g.fx.dustRing(this.pos, 1.3 + k * 1.4); g.fx.puff(this.pos, '#c9bdb4', 3 + Math.round(k * 6), .8 + k * .4, 2 + k * 1.5, .3); g.audio.land(k); g.thud(L.sag * k); g.shake(.1 + k * .28); g.input.rumble(.2 + k * .5, .2, 60 + k * 120); },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -162,6 +166,6 @@ export const Techniques = {
   artTimers(dt) {
     const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('The light fades', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
-    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { this.valt = (this.valt || 0) - 28 * dt; this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.an.land(-this.valt / 11); this.valt = 0; g.fx.dustRing(this.pos, 1.3); g.fx.puff(this.pos, '#c9bdb4', 3, .8, 2, .3); } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
+    if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { const J = TUNE.jump; this.valt = Math.max(-J.cap, (this.valt || 0) - ((this.valt || 0) > 0 ? J.rise : J.fall) * dt); this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.touch(-this.valt); this.valt = 0; } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },
 };
