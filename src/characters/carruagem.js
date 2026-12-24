@@ -1,11 +1,13 @@
 // The Duke's carriage (chapter 7.4): an original closed state carriage, deep blue with gilt mouldings, open windows so that the boy inside is seen.
-// No horse: none was described. It is scenery: celEnv() material, inked by the post pass like the arenas. Metres, origin on the ground under the middle, front +z.
-import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { celEnv, prep } from '../render/cel.js';
+// Drawn by a pair of the game's own horses (world/wild/horse.js) in harness. It is scenery: celEnv() material, inked by the post pass like the arenas.
+// Metres, origin on the ground under the middle of the body, front +z.
+import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { celEnv, prep } from '../render/cel.js'; import { Horse3D } from '../world/wild/horse.js';
 const T = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s));
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z), cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n), bar = (pts, r, n = 16) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 6), ball = (r, n = 10) => new THREE.SphereGeometry(r, n, n - 2);
 const merge = list => mergeGeometries(list.map(([g0, color, mat = 0, m]) => { const g = g0.index ? g0.toNonIndexed() : g0; g.deleteAttribute('uv'); if (m) g.applyMatrix4(m); return prep(g, color, mat); }));
 /** a side panel cut along [z, y] points, th thick */
 const side = (pts, th) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y))), { depth: th, bevelEnabled: false }).translate(0, 0, -th / 2).rotateY(-Math.PI / 2);
+const HORSE = 2.62, HX = .56; // where the pair stands
 const BLUE = '#1c2a52', BLUE2 = '#141d3a', GOLD = '#d0a646', BLACK = '#18161d', IRON = '#3a3a46', SEAT = '#8a1f30', CREAM = '#d9ceb4', WOOD = '#6e4a2c';
 /** a wheel about its own axle (the x axis) */
 function wheel(r) {
@@ -46,7 +48,10 @@ export function carruagem() {
   add(box(.96, .09, .36), BLUE, 5, T(0, 1.55, 1.20)); add(box(.90, .07, .32), SEAT, 0, T(0, 1.63, 1.20)); add(box(.96, .26, .05), BLUE, 5, T(0, 1.73, 1.04)); add(box(.98, .025, .065), GOLD, 4, T(0, 1.87, 1.04));
   for (const x of [-.40, .40]) add(bar([[x, .80, .92], [x, 1.25, 1.14], [x, 1.51, 1.20]], .026, 12), BLACK, 5);
   add(box(.90, .04, .26), WOOD, 0, T(0, 1.12, 1.45, .35)); for (const x of [-.40, .40]) add(bar([[x, 1.12, 1.45], [x, 1.30, 1.22]], .018, 6), BLACK, 5);
-  add(bar([[0, .46, 1.14], [0, .44, 1.80], [0, .58, 2.50], [0, .66, 2.90]], .038, 24), WOOD, 0); add(box(.90, .06, .07), WOOD, 0, T(0, .48, 1.70)); add(ball(.055), GOLD, 4, T(0, .66, 2.90));
+  add(bar([[0, .46, 1.14], [0, .44, 1.80], [0, .80, 2.60], [0, 1.02, 3.40]], .038, 30), WOOD, 0); add(box(1.50, .06, .07), WOOD, 0, T(0, .48, 1.70)); add(ball(.055), GOLD, 4, T(0, 1.02, 3.40));
+  // the yoke across the pole, traces from the splinter bar to each collar, and the reins back to the box
+  add(cyl(.028, .028, HX * 2, 8), WOOD, 0, T(0, 1.02, 3.36, 0, 0, Math.PI / 2));
+  for (const s of [-1, 1]) { for (const q of [-1, 1]) { const x = s * HX + q * .36; add(bar([[s * HX + q * .10, .50, 1.72], [x + q * .05, .84, 2.30], [x, 1.12, HORSE + .30], [s * HX + q * .26, 1.18, HORSE + .66]], .013, 24), BLACK, 5); } add(bar([[s * .14, 1.66, 1.26], [s * .34, 1.60, 1.90], [s * (HX - .20), 1.66, HORSE], [s * (HX - .14), 1.70, HORSE + 1.20]], .008, 30), BLACK, 5); }
   add(box(.80, .04, .24), BLACK, 5, T(0, .80, -1.08)); for (const x of [-.34, .34]) add(bar([[x, .66, -.82], [x, .76, -1.02], [x, .80, -1.10]], .018, 8), IRON, 4);
   add(box(.30, .04, .34), IRON, 4, T(.90, .55, 0)); add(box(.22, .03, .05), IRON, 4, T(.74, .62, 0, 0, 0, -.4));
   const mat = celEnv(), group = new THREE.Group(), mesh = (g, p = group) => { const m = new THREE.Mesh(g, mat); m.layers.enable(1); p.add(m); return m; };
@@ -55,7 +60,10 @@ export function carruagem() {
   const door = new THREE.Group(); door.position.set(W + .03, 0, -.34); group.add(door);
   mesh(merge([[box(.04, .62, .68), BLUE, 5, T(0, 1.03, .34)], [box(.05, .05, .70), GOLD, 4, T(0, 1.345, .34)], [box(.045, .018, .58), GOLD, 4, T(.004, .84, .34)], [box(.045, .018, .58), GOLD, 4, T(.004, 1.24, .34)], [cyl(.085, .085, .016, 8), GOLD, 4, T(.028, 1.04, .34, 0, 0, Math.PI / 2)], [ball(.035), SEAT, 4, T(.040, 1.04, .34)], [box(.03, .03, .09), GOLD, 4, T(.038, 1.27, .60)]]), door);
   const wheels = [[-.80, .62], [1.14, .44]].flatMap(([z, r]) => { const g = wheel(r); return [-1, 1].map(s => { const m = mesh(g); m.position.set(s * .84, r, z); m.userData.r = r; return m; }); });
-  /** seat: top of the rear bench. A seated boy (the Duke's model, hips at .53 in the pose) has rig.pos = seat - (0, .42, 0), turned with the carriage, facing +z */
-  group.userData = { wheels, door, seat: new THREE.Vector3(0, 1.235, -.56), mat };
+  // the pair: each with a padded collar on the neck and a gilt-studded strap round the barrel, carried by its own body so they move with it
+  const horses = [-1, 1].map((s, i) => { const h = new Horse3D(i ? 0 : 3, { tack: false }); h.root.position.set(s * HX, 0, HORSE); h.root.traverse(o => o.isMesh && o.layers.enable(1)); group.add(h.root);
+    mesh(merge([[new THREE.TorusGeometry(.27, .050, 8, 28), BLACK, 5, T(0, 1.22, .66, .55, 0, 0, [.95, 1.12, 1])], [new THREE.TorusGeometry(.245, .014, 6, 28), GOLD, 4, T(0, 1.235, .70, .55, 0, 0, [.95, 1.12, 1])], [new THREE.TorusGeometry(.40, .022, 6, 36), BLACK, 5, T(0, 1.12, -.02, 0, 0, 0, [.95, .97, 1])], [ball(.035), GOLD, 4, T(0, 1.52, -.02)]]), h.body); return h; });
+  /** horses: call pose(dt, speed) on each while the carriage moves (wheels turn speed * dt / userData.r). seat: top of the rear bench. A seated boy (the Duke's model, hips at .53 in the pose) has rig.pos = seat - (0, .42, 0), turned with the carriage, facing +z */
+  group.userData = { wheels, door, horses, seat: new THREE.Vector3(0, 1.235, -.56), mat };
   return group;
 }
