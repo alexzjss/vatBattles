@@ -45,6 +45,8 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Terreno do mundo aberto.** Os mapas de sombra só alcançam perto do herói. A sombra dos morros e quanto céu cada ponto vê são calculados uma vez das alturas (`hillLight()` em `world/wild/flora.js`) e vão no atributo `aLay` do chão e na cor do capim.
 
+**Perto e longe no mundo aberto.** Os lugares têm uma segunda malha sem as peças miúdas (`Site.far()`), usada a mais de 90 m; lápides e pedras pequenas somem ao longe; árvores além de 210 m viram um cone. Perto do herói há um segundo capim, curto e denso (desligado em Low).
+
 **Último passe.** A cena é desenhada na resolução que a máquina aguenta; o canvas tem os pixels da tela. O último passe de `post.js` alisa os degraus (FXAA), estica e devolve um pouco da nitidez.
 
 ## Energia e explosões

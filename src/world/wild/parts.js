@@ -11,6 +11,8 @@ export class Site {
   wall(x, z, hw, hd, ry = 0, top = 40) { this.T.solid(this.zone, { x: this.x + x, z: this.z + z, hw, hd, c: Math.cos(ry), s: Math.sin(ry), top: this.h + top }); return this; }
   post(x, z, r, top = 40) { this.T.solid(this.zone, { x: this.x + x, z: this.z + z, r, top: this.h + top }); return this; }
   geo() { return mergeGeometries(this.g); }
+  /** the same place as it is seen from far off: without the pieces too small to be made out there. What is lit stays */
+  far(min = 1.4) { const s = new THREE.Vector3(); return mergeGeometries(this.g.filter(q => { q.computeBoundingBox(); q.boundingBox.getSize(s); const [a, b] = [s.x, s.y, s.z].sort((m, n) => n - m); return a >= min && b >= .5 && s.y > .12 /* not the mud and water lying flat */ || q.attributes.aMat?.getX(0) === 7; })); }
 }
 /** a house. w, d: its plan, h: up to the eaves. floors: rows of windows. o.ruin 0..1: how much of it is gone. o.lit: a light behind some windows */
 export function home(w, d, h, seed, o = {}) {
