@@ -3,15 +3,11 @@
   "moves": "katana",
   "weapon": "Katana",
   "element": "Lightning",
-  "line": "Fast chains and a blink that cuts through the target.",
+  "line": "Fastest hands and feet. Lighter blows, many of them, and never where the foe aims.",
   "passive": "Perfect parries call down a bolt",
   "skill": "Thunder Step",
   "form": "dourada",
-  "stats": [
-    5,
-    2,
-    3
-  ],
+  "attr": { "strength": 2, "vigor": 2, "agility": 5, "range": 3, "control": 3 },
   "palette": {
     "a": "#7fc4ff",
     "b": "#2f6bff",

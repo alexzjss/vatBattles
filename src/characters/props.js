@@ -8,10 +8,22 @@ function gem(rows) {
   for (let i = 0; i < rows.length - 1; i++) { const a = at(i), b = at(i + 1); for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; P.push(...a[q], ...b[r], ...a[r], ...a[q], ...b[q], ...b[r]); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
+/** the surface of a gem() blade, to lay flat paint on both of its faces: temper lines, rust, channels, ground edges */
+function blade(rows) {
+  const at = y => { let i = 0; while (i < rows.length - 2 && y > rows[i + 1][0]) i++; const a = rows[i], b = rows[i + 1], u = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))), m = k => (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * u; const e = m(1), bk = m(2), c = m(4); return { e: c + e, b: c - bk, h: m(3), m: c + (e - bk) * .22 }; };
+  const depth = (y, z) => { const p = at(y), u = z > p.m ? (p.e - z) / (p.e - p.m || 1) : (z - p.b) / (p.m - p.b || 1); return p.h * Math.min(1, Math.max(0, u)); };
+  return { depth, edge: y => at(y).e, back: y => at(y).b, ridge: y => at(y).m, width: y => (at(y).e - at(y).b) / 2,
+    /** the band between z0(y) and z1(y) over the heights ys, lifted `lift` off the steel */
+    paint(ys, z0, z1, lift = .0009) {
+      const P = [], v = (s, y, z) => [s * (depth(y, z) + lift), y, z];
+      for (let i = 0; i < ys.length - 1; i++) { const y = ys[i], Y = ys[i + 1], A = [z0(y, i), z1(y, i)], B = [z0(Y, i + 1), z1(Y, i + 1)], n = 4; for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const q = [v(s, y, A[0] + (A[1] - A[0]) * k / n), v(s, y, A[0] + (A[1] - A[0]) * (k + 1) / n), v(s, Y, B[0] + (B[1] - B[0]) * (k + 1) / n), v(s, Y, B[0] + (B[1] - B[0]) * k / n)], t = s < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; for (const j of t) P.push(...q[j]); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+    } };
+}
 /** one mesh out of [geometry, colour, material, matrix], with the attributes the cel shader and its ink hull read */
-function build(list) {
+function build(list, turn = 0) {
   const N = { position: 3, normal: 3, aColor: 3, aMat: 1 }, D = Object.fromEntries(Object.keys(N).map(k => [k, []]));
-  for (const [g0, col, mat, m] of list) { let g = g0.index ? g0.toNonIndexed() : g0; if (m) g.applyMatrix4(m); prep(g, col, mat); for (const k in N) D[k].push(...g.attributes[k].array); }
+  for (const [g0, col, mat, m] of list) { let g = g0.index ? g0.toNonIndexed() : g0; if (m) g.applyMatrix4(m); if (turn) g.rotateY(turn); prep(g, col, mat); for (const k in N) D[k].push(...g.attributes[k].array); }
   const g = new THREE.BufferGeometry(); for (const k in N) g.setAttribute(k, new THREE.Float32BufferAttribute(D[k], N[k])); const n = D.aMat.length;
   // ink hull: corners that share a place move together
   const sum = {}, key = i => [0, 1, 2].map(q => Math.round(D.position[i * 3 + q] * 2e4)).join(), S = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const s = sum[key(i)] ||= [0, 0, 0]; for (let q = 0; q < 3; q++) s[q] += D.normal[i * 3 + q]; } for (let i = 0; i < n; i++) { const s = sum[key(i)], l = Math.hypot(...s) || 1; for (let q = 0; q < 3; q++) S[i * 3 + q] = s[q] / l; }
@@ -39,6 +51,54 @@ export const PROPS = {
     [box(.030, .024, .120), '#3a2f38', 4, T(0, .056, 0)], [new THREE.ConeGeometry(.017, .085, 4), '#3a2f38', 4, T(0, .078, .078, .95)], [new THREE.ConeGeometry(.017, .070, 4), '#3a2f38', 4, T(0, .040, -.074, -2.1)],
     [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(-.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.024), '#c4122f', 4, T(0, -.158, 0, 0, 0, 0, [.8, 1.2, .8])],
   ]) }),
+  // Katana Caçadora: an old hunting katana. Golden steel with the curve, ridge, temper line and point of a true one, rust in its hollows; round pierced guard, diamond-wrapped grip
+  cacadora: () => { const G = '#c89b38', H = '#f6e2a0', Y = '#8f6a22', R = '#94461f', K = '#54240f', D = '#2a1d18', W = '#d9cdb0', I = '#4d3a26', E = .030, B = .022;
+    const sori = y => -.105 * Math.max(0, (y - .08) / 1.0) ** 1.8, rows = [.08, .22, .36, .50, .64, .78, .90, .985].map(y => [y, E - (y - .08) * .006, B - (y - .08) * .004, .0085 - (y - .08) * .003, sori(y)]);
+    rows.push([1.035, .019, .013, .0050, sori(1.035)], [1.07, .006, .006, .0030, sori(1.07) - .004], [1.092, -.006, .008, .0006, sori(1.092) - .006]); // kissaki
+    const on = blade(rows), z = (y, k) => on.edge(y) + (on.ridge(y) - on.edge(y)) * k, span = (y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => y0 + (y1 - y0) * i / n);
+    return { w: { y0: .14, y1: 1.08 }, hold: { lo: -.29, hi: 1.08, r: .017, handle: .017 }, geo: build([
+      [gem(rows), G, 4],
+      [on.paint(span(.095, .985, 46), y => z(y, .02), y => z(y, .46 + .20 * Math.sin(y * 62) + .08 * Math.sin(y * 171))), H, 4], // hamon: the wavy temper line
+      [on.paint(span(.10, .99, 14), y => on.ridge(y) - .0016, y => on.ridge(y) + .0016), Y, 4], [on.paint([.982, .990], y => on.edge(y), y => on.back(y)), Y, 4], // shinogi and yokote
+      // rust: ragged blotches in the flat behind the ridge, a few reaching the back
+      ...[[.13, .07, .5, R], [.19, .04, .8, K], [.33, .09, .35, R], [.47, .05, .7, K], [.52, .10, .3, R], [.69, .06, .65, R], [.78, .04, .9, K], [.86, .07, .4, R]].map(([y0, l, k, c]) => [on.paint(span(y0, y0 + l, 6), (y, i) => on.ridge(y) - .002 - (on.ridge(y) - on.back(y)) * k * Math.sin(Math.PI * i / 6) * (i % 2 ? .6 : 1), y => on.ridge(y) - .001, .0016), c, 0]),
+      // habaki, the two washers and the pierced round guard
+      [box(.020, .052, .056), '#e0b650', 4, T(0, .092, .004)], [cyl(.031, .031, .005, 14), '#b98d2e', 4, T(0, .064, 0, 0, 0, 0, [.8, 1, 1])], [cyl(.031, .031, .005, 14), '#b98d2e', 4, T(0, .040, 0, 0, 0, 0, [.8, 1, 1])],
+      [new THREE.TorusGeometry(.060, .0085, 6, 24), I, 4, T(0, .052, 0, Math.PI / 2, 0, 0, [.82, 1, 1])], [cyl(.026, .026, .011, 14), I, 4, T(0, .052, 0, 0, 0, 0, [.82, 1, 1])], ...[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4; return [box(.011, .010, .044), I, 4, T(Math.sin(a) * .033, .052, Math.cos(a) * .040, 0, a)]; }),
+      ...[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2; return [new THREE.SphereGeometry(.0085, 7, 5), R, 0, T(Math.sin(a) * .049, .052, Math.cos(a) * .060, 0, 0, 0, [1, .75, 1])]; }),
+      // grip: ray skin under a braid crossed into diamonds, collar and butt cap
+      [cyl(.0152, .0160, .262, 10), W, 0, T(0, -.103, 0, 0, 0, 0, [.82, 1, 1.18])],
+      ...Array.from({ length: 7 }, (_, i) => [-1, 1].map(k => [new THREE.TorusGeometry(.0165, .0042, 4, 12), D, 0, T(0, -.212 + i * .036, 0, Math.PI / 2 + k * .62, 0, 0, [.84, 1.20, 1])])).flat(),
+      ...[-1, 1].map(s => [new THREE.OctahedronGeometry(.009), '#d8aa3e', 4, T(s * .0150, -.085 + s * .03, 0, 0, 0, 0, [.5, 1.7, .9])]),
+      [cyl(.0185, .0180, .026, 10), I, 4, T(0, .024, 0, 0, 0, 0, [.82, 1, 1.18])], [cyl(.0180, .0150, .032, 10), I, 4, T(0, -.248, 0, 0, 0, 0, [.82, 1, 1.18])],
+      // the faded red cord with its tassel
+      [bar([[0, -.255, .006], [.012, -.295, .026], [.006, -.335, .022]], .0042), '#96242c', 0], [new THREE.ConeGeometry(.014, .062, 7), '#96242c', 0, T(.006, -.368, .022)], [new THREE.SphereGeometry(.0085, 7, 5), '#d8aa3e', 4, T(.006, -.336, .022)],
+    ]) }; },
+  // Espada Saqueadora: a raider's great sword. A slab of dark steel wider than the hand is long, hooks above a bare ricasso, teeth on its back, a green channel of runes and two strands of that light coiling round it
+  saqueadora: () => { const I = '#5b6762', L = '#b9c8c0', D = '#242b29', C = '#10201a', E = '#4fdc7e', Br = '#8a7440';
+    // [y, edge, back, half thickness, lean]
+    const rows = [[.13, .048, .048, .019], [.30, .050, .050, .019], [.36, .098, .090, .022], [.55, .092, .088, .022], [.80, .106, .096, .021], [.98, .128, .104, .020], [1.09, .112, .100, .016], [1.19, .070, .066, .011, .014], [1.30, .001, .001, .001, .034]];
+    const on = blade(rows), span = (y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => y0 + (y1 - y0) * i / n), strand = turn => bar(Array.from({ length: 46 }, (_, i) => { const t = i / 45, a = t * Math.PI * 5 + turn, y = .20 + t * 1.04, w = 1 - .55 * t * t; return [Math.sin(a) * .050 * w, y, Math.cos(a) * .150 * w]; }), .0019, 120);
+    return { w: { y0: .24, y1: 1.28 }, hold: { lo: -.42, hi: 1.28, r: .024, handle: .019 }, geo: build([
+      [gem(rows), I, 4],
+      // ground edges, bright along both sides
+      [on.paint(span(.36, 1.29, 30), y => on.edge(y) - .030 * Math.min(1, (1.30 - y) * 5), y => on.edge(y) - .001, .0026), L, 4], [on.paint(span(.36, 1.29, 30), y => on.back(y) + .001, y => on.back(y) + .022 * Math.min(1, (1.30 - y) * 5), .0026), L, 4],
+      // the channel and the runes burning in it
+      [on.paint(span(.40, 1.08, 10), () => -.022, () => .022), C, 0],
+      ...[.46, .58, .70, .82, .94].flatMap((y, i) => [-1, 1].flatMap(s => { const x = s * (on.depth(y, 0) + .0028), r = (dy, z, tilt, len) => [box(.0016, len, .0065), E, 7, T(x, y + dy, z, tilt)]; return [r(0, 0, 0, .070), r(.016, i % 2 ? .010 : -.010, i % 2 ? .9 : -.9, .030), r(-.018, i % 2 ? -.009 : .009, i % 2 ? .9 : -.9, .028)]; })),
+      // notches and teeth: bites out of the edge, a saw on the back
+      ...[.50, .77, .93].map((y, i) => [on.paint([y - .022, y, y + .016], (v, k) => on.edge(v) - (k === 1 ? .034 - i * .004 : .001), v => on.edge(v), .0022), D, 0]),
+      ...[.44, .53, .62, .71].map(y => [new THREE.ConeGeometry(.020, .085, 4), D, 4, T(0, y + .02, -on.width(y) - .020, -1.05, 0, 0, [.45, 1, 1])]),
+      // hooks over the ricasso, leather on it, the guard with its two horns and the eye
+      ...[-1, 1].map(s => [plate([[s * .046, .315], [s * .150, .385], [s * .128, .300], [s * .046, .262]], .010, .004), D, 4]),
+      [box(.046, .150, .104), '#3b2818', 0, T(0, .215, 0)], ...[.165, .205, .245, .280].map(y => [box(.050, .012, .110), '#20150c', 0, T(0, y, 0, .25)]),
+      [box(.062, .056, .150), D, 4, T(0, .115, 0)], ...[-1, 1].flatMap(s => [[bar([[0, .115, s * .06], [0, .095, s * .14], [0, .130, s * .205], [0, .195, s * .225]], .020), D, 4], [new THREE.ConeGeometry(.020, .075, 6), L, 4, T(0, .232, s * .230, s * .12)], [new THREE.TorusGeometry(.024, .0065, 6, 14), Br, 4, T(0, .100, s * .130, 0, Math.PI / 2)]]),
+      [new THREE.OctahedronGeometry(.036), E, 7, T(0, .115, 0, 0, 0, 0, [1.35, 1, 1])], [new THREE.TorusGeometry(.040, .0085, 6, 8), Br, 4, T(0, .115, 0, 0, Math.PI / 2)],
+      // the long two-fisted grip and the ringed pommel
+      [cyl(.0195, .0205, .44, 10), '#3a2417', 0, T(0, -.135, 0)], ...Array.from({ length: 11 }, (_, i) => [-1, 1].map(k => [new THREE.TorusGeometry(.0208, .0034, 4, 10), '#1c110a', 0, T(0, -.325 + i * .037, 0, Math.PI / 2 + k * .48)])).flat(),
+      [cyl(.028, .028, .020, 10), Br, 4, T(0, .082, 0)], [cyl(.031, .024, .040, 8), D, 4, T(0, -.372, 0)], [new THREE.TorusGeometry(.040, .0095, 6, 18), D, 4, T(0, -.428, 0, 0, Math.PI / 2)], [new THREE.OctahedronGeometry(.018), E, 7, T(0, -.428, 0)],
+      [strand(0), E, 7], [strand(Math.PI), E, 7],
+    ], 1.25) }; }, // turned in the fist, so that the breadth of the blade is what is seen
   // Rapieira: slim blade that leans back near the point, a basket of steel ribs round the hand, an eagle under a crown
   rapier: () => { const S = '#b9c0d0', D = '#7d8496', rib = a => [[Math.sin(a) * .012, .082, Math.cos(a) * .016], [Math.sin(a) * .050, .058, .006 + Math.cos(a) * .056], [Math.sin(a) * .060, .005, .010 + Math.cos(a) * .062], [Math.sin(a) * .040, -.052, .014 + Math.cos(a) * .046], [Math.sin(a) * .010, -.088, .016 + Math.cos(a) * .012]]; return { w: { y0: .16, y1: 1.0 }, hold: { lo: -.15, hi: 1.0, r: .014, handle: .0145 }, geo: build([
     [gem([[.080, .0125, .0110, .0050, 0], [.30, .0120, .0105, .0046, .002], [.55, .0112, .0098, .0042, .002], [.76, .0106, .0092, .0038, -.004], [.90, .0104, .0088, .0032, -.016], [.965, .0080, .0060, .0022, -.027], [1.0, .001, .001, .0006, -.036]]), '#dfe5f2', 4], [gem([[.085, .0022, .0022, .0060, .001], [.42, .0018, .0018, .0054, .003], [.62, .0008, .0008, .0044, .001]]), D, 4],
@@ -65,6 +125,30 @@ export const PROPS = {
     ...Array.from({ length: N }, (_, i) => { const a = i / N, b = (i + 1) / N; return [new THREE.CylinderGeometry(r(b) * (i === N - 1 ? .1 : 1), r(a), y(b) - y(a), 14), S, 4, T(0, (y(a) + y(b)) / 2, 0, i % 2 ? .012 : -.012)]; }), ...Array.from({ length: N - 1 }, (_, i) => { const a = (i + 1) / N; return [new THREE.CylinderGeometry(r(a) + .0035, r(a) + .006, .012, 14), i % 3 ? '#8b92a6' : '#5c6275', 4, T(0, y(a), 0, .10)]; }),
     [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 73 }, (_, i) => { const t = i / 72 * .94, a = t * Math.PI * 10; return new THREE.Vector3(Math.sin(a) * (r(t) + .002), y(t), Math.cos(a) * (r(t) + .002)); })), 150, .0058, 4), '#6d7488', 4],
   ]) }; },
+  // Akademia's possessed: a harvest scythe on a black haft, its edge stained violet
+  scythe: () => ({ w: { y0: .80, y1: 1.16 }, hold: { lo: -.50, hi: 1.10, r: .018, handle: .017 }, geo: build([
+    [cyl(.0165, .0185, 1.66, 8), '#2a1f24', 0, T(0, .30, 0)], [new THREE.ConeGeometry(.024, .07, 6), '#4a4a58', 4, T(0, -.565, 0, Math.PI)], ...[-.06, -.02, .02, .42, .46].map(y => [new THREE.TorusGeometry(.0185, .004, 4, 8), '#57305e', 0, T(0, y, 0, Math.PI / 2)]), [cyl(.030, .026, .11, 8), '#4a4a58', 4, T(0, 1.09, 0)],
+    [plate([[-.02, 1.07], [.02, 1.16], [.14, 1.21], [.30, 1.20], [.45, 1.11], [.55, .95], [.58, .80], [.49, .93], [.37, 1.03], [.24, 1.075], [.10, 1.07]], .007, .006), '#4b4658', 4],
+    [plate([[.58, .80], [.49, .93], [.37, 1.03], [.24, 1.075], [.10, 1.07], [.10, 1.045], [.245, 1.045], [.355, 1.005], [.47, .90]], .004, .003), '#c98cff', 7], [new THREE.ConeGeometry(.02, .12, 4), '#4b4658', 4, T(0, 1.14, -.085, -Math.PI / 2 - .2)],
+  ]) }),
+  // the lance: ash haft, a long leaf of iron and a torn violet pennant
+  pike: () => ({ w: { y0: 1.02, y1: 1.50 }, hold: { lo: -.62, hi: 1.45, r: .016, handle: .0155 }, geo: build([
+    [cyl(.0145, .0165, 1.80, 8), '#5a4232', 0, T(0, .28, 0)], [new THREE.ConeGeometry(.02, .09, 6), '#4a4a58', 4, T(0, -.665, 0, Math.PI)], [cyl(.022, .019, .12, 8), '#4a4a58', 4, T(0, 1.17, 0)],
+    [gem([[1.21, .018, .018, .010], [1.30, .058, .058, .012], [1.44, .034, .034, .009], [1.56, .001, .001, .001]]), '#cfd2e0', 4], [gem([[1.23, .004, .004, .0128], [1.44, .007, .007, .0118], [1.52, .001, .001, .004]]), '#c98cff', 7],
+    [plate([[0, 1.14], [.10, 1.11], [.19, 1.14], [.15, 1.06], [.22, .98], [.11, 1.0], [0, 1.02]], .002, .001), '#5a2470', 0],
+  ]) }),
+  // the hooded ones' sword: black steel, one green vein, a hilt like a snake's head
+  nightblade: () => ({ w: { y0: .16, y1: .98 }, hold: { lo: -.18, hi: .98, r: .016, handle: .016 }, geo: build([
+    [gem([[.075, .030, .030, .009], [.30, .026, .026, .009], [.52, .036, .034, .009], [.78, .028, .028, .008], [.90, .018, .018, .006], [1.02, .001, .001, .001]]), '#16121c', 4], [gem([[.10, .004, .004, .0102], [.50, .005, .005, .0102], [.82, .002, .002, .0086]]), '#2dff88', 7],
+    [cyl(.0155, .015, .20, 8), '#0d0b12', 0, T(0, -.045, 0)], [box(.028, .022, .150), '#8f7a3a', 4, T(0, .060, 0)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, .085, .7)], [new THREE.ConeGeometry(.012, .06, 5), '#8f7a3a', 4, T(0, .085, -.085, -.7)], [new THREE.SphereGeometry(.022, 9, 7), '#8f7a3a', 4, T(0, -.165, 0, 0, 0, 0, [.8, 1.25, 1])], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(.016, -.162, .008)], [new THREE.OctahedronGeometry(.008), '#2dff88', 7, T(-.016, -.162, .008)],
+  ]) }),
+  // the dagger Azazel gave to Gadreel: short black steel with a serrated back and a seam of violet light, a guard of two horns and an amber eye at the cross
+  gadreelblade: () => ({ w: { y0: .12, y1: .54 }, hold: { lo: -.14, hi: .54, r: .016, handle: .016 }, geo: build([
+    [gem([[.070, .030, .028, .011], [.18, .046, .034, .012], [.27, .042, .058, .011], [.29, .044, .032, .011], [.38, .048, .040, .010], [.48, .030, .030, .007], [.56, -.006, .006, .001]]), '#19121f', 4],
+    [gem([[.085, .006, .006, .0132], [.30, .006, .006, .0122], [.46, .002, .002, .0090]]), '#b050ff', 7], [cyl(.0155, .0148, .165, 8), '#1c0c10', 0, T(0, -.030, 0)], ...[0, 1, 2].map(i => [new THREE.TorusGeometry(.0160, .0030, 5, 8), '#5a1a70', 0, T(0, -.085 + i * .044, 0, Math.PI / 2 + .35)]),
+    [box(.030, .028, .075), '#3a2a34', 4, T(0, .056, 0)], ...[-1, 1].map(s => [new THREE.ConeGeometry(.018, .095, 5), '#3a2a34', 4, T(0, .082, s * .068, s * .85)]),
+    [new THREE.SphereGeometry(.016, 10, 8), '#ffb020', 7, T(0, .057, 0, 0, 0, 0, [1.15, 1, 1])], [new THREE.OctahedronGeometry(.020), '#3a2a34', 4, T(0, -.125, 0)],
+  ]) }),
   /** empty hands */
   bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
   // Marreta: a long hickory haft, a block of forged iron banded at both faces

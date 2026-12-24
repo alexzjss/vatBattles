@@ -40,7 +40,7 @@ export const Techniques = {
     const mod = I.held('charge');
     if (g.task?.seal?.('ult') && (I.buffered('ult') || mod && I.buffered('skill'))) { I.consume('ult'); I.consume('skill'); if (free) g.task.fizzle('ult'); return false; }
     if (free && (I.buffered('ult') || (mod && I.buffered('skill')))) { I.consume('ult'); I.consume('skill'); if (g.task?.ult?.()) return true; if (ITEMS[this.kit?.ult]?.start ? this.startWakaze() : g.duel.ult()) return true; }
-    if (free && (I.buffered('awaken') || (mod && this.H.form && I.buffered('heavy')))) { I.consume('awaken'); if (this.H.form) I.consume('heavy'); if (this.startAwaken()) return true; }
+    if (free && (I.buffered('awaken') || (mod && this.H.form && I.buffered('heavy')))) { if (g.task?.seal?.('awaken')) { I.consume('awaken'); I.consume('heavy'); g.task.fizzle('awaken'); return false; } I.consume('awaken'); if (this.H.form) I.consume('heavy'); if (this.startAwaken()) return true; }
     if (busy) return false;
     if (this.canAir > 0 && B.st === 'air' && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { I.consume('dodge'); this.startAir(); return true; }
     if (I.buffered('grab') && g.task?.grab?.(this)) { I.consume('grab'); return true; }
@@ -79,7 +79,7 @@ export const Techniques = {
   blow(h, fin) {
     const g = this.g, B = g.boss, d = this.toBoss(), was = B.st, range = h.range || this.H.range + .35; if (h.line) { const w = V(B.pos.x - this.pos.x, 0, B.pos.z - this.pos.z), y = yawDir(this.yaw), a = w.dot(y); if (a < 0 || w.addScaledVector(y, -a).length() > h.line) return false; }
     const ok = this.strike(h.dmg, h.post, { heavy: h.heavy, range, arc: h.arc, thrust: h.thrust, punch: h.punch, hs: h.hs ?? (h.heavy ? .085 : .035) }); if (!ok) return false;
-    h.then?.(this, g, B); const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); g.cut('launch'); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); g.cut('blast'); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
+    h.then?.(this, g, B); const did = B.react(h.react, d, { push: 2.2, speed: h.speed, force: h.force || h.react === 'launch' && this.inField }); if (h.chill) B.chill(h.chill * this.H.attr.hold); if (did && h.react === 'launch') { if (this.inField && B.st === 'air') B.valt *= SKILLS.dente.lift; this.canAir = .85; g.slow(.45, .22); g.cut('launch'); } if (did && h.react === 'blast') { g.duel.open(0); g.slow(.4, .16); g.fov(6); g.cut('blast'); } if (fin) { g.impact(h.react === 'blast' ? .7 : .35, this.pal.hot); this.element(B.hitPoint(this.pos), d, 1); }
     if (did && h.react === 'break' && was === 'idle') g.hud.call('Guard crushed', this.pal.a, 1); return true;
   },
 
@@ -114,7 +114,7 @@ export const Techniques = {
   get transforming() { return this.st === 'awaken'; },
   /** only those with a form of their own can transform (form, in fighter.json) */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('He has no other form', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full aura or low health', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('He has no other form', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Full aura or low health', '#d9cfc4', 1); g.audio.ui(2); return false; }
     if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.inv = FORMA.end + .9; this.vel.set(0, 0, 0); this.face(9); this.fs = 0; g.input.flush(); g.audio.ultimate(); g.hud.cine(true); this.veil = g.fx.rush(F.pal); g.audio.noise(1.2, .3, 160, 900, { Q: 1, a: .7 }); g.audio.tone(90, 60, .8, .2, 'sine', { wet: .6 }); return true;
   },
   /** eyes, the body gathering, the burst, the pose. Any attack button jumps to the burst once the eyes have been seen */

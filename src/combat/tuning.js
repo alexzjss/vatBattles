@@ -87,6 +87,21 @@ export const TUNE = {
   bruce: { hp: 4300, winAt: .03, steps: [.54], postureDecay: 2.2, strikePosture: .5, rate: [1.02, 1.1], gap: [[.5, .9], [.35, .65]], brokenFor: 3.6, tell: .40, from: 5.4, knife: { v: 19, dmg: 9 }, volley: { w: 1.3, delay: 1.0, gap: .42, dmg: 14 } },
   // The One, part one: the square. guards: how many in all (three at a time). block: share of a light blow that passes a shield. beside: share taken by those who stand next to the target. parried: health a parry costs them.
   // calm: seconds between two attempts on a civilian; threat: seconds he stands over one before striking. gapIn: seconds between arrivals. shame: rank points lost per civilian.
+  // Akademia, the courtyard: the possessed (akademia: scythes), lancers and the hooded (akademia.js, a squad like The One's guards).
+  akademia: { phaseHp: [320], block: .12, beside: .7, parried: 36, postureDecay: 9, rate: [1], gap: [[.25, .6]], tell: .46, brokenFor: 1 }, lancer: { phaseHp: [290], block: .12, beside: .7, parried: 36, postureDecay: 9, rate: [1], gap: [[.25, .6]], tell: .46, brokenFor: 1 }, cultist: { phaseHp: [400], block: .12, beside: .7, parried: 44, postureDecay: 9, rate: [1.05], gap: [[.2, .5]], tell: .44, brokenFor: 1 },
+  // Akademia, the headmaster's room (headmaster.js). salt: times the line holds. spike, deluge: blood through the floor and from the sky. pyre: the serpent of fire. hurl: the throw; up and speed: how he flies.
+  // Akademia, the stadium (judgement.js). fill: seconds the gate takes to fill in each phase; drain: what a rod takes off it; rod: seconds until a rod is lit again. lock: blows a chain takes; rest: life given back by an open tower; aid: what the freed do. feed: share of his bar given back by each caged tower when the gate strikes. back: bar left after a missed cannon.
+  engine: { hp: 9000, winAt: .08, steps: [.68, .38], postureDecay: 2.2, strikePosture: .42, rate: [.94, 1.0, 1.08], gap: [[.75, 1.15], [.55, .9], [.4, .7]], brokenFor: 4.2, tell: .48, cog: { v: 14, dmg: 10, big: 15 }, rain: { r: 1.5, delay: .9, dmg: 12 }, grind: { w: 2.4, delay: .95, v: 19, dmg: 17 }, gate: { r: 2.1, delay: 1.25, dmg: 15 }, fill: [36, 30, 25], drain: .4, rod: 11, zap: 90, lock: 230, rest: 30, aid: { every: 12, dmg: 120, post: 16 }, feed: .03, back: .16 },
+  headmaster: { hp: 8000, winAt: .15, steps: [.70, .42], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.45, .8], [.25, .55]], brokenFor: 3.8, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, salt: 5, spike: { r: 1.3, delay: .68, dmg: 13 }, pyre: { v: 9, dmg: 16, turn: 1.7, turnFor: 1.5 }, hurl: { r: 1.5, delay: .95, dmg: 14, up: 7.5, speed: 11 }, deluge: { r: 1.15, delay: .95, dmg: 11 } },
+  // Appel-Kai, the parade. speed: metres the car makes in a second. move: the marksman getting into place; aim: from the gold ring to the shot (first: the warning one). reach: how far from the mark still counts. bullet: what it costs the hero who takes it unparried.
+  // shot, club, black: share of the regent's health each costs her. threat: how long a man at the car gives you. crossfire: seconds between shots while there is fighting. ring: each ring of the black shot; patience: how long he holds it.
+  parade: { phaseHp: [250], block: .12, beside: .7, parried: 24, calm: 7, threat: 3, mend: .1, postureDecay: 9, rate: [1], gap: [[.3, .7]], tell: .5, brokenFor: 1, pool: 4, speed: 2.1, move: .5, first: 3.2, aim: 1.6, reach: 1.35, bullet: 14, shot: .15, club: .1, black: .34, crossfire: 9.5, ring: .95, patience: 9 },
+  // The chase over the roofs. pace: the hero's run; sprint, run, wait: the marksman's, by how close the hero is. lost: metres at which he is gone. reach: how far from the edge a dodge still leaps; leap: its speed; pit: health a fall costs.
+  // aim, red: from the warning to a gold or a dark shot; blast: radius of the dark one; bullet, burst: what they cost; stun: seconds a turned bullet stops him. terrace: the men who hold it; crossfire: seconds between his shots there.
+  chase: { pace: 1.1, sprint: 9.4, run: 6.2, wait: 3, lost: 46, near: 16, far: 26, clear: 15, blink: 19, reach: 3.8, leap: 11, pit: 14, aim: 1.35, red: 1.25, blast: 2.3, bullet: 14, burst: 18, stun: 1.6, terrace: 5, crossfire: 7, pool: 4, ring: 1.0 },
+  // The marksman at bay: one bar, he gives up at winAt. tower: bullet, what a shot of his costs; back and jolt, what a turned one does to him; ring: each ring of the liberation; lash: what a missed one costs.
+  marksman: { hp: 6200, winAt: .05, steps: [.55], postureDecay: 2.6, strikePosture: .45, rate: [1.02, 1.14], gap: [[.55, .9], [.3, .6]], brokenFor: 3.8, tell: .42, rift: { r: 2.2, delay: .75, dmg: 15 }, lane: { w: 1.4, delay: .85, dmg: 15 } },
+  tower: { bullet: 13, back: 140, jolt: 16, ring: 1.0, lash: 10 },
   square: { phaseHp: [290], guards: 8, block: .12, beside: .7, parried: 24, calm: 7, threat: 2.2, gapIn: 2.2, shame: 12, postureDecay: 9, rate: [1], gap: [[.2, .55]], tell: .46, brokenFor: 1 },
   // The One, part two. sky: seconds on foot between flights. height: metres up. beam: aim = seconds he stares before firing at the hero, folk = at a civilian, v = speed, back = damage of a beam parried back.
   // shelter: metres from a civilian at which the hero takes the beam instead. dive: aim = seconds the lane follows, lock = the last of them it holds still, w = width, crash = damage of a monument. grab: as in azazel's choke.
@@ -175,5 +190,20 @@ export const MOVES = {
   brawl: { ...TIME, rate: 1.08, range: 2.6, stop: 1.25, light: [16, 17, 20, 34], heavy: heavy(66), post: 1.35, weight: 1.2 },
   sambo: { ...TIME, rate: 1.2, range: 2.65, stop: 1.3, light: [13, 14, 17, 30], heavy: heavy(58), toss: 1.35 },
 };
+/** What sets the heroes apart, on top of any weapon they carry: five attributes from 1 to 5 ("attr" in fighter.json), 15 points each.
+ *  3 changes nothing; every point above or below moves the numbers in attrOf. The bars on the selection screen are these points. */
+export const ATTRS = { strength: 'Strength', vigor: 'Vigor', agility: 'Agility', range: 'Range', control: 'Control' };
+/** the points as multipliers.
+ *  power, post: close damage and guard damage   vigor: health   speed: attacks   run: feet   dodge: stamina a dodge costs   window: width of the perfect parry
+ *  ranged: rays, shots and whatever strikes from afar   reach: how far a blow reaches   hold: how long ice, fields and pools last   aura: aura gained   reload: seconds a tool takes to come back */
+export function attrOf(points) {
+  const d = k => (points?.[k] ?? 3) - 3, s = d('strength'), a = d('agility'), r = d('range'), c = d('control');
+  return { power: 1 + .08 * s, post: 1 + .08 * s, vigor: 1 + .1 * d('vigor'), speed: 1 + .05 * a, run: 1 + .06 * a, dodge: 1 - .08 * a, window: 1 + .05 * a, ranged: 1 + .12 * r, reach: 1 + .04 * r, hold: 1 + .15 * c, aura: 1 + .07 * c, reload: 1 - .1 * c };
+}
+/** from this reach on, a blow counts as struck from afar: it takes `ranged` and pays no aura */
+export const FAR = 28;
 /** Filled from fighters/roster.json at start-up. */
 export const HEROES = {};
+// Gadreel. One bar, as Omega's, and short pauses: he is fast. ray: the line of dark energy (width, seconds of warning, damage). spike: a knot of tentacles under the feet (radius, seconds of warning, damage). lash: the whip from the trees; posture and hurt: what parrying it costs him. snare: the ring that takes hold (tap: how much one press frees, drain: health per second, hold: seconds until it crushes).
+// cage: radius of the ring and of each knot, seconds of warning, the middle one and how much later it comes. wild: seconds between two lashes of the forest by itself, in the second and third phases.
+TUNE.gadreel = { hp: 8400, winAt: .03, steps: [.70, .38], postureDecay: 2.2, strikePosture: .46, rate: [1.04, 1.12, 1.2], gap: [[.4, .7], [.26, .5], [.14, .36]], brokenFor: 3.6, tell: .40, rift: { r: 1.4, delay: .7, dmg: 14 }, ray: { w: 1.4, delay: .8, dmg: 15 }, spike: { r: 1.3, delay: .72, dmg: 13 }, lash: { delay: 1.25, dmg: 14, posture: 22, hurt: 70 }, snare: { delay: 1.1, drain: 4, tap: .14, hold: 2.6, dmg: 12 }, cage: { ring: 2.4, r: .95, core: 1.5, delay: .95, after: .55 }, wild: [[7, 10], [4.5, 7]], heal: { n: 3, at: 8.5, hp: 3, rate: 45, hurt: 120, dry: 18 } };

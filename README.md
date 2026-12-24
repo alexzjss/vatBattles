@@ -66,10 +66,12 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | Appel-Kai | até 3 | A escolta no desfile, a perseguição pelos telhados e o atirador sob o relógio da prefeitura |
 | Campaign | Castle Machiavelli | até 3 | Guardas e a Turnkey nas masmorras, soldados e Bruce no salão do domo, Alkor na cripta, Príncipe Agouro com Alice, e a fuga do castelo que cai |
 | Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
+| Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -106,6 +108,7 @@ Quando a barra de um chefe chegaria ao fim, ele aguenta de pé, diz uma última 
 | Omega | Black Sun | O sol negro empurra para fora; chegue perto dele antes que caia |
 | White Thunder | Judgement of Babel | Não pare de andar, depois fique entre as linhas |
 | Omega, no ritual | The Serpent Closes | Os anéis fecham de fora para dentro; esquive através deles |
+| Azazel, em Akademia | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel | The Last Harvest | Cada anel de sangue tem uma abertura, marcada em branco |
 | Azazel, em Kansas | Nobody Leaves the Table | Fileira por fileira, ache a abertura; depois a luz apaga e ele vem por trás |
 | The One | Red Sky | Corra do olhar, saia de baixo quando ele cair |
@@ -124,6 +127,18 @@ Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a ab
 
 Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
+**Atributos.** Cinco, de 1 a 5, com 15 pontos para cada herói (`attr` em `fighters/<id>/fighter.json`). Valem por cima de qualquer arma, e são as barras da tela de seleção. O 3 não muda nada; cada ponto acima ou abaixo muda o combate (`attrOf`, em `src/combat/tuning.js`).
+
+| Atributo | Cada ponto | Thomas | Shinkai | Mikhail |
+|---|---|---|---|---|
+| Força (Strength) | 8% de dano de perto e de quebra de postura | 5 | 2 | 2 |
+| Vigor | 10% de vida máxima | 5 | 2 | 2 |
+| Agilidade (Agility) | 5% nos golpes e no parry perfeito, 6% na corrida, 8% no custo da esquiva | 2 | 5 | 2 |
+| Alcance (Range) | 12% de dano à distância, 4% de alcance da arma | 1 | 3 | 5 |
+| Controle (Control) | 15% na duração de gelo, poças, Campo de Dente-de-Leão e sal; 7% de aura; 10% na recarga das ferramentas | 2 | 3 | 4 |
+
+Supremos e o golpe do parceiro não mudam com Força nem Alcance.
+
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
 O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói.
@@ -133,22 +148,35 @@ O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói
 | Katana | Shinkai | Rápida e leve |
 | Perfuradora de Montanhas | Shinkai | Broca no antebraço: lenta, pesada, o maior alcance de todos |
 | Machadinha de Combate | Thomas | Golpes curtos, ganchos e bota. Precisa estar perto; é a lâmina que mais quebra a postura |
+| Katana Caçadora | Thomas | Katana antiga e enferrujada, de metal dourado: um pouco mais lenta que a katana, corta mais fundo |
+| Espada Saqueadora | Thomas | Espada grande envolta em energia verde, nas duas mãos: lenta, pesada, longo alcance |
 | Espada Rubra | Mikhail | Espada média, equilibrada |
-| Marreta | Mikhail | Duas mãos: ataques lentos e pesados, muito mais dano e quebra de postura |
+| Marreta | Mikhail | Duas mãos: ataques muito lentos e pesados, muito mais dano e quebra de postura |
 | Rapieira | Os três | Uma mão, de perfil: estocadas longas fechadas por um corte |
-| Retalhadora de Nuvens | Os três | Katana de vento: luta como a katana, com mais alcance |
-| Starcutter | Os três | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
+| Retalhadora de Nuvens | Mikhail | Katana de vento: luta como a katana, com mais alcance |
+| Starcutter | Mikhail | Sabre de energia: a espada mais rápida, golpes um pouco mais leves |
 | Mãos Nuas | Os três | Shinkai: karatê, o mais rápido. Thomas: briga com cotovelo, joelho e cabeça. Mikhail: sambo e boxe, com arremessos mais fortes |
 
-O Rifle de Caça, a Corda com Gancho e a Picareta são acessórios só do Mikhail. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
+A Corda com Gancho e a Picareta são acessórios do Mikhail, o Rifle de Caça é do Mikhail e do Shinkai, e a Teia de Aura e a Pedra de Sal são do Thomas. Mira com Z ou LB/L1; com mais de um equipado, o golpe pesado (E, Y ou △) troca entre eles enquanto mira.
 
 | Acessório | Efeito |
 |---|---|
 | Rifle de Caça | Um tiro, depois recarrega. Na cabeça quase dobra o dano |
 | Corda com Gancho | Puxa Mikhail até o ponto da mira: o chão ou perto do chefe. Volta em 2,5 s |
 | Picareta | Arremessada, fica no chão onde cair. Passe por cima para pegá-la e poder arremessar de novo |
+| Teia de Aura | Fio de aura elétrica. Chefe no ar ou cambaleando é puxado até Thomas; firme, ou no chão, é Thomas quem vai. Volta em 3,5 s |
+| Pedra de Sal | Thomas se ajoelha e faz um círculo de sal onde está (botão de mira). Por 14 s o chefe dentro dele fica 20% mais lento, bate 30% mais fraco, leva 20% mais dano e tem a postura quebrada mais cedo. Volta em 20 s |
 
-O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
+O **Escudo de Metal** é um acessório só do Mikhail: vai no antebraço esquerdo, alarga o parry perfeito, bloqueia por mais tempo e deixa passar muito menos dano. Não segura golpes vermelhos.
+
+**Cartas do trio**
+
+| Carta | Quem usa | Efeito |
+|---|---|---|
+| Mundo do Tsukuyomi (skill, 60) | Os três | Uma vez por luta, 24 s no Reino das Trevas: o chefe fica 20% mais lento, leva 30% mais dano e quebra mais cedo, a aura enche sozinha, ele deixa rastro, a barreira dele cai, golpes vermelhos podem ser aparados, os relógios do ritual e do eclipse param e as ferramentas voltam à mão |
+| Ataque de Trio (supremo) | Os três | Só com a equipe completa: os três atacam de três lados e terminam juntos |
+
+Lâmina da Irmandade e Soco da Dualidade são de Thomas e Mikhail.
 
 **Shinkai** (começa com as três primeiras)
 
@@ -159,7 +187,7 @@ O **Escudo de Metal** é um acessório dos três: vai no antebraço esquerdo, al
 | Passo Trovejante | 18 | Some e reaparece na direção escolhida, intocável. Atravessar o chefe o corta |
 | Cintilação | 25 | 12 s de reflexos: a esquiva protege por mais tempo. Desviar no último instante ou aparar com perfeição responde com um raio e soma 1,5 s |
 | Absorver Carga | 0 | Um parry que, se for perfeito, guarda a carga, até 3. Cada uma dá +35% ao próximo especial. Com 3, aperte de novo para a **Descarga**: tudo explode em volta dele |
-| Soco da Dualidade | 55 | Só com Shinkai e Thomas na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Disparo Elétrico | 40 | Só com o Rifle de Caça equipado. Mire e aperte golpe leve: tiro muito forte, com a corrente saltando dentro do chefe. Sair sem atirar devolve a aura |
 | Thunder Step | 35 | Corta através do chefe. Aperte de novo para voltar cortando, de graça |
 | Raijin Circle | 35 | Um giro que puxa o chefe e o joga para o alto |
 | Raijin Lance | 35 | Feixe mirável: um raio fino e forte, que depois chama mais 3 do céu sobre o chefe |
@@ -175,7 +203,8 @@ Na **Forma Dourada** (despertar), a skill 1 vira Caça-Relâmpago (35) e a 2 vir
 | Esquiva Doentia | 12 | Salto muito rápido que deixa uma poça ácida e infecta o chefe se passar por ele. Soma 1 de Doença |
 | Suplex | 28 | Agarra e crava no chão. Golpe leve na queda emenda outro, até 3. Cada um soma 1 de Doença |
 | Clareza | 30 | 12 s: parry mais fácil, contragolpe mais forte e desvia sozinho do primeiro golpe. Um parry perfeito renova esse desvio |
-| Soco da Dualidade | 55 | O mesmo do Shinkai |
+| Soco da Dualidade | 55 | Só com Thomas e Mikhail na equipe: os dois socam juntos. Golpe leve no instante do soco: +50% de dano |
+| Lâmina da Irmandade | 45 | O mesmo par, com as armas: dois cortes cruzados e um final. Golpe leve no último: +40% |
 
 A **Doença** vai até 5 estágios. Cada um tira 0,18 de vida por segundo e um estágio passa a cada 8 s sem usar essas skills. Ela nunca deixa a vida abaixo de 5.
 
@@ -333,6 +362,56 @@ No fim o elmo se parte. Quem perde nas ruínas perde um braço na cena de derrot
 
 Ela não morre: a armadura se desfaz e não há ninguém dentro.
 
+### Akademia
+
+Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `akademia` em `MODES`. O Cronos antigo, do pátio, continua no Duel.
+
+**A subida.** Do rio até o portão da escola, com quatro pistas.
+
+**O pátio.** Três ondas, no máximo três inimigos em pé e um atacando por vez. Alunos possuídos com foice (alcance largo), lanceiras (linha reta: saia de lado) e encapuzados de espada negra, que saem das quatro estátuas de serpente. Cada onda vencida devolve 25 de vida e vira ponto de retorno.
+
+**A sala do diretor.** Azazel, a mesma figura do Ritual e de Kansas, numa barra só; a luta acaba a 15%.
+
+- **Linha de sal:** enquanto ela está inteira ele não passa por cima, e o sangue quebra nela cinco vezes.
+- **Golpes novos:** a serpente de fogo (aparada, volta nele), a mão que sai do chão e arremessa (saia do círculo) e a chuva de sangue.
+- **A 70% os selos falham:** ele toma os dons (nenhuma skill, supremo, transformação ou parceiro) e apaga as cinco velas da estrela. Agarrar perto de uma vela a acende; com as cinco, tudo volta e a guarda dele quebra.
+- **A 42% o telhado já se foi:** duas serpentes de uma vez e a chuva.
+- **O fim** mostra os três perigos (as torres com alunos, o portal e o Cronos) e leva ao estádio.
+
+**O estádio.** Os três perigos ao mesmo tempo, num campo só. O chefe é o Cronos meio máquina (`forge/fighters/engine.js`): cabeça, sorriso, olhos de relógio e punho direito são dele; o braço esquerdo, o coração, o pé esquerdo e a roda nas costas são engrenagem.
+
+- **Cronos:** os socos que dobram o espaço, engrenagens atiradas (aparadas, voltam nele), uma roda que atravessa o campo pela linha vermelha e uma chuva de engrenagens. Três fases numa barra; a luta acaba a 8%.
+- **O portal** enche o tempo todo. Acertar um para-raios aceso tira 40% da carga. Cheio, ele solta o Juízo: raios no campo inteiro, e Cronos recupera vida por cada torre ainda presa.
+- **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
+- **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
+
+### Gadreel
+
+Pequeno e muito rápido, com a adaga que Azazel lhe deu e energia sombria. Os tentáculos da floresta brotam sob os pés, prendem, fecham em gaiola e chicoteiam das árvores; o chicote aparado fere o próprio Gadreel. A partir da segunda fase, três raízes surgem na clareira e o curam: corte as três para interromper a cura e quebrar a guarda dele. Ele não cai enquanto houver uma viva.
+
+### Appel-Kai
+
+Batalha 14, o capítulo `appelkai` da campanha, em três partes mais uma caminhada (`FOE=procession` no robô, `FROM=roofs` começa nos telhados e `FROM=tower` no confronto). A cidade de Velmara, a regente Ysolde, Ilyan e o brasão dos três arcos são inventados.
+
+**Antes.** A avenida na manhã do desfile, com quatro pistas.
+
+**O desfile.** A regente segue num carro aberto até a prefeitura e o herói a escolta; a barra Regent é a vida dela.
+
+- **Tiros dos telhados:** um anel dourado marca o ponto entre o atirador e o carro. Fique nele e apare quando o anel fechar: a bala volta. O primeiro é um tiro de aviso.
+- **Possuídos:** homens de olhos negros saem da multidão e o carro para. São derrubados, não mortos. Quem vai até o carro é parado por qualquer golpe.
+- **O tiro negro:** na escada da prefeitura, segure a linha e acerte dois de três anéis, um botão para cada.
+
+**Os telhados.** O atirador foge e o herói vai atrás; a barra Marksman diz a distância, e quem fica longe demais o perde.
+
+- **Vãos e muretas:** esquiva na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
+- **Tiros correndo:** o dourado se apara e o faz tropeçar; do vermelho se sai. Perto demais, ele some em fumaça negra e reaparece adiante.
+- **O terraço:** possuídos seguram a passagem enquanto ele atira da casa da frente.
+- **O grande salto:** um anel, esquiva, até a prefeitura.
+
+**Sob o relógio.** O atirador luta de perto com o rifle: coronhadas e baioneta (douradas), giro baixo (vermelho), tiros que se aparam e voltam nele (um golpe pesado enquanto mira estraga o tiro). Na segunda fase vêm as sombras sob os pés e a sala cheia de linhas. Ele não morre: sem forças, três anéis arrancam dele a mão que o segura, e Ilyan volta a si.
+
+Há retorno no meio da avenida, depois do terraço, no alto da torre e na segunda fase. Os cenários são `src/world/kai.js` (a rua corre por baixo do carro), `roofs.js`, `belfry.js` e `roads/festival.js`; as partes são `src/combat/parade.js`, `chase.js` e `tower.js`; os números estão em `TUNE.parade`, `chase`, `marksman` e `tower`. O atirador também aparece no Duel.
+
 ## O Trickster (oponente secreto)
 
 No Duel há uma carta sem rosto, "???". Ela é revelada quando todos os capítulos da Campanha que têm adversário foram vencidos, e junto com ela o cenário dele, a pequena vila. Ele fica fora do Team Battle e do Boss Rush.
@@ -357,7 +436,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 
 | Antes de | Caminho | O que se vê |
 |---|---|---|
-| Cronos | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
+| Cronos (antigo; fora da campanha desde a batalha 13) | The Street That Stopped | Uma rua parada no tempo: chuva, escombros e um carro presos no ar |
 | Ômega | The Access Tunnel | O túnel na montanha, o dormitório, o arsenal saqueado e as jaulas vazias |
 | White Thunder | The Nest of Charlie | A escadaria por fora da torre, o ninho e a sombra do dragão passando |
 | Ritual of Ouroboros | The Broken Bridges | Ilhas flutuantes, pontes quebradas e runas que acendem a cada passo |
@@ -367,14 +446,16 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | Trent | The Mountain Trail | A subida da montanha na neve, um acampamento abandonado, a cidade lá embaixo e o dragão negro passando |
 | A Prisão Enterrada | The Temple Road | A descida em espiral por dentro do templo antigo, a corrente gigante no meio do poço e a luz que fica para trás |
 | A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
+| Akademia | The Hill Road | A ponte sobre o rio, a encosta com corujas e o portão da escola |
 | Rhadamanthus | The Pilgrims' Path | A trilha dos peregrinos ao lado do abismo, com o juiz sentado na montanha ao fundo |
+| Appel-Kai | Before the Parade | A avenida na manhã do desfile, com as barracas sendo montadas |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
 
 | Chefe | Cenário | Como vence |
 |---|---|---|
-| Cronos | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
+| Cronos (Duel) | Pátio em ruínas | Três barras de vida e uma execução final. Na última hora, uma vez por luta, ele volta o relógio e recupera a vida perdida nos últimos segundos: um golpe forte durante a volta para os ponteiros |
 | Ômega | Bunker invadido, 12 a 15 de janeiro de 2022 | Uma barra só: a luta acaba quando ele chega a 30%. Ele não morre, ele se retira. Quando se ajoelha no centro ninguém o toca, mas quatro espelhos enchem a sala: quebrar o que guarda o fogo dele interrompe o golpe, quebrar outro solta vidro em quem quebrou |
 | White Thunder | Topo da Torre de Babel, com a Cidade Dourada ao fundo | Duas fases, uma barra para cada: sozinho com a adaga, depois montado no dragão Charlie. Os golpes ferem Charlie primeiro; quando a barra dele acaba, ele cai e dá para subir (golpe pesado) e lutar nas costas dele, acima das nuvens, por 24 s. Lá em cima, quem é empurrado para fora fica pendurado: aperte para subir antes que ele pise na sua mão (duas pisadas e você cai). Ele se rende |
 
