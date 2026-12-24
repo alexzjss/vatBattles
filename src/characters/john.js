@@ -23,6 +23,8 @@ const TONGUES = (() => {
   for (let i = 0; i < 12; i++) L.push(['head', [(R() - .5) * .18, .18 + R() * .07, -.05 - R() * .07], .026 + R() * .022, .20 + R() * .18]);
   for (let i = 0; i < 8; i++) L.push(['neck', [(R() - .5) * .14, .02 + R() * .05, -.07 - R() * .03], .028 + R() * .018, .13 + R() * .10]);
   for (const s of ['L', 'R']) for (let i = 0; i < 5; i++) L.push(['ha' + s, [(R() - .5) * .06, (R() - .5) * .04, (R() - .5) * .08], .016 + R() * .014, .07 + R() * .08]);
+  // along the blade: [height on the weapon, half width, height of the flame]
+  for (let i = 0; i < 18; i++) L.push(['blade', [0, .12 + i / 17 * .88, (R() - .5) * .03], .024 + R() * .018, .14 + R() * .12]);
   return L;
 })();
 
@@ -40,7 +42,11 @@ export class Blaze {
   step(dt, camera, k = .85) {
     const fig = this.fig; if (!fig) return; const rig = fig.rig, A = this.geo.attributes.at; this.mesh.visible = fig.group.visible; this.mat.uniforms.k.value = k;
     this.mat.uniforms.uRight.value.setFromMatrixColumn(camera.matrixWorld, 0);
-    TONGUES.forEach(([bone, o], i) => { const j = rig.J[bone]; rig.carry(bone, this.q.set(j.x + o[0], j.y + o[1], j.z + o[2]), this.p); for (let q = 0; q < 6; q++) A.setXYZ(i * 6 + q, this.p.x, this.p.y, this.p.z); });
+    const drawn = fig.wm && fig.wm.visible;
+    TONGUES.forEach(([bone, o], i) => {
+      if (bone !== 'blade') { const j = rig.J[bone]; rig.carry(bone, this.q.set(j.x + o[0], j.y + o[1], j.z + o[2]), this.p); }
+      else if (drawn) this.p.set(o[0], o[1], o[2]).applyMatrix4(rig.weapon.m); else this.p.set(0, -50, 0); // no sword in hand: nothing to burn
+      for (let q = 0; q < 6; q++) A.setXYZ(i * 6 + q, this.p.x, this.p.y, this.p.z); });
     A.needsUpdate = true;
   }
   dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }

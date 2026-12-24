@@ -19,13 +19,13 @@ ENTREGA: commits na branch `claude/historia-a1-personagens-2`, com push só nela
 | `kenjiro` | Kenjiro | `katana` | `kenjiroken` |
 | `akemi` | Akemi | `karate` | nenhuma |
 | `kamui` | Kamui (casaco azul e branco) | `sword` | lâmina curta curva (`kamuiken`) |
-| `kei` | Kei (capuz e bandagens) | `brawl` | nenhuma |
+| `kei` | Kei (mulher; capuz, bandagens e trança) | `brawl` | nenhuma |
 | `yae` | Yae | `karate` | nenhuma |
 | `tsukasa` | Tsukasa | `katana` | `tsukasaken` |
 | `ayame` | Ayame | `karate` | nenhuma |
 | `elisa` | Elisa | `karate` | nenhuma |
 | `murata` | Murata, o ferreiro | `sword` | lâmina curta forjada (`murataken`) |
-| `john` | John, o Cavaleiro Fantasma | `brawl` | nenhuma (a corrente é parte do traje) |
+| `john` | John, o Cavaleiro Fantasma | `sword` | espada em brasa (`johnken`); o `Blaze` põe fogo nela quando está na mão |
 
 - **Carregar:** `await fighter(id)` (`src/characters/roster.js`) ou `new Fighter(await loadFighter(id))`.
 - **Cena:** `{ quem: 'yae', texto: '...' }` em `CENAS`; nome e retrato vêm de `fighters/<id>/`.
