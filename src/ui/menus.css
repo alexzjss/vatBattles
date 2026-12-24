@@ -26,15 +26,17 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 /* ---- main menu ---- */
 /* the title: the fighter's back in the middle of the sky, the name over him, the word to begin under it (ui/palco.js) */
 #title{background:linear-gradient(transparent 62%,rgba(9,14,32,.45));padding:0;align-items:center;justify-content:center;text-align:center}
-#title .tx{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:12vh}
-#title .emblem{position:absolute;left:50%;top:-12vh;width:44vh;height:44vh;translate:-50% 0;fill:none;stroke:#ffe2a8;stroke-width:1;opacity:.8;filter:drop-shadow(0 0 1.4vh #ffb45a)}#title .emblem .k{stroke-width:6;stroke-opacity:.6;stroke-dasharray:1.2 9.8}#title .emblem path{stroke-width:2}
-#title .logo{position:relative;align-items:center;font-size:clamp(46px,min(10vw,17vh),230px);line-height:.86;text-shadow:0 .05em 0 #14182c,0 0 .25em rgba(12,16,40,.85)}
-#title .logo span{-webkit-text-stroke:.045em #14182c;paint-order:stroke fill;margin:0}#title .logo span+span{font-size:.66em}
-#title .go{position:relative;margin-top:7vh;justify-content:center;text-shadow:0 2px 8px #0b1026,0 0 3px #0b1026}
+#title .tx{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:29vh}
+/* the game's mark (ui/art/logo.webp), said once here so it is inlined once */
+.wordmark{margin:0;aspect-ratio:1400/764;background:url(./art/logo.webp) 50% 50%/contain no-repeat;filter:drop-shadow(0 .6vh 1.6vh rgba(9,12,30,.55))}
+#load .wordmark{width:min(78vw,86vh)}
+/* the dial makes the right of the mark heavier: moved left so its weight, not its box, sits on the middle */
+#title .wordmark{position:relative;width:min(82vw,78vh);translate:-2.4% 0}
+#title .go{position:relative;margin-top:8vh;justify-content:center;text-shadow:0 2px 8px #0b1026,0 0 3px #0b1026}
 #padmsg,#slow{position:fixed;left:3vw;margin:0;text-align:left;text-shadow:0 1px 4px #0b1026}#padmsg{bottom:3vh}#slow{bottom:8vh}
 /* the main menu: the face of a clock over the stage (ui/palco.js) */
 #menu{background:linear-gradient(90deg,rgba(9,10,18,.86) 0,rgba(9,10,18,.55) 30%,transparent 54%)}
-#menu .logo{position:relative;text-shadow:0 2px 14px rgba(9,10,18,.8)}
+#menu .wordmark{position:relative;width:min(70vw,37vh);align-self:flex-start;flex:none;margin:-2vh 0 0 -1vh}
 .dialm{position:absolute;left:0;top:0;width:100vh;height:100vh;overflow:visible;pointer-events:none;fill:none;stroke:#d9a55c}
 .dialm .r{stroke-width:.3;stroke-opacity:.6}.dialm .k{stroke-width:1.5;stroke-opacity:.35;stroke-dasharray:.3 4.5}
 .dialm .hand{transform-origin:-29px 60px;transform:rotate(var(--a,-29deg));transition:transform .45s cubic-bezier(.2,1.25,.4,1);stroke-width:.45}.dialm .hand path+path{fill:#d9a55c}

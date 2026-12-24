@@ -12,6 +12,8 @@ As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, 
 
 ## Título e menu principal
 
+A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark`): título, menu e tela de carregamento. No título ela é deslocada 2,4% para a esquerda, para o peso dela (e não o recorte) cair no centro.
+
 `src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, do menu principal, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; no menu, no terço direito. O menu é o mostrador de um relógio (`dialled` em `front.js`, estilo em `menus.css`), e o ponteiro aponta a opção em foco. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
 
 ## Posição parada
