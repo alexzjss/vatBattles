@@ -1,5 +1,7 @@
 // Every number that shapes game feel lives here. See docs/TUNING.md. Times are seconds, distances metres.
 export const TUNE = {
+  // blows announced before they land (closing ring, gold glint, warning sound, red ring round him). Off: they are learnt by watching him
+  tells: false,
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },
   parry: {
     perfect: .15,        // press this long (or less) before impact = Perfect Parry
@@ -123,7 +125,7 @@ export const TUNE = {
   engine: { hp: 9000, winAt: .08, steps: [.68, .38], postureDecay: 2.2, strikePosture: .42, rate: [.94, 1.0, 1.08], gap: [[.75, 1.15], [.55, .9], [.4, .7]], brokenFor: 4.2, tell: .48, cog: { v: 14, dmg: 10, big: 15 }, rain: { r: 1.5, delay: .9, dmg: 12 }, grind: { w: 2.4, delay: .95, v: 19, dmg: 17 }, gate: { r: 2.1, delay: 1.25, dmg: 15 }, fill: [36, 30, 25], drain: .4, rod: 11, zap: 90, lock: 230, rest: 30, aid: { every: 12, dmg: 120, post: 16 }, feed: .03, back: .16 },
   headmaster: { hp: 8000, winAt: .15, steps: [.70, .42], postureDecay: 2.4, strikePosture: .44, rate: [1, 1.07, 1.14], gap: [[.6, 1.0], [.45, .8], [.25, .55]], brokenFor: 3.8, tell: .42, rift: { r: 1.4, delay: .7, dmg: 15 }, salt: 5, spike: { r: 1.3, delay: .68, dmg: 13 }, pyre: { v: 9, dmg: 16, turn: 1.7, turnFor: 1.5 }, hurl: { r: 1.5, delay: .95, dmg: 14, up: 7.5, speed: 11 }, deluge: { r: 1.15, delay: .95, dmg: 11 } },
   // Appel-Kai, the parade. speed: metres the car makes in a second. move: the marksman getting into place; aim: from the gold ring to the shot (first: the warning one). reach: how far from the mark still counts. bullet: what it costs the hero who takes it unparried.
-  // shot, club, black: share of the regent's health each costs her. threat: how long a man at the car gives you. crossfire: seconds between shots while there is fighting. ring: each ring of the black shot; patience: how long he holds it.
+  // shot, club, black: share of the Duke's health each costs him. threat: how long a man at the car gives you. crossfire: seconds between shots while there is fighting. ring: each ring of the black shot; patience: how long he holds it.
   parade: { phaseHp: [250], block: .12, beside: .7, parried: 24, calm: 7, threat: 3, mend: .1, postureDecay: 9, rate: [1], gap: [[.3, .7]], tell: .5, brokenFor: 1, pool: 4, speed: 2.1, move: .5, first: 3.2, aim: 1.6, reach: 1.35, bullet: 14, shot: .15, club: .1, black: .34, crossfire: 9.5, ring: .95, patience: 9 },
   // The chase over the roofs. pace: the hero's run; sprint, run, wait: the marksman's, by how close the hero is. lost: metres at which he is gone. reach: how far from the edge a dodge still leaps; leap: its speed; pit: health a fall costs.
   // aim, red: from the warning to a gold or a dark shot; blast: radius of the dark one; bullet, burst: what they cost; stun: seconds a turned bullet stops him. terrace: the men who hold it; crossfire: seconds between his shots there.
@@ -199,7 +201,7 @@ export const TUNE = {
   // deep: the second, darker tone at the core of a shadow (0 = one shadow only). rim2: the cooler light on the side of the key. energy: how strongly blows and auras light the body.
   // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
-  look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
+  look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1.7, paint: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
   // The Frontier, first part: Rhadamanthus in the mountain. far: share of the damage that arrives when nothing of him is within reach. open: seconds each part stays on the stone. echo: a spirit's blow (lead = seconds to see it coming). fall: health lost going over the edge.
   judge: { hp: 8200, winAt: .02, steps: [.66, .34], postureDecay: 1.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.7, 1.1], [.5, .85], [.35, .65]], brokenFor: 6, brokenDmg: 1.35, tell: .5, far: .5, headDmg: 1.25, open: { hand: 2.6, parry: 3 }, slam: { r: 2.5, dmg: 18 }, claw: { r: 3.6 }, sentence: { r: 1.5, delay: .95, dmg: 13 }, quake: { back: 5 }, echo: { lead: 1.25, reach: 3.4, hit: 16, self: 18, bolt: 13, dmg: 260, posture: 22 }, bird: { lead: 1.5, w: 2.4, dmg: 17, dmgBack: 420 }, fall: 14, cam: { dist: 6.4, near: 5.0, height: 3.3, look: 3.7, fov: 60 } },

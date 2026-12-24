@@ -1,4 +1,4 @@
-import { Builder, prof, avatar, YOUNG, skull, hairFit, cap } from '../kit/tailor.js';
+import { THREE, T, lerp, min, abs, both, waist, rolled, buckle, Builder, prof, avatar, YOUNG, skull, hairFit, cap } from '../kit/tailor.js';
 import { hunter, blacks } from '../kit/hunter.js'; import { shell, strandlock } from '../kit/hair.js';
 import { spike, bang, cover, swirl, arc, blade, sheetHair } from '../kit/sheet.js'; import { scarBand } from '../kit/paint.js'; import { V } from '../../src/core/math.js';
 // Mikhail: the wild one. Lean fighter's body, one old scar across the nose, a shock of charcoal spikes with a heavy forelock between wide violet eyes, short jacket with a pale lining over a green sash.
@@ -38,12 +38,29 @@ function paint_(b, dark, light) {
 }
 /** his one scar, in face-tile pixels: a broad band over the bridge of the nose and both cheeks */
 function scar(g) { scarBand(g, [[232, 630], [330, 650], [440, 640], [512, 652], [600, 668], [700, 672]], 27, { seed: 17, fill: '#a9735f', core: '#7a4a3c' }); g.globalAlpha = 1; }
+/** what he wears over the jacket: the rifle's strap, a buckled belt with a pouch, laced bracers, straps round the boots */
+function gear_(b, A) {
+  const J = A.J, hide = '#5a3a26', dark = '#382316', steel = '#8d8a86', brass = '#a8803c';
+  // the strap across the chest, from the right shoulder to the left hip, front and back
+  b.mesh(A.body.clip((x, y) => min(.021 - abs(y - 1.205 - x * -1.15) * .66, .19 - abs(x), y - 1.0, 1.45 - y)).push(() => .05), { color: hide, th: .007, mat: 5 });
+  b.geo(new THREE.TorusGeometry(.026, .0065, 6, 4), 'chest', brass, 4, T(-.026, 1.235, .172, 0, 0, .78));
+  b.mesh(waist(A, .958, .992, .056), { color: dark, th: .011, mat: 5 }); buckle(b, .975, .19, brass, dark);
+  for (const [x, z, w] of [[-.155, .085, .07], [-.12, .13, .05]]) { b.geo(new THREE.BoxGeometry(w, .085, .045), 'hips', hide, 5, T(x, .915, z, 0, x * 4.6, 0)); b.geo(new THREE.BoxGeometry(w + .006, .030, .052), 'hips', dark, 5, T(x, .950, z, 0, x * 4.6, 0)); }
+  both((s, n) => {
+    const e = abs(J['fo' + n].x), h = abs(J['ha' + n].x), x0 = lerp(e, h, .36), x1 = lerp(e, h, .93);
+    rolled(b, 'fo' + n, x0, x1, J['fo' + n], s, [[0, .040], [.02, .050], [.5, .043], [.98, .035], [1, .029]], hide, 20, 5);
+    for (const t of [.12, .5, .86]) rolled(b, 'fo' + n, lerp(x0, x1, t - .06), lerp(x0, x1, t + .06), J['fo' + n], s, [[0, .040], [.1, .0535 - t * .016], [.9, .0525 - t * .016], [1, .039]], dark, 20, 5);
+    const a = J['sh' + n], c = J['ft' + n];
+    for (const y of [.30, .21]) { const k = (a.y - y) / (a.y - c.y); b.geo(new THREE.TorusGeometry(.066 - (.30 - y) * .09, .010, 6, 24), 'sh' + n, dark, 5, T(lerp(a.x, c.x, k), y, lerp(a.z, c.z, k), Math.PI / 2, 0, 0, [1, 1.12, 1])); b.geo(new THREE.BoxGeometry(.026, .022, .010), 'sh' + n, steel, 4, T(lerp(a.x, c.x, k) + s * .068, y, lerp(a.z, c.z, k) + .01, 0, s * 1.4, 0)); }
+  });
+}
 export default () => {
-  const A = avatar({ ...YOUNG, build: 1.24, wide: .034, neckK: 1.16, headK: 1.06, X: prof([1.0, .97], [1.14, 1.04], [1.32, 1.28], [1.5, 1.14]), jaw: [.008, 1], chin: [[1.505, .0240], [1.515, .0375], [1.53, .0535], [1.545, .0665], [1.56, .0770], [1.578, .0870]], brows: [1.658, 1.678, 1.8], slant: .12, eye: [1.22, 1.46], lid: .90 }), { J, body, sx, ex } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f5cfb4', hair = '#2f2f33', deep = '#17171a';
+  const A = avatar({ ...YOUNG, build: 1.24, hand: 1.27, footK: 1.13, wide: .034, neckK: 1.16, headK: 1.06, X: prof([1.0, .97], [1.14, 1.04], [1.32, 1.28], [1.5, 1.14]), jaw: [.008, 1], chin: [[1.505, .0240], [1.515, .0375], [1.53, .0535], [1.545, .0665], [1.56, .0770], [1.578, .0870]], brows: [1.658, 1.678, 1.8], slant: .12, eye: [1.22, 1.46], lid: .90 }), { J, body, sx, ex } = A, b = Object.assign(new Builder(), { on: A.body }), skin = '#f5cfb4', hair = '#2f2f33', deep = '#17171a';
   skull(b, A, hair, skin, .084);
   // short jacket, sleeves rolled over bare forearms, open over a low vest; collar, cuffs and lining are pale
   const vee = prof([1.15, 0], [1.24, .030], [1.36, .060], [1.47, .076]), C = { ...blacks('#dfe6ff', .08, .050), lining: '#aaa294', collar: '#b5ad9e', cuff: '#b5ad9e', cuff2: '#a39b8d', sash: '#1f7a55', sash2: '#17593f', legs: '#34343c' };
-  const coat = hunter(b, A, C, skin, { seed: 7, sleeve: 'rolled', hem: .985, vee, open: prof([.90, .118], [1.0, .100], [1.15, .086], [1.3, .084], [1.42, .078], [1.5, .072]), collar: 'turned', gap: 42, lapel: { y0: 1.12, y1: 1.365, w: .058 }, buttons: 1, boot: .38, skirt: null, mould: { chest: 1.05, waist: .95, hip: .95, deep: 1.04 }, pad: .012, limb: 1.04, loose: .024, sash: { y0: .925, y1: .995 } });
+  const coat = hunter(b, A, C, skin, { seed: 7, sleeve: 'rolled', hem: .985, vee, open: prof([.90, .118], [1.0, .100], [1.15, .086], [1.3, .084], [1.42, .078], [1.5, .072]), collar: 'turned', gap: 42, lapel: { y0: 1.12, y1: 1.365, w: .058 }, buttons: 1, boot: .38, skirt: null, mould: { chest: 1.05, waist: .95, hip: .95, deep: 1.04 }, pad: .012, limb: 1.04, loose: .024, sash: { y0: .920, y1: 1.005, tail: 1.65, wide: 1.6 } });
+  gear_(b, A);
   hairFit(b, A.fm.k, () => sheetHair(b, () => { cap(b, deep, 1.772); hair_(b, hair, deep); paint_(b, '#141417', '#77777e'); }));
-  return { id: 'mikhail', A, b, scale: 0.968, lift: .032, sho: sx + .01, inkBody: .75, legScale: 1.5, weapon: 'sword', face: { skin, blush: '#e3a286', lash: '#141117', brow: '#1f1d22', eye: { col: '#8a5fb8', dark: '#3f2462', light: '#c4a2ea' }, iris: .66, sheet: 1, lines: scar }, cloth: coat.cloth, folds: coat.folds };
+  return { id: 'mikhail', A, b, scale: 0.968, lift: .032, sho: sx + .01, inkBody: .75, legScale: 1.5, weapon: 'sword', look: { gloss: .3, ink: .45, hold: .07 }, face: { skin, blush: '#e3a286', lash: '#141117', brow: '#1f1d22', eye: { col: '#8a5fb8', dark: '#3f2462', light: '#c4a2ea' }, iris: .66, sheet: 1, lines: scar }, cloth: coat.cloth, folds: coat.folds };
 };

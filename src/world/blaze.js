@@ -1,6 +1,6 @@
 // The same room, minutes later: walls on fire, the furniture thrown aside, and a ceiling that comes down piece by piece until the night looks in.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { box } from './arena.js'; import { Parlor, ROOM, tongues } from './parlor.js'; import { Woods } from './woods.js'; import { celEnv } from '../render/cel.js'; import { V, rng, damp } from '../core/math.js'; import { twister } from './vista.js';
+import { box } from './arena.js'; import { Parlor, ROOM, tongues } from './parlor.js'; import { Woods } from './woods.js'; import { LIT_ADD, celEnv } from '../render/cel.js'; import { V, rng, damp } from '../core/math.js'; import { twister } from './vista.js';
 const NX = 5, NZ = 7;
 export class Blaze extends Parlor {
   get spots() { return 0; }
@@ -11,7 +11,7 @@ export class Blaze extends Parlor {
     // the curtains, the books and the top of the walls burn too
     { const L = [], q = rng(31), X = ROOM.x - .42, Z = ROOM.z - .5; for (const s of [-1, 1]) for (const z of [-6, 0, 6]) for (const o of [-1.1, 1.1]) L.push([s * X, 1.5 + q() * .5, z + o, Math.PI / 2, .42, 2.3 + q() * .9, 0]); for (const x of [-3.4, 3.4]) for (const y of [.8, 2.1, 3.4]) L.push([x + (q() - .5), y, -Z, 0, .5 + q() * .3, 1.0 + q() * .5, 0]); for (let i = 0; i < 12; i++) L.push([(q() * 2 - 1) * X, 3.2, i % 2 ? Z : -Z, 0, .5, 1.7, 0]); this.high = tongues(L); this.high.visible = true; this.high.material.uniforms.k.value = 1; scene.add(this.high); }
     // moonlight through a hole
-    this.shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, ROOM.h + 3, 26, 1, true).translate(0, (ROOM.h + 3) / 2, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float k;void main(){gl_FragColor=vec4(vec3(.045,.065,.115)*k*(.35+.65*v.y),1.);}' })); this.shaft.renderOrder = 5; scene.add(this.shaft); this.moon = 0; this.built = 1; this.resetTower();
+    this.shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, ROOM.h + 3, 26, 1, true).translate(0, (ROOM.h + 3) / 2, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...LIT_ADD, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float k;void main(){gl_FragColor=vec4(vec3(.045,.065,.115)*k*(.35+.65*v.y),1.);}' })); this.shaft.renderOrder = 5; scene.add(this.shaft); this.moon = 0; this.built = 1; this.resetTower();
   }
   setPhase(n, instant) { if (!this.built) return super.setPhase(2, true); this.stage = n; super.setPhase(2, instant); }
   resetTower() { super.resetTower(); this.lamps.forEach(m => { m.visible = false; }); this.setPhase(0, true); this.on = 0; this.k = 0; this.fire = 1; this.moon = 0; this.salts.forEach(s => { s.hp = 0; s.k = 0; }); this.tiles?.forEach(t => { t.up = true; t.m.position.set(t.x, ROOM.h, t.z); t.m.rotation.set(0, 0, 0); }); }

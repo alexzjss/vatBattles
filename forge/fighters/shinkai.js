@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { Builder, prof, avatar, YOUNG, skull, hairFit, cap, smooth } from '../kit/tailor.js';
 import { hunter, blacks } from '../kit/hunter.js'; import { shell, strandlock } from '../kit/hair.js';
 import { views, spike, bang, cover, stroke, sheetHair } from '../kit/sheet.js'; import { V } from '../../src/core/math.js';
@@ -43,5 +44,7 @@ export default () => {
   const coat = hunter(b, A, C, skin, { seed: 3, sleeve: 'long', vee: prof([1.392, 0], [1.402, .034], [1.43, .054], [1.47, .070]), open: prof([.94, .098], [1.08, .090], [1.2, .098], [1.32, .104], [1.42, .098], [1.5, .088]), collar: 'storm', gap: 46, boot: .37, lapel: { y0: 1.10, y1: 1.360, w: .062 }, buttons: 1, mould: { chest: 1.02, waist: .94, hip: .95 }, pad: .010,
     shirt: { open: prof([.88, .050], [1.0, .034], [1.15, .032], [1.28, .042], [1.40, .062], [1.48, .072]), hem: .885 }, skirt: { front: 25, back: 183, len: .61, flare: .17, tail: q => .14 * smooth(.35, 1, q), rag: .05 } });
   hairFit(b, A.fm.k, () => sheetHair(b, () => { cap(b, hair, 1.75); hair_(b, hair, deep); shine(b, '#4d586c'); }));
+  // the cold one: a sword harness under the open coat and one gloveless bracer
+  { const D = dress(b, A); D.strap('#2a1c22', { dir: -1, y: 1.17, w: .016, off: .050, buckle: '#8d8a96' }); D.bracer('#17151c', '#8a1a2a', { side: 'R', from: .55, to: .94, off: .026, at: [.12, .88] }); }
   return { id: 'shinkai', A, b, scale: 0.985, lift: .034, sho: sx + .01, legScale: 1.6, weapon: 'katana', face: { skin, lash: '#15131b', brow: '#15171e', eye: { col: '#e3ad4c', dark: '#85541a', light: '#ffe6a0' }, iris: 1.0, sheet: 1 }, cloth: coat.cloth, folds: coat.folds };
 };

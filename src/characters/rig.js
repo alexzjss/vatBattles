@@ -17,7 +17,7 @@ export { frame };
 const _d = V(0, -1, 0), _u = V(), _f = V(), _r = V(), _l = V(), _k = V(), _s = Q(), _ic = Q();
 const over = (x, m) => Math.max(0, x - m), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = x => x * x * (3 - 2 * x);
 /** Human joint limits, in degrees. Every pose goes through them, whatever the clip asks for. */
-export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 38 };
+export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 38, hipFlex: 130, hipExt: 50, hipOut: 95, hipIn: 45 };
 /** keep the turn of q about axis and its tilt away from it inside limits */
 function cone(q, axis, turn, tilt) {
   const d = q.x * axis.x + q.y * axis.y + q.z * axis.z, a = wrap(2 * Math.atan2(d, q.w)), t = Q().setFromAxisAngle(axis, a), s = q.clone().multiply(t.clone().invert()); if (s.w < 0) s.set(-s.x, -s.y, -s.z, -s.w); const w = 2 * Math.acos(Math.min(1, s.w)); if (Math.abs(a) <= turn && w <= tilt) return q;
@@ -37,6 +37,7 @@ const EASE = [.2, .3, 2];
 const GRIP = { finger: .0085, palm: .0125 };
 const SOLID = ['pelvis', 'belly', 'chest', 'head', 'thighL', 'thighR', 'shinL', 'shinR'];
 export const liftY = (y, l) => y < .92 ? y * (.92 + l) / .92 : y + l;
+const _hang = new THREE.Vector3();
 export class Rig {
   /** J: rest joints (T-pose). lift: how much longer the legs are than the reference the clips were authored on. */
   constructor(J, scale = 1, lift = 0, body = null, sheath = null) {
@@ -111,7 +112,7 @@ export class Rig {
     return this.dt > 0 && this.gr !== undefined ? this.gr + clamp(b - this.gr, -14 * this.dt, 14 * this.dt) : b;
   }
   limb(rootP, target, pole, a, b, c, inv0, l1, l2) {
-    const d = V().subVectors(target, rootP); let L = d.length(); const all = l1 + l2, sf = all * (a >= BI.upL && /^up/.test(BONES[a]) ? .035 : .012), da = all - sf; if (L > da) { const q = da + sf * (1 - Math.exp(-(L - da) / sf)); d.multiplyScalar(q / L); L = q; } // the joint eases into full reach instead of snapping straight
+    const d = V().subVectors(target, rootP); let L = d.length(); const all = l1 + l2, sf = all * (a >= BI.upL && /^up/.test(BONES[a]) ? .035 * (1 - .94 * (this.hang || 0)) : .012), da = all - sf; if (L > da) { const q = da + sf * (1 - Math.exp(-(L - da) / sf)); d.multiplyScalar(q / L); L = q; } // the joint eases into full reach instead of snapping straight
     const mx = all * .9995, mn = Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos((/^up/.test(BONES[a]) ? JOINT.elbow : JOINT.knee) * DEG)); if (L > mx) { d.multiplyScalar(mx / L); L = mx; } if (L < mn) { d.setLength(mn); L = mn; }
     const n = d.clone().normalize(), pl = pole.clone().addScaledVector(n, -pole.dot(n)); const was = (this.pl ||= {})[a]; if (pl.lengthSq() < 1e-5) pl.copy(was || V(0, -1, .01)); pl.normalize(); if (was && this.dt > 0) { pl.lerp(was, Math.exp(-(pl.dot(was) < .2 ? 14 : 30) * this.dt)); pl.addScaledVector(n, -pl.dot(n)); if (pl.lengthSq() < 1e-4) pl.crossVectors(n, Y); pl.normalize(); } this.pl[a] = pl.clone();
     const ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1), sa = Math.sqrt(1 - ca * ca);
@@ -146,6 +147,15 @@ export class Rig {
     u.applyQuaternion(qc); v.applyQuaternion(qc); p[E].copy(p[A]).addScaledVector(u, this.L['up' + s]); p[H].copy(p[E]).addScaledVector(v, this.L['fo' + s]); const n = p[H].clone().sub(p[A]).normalize(), pl = u.clone().addScaledVector(n, -u.dot(n)); if (pl.lengthSq() < 1e-5) pl.copy(this.pl[A]); pl.normalize();
     frame(u, pl, q[A]).multiply(this['arm0' + s]); frame(v, pl, q[E]).multiply(this['arm0' + s]); return v;
   }
+  /** The hip: a thigh goes far forward, well out, little behind or across. One asked further takes the whole leg back with it. */
+  hipLimit(s) {
+    const { p, q } = this, H = BI['th' + s], K = BI['sh' + s], A = BI['ft' + s], sg = s === 'L' ? 1 : -1;
+    const u = _u.copy(p[K]).sub(p[H]).normalize().applyQuaternion(_ic.copy(q[BI.hips]).invert()), flat = Math.hypot(u.x, u.z); if (flat < 1e-4) return;
+    const from = Math.acos(clamp(-u.y, -1, 1)), c = u.z / flat, o = u.x * sg / flat, most = DEG / Math.hypot(c / (c > 0 ? JOINT.hipFlex : JOINT.hipExt), o / (o > 0 ? JOINT.hipOut : JOINT.hipIn)); if (from <= most) return;
+    const k = Math.sin(most) / flat; _f.set(u.x * k, -Math.cos(most), u.z * k).applyQuaternion(q[BI.hips]); u.applyQuaternion(q[BI.hips]); _s.setFromUnitVectors(u, _f);
+    for (const b of [K, A]) p[b].sub(p[H]).applyQuaternion(_s).add(p[H]);
+    for (const b of [H, K, A]) q[b].premultiply(_s);
+  }
   /** Solve pose -> bone matrices. */
   solve(P) {
     const { J, p, q } = this, B = BI, qa = Q(), t = V();
@@ -156,7 +166,8 @@ export class Rig {
     at('neck', 'chest');
     // head keeps facing forward regardless of torso twist
     const hq = this.eul(P.hd, Q()); if (this.look) hq.premultiply(this.look); q[B.head].copy(q[B.chest]).slerp(hq, .85); { const r = _e.setFromQuaternion(qa.copy(q[B.chest]).invert().multiply(q[B.head]), 'YXZ'), J_ = JOINT, cl = (v, m) => clamp(v, -m * DEG, m * DEG); r.set(cl(r.x, J_.neckPitch), cl(r.y, J_.neckYaw), cl(r.z, J_.neckRoll), 'YXZ'); q[B.head].copy(q[B.chest]).multiply(qa.setFromEuler(r)); } q[B.neck].copy(q[B.chest]).slerp(q[B.head], .5); at('head', 'neck');
-    const W = this.weapon, wd = this._wdir(P); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
+    const hg = P.hang > 0 ? Math.min(1, P.hang) : 0; this.hang = hg; // arms let down at ease: straight from the shoulder, a little out from the body, the weapon pointing down and ahead
+    const W = this.weapon, wd = this._wdir(P); if (hg) wd.lerp(_hang.set(-.16, -.8, .56).normalize(), hg).normalize(); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
     const feet = this.stride(P);
     for (const s of ['R', 'L']) {
       const sg = s === 'L' ? 1 : -1;
@@ -164,18 +175,19 @@ export class Rig {
       const F = feet[s], fq = this.eul([F[4] || 0, F[3] || 0, 0], q[B['ft' + s]]).clone(); const ank = V(0, this.J['ft' + s].y, -.055).applyQuaternion(fq).add(V(F[0], F[1], F[2])); ank.y = Math.max(ank.y, .06);
       const kp = V(Math.sin((F[3] || 0) * DEG) + sg * .12, .12, Math.cos((F[3] || 0) * DEG)); if (P[s + 'k']) kp.set(...P[s + 'k']); if (F[1] > .35) { const n = V().subVectors(ank, hip).normalize(), d = V().copy(kp).addScaledVector(n, -kp.dot(n)).normalize(); kp.y += clamp((F[1] - .35) / .25) * clamp(-d.y * 2) * 3; } /* the knee of a raised leg never bends towards the floor */ if (this.kn) kp.add(this.kn[s]);
       this.limb(hip, ank, kp, B['th' + s], B['sh' + s], B['ft' + s], this['leg0' + s], this.L['th' + s], this.L['sh' + s]); { const r = qa.copy(q[B['sh' + s]]).invert().multiply(q[B['ft' + s]]); q[B['ft' + s]].copy(q[B['sh' + s]]).multiply(cone(r, this['ld' + s], JOINT.footTwist * DEG, JOINT.footBend * DEG)); }
+      if (F[1] >= .06 || P.y > .02) this.hipLimit(s); // a foot standing on the floor stays where it is
       { const k = B['to' + s], fb = B['ft' + s]; p[k].copy(J['to' + s]).sub(J['ft' + s]).applyQuaternion(q[fb]).add(p[fb]); q[k].copy(q[fb]); const lift = clamp((F[4] || 0) / 60); if (lift > 0) q[k].multiply(this.eul([-46 * lift, 0, 0], qa)); }
     }
     if (this.vol) { this.place(...SOLID); this.knees(); } this.armed = this.body?.weapon && P.arm > .5;
     for (const s of ['R', 'L']) {
       const sg = s === 'L' ? 1 : -1; q[B['clav' + s]].copy(q[B.chest]); at('clav' + s, 'chest'); at('up' + s, 'chest');
-      const T = t.set(...P[s]); T.y += lf * clamp(P.h[1] / .8); const sh = p[B['up' + s]]; const reach = T.clone().sub(sh); const over = Math.max(0, reach.length() - (this.L['up' + s] + this.L['fo' + s]) * .9); sh.addScaledVector(reach.normalize(), Math.min(over, .07)); if (T.y > sh.y + .1) sh.y += Math.min(.05, (T.y - sh.y) * .1);
+      const T = t.set(...P[s]); T.y += lf * clamp(P.h[1] / .8); const sh = p[B['up' + s]]; if (hg) T.lerp(_hang.set(sg * .17, -1, .03).normalize().multiplyScalar((this.L['up' + s] + this.L['fo' + s]) * .999).add(sh), hg); const reach = T.clone().sub(sh); const over = Math.max(0, reach.length() - (this.L['up' + s] + this.L['fo' + s]) * .9); sh.addScaledVector(reach.normalize(), Math.min(over, .07) * (1 - hg)); /* at ease the arm is simply long: the shoulder does not reach out after the hand, which would fold the elbow */ if (T.y > sh.y + .1) sh.y += Math.min(.05, (T.y - sh.y) * .1);
       if (s === 'L' && P.two > .01) { const palm = V().copy(this.palmR).applyQuaternion(q[B.haR]).add(p[B.haR]), off = this.dt > 0 && this.lo ? this.lo : V(); this.gr = this.slide(sh, palm, wd, P.grip); palm.addScaledVector(wd, this.gr).sub(V().copy(off).applyQuaternion(q[B.chest])); const far = palm.distanceTo(sh) / (this.L.upL + this.L.foL), hold = P.two * (1 - sm(clamp((far - 1.12) / .22))) * (this.dt > 0 ? 1 - clamp(((this.gap || 0) - (this.free || 0) - .07) / .07) : 1); this.hold = this.dt > 0 && this.hold !== undefined ? this.hold + clamp(hold - this.hold, -16 * this.dt, 16 * this.dt) : hold; this.free = (1 - this.hold) * t.distanceTo(palm); /* how far it is only because it is still on its way: without this a hand once let go would never come back */ t.lerp(palm, this.hold); /* a hand that cannot reach lets go for a moment */ /* the shaft lies in the palm, not in the wrist */ }
       if (s === 'L' && P.two <= .01) this.hold = 0;
-      let kL = P.two > .01 ? this.hold : 0, wL = wd; if (s === 'L' && this.sheath && P.two < .5) { const H = this.sheath, M = H.handle(V()), off = this.dt > 0 && this.po?.L ? V().copy(this.po.L).applyQuaternion(q[B.chest]) : V(.02, -.08, 0), k = Math.max(P.sheath, sm(clamp((.30 - t.distanceTo(M)) / .12))); H.hold = this.dt > 0 ? H.hold + clamp(k - H.hold, -8 * this.dt, 8 * this.dt) : k; if (H.hold > .01) { t.lerp(M.sub(off), H.hold); kL = H.hold; wL = V().copy(H.dh).applyQuaternion(q[B.hips]).negate(); } } else if (s === 'L' && this.sheath) this.sheath.hold = 0; // a free hand near the scabbard holds it
+      let kL = P.two > .01 ? this.hold : 0, wL = wd; if (s === 'L' && this.sheath && P.two < .5) { const H = this.sheath, M = H.handle(V()), off = this.dt > 0 && this.po?.L ? V().copy(this.po.L).applyQuaternion(q[B.chest]) : V(.02, -.08, 0), k = Math.max(P.sheath, hg > .5 ? 0 : sm(clamp((.30 - t.distanceTo(M)) / .12))); H.hold = this.dt > 0 ? H.hold + clamp(k - H.hold, -8 * this.dt, 8 * this.dt) : k; if (H.hold > .01) { t.lerp(M.sub(off), H.hold); kL = H.hold; wL = V().copy(H.dh).applyQuaternion(q[B.hips]).negate(); } } else if (s === 'L' && this.sheath) this.sheath.hold = 0; // a free hand near the scabbard holds it
       const worn = s === 'R' && this.armed && this.body.weapon.arm; // a gauntlet: the forearm itself is the weapon's axis
       if (this.vol && !worn) { const ro = (this.po ||= {})[s], live = this.dt > 0 && ro, off = live ? V().copy(ro).applyQuaternion(q[B.chest]) : V(); t.add(off); if (s === 'R') this.clear(t, wd, true, P.arm); if (s === 'R' || P.two < .5) this.out(t, .042); t.sub(off); if (s === 'R' || P.two < .5) this.out(t, this.caps['fore' + s].r); }
-      const go = () => { if (P.two < .5 && (s === 'R' || P.two < .01)) this.trail(sh, t, V(...P[s + 'p']), this.L['up' + s], this.L['fo' + s], sg); const bendTo = () => this.human(sh, t, V(...P[s + 'p']), this.L['up' + s], this.L['fo' + s], sg, wd, s === 'R' ? P.arm : P.two > .01 ? this.hold : 0), pole = this.vol && (s === 'R' || this.hold < .5 || P.two < .01) ? this.yield_(s, sh, t, bendTo) : bendTo(); let f = this.limb(sh.clone(), t.clone(), pole, B['up' + s], B['fo' + s], B['ha' + s], this['arm0' + s], this.L['up' + s], this.L['fo' + s]); f = this.socket(s, f, sg);
+      const elbow = V(...P[s + 'p']); if (hg) elbow.lerp(_hang.set(sg * .35, -.1, -1), hg); const go = () => { if (P.two < .5 && (s === 'R' || P.two < .01)) this.trail(sh, t, elbow, this.L['up' + s], this.L['fo' + s], sg); const bendTo = () => this.human(sh, t, elbow, this.L['up' + s], this.L['fo' + s], sg, wd, s === 'R' ? P.arm : P.two > .01 ? this.hold : 0), pole = this.vol && (s === 'R' || this.hold < .5 || P.two < .01) ? this.yield_(s, sh, t, bendTo) : bendTo(); let f = this.limb(sh.clone(), t.clone(), pole, B['up' + s], B['fo' + s], B['ha' + s], this['arm0' + s], this.L['up' + s], this.L['fo' + s]); f = this.socket(s, f, sg);
       this.grip(s, f, V(...P[s + 'g']), s === 'R' ? P.arm : kL, s === 'R' ? wd : wL, V(...P.e)); return f; }; let f = worn ? this.gauntlet(sh, t, wd, P, sg) : go(); if (worn) wd.copy(f); else if (s === 'R' && this.armed && this.vol) for (let i = 0; i < 6; i++) { const m = this.left(V().copy(this.palmR).applyQuaternion(q[B.haR]).add(p[B.haR]), V().copy(wd)); if (m.deep < .006) break; t.addScaledVector(m.n, Math.min(.08, m.deep * 1.15)); f = go(); } else if (this.vol && kL < .5) for (let i = 0; i < 3; i++) { const m = this.sunk(s); if (m.deep < .006) break; t.addScaledVector(m.n, Math.min(.08, m.deep * 1.15)); f = go(); } // so does a free arm
       if (this.vol) { const v = this.vol; const palm = V().copy(this['palm' + s]).applyQuaternion(q[B['ha' + s]]); (this.po ||= {})[s] = palm.clone().applyQuaternion(qa.copy(q[B.chest]).invert()); v['upper' + s].a.copy(p[B['up' + s]]); v['upper' + s].b.copy(p[B['fo' + s]]); v['fore' + s].a.copy(p[B['fo' + s]]); v['fore' + s].b.copy(p[B['ha' + s]]); if (s === 'R' && this.armed) { palm.add(p[B.haR]); if (worn) palm.copy(p[B.haR]); else this.clear(palm, wd, false, P.arm, .004); const w = this.body.weapon; this.wa.copy(palm).addScaledVector(wd, w.lo); this.wb.copy(palm).addScaledVector(wd, w.hi); } }
       this.details(s, f, P['f' + s] ?? 1, worn ? 0 : s === 'R' ? P.arm : kL, s === 'R' ? wd : wL, s === 'R' ? P.point || 0 : 0);

@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, HC } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 export default () => {
@@ -41,5 +42,7 @@ export default () => {
     for (const s of [1, -1]) for (const [y, L, w, c] of [[.060, 1, .030, '#1b1b21'], [.050, .94, .021, '#f0eff4'], [.012, .62, .018, '#1b1b21']]) b.lock({ path: [[s * (c[1] === 'f' ? .124 : .119), cy + y, .050], [s * (c[1] === 'f' ? .147 : .141), cy + y + .006 * L, -.020], [s * (c[1] === 'f' ? .149 : .143), cy + y + .022 * L, -.100 * L], [s * .138, cy + y + .058 * L, -.200 * L]], w, th: .16, color: c, tip: c, mat: 5, seg: 18, belly: .45, root: .5, sharp: 1, side: [0, 1, .5], c: [0, cy, 0] });
   });
   { const P = A.fm.P; for (let i = 0; i < A.fm.n; i++) { P[i * 3] *= .78; P[i * 3 + 1] = 1.66 + (P[i * 3 + 1] - 1.66) * .78; P[i * 3 + 2] *= .78; } } // the face stays inside the helmet
+  // White Thunder in armour: gold knee plates with the storm's edge
+  { const D = dress(b, A); D.knee('#eeeae8', '#e0ac3c', { r: .058, fwd: .048 }); }
   return { id: 'trovao', A, b, scale: 1.05, lift: .085, sho: sx + .01, weapon: 'fang', face: { skin: '#e3b592', lash: '#1b1b21', brow: '#1b1b21', eye: { col: '#6b4a34', dark: '#2a1a12', light: '#b08a66' }, iris: .8 }, cloth: [] };
 };

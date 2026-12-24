@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, trousers, near, rolled } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // The Hunter: scratched steel plates over a dark flight suit, a closed helmet with a T-shaped visor, a dusty cloak thrown over the left shoulder, vials on a chest strap, a long gun on his back.
@@ -32,5 +33,7 @@ export default () => {
   // the long gun across the back, forked at the muzzle
   { const R = T(-.02, 1.22, -.235, 0, 0, -.62), g = (geo, c, m, x, y, z = 0, rz = 0) => b.geo(geo, 'chest', c, m, new THREE.Matrix4().multiplyMatrices(R, T(x, y, z, 0, 0, rz))); g(new THREE.CylinderGeometry(.014, .014, .82, 10), '#7c8594', 4, 0, .10); g(new THREE.BoxGeometry(.036, .30, .044), leather, 0, 0, -.20); g(new THREE.BoxGeometry(.042, .13, .060), leather, 0, .004, -.40, 0, .06); g(new THREE.BoxGeometry(.034, .12, .040), dark, 4, 0, .02); for (const s of [1, -1]) g(new THREE.CylinderGeometry(.006, .010, .18, 8), '#aab3c2', 4, s * .026, .58, 0, -s * .10); g(new THREE.BoxGeometry(.064, .020, .024), dark, 4, 0, .495); }
   const cape = { name: 'cape', cols: 8, rows: 12, colorOut: '#3c3038', colorIn: cloak, th: .010, grav: 9, drag: .980, wind: .8, stiff: 1.3, body: 1.15, bone: 'chest', pleat: 5, amp: .012, rest: (u, v) => { const q = (u - .42) * 2, w = lerp(sx - .01, .34, Math.pow(v, .8)); return V(q * w, 1.425 - .030 * q * q * (1 - v) - 1.02 * v + .10 * v * u, -.165 + .070 * q * q * (1 - v) - .030 * smooth(0, .12, v) - .07 * v); } };
+  // the Hunter: knee plates and a trophy string
+  { const D = dress(b, A); D.knee('#8d929c', '#4a3a2a', { r: .062, fwd: .046 }); D.pouch('#4a3022', '#2a1c14', { x: -.18, w: .085, off: .085 }); for (let i = 0; i < 5; i++) { const x = .09 + i * .024; b.geo(new THREE.ConeGeometry(.009, .045, 5), 'hips', '#d8ccae', 5, T(x, .925 - (i % 2) * .014, D.surf(x, .93) + .085, 0, 0, Math.PI)); } }
   return { id: 'hunter', A, b, scale: 1.06, lift: .06, sho: sx + .01, weapon: 'injector', face: { skin: '#c99a7a', lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [cape] };
 };

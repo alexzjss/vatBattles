@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, smooth, T, both, avatar, YOUNG, min, max, abs, waist, boots, hairFit, bangs, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // The Trickster: a court jester gone loose. Harlequin suit split purple and teal, three drooping points with silver bells, a toothed collar, a question mark in a diamond. An original character, drawn for this game.
@@ -33,5 +34,7 @@ export default () => {
     point([[0, 1.795, -.045], [0, 1.895, -.095], [0, 1.885, -.185], [0, 1.800, -.225]], teal);
     bangs(b, null, hair, '#3a2a22', [[-30, 52, -.052, 1.668, .024, .012], [-10, 56, -.022, 1.660, .026, .014], [12, 56, .010, 1.672, .024, .014], [30, 52, .046, 1.664, .022, .012]], .131);
   });
+  // the jester: bells on wrists and ankles of the other colour, a mismatched belt
+  { const D = dress(b, A); D.beads('#c8ccd8', '#e0ac3c', { side: null, size: .014, r: .042, n: 6 }); D.pouch('#2aa88a', '#7a3fd8', { x: .14, w: .065, off: .065 }); }
   return { id: 'trickster', A, b, scale: .95, lift: .03, sho: sx + .01, weapon: 'mallet', face: { skin, blush: '#e0765c', lash: '#1c1210', brow: hair, eye: { col: '#1f8a5a', dark: '#0d2a1c', light: '#7fe0a8' }, iris: 1.02, grin: 1 }, cloth: [] };
 };

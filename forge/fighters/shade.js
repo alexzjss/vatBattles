@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, span } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // The Shadow of Evil: a suit of dark armour with nobody in it, only shadow. A blind helmet split from brow to chin, a crown of stakes with one of them snapped, scarlet light in every crack.
@@ -44,6 +45,8 @@ export default () => {
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .60; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .62; F[i * 3 + 2] *= .58; } } // the face of the base body stays inside the helmet
   // torn cloth: strips from the belt and three long tails from the shoulders
   const strip = (name, bone, a, r, y, l, w, o = {}) => { const S = Math.sin(a * DEG), C = Math.cos(a * DEG); return { name, bone, cols: 4, rows: 10, flat: 1, colorOut: '#100d15', colorIn: '#2a0910', grav: 6.5, wind: 1.5, body: 1.1, th: .005, legScale: 1, rest: (u, v) => { const k = (u - .5) * w * (1 - .88 * v ** 1.6) + .035 * Math.sin(v * 6 + a) * v; return V(S * (r + .05 * v) + C * k, y - l * v * (1 - .10 * abs(u - .5)), C * (r + .05 * v) - S * k); }, ...o }; };
+  // broken chains of whoever wore it before
+  { const D = dress(b, A); D.strap('#2a2830', { dir: 1, y: 1.18, w: .012, off: .075 }); D.hang('rag', -.10, { z: -.19, len: .50, w: .10, color: '#0e0d12', inner: '#3a0a12' }); }
   return { id: 'shade', A, b, scale: 1.13, lift: .09, sho: sx + .01, inkBody: .4, capScale: 1.15, weapon: 'sabre', face: { skin: '#0a080e', lash: '#000', brow: '#000', eye: { col: '#111', dark: '#000', light: '#222' }, iris: .8 },
     cloth: [strip('f1', 'hips', 24, .185, .93, .50, .115), strip('f2', 'hips', -24, .185, .93, .44, .115), strip('s1', 'hips', 82, .205, .93, .58, .14), strip('s2', 'hips', -82, .205, .93, .52, .14), strip('b1', 'hips', 152, .185, .93, .62, .15), strip('b2', 'hips', -150, .185, .93, .66, .15), ...[[0, 0], [1, .115], [2, -.115]].map(([i, x]) => strip('t' + i, 'chest', 180, .150, 1.40 - abs(x) * .4, 1.02 - i * .11, .125, { rest: (u, v) => V(x + (u - .5) * .13 * (1 - .85 * v ** 1.8) + x * .55 * v + .03 * Math.sin(v * 5 + x * 30) * v, 1.42 - abs(x) * .35 - (1.05 - i * .1) * v, -.150 - .09 * v) }))] };
 };

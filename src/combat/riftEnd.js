@@ -1,7 +1,7 @@
 // Breach of the Eclipse, what it costs. Both are for the task in rift.js.
 //   Ward  the last phase: the Sorcerer raises a barrier. Inside it the breach cannot drag, the cold lets go and the frozen splinters are swallowed. The Hooded One gets to him, and it goes with him
 //   Last  after the last blow: a wall of ice bursts, Touha, what Touha says, a green beam, a sphere turning round the two, the snow gone, and the breach opens
-import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Actor } from './cataclysm.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips } from '../anim/guardClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { BREACH, FOOT } from '../world/camp.js';
+import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { LIT_ADD } from '../render/cel.js'; import { Actor } from './cataclysm.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips } from '../anim/guardClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { BREACH, FOOT } from '../world/camp.js';
 const W_ = () => TUNE.hooded.ward, ICE = '#8ff0ff', RUBY = '#e0203a', GREEN = '#6dff8e', JADE = { a: '#6dff8e', b: '#147a3a', hot: '#f0fff2', style: 3 }, ARC = { a: '#ffd890', b: '#8a5a18', hot: '#fff6e0', style: 3 }, FROST = { a: '#7fe0ff', b: '#1c5a9a', hot: '#f0fcff', style: 4 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** the staff planted and held: both hands forward, and he does not move from it */
@@ -15,7 +15,7 @@ export class Ward {
   get pos() { return this.a?.pos; }
   raise() {
     const g = this.g, a = this.a = actor(g, 'feiticeiro'); this.st = 'up'; this.t = 0; a.pos.copy(this.p); a.yaw = Math.atan2(BREACH.x - this.p.x, BREACH.z - this.p.z); a.fig.u.uDissolve.value = 0; a.an.play(HELD); const m = this.m = bubble(); m.position.copy(this.p); m.renderOrder = 5; g.scene.add(m);
-    g.fx.ring(ARC.a, this.p, .4, W_().r, .6, { w: .2 }); g.fx.puff(this.p, '#efe9df', 9, 1.2, 2.5, .7); lights.flash(this.p.clone().setY(2), ARC.a, 16, .6, 1.6); g.audio.bell(); g.hud.talk('O Feiticeiro', 'Para dentro. A fenda não passa por aqui.'); g.hud.call('A barreira do Feiticeiro segura a fenda', ARC.a);
+    g.fx.ring(ARC.a, this.p, .4, W_().r, .6, { w: .2 }); g.fx.puff(this.p, '#efe9df', 9, 1.2, 2.5, .7); lights.flash(this.p.clone().setY(2), ARC.a, 16, .6, 1.6); g.audio.bell(); g.hud.talk('O Feiticeiro', 'Para dentro. A fenda não passa por aqui.'); g.hud.hint('A barreira do Feiticeiro segura a fenda', ARC.a);
   }
   step(dt) {
     const { g, B, task } = this, P = g.player;
@@ -28,7 +28,7 @@ export class Ward {
   }
   /** the Hooded One leaves the hero alone for a moment and goes for the man holding the door */
   go() {
-    const { g, B } = this, back = yawDir(this.a.yaw + Math.PI); g.duel.shut(); g.clearHazards(); this.W = { t: 0 }; B.atk = null; B.set('scene', 'hold'); B.inv = true; B.vel.set(0, 0, 0); g.audio.vanish(); g.fx.puff(B.pos.clone().setY(1), '#1c1638', 12, 1.2, 2.4, .7); B.blink(this.p.clone().addScaledVector(back, 1.3)); B.yaw = this.a.yaw; g.hud.call('Ele foi atrás do Feiticeiro', '#ff8a90'); g.audio.tell(1);
+    const { g, B } = this, back = yawDir(this.a.yaw + Math.PI); g.duel.shut(); g.clearHazards(); this.W = { t: 0 }; B.atk = null; B.set('scene', 'hold'); B.inv = true; B.vel.set(0, 0, 0); g.audio.vanish(); g.fx.puff(B.pos.clone().setY(1), '#1c1638', 12, 1.2, 2.4, .7); B.blink(this.p.clone().addScaledVector(back, 1.3)); B.yaw = this.a.yaw; g.hud.call('Ele foi atrás do Feiticeiro', '#ff8a90');
   }
   strike(dt) {
     const { g, B } = this, W = this.W, t = W.t += dt; B.vel.set(0, 0, 0); B.pos.copy(this.p).addScaledVector(yawDir(this.a.yaw + Math.PI), t < 1.3 ? 1.3 : 1.0); B.yaw = this.a.yaw;
@@ -48,9 +48,12 @@ export class Ward {
   render(dt) { if (!this.a || this.st === 'none') return; if (this.m) { this.k = Math.min(1, this.k + dt * 2.5); const u = this.m.material.uniforms; u.k.value = this.k; u.t.value += dt; this.m.scale.setScalar(W_().r * smooth(0, 1, this.k)); } this.a.render(dt); }
   end() { if (this.m) { this.m.removeFromParent(); this.m.material.dispose(); this.m.geometry.dispose(); this.m = null; } this.a?.hide(); this.a = null; this.W = null; this.st = 'none'; this.k = this.t = 0; this.quiet = 0; }
 }
-/** blocks of ice in a row, taller than a man, that come up out of the snow and then burst */
-const wall = () => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#bfefff', transparent: true, opacity: .92 }), edge = new THREE.LineBasicMaterial({ color: '#ffffff' }); for (let i = 0; i < 11; i++) { const h = 2.5 + Math.sin(i * 7.3) * .5 + (i % 3) * .25, geo = new THREE.CylinderGeometry(.05, .36, h, 5).translate(0, h / 2, 0), s = new THREE.Mesh(geo, m.clone()); s.material.color.offsetHSL(0, 0, -.12 * (i % 3)); s.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edge)); s.position.set((i - 5) * .42, 0, Math.sin(i * 2.1) * .14); s.rotation.set(Math.sin(i * 5) * .09, i, Math.sin(i * 3) * .12); g.add(s); } return g; };
-const column = () => new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 24, 1, true).translate(0, 15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec3 p,n,v;void main(){p=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float k,t;varying vec3 p,n,v;void main(){float c=abs(dot(normalize(n),normalize(v)));float s=.75+.25*sin(p.y*3.-t*22.+atan(p.z,p.x)*3.);gl_FragColor=vec4(mix(vec3(.10,.85,.35),vec3(.85,1.,.90),pow(c,5.))*s,(.18+c*c*.82)*k*smoothstep(30.,12.,p.y));}' }));
+/** blocks of ice in a row, taller than a man, that come up out of the snow and then burst. Clear in the middle, bright where they turn away from the eye, with cracks inside */
+const ice = () => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, vertexShader: 'varying vec3 n,v,p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v,p;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),2.),l=max(0.,dot(N,normalize(vec3(.4,.7,.6)))),c=vn(vec2((p.x+p.z)*5.,p.y*1.6)),crack=smoothstep(.06,.0,abs(c-.5));vec3 col=mix(vec3(.16,.36,.55),vec3(.62,.82,.94),l*.7+vn(p.xy*2.3)*.3);col+=vec3(.55,.75,.90)*(f*.8+crack*.45)+vec3(.25)*pow(l,8.);gl_FragColor=vec4(col,.72+f*.25+crack*.2);}' });
+const wall = () => { const g = new THREE.Group(), m = ice(); for (let i = 0; i < 11; i++) { const h = 2.5 + Math.sin(i * 7.3) * .5 + (i % 3) * .25, geo = new THREE.CylinderGeometry(.05, .36, h, 5).toNonIndexed().translate(0, h / 2, 0); geo.computeVertexNormals(); const s = new THREE.Mesh(geo, m); s.position.set((i - 5) * .42, 0, Math.sin(i * 2.1) * .14); s.rotation.set(Math.sin(i * 5) * .09, i, Math.sin(i * 3) * .12); g.add(s); } return g; };
+/** takes the wall out of the scene and gives its memory back */
+const drop = w => { w.removeFromParent(); w.children[0].material.dispose(); for (const s of w.children) s.geometry.dispose(); };
+const column = () => new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 24, 1, true).translate(0, 15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec3 p,n,v;void main(){p=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float k,t;varying vec3 p,n,v;void main(){float c=abs(dot(normalize(n),normalize(v)));float s=.75+.25*sin(p.y*3.-t*22.+atan(p.z,p.x)*3.);gl_FragColor=vec4(mix(vec3(.10,.85,.35),vec3(.85,1.,.90),pow(c,5.))*s,(.18+c*c*.82)*k*smoothstep(30.,12.,p.y));}' }));
 export class Last {
   constructor(sc) {
     this.sc = sc; const g = this.g = sc.g, P = g.player; this.t = 0; this.did = {};
@@ -67,7 +70,7 @@ export class Last {
     this.once('rise', .9, () => { const w = this.w = wall(); w.position.copy(this.wallAt); w.rotation.y = Math.atan2(d.x, d.z); w.scale.y = .02; g.scene.add(w); g.audio.glass(1.1); g.audio.boom(.7); g.shake(.4); f.dustRing(this.wallAt, 3); f.puff(this.wallAt, '#dfe8f6', 14, 1.6, 2.5, .8); });
     if (this.w) this.w.scale.y = smooth(.9, 1.25, t);
     this.once('burst', 2.7, () => {
-      this.w.removeFromParent(); this.w.traverse(o => { o.geometry?.dispose(); }); this.w = null; for (let i = -5; i <= 5; i++) { const q = this.wallAt.clone().addScaledVector(this.s, i * .42).setY(rand(.3, 2.4)); f.glass(q, FROST, 10, 9); } f.chunks(this.wallAt.clone().setY(1), 40, 11, '#dfe8f6'); f.puff(this.wallAt.clone().setY(1), '#eaf6ff', 18, 2, 4, .9); lights.flash(this.wallAt.clone().setY(1.5), ICE, 20, .6, 1.6); g.audio.glass(1.6); g.audio.boom(1.3); g.shake(.8); g.impact(.6, '#ffffff', this.wallAt.clone().setY(1.5));
+      drop(this.w); this.w = null; for (let i = -5; i <= 5; i++) { const q = this.wallAt.clone().addScaledVector(this.s, i * .42).setY(rand(.3, 2.4)); f.glass(q, FROST, 10, 9); } f.chunks(this.wallAt.clone().setY(1), 40, 11, '#dfe8f6'); f.puff(this.wallAt.clone().setY(1), '#eaf6ff', 18, 2, 4, .9); lights.flash(this.wallAt.clone().setY(1.5), ICE, 20, .6, 1.6); g.audio.glass(1.6); g.audio.boom(1.3); g.shake(.8); g.impact(.6, '#ffffff', this.wallAt.clone().setY(1.5));
       const a = this.a = actor(g, 'touha'); a.pos.copy(this.tp); a.yaw = Math.atan2(d.x, d.z); a.fig.u.uDissolve.value = 0; for (const c of a.fig.cloths) c.ready = false;
     });
     this.once('say1', 4.0, () => { g.hud.talk('Touha', 'Eles são o futuro...'); g.audio.music(-1); });
@@ -93,5 +96,5 @@ export class Last {
     if (t < 16.0) { const u = smooth(12, 15.5, t); return { pos: at(mid, lerp(-4.2, -7.5, u), lerp(2.0, 3.4, u), lerp(1.7, 4.2, u)), look: at(mid, lerp(.6, 3, u), 0, lerp(1.1, .9, u)), fov: lerp(52, 60, u), kp: 3.5 }; }
     return { pos: at(p, -5.5, 2.2, 2.4), look: BREACH.clone().setY(2.8), fov: 56, kp: 3.5 };
   }
-  end() { this.w?.removeFromParent(); this.w = null; this.a?.hide(); this.a = null; this.o?.hide(); this.o = null; if (this.c) { this.c.removeFromParent(); this.c.material.dispose(); this.c.geometry.dispose(); this.c = null; } this.r?.end(); this.r = null; }
+  end() { if (this.w) drop(this.w); this.w = null; this.a?.hide(); this.a = null; this.o?.hide(); this.o = null; if (this.c) { this.c.removeFromParent(); this.c.material.dispose(); this.c.geometry.dispose(); this.c = null; } this.r?.end(); this.r = null; }
 }

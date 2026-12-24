@@ -209,12 +209,12 @@ Object.assign(BOSSES, REDGIANT);
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
   procession: {
-    battle: 1, part: 1, cold: 1, name: 'Os Possuídos', fig: 'thrall', focus: [.46, .25], legs: ['roofs', 'belfry'], then: ['regent', 'marksman', 'ilyan', 'citizen', 'citizena', 'shinkai', 'thomas', 'mikhail'], task: Parade, attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.parade, opener: [[]], special: 'slam', fallback: 'swing', aura: [.5, .2, 1.0], warm: '#ffd8b0', eye: 1.55, arena: 'kai',
-    title: 'Appel-Kai', vs: '#14565c', phases: [['Appel-Kai', 'O Desfile']], win: ['', ''], lose: ['O desfile termina aqui', ['Fique no anel dourado entre o atirador e o carro, e apare quando ele fechar. Quem chegar andando até o carro para com qualquer golpe.']],
+    battle: 1, part: 1, cold: 1, name: 'Os Possuídos', fig: 'thrall', focus: [.46, .25], legs: ['roofs', 'belfry'], then: ['duque', 'marksman', 'ilyan', 'citizen', 'citizena', 'shinkai', 'thomas', 'mikhail'], task: Parade, attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.parade, opener: [[]], special: 'slam', fallback: 'swing', aura: [.5, .2, 1.0], warm: '#ffd8b0', eye: 1.55, arena: 'kai',
+    title: 'Appel-Kai', vs: '#14565c', phases: [['Appel-Kai', 'O Desfile']], win: ['', ''], lose: ['O desfile termina aqui', ['Fique no anel dourado entre o atirador e a carruagem, e apare quando ele fechar. Quem chegar andando até a carruagem para com qualquer golpe.']],
   },
   // the last part: the man himself. prop: what he is armed with, over the weapon of his model. own: he does not leave when he gives up, the task takes him from there
   marksman: {
-    battle: 1, name: 'O Atirador', prop: 'rifle', then: ['ilyan', 'regent'], own: { leave() { } }, task: Tower, goal: 'Liberte-o', attacks: MARKSMAN_ATTACKS, clips: marksmanClips, stance: MKS, style: { freq: 1.45, stride: .38, lean: 9 }, tune: TUNE.marksman, opener: [['shot'], ['shades', 'volley']], special: 'ricochet', fallback: 'lunge', counter: ['step', 'sweep', 'step'], aura: [.55, .15, 1.2], warm: '#d8c0ff', eye: 1.75, arena: 'belfry',
+    battle: 1, name: 'O Atirador', prop: 'rifle', then: ['ilyan'], own: { leave() { } }, task: Tower, goal: 'Liberte-o', attacks: MARKSMAN_ATTACKS, clips: marksmanClips, stance: MKS, style: { freq: 1.45, stride: .38, lean: 9 }, tune: TUNE.marksman, opener: [['shot'], ['shades', 'volley']], special: 'ricochet', fallback: 'lunge', counter: ['step', 'sweep', 'step'], aura: [.55, .15, 1.2], warm: '#d8c0ff', eye: 1.75, arena: 'belfry',
     title: 'Appel-Kai', vs: '#3a1a5a', phases: [['Sob o relógio', 'O Atirador'], ['Outra coisa olha pelos olhos dele', 'A Outra Mão']], win: ['', ''], lose: ['O relógio segue', ['Apare um tiro dourado e ele volta para o atirador. Um golpe pesado enquanto ele mira estraga o tiro.', 'Não pare quando as sombras se juntarem sob os seus pés, e fique fora das linhas quando o ar se encher de tiros.']],
   },
 });

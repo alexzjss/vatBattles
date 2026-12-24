@@ -5,11 +5,11 @@
 //   sick: stages of Doença it adds to the user   time + clip, at, end: a buff   dist, gone...: a step   art: a blow, same format as arts.js   ray: a ray he aims himself, see ray.js
 import { V, yawDir, rand, clamp, turnTo } from '../core/math.js';
 import { lights } from '../vfx/vfx.js'; import { SIGNATURE } from './signature.js';
-export const SICK = { a: '#ff5a4a', b: '#7a0f38', hot: '#ffe3d2', style: 3 }, ICE = { a: '#8fe6ff', b: '#2a6cff', hot: '#f4fdff', style: 4 };
+export const SICK = { hero: 1, a: '#ff5a4a', b: '#7a0f38', hot: '#ffe3d2', style: 3 }, ICE = { hero: 1, a: '#8fe6ff', b: '#2a6cff', hot: '#f4fdff', style: 4 };
 /** what an awakening turns the hero into. slots: skills that take the place of the first ones equipped while it lasts */
 export const FORMS = {
-  dourada: { name: 'Forma Dourada', slots: ['caca', 'azrael'], note: 'Golpes leves acertam duas vezes, uma corrente queima quem chegar perto', pal: { a: '#ffd03c', b: '#ff8a10', hot: '#fff7d2', style: 0 }, twice: 1, current: { r: 3, dmg: 5, every: .5 } },
-  prateada: { name: 'Forma Prateada', slots: ['alice', 'tornado'], note: 'Esquivas mais longas e baratas, passos rápidos; quem erra perde a vez', pal: { a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
+  dourada: { name: 'Forma Dourada', slots: ['caca', 'azrael'], note: 'Golpes leves acertam duas vezes, uma corrente queima quem chegar perto', pal: { hero: 1, a: '#ffd03c', b: '#ff8a10', hot: '#fff7d2', style: 0 }, twice: 1, current: { r: 3, dmg: 5, every: .5 } },
+  prateada: { name: 'Forma Prateada', slots: ['alice', 'tornado'], note: 'Esquivas mais longas e baratas, passos rápidos; quem erra perde a vez', pal: { hero: 1, a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, eyes: 1, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
 };
 export const ILL = { max: 5, drain: .18, heal: 8, floor: 5 }; // Doença: health per second and stage, seconds until a stage passes, never below this health
 const hand = P => P.rig.world('haL', V()), side = d => V(d.z, 0, -d.x);
@@ -37,10 +37,10 @@ const gale = (P, g, B, f) => {
   } });
 };
 
-const GOLD = { a: '#a85800', b: '#541800', hot: '#ffe27a', style: 0 };
+const GOLD = { hero: 1, a: '#a85800', b: '#541800', hot: '#ffe27a', style: 0 };
 
 /** the silver wind: a little darker than his aura, so its bands can be told from the light */
-export const GALE = { a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
+export const GALE = { hero: 1, a: '#aebcff', b: '#5a4fd6', hot: '#ffffff', style: 2 };
 /** Soco de Tornado: the wind winds itself round the arm, tighter and tighter */
 const coil = (P, k, f) => {
   if (k > .46) return; const p = P.rig.world('haR', V()), e = P.rig.world('foR', V()), d = p.clone().sub(e).normalize(), u = clamp(k / .3), n = Math.random();
@@ -73,16 +73,16 @@ export const SKILLS = {
   cintila: { name: 'Cintilação', icon: 'spark', cost: 25, time: 12, clip: 'tense', at: .3, end: .5, reflex: 1.6, answer: 34, extend: 1.5, far: 9, note: 'A esquiva protege por mais tempo. Um desvio no último instante ou uma aparada perfeita responde com um raio e faz durar mais' },
   // window: how long the press absorbs; each blow taken in adds `store` to the next lightning special, up to max blows
   absorve: { name: 'Absorver Carga', icon: 'absorb', quick: 1, cost: 0, cool: 3, window: .3, store: .35, max: 3, note: 'Uma aparada que guarda o golpe para o próximo especial, até raios sem defesa. Com três guardados, aperte de novo para soltar tudo em volta',
-    full: { special: 1, name: 'Descarga', clip: 'area', reach: 0, cancel: .84, inv: [.1, .6], hits: [{ t: .36, dmg: 170, post: 24, react: 'blast', heavy: 1, range: 5.6, hs: .18 }], ev: [[0, (P, g, B, f) => { for (let i = 0; i < 6; i++) f.bolt(P.chest().add(V(rand(-2.4, 2.4), rand(-1, 2), rand(-2.4, 2.4))), P.chest(), i % 2 ? '#ffffff' : P.pal.a, .05, .3, .5); g.audio.zap(1); }],
+    full: { special: 1, name: 'Descarga', clip: 'area', ink: 1, cena: { vai: 0.24, bate: 0.345, fim: 0.66, mundo: 'tempestade', far: 8 }, reach: 0, cancel: .84, inv: [.1, .6], hits: [{ t: .36, dmg: 170, post: 24, react: 'blast', heavy: 1, range: 5.6, hs: .18 }], ev: [[0, (P, g, B, f) => { for (let i = 0; i < 6; i++) f.bolt(P.chest().add(V(rand(-2.4, 2.4), rand(-1, 2), rand(-2.4, 2.4))), P.chest(), i % 2 ? '#ffffff' : P.pal.a, .05, .3, .5); g.audio.zap(1); }],
       [.35, (P, g, B, f) => { const c = P.pos.clone(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, q = c.clone().add(V(Math.sin(a) * 5, .1, Math.cos(a) * 5)); f.bolt(P.chest(), q, i % 3 ? P.pal.a : '#ffffff', .1, .34, 1); } f.burst(P.chest(), P.pal, 2); f.ring(P.pal.a, c, .4, 7, .5, { w: .24 }); f.ring('#ffffff', c, .4, 5, .4, { w: .12 }); f.crack(c, 4.6, 6, P.pal.a); f.dustRing(c, 4); lights.flash(P.chest(), P.pal.a, 22, .5, 2); g.audio.thunder(1); g.audio.boom(1.2); g.shake(.8); g.impact(1, P.pal.hot); g.fov(9); }]] } },
   dual: { name: 'Soco da Dualidade', icon: 'fists', cost: 55, with: ['thomas', 'mikhail'], sync: .5, note: 'Thomas e Mikhail socam juntos. Aperte Leve no instante do soco para 50% a mais de dano. Os dois precisam estar na equipe',
-    art: { special: 1, clip: 'dualPunch', reach: 0, cancel: .92, inv: [.2, .56], rushIn: [.24, .5, 26, 1.7], hits: [{ t: .5, dmg: 280, post: 26, react: 'blast', heavy: 1, range: 3.6, hs: .2 }],
+    art: { special: 1, clip: 'dualPunch', ink: 1, cena: { vai: 0.24, bate: 0.485, fim: 0.8, mundo: 'alma', far: 9 }, reach: 0, cancel: .92, inv: [.2, .56], rushIn: [.24, .5, 26, 1.7], hits: [{ t: .5, dmg: 280, post: 26, react: 'blast', heavy: 1, range: 3.6, hs: .2 }],
       tick: (P, k, f) => inStep(P, k, f, 'dual'),
       ev: [[0, P => { P.synced = 0; }], [0, (P, g) => g.duel.pair(SKILLS.dual.with.find(k => k !== P.id))], [.24, (P, g, B, f) => { f.dustRing(P.pos, 3); f.speedLines(P.chest(), yawDir(P.yaw), P.pal.a, 14); g.audio.dodge(1); }],
         [.49, (P, g, B, f) => { const d = yawDir(P.yaw), s = side(d), q = P.pos.clone().setY(1.3).addScaledVector(d, 1.3), pals = [P.pal, g.duel.p?.pal || P.pal]; pals.forEach((pal, i) => { const o = q.clone().addScaledVector(s, i ? .45 : -.45), r = f.ray(pal), b = o.clone().addScaledVector(d, 9); r.life(.4, k => r.set(o, b, .5 * (1 - k * k), 1)); f.burst(o, pal, 1.8); for (let n = 0; n < 3; n++) f.ring(pal.a, o.clone().addScaledVector(d, n * 1.4), .3, 2.6 - n * .5, .35, { up: true, face: d, w: .2 }); }); f.crack(q.clone().setY(0), 5, 6, P.pal.a); f.chunks(q.clone().setY(0), 26, 12); lights.flash(q, '#ffffff', 22, .5, 2); g.audio.boom(1.4); g.shake(.8); g.impact(1, '#ffffff'); g.fov(10); }]] } },
   // Lâmina da Irmandade: the same pair, with their weapons
   brothers: { name: 'Lâmina da Irmandade', icon: 'twin', cost: 45, with: ['thomas', 'mikhail'], sync: .4, note: 'Thomas e Mikhail cortam como um só, armas cruzadas num alvo. Aperte Leve no último corte para mais dano. Os dois precisam estar na equipe',
-    art: { special: 1, clip: 'twinCut', reach: 0, cancel: .9, inv: [.2, .62], rushIn: [.08, .3, 26, 1.9], hits: [{ t: .24, dmg: 40, post: 5, react: 'light', range: 3.8, hs: .05 }, { t: .38, dmg: 40, post: 5, react: 'light', range: 3.8, hs: .05 }, { t: .52, dmg: 170, post: 24, react: 'blast', heavy: 1, range: 4, hs: .18 }],
+    art: { special: 1, clip: 'twinCut', ink: 1, cena: { vai: 0.1, bate: 0.505, fim: 0.78, mundo: 'alma', far: 9 }, reach: 0, cancel: .9, inv: [.2, .62], rushIn: [.08, .3, 26, 1.9], hits: [{ t: .24, dmg: 40, post: 5, react: 'light', range: 3.8, hs: .05 }, { t: .38, dmg: 40, post: 5, react: 'light', range: 3.8, hs: .05 }, { t: .52, dmg: 170, post: 24, react: 'blast', heavy: 1, range: 4, hs: .18 }],
       tick: (P, k, f) => inStep(P, k, f, 'brothers'),
       ev: [[0, P => { P.synced = 0; }], [0, (P, g) => g.duel.pair(SKILLS.brothers.with.find(k => k !== P.id), 'twinCut')], [.2, (P, g, B, f) => { f.dustRing(P.pos, 2.6); f.speedLines(P.chest(), yawDir(P.yaw), P.pal.a, 14); g.audio.dodge(1); }],
         [.23, (P, g) => cross(P, g, .7, 1)], [.37, (P, g) => cross(P, g, -.7, 1)], [.51, (P, g, B, f) => { cross(P, g, .8, 1.5); cross(P, g, -.8, 1.5); const q = B.pos.clone().setY(0); f.crack(q, 4.4, 6, P.pal.a); f.chunks(q, 18, 10); f.ring('#ffffff', q.setY(1.2), .3, 4.4, .35, { up: true, face: yawDir(P.yaw), w: .14 }); g.audio.boom(1.1); g.shake(.6); g.impact(1, '#ffffff'); g.fov(8); }]] } },
@@ -94,7 +94,7 @@ export const SKILLS = {
   caca: { name: 'Caça-Relâmpago', icon: 'beam', form: 'dourada', cost: 35, note: 'Segure para juntar raio dourado nas mãos, solte para disparar e mire o feixe enquanto ele queima',
     ray: { clip: 'kame', hold: .56, go: .68, keep: .9, bare: 1, lit: GOLD, charge: .9, time: [.5, .95], w: [.44, .74], drag: .38, every: .1, dmg: 19, post: 2.4, more: .5, end: { dmg: 74, post: 14, react: 'blast' } } },
   azrael: { name: 'Azrael', icon: 'wing', form: 'dourada', cost: 55, extra: 4, note: 'Uma lâmina de aura dourada: seis cortes num borrão. Continue apertando Leve para até mais quatro antes do último',
-    art: { special: 1, clip: 'azraelCuts', reach: 0, cancel: 1.4, inv: [.3, 1.24], rushIn: [.1, .36, 28, 1.9], hits: SIX.map((t, i) => ({ t, dmg: i === 5 ? 130 : 28, post: i === 5 ? 24 : 3, react: i === 5 ? 'blast' : 'light', heavy: i === 5, range: 4.4, hs: i === 5 ? .2 : .045 })),
+    art: { special: 1, clip: 'azraelCuts', ink: 1, cena: { vai: 0.1, bate: 1.1, fim: 1.36, mundo: 'noite', far: 9, larga: 0.85 }, reach: 0, cancel: 1.4, inv: [.3, 1.24], rushIn: [.1, .36, 28, 1.9], hits: SIX.map((t, i) => ({ t, dmg: i === 5 ? 130 : 28, post: i === 5 ? 24 : 3, react: i === 5 ? 'blast' : 'light', heavy: i === 5, range: 4.4, hs: i === 5 ? .2 : .045 })),
       // one more: the clock of the move goes back to just before the fifth cut
       tick: (P, k) => { const I = P.g.input; if (P.fired === 5 && k > SIX[4] + .03 && k < SIX[5] - .06 && P.more < SKILLS.azrael.extra && I.buffered('light')) { I.consume('light'); P.more++; P.g.boss.juice = Math.max(0, P.g.boss.juice - 1); const t = SIX[4] - .05; P.t = t / P.artRate; P.an.t = t; P.fired = 4; P.evI = 5; } },
       ev: [[0, (P, g, B, f) => { P.more = 0; g.audio.zap(.9); g.audio.tone(300, 1400, .3, .2, 'sawtooth'); f.ring(P.pal.a, P.chest(), 2.2, .2, .3, { up: true, face: yawDir(P.yaw), w: .16 }); }], ...SIX.map((_, i) => slash(i))] } },
@@ -102,9 +102,9 @@ export const SKILLS = {
   // ---- Thomas ----
   // per: extra damage for each stage he carries; rot: health the foe loses every half second for each stage, during lasts
   chute: { name: 'Chute Doentio', icon: 'boot', cost: 32, sick: 1, per: .12, rot: 1.6, lasts: 6, note: 'Um chute brutal, mais forte a cada estágio de Doença, que passa a doença ao inimigo. Soma 1 de Doença',
-    art: { special: 1, clip: 'sickKick', reach: 3.6, cancel: .8, pal: SICK, hits: [{ t: .42, dmg: 150, post: 16, react: 'blast', heavy: 1, range: 3, hs: .15, then: P => P.infect(P.sick) }],
+    art: { special: 1, clip: 'sickKick', ink: 1, cena: { vai: 0.26, bate: 0.41, fim: 0.68, mundo: 'doente', far: 6 }, reach: 3.6, cancel: .8, pal: SICK, hits: [{ t: .42, dmg: 150, post: 16, react: 'blast', heavy: 1, range: 3, hs: .15, then: P => P.infect(P.sick) }],
       ev: [[.1, (P, g, B, f) => { f.puff(P.pos, '#8f2140', 5, .4, 2.4, .4, .5); g.audio.noise(.3, .3, 200, 1400, { Q: 1 }); }], [.38, (P, g, B, f) => { f.arc(SICK, P.at(1.25), P.yaw, .35, 2.8, .3); f.arc(SICK, P.at(1.2), P.yaw, .2, 2.3, .24); f.speedLines(P.chest(), side(yawDir(P.yaw)), SICK.a, 10); g.audio.punch(); g.shake(.35); }]] } },
-  suplex: { name: 'Suplex', icon: 'throw', cost: 28, sick: 1, note: 'Agarre e crave no chão. Aperte Leve na queda para emendar outro, até três. Cada um soma 1 de Doença', art: { special: 1, clip: 'grab', hits: [], cancel: .7, reach: 3, grab: 'suplex', pal: SICK } },
+  suplex: { name: 'Suplex', icon: 'throw', cost: 28, sick: 1, note: 'Agarre e crave no chão. Aperte Leve na queda para emendar outro, até três. Cada um soma 1 de Doença', art: { special: 1, clip: 'grab', ink: 1, hits: [], cancel: .7, reach: 3, grab: 'suplex', pal: SICK } },
   esquivaD: { name: 'Esquiva Doentia', icon: 'dash', quick: 1, cost: 12, sick: 1, time: .44, dist: 6.4, gone: [.04, .26], safe: .32, next: .32, cloud: 4, note: 'Um salto envenenado, muito rápido. Deixa uma poça e infecta quem ele atravessar. Soma 1 de Doença' },
   // dmg: every blow. The world goes grey and only his foe's aura shows
   incons: { name: 'Inconsciência', icon: 'shut', cost: 45, time: 12, clip: 'letGo', at: .5, end: .7, dmg: 1.3, note: 'Larga os sentidos: golpes muito mais fortes, e apanhar não o interrompe. Só a aura do inimigo continua colorida' },
@@ -113,9 +113,9 @@ export const SKILLS = {
 
   // ---- Mikhail ----
   corrente: { name: 'Corrente de Vento', icon: 'gust', cost: 28, note: 'Um giro que solta um redemoinho. Guie o redemoinho, e quem ele carrega, com o direcional',
-    art: { special: 1, clip: 'gale', reach: 0, cancel: .72, hits: [], ev: [[.34, gale]] } },
+    art: { special: 1, clip: 'gale', ink: 1, cena: { vai: 0.28, bate: 0.335, fim: 0.6, mundo: 'vento', far: 16, solta: 1 }, reach: 0, cancel: .72, hits: [], ev: [[.34, gale]] } },
   tentaculo: { name: 'Tentáculo de Vento', icon: 'whip', cost: 30, note: 'Três chicotadas de vento a até 6 m. A última agarra o inimigo e o puxa para perto',
-    art: { special: 1, clip: 'whip', reach: 1.4, cancel: 1.04, hits: [.32, .56, .84].map((t, i) => ({ t, dmg: 38 + i * 8, post: 6, react: i < 2 ? 'light' : 'break', heavy: i > 1, range: 6.2, ...(i > 1 && { then: P => P.tug(.3, 20, 1.5, P.pos) }) })),
+    art: { special: 1, clip: 'whip', ink: 1, cena: { vai: 0.26, bate: 0.815, fim: 1.02, mundo: 'vento', far: 8, larga: 1.3 }, reach: 1.4, cancel: 1.04, hits: [.32, .56, .84].map((t, i) => ({ t, dmg: 38 + i * 8, post: 6, react: i < 2 ? 'light' : 'break', heavy: i > 1, range: 6.2, ...(i > 1 && { then: P => P.tug(.3, 20, 1.5, P.pos) }) })),
       ev: [.3, .54, .82].map((t, i) => [t, (P, g, B, f) => { const c = P.at(1.1 + i * .15); for (let q = 0; q < 4; q++) f.arc({ ...P.pal, style: q % 2 ? 2 : 0 }, c.clone().setY(c.y - q * .1), P.yaw, [.28, -.4, 1][i] + q * .05, 6.4 - q * .6, .4 + q * .06, i % 2 ? -1 : 1); const e = P.at(1.2).addScaledVector(yawDir(P.yaw), 2.6); f.ring(P.pal.a, e, .2, 1.8, .3, { up: true, face: yawDir(P.yaw), w: .2 }); f.sparks(e, P.pal.a, 12, 9); g.audio.noise(.3, .35, 700, 3600, { Q: 2 }); g.shake(.14); }]) } },
   canhao: { name: 'Canhão de Aura', icon: 'beam', cost: 35, note: 'Segure para carregar, solte para disparar um feixe de aura mirável. Quanto mais carregado, mais longo e forte',
     ray: { clip: 'shot', hold: .3, go: .39, keep: .7, charge: 1, time: [.45, 1.05], w: [.34, .68], drag: .42, every: .1, dmg: 15, post: 2, more: .5, end: { dmg: 58, post: 13, react: 'blast' } } },
@@ -127,7 +127,7 @@ export const SKILLS = {
   alice: { name: 'Alice', icon: 'alice', form: 'prateada', once: 1, cost: 50, time: 12, clip: 'alice', at: .56, end: .92, inv: .95, miss: 2, late: 2, swap: 4, answer: 32, note: 'Uma vez por luta. O inimigo perde a vez e, por 12 s, um golpe em cada dois erra e o vento revida; os parceiros voltam rápido e trocam de lugar com ele' },
   // wind: each of the three bites of the tornado once it stops with the foe
   tornado: { name: 'Soco de Tornado', icon: 'cyclone', form: 'prateada', cost: 20, cool: 6, wind: 18, note: 'Uma investida em parafuso que termina num soco: o tornado carrega o inimigo pela arena e o mói onde parar',
-    art: { special: 1, clip: 'cyclone', reach: 0, cancel: .86, bare: 1, inv: [.28, .52], rushIn: [.30, .47, 40, 1.35], hits: [{ t: .48, dmg: 130, post: 18, react: 'blast', heavy: 1, range: 8, line: 1.6, hs: .17, speed: 34, force: 1 }], tick: coil,
+    art: { special: 1, clip: 'cyclone', ink: 1, cena: { vai: 0.3, bate: 0.47, fim: 0.76, mundo: 'prata', far: 10 }, reach: 0, cancel: .86, bare: 1, inv: [.28, .52], rushIn: [.30, .47, 40, 1.35], hits: [{ t: .48, dmg: 130, post: 18, react: 'blast', heavy: 1, range: 8, line: 1.6, hs: .17, speed: 34, force: 1 }], tick: coil,
       ev: [[0, (P, g) => { g.audio.noise(.5, .4, 260, 3200, { Q: 1.4, a: .42 }); g.audio.tone(140, 620, .45, .16, 'sawtooth', { a: .3 }); }], [.30, (P, g, B, f) => { const d = yawDir(P.yaw), c = P.chest(); f.gyre(GALE, c.clone().addScaledVector(d, -.6), d, 1.1, 3.4, .26); f.speedLines(c, d.clone().negate(), P.pal.a, 14); f.dustRing(P.pos, 2.8); f.crack(P.pos, 1.5, 3, P.pal.b); g.audio.dodge(1); g.fov(6); }], [.475, cyclone]] } },
   // r: size of the field, which stays where it was opened. ward: damage taken from a foe inside; lift: how much higher he is thrown; close: damage when he closes it
   dente: { name: 'Campo de Dente-de-Leão', icon: 'field', cost: 40, time: 12, clip: 'plant', at: .4, end: .66, r: 5.5, ward: .75, lift: 1.42, close: 55, note: 'Um campo de vento: dentro dele o inimigo bate mais fraco e voa o dobro. Aperte de novo para fechar: ele é puxado ao centro e lançado' },

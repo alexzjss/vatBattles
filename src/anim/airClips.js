@@ -15,7 +15,7 @@ const blade = (two, x = {}) => {
   return {
     air1: [wind(-34, { ...T, ...free, ...kneeL, R: [-.34, 1.00, .02], w: [-.50, -.55, -.66] }), cut(16, { ...T, ...open, ...kneeR, R: [-.14, 1.30, .60], w: [.16, .34, .93] }), cut(34, { ...T, ...open, ...kneeR, R: [.10, 1.62, .34], w: [.40, .86, .10] })],
     air2: [wind(36, { ...T, ...free, ...kneeR, R: [.12, 1.56, .22], w: [.66, .62, -.42] }), cut(-10, { ...T, ...open, ...split, R: [-.16, 1.30, .62], w: [-.10, .08, .99] }), cut(-36, { ...T, ...open, ...split, R: [-.50, 1.12, .30], w: [-.88, -.20, .34] })],
-    air3: [wind(-52, { ...T, ...free, ...tuck, R: [-.46, 1.28, -.08], w: [-.62, .20, -.76], sp: -40 }), cut(20, { ...T, ...open, ...split, R: [-.08, 1.24, .66], w: [.30, .02, .95], sp: 160 }), cut(36, { ...T, ...open, ...tuck, R: [.22, 1.22, .44], w: [.94, .06, .32], sp: 360 })],
+    air3: [wind(-52, { ...T, ...free, ...tuck, R: [-.46, 1.28, -.08], w: [-.62, .20, -.76] }), cut(20, { ...T, ...open, ...split, R: [-.08, 1.24, .66], w: [.30, .02, .95] }), cut(36, { ...T, ...open, ...tuck, R: [.22, 1.22, .44], w: [.94, .06, .32] })],
     air4: [wind(-24, { ...T, ...free, ...arch, R: [-.30, 1.22, -.06], w: [.02, .06, 1] }), cut(14, { ...T, ...open, ...split, R: [-.08, 1.32, .72], w: [.04, .02, 1] }), cut(8, { ...T, ...open, ...kneeL, R: [-.14, 1.30, .50], w: [.06, .16, .98] })],
     airSlam: [{ ...up, ...arch, ...T, ...(two ? {} : { L: [.30, 1.60, .20] }), R: [-.08, 1.76, -.02], w: [0, .40, -.92] }, { ...over, ...dive, ...T, ...open, R: [-.05, 1.06, .60], w: [0, -.42, .91] }, { ...over, ...dive, ...T, ...open, R: [-.05, .82, .44], w: [0, -.92, .38] }],
     ...x,
@@ -42,7 +42,7 @@ const lance = {
   air1: [wind(-40, { ...tuck, R: [-.38, 1.10, -.06], w: [.06, .02, 1], L: [.20, 1.28, .40] }), cut(20, { ...split, R: [-.10, 1.28, .70], w: [.04, .02, 1], L: [.42, 1.06, -.14] }), cut(22, { ...split, R: [-.12, 1.26, .58], w: [.06, .08, .99] })],
   air2: [wind(32, { ...kneeR, R: [-.06, 1.22, .22], w: [.80, .10, .58], L: [.36, 1.20, .20] }), cut(-8, { ...kneeL, R: [-.20, 1.30, .60], w: [-.10, .10, .99], L: [.40, 1.12, .0] }), cut(-34, { ...kneeL, R: [-.50, 1.24, .30], w: [-.86, .06, .50] })],
   air3: [wind(-30, { ...tuck, R: [-.40, .94, .02], w: [.04, -.50, .86], L: [.20, 1.30, .36] }), cut(14, { ...split, R: [-.14, 1.50, .58], w: [.02, .60, .80], L: [.42, 1.04, -.14] }), cut(18, { ...split, R: [-.18, 1.66, .34], w: [0, .90, .42] })],
-  air4: [wind(-46, { ...arch, R: [-.40, 1.20, -.10], w: [.08, .0, 1], sp: -60 }), cut(24, { ...split, R: [-.08, 1.30, .76], w: [0, 0, 1], L: [.46, 1.10, -.30], sp: 200 }), cut(20, { ...split, R: [-.10, 1.28, .66], w: [0, .04, 1], sp: 360 })],
+  air4: [wind(-46, { ...arch, R: [-.40, 1.20, -.10], w: [.08, .0, 1] }), cut(24, { ...split, R: [-.08, 1.30, .76], w: [0, 0, 1], L: [.46, 1.10, -.30] }), cut(20, { ...split, R: [-.10, 1.28, .66], w: [0, .04, 1] })],
   airSlam: [{ ...up, ...arch, R: [-.24, 1.66, -.02], w: [0, .20, .98], L: [.26, 1.60, .24] }, { ...over, ...dive, R: [-.12, 1.02, .56], w: [0, -.66, .75], L: [.46, 1.30, -.24] }, { ...over, ...dive, R: [-.12, .90, .46], w: [0, -.86, .51] }],
 };
 /** the great weight (maul, greatsword): both hands, the body swung by it as much as it by the body */
@@ -50,7 +50,7 @@ const H = { two: 1, grip: -.26 };
 const great = {
   air1: [wind(-46, { ...H, ...tuck, R: [-.34, 1.46, .04], w: [-.26, .66, -.70] }), cut(18, { ...H, ...kneeL, R: [-.08, 1.14, .60], w: [.12, -.04, .99] }), cut(36, { ...H, ...kneeL, R: [.16, .92, .42], w: [.62, -.46, .64] })],
   air2: [wind(44, { ...H, ...kneeR, R: [.10, 1.10, .24], w: [.84, -.30, .24] }), cut(-10, { ...H, ...split, R: [-.14, 1.32, .60], w: [-.04, .20, .98] }), cut(-40, { ...H, ...split, R: [-.40, 1.52, .26], w: [-.72, .66, .22] })],
-  air3: [wind(-60, { ...H, ...tuck, R: [-.42, 1.20, .0], w: [-.70, .14, -.70], sp: -60 }), cut(16, { ...H, ...split, R: [-.08, 1.20, .62], w: [.30, .04, .95], sp: 170 }), cut(40, { ...H, ...tuck, R: [.20, 1.20, .40], w: [.95, .08, .30], sp: 360 })],
+  air3: [wind(-60, { ...H, ...tuck, R: [-.42, 1.20, .0], w: [-.70, .14, -.70] }), cut(16, { ...H, ...split, R: [-.08, 1.20, .62], w: [.30, .04, .95] }), cut(40, { ...H, ...tuck, R: [.20, 1.20, .40], w: [.95, .08, .30] })],
   air4: [{ ...up, ...H, ...arch, R: [-.20, 1.00, .10], w: [-.10, -.70, -.70] }, cut(6, { ...H, ...kneeR, R: [-.10, 1.44, .58], w: [0, .60, .80] }), cut(0, { ...H, ...kneeR, R: [-.08, 1.70, .20], w: [0, .94, -.34] })],
   airSlam: [{ ...up, ...arch, ...H, R: [-.06, 1.76, -.06], w: [0, .24, -.97] }, { ...over, ...dive, ...H, R: [-.05, 1.00, .58], w: [0, -.50, .87] }, { ...over, ...dive, ...H, R: [-.05, .78, .42], w: [0, -.95, .31] }],
 };
@@ -69,15 +69,27 @@ const fists = style => {
       : [{ ...up, ...arch, ...F, R: [-.10, 1.82, -.02], L: [.10, 1.82, -.02] }, { ...over, ...dive, ...F, R: [-.08, .92, .56], L: [.08, .92, .56] }, { ...over, ...dive, ...F, R: [-.08, .76, .42], L: [.08, .76, .42] }],
   };
 };
+/** what each hero does differently off the floor, over the set of his weapon. Returns [set, striking limbs] */
+function heroAir(who, mv, set) {
+  const bare = !!{ karate: 1, brawl: 1, sambo: 1 }[mv], g = bare ? { two: 0, R: [-.30, 1.24, .10], L: [.20, 1.30, .36], fR: 1, fL: .4 } : { two: 0, R: [-.42, 1.04, -.10], w: [-.30, -.30, -.90], L: [.30, 1.30, .20] };
+  const side = { LF: [.13, .30, -.14, 60, 40], RF: [.02, 1.14, .96, 80, 45] }, high = { LF: [.13, .20, -.20, 20, 50], RF: [-.06, 1.48, .72, 0, -20] }, down = { LF: [.14, .30, -.30, 0, 55], RF: [-.08, .10, .60, 0, 10] };
+  const round = () => [wind(-34, { ...g, ...tuck }), cut(60, { ...g, ...side, hr: [-6, 58, -22], s: [2, 0, 16] }), cut(70, { ...g, ...side })];
+  const rise = [wind(-20, { ...g, ...tuck }), { ...up, ...g, ...high, hr: [-34, 8, 0] }, { ...up, ...g, ...tuck }];
+  const heel = [{ ...up, ...g, LF: [.14, .20, -.24, 0, 50], RF: [-.08, 1.52, .50, 0, -20] }, { ...over, ...g, ...down }, { ...over, ...g, ...down }];
+  if (who === 'thomas') return [{ ...set, ...(bare ? { air1: rise } : {}), air2: round(), air3: round(), air4: rise, airSlam: heel }, { ...(bare ? { air1: 'ftR' } : {}), air2: 'ftR', air3: 'ftR', air4: 'ftR', airSlam: 'ftR' }];
+  if (who === 'mikhail') return [{ ...set, air3: round(), ...(bare ? { air4: heel } : {}) }, { air3: 'ftR', ...(bare ? { air4: 'ftR' } : {}) }];
+  if (who === 'shinkai') return [{ ...set, air2: rise, ...(bare ? { air3: round(), air4: heel } : {}) }, { air2: 'ftR', ...(bare ? { air3: 'ftR', air4: 'ftR' } : {}) }];
+  return [set, {}];
+}
 const SETS = { katana: blade(true), sword: blade(false), hatchet: chop, rapier: thrust, drill: lance, maul: great, karate: fists('karate'), brawl: fists('brawl'), sambo: fists('sambo') };
 const LIMB = { karate: { air4: 'ftR', airSlam: 'ftR' }, brawl: { air3: 'haR' }, hatchet: { air4: 'ftR' } };
 
 /** air1..air4 and airSlam of a way of fighting, over its stance S */
-export function airClips(mv, S) {
-  const out = {};
-  for (const [name, [load, hit, follow]] of Object.entries(SETS[mv] || SETS.sword)) {
+export function airClips(mv, S, who) {
+  const out = {}, [set, limbs] = heroAir(who, mv, SETS[mv] || SETS.sword), limb = { ...LIMB[mv], ...limbs };
+  for (const [name, [load, hit, follow]] of Object.entries(set)) {
     const slam = name === 'airSlam', h = slam ? .26 : name === 'air3' ? .14 : .13, end = slam ? .5 : .42, base = { ...S, two: 0, y: 0, ...tuck, h: [0, .9, .04] };
-    out[name] = clip(base, [K(0, {}), K(h - (slam ? .11 : .065), load, 'out'), K(h, hit, 'snap'), K(h + .1, follow, 'out'), K(end, { ...tuck, h: [0, .9, .04], hr: [6, follow.sp ? 0 : S.hr[1] * .5, 0], s: [8, 0, 0], ...(follow.sp ? { sp: 360 } : {}) })], { blend: .045, trail: [h - .07, h + .09], limb: LIMB[mv]?.[name] });
+    out[name] = clip(base, [K(0, {}), K(h - (slam ? .11 : .065), load, 'out'), K(h, hit, 'snap'), K(h + .1, follow, 'out'), K(end, { ...tuck, h: [0, .9, .04], hr: [6, follow.sp ? 0 : S.hr[1] * .5, 0], s: [8, 0, 0], ...(follow.sp ? { sp: 360 } : {}), ...(follow.flip ? { flip: 360 } : {}) })], { blend: .045, trail: [h - .07, h + .09], limb: limb[name], thrust: limb[name] ? 1 : 0 });
   }
   return out;
 }

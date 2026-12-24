@@ -1,5 +1,5 @@
 // All sound is synthesised with WebAudio: anime impacts, tells, ambience and an orchestral score with a theme per boss.
-import { rand } from './math.js';
+import { TUNE } from '../combat/tuning.js'; import { rand } from './math.js';
 import { seq, bpm } from '../audio/score.js';
 import { voice, taiko, ping, rise, brass, choir } from '../audio/synth.js';
 export class Audio {
@@ -21,7 +21,7 @@ export class Audio {
   zap(v = .7) { for (let i = 0; i < 5; i++) this.noise(.03, .3 * v, rand(2500, 7000), rand(1000, 3000), { Q: 5, at: i * .028 + rand(.012) }); this.tone(1400, 90, .16, .13 * v, 'sawtooth'); }
   parry(fin = 0) { this.noise(.03, .8, 8000, 6000, { Q: .5 }); ping(this, [[1568, .24], [2349, .18], [3136, .13], [4699, .09]], fin ? 1 : .75, fin ? 1.1 : .6, { type: 'triangle', wet: .7 }); this.tone(fin ? 120 : 170, 34, fin ? .6 : .2, fin ? .85 : .5); if (fin) { this.noise(.6, .22, 800, 9000, { Q: 2, at: .03, a: .25, wet: .7 }); ping(this, [[3136, .1], [4186, .08]], 1, .9, { at: .09 }); } }
   guard() { this.noise(.11, .5, 1400, 350, { Q: .8 }); this.tone(210, 80, .18, .5, 'triangle'); }
-  tell(red) { if (red) { for (const at of [0, .13]) { this.tone(233, 220, .11, .2, 'square', { at }); this.tone(311, 294, .11, .14, 'square', { at }); } this.tone(70, 55, .45, .35, 'sawtooth'); } else { rise(this, 900, 2600, .1, .07); ping(this, [[2637, .14], [3951, .09], [5274, .05]], 1, .35, { at: .09 }); } }
+  tell(red) { if (!TUNE.tells) return; if (red) { for (const at of [0, .13]) { this.tone(233, 220, .11, .2, 'square', { at }); this.tone(311, 294, .11, .14, 'square', { at }); } this.tone(70, 55, .45, .35, 'sawtooth'); } else { rise(this, 900, 2600, .1, .07); ping(this, [[2637, .14], [3951, .09], [5274, .05]], 1, .35, { at: .09 }); } }
   dodge(p = 0) { this.noise(.18, .35, 3600, 500, { Q: 1.6, a: .02 }); this.noise(.1, .18, 800, 3000, { Q: 2, at: .06 }); if (p) { rise(this, 500, 2000, .22, .06); ping(this, [[2093, .12], [3136, .09]], 1, .5, { at: .18, wet: .9 }); } }
   hurt() { this.tone(180, 32, .42, .95); this.noise(.25, .65, 1600, 140, { type: 'lowpass' }); this.tone(520, 180, .2, .12, 'sawtooth'); }
   punch() { this.noise(.13, .4, 300, 2600, { Q: 1.4, a: .05 }); this.tone(160, 36, .24, .6); this.noise(.02, .4, 4000, 2000, { Q: .5, at: .05 }); }
@@ -59,6 +59,8 @@ export class Audio {
     else { [[55, 0], [51, .35], [48, .7]].forEach(([m, at]) => chord([m, m - 12], at, at > .5 ? 1.4 : .3, .07)); taiko(this, .7, out, .8, 50); }
   }
   ui(k = 0) { if (k === 1) { this.tone(880, 880, .07, .14, 'square'); this.tone(1760, 1760, .14, .12, 'triangle', { at: .06, wet: .4 }); } else this.tone(k ? 392 : 1175, k ? 262 : 1320, .07, .11, 'triangle'); }
+  /** a low bell, for the end of a battle */
+  toll() { for (const [f, g] of [[49, .5], [73.4, .3], [98, .18], [147, .08]]) this.tone(f, f * .99, 5, g, 'sine', { wet: .9 }); }
   bell() { for (const [f, g] of [[98, .4], [196, .22], [247, .16], [392, .1], [587, .06]]) this.tone(f, f * .995, 4, g, 'sine', { wet: .8 }); }
   /** set by the boss: whose theme plays during the fight */
   theme = '';

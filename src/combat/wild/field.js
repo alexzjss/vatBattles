@@ -16,7 +16,7 @@ export class Field {
   /** words one after the other: [who, line, seconds]. who: a hero's id, any name, or '' for the one played */
   lines(L) { this.lines_ = L.slice(); this.mute = 0; }
   shot(s, at, end) { this.shotT = s; this.shotF = at; this.shotE = end; this.shot0 = this.t; this.g.cine = true; this.g.hud.cine(true); }
-  tell(t, col = GOLD) { this.g.hud.call(t, col, 1); }
+  tell(t, col = GOLD) { this.g.hud.hint(t); }
   card(a, b) { this.g.hud.phaseCard(a, b); }
   // ---- the three ----
   get party() { return Object.values(this.mates); }

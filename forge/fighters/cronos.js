@@ -10,11 +10,20 @@ export default () => {
   b.mesh(body.clip((x, y, z) => min(y - 1.1 - z * .12, lerp(.30, sx - .062 + (y - 1.42) * .1, smooth(1.13, 1.33, y)) - abs(x), max(ny + .004 - y, abs(x) - .1), z > 0 ? abs(x) - prof([1.1, .125], [1.3, .1], [1.42, .085], [1.5, .07])(y) : 1)).push((x, y) => .011 + .010 * smooth(1.3, 1.1, y)), { color: ves, th: .009, inner: '#4e1c33', sim: { grow: (x, y) => .02 + .03 * smooth(1.36, 1.15, y), pin: (x, y) => smooth(1.42, 1.46, y), soft: (x, y) => .9 * smooth(1.36, 1.14, y), stiff: 2 } });
   b.mesh(waist(A, .955, .998, .052), { color: teal, th: .016, mat: 5 }); b.mesh(waist(A, .972, .98, .056), { color: '#116a5e', th: .01, mat: 5 }); for (const x of [-.085, .115]) { const z = .193 - x * x * 2.2; for (const [dx, dy, r, k] of [[-.02, .014, .026, .5], [.02, .012, .026, -.5], [0, -.012, .026, 0]]) b.geo(new THREE.TorusKnotGeometry(.018, .0095, 40, 7, 2, 3), 'hips', teal, 5, T(x + dx * .6, .977 + dy, z, 0, 0, k, [1, 1, .7])); }
   both((s, n) => { const a = J['ft' + n]; for (let i = 0; i < 14; i++) { const q = i / 14 * 6.283; b.geo(new THREE.SphereGeometry(.0165, 12, 9), 'ft' + n, i % 2 ? '#c93b52' : '#ee7a60', 5, T(a.x + Math.sin(q) * .068, .15, a.z + .004 + Math.cos(q) * .068)); } });
+  // the hours' harness: a bronze spaulder strapped to his left shoulder, a clock on the belt, dark leather bracing the waist
+  const bronze = '#8a6a34', bright = '#c49a48', hide = '#2e1c1a';
+  b.mesh(waist(A, .935, .962, .058), { color: hide, th: .012, mat: 5 });
+  { const u = J.upL, s = Math.sign(u.x); [[.000, .098, .022], [.040, .088, .012], [.078, .076, .000]].forEach(([dx, r, dy], i) => { b.geo(new THREE.SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.PI * .46), 'upL', bronze, 4, T(u.x + s * dx, u.y + dy, u.z, 0, 0, -s * (.42 + i * .2), [1, .78, 1.08])); b.geo(new THREE.TorusGeometry(r * .985, .006, 5, 24), 'upL', bright, 4, T(u.x + s * (dx + .004), u.y + dy + .008, u.z, Math.PI / 2, -s * (.42 + i * .2), 0, [1, 1.08 * .98, 1])); }); }
+  b.mesh(body.clip((x, y, z) => min(.018 - abs(y - 1.27 - x * .95) * .72, .17 - abs(x), y - 1.08, 1.45 - y)).push(() => .030), { color: hide, th: .007, mat: 5 });
+  { const y = .955, z = .212; b.geo(new THREE.CylinderGeometry(.052, .052, .016, 24), 'hips', bronze, 4, T(0, y, z, Math.PI / 2)); b.geo(new THREE.CylinderGeometry(.040, .040, .018, 24), 'hips', '#d8ccae', 5, T(0, y, z + .002, Math.PI / 2)); b.geo(new THREE.TorusGeometry(.052, .008, 6, 28), 'hips', bright, 4, T(0, y, z + .006));
+    for (const [len, a] of [[.034, -.5], [.024, 1.7]]) b.geo(new THREE.BoxGeometry(.005, len, .004), 'hips', hide, 5, T(-Math.sin(a) * len / 2, y + Math.cos(a) * len / 2, z + .013, 0, 0, a)); }
   hairFit(b, A.fm.k, () => {
     cap(b, pk, 1.752); // short and thick, brushed up and forward off a bare brow
     lay(b, pk, pk2, [[92, 12, 52, .034, .42, .004], [66, 12, 60, .040, .56, .020], [40, 11, 62, .043, .58, .034], [14, 8, 56, .042, .46, .036], [2, 4, 44, .036, .28, .028]], { seed: 3, k: 1.11, brow: .52, side: -.3 });
   });
   const tas = (n, x, k, z = .19) => ({ name: 'tassel' + n, cols: 4, rows: 9, colorOut: pk, colorIn: '#a52c50', grav: 8, wind: .8, body: 1.12, th: .006, bone: 'hips', flat: 1, rest: (u, v) => V(x + (u - .5) * (.018 + .03 * v) + k * v * .12, .965 - .3 * v, z + .07 * v) });
+  // two long dark tails behind, so he reads as a shape of his own from across the arena
+  const tail = (x, k) => ({ name: 'tail' + (k > 0 ? 'R' : 'L'), cols: 5, rows: 13, colorOut: '#2c1622', colorIn: '#6a2440', grav: 8, wind: .9, body: 1.14, th: .007, bone: 'hips', flat: 1, rest: (u, v) => V(x + (u - .5) * (.10 - .065 * v * v) + .03 * k * v, .98 - v * (.62 + .08 * Math.abs(u - .5) * 2), -.175 - .055 * v) });
   return { id: 'cronos', A, b, scale: 1.153, lift: .06, sho: sx + .01, inkBody: .85, capScale: 1.2, weapon: null, face: { skin: sk, tattoo: 1, grin: 1, eye: { clock: 1, col: '#ffc21f', dark: '#e07a10', light: '#ffd436', line: '#a3160c' }, sclera: '#6fb4ea', scleraShade: '#2f6fae', brow: pk, lash: '#c02a55' },
-    cloth: [tas(0, -.115, -.4, .172), tas(1, -.095, 0, .182), tas(2, -.07, .4, .189), tas(3, .095, -.4, .182), tas(4, .12, 0, .172), tas(5, .145, .4, .157)] };
+    cloth: [tail(-.075, -.5), tail(.075, .5), tas(0, -.115, -.4, .172), tas(1, -.095, 0, .182), tas(2, -.07, .4, .189), tas(3, .095, -.4, .182), tas(4, .12, 0, .172), tas(5, .145, .4, .157)] };
 };
