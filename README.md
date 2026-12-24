@@ -70,6 +70,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
+| Campaign | The Beast in the Cell | até 3 | A Besta contida, amarela, numa cela apertada sob um alçapão (batalha 18, ainda só a primeira parte) |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -519,6 +520,21 @@ O supremo dos três heróis tem uma cena própria contra ela.
 **Dentro dela.** A 14% da vida a Besta agarra o herói e o engole. Só se morre por dentro: três raízes seguram o coração. Corte as três (um golpe dourado devolvido corta fundo), bata no coração exposto e, no fim, aperte o golpe pesado quando o anel fechar. Ali dentro ninguém pode ajudar, então não há troca de personagem nem parceiro. Quem perde recomeça de dentro.
 
 **O fim.** A Besta se desfaz em luz e chuva e sobra Martie, um menino numa cadeira de rodas. Nenhum golpe é dado nele: o cabelo escuro fica loiro, ele olha o céu, fecha os olhos, e a chuva para.
+
+### The Beast in the Cell
+
+Batalha 18. Por enquanto só a primeira parte, pelo modo `cell`; o aliado doente, o final e o capítulo da campanha vêm depois. A entrada é o alçapão: um olho abre lá embaixo.
+
+A besta é a de Kansas, contida: pequena, amarela e acorrentada, num porão redondo em que não há para onde ir.
+
+| Golpe | O que fazer |
+|---|---|
+| Patadas e mordida (dourado) | Apare; aparar a última abre a riposta |
+| Investida (círculo que corre com ela) e salto | Esquive |
+| Caudas em volta | Saia do círculo ou esquive quando o anel fechar |
+| Choro | Um anel de som varre a sala: atravesse-o com a esquiva. Um golpe pesado enquanto ela puxa o ar corta o choro. Quem é pego fica atordoado: aperte os ataques para se soltar antes, porque a investida vem em seguida |
+
+A 55% da vida a corrente arrebenta e ela passa a saltar e a chorar duas vezes. A 6% ela se encolhe num canto. Quem perde recomeça da fase em que caiu. Para testar: `FOE=cell npm run test:duel`, ou `play.html?cell` (`&hero=thomas`). Código em `src/combat/cell.js`, corpo em `src/characters/caged.js`, cela em `src/world/oubliette.js`, números em `TUNE.cell`.
 
 ### Breach of the Eclipse
 
