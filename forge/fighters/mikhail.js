@@ -7,26 +7,29 @@ const WHORL = [0, .97, -.22];
 function hair_(b, hair, shade) {
   shell(b, shade, { k: 1.07, brow: .80, side: .04, nape: -.66 }); shell(b, hair, { k: 1.09, brow: .82, side: .20, nape: -.24 });
   const S = (x, y, z, w, o = {}, c = hair) => spike(b, c, V(x, y, z), w, o);
-  // few, large masses: a mane swept to his left, long at the back, so that the head alone says who he is. [x, y, z, half-width]
-  [[-.140, 1.592, -.010, .040], [-.196, 1.660, -.020, .052], [-.182, 1.772, -.030, .058], [-.092, 1.858, -.030, .062], [.040, 1.884, -.060, .066], [.168, 1.872, -.080, .070], [.262, 1.800, -.095, .070], [.262, 1.686, -.085, .058], [.196, 1.604, -.060, .044]]
-    .forEach(([x, y, z, w], i) => S(x, y, z, w, { i, back: .6, lift: 1.14, bend: [.018, -.018, 0] }));
-  [[.020, 1.866, .100, .054], [-.060, 1.830, -.160, .066], [.090, 1.760, -.225, .068], [-.080, 1.668, -.215, .058], [.060, 1.580, -.200, .052]]
-    .forEach(([x, y, z, w], i) => S(x, y, z, w, { i: i + 20, back: .6, bend: [.014, -.016, 0] }));
-  swirl(b, hair, WHORL, [[96, 9, .060, .08, 26], [58, 6, .062, .04, 32, 16]], { seed: 11, skip: (far, az) => far > 60 && Math.abs(az) < 52 }); // the forehead stays clear for the forelock
+  // the outline from the front, from his right jaw over the crown to his left: [x, y, z, half-width]
+  [[-.124, 1.586, .020, .028], [-.145, 1.608, .000, .032], [-.170, 1.642, .016, .036], [-.178, 1.706, -.014, .040], [-.154, 1.740, .030, .040], [-.163, 1.790, -.020, .044], [-.122, 1.810, .044, .042], [-.100, 1.842, -.012, .046],
+    [-.048, 1.850, .040, .046], [.012, 1.856, -.030, .046], [.083, 1.850, .034, .046], [.120, 1.810, -.030, .044], [.166, 1.794, .012, .044], [.161, 1.744, .040, .040], [.180, 1.714, -.020, .040], [.170, 1.648, .004, .036], [.147, 1.606, .016, .030]]
+    .forEach(([x, y, z, w], i) => S(x * 1.05, y > 1.685 ? 1.685 + (y - 1.685) * 1.06 : y, z, w * 1.3, { i, back: .55, lift: 1.16, bend: [0, -.012, 0] }));
+  // the crest from the side and the tufts seen from behind, forehead to nape
+  [[.034, 1.772, .150, .034], [-.040, 1.818, .114, .040], [.036, 1.846, .086, .042], [-.040, 1.846, -.018, .046], [.050, 1.860, -.070, .044], [-.052, 1.830, -.105, .046], [.040, 1.800, -.158, .046], [-.040, 1.730, -.172, .046], [.052, 1.680, -.162, .044], [-.055, 1.642, -.166, .040],
+    [.110, 1.750, -.130, .040], [-.112, 1.735, -.128, .040], [.100, 1.652, -.130, .036], [-.104, 1.646, -.126, .036]]
+    .forEach(([x, y, z, w], i) => S(x, y, z, w, { i: i + 20, back: .55 }));
+  swirl(b, hair, WHORL, [[100, 16, .044, .08, 26], [72, 12, .048, .03, 30, 12], [42, 8, .044, .01, 34, 24]], { seed: 11, skip: (far, az) => far > 60 && Math.abs(az) < 52 }); // the forehead stays clear for the forelock
+  cover(b, hair, [[4, [128, 152, 180, 208, 232], .078, .044, .44, .006]]); // nothing wide next to the ears
   // the short nape, nearly black
-  [[-.050, 1.548, -.082, .044], [.014, 1.536, -.094, .048], [.066, 1.556, -.072, .042]].forEach(([x, y, z, w], i) => S(x, y, z, w, { i: i + 40, back: .5, lift: 1.06 }, shade));
-  // the forelock: one heavy wave that rises high at the parting and falls to a point between the eyes, leaving both clear
-  bang(b, hair, .004, 1.606, .033, { az: -20, z: .186, i: 1, el: 78, sway: -.046, arch: 1.62 });
-  bang(b, hair, -.030, 1.668, .032, { az: -28, z: .172, i: 2, el: 76, sway: -.040, arch: 1.54 });
-  bang(b, hair, .094, 1.668, .032, { az: 34, z: .134, i: 4, sway: .036, arch: 1.42 });
-  bang(b, hair, -.112, 1.642, .036, { az: -54, z: .116, i: 6, sway: -.022, arch: 1.38 });
+  cover(b, shade, [[-18, [134, 158, 180, -158, -134], .060, .042, .32, .012]]);
+  [[-.064, 1.542, -.070, .028], [-.030, 1.548, -.086, .028], [.004, 1.544, -.090, .030], [.036, 1.548, -.086, .028], [.067, 1.545, -.068, .028], [-.094, 1.576, -.076, .028], [.096, 1.578, -.076, .028], [-.030, 1.584, -.112, .038], [.032, 1.586, -.112, .038]]
+    .forEach(([x, y, z, w], i) => S(x, y, z, w, { i: i + 40, back: .5, lift: 1.06 }, shade));
+  // the forelock: a heavy wave that rises at the parting and falls to a point between the eyes
+  bang(b, hair, .002, 1.614, .036, { az: -18, z: .168, i: 1, el: 74, sway: -.030, arch: 1.46 });
+  bang(b, hair, -.020, 1.648, .032, { az: -26, z: .162, i: 2, el: 72, sway: -.024, arch: 1.42 });
+  // the two curtains that frame the forehead, leaving it bare on both sides of the forelock
+  bang(b, hair, .072, 1.662, .024, { az: 16, z: .146, i: 4, sway: .030, arch: 1.40 }); bang(b, hair, .112, 1.646, .032, { az: 48, z: .116, i: 5, sway: .014, arch: 1.32 });
+  bang(b, hair, -.108, 1.656, .030, { az: -50, z: .120, i: 6, sway: -.014, arch: 1.32 }); bang(b, hair, -.070, 1.712, .026, { az: -38, z: .140, i: 3, sway: -.018, arch: 1.32 });
+  bang(b, hair, .130, 1.622, .028, { az: 62, z: .082, i: 7, el: 58 }); bang(b, hair, -.130, 1.626, .028, { az: -64, z: .082, i: 8, el: 58 });
   // the locks in front of the ears
-  [-1, 1].forEach((s_, i) => strandlock(b, hair, hair, [V(s_ * .096, 1.728, .050), V(s_ * .132, 1.668, .048), V(s_ * .122, 1.564, .030)], .036, { th: .28, seg: 14, clean: 1, st: 50 + i }));
-}
-/** the mane grows above the brow and leans to his left as it rises; the fringe and the sides below stay where the drawing has them */
-function mane_(b, from = 1.69) {
-  const { pos, mat } = b.a;
-  for (let i = 0; i < mat.length; i++) { const y = pos[i * 3 + 1]; if (mat[i] !== 3 || y <= from) continue; const t = Math.min(1, (y - from) / .09), h = y - from; pos[i * 3] = pos[i * 3] * (1 + .26 * t) + .38 * h * t; pos[i * 3 + 1] = from + h * (1 + .30 * t); pos[i * 3 + 2] *= 1 + .12 * t; }
+  [-1, 1].forEach((s_, i) => strandlock(b, hair, hair, [V(s_ * .096, 1.728, .050), V(s_ * .124, 1.674, .048), V(s_ * .114, 1.596, .028)], .024, { th: .28, seg: 14, clean: 1, st: 50 + i }));
 }
 /** the strokes the drawing lays on the hair: dark partings round the whorl, a few pale ones towards the front */
 function paint_(b, dark, light) {
@@ -41,6 +44,6 @@ export default () => {
   // short jacket, sleeves rolled over bare forearms, open over a low vest; collar, cuffs and lining are pale
   const vee = prof([1.15, 0], [1.24, .030], [1.36, .060], [1.47, .076]), C = { ...blacks('#dfe6ff', .08, .050), lining: '#aaa294', collar: '#b5ad9e', cuff: '#b5ad9e', cuff2: '#a39b8d', sash: '#1f7a55', sash2: '#17593f', legs: '#34343c' };
   const coat = hunter(b, A, C, skin, { seed: 7, sleeve: 'rolled', hem: .985, vee, open: prof([.90, .118], [1.0, .100], [1.15, .086], [1.3, .084], [1.42, .078], [1.5, .072]), collar: 'turned', gap: 42, lapel: { y0: 1.12, y1: 1.365, w: .058 }, buttons: 1, boot: .38, skirt: null, mould: { chest: 1.05, waist: .95, hip: .95, deep: 1.04 }, pad: .012, limb: 1.04, loose: .024, sash: { y0: .920, y1: 1.005, tail: 1.65, wide: 1.6 } });
-  hairFit(b, A.fm.k, () => sheetHair(b, () => { cap(b, deep, 1.772); hair_(b, hair, deep); paint_(b, '#141417', '#77777e'); mane_(b); }));
+  hairFit(b, A.fm.k, () => sheetHair(b, () => { cap(b, deep, 1.772); hair_(b, hair, deep); paint_(b, '#141417', '#77777e'); }));
   return { id: 'mikhail', A, b, scale: 0.968, lift: .032, sho: sx + .01, inkBody: .75, legScale: 1.5, weapon: 'sword', look: { gloss: .3, ink: .45, hold: .07 }, face: { skin, blush: '#e3a286', lash: '#141117', brow: '#1f1d22', eye: { col: '#8a5fb8', dark: '#3f2462', light: '#c4a2ea' }, iris: .66, sheet: 1, lines: scar }, cloth: coat.cloth, folds: coat.folds };
 };

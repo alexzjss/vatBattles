@@ -40,6 +40,7 @@ export const G = {
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
   uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy }, uInkK: { value: 1 }, // share of the painted leather lines
+  uPaint: { value: TUNE.look.paint }, // 0..1: the scenery as a painted backdrop: broad flat colour, little texture, thin haze
 };
 
 const NOISE = /* glsl */`
@@ -146,7 +147,7 @@ precision highp float;
 #else
 #define WHO 1.
 #endif
-uniform float uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
+uniform float uPaint,uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol; uniform float uAwake,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CHAR
@@ -165,7 +166,7 @@ float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
   // four looks, each already a blend of four compares: a continuous ramp, which the caller sharpens into a clean cel edge
   float z=c.z-bias,o=.7/px; return .25*(texture(t,vec3(c.xy+vec2(-o,-o),z))+texture(t,vec3(c.xy+vec2(o,-o),z))+texture(t,vec3(c.xy+vec2(-o,o),z))+texture(t,vec3(c.xy+vec2(o,o),z))); }
-vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
+vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z*(1.-.5*uPaint)); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
 #ifndef CHAR
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
@@ -350,6 +351,11 @@ void main(){
       if(uFine>.5&&far_>.02){ vec2 cv=carve(q*.7)*far_; Ns=normalize(N+vec3(cv.x,0.,cv.y)*.6); float gr=grain(q*.6+5.); base*=1.+(step(.61,gr)*.16-step(gr,.36)*.18)*far_; vec2 pc=q*3.7,pi_=floor(pc),pf=fract(pc)-.5-(h22(pi_+5.)-.5)*.6; float ps=.05+.13*h21(pi_+2.),pd=length(pf),on=step(.62,h21(pi_+8.))*far_; base=mix(base,base*(pf.y+pf.x*.5>0.?1.45:.62),step(pd,ps)*on); base*=1.-.35*step(pd,ps+.05)*step(ps,pd)*on; }
     } else if(mt==7.){ emi=1.; emc=base*3.; }
     base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
+  #endif
+  // a painted backdrop: each surface keeps its own colour in two or three broad patches, and the small texture goes
+  #if !defined(CHAR)&&!defined(WILD)
+    if(uPaint>0.&&mt!=7.){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
+      vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
   #endif
   // --- lighting: two hard bands + deep band ---
   #ifdef CHAR

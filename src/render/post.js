@@ -37,7 +37,7 @@ export class Post {
     this.comp = mk(/* glsl */`varying vec2 vUv;uniform sampler2D tC,tB;uniform highp sampler2D tD;uniform vec2 px;uniform float near,far,uTime,chroma,radial,speed,impact,flash,vign,desat,red,asp,edge;uniform vec2 ctr;uniform vec3 flashCol,uInk;
 ${NOISE}
 float iz(vec2 u){ float d=texture2D(tD,u).r; return (far-d*(far-near))/(near*far); } // 1/viewZ: linear across any plane
-uniform float sat,glow,contrast,dim,power;
+uniform float sat,glow,contrast,dim,power,uPaint;
 // paint stays paint: brightness is compressed on the strongest channel only, so colours keep their hue instead of washing out like film
 vec3 tone(vec3 x){ x=max(x,0.); float m=max(x.r,max(x.g,x.b))+1e-5,k=m<.62?m:.62+.38*(1.-exp(-(m-.62)/.38)); return mix(x*(k/m),vec3(k),smoothstep(1.3,5.,m)*.85); }
 uniform float glass,dark,tintK,reach;uniform vec3 tint;uniform vec4 floor_;uniform int mode;
@@ -46,8 +46,10 @@ float body(vec2 u){ float z=iz(u); vec2 n=u*2.-1.; float g=-(floor_.x*n.x+floor_
 ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ vec2 w=(vUv-ctr)*vec2(asp,1.); float r=length(w); vec2 p=w*(3.+5.*exp(-r*2.5))+3.7,i=floor(p),f=fract(p),id=i; float A=9.,B=9.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(h21(i+g),h21(i+g+31.))-f;float d=dot(o,o);if(d<A){B=A;A=d;id=i+g;}else if(d<B)B=d;} gl=smoothstep(.05,.0,sqrt(B)-sqrt(A))*smoothstep(0.,.25,glass); u+=(vec2(h21(id+5.),h21(id+9.))-.5)*.07*glass; u=clamp(u,.002,.998); gl+=.10*h21(id+2.)*glass; } vec2 dv=u-ctr; vec3 c;
   if(radial>.004||chroma>.004){ c=vec3(0.); float j=h21(gl_FragCoord.xy+uTime)*.12; for(int i=0;i<8;i++){float k=(float(i)/8.+j)*radial; vec2 q=u-dv*k; vec2 ca=dv*chroma*.03*(1.+k*4.); c+=vec3(texture2D(tC,q+ca).r,texture2D(tC,q).g,texture2D(tC,q-ca).b);} c/=8.; }
   else c=texture2D(tC,u).rgb;
+  // the backdrop behind the action goes soft and cool, like a background painting behind drawn figures
+  float farK=0.; if(uPaint>0.){ farK=smoothstep(11.,32.,1./iz(u))*clamp(1.-abs(texture2D(tC,u).a-1.),0.,1.)*uPaint; if(farK>.01){ vec3 b=c; for(int i=0;i<8;i++){ float g=float(i)*.785+.4; b+=texture2D(tC,u+vec2(cos(g),sin(g))*px*edge*(mod(float(i),2.)<.5?3.4:1.8)).rgb; } c=mix(c,b/9.,farK); } }
   // ink: second difference of 1/z is zero on flat surfaces, large on creases and silhouettes
-  if(edge>0.){ vec2 o=px*edge; float z=iz(u); float z4=iz(u+vec2(o.x,0.))+iz(u-vec2(o.x,0.)); float z5=iz(u+vec2(0.,o.y))+iz(u-vec2(0.,o.y)); float e=max(abs(z4-2.*z),abs(z5-2.*z))/z; float dist=1./z; float ink=smoothstep(.010,.03,e)*(1.-smoothstep(26.,72.,dist)); float lum=dot(c,vec3(.3,.6,.1)); ink*=(1.-smoothstep(.9,2.,lum))*clamp(texture2D(tC,u).a,0.,1.); c=mix(c,c*c*.55+uInk*.3,ink*.80*(1.-.75*smoothstep(9.,24.,dist))); }
+  if(edge>0.){ vec2 o=px*edge; float z=iz(u); float z4=iz(u+vec2(o.x,0.))+iz(u-vec2(o.x,0.)); float z5=iz(u+vec2(0.,o.y))+iz(u-vec2(0.,o.y)); float e=max(abs(z4-2.*z),abs(z5-2.*z))/z; float dist=1./z; float ink=smoothstep(.010,.03,e)*(1.-smoothstep(26.,72.,dist)); float lum=dot(c,vec3(.3,.6,.1)); ink*=(1.-smoothstep(.9,2.,lum))*clamp(texture2D(tC,u).a,0.,1.); float far_=1.-.45*uPaint*(1.-step(1.5,texture2D(tC,u).a)); c=mix(c,c*c*.55+uInk*.3,ink*.80*far_*(1.-.75*smoothstep(9.,24.,dist))); }
   { float al=texture2D(tC,u).a,own=max(clamp(al-1.,0.,1.),smoothstep(.35,.9,max(c.r,max(c.g,c.b)))*(1.-clamp(al,0.,1.))),self=smoothstep(.9,1.8,max(c.r,max(c.g,c.b)))*(1.-.55*power); // what the dark leaves alone: fighters, energy, and part of what shines by itself
     c*=mix(.88,1.,max(own,self)); c=mix(c,mix(vec3(dot(c,vec3(.3,.59,.11))),c,.72)*vec3(.24,.25,.36),(1.-max(own,self))*power*dim); }
   { vec3 g=texture2D(tB,u).rgb*.5*glow; float m=max(g.r,max(g.g,g.b)); c+=g/(1.+.55*m); } // a great light saturates instead of whiting out the screen
@@ -55,6 +57,11 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
   c+=vec3(.55,.95,1.5)*gl*min(1.,glass*1.6);
   float hot=smoothstep(1.3,2.4,max(c.r,max(c.g,c.b))); c=tone(c*1.28); c=pow(c,vec3(1./2.2));
   float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,sat*(1.-desat)); c=clamp((c-.46)*contrast+.46,0.,1.);
+  // the backdrop is graded apart from the fighters: richer and a step darker, its shadows turned towards blue, so that they stand out of it
+  if(uPaint>0.){ float al=texture2D(tC,u).a,sc=clamp(1.-abs(al-1.),0.,1.)*uPaint,fig=clamp(al-1.,0.,1.)*uPaint; float l=dot(c,vec3(.3,.59,.11));
+    vec3 b=mix(vec3(l),c,1.10); b=(b-.55)*1.18+.47; b*=mix(vec3(.80,.90,1.18),vec3(1.03,1.0,.95),smoothstep(.25,.75,l)); c=mix(c,clamp(b,0.,1.),sc*(1.-hot));
+    c=mix(c,c*vec3(.80,.90,1.10)+vec3(.035,.06,.12),farK*.75*(1.-hot));
+    c=mix(c,clamp((mix(vec3(l),c,1.18)-.5)*1.10+.54,0.,1.),fig); }
   float vg=smoothstep(.35,1.05,length((u-.5)*vec2(asp*.75,1.))); c*=1.-vg*(.12+vign*.6); c=mix(c,vec3(.55,.02,.08)*(.4+L),vg*red);
   c*=mix(vec3(1.),mix(vec3(.30,.36,.54),vec3(1.),hot),dark); // the light is out: only what burns by itself is seen
   if(tintK>.01){ vec3 q=tint/max(.001,max(tint.r,max(tint.g,tint.b))); c=mix(c,c*(q*1.25+.12)+q*.04,tintK*.58); }
@@ -66,7 +73,7 @@ ${LENS} void main(){ vec2 u=vUv; bend(u,asp,uTime); float gl=0.; if(glass>.01){ 
     else { float a=step(.60+.14*vn(u*vec2(9.,60.)),L); m=mix(vec3(.015,.0,.03),mix(vec3(1.),flashCol,.12),1.-a); m=mix(mix(vec3(.02),flashCol,a),m,inv); }
     c=m; }
   c=mix(c,flashCol,flash); c+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,
-      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
+      { tC: { value: null }, tB: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 100 }, uTime: G.uTime, uPaint: G.uPaint, chroma: { value: 0 }, radial: { value: 0 }, speed: { value: 0 }, impact: { value: 0 }, flash: { value: 0 }, vign: { value: 0 }, desat: { value: 0 }, red: { value: 0 }, glass: { value: 0 }, dark: { value: 0 }, tintK: { value: 0 }, tint: { value: this.tint }, reach: { value: 8 }, mode: { value: 0 }, floor_: { value: this.floor }, lens: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, .1, 0)) }, asp: { value: 1 }, edge: { value: 1 }, sat: { value: TUNE.look.saturation }, glow: { value: TUNE.look.glow }, contrast: { value: TUNE.look.contrast }, dim: { value: TUNE.look.dim }, power: { value: 0 }, ctr: { value: this.center }, flashCol: { value: this.flashCol }, uInk: { value: new THREE.Color(.012, .008, .02) } });
     this.smooth = mk(SMOOTH, { t: { value: null }, px: { value: new THREE.Vector2() }, sharp: { value: 0 } }); this.aa = true; this.samples = 4; this.size(w, h);
   }
   size(w, h) {
