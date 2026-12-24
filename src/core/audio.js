@@ -59,6 +59,8 @@ export class Audio {
     else { [[55, 0], [51, .35], [48, .7]].forEach(([m, at]) => chord([m, m - 12], at, at > .5 ? 1.4 : .3, .07)); taiko(this, .7, out, .8, 50); }
   }
   ui(k = 0) { if (k === 1) { this.tone(880, 880, .07, .14, 'square'); this.tone(1760, 1760, .14, .12, 'triangle', { at: .06, wet: .4 }); } else this.tone(k ? 392 : 1175, k ? 262 : 1320, .07, .11, 'triangle'); }
+  /** a low bell, for the end of a battle */
+  toll() { for (const [f, g] of [[49, .5], [73.4, .3], [98, .18], [147, .08]]) this.tone(f, f * .99, 5, g, 'sine', { wet: .9 }); }
   bell() { for (const [f, g] of [[98, .4], [196, .22], [247, .16], [392, .1], [587, .06]]) this.tone(f, f * .995, 4, g, 'sine', { wet: .8 }); }
   /** set by the boss: whose theme plays during the fight */
   theme = '';

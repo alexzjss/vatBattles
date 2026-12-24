@@ -130,7 +130,7 @@ export const Techniques = {
   get transforming() { return this.st === 'awaken'; },
   /** only those with a form of their own can transform (form, in fighter.json). The scene itself: combat/forma.js */
   startAwaken() {
-    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.call('Ele não tem outra forma', '#d9cfc4', 1); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.call('Aura cheia ou vida baixa', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.lack('#me .en'); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
     if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.vel.set(0, 0, 0); this.face(9); g.input.flush(); g.hud.cine(true); formaStart(this); return true;
   },
   awakenStep(dt, t) { formaStep(this, dt, t); },

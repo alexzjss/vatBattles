@@ -88,7 +88,7 @@ export class Chase {
   /** parried: it goes back to him and costs him his footing */
   turnBack(p) {
     const g = this.g, P = g.player, M = this.man, m = this.muzzle(); this.turned++; M.stun = T().stun; M.an.impulse(-280, 140); this.tracer(p.clone(), m, P.pal.a); g.fx.bolt(p, m, P.pal.a, .12, .22, .9); if (P.el === 'Lightning') g.fx.bolt(V(p.x, 12, p.z), p, P.pal.a, .12, .24, 1); if (P.el === 'Corrosion') g.fx.puff(p, '#62c936', 10, 1.2, 3); if (P.el === 'Wind') for (let i = 0; i < 3; i++) g.fx.arc(P.pal, p.clone().setY(.8 + i * .35), P.yaw + i * 2, rand(-.3, .3), 1.6, .35);
-    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.call('Ele cambaleia: chegue perto', P.pal.a, 1);
+    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.hint('Ele cambaleia: chegue perto', P.pal.a, 1);
   }
   // ---- the terrace ----
   raid() { const g = this.g; this.ambush = { left: T().terrace, next: 4, gap: 0 }; this.say('O Atirador', 'Eles vieram atrás de vocês. Não sou eu... não sou eu fazendo isso!', 4); g.hud.call('O terraço está tomado', '#ffd890'); g.audio.tell(1); for (let i = 0; i < 3; i++) this.send(); }
