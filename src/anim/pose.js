@@ -40,16 +40,17 @@ export function snapTime(t, hits, w) {
 }
 /** Weight in a blow, laid over the drawn keys: the hips turn before the shoulders, the body loads back and low, then drives through, and the rear heel leaves the floor.
  *  The blow keeps its drawing (the arms ride with the hips) and the times of its hits. */
-function weigh(P, c, t, hits) {
+function weigh(P, c, t, hits, m) {
   if (P.y > .02 || P.LF[1] > .08 || P.RF[1] > .08) return P; // in the air there is nothing to push from
   const W = TUNE.anim.weight, bump = (x, a, b) => x <= a || x >= b ? 0 : Math.sin((x - a) / (b - a) * Math.PI) ** 2;
-  let load = 0, drive = 0; for (const h of hits) { const u = t - h; load = Math.max(load, bump(u, -.24, -.02)); drive = Math.max(drive, bump(u, -.07, .2)); }
+  let load = 0, drive = 0, reach = 0, lift = 0; const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); }; for (const h of hits) { const u = t - h; load = Math.max(load, bump(u, -.24, -.02)); drive = Math.max(drive, bump(u, -.07, .2)); reach = Math.max(reach, ease((u + .14) / .14) * (1 - ease((u - .14) / .22))); lift = Math.max(lift, bump(u, -.14, 0)); }
   const A = sample(c, snapTime(t + W.lead, hits, TUNE.anim.snap)), d = clamp((A.hr[1] + A.s[1] - P.hr[1] - P.s[1]) * W.twist, -W.most, W.most);
-  if (!load && !drive && Math.abs(d) < .5) return P;
-  const o = { ...P, hr: [P.hr[0] + drive * W.bend, P.hr[1] + d, P.hr[2]], s: [P.s[0], P.s[1] - d, P.s[2]] }; // the chest ends where it was drawn
-  o.h = [P.h[0], Math.max(Math.min(P.h[1], .58), P.h[1] - load * W.sink - drive * W.drop), P.h[2] - load * W.back + drive * W.fwd];
+  if (!load && !drive && !reach && Math.abs(d) < .5) return P;
+  const o = { ...P, hr: [P.hr[0] + drive * W.bend * m, P.hr[1] + d, P.hr[2]], s: [P.s[0], P.s[1] - d, P.s[2]] }; // the chest ends where it was drawn
+  o.h = [P.h[0], Math.max(Math.min(P.h[1], .58), P.h[1] - (load * W.sink + drive * W.drop) * m), P.h[2] + (drive * W.fwd - load * W.back) * m];
   for (const k of ['R', 'L']) o[k] = P[k].map((v, i) => v + o.h[i] - P.h[i]); // the arms ride with the body, so the blow keeps its shape
-  const rear = P.LF[2] < P.RF[2] ? 'LF' : 'RF', F = P[rear].slice(); F[4] = (F[4] || 0) + drive * W.heel; F[3] = (F[3] || 0) + d * .4; o[rear] = F; return o;
+  const rear = P.LF[2] < P.RF[2] ? 'LF' : 'RF', F = P[rear].slice(); F[4] = (F[4] || 0) + drive * W.heel; F[3] = (F[3] || 0) + d * .4; o[rear] = F;
+  const front = rear === 'LF' ? 'RF' : 'LF', S = TUNE.anim.step, G = P[front].slice(); G[1] += lift * S.lift * m; G[2] += reach * S.reach * m; o[front] = G; return o; // the leading foot goes out with the blow and stamps
 }
 /** A weapon has mass: past the contact it runs on the way it was going and is hauled back. Nothing is added at the hit itself or before it. */
 function carryOn(P, c, t, hits, heft) {
@@ -65,9 +66,10 @@ function carryOn(P, c, t, hits, heft) {
  *  shoulders breathe, the eyes wander and the point of the weapon is never quite still. On the move the hips ride over the leg
  *  that holds him and the body leans out of a start, back into a stop and into a turn. Planted feet are never moved. */
 function alive(P, t, ph, k, pull, side) {
+  const LN = TUNE.anim.lean;
   const rest = clamp(1 - k * 4), go = clamp(k * 2), a = Math.sin(t * .37), b = Math.sin(t * .23 + 1.7), br = Math.sin(t), late = Math.sin(t - .7), sn = Math.sin(ph);
   const h = [P.h[0] + rest * a * .026 - go * sn * .028, P.h[1] - rest * (a * a * .012 + br * .004) - Math.abs(pull) * .045, P.h[2] + rest * b * .012 - pull * .03];
-  const hr = [P.hr[0] + pull * 11, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 - side * 9];
+  const hr = [P.hr[0] + pull * LN.pull, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 - side * LN.side];
   const s = [P.s[0] + rest * br * 1.6 + pull * 5, P.s[1] - rest * b * 1.6, P.s[2] - rest * a * 2.2 - go * sn * 2.5 - side * 3];
   const hd = [P.hd[0] - rest * late * 1.2 - pull * 7, P.hd[1] + rest * Math.sin(t * .19) * 5, P.hd[2] + side * 4];
   const move = (v, x, y, z) => [v[0] + x, v[1] + y, v[2] + z], dx = h[0] - P.h[0];
@@ -99,13 +101,13 @@ export function plant(who, P, pos, yaw, scale, dt, on) {
 }
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
-  constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
+  constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; this.mass = 1; this.steps = 0; this.beat = 0; }
   /** what is on screen keeps moving while the next action takes over */
   carry() { this.from = clone(this.cur); this.from.sp -= 360 * Math.round(this.from.sp / 360); this.from.flip -= 360 * Math.round(this.from.flip / 360); /* a turn already made is not unwound */ this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
   play(c, { rate = 1, blend, t = 0, hits = null } = {}) { if (this.weight && this.clip && this.hits && hits && blend === undefined) blend = Math.max(c.blend ?? .07, Math.min(.11, hits[0] / rate * .8)); /* from blow to blow without passing through the guard, and done before the hit */ this.carry(); this.grab = null; this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
   stop(blend = .16) { if (!this.clip) return; if (this.weight && this.hits && blend > .1) blend = this.heft > 1 ? .36 : .28; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
   /** feet have just met the floor: the knees take it, more for a longer fall */
-  land(k) { this.dip = clamp(k, .25, 1); this.dipT = 0; this.dipFor = .3 + this.dip * .2; }
+  land(k) { this.dip = clamp(k, .25, 1); this.dipT = 0; this.dipFor = .36 + this.dip * .26; }
   /** the weapon meets something: the drawing holds back by up to `back` seconds of the clip and catches up within `dur` */
   bite([back, dur]) { this.grab = { back, dur, t: 0 }; }
   impulse(p, y = 0, r = 0) { this.kv[0] += p; this.kv[1] += y; this.kv[2] += r; }
@@ -115,24 +117,25 @@ export class Animator {
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
     P.h = [S.h[0], S.h[1] + br * .006 - k * .03, S.h[2]]; P.s = [S.s[0] + br * 1.2, S.s[1], S.s[2]]; P.R = [S.R[0], S.R[1] + br * .010, S.R[2]]; P.L = [S.L[0], S.L[1] + br * .012, S.L[2]];
     if (k > .02) {
-      this.phase += dt * (st.freq || 1.75) * (.55 + .45 * k) * (st.run && k > .7 ? 1.25 : 1) * TAU; const dx = vx / sp, dz = vz / sp, stride = (st.stride || .36) * Math.min(1, k * 1.3); const foot = (ph, side) => { const c = Math.cos(ph), s = Math.sin(ph); const lift = Math.max(0, s) * .2 * k; const f = -c * stride * (s > 0 ? 1 : 1); return [side * (.115 - .03 * k) + dx * f, lift, dz * f, lerp(side > 0 ? S.LF[3] : S.RF[3], clamp(Math.atan2(dx, Math.abs(dz) + .4) * 57 * Math.sign(dz || 1), -50, 50), k), Math.max(0, s) * 32 * k * Math.sign(dz + .2) + (s < 0 && c < 0 ? 14 * k : 0)]; };
+      const gait = TUNE.anim.gait, cycles = clamp(sp / lerp(gait.walk, gait.run, k), .9, 2.5) * (st.freq || 1.75) / 1.75; /* the legs go by the ground covered, so the feet slide less and the stride is long and heavy */ this.phase += dt * cycles * TAU; const beat = Math.floor(this.phase / Math.PI); if (beat !== this.beat) { this.beat = beat; if (k > .15) this.steps++; } const dx = vx / sp, dz = vz / sp, stride = (st.stride || .36) * Math.min(1, .35 + k * 1.1); const foot = (ph, side) => { const c = Math.cos(ph), s = Math.sin(ph); const lift = Math.max(0, s) * .2 * k; const f = -c * stride * (s > 0 ? 1 : 1); return [side * (.115 - .03 * k) + dx * f, lift, dz * f, lerp(side > 0 ? S.LF[3] : S.RF[3], clamp(Math.atan2(dx, Math.abs(dz) + .4) * 57 * Math.sign(dz || 1), -50, 50), k), Math.max(0, s) * 32 * k * Math.sign(dz + .2) + (s < 0 && c < 0 ? 14 * k : 0)]; };
       const a = foot(this.phase, 1), b = foot(this.phase + Math.PI, -1), m = Math.min(1, k * 3), L = (x, y) => x.map((q, i) => lerp(q, y[i] || 0, m)); P.LF = L([...S.LF, 0].slice(0, 5), a); P.RF = L([...S.RF, 0].slice(0, 5), b);
       const bob = Math.abs(Math.sin(this.phase)); P.h = [P.h[0] + dx * .04, P.h[1] - .02 + bob * .05 * k, dz * .07 * k]; P.hr = [S.hr[0] + dz * (st.lean || 14) * k, lerp(S.hr[1], Math.sin(this.phase) * 8, k * .8), -dx * 9 * k]; P.s = [P.s[0] + dz * 6 * k, lerp(S.s[1], -Math.sin(this.phase) * 12, k * .7), S.s[2]]; const sw = Math.sin(this.phase) * .06 * k; P.R = [P.R[0], P.R[1] + bob * .02, P.R[2] + sw]; P.L = [P.L[0], P.L[1] + bob * .02, P.L[2] - sw];
       // st.run: at full speed he runs instead of hurrying: long legs, heels up, the body thrown forward, arms swinging free and the blade trailing
       const r = st.run ? clamp((k - .55) / .3) : 0;
       if (r) {
-        const c = Math.cos(this.phase), s = Math.sin(this.phase), leg = (ph, side) => [side * .1, Math.max(0, Math.sin(ph)) * .42, -Math.cos(ph) * .56 * dz - .06, 0, Math.max(0, Math.sin(ph)) * 55 + (Math.sin(ph) < 0 && Math.cos(ph) < 0 ? 22 : 0)];
+        const c = Math.cos(this.phase), s = Math.sin(this.phase), leg = (ph, side) => [side * .1, Math.max(0, Math.sin(ph)) * .42, -Math.cos(ph) * .64 * dz - .06, 0, Math.max(0, Math.sin(ph)) * 55 + (Math.sin(ph) < 0 && Math.cos(ph) < 0 ? 22 : 0)];
         const to = (key, v) => { P[key] = v.map((q, i) => lerp(P[key][i] || 0, q, r)); };
         to('LF', leg(this.phase, 1)); to('RF', leg(this.phase + Math.PI, -1));
         to('h', [0, S.h[1] - .09 + Math.abs(s) * .09, .05]); to('hr', [24, -s * 9, 0]); to('s', [12, s * 14, 0]); to('hd', [-18, 0, 0]);
         to('R', [-.34, 1.0 + c * .07, .02 - c * .3]); to('L', [.3, 1.06 - c * .1, .08 + c * .38]); to('w', [-.25, -.25, -1]);
         if (r > .5) P.two = 0;
       }
+      { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight
     }
     return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
-    let P; if (this.clip) { this.t += dt * this.rate; let now = this.t; const G = this.grab; if (G) { G.t += dt; if (G.t >= G.dur) this.grab = null; else now = Math.max(0, now - G.back * Math.sin(Math.PI * (G.t / G.dur) ** .6)); } const at = this.hits ? snapTime(now, this.hits, TUNE.anim.snap) : now; P = sample(this.clip, at); if (this.weight && this.hits) P = carryOn(weigh(P, this.clip, at, this.hits), this.clip, now, this.hits, this.heft || 1); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    let P; if (this.clip) { this.t += dt * this.rate; let now = this.t; const G = this.grab; if (G) { G.t += dt; if (G.t >= G.dur) this.grab = null; else now = Math.max(0, now - G.back * Math.sin(Math.PI * (G.t / G.dur) ** .6)); } const at = this.hits ? snapTime(now, this.hits, TUNE.anim.snap) : now; P = sample(this.clip, at); if (this.weight && this.hits) P = carryOn(weigh(P, this.clip, at, this.hits, this.mass), this.clip, now, this.hits, (this.heft || 1) * this.mass); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
     this.worn = (this.worn || 0) + ((this.tired || 0) - (this.worn || 0)) * (1 - Math.exp(-3 * dt));

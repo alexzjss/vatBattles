@@ -26,10 +26,14 @@ Em `tuning.js`:
 | `jump.coil`, `up`, `rise`, `fall` | Agacho antes de sair, impulso e gravidade na subida e na descida |
 | `land` | Pouso: quanto o herói freia, por quanto tempo fica pesado e quanto a câmera afunda |
 | `jolt` | Tranco da câmera na direção do golpe |
+| `mass` | Peso de cada arma: multiplica a carga e o avanço do corpo, quanto a arma passa do ponto, a recuperação, a pausa e o tremor. Também pesa um pouco no arranque e nas curvas |
+| `recover` | Quanto a volta à guarda fica mais lenta depois do contato, no golpe leve e no pesado |
+| `anim.weight`, `anim.step` | Carga e avanço do corpo no golpe; passo e pisada do pé da frente |
+| `anim.gait`, `anim.lean` | Metros por ciclo das pernas, quanto o quadril afunda a cada pisada e quanto o tronco inclina |
 | `knock` | Quanto ele é jogado ao apanhar |
 | `hitstop.given` | Estica as pausas escritas em golpes específicos |
 | `anim.follow` | A arma passa do ponto e volta |
-| `player.accel`, `brake`, `turn` | Arranque, freada e curva |
+| `player.accel`, `brake`, `turn`, `turnRun`, `curve`, `skid` | Arranque, freada, giro do corpo parado e correndo, curva aberta em velocidade e derrapagem na freada |
 | `flinch` | Quanto o inimigo cede a um golpe comum; `big` é o que sobra num gigante e `back` quanto o herói é devolvido |
 | `bite` | A lâmina freia na carne e volta ao ser bloqueada |
 | `stomp` | Câmera a cada passo de um gigante |
@@ -38,7 +42,7 @@ Em `tuning.js`:
 | `whiff` | Segundos a mais de recuperação num golpe pesado no vazio |
 | `plant` | Pés presos ao chão: quanto podem ficar para trás (0 desliga) |
 
-A curva da esquiva (carga, arranque, freada) está em `src/combat/player.js`, no estado `dodge`. A invencibilidade continua contando do começo.
+A curva da esquiva (carga de `dodge.coil` segundos relativos, arranque, freada) está em `src/combat/player.js`, no estado `dodge`. A invencibilidade continua contando do começo.
 
 ## Duração do duelo
 
