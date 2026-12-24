@@ -1,11 +1,11 @@
 // The crypt of Castle Machiavelli: a round vault with the dead in its walls, a giant skull hanging over the middle on four chains, four lights round it and a gate of black stone that still sleeps.
 // lamps[i]: { p, k 0..1 }: the four lights, each with its groove in the floor that runs to the middle. fill 0..1: how much the skull has drunk (eyes and jaw). gate 0..1: how awake the portal is. face: what the skull looks at.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, box } from './arena.js'; import { bit, cyl, ball, cone, bar, stones } from './kit.js'; import { hung } from './chain.js'; import { Torches } from './torch.js'; import { bayWall, put } from './dome.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, dampAngle, smooth, TAU } from '../core/math.js';
+import { Arena, box } from './arena.js'; import { bit, cyl, ball, cone, bar, stones } from './kit.js'; import { hung } from './chain.js'; import { Torches } from './torch.js'; import { bayWall, put } from './dome.js'; import { LIT_ADD, celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, clamp, damp, dampAngle, smooth, TAU } from '../core/math.js';
 const S = '#726c82', D = '#4a4459', L = '#948ca4', DK = '#201b2c', INK = '#0c0914', BONE = '#d2c8b8', BONE2 = '#a89c90', IRON = '#2f2c3a', RW = 14.6, BAYS = 10;
 /** blue, red, white, purple */
 export const HUES = [[.22, .62, 2.2], [2.3, .26, .18], [1.5, 1.6, 1.8], [1.25, .34, 2.3]], HEX = ['#4aa8ff', '#ff4a3a', '#f2f4ff', '#b06aff'], LAMPS = [0, 1, 2, 3].map(i => { const a = Math.PI / 4 + i * Math.PI / 2; return V(Math.sin(a) * 8.6, 0, Math.cos(a) * 8.6); }), SKULL = V(0, 5.35, 0), GATE = V(0, 0, -RW + .9);
-const VS = 'varying vec3 p;varying vec2 v;void main(){p=position;v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+const VS = 'varying vec3 p;varying vec2 v;void main(){p=position;v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', ADD = { transparent: true, depthWrite: false, ...LIT_ADD };
 const bump = (d, x, y, z, w) => { const l = Math.hypot(x, y, z), c = (d.x * x + d.y * y + d.z * z) / l; return Math.exp(-(1 - c) / (w * w)); };
 /** the skull without its jaw, facing +z, about 3.6 m tall. One sphere, pressed into shape */
 function cranium() {

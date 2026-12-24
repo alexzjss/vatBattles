@@ -11,6 +11,8 @@ function noiseTexture() {
 }
 
 /** Uniforms shared by reference across all cel materials: change once, everything follows. */
+/** additive light that leaves the alpha alone: post.js reads there what each pixel is */
+export const LIT_ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export const G = {
   uTime: { value: 0 },
   uFour: { value: 4 }, // a loop bound the shader compiler cannot see through
@@ -470,7 +472,7 @@ export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { 
 export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
 /** the burning outline of a powered fighter: drawn behind the ink, brighter than white can hold */
 export function glowChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, GLOW: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
-export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); }
+export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, ...LIT_ADD }); }
 export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }
 

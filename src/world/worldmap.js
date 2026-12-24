@@ -1,6 +1,7 @@
 // The world, seen whole, at the end of the game (ui/epilogue.js): snow peaks in the north-west, a violet range on the western edge, the great wood and its tower,
 // the canyon, rivers and lakes, the ringed monument, ruins and fields. Then fire falls out of the sky and a bird flies over while it all burns.
 // Everything is laid out in the units of a 1448 x 1086 chart (px below); one unit is .2 m of the little world. When each thing catches fire is worked out once (arrive).
+import { LIT_ADD } from '../render/cel.js';
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, rng, lerp, clamp, smooth, TAU } from '../core/math.js';
 
@@ -171,7 +172,7 @@ export function buildWorld({ lite = false } = {}) {
     scene.add(puffs(U, fire, 0), puffs(U, smoke, 1)); }
   // ---- the violet lightning along the western edge ----
   const bolts = [];
-  { const bm = new THREE.MeshBasicMaterial({ color: '#d9a8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  { const bm = new THREE.MeshBasicMaterial({ color: '#d9a8ff', transparent: true, ...LIT_ADD, depthWrite: false });
     for (let i = 0; i < 14; i++) { const k = i % (PURPLE.length - 1), [ax, ay] = PURPLE[k], [bx, by] = PURPLE[k + 1], pts = []; for (let j = 0; j <= 9; j++) { const u = lerp(ax, bx, j / 9) + (R() - .5) * 34 + 14, v = lerp(ay, by, j / 9) + (R() - .5) * 34, p = px(u, v); p.y = heightAt(p.x, p.z) + .5 + R() * 1.6; pts.push(p); } const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .05), 40, i % 3 ? .12 : .26, 4), bm.clone()); m.frustumCulled = false; scene.add(m); bolts.push(m); } }
   // ---- clouds round the rim of the chart ----
   { const cm = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: 'varying vec3 w,n;void main(){vec4 m=modelMatrix*instanceMatrix*vec4(position,1.);w=m.xyz;n=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*m;}', fragmentShader: `varying vec3 w,n;${FOG}void main(){vec3 col=mix(n.y>.25?vec3(.95,.90,.82):vec3(.72,.66,.66),n.y>.25?vec3(.22,.09,.08):vec3(.07,.03,.04),uDark);gl_FragColor=vec4(haze(col,w),.9);}` });
@@ -179,7 +180,7 @@ export function buildWorld({ lite = false } = {}) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(0, -13, 0), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 w;void main(){vec4 m=modelMatrix*vec4(position,1.);w=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}', fragmentShader: `varying vec3 w;${FOG}${NOISE}void main(){float a=fbm(w.xz*.02+uT*.01);vec3 col=mix(mix(vec3(.55,.50,.52),vec3(.86,.78,.68),step(.52,a)),mix(vec3(.10,.025,.03),vec3(.55,.13,.05),step(.55,a)),uDark);gl_FragColor=vec4(haze(col,w),1.);}` })); add(sea); }
   // ---- what comes down ----
   const falls = [];
-  { const head = new THREE.MeshBasicMaterial({ color: '#fff0c0' }), tail = () => new THREE.MeshBasicMaterial({ color: '#ff6a1a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9 });
+  { const head = new THREE.MeshBasicMaterial({ color: '#fff0c0' }), tail = () => new THREE.MeshBasicMaterial({ color: '#ff6a1a', transparent: true, ...LIT_ADD, depthWrite: false, opacity: .9 });
     const rock = (x, z, t0, k, fall) => { const g = new THREE.Group(), from = V(x - 34 - R() * 26, 110 + R() * 40, z - 60 - R() * 30), to = V(x, heightAt(x, z), z), d = from.clone().sub(to).normalize(), a = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1 * k, 1), head), b = new THREE.Mesh(new THREE.ConeGeometry(1.5 * k, 22 * k, 7, 1, true).translate(0, 11 * k, 0), tail()), c = new THREE.Mesh(new THREE.ConeGeometry(.7 * k, 34 * k, 6, 1, true).translate(0, 17 * k, 0), tail()); b.quaternion.setFromUnitVectors(V(0, 1, 0), d); c.quaternion.copy(b.quaternion); g.add(a, b, c); g.visible = false; g.traverse(o => { o.frustumCulled = false; }); scene.add(g);
       const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), tail()); flash.position.copy(to); flash.visible = false; flash.frustumCulled = false; scene.add(flash); const ring = new THREE.Mesh(new THREE.RingGeometry(.955, 1, 72).rotateX(-Math.PI / 2), tail()); ring.position.copy(to).y += .8; ring.visible = false; ring.frustumCulled = false; ring.material.side = THREE.DoubleSide; scene.add(ring); falls.push({ g, flash, ring, from, to, t0, k, fall }); };
     for (const [u, v, t0] of HITS) rock((u - 724) * S, (v - 543) * S, t0, 1.6, 2.6);
