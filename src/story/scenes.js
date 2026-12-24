@@ -182,7 +182,9 @@ export const CENAS = {
       n('Há uma linha de sal no chão. Azazel está aqui, e não veio sozinho.'),
     ],
     depois: [
-      n('Daquela noite sobra a Chave de Salomão.'),
+      n('A máquina cai, e então a Akademia explode.'),
+      n('Nos escombros, o trio encontra um livro de couro escuro: a Chave de Salomão.'),
+      n('É um guia de criaturas, passado de líder a líder da Antiga Ordem.'),
       f('mikhail', 'Ele veio por nós. A escola só estava no caminho.'),
       n('Entre os reparos, o governo de Sirius decreta a Lei Marcial.'),
       n('E um aviso chega: haverá um atentado em Appel-Kai.'),

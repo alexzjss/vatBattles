@@ -2,10 +2,10 @@
 //   Cronos     the machine he has half become (ENGINE_ATTACKS: the format of attacks.js). His own right fist still folds space
 //   the gate   the Hands of the Last Judgement charge all the time. Strike a lightning rod to bleed it; left to fill, it judges the whole field and he drinks from the caged
 //   the towers a chain holds each cage. Break its lock and the pupils are free, and from up there they strike back
-// At the end of his bar the three heroes fire the aura cannon: three rings, two of them have to be good.
+// At the end of his bar the three heroes fire the aura cannon: three rings, two of them have to be good. Then the school blows up, and in what is left of it lies the Key of Solomon.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, damp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { ATTACKS as A0 } from './attacks.js'; import { CRONO_ATTACKS as C0 } from './crono.js';
-import { Scene, Actor, Beat, WIND, BOLT, ACID } from './cataclysm.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { bit } from '../world/kit.js'; import { celEnv } from '../render/cel.js'; import { LOCKS, RODS, R0 } from '../world/stadium.js';
+import { Scene, Actor, Beat, WIND, BOLT, ACID, FIRE } from './cataclysm.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { bit } from '../world/kit.js'; import { celEnv } from '../render/cel.js'; import { LOCKS, RODS, R0 } from '../world/stadium.js';
 const T = () => TUNE.engine, RED = '#ff2a3c', VIOLET = '#c9a2ff', GOLD = '#ffd890', BRASS = '#b08a4a', UP = V(0, 1, 0);
 const inField = (p, m = .8) => { const r = Math.hypot(p.x, p.z), l = R0 - m; if (r > l) p.multiplyScalar(l / r); return p; };
 const lead = (g, t, near = 0) => { const P = g.player; return inField(P.pos.clone().addScaledVector(P.vel, t).add(V(rand(-near, near), 0, rand(-near, near))).setY(0)); };
@@ -94,6 +94,11 @@ class Cannon extends Scene {
   }
 }
 
+/** the bar with his name stays up in other scenes: not over the ruins */
+const nameplate = on => { document.querySelector('#boss').style.visibility = on ? '' : 'hidden'; };
+/** seconds after the cannon: the school starts to blow, goes, the dark, the rubble, the name of the book, the end */
+const END = { first: 9.8, last: 12.2, dark: 13.4, rubble: 14.6, near: 17.4, name: 18.6, out: 22.4 }, TRIO = [[-1.5, .9], [0, 1.6], [1.5, .9]];
+
 /** The fight itself: the entrance, the gate, the towers, and the end. */
 export class Judgement {
   constructor(g, leg) { this.g = g; this.B = g.boss; this.leg = leg || {}; this.t = this.et = 0; this.done = {}; this.staged = true; this.idle = true; this.k = 0; this.label = 'Juízo Final'; this.state = 'held'; this.text = 'o portal carrega'; this.prompt = null; this.beat = null; this.sc = null; this.locks = [0, 1].map(i => ({ i, hp: T().lock, open: 0, t: 0, obj: null })); this.rod = [0, 1].map(i => ({ i, wait: 3 + i * 2, obj: null })); this.arena = g.arena; }
@@ -141,16 +146,37 @@ export class Judgement {
     once('gone', 2.8, () => { const p = B.rig.world('chest'); this.core.end(); this.core = null; sc.rays.forEach(r => r.ray.end()); sc.rays = []; B.gone = true; f.burst(p, BOLT, 4); for (let i = 0; i < 3; i++) f.chunks(p, 30, 14 + i * 4, [BRASS, '#6a3c9c', '#9a96b0'][i]); f.dustRing(B.pos, 8); f.crack(B.pos, 8, 14, '#b06aff'); g.audio.boom(1.8); g.audio.glass(1.6); g.shake(1); g.impact(1, '#ffffff', p); for (const id in sc.cast) sc.act(id, 'win'); });
     once('gate', 4.2, () => { this.arena.shut(); this.arena.thunder(1); g.audio.thunder(1); g.shake(.6); });
     once('towers', 5.6, () => { for (const l of this.locks) if (!l.open) { l.open = 1; this.arena.cage(l.i); f.burst(LOCKS[l.i].clone().setY(1.6), { a: GOLD, b: '#8a5a10', hot: '#ffffff', style: 3 }, 1.8); } g.audio.break_(); g.audio.bell(); });
-    once('say', 7.0, () => g.hud.talk('Azazel', 'Fiquem com a sua escolinha. Meus filhos estão em todas as outras.')); once('card', 9.6, () => { g.hud.talk(); g.hud.phaseCard('A última hora acabou', 'A colina está em silêncio'); g.audio.music(4); g.audio.sting('win'); }); once('dark', 12.2, () => g.hud.dark(true));
-    return t > 13;
+    once('say', 7.0, () => g.hud.talk('Azazel', 'Fiquem com a sua escolinha. Meus filhos estão em todas as outras.')); this.blowUp(t, dt, once);
+    return t > END.out;
+  }
+  /** the school blows up behind the stands, and the trio comes upon the book in the rubble */
+  blowUp(t, dt, once) {
+    const g = this.g, f = g.fx, sc = this.sc;
+    once('hush', END.first - .6, () => { g.hud.talk(); nameplate(false); this.arena.near(); g.audio.music(-1); g.audio.bell(); });
+    // one window after another, then all of it
+    for (let i = 0; i < 9; i++) once('blast' + i, END.first + i * .24, () => { const p = V((i * 7 % 9 - 4) * 4.2, 5 + (i * 5 % 4) * 3, 45); f.burst(p, FIRE, 6 + i % 3 * 2); f.chunks(p, 14, 16, '#8a86a0'); lights.flash(p, FIRE.a, 30, .5, 3); g.audio.boom(.7); g.shake(.25); });
+    once('down', END.last, () => { for (let i = -2; i <= 2; i++) { const p = V(i * 7.5, 7, 46); f.burst(p, FIRE, 16); f.chunks(p, 30, 24, i % 2 ? '#8a86a0' : '#4a3830'); f.puff(p, '#3a3040', 6, 9, 7, 2); } this.arena.ruin(V(0, 0, 2)); this.arena.thunder(1); g.impact(1, '#fff0d8', V(0, 10, 46)); g.shake(1); g.fov(10); g.audio.boom(1.8); g.audio.glass(1.8); g.audio.thunder(1); g.input.rumble(1, 1, 900); });
+    once('dark', END.dark, () => g.hud.dark(true));
+    once('rubble', END.rubble, () => {
+      const P = g.player, c = V(0, 0, 2); f.clear(); this.book = this.arena.ruin(c); this.stand = Object.values(sc.cast).map((h, i) => ({ h, p: V(c.x + TRIO[i][0], 0, c.z + TRIO[i][1]) })); for (const { h, p } of this.stand) { h.pos.copy(p); h.yaw = Math.atan2(c.x - p.x, c.z - p.z); if (h === P) P.toMove(); h.an.stop(.01); for (const cl of h.fig.cloths) cl.ready = false; }
+      g.hud.dark(false); g.hud.cine(true);
+    });
+    once('name', END.name, () => { g.hud.phaseCard('Nos escombros da Akademia', 'A Chave de Salomão'); g.audio.bell(); g.audio.sting('win'); g.audio.music(4); f.glint(this.book.clone().add(V(0, .05, 0)), GOLD, .5); });
+    once('end', END.out - .7, () => g.hud.dark(true));
+    if (this.stand) for (const { h, p } of this.stand) { h.pos.copy(p); h.vel?.set(0, 0, 0); }
+    // what burns, smokes
+    if (t > END.last && Math.random() < dt * 9) f.puff(this.stand ? V([-7, 6.5, -4, 9][Math.random() * 4 | 0], 1, [7, 8, 13, -1][Math.random() * 4 | 0]) : V(rand(-18, 18), rand(3, 9), 50), '#2c2634', 2, this.stand ? .9 : 6, this.stand ? 1.2 : 3, 2);
   }
   next() { return null; }
-  card() { return { title: 'A última hora', line: 'O portal foi derrubado, as jaulas estão abertas e a máquina virou sucata. A escola na colina continua de pé.', rows: [['Torres abertas à mão', `${this.locks.filter(l => l.hp <= 0).length} de 2`]], rank: 1 }; }
+  card() { return { title: 'A última hora', line: 'O portal caiu e as jaulas se abriram, mas a Akademia explodiu. Dos escombros saiu a Chave de Salomão.', rows: [['Torres abertas à mão', `${this.locks.filter(l => l.hp <= 0).length} de 2`]], rank: 1 }; }
   cam() {
     const g = this.g, B = this.B; if (this.sc && !this.out) return this.sc.cam();
     if (!this.out) { const t = this.t; if (t < 4.6) { const k = smooth(0, 4.6, t); return { pos: V(lerp(9, 3.2, k), lerp(5, 1.4, k), lerp(8, 1.5, k)), look: V(0, lerp(2.5, 4, k), -7), fov: lerp(60, 50, k), kp: t < .1 ? 60 : 6 }; } if (t < 6.4) return { pos: V(0, 3.4, 18), look: V(0, 9, -30), fov: 62, kp: 3 }; return { pos: V(2.6, 2.4, 15), look: V(0, 2.8, -6), fov: 56, kp: 4 }; }
-    const t = this.et, sc = this.sc, C = sc.C, d = sc.d, s = sc.s; if (t < 2.8) return { pos: sc.spot(11 - t, 5).setY(3.4), look: C.clone().addScaledVector(d, 2.6).setY(2.2), fov: 56, kp: 6 }; if (t < 4.2) return { pos: C.clone().addScaledVector(d, 8).addScaledVector(s, -3).setY(2.6), look: C.clone().setY(1.5), fov: 52, kp: 4 }; if (t < 5.6) return { pos: V(3, 2.4, 9), look: V(0, 12, -42), fov: 56, kp: 2.5 }; if (t < 7) return { pos: V(3, 3.5, 12), look: V(-22, 9, -7), fov: 56, kp: 2.5 }; return { pos: sc.spot(1.2 + (t - 7) * .25, 11.6).setY(1.5), look: sc.spot(0, 6).setY(1.4), fov: 52, kp: 3 };
+    const t = this.et, sc = this.sc, C = sc.C, d = sc.d, s = sc.s;
+    if (this.stand) { const b = this.book; if (t < END.near) { const u = smooth(END.rubble, END.near, t); return { pos: V(lerp(-3.4, -1.4, u), lerp(3.4, 2.3, u), lerp(-6.5, -3, u)), look: V(0, lerp(1.4, .9, u), 3), fov: 54, kp: t - END.rubble < .1 ? 90 : 5 }; } const u = smooth(END.near, END.name, t); return { pos: V(b.x - .25 * u - .15, b.y + lerp(1.6, .62, u), b.z - lerp(2.2, .72, u)), look: V(b.x, b.y - .02, b.z + .02), fov: lerp(52, 40, u), kp: 8 }; }
+    if (t >= END.first - .6) { const u = smooth(END.first, END.dark, t); return { pos: V(lerp(4, 7, u), lerp(2.2, 3.4, u), lerp(-2, -11, u)), look: V(0, lerp(10, 9, u), 48), fov: 58, kp: t - END.first + .6 < .1 ? 90 : 3 }; }
+    if (t < 2.8) return { pos: sc.spot(11 - t, 5).setY(3.4), look: C.clone().addScaledVector(d, 2.6).setY(2.2), fov: 56, kp: 6 }; if (t < 4.2) return { pos: C.clone().addScaledVector(d, 8).addScaledVector(s, -3).setY(2.6), look: C.clone().setY(1.5), fov: 52, kp: 4 }; if (t < 5.6) return { pos: V(3, 2.4, 9), look: V(0, 12, -42), fov: 56, kp: 2.5 }; if (t < 7) return { pos: V(3, 3.5, 12), look: V(-22, 9, -7), fov: 56, kp: 2.5 }; return { pos: sc.spot(1.2 + (t - 7) * .25, 11.6).setY(1.5), look: sc.spot(0, 6).setY(1.4), fov: 52, kp: 3 };
   }
   render(dt) { this.sc?.render(dt); }
-  dispose() { this.sc?.end(); this.sc = null; this.core?.end(); this.core = null; this.prompt = null; this.beat = null; }
+  dispose() { this.sc?.end(); this.sc = null; this.core?.end(); this.core = null; nameplate(true); this.prompt = null; this.beat = null; }
 }
