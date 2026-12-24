@@ -63,7 +63,7 @@ export class HudsonWoods extends Hunt {
   /** beaten, it drags itself home. It will heal there unless the nest is closed */
   won() {
     const g = this.g, B = this.B; if (this.mode !== 'fight') return; this.mode = 'seal'; B.dead = false; B.execReady = false; this.away(); B.fig.group.visible = false; this.boss_ = 0; this.solo = true; g.audio.music(1);
-    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); g.player.hp = Math.min(100, g.player.hp + 30); this.nextCall = 6; this.label = 'Salt'; this.k = 0; this.text = '0 of 4'; this.lines([['', 'It went back into the nest. It will be whole again by dawn.', 2.6], ['', 'Salt all round it. Then the seal.', 2.4]]);
+    g.fx.puff(B.pos.clone().setY(1), '#2a2018', 26, 1.8, 4, 1); g.fx.ring(RED, B.pos, 3, .4, .6, { w: .2 }); g.audio.roar(); g.player.hp = Math.min(g.player.maxHp, g.player.hp + 30); this.nextCall = 6; this.label = 'Salt'; this.k = 0; this.text = '0 of 4'; this.lines([['', 'It went back into the nest. It will be whole again by dawn.', 2.6], ['', 'Salt all round it. Then the seal.', 2.4]]);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .8, at = NEST.clone().add(V(Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5)); const s = this.spot({ at, r: 1.3, h: 1.3, label: 'Pour salt', go: () => { this.spots.splice(this.spots.indexOf(s), 1); this.pour(at, a); } }); }
   }
   pour(at, a) {
