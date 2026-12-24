@@ -8,7 +8,8 @@ export class Shadows {
   }
   make(size, half, far, uT, uM) {
     const rt = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
-    rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter; uT.value = rt.depthTexture;
+    rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.LinearFilter; rt.depthTexture.compareFunction = THREE.LessEqualCompare; /* the card compares and blends four texels for each look */ uT.value = rt.depthTexture;
+    this.r.setRenderTarget(rt); this.r.clear(); this.r.setRenderTarget(null); // on the card from the start: the soft mode never draws it, and a shadow sampler may not read a texture that is not there
     return { rt, cam: new THREE.OrthographicCamera(-half, half, half, -half, 1, far), half, far, size, uM };
   }
   draw(o, scene, layer, target) {
