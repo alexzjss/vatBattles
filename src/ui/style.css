@@ -1,7 +1,8 @@
-@import '@fontsource/grenze-gotisch/latin-600.css';
-@import '@fontsource/grenze-gotisch/latin-400.css';
-@import '@fontsource/barlow-condensed/latin-400.css';
-@import '@fontsource/barlow-condensed/latin-600.css';
+/* woff2 only: the fonts travel inside the page, and the older woff copies doubled their weight for no browser that can run the game */
+@font-face{font-family:'Grenze Gotisch';font-style:normal;font-display:swap;font-weight:600;src:url('@fontsource/grenze-gotisch/files/grenze-gotisch-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Grenze Gotisch';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/grenze-gotisch/files/grenze-gotisch-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/barlow-condensed/files/barlow-condensed-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-display:swap;font-weight:600;src:url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2') format('woff2')}
 :root{--bone:#f3e9da;--ink:#120c14;--ember:#ffa35c;--boss:#ff4f86;--me:#7fc4ff;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:400 18px/1.35 'Barlow Condensed',sans-serif;user-select:none;-webkit-user-select:none}

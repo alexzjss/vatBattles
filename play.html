@@ -48,4 +48,15 @@
   }, 1000);
 })();
 </script>
+<script>
+// The first fight's files start coming down while the program below is still arriving (after the loading screen, so as not to hold it back); the game would only ask for them after all of it.
+// Same choice as Game.load(): the hero and the boss of the last visit, or the first of each.
+(function () {
+  var o = {}; try { o = JSON.parse(localStorage.getItem('cronos-opt') || '{}') || {}; } catch (e) { }
+  var pick = function (all, id) { return all.indexOf(id) < 0 ? all[0] : id; };
+  var pre = function (href, as, cors) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (cors) l.crossOrigin = 'anonymous'; l.href = href; document.head.appendChild(l); };
+  [pick(['shinkai', 'thomas', 'mikhail'], o.hero), pick(['cronos', 'omega', 'trovao'], o.boss)].forEach(function (id) { pre('fighters/' + id + '/model.glb', 'fetch', 1); pre('fighters/' + id + '/folds.webp', 'image', 1); });
+  pre('fighters/menu.webp', 'image');
+})();
+</script>
 <script type="module" src="/src/main.js"></script></body></html>
