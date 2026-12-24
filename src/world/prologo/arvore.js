@@ -2,14 +2,11 @@
 // TreeCrown: o alto do tronco, para luta, com o que restou da parede em volta. Nas duas, a fase 1 é a árvore em chamas; a fase 0 apaga o fogo.
 import * as THREE from 'three';
 import { walk, SpiralTrail, START, END } from '../walk.js'; import { box, bit, cyl, ball, cone, bar, tube, pools, beam } from '../kit.js'; import { wedge } from '../descent.js'; import { tongues } from '../parlor.js'; import { prep, lights, G } from '../../render/cel.js'; import { V, rng, lerp, clamp, TAU } from '../../core/math.js';
-import { Stage, LOOK, seaSky, darkSky, motes, fish, floor } from './stage.js'; import { shroom } from './floresta.js'; import { tuft } from './ponte.js';
+import { Stage, LOOK, seaSky, darkSky, motes, fish, floor } from './stage.js'; import { shroom, golden } from './floresta.js'; import { tuft } from './ponte.js';
 
-const BARK = ['#4a3428', '#5a4030', '#3c2a24', '#654a34'], PALE = '#a4825c', HEART = '#8a6844', LEAF = ['#2f6a5c', '#3f8468', '#274a58', '#5c9a6a'], GOLD = '#ffd34a', FIRE = '#ff9a30';
+const BARK = ['#4a3428', '#5a4030', '#3c2a24', '#654a34'], PALE = '#a4825c', HEART = '#8a6844', LEAF = ['#2f6a5c', '#3f8468', '#274a58', '#5c9a6a'], FIRE = '#ff9a30';
 const INSIDE = [LOOK([.95, .82, .62], [.30, .22, .32], [.13, .09, .19], [1.5, 1.05, .6], [.09, .055, .06]), LOOK([1.25, .68, .40], [.40, .15, .16], [.20, .06, .09], [2.2, .9, .35], [.22, .07, .03])];
 const OUTSIDE = [LOOK([.80, .84, 1.02], [.30, .32, .52], [.14, .14, .30], [.9, 1.1, 1.7], [.11, .15, .30]), LOOK([1.25, .72, .48], [.40, .17, .20], [.20, .07, .11], [2.3, .95, .35], [.24, .08, .05])];
-
-/** o cogumelo dourado */
-function golden(x, y, z, s, R) { const g = shroom(x, z, 1.5 * s, .85 * s, R, { y, gills: '#fff2b0' }); const c = new THREE.Color(GOLD); for (const q of g) { const a = q.attributes.aColor, m = q.attributes.aMat; for (let i = 0; i < a.count; i++) { a.setXYZ(i, c.r, c.g, c.b); if (m.getX(i) !== 7) m.setX(i, 2); } } g.push(ball(.3 * s, x, y + 1.62 * s, z, '#ffe680', 7, 10, 1.6, .5, 1.6)); return g; }
 
 /** o fogo de um cenário: chamas em cruz nos pontos dados e brasas no ar; sobe e desce com a fase */
 function burning(A, scene, spots, light) {
@@ -30,7 +27,7 @@ export class TreeClimb extends walk(Stage) {
   get dust() { return '#8a6a48'; }
   road(o) { return new Up(this, o); }
   trail() { return { R: 8, high: 19, half: () => 2.1, nooks: [[-30, 1, 2.2, 8]] }; }
-  things() { this.accent = GOLD; this.view = V(0, 6, 0); return []; }
+  things() { this.accent = '#ffd34a'; this.view = V(0, 6, 0); return []; }
   setPhase(n, instant) { Stage.prototype.setPhase.call(this, n, instant); }
   resetTower() { super.resetTower(); this.setPhase(0, true); }
   lay(add, R, T) {
