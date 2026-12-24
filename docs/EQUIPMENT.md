@@ -6,7 +6,7 @@ Os três heróis (Shinkai, Thomas, Mikhail) podem trocar de roupa na tela de equ
 |---|---|---|
 | `traje` (padrão) | `fighters/<id>/model.glb` | a roupa de sempre, com `cloth.js` e `soft.js`, sem nenhuma mudança |
 | `armadura` | `fighters/<id>/gear/plate.glb` | placas góticas sem capacete, sobre gibão de armar e malha |
-| `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Shinkai de Papai Noel, Thomas de duende, Mikhail de suéter com galhada |
+| `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Mikhail de Papai Noel, Thomas de duende, Shinkai de suéter com galhada |
 | `corpo` | `fighters/<id>/gear/base.glb` | corpo base com short de compressão |
 
 ## Como funciona
