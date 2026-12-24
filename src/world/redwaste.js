@@ -39,6 +39,15 @@ export class RedColiseum extends Arena {
     this.rub = stones(R, 160, DARK, mat, () => { const a = R() * TAU, d = 18.4 + R() * 6; return [Math.sin(a) * d, .08, Math.cos(a) * d, .1 + R() * R() * .7]; }).map(m => add(m)); this.rub.forEach(m => m.userData.s = []);
     this.standLance(mat, add); this.sky(); this.embers(); this.smoke(); Object.assign(this, { phase: 0, t: 0, floatK: 0, debris: [], tw: [] });
   }
+  /** the pieces of this place that the fight uses, carried to another stage in a duel */
+  props() { return [this.lance, this.mark].filter(Boolean); }
+  /** what flies when something that large hits the tiers at p, coming along k: blocks of the coliseum, that fall and lie where they land */
+  wreckage(p, k) {
+    const n = 70, m = new THREE.InstancedMesh(box(1, .7, .8, 0, 0, 0, STONE, 0), this.mat, n), R = rng(9), side = V(-k.z, 0, k.x); m.frustumCulled = false; this.scene.add(m);
+    const B = Array.from({ length: n }, () => ({ p: p.clone().addScaledVector(side, (R() - .5) * 7).addScaledVector(k, R() * 1.5).add(V(0, .3 + R() * 4.5, 0)), v: V(0, 3 + R() * 7, 0).addScaledVector(k, -(R() * 9 - 2)).addScaledVector(side, (R() - .5) * 8), r: V(R() * 6, R() * 6, R() * 6), w: V(R() - .5, R() - .5, R() - .5).multiplyScalar(12), s: .35 + R() * R() * 1.1 }));
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V(), step = dt => { B.forEach((b, i) => { const low = b.s * .3; if (!b.rest) { b.v.y -= 18 * dt; b.p.addScaledVector(b.v, dt); b.r.addScaledVector(b.w, dt); if (b.p.y < low) { b.p.y = low; b.v.multiplyScalar(.4); b.v.y = Math.abs(b.v.y); b.w.multiplyScalar(.5); if (b.v.lengthSq() < 2) b.rest = 1; } } m.setMatrixAt(i, M.compose(b.p, q.setFromEuler(e.set(b.r.x, b.r.y, b.r.z)), sc.setScalar(b.s))); }); m.instanceMatrix.needsUpdate = true; };
+    step(0); return { step, end: () => { this.scene.remove(m); m.geometry.dispose(); m.dispose(); } };
+  }
   /** the lance, planted at the edge of the sand where it can be run to. carry(): a smaller copy for the hand that takes it */
   standLance(mat, add) {
     const foot = this.foot = V(-11.5, 0, -11.5), lean = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.16, 0, .14)), up = V(0, 1, 0).applyQuaternion(lean), geo = mergeGeometries(lance()), L = this.lance = add(new THREE.Mesh(geo, mat)); L.position.copy(foot).addScaledVector(up, -.5); L.quaternion.copy(lean);

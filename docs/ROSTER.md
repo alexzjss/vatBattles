@@ -152,10 +152,10 @@ Modelo em `forge/fighters/kaiser.js`. Hoje só aparece no Cataclismo de The One;
 
 Para usá-lo em outra batalha: ponha `'kaiser'` no `then` do registro, use a figura `g.figs.kaiser` com os clipes de `src/anim/kaiserClips.js` (`KS` é a postura) e acenda o poder com `Ember` (`src/characters/kaiser.js`): `on(fig)`, `step(dt)` a cada quadro e `off()`.
 
-## O Gigante Vermelho (capítulo `giant`, em construção)
-
-Prontas a travessia e a luta; falta o arremesso da lança. `foe` só entra em `src/campaign.js` com a batalha completa; até lá, `node tools/testpage.mjs <pasta>` monta uma página de teste com atalho para cada etapa.
+## O Gigante Vermelho (capítulo `giant`)
 
 - **Travessia:** `src/world/redwaste.js` (céu, areia e coliseu), `src/world/roads/redway.js` (deserto, ponte que toca sozinha, colina do empalado), `src/combat/redroad.js` (a caminhada e o final dela) e `src/world/lance.js` (a Lança do Empalador do Abismo).
 - **Luta:** `src/combat/redgiant.js` (golpes, `GIANT` e a `task` `Stand`), `src/anim/redgiantClips.js` e a receita `forge/fighters/redgiant.js`, que também define a espada dele (`WEAPONS.redsword`), sem mexer em `tailor.js`.
-- A armadura não tem ponto fraco: o último pedaço da barra (`winAt`) não sai. Ali, quebrar a postura o põe de joelho por um tempo; o herói corre até a lança e a pega com o botão de agarrar. Se demorar, ele se levanta e a chance precisa ser conquistada de novo.
+- A armadura não tem ponto fraco: o último pedaço da barra (`winAt`) não sai. Ali, quebrar a postura o põe de joelho por um tempo; o herói corre até a lança e a pega com o botão de agarrar.
+- **Arremesso:** o gigante se levanta enquanto o herói mira no rosto (mouse, analógicos, teclas de movimento ou arrastando o dedo) e atira com o golpe leve ou pesado. O acerto gasta o elemento do herói até o fim da cena. Errar, desistir com a esquiva ou deixar a espada dele descer devolve a lança ao lugar.
+- `node tools/testpage.mjs <pasta>` monta uma página de teste privada com atalho para cada etapa.
