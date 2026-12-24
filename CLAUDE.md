@@ -12,9 +12,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - O traçado sai da arma, ou da mão e do pé que batem, seguindo o movimento real (`Trail` em `src/vfx/vfx.js`).
 - Ataque básico: traço fino e discreto. Golpe pesado e especial: traço pintado, com impacto.
-- **Efeitos de poder são desenhados em tinta** (corpo chapado, contorno preto, rastro de luz). Os especiais têm cena média, de cerca de 1,2 s: close, impacto em mundo pintado, volta à arena; feixes, supremos e troca de fase têm só o mundo pintado, sem close. O jogador pode pular o close. Ataque básico não tem cena. Detalhes em `docs/SHADERS.md`.
+- **Efeitos de poder são semirrealistas** (aprovado e publicado): raio ramificado com núcleo claro e halo, fogo, vento, água e veneno translúcidos, fumaça com luz; sem contorno preto, sem cor chapada e sem mundo pintado. Os especiais têm cena média, de cerca de 1,2 s: close, impacto com a arena escurecida, volta à arena; feixes, supremos e troca de fase só escurecem a arena. O jogador pode pular o close. Ataque básico não tem cena. A pintura fica em `src/vfx/real.js`, `tinta.js` e `formas.js`.
 - **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
-- **Direção nova dos poderes, em teste: semirrealista** (`src/vfx/real.js`): raio ramificado com núcleo claro e halo, sem contorno; fumaça e vento translúcidos; arena escurecida em vez de mundo pintado. Feito no Raijin e no Tornado Cinético; espalhar só com aprovação. O resto ainda está em tinta.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
 ## Personagens
