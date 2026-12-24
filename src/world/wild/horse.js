@@ -9,12 +9,13 @@ const LEGS = [[-.22, .48, 1], [.22, .48, 1], [-.24, -.52, 0], [.24, -.52, 0]], B
 let MAT = null;
 
 export class Horse3D {
-  constructor(coat = 0) {
+  /** tack: false leaves off the blanket, the saddle and its straps (a carriage horse) */
+  constructor(coat = 0, { tack = true } = {}) {
     const [c, m, h] = COATS[coat % COATS.length], mat = MAT ||= celEnv(), mesh = (list, at) => { const q = new THREE.Mesh(mergeGeometries(list), mat); q.layers.enable(2); q.frustumCulled = false; at.add(q); return q; }, group = (at, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); at.add(g); return g; };
     const root = this.root = new THREE.Group(); root.rotation.order = 'YXZ'; const body = this.body = group(root, 0, 0, 0);
     // barrel, chest and quarters; a blanket, a saddle and its two straps
     mesh([ball(.40, 0, 1.12, 0, c, 2, 12, .92, .92, 1.62), ball(.37, 0, 1.15, .46, c, 2, 12, .9, 1.02, 1), ball(.39, 0, 1.17, -.48, c, 2, 12, .95, .98, 1),
-      box(.70, .06, .66, 0, 1.47, .02, '#7a2f2c', 2), box(.04, .36, .56, -.37, 1.30, .02, '#7a2f2c', 2), box(.04, .36, .56, .37, 1.30, .02, '#7a2f2c', 2), box(.42, .11, .50, 0, 1.52, 0, '#4a2e22', 2), box(.38, .13, .09, 0, 1.60, -.24, '#4a2e22', 2), box(.14, .16, .08, 0, 1.60, .25, '#4a2e22', 2), box(.05, .60, .07, -.385, 1.06, .1, '#2c2018', 2), box(.05, .60, .07, .385, 1.06, .1, '#2c2018', 2), box(.13, .05, .11, -.43, .74, .14, '#b9a06a', 4), box(.13, .05, .11, .43, .74, .14, '#b9a06a', 4)], body);
+      ...(tack ? [box(.70, .06, .66, 0, 1.47, .02, '#7a2f2c', 2), box(.04, .36, .56, -.37, 1.30, .02, '#7a2f2c', 2), box(.04, .36, .56, .37, 1.30, .02, '#7a2f2c', 2), box(.42, .11, .50, 0, 1.52, 0, '#4a2e22', 2), box(.38, .13, .09, 0, 1.60, -.24, '#4a2e22', 2), box(.14, .16, .08, 0, 1.60, .25, '#4a2e22', 2), box(.05, .60, .07, -.385, 1.06, .1, '#2c2018', 2), box(.05, .60, .07, .385, 1.06, .1, '#2c2018', 2), box(.13, .05, .11, -.43, .74, .14, '#b9a06a', 4), box(.13, .05, .11, .43, .74, .14, '#b9a06a', 4)] : [])], body);
     const neck = this.neck = group(body, 0, 1.28, .66);
     mesh([bar(V(0, -.05, -.06), V(0, .56, .36), .23, .13, c, 2, 8), ball(.16, 0, .58, .38, c, 2, 8), ...[0, 1, 2, 3, 4, 5].map(i => box(.07, .17, .15, 0, .12 + i * .1, -.13 + i * .09 + .02, m, 2, 0, .62))], neck);
     const head = this.head = group(neck, 0, .60, .40);

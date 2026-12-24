@@ -76,6 +76,20 @@ export const PROPS = {
     [box(.030, .024, .120), '#3a2f38', 4, T(0, .056, 0)], [new THREE.ConeGeometry(.017, .085, 4), '#3a2f38', 4, T(0, .078, .078, .95)], [new THREE.ConeGeometry(.017, .070, 4), '#3a2f38', 4, T(0, .040, -.074, -2.1)],
     [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.0165), '#ff3048', 7, T(-.014, .057, 0, 0, 0, 0, [.7, 1, 1])], [new THREE.OctahedronGeometry(.024), '#c4122f', 4, T(0, -.158, 0, 0, 0, 0, [.8, 1.2, .8])],
   ]) }),
+  // Denkirehai, of the Rehai series: a long, thin odachi of blue steel with veins of yellow lightning, a small gold guard, a long grip of yellow cord laced over blue
+  denkirehai: () => { const S = '#7fa6dc', D = '#34527e', Y = '#ffd83a', H = '#fff6b0', G = '#d8ac44', C = '#e8a91e', B = '#3f78c8';
+    const rows = [[.08, .017, .015, .0046, 0], [.40, .016, .015, .0042, -.010], [.75, .016, .014, .0038, -.020], [1.05, .016, .013, .0032, -.016], [1.24, .014, .011, .0026, .002], [1.36, .001, .001, .0005, .030]];
+    const at = y => { let i = 0; while (i < rows.length - 2 && y > rows[i + 1][0]) i++; const a = rows[i], b = rows[i + 1], u = (y - a[0]) / (b[0] - a[0]); return [a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u]; };
+    // the veins run over both faces of the blade, forking on the way up
+    const vein = (pts, r, col) => [-1, 1].map(s => [bar(pts.map(([y, z]) => { const [h, c] = at(y); return [s * (h + .0006), y, c + z]; }), r, pts.length * 3), col, 7]);
+    return { w: { y0: .16, y1: 1.36 }, hold: { lo: -.36, hi: 1.36, r: .015, handle: .0155 }, geo: build([
+      [gem(rows), S, 4], [bar(rows.map(r => [0, r[0], r[4] - r[2] + .001]), .0038, 30), D, 4],
+      ...vein([[.09, .000], [.16, .006], [.22, -.004], [.31, .002], [.37, -.008], [.47, -.005], [.55, -.016], [.66, -.012], [.74, -.022]], .0017, Y), ...vein([[.22, -.004], [.29, .010], [.36, .008], [.44, .012]], .0011, H), ...vein([[.47, -.005], [.56, .004], [.63, -.001], [.72, .000]], .0010, Y),
+      ...vein([[.74, -.022], [.84, -.014], [.93, -.022], [1.02, -.014], [1.12, -.012]], .0010, H),
+      [cyl(.013, .015, .045, 10), G, 4, T(0, .085, 0, 0, 0, 0, [.8, 1, 1.25])], [cyl(.036, .036, .009, 20), G, 4, T(0, .056, 0, 0, 0, 0, [.8, 1, 1.15])], [new THREE.TorusGeometry(.036, .0042, 6, 20), '#f0d48a', 4, T(0, .056, 0, Math.PI / 2, 0, 0, [.8, 1.15, 1])],
+      [cyl(.0150, .0145, .43, 10), B, 0, T(0, -.165, 0, 0, 0, 0, [.95, 1, 1.2])], ...Array.from({ length: 11 }, (_, i) => [-1, 1].map(s => [new THREE.TorusGeometry(.0158, .0033, 5, 10), C, 0, T(0, .025 - i * .038, 0, Math.PI / 2 + s * .48, 0, 0, [1, 1.25, 1])])).flat(),
+      [cyl(.019, .017, .032, 10), G, 4, T(0, -.392, 0, 0, 0, 0, [.95, 1, 1.2])],
+    ]) }; },
   // Katana Caçadora: an old hunting katana. Golden steel with the curve, ridge, temper line and point of a true one, rust in its hollows; round pierced guard, diamond-wrapped grip
   cacadora: () => { const G = '#c89b38', H = '#f6e2a0', Y = '#8f6a22', R = '#94461f', K = '#54240f', D = '#2a1d18', W = '#d9cdb0', I = '#4d3a26', E = .030, B = .022;
     const sori = y => -.105 * Math.max(0, (y - .08) / 1.0) ** 1.8, rows = [.08, .22, .36, .50, .64, .78, .90, .985].map(y => [y, E - (y - .08) * .006, B - (y - .08) * .004, .0085 - (y - .08) * .003, sori(y)]);
