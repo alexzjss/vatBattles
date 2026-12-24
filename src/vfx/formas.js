@@ -3,7 +3,7 @@
 // Mixed into VFX. `pinta` hands out a mesh painted that way; what lasts (ray, orb...) has set() and end().
 import * as THREE from 'three';
 import { G, lights } from '../render/cel.js'; import { paint } from './power.js'; import { FORMA, setInk, inkU, tintaDe, TINTA } from './tinta.js';
-import { V, rand, clamp, lerp, TAU } from '../core/math.js';
+import { V, rand, clamp, lerp, TAU } from '../core/math.js'; import { TRACE } from './vfx.js';
 const UP = V(0, 1, 0), TURN = new THREE.Quaternion(), ONE = new THREE.Color('#ffffff');
 const VS = `varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 // two crescents that chase each other round a centre: closed, and without a seam. R0 inside, R1 outside, W fullness
@@ -52,6 +52,8 @@ export const Formas = {
   // ---- cuts ----
   arc(pal, pos, yaw, tilt, r, life = .22, flip = 1, pitch = 0) {
     if (this.olhos) return { life: 0, t: 0, fn() { } }; /* nothing crosses the lens while it is on his face (combat/cena.js) */
+    if (pal.hero) { // one stroke to one blow: a second cut in the same place at the same moment is not drawn
+      const near = this.strokes = (this.strokes || []).filter(s => this.now - s.t < TRACE.gap); if (near.some(s => Math.abs(s.tilt - tilt) < .5 && s.p.distanceTo(pos) < 1.3)) return { life: 0, t: 0, fn() { } }; near.push({ t: this.now, tilt, p: pos.clone() }); }
     pitch ||= -.72; /* seen from behind him a flat cut is only a line: it leans back to show its face */ life *= 1.45; if (!this.low) this.embers(pos.clone().add(V(Math.sin(yaw) * r * .8, 0, Math.cos(yaw) * r * .8)), pal, 4, r * .45);
     const m = this.pinta('arco', this.arcG, pal); m.position.copy(pos); m.rotation.order = 'YXZ'; const o = this.run(m, life, (t, m, u) => { u.k.value = t; const s = r * (.95 + .25 * t); m.scale.set(s * flip, s, s); m.rotation.set(pitch, yaw, tilt); }); o.ink = 1; return o;
   },

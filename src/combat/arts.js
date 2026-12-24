@@ -2,7 +2,7 @@
 //   hits: [{t, dmg, post, react}]  react: what it does to a boss who can be moved (combat/reactions.js)
 //   cancel: when the next action may start   reach: how far the step carries   ev: [[time, (player, game, boss, fx) => ...]]
 import { V, rand, yawDir } from '../core/math.js';
-import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js';
+import { lights } from '../vfx/vfx.js'; import { ITEMS } from './gear.js'; import { HERO_STYLE } from '../anim/heroStyle.js';
 export const RULES = {
   cost: { special: 40, cancel: 15 }, charge: { rate: 17, wind: .3, extraDamage: 1.35 },
   heavy: { levels: [.28, .7, 1.15], dmg: [1, 1.35, 1.8, 2.4], max: 1.7 },
@@ -35,6 +35,13 @@ export const SHAPE = {
   brawl: from({ l1: fist(1), l2: fist(1.2), l3: fist(1.4), l4: fist(1.8), heavy: fist(2.4), brk: fist(1.7), launch: fist(1.7), sweep: BOOT, blast: fist(2.6), riposte: [fist(1.8), fist(2)], exec: [fist(1.5), fist(1.6), fist(2.8)] }),
   sambo: from({ l1: fist(.8), l2: fist(1.1), l3: fist(1.1), l4: fist(1.7), heavy: kick(.12, 1, 2, { life: .32 }), brk: fist(1.5), launch: fist(1.6), sweep: BOOT, blast: fist(2.4), run: fist(1.3), riposte: [fist(1.8), fist(1.6)], exec: [fist(1.5), fist(1.5), fist(2.6)] }),
 };
+/** what each mark of heroStyle.js paints */
+const MARK = { round: kick(.1, 1, 1.5), rise: kick(-1.45, -1, 1.4), sweep: BOOT, flying: fist(2.4), axe: kick(1.5, 1, 1.6, { pitch: -.2 }), blunt: fist(1.5), jab: fist(1), palm: fist(2.2), draw: cut(-.05, 1), turn: cut(.05, -1, { life: .32 }), point: poke(1.7), drop: DOWN, leap: cut(-.2, 1, { life: .34 }), climb: cut(-1, -1) };
+/** the shapes of his weapon, with what he does his own way painted as what it is */
+export function shapeOf(id, mv) {
+  const S = SHAPE[mv], own = HERO_STYLE[id]?.vfx(mv); if (!own) return S; const o = { ...S }; for (const k in own) o[k] = MARK[own[k]];
+  if (own.l1) o.retreat = own.retreat ? o.retreat : o.l1; if (own.l2) o.dodgeAtk = o.l2; if (own.l3) { o.run = o.l3; o.chase = [o.l3, o.l3, o.l3]; } o.storm = [o.l1, o.l2, o.l3, o.l2, o.l1, o.l4]; return o;
+}
 const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
 /** moves everyone has, in the shape of his weapon */
 const shared = (k, S) => ({
@@ -55,11 +62,11 @@ const FINALE = {
   shinkai: (k, S) => ({ ki: 1, clip: 'finale', name: 'Pós-imagem', reach: 3.2, cancel: 1.22, inv: [.40, .62], hits: [{ t: .46, dmg: 34 * k, post: 6, react: 'break', heavy: 1, hs: .10, ...S.l3 }, { t: 1.02, dmg: 54 * k, post: 8, react: 'blast', heavy: 1, hs: .15, range: 9 }], ev: [
     [.10, (P, g, B, f) => { f.glint(P.tip(), P.pal.hot, 1.3); g.audio.tone(1800, 2300, .3, .10, 'sine', { wet: .8 }); }],
     [.455, (P, g, B, f) => { const d = P.toBoss(), a = P.chest(); for (let i = 0; i < 4; i++) P.fig.ghost(i % 2 ? P.pal.b : P.pal.a, .3 + i * .08); P.far = near(P, B) > 5; }],
-    [.48, (P, g, B, f) => { if (P.far) return; const d = P.toBoss(), a = P.chest(), L = near(P, B); P.pos.addScaledVector(d, L + 2.3); const r = Math.hypot(P.pos.x, P.pos.z), lim = g.arenaR - .7; if (r > lim) { P.pos.x *= lim / r; P.pos.z *= lim / r; } const b = P.pos.clone().setY(1.2); for (let i = 0; i < 4; i++) f.bolt(a, b, i ? P.pal.a : '#ffffff', i ? .05 : .13, .28 + i * .04, .5); f.scar('cut', B.pos, 2.6, P.pal, P.yaw); f.speedLines(a, d, P.pal.a, 14); g.audio.zap(1); P.trail.clear(); }],
-    [1.0, (P, g, B, f) => { const c = B.pos.clone(); for (let i = 0; i < 5; i++) f.bolt(c.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), c.clone().add(V(rand(-.6, .6), .05, rand(-.6, .6))), i % 2 ? P.pal.a : '#ffffff', .13, .32, 1.1); f.burst(B.rig.world('chest'), P.pal, 1.7); f.crack(c, 2.6, 4, P.pal.a); g.audio.thunder?.(.7); g.shake(.4); }]] }),
+    [.48, (P, g, B, f) => { if (P.far) return; const d = P.toBoss(), a = P.chest(), L = near(P, B); P.pos.addScaledVector(d, L + 2.3); const r = Math.hypot(P.pos.x, P.pos.z), lim = g.arenaR - .7; if (r > lim) { P.pos.x *= lim / r; P.pos.z *= lim / r; } const b = P.pos.clone().setY(1.2); f.bolt(a, b, '#ffffff', .13, .28, .5); f.bolt(a, b, P.pal.a, .05, .34, .5); f.scar('cut', B.pos, 2.6, P.pal, P.yaw); g.audio.zap(1); P.trail.clear(); }],
+    [1.0, (P, g, B, f) => { const c = B.pos.clone(); for (let i = 0; i < 2; i++) f.bolt(c.clone().setY(12).add(V(rand(-2, 2), 0, rand(-2, 2))), c.clone().add(V(rand(-.6, .6), .05, rand(-.6, .6))), i % 2 ? P.pal.a : '#ffffff', .13, .32, 1.1); f.burst(B.rig.world('chest'), P.pal, 1.7); f.crack(c, 2.6, 4, P.pal.a); g.audio.thunder?.(.7); g.shake(.4); }]] }),
   mikhail: (k, S) => ({ ki: 1, clip: 'finale', name: 'Vendaval ascendente', reach: 3, cancel: 1.12, hits: [{ t: .32, dmg: 18 * k, post: 3, react: 'light', ...S.l1 }, { t: .50, dmg: 18 * k, post: 3, react: 'light', ...S.l2 }, { t: .82, dmg: 52 * k, post: 9, react: 'blast', heavy: 1, hs: .14, ...S.l4 }], ev: [
     [.30, (P, g, B, f) => f.arc(P.pal, P.at(.7), P.yaw, .3, 2.6, .34)], [.48, (P, g, B, f) => f.arc(P.pal, P.at(1.2), P.yaw, -.3, 3.0, .34, -1)],
-    [.80, (P, g, B, f) => { const c = B.pos.clone(), d = P.toBoss(); f.tornado(P.pal, c, 2.6, 6, .9); for (let i = 0; i < 6; i++) f.arc(P.pal, c.clone().setY(.4 + i * .42), i * 1.2, rand(-.3, .3), 1.8 + i * .28, .42, i % 2 ? 1 : -1); f.burst(B.rig.world('chest'), P.pal, 1.6); f.dustRing(c, 3.2); f.scar('cut', c.addScaledVector(d, .6), 2.2, P.pal, P.yaw); g.audio.noise(.7, .35, 300, 2800, { Q: 1, wet: .5 }); g.shake(.35); }]] }),
+    [.80, (P, g, B, f) => { const c = B.pos.clone(), d = P.toBoss(); f.tornado(P.pal, c, 2.6, 6, .9); f.arc(P.pal, c.clone().setY(1.1), P.yaw, .9, 2.6, .34); f.burst(B.rig.world('chest'), P.pal, 1.6); f.dustRing(c, 3.2); f.scar('cut', c.addScaledVector(d, .6), 2.2, P.pal, P.yaw); g.audio.noise(.7, .35, 300, 2800, { Q: 1, wet: .5 }); g.shake(.35); }]] }),
   thomas: (k, S) => ({ ki: 1, clip: 'finale', name: 'Chão podre', reach: 3, cancel: 1.10, hits: [{ t: .60, dmg: 50 * k, post: 11, react: 'break', heavy: 1, hs: .15, ...S.l4 }, { t: .82, dmg: 40 * k, post: 6, react: 'blast', heavy: 1, hs: .08, range: 5 }], ev: [
     [.20, (P, g, B, f) => { f.ring(P.pal.a, P.pos, 3, .3, .34, { w: .12 }); f.puff(P.pos, P.pal.b, 4, .9, 1.2, 1.6); }],
     [.59, (P, g, B, f) => { const c = B.pos.clone(); f.crack(c, 4, 6, P.pal.a); f.dustRing(c, 3.6); f.chunks(c, 18, 9); g.audio.boom(1); g.shake(.5); }],
@@ -75,6 +82,13 @@ const OWN = {
     dandelion: { named: 1, name: ITEMS.dandelion.name, clip: 'dandelion', hits: [], cancel: .56, ev: [[.42, P => P.bloom()]] },
     windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', ink: 1, cena: { vai: .25, bate: .305, fim: .56, mundo: 'vento', far: 16, solta: 1 }, hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
+/** the third blow held back a beat: light, light, wait, light. The string goes on from there (next: the fourth) */
+const DELAY = {
+  thomas: (k, S) => ({ name: 'Calcanhar em redemoinho', clip: 'delay', reach: 3, cancel: .56, next: 3, hits: [{ t: .34, dmg: 44 * k, post: 16, react: 'break', heavy: 1, hs: .11, ...S.heavy }], ev: [[.33, (P, g, B, f) => f.ring(P.pal.a, P.chest(), .3, 2.2, .24, { up: true, face: P.toBoss(), w: .14 })]] }),
+  mikhail: (k, S, bare) => ({ name: 'Passo longo', clip: 'delay', reach: 5.2, cancel: .52, next: 3, hits: [{ t: .34, dmg: 40 * k, post: 9, react: 'light', heavy: 1, hs: .09, ...(bare ? S.blast : S.l1) }], ev: [[.26, (P, g, B, f) => { P.fig.ghost(P.pal.a, .35); f.speedLines(P.chest(), P.toBoss(), P.pal.a, 14); f.dustRing(P.pos, 1.4); }]] }),
+  shinkai: (k, S) => ({ name: 'Finta e saque', clip: 'delay', reach: 3.2, cancel: .5, next: 3, hits: [{ t: .16, dmg: 8 * k, post: 2, react: 'poke', ...S.l3 }, { t: .34, dmg: 40 * k, post: 12, react: 'break', heavy: 1, hs: .10, ...S.l2 }], ev: [[.24, (P, g, B, f) => { P.fig.ghost(P.pal.a, .3); f.glint(P.tip(), P.pal.hot, 1); }]] }),
+};
+const BARE_ = { karate: 1, brawl: 1, sambo: 1 };
 /** every art of hero id with style mv */
-export const artsOf = (id, mv) => ({ ...shared(K[mv], SHAPE[mv]), ...(FINALE[id] ? { finale: FINALE[id](K[mv], SHAPE[mv]) } : {}), ...OWN[id] });
+export const artsOf = (id, mv) => ({ ...shared(K[mv], shapeOf(id, mv)), ...(FINALE[id] ? { finale: FINALE[id](K[mv], shapeOf(id, mv)) } : {}), ...(DELAY[id] ? { delay: DELAY[id](K[mv], shapeOf(id, mv), BARE_[mv]) } : {}), ...OWN[id] });
 export { near, ahead };

@@ -3,9 +3,10 @@ import { MUNDO, mundoDe } from '../vfx/tinta.js'; import { V, clamp, damp, lerp,
 import { TUNE, HEROES } from './tuning.js';
 import { RULES as R } from './arts.js';
 import { Animator } from '../anim/pose.js';
-import { playerClips, stanceOf, STYLE } from '../anim/playerClips.js';
+import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { fighter, dress } from '../characters/roster.js'; import { ITEMS, fightingAs } from './gear.js'; import { SKILLS } from './skillset.js';
+const FINISHERS = new Set(['brk', 'launch', 'sweep', 'blast', 'storm', 'finale']);
 const GRADES = [[900, 'Atemporal'], [620, 'Lendário'], [400, 'Selvagem'], [240, 'Feroz'], [120, 'Limpo']], flat = v => v.setY(0).normalize();
 export class Combo {
   constructor(g) { this.g = g; this.reset(); this.best = 0; }
@@ -78,7 +79,19 @@ export class Duel {
 
   // ---- partners ----
   /** a partner's button went down: let go and he strikes and leaves, hold and the player becomes him */
-  press(i) { if (this.g.task?.call?.(i)) return; this.hold = { i, t: 0 }; }
+  press(i) { if (this.g.task?.call?.(i)) return; if (this.relay(i)) return; this.hold = { i, t: 0 }; }
+  /** a partner's button in the middle of a finisher that landed: they change places and the newcomer carries the string on.
+   *  It costs what a call costs. False: nothing of the sort now, the button does what it always did */
+  relay(i) {
+    const g = this.g, P = g.player, B = g.boss, id = this.partners[i], task = g.task;
+    if (P.st !== 'art' || !FINISHERS.has(P.artId) || !P.artHit || !id || !g.figs[id] || this.cool['a' + i] > 0 || i === 1 && task?.guest || task?.sealed || task?.sc || task?.keys || g.over || g.cine || this.u || this.c || this.r || g.last?.on || B.st === 'held' || !B.hittable || P.alt > .15) return false;
+    const chase = this.window, was = P.pos.clone(); this.p?.end(); this.p = null; P.fig.ghost(P.pal.a, .45); const wait = Object.fromEntries(this.partners.map((k, j) => [k, this.cool['a' + j] || 0])); g.swapTo(id); this.partners.forEach((k, j) => { this.cool['a' + j] = wait[k] || 0; }); this.cool['a' + i] = R.assist.cool;
+    const Q = g.player, d = Q.toBoss(); g.fx.speedLines(Q.chest(), d, Q.pal.a, 16); g.hud.call('Troca no combo', Q.pal.a, 1); g.impact(.5, Q.pal.hot);
+    if (chase) { this.window = chase; Q.startChase(); } // sent flying: the newcomer meets him on the way
+    else if (B.airborne) Q.startAir();
+    else { if (!g.arena.track) { Q.pos.copy(B.pos).addScaledVector(d, -2.6).add(V(d.z, 0, -d.x).multiplyScalar(was.x * d.z - was.z * d.x > B.pos.x * d.z - B.pos.z * d.x ? -.9 : .9)); const r = Math.hypot(Q.pos.x, Q.pos.z), lim = g.arenaR - .7; if (r > lim) Q.pos.multiplyScalar(lim / r); } const to = Q.toBoss(); Q.yaw = Math.atan2(to.x, to.z); Q.startArt('relay', { ...Q.arts.run, clip: 'run', next: 2 }); }
+    return true;
+  }
   holding(dt) { const h = this.hold; if (!h) return; if (this.g.over || this.g.cine) this.hold = null; else if (!this.g.input.held('assist' + h.i)) { this.hold = null; this.assist(h.i); } else if ((h.t += dt) >= R.swap.hold) { this.hold = null; this.swap(h.i); } }
   /** why the two cannot change places now; empty when they can */
   stuck(i) {
@@ -136,7 +149,7 @@ export class Duel {
 /** another hero drops in for one blow */
 class Partner {
   constructor(g, id, fig, done, twin, from) {
-    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(stanceOf(this.mv, id), STYLE[this.mv]); this.an.weight = true; this.an.mass = TUNE.mass[this.mv] || 1; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
+    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(stanceOf(id, this.mv), styleOf(id, this.mv)); this.an.weight = true; this.an.mass = TUNE.mass[this.mv] || 1; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
     this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, el: { value: this.el }, pos: { value: this.pos }, H: { value: H }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, kit: { value: null }, wind: { value: 0 }, alt: { get: () => this.alt } });
     if (twin === 'act') { this.act = 1; this.puff(); return; } /* a scene moves him */

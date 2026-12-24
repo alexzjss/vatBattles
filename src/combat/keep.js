@@ -5,7 +5,7 @@
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, damp, lerp, rand, smooth, yawDir, wrap, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { LIT_ADD, G, NOISE, celEnv, prep } from '../render/cel.js'; import { BONES } from '../characters/rig.js'; import { Limb, armBone } from '../characters/limb.js'; import { Ember } from '../characters/kaiser.js';
 import { Crossing, TRENT_ATTACKS, lungs } from './trent.js'; import { Actor } from './cataclysm.js'; import { charlieOf, wyrmOf } from './mount.js'; import { fightingAs } from './gear.js'; import { blind, blindStep, unblind } from '../ui/blind.js'; import { PERCH, WRECK } from '../world/keep.js';
-import { trentClips, TR } from '../anim/trentClips.js'; import { cronoClips } from '../anim/cronoClips.js'; import { BS } from '../anim/bossClips.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js';
+import { trentClips, TR } from '../anim/trentClips.js'; import { cronoClips } from '../anim/cronoClips.js'; import { BS } from '../anim/bossClips.js'; import { kaiserClips, KS } from '../anim/kaiserClips.js'; import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
 const T = () => TUNE.keep, HEX = { a: '#ff2f6a', b: '#4a0a5a', hot: '#ffd0e0', style: 3 }, GOLD = '#ffd27a', RED = '#ff2a3c', NIGHT = '#12061c';
 const inside = (g, p, m = .7) => { const r = Math.hypot(p.x, p.z), l = g.arenaR - m; if (r > l) { p.x *= l / r; p.z *= l / r; } return p; };
 
@@ -95,7 +95,7 @@ class Accord {
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
   at(a, r = 4.6) { return V(this.C.x + Math.sin(this.a0 + a) * r, 0, this.C.z + Math.cos(this.a0 + a) * r); }
   show(id, a) {
-    const { g } = this, P = g.player, p = this.at(a), yaw = Math.atan2(this.C.x - p.x, this.C.z - p.z); if (id === P.id) { P.fig.ghost(P.pal.a, .4); P.pos.copy(p); P.yaw = yaw; this.cast[id] = P; } else if (id === 'kaiser') { const k = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); this.cast[id] = k; k.ember = g.ember ||= new Ember(g); k.ember.on(k.fig); } else { const mv = fightingAs(id).moves; this.cast[id] = new Actor(g, g.figs[id], playerClips(mv, id), STANCES[mv], STYLE[mv], PAL[id]); }
+    const { g } = this, P = g.player, p = this.at(a), yaw = Math.atan2(this.C.x - p.x, this.C.z - p.z); if (id === P.id) { P.fig.ghost(P.pal.a, .4); P.pos.copy(p); P.yaw = yaw; this.cast[id] = P; } else if (id === 'kaiser') { const k = new Actor(g, g.figs.kaiser, kaiserClips, KS, { freq: 1.8, stride: .37, lean: 14 }, FIRE); this.cast[id] = k; k.ember = g.ember ||= new Ember(g); k.ember.on(k.fig); } else { const mv = fightingAs(id).moves; this.cast[id] = new Actor(g, g.figs[id], playerClips(mv, id), stanceOf(id, mv), styleOf(id, mv), PAL[id]); }
     const c = this.cast[id]; if (c !== P) { c.pos.copy(p); c.yaw = yaw; c.fig.u.uDissolve.value = 0; c.fig.u.uFace.value = 0; } c.a = a; c.an.play(c.clips.charge); g.fx.ring((c.pal || PAL[id]).a, p, .3, 3, .4, { w: .2 }); g.fx.puff(p, '#c6d2ea', 6, .9, 2, .6);
   }
   hand(id) { const c = this.cast[id]; return id === 'kaiser' ? c.rig.world('haR') : c.rig.world('chest').lerp(c.rig.world('haR'), .7); }

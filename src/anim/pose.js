@@ -128,6 +128,10 @@ export class Animator {
         to('LF', leg(this.phase, 1)); to('RF', leg(this.phase + Math.PI, -1));
         to('h', [0, S.h[1] - .09 + Math.abs(s) * .09, .05]); to('hr', [24, -s * 9, 0]); to('s', [12, s * 14, 0]); to('hd', [-18, 0, 0]);
         to('R', [-.34, 1.0 + c * .07, .02 - c * .3]); to('L', [.3, 1.06 - c * .1, .08 + c * .38]); to('w', [-.25, -.25, -1]);
+        // each hero his own run. sprint: upright, knees high, arms pumping. shinobi: folded forward, both arms streaming behind. dart: low and level, one hand forward
+        if (st.gait === 'sprint') { to('h', [0, S.h[1] - .04 + Math.abs(s) * .1, .02]); to('hr', [10, -s * 14, 0]); to('s', [6, s * 20, 0]); to('hd', [-6, 0, 0]); to('R', [-.26, 1.14 + c * .22, .08 - c * .38]); to('L', [.26, 1.14 - c * .22, .08 + c * .38]); }
+        else if (st.gait === 'shinobi') { to('h', [0, S.h[1] - .02 + Math.abs(s) * .06, .14]); to('hr', [42, -s * 7, 0]); to('s', [22, s * 8, 0]); to('hd', [-46, 0, 0]); to('R', [-.42, 1.02 + s * .02, -.46]); to('L', [.42, 1.02 - s * .02, -.46]); to('w', [-.12, -.10, -1]); }
+        else if (st.gait === 'dart') { to('h', [0, S.h[1] - .12 + Math.abs(s) * .05, .12]); to('hr', [32, -16, 0]); to('s', [16, -10 + s * 6, 0]); to('hd', [-32, 16, 0]); to('R', [-.40, .94, -.34]); to('L', [.14, 1.12, .40]); to('w', [-.20, -.14, -1]); }
         if (r > .5) P.two = 0;
       }
       { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight

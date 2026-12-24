@@ -30,6 +30,9 @@ const TURN = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 const setPal = (u, p) => { u.a.value.set(p.a); u.b.value.set(p.b); u.hot.value.set(p.hot); u.s.value = p.style; };
 const palU = () => ({ a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, hot: { value: new THREE.Color() }, s: { value: 0 }, k: { value: 1 }, seed: { value: 0 }, uTime: G.uTime });
 
+/** how much the heroes paint behind their blows. gap: seconds in which a second stroke in the same place is dropped (formas.js, arc);
+ *  lines: share of the speed lines that are drawn */
+export const TRACE = { gap: .07, lines: .35 };
 export class Trail { // weapon ribbon, Catmull-Rom subdivided so 60fps swings still read as arcs
   constructor(scene, pal, N = 30, SUB = 6) { this.N = N; this.SUB = SUB; this.h = []; const n = (N - 1) * SUB + 1; this.n = n; const g = new THREE.BufferGeometry(); this.P = new THREE.BufferAttribute(new Float32Array(n * 6), 3); const uv = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { uv.set([0, 0, 0, 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } this.U = new THREE.BufferAttribute(uv, 2); g.setAttribute('position', this.P); g.setAttribute('uv', this.U); g.setIndex(idx); this.g = g; const u = { ...palU(), soft: { value: 0 } }; setPal(u, pal); this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...paint, uniforms: u, vertexShader: VW, fragmentShader: `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,soft;uniform int s;${NOISE}${STY}void main(){if(soft>.5){float edge=smoothstep(.56,.76,v.y)*(1.-smoothstep(.80,.86,v.y)),al=edge*v.x*v.x*.42*k;if(al<.01)discard;gl_FragColor=vec4(mix(a,hot,.65)*1.15*al,al);return;}gl_FragColor=brush(v.x,v.y,uTime,s,a,b,hot,3.)*k;}` })); this.m.frustumCulled = false; this.m.renderOrder = 12; scene.add(this.m); this.life = .3; this.quiet = false; this.mats = [this.m.material]; }
   /** drawn in ink (tinta.js) while a remade special lasts; null puts the plain brush back */
@@ -79,7 +82,7 @@ class Particles {
 const RINGF = `varying vec2 v;varying vec3 w;uniform vec3 a,b,hot;uniform float k,uTime,seed;uniform int s;${NOISE}`;
 export class VFX {
   constructor(scene) {
-    this.scene = scene; this.add = new Particles(scene, 900, true); this.nrm = new Particles(scene, 500, false); this.live = []; this.pools = {}; this.lens = new Lenses();
+    this.scene = scene; this.now = 0; this.add = new Particles(scene, 900, true); this.nrm = new Particles(scene, 500, false); this.live = []; this.pools = {}; this.lens = new Lenses();
     // arc: sector in XZ plane, u along sweep, v outward
     this.arcG = (() => { const n = 40, P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const t = i / n, a = (t - .5) * 2.6; const inn = lerp(.28, .95, Math.pow(Math.abs(t - .5) * 2, 2.2)); P.push(Math.sin(a) * inn, 0, Math.cos(a) * inn, Math.sin(a), 0, Math.cos(a)); U.push(t, 0, t, 1); if (i < n) { const q = i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; })();
     this.ringG = new THREE.RingGeometry(.0001, 1, 72, 1).rotateX(-Math.PI / 2); { const p = this.ringG.attributes.position, u = this.ringG.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (Math.atan2(p.getX(i), p.getZ(i)) / TAU + 1) % 1, Math.hypot(p.getX(i), p.getZ(i))); }
@@ -88,7 +91,7 @@ export class VFX {
   }
   mesh(kind, geo, frag, blend = add) { const pool = this.pools[kind] ||= []; let m = pool.find(x => !x.visible); if (!m) { m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ ...blend, uniforms: palU(), vertexShader: VW, fragmentShader: RINGF + STY + frag })); m.frustumCulled = false; m.renderOrder = 11; this.scene.add(m); pool.push(m); } m.visible = true; m.material.uniforms.seed.value = Math.random() * 50; m.material.uniforms.k.value = 0; m.rotation.set(0, 0, 0); m.scale.setScalar(1); return m; }
   run(m, life, fn, end) { const o = { m, t: 0, life, fn, end }; this.live.push(o); fn(0, m, m.material.uniforms); return o; }
-  update(dt) { this.lens.update(dt); this.add.update(dt); this.nrm.update(dt); this.worldTick(dt); this.live = this.live.filter(o => { o.t += dt; if (o.t >= o.life || o.dead) { o.m.visible = false; o.end?.(); return false; } o.fn(o.t / o.life, o.m, o.m.material.uniforms, o.t); return true; }); }
+  update(dt) { this.now += dt; this.lens.update(dt); this.add.update(dt); this.nrm.update(dt); this.worldTick(dt); this.live = this.live.filter(o => { o.t += dt; if (o.t >= o.life || o.dead) { o.m.visible = false; o.end?.(); return false; } o.fn(o.t / o.life, o.m, o.m.material.uniforms, o.t); return true; }); }
   clear() { this.lens.clear(); for (const o of this.live) o.m.visible = false; this.live.length = 0; this.wipe(); for (const k in this.kis) { this.kis[k].on = 0; for (const m of this.kis[k].all) m.visible = false; } this.snakes?.forEach(m => { m.visible = false; }); }
   // --- composed effects ---
   /** specks of the blow's colour that hang in the air and drift up after it */
@@ -121,7 +124,7 @@ export class VFX {
   glint(p, col, s = 1) { if (!TUNE.tells && WARNS.has(col)) return mute(); const m = this.mesh('glint', this.planeG, `void main(){vec2 p=(v-.5)*2.;float q=k<.5?k*2.:2.-k*2.;float f=max(0.,1.-abs(p.x)*1.05)*smoothstep(.055*q,.0,abs(p.y)-.012*q*(1.-abs(p.x)))+max(0.,1.-abs(p.y)*1.4)*smoothstep(.05*q,.0,abs(p.x)-.012*q*(1.-abs(p.y)));float c=smoothstep(.25*q,.0,length(p));gl_FragColor=vec4((a*2.6*f+vec3(3.)*(c+f*f*.6))*q,1.);}`); m.material.uniforms.a.value.set(col); return this.run(m, .34, (t, m, u) => { u.k.value = t; if (p.x !== undefined) m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(2.4 * s * (.7 + .5 * t)); }); }
   /** closing timing ring shown on a parryable strike */
   tell(p, col, life, r = 1) { if (!TUNE.tells) return mute(); const m = this.mesh('tell', this.planeG, `void main(){float r=length((v-.5)*2.);float R=mix(.96,.22,k);float e=smoothstep(.05,.0,abs(r-R))+smoothstep(.02,.0,abs(r-.22))*.8;gl_FragColor=vec4((a*1.5+vec3(.3))*e*smoothstep(0.,.2,k),1.);}`); m.material.uniforms.a.value.set(col); m.renderOrder = 20; m.material.depthTest = false; return this.run(m, life, (t, m, u) => { u.k.value = t; m.position.copy(p); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(1.55 * r); }); }
-  speedLines(p, dir, col, n = 12) { for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
+  speedLines(p, dir, col, n = 12) { n = Math.ceil(n * TRACE.lines); for (let i = 0; i < n; i++) this.add.emit({ p: p.clone().add(V(rand(-.6, .6), rand(-.7, .8), rand(-.6, .6))), v: dir.clone().multiplyScalar(-rand(5, 14)), life: rand(.12, .28), s: .035, s1: .0, d: 3, c: col, pow: 1.6 }); }
 }
 Object.assign(VFX.prototype, Power, Formas, Real); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
 PAL.ritual = PAL.omega; // the same man

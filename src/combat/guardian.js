@@ -1,6 +1,6 @@
 // Claws of Hades, first part: the chained guardian of the Styx. Four chains hold him, each with a word. Breaking his stance lets the hero pull one; the word it carried then gets into his blows. The fourth tears his arms off.
 // GUARDIAN_ATTACKS: same format as attacks.js, with cues. GUARDIAN: what a giant does differently from Boss (bosses.js: own). Binding: the chains, as the task of the battle (see ritual.js for the names Game knows, plus exec and seals).
-import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, yawDir, wrap, smooth, turnTo, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { BI, BONES } from '../characters/rig.js'; import { STANCES } from '../anim/playerClips.js'; import { haul } from '../anim/guardianClips.js';
+import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, yawDir, wrap, smooth, turnTo, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { BI, BONES } from '../characters/rig.js'; import { stanceOf } from '../anim/playerClips.js'; import { haul } from '../anim/guardianClips.js';
 import { SEALS } from '../world/seals.js'; import { Chain } from '../world/chain.js'; import { tideMesh } from '../world/tide.js';
 const X = () => TUNE.guardian, RED = '#ff2a3c', HOME = V(0, 0, -5), ROCK = '#6d5257', BONE = [['fwR', 'haR'], ['utR', 'foR'], ['fwL', 'haL'], ['utL', 'foL']];
 const lim = (g, p, m = .7) => { const r = Math.hypot(p.x, p.z), l = g.arenaR - m; if (r > l) { p.x *= l / r; p.z *= l / r; } return p; };
@@ -116,7 +116,7 @@ export class Binding {
   /** the hero answers the prompt: instead of an execution he takes hold of the next chain */
   exec() {
     const g = this.g, B = g.boss, P = g.player, i = this.n; if (this.p || B.st !== 'broken') return true; if (i === 3 && g.last.wants(B)) { B.hp = B.floorHp; B.lasted = 1; return true; } const A = B.cuff(i), post = g.arena.posts[i].at, d = V(post.x - A.x, 0, post.z - A.z).normalize(), side = V(-d.z, 0, d.x); if (side.dot(yawDir(B.yaw)) < 0) side.negate(); g.clearHazards(); B.execReady = false; B.posture = 0; B.vel.set(0, 0, 0); P.pending = null; P.vel.set(0, 0, 0); P.inv = 99; P.combo = 0; g.duel.shut(); g.input.flush(); g.cine = true;
-    this.p = { i, t: 0, k: .12, d, side, A, from: P.pos.clone(), S: SEALS[i], out: 0, done: {} }; this.k = 0; P.st = 'haul'; P.t = 0; P.fired = 0; this.clips = haul(STANCES[P.mv], P.mv === 'spear'); P.fig.ghost(P.pal.a, .4); g.audio.dodge(1); g.fx.dustRing(P.pos, 1.8); B.pin = { n: i, p: V(), k: 0 }; g.hud.cine(true); return true;
+    this.p = { i, t: 0, k: .12, d, side, A, from: P.pos.clone(), S: SEALS[i], out: 0, done: {} }; this.k = 0; P.st = 'haul'; P.t = 0; P.fired = 0; this.clips = haul(stanceOf(P.id, P.mv), P.mv === 'spear'); P.fig.ghost(P.pal.a, .4); g.audio.dodge(1); g.fx.dustRing(P.pos, 1.8); B.pin = { n: i, p: V(), k: 0 }; g.hud.cine(true); return true;
   }
   step(dt) {
     const g = this.g, B = g.boss, P = g.player, q = this.p; if (g.over || !q) return; q.t += dt; const S = q.S, f = g.fx, T = X().pull, at = 2.5 + q.k * 1.5; P.st = 'haul'; P.inv = 9; P.vel.set(0, 0, 0); const spot_ = q.A.clone().setY(0).addScaledVector(q.d, at); lim(g, spot_, .6);
