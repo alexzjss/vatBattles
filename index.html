@@ -4755,8 +4755,8 @@ void main(){
     if(mt!=3.&&mt!=8.&&mt!=9.){ vec3 q=vR; float big=vn(q.xy*9.+q.z*7.+3.)-.5,mid=vn(q.zy*34.+q.x*23.)-.5,fine=(vn(q.xy*170.+q.z*130.)-.5)*clamp(1.6-fwidth(q.x+q.y)*200.,0.,1.);
       if(mt==1.||mt==2.){ base*=1.+big*.12+mid*.07+fine*.05; base*=mix(vec3(1.),vec3(1.05,.93,.90),smoothstep(.05,.35,vn(q.xy*21.+q.z*17.)-.45)); }
       else if(mt>16.5&&mt<20.5){ base*=1.+big*.16+mid*.10+fine*.10; base+=vec3(.028,.024,.020)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); }
-      else { base*=1.+big*.10+mid*.07+fine*.16; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
-        float dirt=smoothstep(.75,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
+      else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
+        float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
   #endif
   #ifdef REAL
     base*=mix(1.,.82,smoothstep(.55,.92,dot(base,vec3(.3,.55,.15)))); // whites and pale skin held back, so they keep their shading
@@ -4814,7 +4814,11 @@ void main(){
     if(mt!=9.){ lit=mix(lit,smoothstep(-.10,.70,nd),.6); lit*=mix(1.,own,.92); }
     vec3 key=uSunCol/max(max(uSunCol.r,uSunCol.g),max(uSunCol.b,.001)),amb=uShade/max(max(uShade.r,uShade.g),max(uShade.b,.001));
     sun=mix(vec3(1.),key,.6)*.99; shd*=mix(vec3(1.),amb,.55)*(.78+.30*clamp(Ns.y*.5+.5,0.,1.));
-    shd+=base*uFogCol*.10*max(-Ns.y*.5+.5,0.); }
+    shd+=base*uFogCol*.10*max(-Ns.y*.5+.5,0.);
+    #ifdef FACE
+      if(mt!=9.)shd=base*vec3(.80,.56,.52); // skin turns warm in shadow, never grey
+    #endif
+  }
   #endif
   vec3 col=mix(shd,base*sun,lit);
   #ifdef WILD
