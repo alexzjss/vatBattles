@@ -33,6 +33,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Nightslasher: duas fases; Ekklai é aliado na primeira e a morte dele vira a segunda. Lobo do Void e Red Fury são encontros do caminho.
 - Ekklai: franja preta, roupa civil. Dominik: detalhes roxos e faíscas. Ser de manto: capuz vermelho, sem rosto, contorno e rastro azuis, menos de dois segundos.
 - Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
+- Capítulo pronto: nada acontece com Mizu na árvore; o ser de manto aparece depois da vitória; o Lobo do Void tem a investida além das esferas; o que vem depois da luta fica em texto.
 - As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
 
 ## Finais refeitos: decisões
@@ -79,7 +80,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 | Código | id | Usa |
 |---|---|---|
-| A, B, C | `pro-shinkai`, `pro-mikhail`, `pro-thomas` | em produção |
+| A | `pro-shinkai` | `nightslasher` (o capítulo inteiro: `combat/prologoA.js`) |
+| B, C | `pro-mikhail`, `pro-thomas` | em produção |
 | 1.1 | `door` | `omega` |
 | 1.2 a 1.5 | `norte`, `sol`, `vale`, `pecado` | em produção |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |

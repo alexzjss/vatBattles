@@ -8,7 +8,7 @@ export const ATOS = [
 ];
 const hunt = (cod, id, key, nome, texto, local) => ({ id, ato: 8, cod, nome, texto, foe: 'hunts', from: { hunt: key }, art: 'campaign/hunts.webp', local });
 export const CAPITULOS = [
-  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', local: 'A-01' },
+  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', heroes: ['shinkai'], art: 'campaign/prologo.webp', local: 'A-01' },
   { id: 'pro-mikhail', ato: 0, cod: 'B', nome: 'A cidade sem cor', texto: 'O sino leva Mikhail de Saint Mundus para a floresta.', local: 'N-23' },
   { id: 'pro-thomas', ato: 0, cod: 'C', nome: 'O descendente', texto: 'Na cidade subterrânea de Battoran, o elevador despenca com o sino.', local: 'N-24' },
 
