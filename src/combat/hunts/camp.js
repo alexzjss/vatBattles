@@ -31,7 +31,7 @@ export class Camp extends Hunt {
   get closed() { return FIVE.filter(id => this.P0.done.includes(id)).length; }
   status(c) { return this.P0.spared.includes(c.id) ? 'spared' : this.P0.done.includes(c.id) ? 'done' : c.id === 'storm' && this.closed < 5 ? 'shut' : 'open'; }
   begin() {
-    const g = this.g, P = g.player; this.away(); this.roam(); P.hp = P.hpGhost = 100; P.pos.set(0, 0, 3.6 + 3.2); P.yaw = Math.PI; this.camYaw = g.camYaw = Math.PI; const q = this.cam(); g.camPos.copy(q.pos); g.camLook.copy(q.look); g.audio.music(0);
+    const g = this.g, P = g.player; this.away(); this.roam(); P.hp = P.hpGhost = P.maxHp; P.pos.set(0, 0, 3.6 + 3.2); P.yaw = Math.PI; this.camYaw = g.camYaw = Math.PI; const q = this.cam(); g.camPos.copy(q.pos); g.camLook.copy(q.look); g.audio.music(0);
     const n = this.closed, spared = this.P0.spared.length; this.lines(n === 0 && !this.leg.back ? [['', 'Five cases on the wall, and a sixth that nobody touches.'], ['', 'Where do I start?', 2.4]] : n >= 5 && !this.P0.done.includes('storm') ? [['', 'All five are closed. And now that storm over Dakota...', 3.6]] : [['', `${n} of five closed.`, 2.4]]);
   }
   run() { this.once('in', 0, () => this.begin()); if (this.card_) { const c = this.card_; if (Math.abs(this.g.player.pos.x - c.x) > 1.8 || this.g.player.pos.z > MURAL + 4) { this.card_ = null; this.picked = null; this.g.hud.clue(); } } }

@@ -162,7 +162,7 @@ export const Kit = {
     const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', transparent: true, opacity: .92, depthWrite: false }), flat = (a, b) => new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2);
     for (const [a, b] of [[S.r - .14, S.r], [S.r * .62, S.r * .62 + .05]]) G.add(new THREE.Mesh(flat(a, b), mat));
     const grain = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055), mat, 150), M = new THREE.Matrix4(); for (let i = 0; i < 150; i++) { const a = rand(6.283), r = i < 110 ? S.r + rand(-.28, .14) : rand(S.r); grain.setMatrixAt(i, M.makeTranslation(Math.sin(a) * r, .03, Math.cos(a) * r)); } G.add(grain);
-    G.position.copy(p).setY(.04); g.scene.add(G); this.salt = { p, t: S.time, arena: g.arena, m: G, mat, e: 0 };
+    G.position.copy(p).setY(.04); g.scene.add(G); this.salt = { p, t: S.time * this.H.attr.hold, arena: g.arena, m: G, mat, e: 0 };
     g.hud.call(S.name, '#ffffff', 1); f.ring('#ffffff', p, .3, S.r, .45, { w: .16 }); f.dustRing(p, S.r); f.glass(p.clone().setY(.3), this.pal, 14, 6); lights.flash(p.clone().setY(1), '#ffffff', 8, .4, 1.4); g.audio.glass(.9); g.audio.bell(); g.shake(.2);
   },
   saltStep(dt) {

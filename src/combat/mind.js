@@ -92,7 +92,7 @@ export const Mind = {
     const H = this.stall; if (!H || this.at < H.at || H.left <= 0) return 1; H.left -= dt; if (this.g.player.st === 'dodge') H.left = Math.min(H.left, .04); /* he moved first: now it comes */ return .06;
   },
   /** multiplies the weight of an attack: identity, situation, and the habits of the hero */
-  taste(id, A) { const M = this.mind; if (!M) return 1; const H = this.tally, n = H.parry + H.dodge + H.hit + 1.5; let k = 1; if (red(A)) k *= 1 + 1.3 * H.parry / n; if (A.hits.length > 2) k *= 1 + H.dodge / n - .4 * H.parry / n; if (this.posture > 60 && M.wary.includes(id)) k *= 1.9; if (this.g.player.hp < 35 && M.kill.includes(id)) k *= 1.7; return k; },
+  taste(id, A) { const M = this.mind; if (!M) return 1; const H = this.tally, n = H.parry + H.dodge + H.hit + 1.5; let k = 1; if (red(A)) k *= 1 + 1.3 * H.parry / n; if (A.hits.length > 2) k *= 1 + H.dodge / n - .4 * H.parry / n; if (this.posture > 60 && M.wary.includes(id)) k *= 1.9; if (this.g.player.hp < .35 * this.g.player.maxHp && M.kill.includes(id)) k *= 1.7; return k; },
   /** the end of an attack: his favourite way of going on */
   follow(id) { const M = this.mind, F = M?.follow[id]; if (!F || Math.random() > M.link * this.g.diff.wit) return; const c = F.filter(k => this.usable(k)); if (c.length) { this.want = pick(c); this.wait *= .35; } },
 

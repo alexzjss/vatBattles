@@ -62,7 +62,7 @@ export const Rays = {
   bite(W, a, b, d, last) {
     const g = this.g, B = g.boss, R = W.R, wide = lerp(...R.w, W.c) * .6 + .1, far = b.clone().addScaledVector(d, .8), k = 1 + R.more * W.c, E = last ? R.end : R, hit = this.struck(a, far, 0, wide), flat = d.clone().setY(0); if (flat.lengthSq() < .01) flat.copy(this.toBoss()); flat.normalize();
     if (hit) { W.n++; if (this.strike(E.dmg * k, E.post, { heavy: last, range: 99, hs: last ? .12 : .02 }) && this.st === 'beam') {
-      if (R.ice && (W.n === 2 || last)) B.chill(7); if (last) { if (B.react(R.end.react, flat, { speed: 22 }) && R.end.react === 'blast') { g.duel.open(0); g.slow(.4, .16); } g.impact(.7, this.pal.hot); this.g.fx.burst(b, this.pal, 1.3 + W.c); } else if (W.n % 3 === 1 && B.react('light', flat, { push: 3 })) B.juice = Math.max(0, B.juice - .5); /* a ray wears his patience half as much */ if (R.rod && W.n === 1) this.rod(R.rod); } }
+      if (R.ice && (W.n === 2 || last)) B.chill(7 * this.H.attr.hold); if (last) { if (B.react(R.end.react, flat, { speed: 22 }) && R.end.react === 'blast') { g.duel.open(0); g.slow(.4, .16); } g.impact(.7, this.pal.hot); this.g.fx.burst(b, this.pal, 1.3 + W.c); } else if (W.n % 3 === 1 && B.react('light', flat, { push: 3 })) B.juice = Math.max(0, B.juice - .5); /* a ray wears his patience half as much */ if (R.rod && W.n === 1) this.rod(R.rod); } }
     // the others in its path: guards of a squad, bells, mirrors
     const by = (p, r) => { const v = V(p.x - a.x, 0, p.z - a.z), L = Math.hypot(far.x - a.x, far.z - a.z), s = v.dot(flat); return s > 0 && s < L + r && v.addScaledVector(flat, -s).length() < r + wide; };
     for (const Q of g.task?.foes || []) if (Q !== B && Q.hittable && by(Q.pos, .5)) { Q.damage(E.dmg * k * this.power, E.post, { heavy: last }); if (!Q.doomed) Q.react(last ? 'break' : 'light', flat, { push: 3 }); } if (!hit) for (const o of [...g.things.list]) if (by(o.p, o.r)) o.hit(this, E.dmg * k, last);
@@ -72,6 +72,6 @@ export const Rays = {
   /** the road of ice breaks all at once, under him if he stands on it */
   shatterIce(W) {
     if (!W.R.ice || !W.ice.length) return; const pal = this.pal; this.after(.4, () => { const g = this.g, f = g.fx, B = g.boss, S = W.R.shatter; W.ice.forEach((q, i) => { if (i % 2 && W.ice.length > 8) return; f.glass(q.clone().setY(.5), pal, 12, 9); f.ring(pal.a, q, .2, 1.9, .3, { w: .2 }); }); g.audio.glass(1.3); g.audio.boom(.7); g.shake(.4);
-    if (B.hittable && !B.airborne && W.ice.some(q => Math.hypot(q.x - B.pos.x, q.z - B.pos.z) < 1.7 + B.girth)) { this.strike(S.dmg, S.post, { heavy: 1, range: 99, hs: .1 }); if (B.react('blast', this.toBoss())) g.duel.open(0); B.chill(7); } });
+    if (B.hittable && !B.airborne && W.ice.some(q => Math.hypot(q.x - B.pos.x, q.z - B.pos.z) < 1.7 + B.girth)) { this.strike(S.dmg, S.post, { heavy: 1, range: 99, hs: .1 }); if (B.react('blast', this.toBoss())) g.duel.open(0); B.chill(7 * this.H.attr.hold); } });
   },
 };
