@@ -9,7 +9,7 @@ export const SICK = { hero: 1, a: '#ff5a4a', b: '#7a0f38', hot: '#ffe3d2', style
 /** what an awakening turns the hero into. slots: skills that take the place of the first ones equipped while it lasts */
 export const FORMS = {
   dourada: { name: 'Forma Dourada', slots: ['caca', 'azrael'], note: 'Golpes leves acertam duas vezes, uma corrente queima quem chegar perto', pal: { hero: 1, a: '#ffd03c', b: '#ff8a10', hot: '#fff7d2', style: 0 }, twice: 1, current: { r: 3, dmg: 5, every: .5 } },
-  prateada: { name: 'Forma Prateada', slots: ['alice', 'tornado'], note: 'Esquivas mais longas e baratas, passos rápidos; quem erra perde a vez', pal: { hero: 1, a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
+  prateada: { name: 'Forma Prateada', slots: ['alice', 'tornado'], note: 'Esquivas mais longas e baratas, passos rápidos; quem erra perde a vez', pal: { hero: 1, a: '#dfe6ff', b: '#8f7bff', hot: '#ffffff', style: 2 }, eyes: 1, reflex: 1.6, tire: .5, run: 1.2, late: .9 },
 };
 export const ILL = { max: 5, drain: .18, heal: 8, floor: 5 }; // Doença: health per second and stage, seconds until a stage passes, never below this health
 const hand = P => P.rig.world('haL', V()), side = d => V(d.z, 0, -d.x);

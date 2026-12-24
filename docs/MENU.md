@@ -10,6 +10,20 @@ Título, menu principal, capítulo (só na História), personagens, equipamentos
 
 As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, o que é pintado atrás deles (`under`: o quadro de almas da fogueira, as ligações da árvore, o mapa) e o texto do item em foco. Só a árvore e os heróis dela usam `--x` e `--y` no `style` do item para a posição. Todas as páginas são uma coluna de texto à esquerda, no jeito dos soulslikes, com um painel ao lado para o item em foco; na fogueira (`rest`) e na espera (`time`) não há painel, e o cenário fica à vista. Linhas usam a classe `row`; as abas (heróis, comprar e vender), `tab`. A navegação segue a direção na tela. Q ou RB troca de herói. O frasco e as almas da HUD ficam junto do mostrador do herói (`#vial` e `#souls`).
 
+## Título e menu principal
+
+A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark`): título, menu e tela de carregamento. No título ela é deslocada 2,4% para a esquerda, para o peso dela (e não o recorte) cair no centro.
+
+`src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, do menu principal, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; no menu, no terço direito. O menu é o mostrador de um relógio (`dialled` em `front.js`, estilo em `menus.css`), e o ponteiro aponta a opção em foco. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
+
+## Seleção de personagens
+
+Nomes numa coluna à esquerda, a ficha embaixo, a dificuldade no canto. Só quem está sendo escolhido aparece, grande, no terço direito, na arena do adversário (`stage()` e a câmera `select` em `game.js`). Com muitos para escolher, a coluna vira uma grade de rostos. Ao trocar, uma contraluz curta (`revealed()` em `game.js`) e cada herói faz um gesto com a arma (clip `pick`, em `playerClips.js`).
+
+## Posição parada
+
+Quem usa o `Animator` (`src/anim/pose.js`) e fica `EASE_AFTER` segundos parado, fora de qualquer ação, se endireita e solta os braços esticados (`atEase`, chave `hang` da pose, resolvida em `rig.js`). Andar ou agir volta à guarda. Poses sentadas, ajoelhadas ou muito baixas não mudam.
+
 ## Modos
 
 `MODES`, em `front.js`. O menu principal (História, Duelo, Treino, Equipamento, Controles, Opções e, com a história vista até o fim, O fim) só abre `campaign` (pelos capítulos), `duel` e `training`, e o mundo aberto pelo botão Explorar do seletor; as demais entradas são usadas pelas ferramentas de `tools/`. `team` é o máximo de heróis (sem ele, um só). `foes` é o máximo de chefes, ou `'all'` para o elenco inteiro em ordem. `fixed` é a campanha: o chefe vem do capítulo. As opções do menu principal estão em `MENU`. Uma lista de ids em `foes` é uma batalha fixa: ninguém escolhe o chefe, como em `ritual`.

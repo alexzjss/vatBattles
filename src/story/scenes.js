@@ -182,7 +182,9 @@ export const CENAS = {
       n('Há uma linha de sal no chão. Azazel está aqui, e não veio sozinho.'),
     ],
     depois: [
-      n('Daquela noite sobra a Chave de Salomão.'),
+      n('A máquina cai, e então a Akademia explode.'),
+      n('Nos escombros, o trio encontra um livro de couro escuro: a Chave de Salomão.'),
+      n('É um guia de criaturas, passado de líder a líder da Antiga Ordem.'),
       f('mikhail', 'Ele veio por nós. A escola só estava no caminho.'),
       n('Entre os reparos, o governo de Sirius decreta a Lei Marcial.'),
       n('E um aviso chega: haverá um atentado em Appel-Kai.'),
@@ -190,13 +192,16 @@ export const CENAS = {
   },
   appelkai: {
     antes: [
-      n('A Akademia está em obras e o mundo está sob a Lei Marcial de Sirius.'),
-      n('Em Appel-Kai, a cidade se enfeita para um desfile. Há um plano para matar quem desfila.'),
-      n('O atirador não age por vontade própria: tem os olhos negros de quem é controlado.'),
+      n('A Akademia está em obras, e o governo de Sirius decretou a Lei Marcial.'),
+      n('Em Appel-Kai, a cidade se enfeita para um desfile. O aviso diz que vão atentar contra o Duque.'),
+      f('duque', 'Tenho que passar na frente de toda essa gente?'),
+      n('Quem vai atirar não age por vontade própria: tem os olhos negros de quem é controlado.'),
       f('shinkai', 'Olho nos telhados. Um tiro basta.'),
     ],
     depois: [
-      n('Alguém moveu aquela mão, e não foi o dono dela.'),
+      n('No dia seguinte, os jornais de Appel-Kai só falam de uma coisa.'),
+      { quem: 'Jornal de Appel-Kai', texto: 'DUQUE ESCAPA DE ATENTADO E DESAPARECE. O menino sobreviveu ao tiro no desfile. Depois da luta na torre, ninguém mais o viu.' },
+      f('mikhail', 'A gente segurou aquele tiro. Então para onde ele foi?'),
       n('Dante e o padre Matias recrutam o trio para caçar na América.'),
       n('O lobo Fubuki fica para trás. O navio de Jack Ward segue para Nova York.'),
     ],
@@ -256,13 +261,14 @@ export const CENAS = {
   snow: {
     antes: [
       n('De Wisconsin a Minnesota, há geada fora de época e torres congeladas.'),
-      n('Numa cabana abandonada, um totem de ossos. Cavaleiros do Shogun rondam a região.'),
+      n('Numa cabana velha mora um lenhador. Na porta há um totem de ossos, e cavaleiros do Shogun rondam a região.'),
       n('O que caça aqui é um Wendigo Primordial, mais velho e mais duro que o de Nova York.'),
       f('thomas', 'O selo do frio antes. Depois, o peito.'),
     ],
     depois: [
       n('Caçado: o clima volta ao normal.'),
-      f('shinkai', 'Se eu nunca mais vir neve em pleno verão, já está ótimo.'),
+      n('O velho da cabana não foi salvo a tempo.'),
+      f('mikhail', 'O inverno acabou tarde demais para ele.'),
       n('Próxima parada: Dakota do Norte.'),
     ],
   },
@@ -309,11 +315,12 @@ export const CENAS = {
     antes: [
       n('Depois da cela, a trilha entra numa floresta tomada por tentáculos de sangue.'),
       n('No meio dela está Gadreel, o garoto loiro, anjo caído, que já foi companheiro de luta.'),
-      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento.'),
+      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento de meteoro vermelho que levou da funerária.'),
       f('shinkai', 'Gadreel. Larga isso e vem com a gente.'),
     ],
     depois: [
-      n('A luta na floresta acaba, mas deixa um gosto amargo.'),
+      n('Gadreel some entre as árvores e leva o fragmento de meteoro vermelho.'),
+      n('A pedra repeliu a mão de Shinkai e ressoou com o sabre dele, que brilhou em azul.'),
       f('mikhail', 'Ele era um dos nossos.'),
       n('Num coliseu antigo, Touha e o velho Yamaji esperam para treinar a dupla.'),
     ],
@@ -321,7 +328,7 @@ export const CENAS = {
   coliseum: {
     antes: [
       n('Touha e o velho Yamaji treinaram a dupla no Coliseu Velho: ímãs opostos, mas alinhados.'),
-      n('Então um ladrão levou da funerária um fragmento, prêmio do último torneio que Azrael venceu.'),
+      n('O fragmento que Gadreel levou da funerária é o prêmio do último torneio que Azrael venceu.'),
       f('Velho Yamaji', 'Cinco dias para recuperar. Ou Azrael mata vocês.'),
       n('O caminho é o torneio: cinco arenas, uma juíza e Maximillian Snape abrindo os combates.'),
       f('mikhail', 'Um de cada vez, então.'),

@@ -1,4 +1,4 @@
-// The roof of the town hall of Velmara, under its clock: a round leaded terrace with the city all round it, far below. Phase 0 is the end of the afternoon; in the second phase the sky closes.
+// The roof of the town hall of Appel-Kai, under its clock: a round leaded terrace with the city all round it, far below. Phase 0 is the end of the afternoon; in the second phase the sky closes.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Arena, box } from './arena.js'; import { celEnv, G } from '../render/cel.js'; import { V, rng, TAU } from '../core/math.js'; import { bit, cyl, turn } from './kit.js'; import { Kai } from './kai.js';
 const STONE = '#c9bda6', PALE = '#e6dcc4', DARK = '#8d8070', IRON = '#2c3038', TEAL = '#1f7a80', IVORY = '#efe6cf', GOLD = '#d3a84c', GLASS = '#33465e', R0 = 11.5;
