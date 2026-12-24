@@ -1,6 +1,7 @@
 // The cast is data: fighters/roster.json lists ids, fighters/<id>/ holds fighter.json, model.glb, folds.webp, splash.webp (the cut-out art) and face.webp (its close-up).
 import { HEROES, MOVES, attrOf } from '../combat/tuning.js'; import { BOSSES } from '../combat/bosses.js'; import { PAL } from '../vfx/vfx.js'; import { loadFighter, Fighter } from './fighter.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { shade } from '../combat/haunt.js';
-const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
+/** the cast's sheets travel inside the page: seventy small downloads before the title screen were seventy waits */
+const SHEETS = import.meta.glob('../../fighters/{roster.json,*/fighter.json}', { eager: true, import: 'default' }), json = u => { const o = SHEETS['../../' + u]; if (!o) throw new Error(`${u}: missing`); return structuredClone(o); };
 /** fixed battles borrow the model and art of a fighter */
 export const body = id => BOSSES[id]?.fig || id;
 /** art: a folder with pictures of its own, for a battle that must not show whose model it borrows */
@@ -13,8 +14,8 @@ export const FOCUS = {};
 /** put a splash art in an <img>, telling the stylesheet where its eyes are */
 export const splash = (img, id) => { const [x, y] = FOCUS[body(id)] || [.5, .3]; img.src = art(id); img.style.setProperty('--fx', x * 100 + '%'); img.style.setProperty('--fy', y * 100 + '%'); };
 export async function loadRoster() {
-  const R = await json('fighters/roster.json'); const all = await Promise.all(R.heroes.map(id => json(`fighters/${id}/fighter.json`)));
-  (await Promise.all(R.bosses.map(id => json(`fighters/${id}/fighter.json`)))).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; FOCUS[R.bosses[i]] = o.focus; }); for (const k in BOSSES) if (BOSSES[k].focus) FOCUS[k] = BOSSES[k].focus; for (const k in BOSSES) if (BOSSES[BOSSES[k].fig] && !BOSSES[k].name) BOSSES[k].name ||= BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune, tune, points: o.attr, attr: attrOf(o.attr) }; PAL[id] = palette; FOCUS[id] = o.focus; }); return R;
+  const R = json('fighters/roster.json'); const all = R.heroes.map(id => json(`fighters/${id}/fighter.json`));
+  R.bosses.map(id => json(`fighters/${id}/fighter.json`)).forEach((o, i) => { BOSSES[R.bosses[i]].name = o.name; FOCUS[R.bosses[i]] = o.focus; }); for (const k in BOSSES) if (BOSSES[k].focus) FOCUS[k] = BOSSES[k].focus; for (const k in BOSSES) if (BOSSES[BOSSES[k].fig] && !BOSSES[k].name) BOSSES[k].name ||= BOSSES[BOSSES[k].fig].name; R.heroes.forEach((id, i) => { const { palette, tune, ...o } = all[i]; if (!MOVES[o.moves]) throw new Error(`${id}: unknown moves "${o.moves}"`); HEROES[id] = { ...MOVES[o.moves], ...o, ...tune, tune, points: o.attr, attr: attrOf(o.attr) }; PAL[id] = palette; FOCUS[id] = o.focus; }); return R;
 }
 const live = new Map();
 /** One instance per fighter, built the first time someone picks it, always wearing its current set. */

@@ -30,7 +30,7 @@ export function dome() {
     float e=.60-uCover*.34, a=smoothstep(e,e+.03,m), b=smoothstep(e+.10,e+.125,m), g=smoothstep(e+.19,e+.215,m); vec3 cl=mix(c_cb,mix(c_cb,c_ca,.62),b); cl=mix(cl,c_ca,g); cl=mix(cl,cl*.55+c_hor*.55,exp(-max(y,0.)*7.)*.8); float hz=smoothstep(-.02,.10,y); vec3 col=mix(sky,cl,a*hz); col+=smoothstep(.022,0.,abs(m-e-.012))*hz*c_cb*.30;
     vec3 gd=normalize(uGold.xyz); float gl=max(dot(n,gd),0.); float sh=vn(vec2(atan(n.x-gd.x,n.y-gd.y)*7.,uTime*.05)); col+=vec3(1.0,.70,.30)*uGold.w*.8*(pow(gl,26.)*(.55+.5*a)+pow(gl,5.)*.20*(.6+.7*b)+pow(gl,9.)*.14*step(.55,sh)); // the clouds over the tree catch its light
     if(uOdd>.5){ float an=atan(n.x,n.z)*1.6+y*3.-uTime*.02,v=fbm(vec2(an*1.7,y*5.+uTime*.03)); col+=mix(vec3(.40,.07,.70),vec3(.10,.04,.4),v)*smoothstep(.56,.60,v)*.45; vec3 e2=normalize(vec3(.1,.5,-1.)); float r=acos(clamp(dot(n,e2),-1.,1.)); col+=exp(-max(r-.19,0.)*7.)*vec3(.24,.05,.46); col=mix(col,vec3(.004,0.,.012),smoothstep(.192,.186,r)); col+=smoothstep(.013,0.,abs(r-.192))*vec3(2.0,.8,3.2); }
-    col+=uFlashS*vec3(.55,.6,.85)*(.25+a); gl_FragColor=vec4(col,1.); }` })); m.frustumCulled = false; m.renderOrder = -10; return m;
+    col+=uFlashS*vec3(.55,.6,.85)*(.25+a); gl_FragColor=vec4(col,1.); }` })); m.frustumCulled = false; m.renderOrder = 100; /* after everything solid: only the sky that is seen is worked out */ return m;
 }
 /** ridges behind the edge of the world, in two flat tones of the fog */
 export function ridges() {

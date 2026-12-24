@@ -41,7 +41,11 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Impacto.** `post.fx` controla borrão radial, linhas de velocidade, aberração cromática e o quadro de impacto em alto contraste. O quadro de impacto respeita a opção "Impact flashes".
 
-**Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro).
+**Sombras.** Dois mapas: arena (só redesenhado quando muda) e personagens (todo quadro). A própria placa compara a profundidade (`sampler2DShadow`), quatro leituras filtradas por mapa.
+
+**Terreno do mundo aberto.** Os mapas de sombra só alcançam perto do herói. A sombra dos morros e quanto céu cada ponto vê são calculados uma vez das alturas (`hillLight()` em `world/wild/flora.js`) e vão no atributo `aLay` do chão e na cor do capim.
+
+**Último passe.** A cena é desenhada na resolução que a máquina aguenta; o canvas tem os pixels da tela. O último passe de `post.js` alisa os degraus (FXAA), estica e devolve um pouco da nitidez.
 
 ## Energia e explosões
 

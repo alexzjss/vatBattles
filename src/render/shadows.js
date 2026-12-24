@@ -8,7 +8,7 @@ export class Shadows {
   }
   make(size, half, far, uT, uM) {
     const rt = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
-    rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter; uT.value = rt.depthTexture;
+    rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.LinearFilter; rt.depthTexture.compareFunction = THREE.LessEqualCompare; /* the card compares and blends four texels for each look */ uT.value = rt.depthTexture;
     return { rt, cam: new THREE.OrthographicCamera(-half, half, half, -half, 1, far), half, far, size, uM };
   }
   draw(o, scene, layer, target) {
