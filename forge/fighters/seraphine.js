@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, trousers, near, rolled, bladeGeo, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { shell, strandlock, drape, lay } from '../kit/hair.js';
-import { WOMAN, tail } from '../kit/ato1.js';
+import { WOMAN, tail } from '../kit/norte.js';
 // Seraphine, Yaksha of Ice: pale blue hair to the shoulders held by a dark band, a fitted midnight-blue coat with silver edges over a white high collar, one layered shoulder guard, a short cape off the other,
 // dark trousers, silver greaves, and a blue greatsword taller than her hips. Cold, upright, no ornament she does not need.
 WEAPONS.azure = () => { const plate = (pts, d = .022) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: d, bevelEnabled: true, bevelThickness: .006, bevelSize: .010, bevelOffset: -.010, bevelSegments: 1 }).translate(0, 0, -d / 2); g.deleteAttribute('uv'); return g.rotateY(-Math.PI / 2); };

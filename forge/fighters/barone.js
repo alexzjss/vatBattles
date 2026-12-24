@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, rolled, trousers, near } from '../kit/tailor.js';
 import { shell, strandlock } from '../kit/hair.js';
-import { stubble, wraps } from '../kit/ato1.js';
+import { stubble, wraps } from '../kit/norte.js';
 // Barone: the boxing coach behind the bar. Thick set and grey at the temples, a soft dark felt hat, black from neck to shoe, a chain with a cross, wraps on his hands that he never takes off.
 export default () => {
   const A = avatar({ ...ADULT, build: 1.55, headK: .95, wide: .066, neckK: 1.44, armL: 1.08, hand: 1.24, jaw: [.002, 1.16], browS: .02, browH: 2.4, browY: -.010, slant: .10, eye: [1.00, .82], nose: [.006, .010], arm: prof([0, 1.60], [.24, 1.62], [.45, 1.34], [.57, 1.52], [.72, 1.34], [.88, 1.12], [1, 1.14]), leg: prof([0, 1.30], [.3, 1.27], [.5, 1.05], [.68, 1.22], [1, 1.02]), X: prof([1.0, 1.16], [1.15, 1.22], [1.32, 1.42], [1.5, 1.24]), Z: prof([1.0, 1.22], [1.15, 1.18], [1.32, 1.30], [1.5, 1.14]) }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });

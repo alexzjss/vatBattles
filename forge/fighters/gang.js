@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, trousers, near, pieceGeo, WEAPONS } from '../kit/tailor.js';
 import { shell, lay, flames } from '../kit/hair.js';
-import { wraps } from '../kit/ato1.js';
+import { wraps } from '../kit/norte.js';
 // The four street gangs of the northern city: one mould, one colour each. A padded sleeveless vest over a grey tank, the gang's kerchief over nose and mouth and another round the arm, patched work trousers,
 // heavy boots; two gangs swing a length of pipe and two a bat. Not a figure apiece: only hair and weapon change. Crowd figures (lod), so nothing on them is simulated at run time.
 WEAPONS.pipe = () => ({ y0: .18, y1: .82, geo: pieceGeo([[new THREE.CylinderGeometry(.020, .020, .92, 10), '#8d909a', 4, T(0, .29, 0)], [new THREE.CylinderGeometry(.0225, .0225, .20, 10), '#2a2622', 0, T(0, -.045, 0)], [new THREE.CylinderGeometry(.027, .027, .060, 10), '#5a5c66', 4, T(0, .76, 0)], [new THREE.TorusGeometry(.040, .021, 8, 10, Math.PI / 2), '#8d909a', 4, T(0, .79, .040, 0, Math.PI / 2, 0)], [new THREE.CylinderGeometry(.027, .027, .050, 10), '#6a4a3a', 4, T(0, .830, .062, Math.PI / 2)], [new THREE.CylinderGeometry(.0235, .0235, .030, 10), '#7a5038', 5, T(0, .44, 0)]]) });

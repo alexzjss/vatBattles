@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, trousers, near, rolled, WEAPONS } from '../kit/tailor.js';
 import { shell, strandlock, lay } from '../kit/hair.js';
-import { tail, rapierGeo } from '../kit/ato1.js';
+import { tail, rapierGeo } from '../kit/norte.js';
 // The master on the top floor: "the Alpha and the Omega, last Master of the Moon". Tall and lean, white hair combed back and tied low, a single lock loose over one eye, a long blue coat with silver moons,
 // a dark buttoned waistcoat and a white cravat, black riding boots, a rapier. An old school teacher's calm, not a warrior's pose.
 WEAPONS.moonrapier = rapierGeo;

@@ -1,6 +1,6 @@
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, boots, hairFit, skull, trousers, near, legA } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js'; import { shell } from '../kit/hair.js';
-import { stubble, wraps } from '../kit/ato1.js';
+import { stubble, wraps } from '../kit/norte.js';
 // Dankiban: a boxer of the academy, long dead, come back an Oni. A heavy bare torso gone the colour of ash, dark veins, a shaved head, eyes like coals. Torn bandages, ragged trunks over the knee,
 // ring boots, and four iron plates bolted into his back: the chains that leave them are src/characters/tentacles.js.
 export default () => {

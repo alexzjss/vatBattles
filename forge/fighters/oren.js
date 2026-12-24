@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, skull, armF, skinPart, rolled, trousers, near } from '../kit/tailor.js';
 import { lay, strandlock, shell } from '../kit/hair.js';
-import { stubble } from '../kit/ato1.js';
+import { stubble } from '../kit/norte.js';
 // Oren Winchester: a tall man who keeps a bar. Chin-length brown hair pushed back, a week of beard, a charcoal plaid shirt worn open with the sleeves shoved up, a dark tee, worn jeans, work boots, a watch.
 export default () => {
   const A = avatar({ ...ADULT, build: .95, headK: .92, wide: .048, neckK: 1.14, jaw: [.012, 1.02], browS: .10, browH: 1.5, eye: [1.06, 1.02], arm: prof([0, 1.30], [.24, 1.32], [.45, 1.14], [.57, 1.26], [.72, 1.16], [.88, 1.0], [1, 1.02]) }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });

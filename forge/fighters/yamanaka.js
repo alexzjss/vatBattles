@@ -1,7 +1,7 @@
 import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, min, max, abs, waist, collar, boots, hairFit, skull, armF, skinPart, trousers, near, cap } from '../kit/tailor.js';
 import { shell, strandlock, drape, lay } from '../kit/hair.js';
-import { WOMAN, tail, skirt, wideSleeve } from '../kit/ato1.js';
+import { WOMAN, tail, skirt, wideSleeve } from '../kit/norte.js';
 // Rainha Yamanaka: the queen of the Temple of Air, no mask. Very long straight violet hair cut level over the brow, a high black collar, an ivory court coat crossed left over right with wide violet-lined
 // sleeves, a deep black sash knotted behind with a gold cord, a long divided skirt the colour of dusk, and a katana she holds point down.
 export default () => {
