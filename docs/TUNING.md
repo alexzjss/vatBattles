@@ -165,7 +165,6 @@ Em `TUNE.guardian`. Fases, `rate` e `gap` têm quatro valores, um por corrente.
 | `hp`, `steps` | 7600; 0,75, 0,5, 0,25 | Vida, e as marcas em que ele cai de joelhos e uma corrente precisa ser puxada |
 | `brokenFor` | 7 s | Tempo para segurar a corrente depois que a postura quebra |
 | `pull.tap`, `slip`, `time` | 0,105, 0,16/s, 5 s | Quanto cada aperto puxa, quanto se perde por segundo e o prazo |
-| `rest` | 14 | Vida que o herói recupera por corrente |
 | `leash` | 3,6 m | Até onde as correntes deixam ele andar |
 | `slam`, `crack`, `fissure` | dano 21, 19, 17 | Pancada, corrente de cima para baixo e rachadura no chão |
 | `bolt` | raio 1,65, atraso 0,85 s, dano 13 | Raios |

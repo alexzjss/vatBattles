@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { Signature } from './signature.js';
-import { BINDS } from '../core/binds.js';
 import { V, clamp, lerp, damp, turnTo, yawDir, wrap, rand, DEG } from '../core/math.js';
 import { TUNE, HEROES, FAR } from './tuning.js';
 import { Animator, plant } from '../anim/pose.js';
@@ -81,7 +80,7 @@ export class Player {
   }
   perfectDodge() { this.openedAt = this.time; this.g.slow(TUNE.dodge.perfectSlow, TUNE.dodge.perfectSlowFor); this.g.audio.dodge(1); this.fig.ghost('#ffffff', .5); this.g.post.fx.chroma = .5; this.g.hud.call('Desvio', '#ffffff', 1); this.flicker(); }
   perfect(h) {
-    const T = TUNE, g = this.g, f = g.fx; this.absorb(); this.openedAt = this.time; this.stats.perfect++; this.parryOk = true; this.set('parry', 'parryHit'); this.t = .1; this.gain(T.parry.aura); this.stamina = Math.min(RULES.stamina.max, this.stamina + RULES.stamina.perfect); this.hp = Math.min(this.maxHp, this.hp + T.parry.heal); const fin = h.fin; const s = h.src || g.boss.pos; const p = this.rig.weapon.p.clone().applyMatrix4(this.rig.root).lerp(this.chest().lerp(V(s.x, 1.6, s.z), .4), .6); const dir = V(s.x - this.pos.x, 0, s.z - this.pos.z).normalize(); this.vel.copy(dir).multiplyScalar(fin ? -4.5 : -2.2); this.yaw = Math.atan2(dir.x, dir.z);
+    const T = TUNE, g = this.g, f = g.fx; this.absorb(); this.openedAt = this.time; this.stats.perfect++; this.parryOk = true; this.set('parry', 'parryHit'); this.t = .1; this.gain(T.parry.aura); this.stamina = Math.min(RULES.stamina.max, this.stamina + RULES.stamina.perfect); const fin = h.fin; const s = h.src || g.boss.pos; const p = this.rig.weapon.p.clone().applyMatrix4(this.rig.root).lerp(this.chest().lerp(V(s.x, 1.6, s.z), .4), .6); const dir = V(s.x - this.pos.x, 0, s.z - this.pos.z).normalize(); this.vel.copy(dir).multiplyScalar(fin ? -4.5 : -2.2); this.yaw = Math.atan2(dir.x, dir.z);
     f.hitMark(this.pal, p, fin ? 2 : 1, dir, 'Steel'); f.star(p, this.pal.a, fin ? 3.4 : 2.2, fin ? .2 : .13, 3); f.sparks(p, '#ffd9a0', fin ? 34 : 18, fin ? 15 : 11, { life: .5, s: .05 }); f.sparks(p, this.pal.a, fin ? 24 : 12, 10); f.ring(this.pal.a, p, .2, fin ? 3.4 : 2.0, .3, { up: true, face: dir, w: .16, pow: 2.6 }); if (fin) { f.ring('#ffffff', this.pos, .5, 5, .4, { w: .1 }); f.puff(this.pos, '#c9bdb4', 8, 1, 3.4, .2); } lights.flash(p, this.pal.a, 13, .35, 1.7); this.fig.flash(this.pal.hot, .22, 14);
     if (this.el === 'Lightning') for (let i = 0; i < (fin ? 6 : 3); i++) f.bolt(p, p.clone().add(V(rand(-2, 2), rand(-1, 1.6), rand(-2, 2))), this.pal.a, .05, .22, .4); if (this.el === 'Corrosion') f.puff(p, '#62c936', 7, 1.0, 3); if (this.el === 'Wind') for (let i = 0; i < 3; i++) f.arc(this.pal, this.pos.clone().setY(.7 + i * .4), this.yaw + i * 2, rand(-.3, .3), 1.6 + i * .3, .35);
     g.audio.parry(fin); g.hitstop(fin ? T.hitstop.perfectFinisher : T.hitstop.perfect); g.shake(T.shake.perfect * (fin ? 1.5 : 1), dir); g.input.rumble(fin ? 1 : .5, 1, fin ? 220 : 110); g.impact(fin ? 1 : .0, this.pal.hot, p); g.fov(fin ? -7 : -3); h.onParry?.(this); if (h.boss) { (h.by || g.boss).parried(h, this); (h.by || g.boss).an?.bite(TUNE.bite.block); } if (fin) this.riposteT = T.parry.riposteWindow; g.hud.call(fin ? 'Aparada perfeita' : 'Aparada', this.pal.a, !fin); this.flicker(); if (this.on('clareza')) this.foresee = 1;
@@ -95,7 +94,7 @@ export class Player {
   }
 
   /** how much faster than a walk: held shift (or the dodge held on, on a pad or a touch screen). In a fight it costs breath */
-  sprint(dt) { const I = this.g.input, on = BINDS.roam && this.wish.lengthSq() > .3 && (I.held('sprint') || I.device !== 'kb' && I.held('dodge')), fight = this.g.task?.battle || this.g.task?.fighting; if (!on || fight && this.stamina <= 1) return this.running = 1; if (fight) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.rest = Math.max(this.rest || 0, .4); } return this.running = 1.65; }
+  sprint(dt) { const I = this.g.input, on = this.wish.lengthSq() > .3 && (I.held('sprint') || I.device !== 'kb' && I.held('dodge')), T_ = this.g.task, fight = T_ ? T_.battle ?? T_.fighting ?? !T_.hush : true; /* running costs breath in a fight, never on a walk */ if (!on || fight && this.stamina <= 1) return this.running = 1; if (fight) { this.stamina = Math.max(0, this.stamina - 12 * dt); this.rest = Math.max(this.rest || 0, .4); } return this.running = 1.65; }
   step(dt) { // fixed 120 Hz
     this.time += dt; this.t += dt; this.artTimers(dt); this.inv = Math.max(0, this.inv - dt); this.comboT -= dt; this.riposteT = Math.max(0, this.riposteT - dt); const g = this.g, I = g.input, B = g.boss, T = TUNE;
     const cy = g.camYaw, f = yawDir(cy), r = V(-f.z, 0, f.x); this.wish = f.multiplyScalar(I.move.y).addScaledVector(r, I.move.x); if (g.cine) this.wish.set(0, 0, 0); if (this.pending && (this.pending.left -= dt) <= 0) { const h = this.pending; this.pending = null; this.takeHit(h); }

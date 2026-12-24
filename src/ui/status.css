@@ -100,7 +100,7 @@ body:not(.touch) #talk{bottom:24vh}
 
 /* the open world only (ui/wild.js): the flask stands left of the ribbons, the souls are written under them */
 #me .bars{position:relative}
-#vial,#souls{display:none}body.wild #vial{display:block}body.wild #souls{display:flex}
+#vial,#souls{display:none}body.wild #vial,body.trio #vial{display:block}body.wild #souls{display:flex}
 #vial{position:absolute;right:calc(100% + 12px);bottom:-8px;width:40px;text-align:center}
 #vial svg{display:block;width:100%;overflow:visible;fill:none}
 #vial .glass{fill:rgba(14,10,18,.88);stroke:var(--br);stroke-width:2.4}#vial .body{fill:#b9771f}#vial .top{stroke:#ffd58a;stroke-width:1.5}#vial .liq{transition:transform .5s ease-out}
@@ -112,5 +112,6 @@ body:not(.touch) #talk{bottom:24vh}
 #souls i{font:600 17px/1 'Barlow Condensed',sans-serif;font-style:normal;color:#ffd27a}#souls span{font:600 14px/1 'Barlow Condensed',sans-serif;color:#cbbd9c}
 @media(max-width:700px),(max-height:500px){#vial{width:28px;right:calc(100% + 8px);bottom:-4px}#vial b{font-size:22px}#souls{font-size:18px}#souls span{font-size:12px}#ui #vial kbd.g{--gh:16px}}
 body.touch #vial{right:auto;left:calc(100% + 10px);top:0;bottom:auto;width:24px}body.touch #vial b{font-size:19px}body.touch #vial kbd{display:none}
+@media(max-height:500px){body.touch.trio #vial{left:calc(100% + 1px);width:17px}body.touch.trio #vial b{font-size:16px}}
 body.touch #souls{left:6px;right:auto;bottom:auto;top:calc(100% + 3px);width:110px;justify-content:flex-start}
 
