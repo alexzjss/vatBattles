@@ -1,3 +1,4 @@
+import { kbd } from './glyph.js';
 // The equipment step, between the character screen and the fight. This file is the only thing the menu knows about equipment:
 //   panel(id, el, g)  fills el for the hero `id`. Called every time the screen opens or another team member is shown.
 //   inward()          true when "back" was used up to leave a list of items instead of the screen.
@@ -9,7 +10,7 @@ let S = null;   // hero, element, game and chosen row
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
 /** what may go in a row: weapons and ultimates always hold something, the other slots may be empty */
 const options = () => { const k = ROWS[S.r][0]; return [...choices(S.id, k), ...(ROOM[k] ? [null] : [])]; };
-const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? `<kbd>${L['slot' + i]}</kbd>` : `<kbd>${L.skill}</kbd><kbd>${L[['light', 'heavy', 'parry'][i]]}</kbd>` : kind === 'ult' ? `<kbd>${L.ult}</kbd>` : ''; };
+const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? kbd(L['slot' + i], dev) : kbd(L.skill, dev) + kbd(L[['light', 'heavy', 'parry'][i]], dev) : kind === 'ult' ? kbd(L.ult, dev) : ''; };
 export function panel(id, el, g) {
   S = { id, el, g, r: S?.id === id ? S.r : 0 }; el.innerHTML = '<div class="two"><div id="gs"></div><div id="gp"><div id="gt"></div><div id="gi"></div><div id="gd"></div></div></div>'; rows(); items();
   const E = el.firstChild, at = e => e.target.closest('button'); E.addEventListener('focused', e => { const b = e.target; if (b.dataset.i !== undefined) { if (+b.dataset.i !== S.r) { S.r = +b.dataset.i; items(); } } else tell(options()[+b.dataset.o]); });

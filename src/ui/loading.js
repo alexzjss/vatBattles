@@ -1,5 +1,6 @@
 // What is on screen while something is being fetched or built: a full page with both fighters before a battle, and a small sign on the character screen.
 import { BOSSES } from '../combat/bosses.js'; import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { splash } from '../characters/roster.js'; import { LABELS } from '../core/input.js'; import { paint, sleep } from '../core/pace.js';
+import { kbd } from './glyph.js';
 const $ = s => document.querySelector(s);
 /** functions, because the button names change with the device and with what the player assigned */
 const TIPS = [
@@ -22,7 +23,7 @@ export class Loading {
   /** the full page: hero on the left, opponent on the right */
   async open(hero, foe) {
     this.sign(); const v = $('#wait'), B = BOSSES[foe], S = v.style, set = (q, id, name) => { splash($(q + ' img'), id); $(q + ' b').textContent = name; }; set('#wait .p', hero, HEROES[hero].name); set('#wait .c', foe, B.name); S.setProperty('--me', PAL[hero].b); S.setProperty('--vs', B.vs); S.setProperty('--vsk', Math.min(1, 7.5 / B.name.length));
-    $('#waitp').textContent = TIPS[this.n++ % TIPS.length](LABELS[this.g.hud.dev] || LABELS.kb); this.step(0, 'Loading'); v.classList.remove('off'); v.classList.add('on'); this.on = true; this.since = performance.now(); await sleep(420); await paint();
+    const dev = LABELS[this.g.hud.dev] ? this.g.hud.dev : 'kb', L = dev === 'touch' ? LABELS.touch : Object.fromEntries(Object.entries(LABELS[dev]).map(([k, n]) => [k, kbd(n, dev)])); $('#waitp').innerHTML = TIPS[this.n++ % TIPS.length](L); this.step(0, 'Loading'); v.classList.remove('off'); v.classList.add('on'); this.on = true; this.since = performance.now(); await sleep(420); await paint();
   }
   /** k: 0..1 */
   async step(k, text) { if (text) $('#waitt').textContent = text; $('#waitb').style.transform = `scaleX(${k})`; $('#wait .bar').setAttribute('aria-valuenow', Math.round(k * 100)); if (this.on) await paint(); }

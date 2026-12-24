@@ -1,5 +1,6 @@
 // The controls screen: every action with its buttons, for keyboard and mouse or for a controller. Bindings themselves live in core/binds.js.
 import { BINDS, LABELS, PLACES, nameOf, rebind, unbind, restore, bindable } from '../core/binds.js';
+import { glyph } from './glyph.js';
 const $ = s => document.querySelector(s);
 const NAME = { goU: 'Move forward', goD: 'Move back', goL: 'Move left', goR: 'Move right', light: 'Light attack', heavy: 'Heavy attack, hold to charge', parry: 'Parry', dodge: 'Dodge, twice to rush', skill: 'Special, held for equipped skills', slot0: 'Skill 1', slot1: 'Skill 2', slot2: 'Skill 3', aim: 'Aim a rifle, rope or pickaxe', grab: 'Grab', charge: 'Charge aura, hold', ult: 'Ultimate, full aura', awaken: 'Transform', assist0: 'First partner', assist1: 'Second partner', lock: 'Lock on', pause: 'Pause' };
 const TOUCH = [['move', 'Move'], ['look', 'Camera'], ['light', 'Light attack'], ['heavy', 'Heavy attack, hold to charge'], ['parry', 'Parry'], ['dodge', 'Dodge, twice to rush'], ['slots', 'Equipped skills'], ['aim', 'Aim a rifle, rope or pickaxe; heavy swaps'], ['grab', 'Grab'], ['charge', 'Charge aura, hold'], ['ult', 'Ultimate, full aura'], ['awaken', 'Transform'], ['assist0', 'First partner'], ['assist1', 'Second partner'], ['lock', 'Lock on'], ['pause', 'Pause']];
@@ -18,7 +19,7 @@ export class Controls {
     $('#ctabs').innerHTML = this.touch ? '' : [['kb', 'Keyboard and mouse'], ['pad', 'Controller']].map(([k, n]) => `<button data-tab="${k}" class="${k === S ? 's' : ''}">${n}</button>`).join('') + '<button data-reset="1">Restore defaults</button>';
     $('#cl').classList.toggle('t', this.touch);
     $('#cl').innerHTML = this.touch ? TOUCH.map(([k, n]) => `<div><kbd>${LABELS.touch[k]}</kbd>${n}</div>`).join('')
-      : (S === 'pad' ? `<div><span>Move and camera</span><em>Sticks</em></div>` : '') + Object.keys(BINDS[S]).map(a => `<div class="${BINDS[S][a].every(v => v == null) ? 'no' : ''}"><span>${NAME[a]}</span>${Array.from({ length: PLACES[S] }, (_, i) => { const v = BINDS[S][a][i], w = this.wait && this.wait.a === a && this.wait.i === i; return `<button data-bind="${a}:${i}" class="${w ? 'w' : ''}" aria-label="${short(a)}, ${v == null ? 'empty' : nameOf(v, dev)}">${w ? 'Press' : nameOf(v, dev) || '+'}</button>`; }).join('')}</div>`).join('');
+      : (S === 'pad' ? `<div><span>Move and camera</span><em>Sticks</em></div>` : '') + Object.keys(BINDS[S]).map(a => `<div class="${BINDS[S][a].every(v => v == null) ? 'no' : ''}"><span>${NAME[a]}</span>${Array.from({ length: PLACES[S] }, (_, i) => { const v = BINDS[S][a][i], w = this.wait && this.wait.a === a && this.wait.i === i; return `<button data-bind="${a}:${i}" class="${w ? 'w' : ''}" aria-label="${short(a)}, ${v == null ? 'empty' : nameOf(v, dev)}">${w ? 'Press' : v == null ? '+' : glyph(nameOf(v, dev), dev)}</button>`; }).join('')}</div>`).join('');
     $('#cl').scrollTop = top; f.focus(key ? $('#controls ' + key) : null, 1);
   }
   press(d) {
