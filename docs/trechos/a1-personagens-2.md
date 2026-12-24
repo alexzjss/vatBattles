@@ -10,3 +10,29 @@ Outras sessões editam ao mesmo tempo. Trabalhe em arquivos NOVOS. Não registre
 Verifique renderizando: `npm ci`, `npx vite`, tools/shot.mjs, tools/play.mjs ou lab.html; olhe os screenshots de frente, lado e costas e corrija. `npm run build` deve passar.
 
 ENTREGA: commits na branch `claude/historia-a1-personagens-2`, com push só nela, nunca na main. Não inclua index.html, assets.json, node_modules nem imagens de referência.
+
+## Como usar as peças (nada está registrado no jogo)
+
+| Id | Quem | `moves` | Arma no modelo |
+|---|---|---|---|
+| `akira` | Akira Museigen | `katana` | lâmina reta (`WEAPONS.akiraken`); a bainha vazia vai nas costas |
+| `kenjiro` | Kenjiro | `katana` | `kenjiroken` |
+| `akemi` | Akemi | `karate` | nenhuma |
+| `kamui` | Kamui (casaco azul e branco) | `sword` | lâmina curta curva (`kamuiken`) |
+| `kei` | Kei (capuz e bandagens) | `brawl` | nenhuma |
+| `yae` | Yae | `karate` | nenhuma |
+| `tsukasa` | Tsukasa | `katana` | `tsukasaken` |
+| `ayame` | Ayame | `karate` | nenhuma |
+| `elisa` | Elisa | `karate` | nenhuma |
+| `murata` | Murata, o ferreiro | `sword` | lâmina curta forjada (`murataken`) |
+| `john` | John, o Cavaleiro Fantasma | `brawl` | nenhuma (a corrente é parte do traje) |
+
+- **Carregar:** `await fighter(id)` (`src/characters/roster.js`) ou `new Fighter(await loadFighter(id))`.
+- **Cena:** `{ quem: 'yae', texto: '...' }` em `CENAS`; nome e retrato vêm de `fighters/<id>/`.
+- **Numa batalha:** ponha o id no `then` (ou `extras`) do registro em `bosses.js`, por exemplo `then: ['akira', 'kenjiro']`, e use `g.figs.akira`. Para virar chefe, o id também entra em `bosses`, em `fighters/roster.json`.
+- **Fogo do John** (`src/characters/john.js`): `const fire = new Blaze(g.scene).on(g.figs.john)`; `fire.step(dt, camera)` a cada quadro desenhado; `fire.off()` e `fire.dispose()` no fim. O sombreador ainda não está no `warm()` (`src/vfx/power.js`): quem integrar chama `renderer.compile` ou o acrescenta lá.
+- **John montado:** `RIDE` (mesmo arquivo) é a pose; comece com `rig.pos = sela - (0, .58, 0)` e ajuste com o cavalo, que é de outro trecho. O casaco é aberto na frente e partido atrás.
+- **Ver:** `lab-a1p.html?items=yae:ease:0,john:ride:90` (poses `ease`, `guard`, `ride`, `T` ou um golpe, `l1@.15`).
+- **Refazer:** `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>`, depois `node tools/a1art.mjs <id>` (com o `vite` na porta 5199).
+
+As formas comuns (cabelo longo que acompanha as costas, saias, mangas, capuz, lâminas, bainhas) estão em `forge/kit/ato1.js`.
