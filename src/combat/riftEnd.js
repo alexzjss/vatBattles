@@ -1,7 +1,7 @@
 // Breach of the Eclipse, what it costs. Both are for the task in rift.js.
 //   Ward  the last phase: the Sorcerer raises a barrier. Inside it the breach cannot drag, the cold lets go and the frozen splinters are swallowed. The Hooded One gets to him, and it goes with him
-//   Last  after the last blow: a wall of ice bursts, Touha, what Touha says, a green beam, a sphere turning round the two, the snow gone, and the breach opens
-import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { LIT_ADD } from '../render/cel.js'; import { Actor } from './cataclysm.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips } from '../anim/guardClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { BREACH, FOOT } from '../world/camp.js';
+//   Last  after the last blow: the camp is destroyed, then a wall of ice bursts, Touha, what Touha says, a green beam, a sphere turning round the two, the snow gone, and the breach opens
+import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { LIT_ADD } from '../render/cel.js'; import { Actor } from './cataclysm.js'; import { Animator, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS, folkClips } from '../anim/guardClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js'; import { BREACH, FOOT, TOWER, TENTS, FIRES } from '../world/camp.js';
 const W_ = () => TUNE.hooded.ward, ICE = '#8ff0ff', RUBY = '#e0203a', GREEN = '#6dff8e', JADE = { a: '#6dff8e', b: '#147a3a', hot: '#f0fff2', style: 3 }, ARC = { a: '#ffd890', b: '#8a5a18', hot: '#fff6e0', style: 3 }, FROST = { a: '#7fe0ff', b: '#1c5a9a', hot: '#f0fcff', style: 4 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** the staff planted and held: both hands forward, and he does not move from it */
@@ -54,9 +54,11 @@ const wall = () => { const g = new THREE.Group(), m = ice(); for (let i = 0; i <
 /** takes the wall out of the scene and gives its memory back */
 const drop = w => { w.removeFromParent(); w.children[0].material.dispose(); for (const s of w.children) s.geometry.dispose(); };
 const column = () => new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 24, 1, true).translate(0, 15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec3 p,n,v;void main(){p=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float k,t;varying vec3 p,n,v;void main(){float c=abs(dot(normalize(n),normalize(v)));float s=.75+.25*sin(p.y*3.-t*22.+atan(p.z,p.x)*3.);gl_FragColor=vec4(mix(vec3(.10,.85,.35),vec3(.85,1.,.90),pow(c,5.))*s,(.18+c*c*.82)*k*smoothstep(30.,12.,p.y));}' }));
+/** how long the camp takes to fall, before the rest begins at t = 0 */
+const RUIN = 3.6;
 export class Last {
   constructor(sc) {
-    this.sc = sc; const g = this.g = sc.g, P = g.player; this.t = 0; this.did = {};
+    this.sc = sc; const g = this.g = sc.g, P = g.player; this.t = -RUIN; this.did = {};
     // the two stand facing the camp; Touha is between them and it, the breach at their backs
     this.d = sc.d.clone(); this.s = sc.s.clone(); this.p = sc.p.clone(); this.wallAt = this.p.clone().addScaledVector(this.d, -2.1); this.tp = this.p.clone().addScaledVector(this.d, -4.4);
     const other = { mikhail: 'thomas', thomas: 'mikhail' }[P.id]; if (other) { const mv = fightingAs(other).moves; this.o = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); this.o.pos.copy(this.p).addScaledVector(this.s, 1.15); this.o.yaw = Math.atan2(-this.d.x, -this.d.z); this.o.fig.u.uDissolve.value = 0; }
@@ -65,6 +67,9 @@ export class Last {
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
   step(dt) {
     const { g, sc } = this, P = g.player, A = g.arena, f = g.fx, t = this.t += dt, d = this.d; P.vel.set(0, 0, 0);
+    this.once('wave', -RUIN + .2, () => { g.audio.boom(1.4); g.shake(.7); f.ring(ICE, BREACH, .5, 24, .9, { w: .12 }); A.tearTo = 1.25; });
+    this.once('camp', -RUIN + .7, () => { A.destroy(); g.hud.call('O acampamento é destruído', '#ff8a90'); g.audio.boom(1.8); g.audio.break_(); g.shake(1); for (const c of sc.task.folk) if (!c.lost) c.do('cower'); for (const q of [...TENTS, ...FIRES]) { const c = q.clone().setY(.8); f.puff(c, '#4a3a34', 14, 1.8, 3, 1.2, 1.2); f.chunks(c, 18, 9, '#7a5640'); f.dustRing(q, 2.6); } });
+    for (const [i, at] of [1.3, 2.0, 2.6].entries()) this.once('hit' + i, -RUIN + at, () => { const q = [TOWER, TENTS[1], TENTS[0]][i].clone().setY(1.5); f.burst(q, ARC, 2.6); f.chunks(q, 26, 11, '#dfe8f6'); g.audio.boom(1.1); g.shake(.6); });
     this.once('open', .1, () => { if (P.st !== 'move') P.toMove(); A.tearTo = 1; A.pull = .6; g.audio.noise(2.5, .25, 120, 700, { Q: 1, a: .6, wet: .6 }); });
     if (t > .6) { P.pos.lerp(this.p, 1 - Math.exp(-6 * dt)); P.yaw = Math.atan2(-d.x, -d.z); }
     this.once('rise', .9, () => { const w = this.w = wall(); w.position.copy(this.wallAt); w.rotation.y = Math.atan2(d.x, d.z); w.scale.y = .02; g.scene.add(w); g.audio.glass(1.1); g.audio.boom(.7); g.shake(.4); f.dustRing(this.wallAt, 3); f.puff(this.wallAt, '#dfe8f6', 14, 1.6, 2.5, .8); });
@@ -89,6 +94,7 @@ export class Last {
   render(dt) { this.o?.render(dt); this.a?.render(dt); }
   cam() {
     const { t, d, s, p, tp, mid } = this, at = (from, f, side, y) => from.clone().addScaledVector(d, f).addScaledVector(s, side).setY(y);
+    if (t < 0) { const u = smooth(-RUIN, 0, t); return { pos: V(lerp(4.5, 2.5, u), lerp(3.2, 4.4, u), lerp(5.0, 7.5, u)), look: TOWER.clone().add(BREACH).multiplyScalar(.4).setY(1.8), fov: 62, kp: 4 }; }
     if (t < 2.7) return { pos: at(mid, 3.6, 2.6, 1.8), look: at(this.wallAt, 0, 0, 1.2), fov: 54, kp: 5 };
     if (t < 4.0) return { pos: at(mid, 2.8, -1.6, 1.6), look: at(tp, 0, 0, 1.2), fov: 50, kp: 6 };
     if (t < 9.0) return { pos: at(tp, lerp(2.6, 1.9, smooth(4, 9, t)), -.7, 1.55), look: at(tp, 0, 0, 1.45), fov: 40, kp: 5 };
