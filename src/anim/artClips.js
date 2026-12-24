@@ -102,8 +102,15 @@ const OWN = {
     return own;
   },
   thomas(S, P, rest) {
-    // he shows the sky his open hand, and closes it
-    return { judge: clip(S, [K(0, { ...rest, h: [0, .74, 0], hr: [10, 10, 0], s: [16, 8, 0], L: [.30, 1.00, .20], fL: .2, LF: [.22, 0, .14, 16, 0], RF: [-.22, 0, -.14, -28, 0] }), K(.34, { L: [.20, 1.88, .14], Lp: [1, .1, .2], fL: 0, h: [0, .88, 0], hr: [-4, 0, 0], s: [-10, 0, 0], hd: [-18, 0, 0] }, 'out'), K(.86, {}), K(.96, { L: [.18, 1.62, .24], fL: 1, s: [-4, 0, 0], hd: [-6, 0, 0], h: [0, .80, 0] }, 'snap'), K(3, {})], { blend: .09 }) };
+    const low = { LF: [.2, 0, .3, 10, 0], RF: [-.22, 0, -.38, -44, 24] }, drawn = { ...rest, ...low, L: [.40, 1.04, -.18], fL: 1, h: [0, .66, -.1], hr: [10, 40, 0], s: [14, 28, 0], hd: [-6, -40, 0] };
+    return {
+      // he shows the sky his open hand, and closes it
+      judge: clip(S, [K(0, { ...rest, h: [0, .74, 0], hr: [10, 10, 0], s: [16, 8, 0], L: [.30, 1.00, .20], fL: .2, LF: [.22, 0, .14, 16, 0], RF: [-.22, 0, -.14, -28, 0] }), K(.34, { L: [.20, 1.88, .14], Lp: [1, .1, .2], fL: 0, h: [0, .88, 0], hr: [-4, 0, 0], s: [-10, 0, 0], hd: [-18, 0, 0] }, 'out'), K(.86, {}), K(.96, { L: [.18, 1.62, .24], fL: 1, s: [-4, 0, 0], hd: [-6, 0, 0], h: [0, .80, 0] }, 'snap'), K(3, {})], { blend: .09 }),
+      // Soco Doentio: the fist drawn back to the hip, the body sinking over it
+      sickCoil: clip(S, [K(0, { ...rest, h: [0, .76, 0], L: [.30, 1.10, .22], fL: .2 }), K(.4, drawn), K(1.3, { ...drawn, L: [.42, 1.00, -.24], h: [0, .58, -.14], hr: [14, 48, 0], s: [20, 32, 0] }), K(3, {})], { blend: .09 }),
+      // and everything behind it, left in him
+      sickFist: clip(S, [K(0, drawn), K(.1, { L: [.05, 1.28, .80], hr: [14, -34, 0], s: [14, -24, 0], hd: [-8, 26, 0], h: [0, .66, .36], LF: [.14, 0, .74, 4, 0], RF: [-.18, 0, -.34, -40, 46] }, 'snap'), K(3, {})], { blend: .03 }),
+    };
   },
 };
 /** adds every art to the basic set of a style */

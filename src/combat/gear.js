@@ -15,7 +15,7 @@ export const ITEMS = {
   // ---- Shinkai's own specials ----
   step: way('adv', 'Thunder Step', 'dash', 'Vanish and cut through him with lightning. Press it again at the end to cut back through him, free.'), circle: way('area', 'Raijin Circle', 'circle', 'A full turn: lightning drags him in, then throws him into the air.'),
   thousand: { kind: 'ult', name: 'Thousandfold Thunder', cost: 100, icon: 'blade', text: 'A storm of cuts too fast to see, closed by one bolt. Strike on the glint for a heavier end.' },
-  verdant: { kind: 'ult', name: 'Judgement of the Verdant Sun', cost: 100, icon: 'sun', text: 'A green sun rises over the field and falls on him. Close the hand on the glint for a heavier end.' },
+  doentio: { kind: 'ult', name: 'Soco Doentio', cost: 100, icon: 'venom', text: 'All the venom in him packed into one fist. He drives it in, and it bursts out the other side. Close the hand on the glint for a heavier end.' },
   katana: { kind: 'weapon', moves: 'katana', name: 'Katana', icon: 'katana', text: 'His own blade, quick and light.' },
   drill: { kind: 'weapon', moves: 'drill', name: 'Perfuradora de Montanhas', icon: 'drill', prop: 'drill', text: 'A lance shaped like a drill, worn over hand and forearm. Slow, heavy, and the longest reach there is.' },
   hatchet: { kind: 'weapon', moves: 'hatchet', name: 'Machadinha de Combate', icon: 'hatchet', prop: 'hatchet', text: 'Short chops, hooks and the boot. Has to be close; breaks his guard faster than any blade.' },
@@ -48,7 +48,7 @@ export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
   shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'verdant', 'trio', 'teia', 'sal', 'hatchet', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'verdant', weapon: 'hatchet', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'teia', 'sal', 'hatchet', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
   mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
