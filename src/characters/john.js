@@ -1,11 +1,8 @@
-// John, the Ghost Rider: the fire on his skull and cuffs, and the way he sits a horse. The model (fighters/john) is bare bone;
+// John, the Ghost Rider: the fire on his skull and cuffs,. His horse is characters/ato1/horse.js. The model (fighters/john) is bare bone;
 // this lights it. The flames are soft, additive and drawn in the shader, rising in the world whatever the body does.
 //   const fire = new Blaze(scene).on(fig); fire.step(dt, camera) every frame he is drawn; fire.off(); fire.dispose()
 import * as THREE from 'three';
-import { V, rng } from '../core/math.js'; import { G, LIT_ADD } from '../render/cel.js'; import { NEUTRAL } from '../anim/pose.js';
-
-/** astride: pelvis on the saddle, legs out and down round the barrel, one hand on the reins. Start with rig.pos = seat - (0, .58, 0) and tune it on the horse */
-export const RIDE = { ...NEUTRAL, two: 0, h: [0, .66, 0], hr: [0, 0, 0], s: [8, 0, 0], hd: [2, 0, 0], R: [-.27, .66, .20], L: [.05, .80, .36], Rp: [-.8, -.5, -.3], Lp: [.8, -.5, -.3], RF: [-.34, .06, .20, -14, 0], LF: [.34, .06, .20, 14, 0] };
+import { V, rng } from '../core/math.js'; import { G, LIT_ADD } from '../render/cel.js';
 
 const VERT = 'attribute vec3 at;attribute vec3 s;varying vec2 v;varying float e;uniform vec3 uRight,uUp;uniform float uTime;void main(){v=uv;e=s.z;float sw=sin(uTime*2.3+s.z*23.)*.012*uv.y;vec3 p=at+uRight*((uv.x*2.-1.)*s.x+sw)+uUp*((uv.y-.18)*s.y);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}';
 const FRAG = `varying vec2 v;varying float e;uniform float uTime,k;
