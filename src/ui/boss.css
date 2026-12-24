@@ -1,7 +1,6 @@
-/* the boss's health, soulsborne style: along the foot of the screen, his name over it. A common enemy has no bar here: it wears its own over its head (foes.js) */
+/* the boss's health, soulsborne style: across the top of the screen, his name over it. A common enemy has no bar here: it wears its own over its head (foes.js) */
 @font-face{font-family:'EB Garamond';font-style:normal;font-display:swap;font-weight:500;src:url('@fontsource/eb-garamond/files/eb-garamond-latin-500-normal.woff2') format('woff2')}
-/* left and right leave room for the hero's dial in the corner; on a wide screen the bar sits in the middle */
-#boss{top:auto;bottom:4.6vh;left:max(3vw,calc(50% - 460px));right:max(330px,calc(50% - 460px));width:auto;transform:none}
+#boss{top:3.2vh;width:min(860px,70vw)}
 #boss .nm{justify-content:space-between;align-items:flex-end;margin:0 0 6px 6px}
 #boss .nm b{font:500 28px/1 'EB Garamond',Georgia,serif;letter-spacing:.02em;color:#ece4d6;text-shadow:0 1px 2px #000,0 0 8px #000}
 #goal{font:500 18px/1 'EB Garamond',Georgia,serif;color:#d8cdb8;text-shadow:0 1px 3px #000}
@@ -13,17 +12,14 @@
 #boss .hp u{background:#c9a15a}
 #boss .po{height:4px;margin-top:5px;width:62%;background:rgba(8,6,7,.55);box-shadow:0 0 0 1px rgba(0,0,0,.8)}
 #boss .po i{background:linear-gradient(90deg,#c2521c,#f2c15c 50%,#c2521c)}#boss.crit .po i{background:#fff}
-/* one red light for each life he still has */
-#pips{position:absolute;bottom:100%;left:2px;gap:4px;margin-bottom:4px}
-#pips i{width:22px;height:22px;transform:none;border-radius:50%;box-shadow:none;background:radial-gradient(circle,#ffe9c0 0 10%,#ff5326 24%,#b80f08 46%,rgba(140,0,0,.35) 60%,rgba(120,0,0,0) 72%)}
-#pips i.x{background:radial-gradient(circle,rgba(10,6,8,.8) 0 34%,rgba(141,124,98,.8) 36% 44%,rgba(0,0,0,0) 50%)}
+/* the phases are not counted on screen */
+#pips{display:none}
 /* scenes: the bar goes, what is being asked of the player stays */
 #boss .nm,#boss>.b{transition:opacity .3s}#hud.cine #boss .nm,#hud.cine #boss>.b{opacity:0}
 /* a squad: no bar for whoever is in front, only the line that says what the fight is about, at the top */
-#boss.mob{top:2.4vh;bottom:auto;left:50%;right:auto;width:min(460px,60vw);transform:translateX(-50%)}
-#boss.mob .nm{justify-content:center;margin:0}#boss.mob .nm b{font-size:21px}#boss.mob>.b,#boss.mob #pips,#boss.mob #goal{display:none}
+#boss.mob{top:2.4vh;width:min(460px,60vw)}
+#boss.mob .nm{justify-content:center;margin:0}#boss.mob .nm b{font-size:21px}#boss.mob>.b,#boss.mob #goal{display:none}
 #boss.mob.bare .nm{display:none}
-#grab{top:16vh;bottom:auto}
 /* the bars over the heads */
 #foes{position:absolute;inset:0;overflow:hidden}
 #foes>div{position:absolute;left:0;top:0;width:76px;margin:-8px 0 0 -38px;will-change:transform}
@@ -37,7 +33,6 @@
 /* a shield still on its arm */
 #foes>div.shield .f:before{content:'';position:absolute;left:0;right:0;top:-5px;height:2px;background:#6fa8e8;box-shadow:0 0 0 1px #000}
 #hud.cine #foes{opacity:0}
-@media(max-width:700px),(max-height:500px){#boss{right:max(240px,calc(50% - 460px))}#boss .nm b{font-size:20px}#goal{font-size:14px}#pips i{width:16px;height:16px}#boss .b.hp{height:9px}}
-/* on a touch screen the thumbs have the foot of the screen: the bar stays at the top */
-body.touch #boss{top:30px;bottom:auto;left:50%;right:auto;width:min(520px,36vw);transform:translateX(-50%)}body.touch #boss .nm b{font-size:20px}
-@media(orientation:portrait){body.touch #boss{top:104px;width:80vw}}
+@media(max-width:700px),(max-height:500px){#boss .nm b{font-size:20px}#goal{font-size:14px}#boss .b.hp{height:9px}}
+body.touch #boss{top:8px;width:min(520px,36vw)}body.touch #boss .nm b{font-size:20px}
+@media(orientation:portrait){body.touch #boss{top:84px;width:80vw}}

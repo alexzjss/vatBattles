@@ -58,7 +58,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 
 ## Barras de vida
 
-Chefes têm a barra no rodapé, no estilo soulsborne: nome sobre ela, uma luz vermelha por vida e a postura por baixo (em telas de toque ela fica no topo). Inimigos comuns (os esquadrões e as criaturas do mundo aberto) têm uma barra pequena sobre a cabeça, e o topo fica só com o objetivo. Ver `src/ui/boss.css` e `src/ui/foes.js`; uma tarefa com `elite` usa a barra de chefe (o portão da Frontier).
+Chefes têm a barra no topo, no estilo soulsborne: nome sobre ela e a postura por baixo. As fases não são contadas na tela. Inimigos comuns (os esquadrões e as criaturas do mundo aberto) têm uma barra pequena sobre a cabeça, e o topo fica só com o objetivo. Ver `src/ui/boss.css` e `src/ui/foes.js`; uma tarefa com `elite` usa a barra de chefe (o portão da Frontier).
 
 ## Modos
 
