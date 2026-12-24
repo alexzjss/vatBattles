@@ -26,6 +26,15 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 8.5 | a bíblia | o velho da cabana existe e morre |
 | 9.3 | a bíblia | Gadreel foge com o fragmento |
 
+## Prólogo A (Shinkai): decisões
+
+- Shinkai de 14 anos: o modelo atual em menor (sem modelo novo).
+- Lobo do Void: lobo negro com energia preta e verde. A forma humana fica em segredo.
+- Nightslasher: duas fases; Ekklai é aliado na primeira e a morte dele vira a segunda. Lobo do Void e Red Fury são encontros do caminho.
+- Ekklai: franja preta, roupa civil. Dominik: detalhes roxos e faíscas. Ser de manto: capuz vermelho, sem rosto, contorno e rastro azuis, menos de dois segundos.
+- Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
+- As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
+
 ## Arquivos
 
 | Arquivo | O que é |
