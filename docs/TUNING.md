@@ -30,6 +30,13 @@ Em `tuning.js`:
 | `hitstop.given` | Estica as pausas escritas em golpes específicos |
 | `anim.follow` | A arma passa do ponto e volta |
 | `player.accel`, `brake`, `turn` | Arranque, freada e curva |
+| `flinch` | Quanto o inimigo cede a um golpe comum; `big` é o que sobra num gigante e `back` quanto o herói é devolvido |
+| `bite` | A lâmina freia na carne e volta ao ser bloqueada |
+| `stomp` | Câmera a cada passo de um gigante |
+| `tired` | Abaixo de que estamina ou vida o cansaço aparece |
+| `pivot` | Meia-volta correndo: velocidade mínima, tempo do pé plantado e freada |
+| `whiff` | Segundos a mais de recuperação num golpe pesado no vazio |
+| `plant` | Pés presos ao chão: quanto podem ficar para trás (0 desliga) |
 
 A curva da esquiva (carga, arranque, freada) está em `src/combat/player.js`, no estado `dodge`. A invencibilidade continua contando do começo.
 

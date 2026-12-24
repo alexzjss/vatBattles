@@ -22,6 +22,20 @@ export const TUNE = {
   jolt: { light: .075, heavy: .19, hurt: .14, fov: 1.4 },
   // how far he is thrown when hit (speed, metres per second) by a light and by a heavy blow
   knock: { light: 9, heavy: 15.5 },
+  // how an enemy gives under an ordinary blow, on top of whatever he is doing (spring speed, about 40 to a degree). big: share a giant still takes. back: how far the hero is thrown off a giant.
+  flinch: { light: 240, heavy: 440, big: .22, back: 2.4 },
+  // the blade meets something. seconds the drawing is held back and for how long: in flesh, and off a guard.
+  bite: { light: [.035, .13], heavy: [.06, .2], block: [.1, .24] },
+  // the ground under a giant's step: how far the view drops and how much it trembles
+  stomp: { sag: .04, shake: .09 },
+  // tired: below this stamina, or this share of health, it shows on him
+  tired: { stamina: 45, hp: .35 },
+  // a turn about at a run: faster than this, he plants a foot for that long before he goes back
+  pivot: { speed: 5.2, time: .17, brake: 16 },
+  // a heavy blow into nothing: seconds more before he recovers
+  whiff: .24,
+  // feet on the floor stay where they were put. most: metres a foot may trail before it lets go. fast: speed above which nothing is planted
+  plant: { most: .26, fast: 9 },
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   // given: stretches the stops written on particular blows
