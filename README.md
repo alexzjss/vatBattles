@@ -557,6 +557,15 @@ Com a guarda quebrada a cabeça cai na ponte e abre a execução. A cada fase um
 
 Quem perde recomeça da parte ou da fase em que caiu. Para testar: `FOE=rhadamanthus npm run test:duel` (`FROM=royal` ou `FROM=sirius`). Números em `TUNE.judge`, `court`, `headsman` e `sirius`.
 
+### Tournament of the Coliseum
+
+Batalha 20 (capítulo `coliseum`), em construção. Lutas curtas, um contra um, só com as mãos nuas dos dois lados. Hoje tem a primeira: **Ray Dux**, campeão do Vento, no primeiro dos cinco ringues. O capítulo da campanha só será ligado quando a batalha estiver completa; até lá, abre por `play.html?coliseum` e aparece no Duel.
+
+- **Mãos nuas:** a arma equipada dá lugar ao estilo desarmado do herói. Ficam fora rifle, picareta, gancho, escudo, sal, Disparo Elétrico, Lâmina da Irmandade e a lâmina Azrael (na Forma Dourada o espaço 1 vira Caça-Relâmpago e o 2 mantém a carta equipada). O equipamento salvo não muda.
+- **Ray Dux:** sequências de palmas e chutes (douradas, apare; o último golpe abre a riposta), rajada de vento que volta se aparada, e dois golpes vermelhos: o calcanhar em salto e o ciclone.
+
+Código: `src/combat/coliseum.js` (a `task` `Bout`, golpes e números), `src/anim/coliseumClips.js`, `src/world/coliseum.js`; modelos `colray` e `colref` (a juíza).
+
 ### The Buried Prison
 
 São três partes: a descida, o Módulo T e a Sombra do Mal.
