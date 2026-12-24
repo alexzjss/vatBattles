@@ -200,6 +200,16 @@ Em `TUNE.mamonfury`; a lógica está em `src/combat/gloam.js` e os dois cenário
 | `pyre` | raio 2,1, aviso 0,9 s, dano 14 | Fogo que cai no especial |
 | `fire` | `near` 1,1 m, a cada 0,7 s, dano 5 | Queimadura na borda do anel de fogo |
 
+Em `TUNE.azrael` (o aliado; `src/combat/angel.js`, que também tem a cena da morte):
+
+| Campo | Valor | Efeito |
+|---|---|---|
+| `at` | 0,52 | Fração da vida do Mamon em que ele entra |
+| `every`, `dmg`, `posture` | 3,2 a 4,6 s, 70, 5 | Os raios que ele solta sozinho |
+| `first`, `cool`, `big`, `bigPosture` | 6 s, 16 s, 300, 30 | O raio forte do segundo botão de parceiro |
+| `spare` | 0,06 | Ele nunca leva o Mamon abaixo desta fração: o golpe final é do herói |
+| `free`, `keep` | 12 s, 5,5 m | Intervalo para queimar as raízes do herói e distância que guarda do Mamon |
+
 ## A Besta de Kansas
 
 Em `TUNE.beast`. Vida e fases usam os mesmos campos de Ômega. A barra, os civis e a queda da cidade estão em `src/combat/suffering.js`; a escalada e o fim, em `src/combat/spine.js`; os prédios que desabam, em `src/world/wreck.js`.

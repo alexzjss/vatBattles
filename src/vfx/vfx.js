@@ -125,6 +125,7 @@ PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 }; PAL.trent = PAL.fallen = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; /* the thunder of White Thunder, gone red */ PAL.wyrm = { a: '#ff3a24', b: '#6a0a12', hot: '#ffd9a8', style: 1 }; PAL.reaper = PAL.azazel; PAL.shade = { a: '#ff2436', b: '#1c0509', hot: '#ffd2c8', style: 3 };
 PAL.headmaster = PAL.azazel; PAL.akademia = PAL.lancer = { a: '#c04cff', b: '#2a0650', hot: '#f2dcff', style: 3 }; PAL.cultist = { a: '#2dff88', b: '#043a1c', hot: '#e0ffee', style: 3 };
 PAL.crono = { ...PAL.cronos }; PAL.engine = { a: '#d86aff', b: '#3a0a6a', hot: '#fbe8ff', style: 3 }; PAL.mamon = { a: '#ff2438', b: '#4a0208', hot: '#ffe6dc', style: 2 };
+PAL.azrael = { a: '#ff2438', b: '#7a0010', hot: '#ffe0d8', style: 2 }; PAL.blackring = { a: '#ff1a2c', b: '#1a0206', hot: '#ffc8c8', style: 3 };
 PAL.mamonfury = { a: '#ff6a1a', b: '#8a0e02', hot: '#fff0b0', style: 1 };
 PAL.guardian = { a: '#ff6a32', b: '#6a0a10', hot: '#ffe2bc', style: 3 };
 PAL.beast = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the energy that runs away in battle 9

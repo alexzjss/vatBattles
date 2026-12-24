@@ -63,7 +63,7 @@ Object.assign(BOSSES, {
 Object.assign(BOSSES, {
   // Battle 22, first part: Mamon again, with both hands. The summit, and then the wood under it (combat/gloam.js)
   mamonfury: {
-    battle: 1, name: 'Mamon', focus: [.44, .12], own: FURY, legs: ['blackwood'], task: Wildfire, goal: 'Do not let him take you down with him', attacks: FURY_ATTACKS, clips: furyClips, stance: FS, style: { freq: 1.35, stride: .40, lean: 9 }, tune: TUNE.mamonfury, opener: [[], ['roots', 'frenzy'], ['nova', 'rush']], special: 'pyre', fallback: 'rush', counter: ['answer', 'nova', 'answer', 'roots'], aura: [1.6, .45, .08], glow: .14, warm: '#ffb080', eye: 1.8, arena: 'summit',
+    battle: 1, name: 'Mamon', focus: [.44, .12], own: FURY, legs: ['blackwood'], then: ['azrael', 'blackring'], task: Wildfire, goal: 'Do not let him take you down with him', attacks: FURY_ATTACKS, clips: furyClips, stance: FS, style: { freq: 1.35, stride: .40, lean: 9 }, tune: TUNE.mamonfury, opener: [[], ['roots', 'frenzy'], ['nova', 'rush']], special: 'pyre', fallback: 'rush', counter: ['answer', 'nova', 'answer', 'roots'], aura: [1.6, .45, .08], glow: .14, warm: '#ffb080', eye: 1.8, arena: 'summit',
     title: 'Nothing Left To Lose', vs: '#6a1c04', phases: [['No blade, no patience', 'Mamon'], ['The roots answer him', 'The Black Wood'], ['He sets it all alight', 'Wildfire']], win: ['Mamon falls', 'The fire dies with him, and the wood is silent.'], lose: ['Nothing left', ['Gold can be parried. Red on the ground means move: dodge out of it.', 'When the fire gathers round him, leave. It reaches further than his claws.', 'If the roots take you, press the attack buttons until they break.']],
   },
   kansas: {
