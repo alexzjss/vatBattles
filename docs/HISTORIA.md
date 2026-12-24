@@ -35,6 +35,12 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
 - As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
 
+## Finais refeitos: decisões
+
+- 6.4: Kaiser surge na luta contra o Príncipe Agouro e corta o vínculo matando Alice; só então o Agouro pode ser vencido. Kaiser se sacrifica no portal no fim.
+- 7.3: a Akademia explode numa cena depois da vitória; o trio acha a Chave nos escombros.
+- 7.4: o Duque sobrevive ao tiro e some depois da luta na torre, sem explicação.
+
 ## Arquivos
 
 | Arquivo | O que é |
