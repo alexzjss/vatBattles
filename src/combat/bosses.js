@@ -4,6 +4,7 @@ import { TRICKSTER, TRICKSTER_ATTACKS, tricksterClips, Mischief } from './tricks
 import { RIME_ATTACKS, RIME, Pit } from './mine.js'; import { TROOP_ATTACKS, Camp } from './camp.js'; import { HOOD_ATTACKS, HOOD, Rift } from './rift.js'; import { hoodClips, HOS } from '../anim/hoodClips.js'; import { trooperClips, TRS } from '../anim/trooperClips.js'; import { rimeClips, RS } from '../anim/rimeClips.js';
 import { REDGIANT } from './redgiant.js';
 import { Judgement, ENGINE_ATTACKS } from './judgement.js'; import { cronoClips as engineClips } from '../anim/cronoClips.js'; import { HEADMASTER_ATTACKS, Tyranny } from './headmaster.js'; import { Assault } from './akademia.js'; import { PUPIL_ATTACKS, LANCER_ATTACKS, HOODED_ATTACKS } from './pupils.js'; import { scytheClips, SS, lanceClips, LS, nightClips, NS } from '../anim/pupilClips.js';
+import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from './tower.js'; import { marksmanClips, MS as MKS } from '../anim/marksmanClips.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -178,4 +179,16 @@ Object.assign(BOSSES, FRONTIER);
 /** The Red Giant: combat/redgiant.js */
 Object.assign(BOSSES, REDGIANT);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
+// Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
+Object.assign(BOSSES, {
+  procession: {
+    battle: 1, part: 1, cold: 1, name: 'The Possessed', fig: 'thrall', focus: [.46, .25], legs: ['roofs', 'belfry'], then: ['regent', 'marksman', 'ilyan', 'citizen', 'citizena', 'shinkai', 'thomas', 'mikhail'], task: Parade, attacks: GUARD_ATTACKS, clips: guardClips, stance: GS, style: { freq: 1.5, stride: .38, lean: 9 }, tune: TUNE.parade, opener: [[]], special: 'slam', fallback: 'swing', aura: [.5, .2, 1.0], warm: '#ffd8b0', eye: 1.55, arena: 'kai',
+    title: 'Appel-Kai', vs: '#14565c', phases: [['Appel-Kai', 'The Parade']], win: ['', ''], lose: ['The parade ends here', ['Stand on the gold ring between the marksman and the car, and parry as it closes. A man who walks up to the car is stopped by any blow.']],
+  },
+  // the last part: the man himself. prop: what he is armed with, over the weapon of his model. own: he does not leave when he gives up, the task takes him from there
+  marksman: {
+    battle: 1, name: 'The Marksman', prop: 'rifle', then: ['ilyan', 'regent'], own: { leave() { } }, task: Tower, goal: 'Free him', attacks: MARKSMAN_ATTACKS, clips: marksmanClips, stance: MKS, style: { freq: 1.45, stride: .38, lean: 9 }, tune: TUNE.marksman, opener: [['shot'], ['shades', 'volley']], special: 'ricochet', fallback: 'lunge', counter: ['step', 'sweep', 'step'], aura: [.55, .15, 1.2], warm: '#d8c0ff', eye: 1.75, arena: 'belfry',
+    title: 'Appel-Kai', vs: '#3a1a5a', phases: [['Under the clock', 'The Marksman'], ['Something else looks out', 'The Other Hand']], win: ['', ''], lose: ['The clock runs on', ['Parry a gold shot and it goes back to him. A heavy blow while he aims spoils it.', 'Keep moving when the shadows gather underfoot, and stay off the lines when the air fills with shots.']],
+  },
+});
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

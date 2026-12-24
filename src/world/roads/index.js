@@ -1,7 +1,8 @@
 // The roads, by the opponent at the end of them. arena: name in Game.build, place and title: the card at the start
-import { Pilgrim } from './pilgrim.js'; import { Hill } from './hill.js'; import { Street } from './street.js'; import { Tunnel } from './tunnel.js'; import { Nest } from './nest.js'; import { Isles } from './isles.js'; import { Quay } from './quay.js'; import { Avenue } from './avenue.js'; import { Watch } from './watch.js'; import { Climb } from './climb.js'; import { Temple } from './temple.js'; import { Wake } from './wake.js';
-import { RedWay } from './redway.js'; import { RedRoad } from '../../combat/redroad.js';
-export const WAYS = { redway: RedWay, street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, quay: Quay, avenue: Avenue, watch: Watch, climb: Climb, temple: Temple, wake: Wake, pilgrim: Pilgrim, hill: Hill };
+import { RedWay } from './redway.js';
+import { RedRoad } from '../../combat/redroad.js';
+import { Pilgrim } from './pilgrim.js'; import { Festival } from './festival.js'; import { Hill } from './hill.js'; import { Street } from './street.js'; import { Tunnel } from './tunnel.js'; import { Nest } from './nest.js'; import { Isles } from './isles.js'; import { Quay } from './quay.js'; import { Avenue } from './avenue.js'; import { Watch } from './watch.js'; import { Climb } from './climb.js'; import { Temple } from './temple.js'; import { Wake } from './wake.js';
+export const WAYS = { street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, quay: Quay, avenue: Avenue, watch: Watch, climb: Climb, temple: Temple, wake: Wake, pilgrim: Pilgrim, festival: Festival, hill: Hill };
 export const ROADS = {
   cronos: { arena: 'street', place: 'Akademia', title: 'The Street That Stopped' },
   omega: { arena: 'tunnel', place: 'Under the mountain', title: 'The Access Tunnel' },
@@ -15,5 +16,6 @@ export const ROADS = {
   beast: { arena: 'wake', place: 'Kansas, the harbour town', title: 'In Its Wake' },
   akademia: { arena: 'hill', place: 'Akademia', title: 'The Hill Road' },
   redgiant: { arena: 'redway', task: RedRoad, place: 'A red world', title: 'The Road to the Coliseum' },
+  procession: { arena: 'festival', place: 'Velmara, early morning', title: 'Before the Parade' },
   rhadamanthus: { arena: 'pilgrim', place: 'Where the mountains judge', title: "The Pilgrims' Path" },
 };
