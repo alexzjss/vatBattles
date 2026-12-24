@@ -2,7 +2,7 @@
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
 import { weaponCard } from './stats.js';
-import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, choices, equip, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, arts, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
+import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
 const $ = q => document.querySelector(q), CELL = 36, SIZE = 280, TALL = NZ;
 const HOURS = [['morning', 'Wait for morning', .32], ['dusk', 'Wait for dusk', .74], ['night', 'Wait for night', .92]];
 const at = (x, y, more = '') => `--x:${x};--y:${y};${more}`;
@@ -23,7 +23,7 @@ function chartOf() {
 export class Panel {
   constructor(task) { build(); this.T = task; this.g = task.g; this.at = null; this.who = task.g.player.id; this.feed = []; hud.hidden = false; document.body.classList.add('wild'); }
   // ---- opening and closing ----
-  open(page, o = {}) { const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) this.mi = null; this.up = o.up; if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
+  open(page, o = {}) { if (page === 'gear') return this.equipment(); const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) this.mi = null; this.up = o.up; if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
   close() { this.at = null; el.classList.remove('on'); }
   back() { const g = this.g; if (this.up) { const u = this.up; return this.open(u, { up: u === 'rest' ? null : 'rest' }); } this.at = null; if (this.world) g.pause(false); else { g.state = g.ps; g.pause(true); } }
   act(a) {
@@ -43,6 +43,8 @@ export class Panel {
   }
   /** moves the highlight without drawing again, so nothing moves under the mouse */
   focus(i, mouse) { const H = this.g.hud, L = el.querySelectorAll('#wm button'); if (i === H.mi) return; L[H.mi]?.classList.remove('f'); H.mi = this.mi = i; L[i].classList.add('f'); this.info(); if (!mouse) { L[i].scrollIntoView({ block: 'nearest' }); this.g.audio.ui(0); } }
+  /** the equipment screen of the whole game (ui/equip.js), laid over the camp */
+  equipment() { const g = this.g; g.front.lend('equip', { change: () => this.T.suit(), done: () => { g.hud.screen('wild'); this.redo(); } }); }
   sub(page) { this.open(page, { up: this.at }); }
   draw() {
     const P = this['p_' + this.at](), S = load(), H = this.g.hud; this.heroPage = !!P.heroes; el.dataset.p = this.at; el.querySelector('h1').textContent = P.title;
@@ -89,11 +91,6 @@ export class Panel {
     return { title: 'Skill tree', heroes: 1, heroInfo: card(HEROES[id].name, '<p>Choose a node to see what it gives.</p>'),
       under: `<svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none">${N.filter(k => TREE[k].need).map(k => { const p = TREE[k].need[0], m = (py(p) + py(k)) / 2; return `<path class="${knows(id, k) ? 'got' : knows(id, p) ? 'can' : ''}" d="M${px(p)} ${py(p)}V${m}H${px(k)}V${py(k)}"/>`; }).join('')}</svg>`,
       items: N.map(k => ({ cls: 'node ' + state(k), style: at(px(k).toFixed(2), py(k)), html: `<i>${mark(state(k) === 'shut' && TREE[k].need && !knows(id, TREE[k].need[0]) ? 'lock' : sign[k])}</i><b>${TREE[k].name}</b><em>${knows(id, k) ? '✓' : TREE[k].cost}</em>`, info: () => card(TREE[k].name, `<p>${TREE[k].text}</p><p class="cost${state(k) === 'shut' ? ' short' : ''}">${mark('tree')}<b>${closed(id, k) || `${TREE[k].cost} of ${load().pts} points`}</b></p>`), go: () => { if (learn(id, k)) { this.T.suit(); this.ok(); } else this.no(); this.redo(); } })) };
-  }
-  p_gear() {
-    const id = this.who, L = loadout(id), open = arts(id), was = (this.was ||= {})[id] ||= L.weapon, say = k => k ? card(weaponName(k), `${weaponCard(id, k, { against: was, forge: plus(k), was: plus(was) })}<p>${ITEMS[k].text || ITEMS[k].desc || ''}</p>`) : card('Empty', '<p>Nothing here.</p>'), big = k => `<div class="big" style="--c:${PAL[id].a}">${icon(ITEMS[k]?.icon)}</div>`;
-    const row = (label, kind, i, cur, x, y, on = 1) => ({ cls: 'slot' + (on ? '' : ' shut') + (cur ? '' : ' empty'), style: at(x, y), html: `<i>${on ? icon(ITEMS[cur]?.icon) : mark('lock')}</i><b><small>${label}</small>${on ? cur ? weaponName(cur) : 'Empty' : 'Closed'}</b>`, info: () => on ? big(cur) + say(cur) : card('Closed', '<p>Opened in the skill tree.</p>'), change: d => { if (!on) return this.no(); const used = kind === 'skills' ? L.skills : kind === 'acc' ? L.acc : [], C = choices(id, kind).filter(k => k === cur || !used.includes(k)); if (kind === 'acc' || kind === 'skills' && i) C.push(null); const n = C[(C.indexOf(cur ?? null) + d + C.length) % C.length]; equip(id, kind, i, n); save(); this.T.suit(); queueMicrotask(() => this.redo()); } });
-    return { title: 'Equipment', heroes: 1, heroInfo: say(L.weapon), items: [row('Weapon', 'weapon', 0, L.weapon, 0, 0), row('Ultimate', 'ult', 0, L.ult, 1, 0), ...[0, 1, 2].map(i => row('Skill ' + (i + 1), 'skills', i, L.skills[i], i % 2, 1 + (i >> 1), i < open)), ...(choices(id, 'acc').length ? [0, 1, 2].map(i => row('Tool ' + (i + 1), 'acc', i, L.acc[i], (i + 1) % 2, i ? 3 : 2)) : [])] };
   }
   /** what is carried, as tiles; with a price, what is missing is marked */
   mats(c) { const S = load(), sign = { souls: 'souls', steel: 'gear', bone: 'note', frost: 'spirit', horn: 'power', amber: 'ending' }, keys = c ? Object.keys(c) : Object.keys(MATS); return `<ul class="mats">${keys.map(k => { const have = k === 'souls' ? S.souls : S.mats[k]; return `<li class="${c ? have < c[k] ? 'short' : 'full' : have ? '' : 'none'}">${mark(sign[k])}<b>${c ? `${have}/${c[k]}` : have}</b><span>${MATS[k] || 'Souls'}</span></li>`; }).join('')}</ul>`; }
