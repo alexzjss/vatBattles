@@ -1,6 +1,7 @@
 // The One, second part: the city's hero himself. On foot he punches, charges, grabs and explodes; hurt enough, his eyes turn red and he takes to the air, where only two things bring him down:
 // a beam of his eyes parried back at him, or his own dive when it ends in a monument (world/city.js).
 // ONE_ATTACKS: same format as attacks.js, with cues. Reign is the task (names in ritual.js). soar(B) gives a Boss the state 'fly'; the script of a flight is FLIGHTS.
+import { struggle } from './struggle.js';
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, smooth, turnTo, wrap, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { celEnv, prep } from '../render/cel.js'; import { Citizen, LOOKS } from './folk.js'; import { DOOR, STEP } from '../world/city.js'; import { Hunter } from './hunter.js'; import { Eye, Cataclysm } from './cataclysm.js'; import { Cape } from './cape.js'; import { oneClips } from '../anim/oneClips.js'; import { BI } from '../characters/rig.js';
 const T = () => TUNE.one, RED = '#ff2a3c', EYE = { a: '#ff2a2a', b: '#7a0008', hot: '#ffe0c8', style: 3 }, GOLD = { a: '#ffc23e', b: '#8a4f0c', hot: '#fff0c8', style: 3 }, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const arc = (r = 3.1, a = 75) => ({ type: 'arc', r, a }), h = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = { fin: 1, heavy: 1 }, i_ = n => Math.floor(Math.random() * n);
@@ -29,8 +30,8 @@ function seize(B, g) {
   const free = () => { out = 1; P.hold = 0; P.toMove(); P.inv = .8; f.ring(P.pal.a, P.chest(), .3, 3.2, .35, { up: true, face: P.toBoss(), w: .16 }); f.sparks(P.chest(), P.pal.a, 24, 10); g.audio.break_(); g.shake(.4); g.hud.call('Você se soltou', P.pal.a); B.held_ = 0; B.posture = Math.min(99, B.posture + G.posture); B.set('recoil', 'recoil'); B.vel.copy(yawDir(B.yaw)).multiplyScalar(-6); };
   g.addHaz({ friendly: 1, step: dt => {
     if (out) { P.alt = Math.max(0, P.alt - 7 * dt); return P.alt > 0; } t += dt; if (P !== g.player || P.st !== 'choked' || g.over || B.st !== 'scene') { B.held_ = 0; if (P.st === 'choked') P.toMove(); if (B.st === 'scene' && !g.task.staged) B.recover(.3); out = 1; return true; }
-    const d = yawDir(B.yaw); P.pos.copy(B.pos).addScaledVector(d, 1.02); P.yaw = B.yaw + Math.PI; P.alt = damp(P.alt, .62, 9, dt); P.vel.set(0, 0, 0); P.hp = Math.max(1, P.hp - G.drain * g.diff.dmg * dt); for (const a of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(a, .12)) { g.input.consume(a); k += G.tap; P.shakeT = .08; g.audio.noise(.06, .12, 900, 1600); }
-    if (g.input.buffered('assist0', .12) && g.duel.partners.length && g.duel.cool.a0 <= 0) { g.input.consume('assist0'); free(); g.duel.assist(0); return true; } k = Math.max(0, k - .20 * dt); P.hold = k; if (k >= 1) { free(); return true; }
+    const d = yawDir(B.yaw); P.pos.copy(B.pos).addScaledVector(d, 1.02); P.yaw = B.yaw + Math.PI; P.alt = damp(P.alt, .62, 9, dt); P.vel.set(0, 0, 0); P.hp = Math.max(1, P.hp - G.drain * g.diff.dmg * dt); k = struggle(g, k, dt, { t, T: G.hold, slip: .2 });
+    if (g.input.buffered('assist0', .12) && g.duel.partners.length && g.duel.cool.a0 <= 0) { g.input.consume('assist0'); if (g.struggle) g.struggle.saved = true; free(); g.duel.assist(0); return true; } if (k >= 1) { free(); return true; }
     if (t > G.hold) { out = 1; P.hold = 0; P.alt = 0; P.toMove(); P.inv = 0; B.held_ = 0; B.set('execDown', 'slamDown'); B.inv = false; f.crack(P.pos, 3, 4, EYE.a); f.dustRing(P.pos, 3); f.chunks(P.pos, 16, 8); g.audio.boom(1); g.shake(.6); P.takeHit({ dmg: G.slam, heavy: 1, src: B.pos.clone() }); } return true;
   } });
 }

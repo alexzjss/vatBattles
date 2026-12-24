@@ -1,5 +1,6 @@
 // Claws of Hades, first part: the chained guardian of the Styx. Four chains hold him, each with a word. Breaking his stance lets the hero pull one; the word it carried then gets into his blows. The fourth tears his arms off.
 // GUARDIAN_ATTACKS: same format as attacks.js, with cues. GUARDIAN: what a giant does differently from Boss (bosses.js: own). Binding: the chains, as the task of the battle (see ritual.js for the names Game knows, plus exec and seals).
+import { struggle } from './struggle.js';
 import * as THREE from 'three'; import { V, clamp, damp, lerp, rand, yawDir, wrap, smooth, turnTo, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { BI, BONES } from '../characters/rig.js'; import { stanceOf } from '../anim/playerClips.js'; import { haul } from '../anim/guardianClips.js';
 import { SEALS } from '../world/seals.js'; import { Chain } from '../world/chain.js'; import { tideMesh } from '../world/tide.js';
 const X = () => TUNE.guardian, RED = '#ff2a3c', HOME = V(0, 0, -5), ROCK = '#6d5257', BONE = [['fwR', 'haR'], ['utR', 'foR'], ['fwL', 'haL'], ['utL', 'foL']];
@@ -122,8 +123,8 @@ export class Binding {
     const g = this.g, B = g.boss, P = g.player, q = this.p; if (g.over || !q) return; q.t += dt; const S = q.S, f = g.fx, T = X().pull, at = 2.5 + q.k * 1.5; P.st = 'haul'; P.inv = 9; P.vel.set(0, 0, 0); const spot_ = q.A.clone().setY(0).addScaledVector(q.d, at); lim(g, spot_, .6);
     if (q.won) return this.after(dt, q); P.pos.lerpVectors(q.from, spot_, smooth(0, .28, q.t)); P.yaw = Math.atan2(-q.d.x, -q.d.z); if (q.t < .28) { if (Math.random() < .3) f.speedLines(P.chest(), q.d, P.pal.a, 3); } else once(q.done, 'grab', .28, q.t, () => { P.an.play(this.clips.tug); rattle(g, 1.2); g.audio.guard(); g.shake(.2); });
     B.t = Math.min(B.t, 2); this.hands(q); if (q.t < .3) return;
-    for (const a of ['light', 'heavy', 'grab', 'dodge', 'parry']) if (g.input.buffered(a, .12)) { g.input.consume(a); q.k += T.tap / (g.diff.dmg > 1 ? 1.2 : g.diff.dmg < 1 ? .8 : 1); P.shakeT = .06; P.an.impulse(-70, 0, 0); B.an.impulse(60, (q.i < 2 ? -1 : 1) * 60, 0); rattle(g, .5); g.shake(.10); f.sparks(B.pin.p, S.a, 6, 6); f.puff(P.pos, '#8d6a66', 1, .7, 2, .2, .4); }
-    q.k = clamp(q.k - T.slip * dt, .02, 1); this.k = q.k; B.pin.k = q.k; B.chains[q.i].want = q.k * .8; g.arena.light(q.i, q.k * .5); g.shake(dt * q.k * .8); if (Math.random() < dt * 40 * q.k) f.add.emit({ p: B.pin.p.clone().add(V(rand(-.3, .3), rand(-.2, .2), rand(-.3, .3))), v: V(rand(-1, 1), rand(1, 3), rand(-1, 1)), life: .5, s: .07, c: S.a, pow: 1.8 });
+    q.k = struggle(g, q.k, dt, { t: q.t - .3, T: T.time - .3, slip: T.slip, k0: .12, press: () => { B.an.impulse(60, (q.i < 2 ? -1 : 1) * 60, 0); rattle(g, .5); g.shake(.06); f.sparks(B.pin.p, S.a, 6, 6); f.puff(P.pos, '#8d6a66', 1, .7, 2, .2, .4); } });
+    q.k = clamp(q.k, .02, 1); this.k = q.k; B.pin.k = q.k; B.chains[q.i].want = q.k * .8; g.arena.light(q.i, q.k * .5); g.shake(dt * q.k * .8); if (Math.random() < dt * 40 * q.k) f.add.emit({ p: B.pin.p.clone().add(V(rand(-.3, .3), rand(-.2, .2), rand(-.3, .3))), v: V(rand(-1, 1), rand(1, 3), rand(-1, 1)), life: .5, s: .07, c: S.a, pow: 1.8 });
     if (q.k >= 1) this.pulled(q); else if (q.t > T.time) this.slipped(q);
   }
   hands(q) { const P = this.g.player, B = this.g.boss; B.pin.p.copy(P.rig.world('haL')).lerp(P.rig.world('haR'), .4); }

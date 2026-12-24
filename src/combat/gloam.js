@@ -2,6 +2,7 @@
 //   FURY_ATTACKS  his moves (format of attacks.js, with cues). Gold can be parried; red on the ground has to be dodged
 //   FURY          methods laid over Boss: claws of fire, and where a phase change on the summit becomes the fall into the wood
 //   Wildfire      the task of both places (names in ritual.js). In the wood: the roots that hold, the ring of fire that closes, Azrael (combat/angel.js)
+import { struggle } from './struggle.js';
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, rand, smooth, lerp, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { spot } from './guardian.js'; import { LAST } from './last.js'; import { celEnv } from '../render/cel.js'; import { tube } from '../world/kit.js'; import { Angel, Farewell } from './angel.js'; import { BOSSES } from './bosses.js';
 const X = () => TUNE.mamonfury, RED = '#ff2a3c', FIRE = { a: '#ff7a1c', b: '#b01404', hot: '#fff2b8', style: 1 }, UP = V(0, 1, 0);
@@ -115,7 +116,7 @@ export class Wildfire {
   snared() { const g = this.g, P = g.player; this.held = { t: 0, k: 0, P }; P.set('choked', 'choked'); P.vel.set(0, 0, 0); P.fig.u.uFace.value = 2; P.combo = 0; g.combo.reset(); g.duel.shut(); g.input.flush(); P.stats.hits++; g.audio.hurt(); g.shake(.35); g.input.rumble(.8, .6, 300); erupt(g, P.pos, .75, X().snare.hold + .1); g.hud.call('Solte-se! Aperte os botões de ataque', '#ffd0c8', 1); }
   hang(dt) {
     const H = this.held; if (!H) return; const g = this.g, P = g.player, B = this.B, T = X().snare; if (P !== H.P || P.st !== 'choked') { this.held = null; P.hold = 0; return; } H.t += dt; if (B.st === 'idle') B.t = 0; // he watches: nothing new is started while the hero is held
-    for (const a of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(a, .12)) { g.input.consume(a); H.k += T.tap; P.shakeT = .08; g.audio.noise(.06, .12, 900, 1600); } H.k = Math.max(0, H.k - T.slip * dt); P.hold = H.k; if (H.k < 1 && H.t < T.hold) return; this.held = null; P.hold = 0; P.fig.u.uFace.value = 0; P.toMove(); g.input.flush(); g.fx.chunks(P.pos.clone().setY(.8), 14, 8, '#2a1c24'); if (H.k < 1) { P.inv = 0; P.takeHit({ dmg: T.crush, heavy: 1, src: B.pos.clone() }); } else { P.inv = 1; g.fx.ring(P.pal.a, P.pos.clone().setY(1), .3, 3, .3, { up: true, face: yawDir(P.yaw), w: .14 }); g.audio.parry(0); }
+    H.k = struggle(g, H.k, dt, { t: H.t, T: T.hold, slip: T.slip }); if (H.k < 1 && H.t < T.hold) return; this.held = null; P.hold = 0; P.fig.u.uFace.value = 0; P.toMove(); g.input.flush(); g.fx.chunks(P.pos.clone().setY(.8), 14, 8, '#2a1c24'); if (H.k < 1) { P.inv = 0; P.takeHit({ dmg: T.crush, heavy: 1, src: B.pos.clone() }); } else { P.inv = 1; g.fx.ring(P.pal.a, P.pos.clone().setY(1), .3, 3, .3, { up: true, face: yawDir(P.yaw), w: .14 }); g.audio.parry(0); }
   }
   /** the fall: roots close round both of them and pull the summit away */
   drag() {

@@ -1,6 +1,7 @@
 // The Beast in the Cell, battle 18: the Beast of Kansas, contained (characters/caged.js), in a small room under a trapdoor (world/oubliette.js). It weeps and it rushes; the weeping stuns.
 // CELL_ATTACKS: same format as attacks.js (times are seconds of attack at rate 1; clips are only their length). CAGED is laid over Boss (bosses.js: own): it poses the body from the state of the boss.
 // Cell: the stun of the cry, cutting a cry short, and the end of the first part, when the sick one comes down (turned.js). The camera of its entrance is cellFrame.
+import { show, wrench, might } from './struggle.js';
 import { V, clamp, lerp, rand, smooth, yawDir, TAU } from '../core/math.js'; import { TUNE } from './tuning.js'; import { STAND } from '../characters/beast.js'; import { K } from '../characters/caged.js'; import { stills } from './hunts/kit.js'; import { LOFT } from '../world/oubliette.js'; import { Arrival, Turned } from './turned.js';
 const X = () => TUNE.cell, GOLD = '#ffd27a', TEAR = '#fff1a8', AMBER = '#ffc21a';
 const arc = (r = 3.0, a = 75) => ({ type: 'arc', r, a }), ring = r => ({ type: 'circle', r });
@@ -95,7 +96,7 @@ export class Cell {
     const g = this.g, P = g.player, B = g.boss;
     if (this.dazed > 0) {
       if (P.st !== 'hurt') { this.dazed = 0; return; }
-      for (const b of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(b, .12)) { g.input.consume(b); this.dazed -= X().cry.mash; P.shakeT = .08; }
+      const sh = show(g, 1 - this.dazed / X().cry.stun); for (const b of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(b, .12)) { g.input.consume(b); this.dazed -= X().cry.mash / might(g); wrench(g, sh); }
       this.dazed -= dt; P.t = Math.min(P.t, .2); if (this.dazed <= 0) { P.t = 1; P.inv = Math.max(P.inv, .5); }
       if ((this.st_ = (this.st_ || 0) - dt) < 0) { this.st_ = .09; const a = g.time * 7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(a) * .35, 1.95, Math.cos(a) * .35)), v: V(), life: .25, s: .07, c: TEAR, pow: 2.4 }); }
     }
