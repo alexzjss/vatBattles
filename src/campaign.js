@@ -16,7 +16,7 @@ export const CHAPTERS = [
   { id: 'hunts', foe: 'hunts', name: 'The Hunts', text: 'A wall of open cases: a river, a mine, a swamp, a cliff, the snow and a black storm.', art: 'campaign/hunts.webp' },
   { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },
   { id: 'cell', foe: null, name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
-  { id: 'gadreel', foe: null, name: 'Gadreel', text: 'A fallen angel in a forest of blood.' },
+  { id: 'gadreel', foe: 'gadreel', name: 'Gadreel', text: 'A fallen angel in a forest of blood.', art: 'campaign/gadreel.webp' },
   { id: 'coliseum', foe: null, name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another.' },
   { id: 'giant', foe: null, name: 'The Red Giant', text: 'A red world, and armour without a weak spot.' },
   { id: 'shadow', foe: null, name: 'The Dark Enemy', text: 'Mamon, Azrael, and whoever stands behind them.' },

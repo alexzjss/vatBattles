@@ -313,4 +313,7 @@ Em `TUNE.gadreel`. Vida e fases usam os mesmos campos de Ômega. Os golpes, com 
 | `snare` | aviso 1,1 s, `tap` 0,14, `hold` 2,6 s | Tentáculos que prendem: quanto cada aperto solta e até quando seguram |
 | `cage` | anel 2,4, aviso 0,95 s, centro 0,55 s depois | Gaiola: fique parado até o anel estourar, depois saia |
 | `wild` | 7–10 e 4,5–7 s | Intervalo dos chicotes que a floresta solta sozinha, nas fases 2 e 3 |
+| `heal` | `n` 3, `at` 8,5, `hp` 3, `rate` 45, `hurt` 120, `dry` 18 | Regeneração, a partir da fase 2: quantas raízes, a que distância do centro, golpes que cada uma aguenta (pesado vale 2), vida por segundo que cada uma devolve (até o começo da fase), dano que cortar uma causa e segundos até brotarem de novo |
+
+Para anular a regeneração, corte as raízes: cortar as três interrompe a cura e quebra a guarda dele. Ele não cai enquanto houver uma raiz viva. O último fôlego é Nothing Left of Heaven (`LAST.gadreel`), e o final está em `Thicket.won` e `frame`. O modelo é `forge/fighters/gadreel.js`; a adaga e o nome `gadreelblade` estão em `src/characters/props.js`.
 

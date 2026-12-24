@@ -1,7 +1,7 @@
 // Gadreel, a fallen angel in a forest that has gone to blood. He is small and very fast, fights with the dagger Azazel gave him and throws dark energy, and the tentacles around the clearing are his: they burst out under the hero, take hold of him,
 // and from the second phase on whip in from the trees by themselves. Entry in the format of bosses.js, which lays it into BOSSES. Same move format as attacks.js, plus cues: [[time, (boss, game) => ...]].
 import { V, clamp, lerp, rand, yawDir, TAU, smooth } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { MINDS } from './mind.js'; import { THEMES } from '../audio/score.js';
-import { gadreelClips, GD } from '../anim/gadreelClips.js'; import { gadreelFigure } from '../characters/gadreel.js'; import { Lash, ROOTS } from '../world/bloodwood.js';
+import { gadreelClips, GD } from '../anim/gadreelClips.js'; import { gadreelFigure } from '../characters/gadreel.js'; import { Lash, Knot, ROOTS } from '../world/bloodwood.js'; import { LAST } from './last.js';
 const X = () => TUNE.gadreel, RED = '#ff2a3c', GOLD = '#ffd27a', BLOOD = '#c01226', SULFUR = '#b79a2c';
 PAL.gadreel = { a: '#a63cff', b: '#14001f', hot: '#f6dcff', style: 1 };
 THEMES.gadreel = { ...THEMES.mamon, bpm: [134, 146, 156], roots: [47, 43, 40, 42, 47, 50, 43, 42], thirds: [3, 4, 3, 3, 3, 4, 4, 3], tune: 'devil', lead: 'organ', chant: 1 };
@@ -73,24 +73,85 @@ export const GADREEL_ATTACKS = {
   cage: { hits: [], cues: [[.50, cage]], range: [0, 30], w: [0, 0, 1.8] },
 };
 
-/** The fight around him: from the second phase the forest strikes on its own, and the air carries the smell of him. No bar of its own (hush) */
+/** The fight around him. From the second phase on the forest strikes on its own, and it feeds him: hearts of roots come up in the clearing and while any of them beats he heals.
+ *  Cut them all and the healing stops, his guard goes, and the wood needs a while to grow them back. He cannot fall while one of them is alive. When he does, the task ends the story (won, frame, card) */
 export class Thicket {
-  constructor(g) { this.g = g; this.hush = 1; this.state = 'quiet'; this.label = ''; this.next = 5; this.t = 0; this.fume = 0; }
-  step(dt) {
-    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt;
-    if (this.t > 1.4 && !this.said) { this.said = 1; g.hud.talk('Gadreel', 'Do you smell that? It is all that is left of heaven on me.'); } if (this.t > 5.4 && this.said === 1) { this.said = 2; g.hud.talk(); }
-    if ((this.fume -= dt) <= 0 && !B.gone && !B.dead) { this.fume = .22; g.fx.puff(B.pos.clone().add(V(rand(-.5, .5), rand(.1, .5), rand(-.5, .5))), SULFUR, 1, .45, .35, 1.3, .35); }
-    if (!B.phase || g.cine || g.last.on || P.st === 'choked' || ['phase', 'exec', 'broken', 'kneel', 'yield', 'dying'].includes(B.st)) return; if ((this.next -= dt) > 0) return;
-    const [a, b] = X().wild[B.phase - 1]; this.next = rand(a, b); lash(g);
+  constructor(g) { this.g = g; this.state = 'close'; this.label = 'Regeneration'; this.k = 0; this.wild = 5; this.t = 0; this.fume = 0; this.knots = []; this.dry = 2.5; this.done = {}; this.out = null; this.staged = false; g.boss.fig.steel?.(true); }
+  /** no bar until the forest starts to feed him */
+  get idle() { return !this.g.boss.phase || !!this.out; }
+  /** where the bot and the hero are wanted: the nearest heart */
+  get goal() { const P = this.g.player.pos; let best = null, d = 1e9; for (const k of this.knots) { const q = k.p.distanceTo(P); if (q < d) { d = q; best = k; } } return best && { p: best.p, first: 1 }; }
+  once(k, at, fn, t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
+  sprout() {
+    const g = this.g, P = g.player, H = X().heal, a0 = rand(TAU); let n = 0;
+    for (let i = 0; i < H.n; i++) { let a = a0 + i / H.n * TAU, p = V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(H.at); if (p.distanceTo(P.pos) < 3) p = V(Math.sin(a + .7), 0, Math.cos(a + .7)).multiplyScalar(H.at); const k = new Knot(g.scene, p); k.hp = H.hp; k.hit = (Q, dmg, heavy) => this.cut(k, heavy); g.things.add(Object.assign(k, { r: .7, y: 1.0, first: 1 })); this.knots.push(k); g.fx.splash(p.clone().setY(.5), 22, 8); g.fx.chunks(p.clone().setY(.2), 10, 6, '#3a201c'); g.fx.crack(p, 1.8, 2, BLOOD); n++; }
+    g.audio.splash(1.2); g.audio.boom(.5); g.shake(.3); g.arena.surge = 1; g.hud.call('The forest feeds him. Cut the roots', '#ff8a90'); if (!this.told) { this.told = 1; g.hud.talk('Gadreel', 'Cut me all you like. The wood keeps me whole.'); this.quiet = this.t + 4; }
   }
-  resume() { this.said = 2; this.next = 4; }
+  /** a blow on a heart: heavy ones count double */
+  cut(k, heavy) {
+    const g = this.g, B = g.boss, H = X().heal; if (!this.knots.includes(k)) return; k.hp -= heavy ? 2 : 1; k.shake = .25; g.audio.splash(.7); g.fx.splash(k.core.position, 12, 7); if (k.hp > 0) return;
+    this.knots.splice(this.knots.indexOf(k), 1); g.things.drop(k); const p = k.core.position.clone(); g.fx.splash(p, 40, 10); g.fx.ring(GOLD, p, .3, 2.6, .35, { up: true, face: g.player.toBoss(), w: .2 }); lights.flash(p, '#ff6040', 14, .4, 1.4); k.end(); g.audio.break_(); g.shake(.35); g.hitstop(.08);
+    if (B.hittable) B.damage(H.hurt, 0, { quiet: 1 });
+    if (this.knots.length) return g.hud.call(this.knots.length > 1 ? 'Two more' : 'One more', GOLD, 1);
+    this.dry = H.dry; this.warned = 0; g.hud.call('Cut off from the forest', GOLD); if (B.hittable && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
+  }
+  step(dt) {
+    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt; const H = X().heal;
+    this.once('a', 1.4, () => g.hud.talk('Gadreel', 'Do you smell that? It is all that is left of heaven on me.'), this.t); this.once('b', 5.4, () => g.hud.talk(), this.t); if (this.quiet && this.t > this.quiet) { this.quiet = 0; g.hud.talk(); }
+    if ((this.fume -= dt) <= 0 && !B.gone && !B.dead) { this.fume = .07; g.fx.add.emit({ p: B.pos.clone().add(V(rand(-.5, .5), rand(.05, .5), rand(-.5, .5))), v: V(rand(-.2, .2), rand(.5, 1.1), rand(-.2, .2)), life: rand(.7, 1.3), s: rand(.025, .06), c: SULFUR, pow: 1.3, g: -.4 }); }
+    const n = this.knots.length; this.state = n ? 'close' : 'run'; this.k = n ? n / H.n : clamp(1 - this.dry / H.dry); this.text = n ? (n > 1 ? `Fed by ${n} roots: cut them` : 'Fed by one root: cut it') : 'Cut off';
+    if (!B.phase || g.cine || g.last.on) return;
+    if (B.lasted) { this.clear(); return; } /* after the last breath nothing feeds him any more */
+    if (!n && B.st !== 'phase' && (this.dry -= dt) <= 0) this.sprout();
+    if (n && !['phase', 'broken', 'exec', 'execDown', 'yield', 'dying'].includes(B.st)) { const top = B.T.steps[B.phase - 1] * B.maxHp; if (B.hp < top) { B.hp = Math.min(top, B.hp + H.rate * n * dt); B.hpGhost = Math.max(B.hpGhost, B.hp); if (Math.random() < dt * 9) g.fx.add.emit({ p: B.rig.world('chest').add(V(rand(-.4, .4), rand(-.6, .5), rand(-.4, .4))), v: V(0, rand(.6, 1.4), 0), life: .7, s: .07, c: '#ff3040', pow: 2, g: -1 }); } }
+    if (P.st === 'choked' || ['phase', 'exec', 'broken', 'kneel', 'yield', 'dying'].includes(B.st)) return; if ((this.wild -= dt) > 0) return;
+    const [a, b] = X().wild[B.phase - 1]; this.wild = rand(a, b); lash(g);
+  }
+  render(dt) {
+    if (this.out || !this.knots.length) return; const B = this.g.boss; const chest = B.rig.world('chest'); for (const k of this.knots) k.update(dt, chest, k.hp);
+  }
+  clear() { for (const k of this.knots) { this.g.things.drop(k); k.end(); } this.knots = []; }
+  dispose() { this.clear(); this.g.boss?.fig.steel?.(true); }
+  resume() { this.done.a = this.done.b = 1; this.wild = 4; this.dry = 3; }
   hit() { }
+  /** he is on his knees: the gift breaks and the wood lets go */
+  won() {
+    const g = this.g; this.clear(); this.out = 'end'; this.et = 0; this.staged = true; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.hud.talk(); g.audio.music(-1); g.hud.cine(true); document.querySelector('#hud').classList.remove('on'); this.from = g.player.pos.clone().sub(g.boss.pos).setY(0).normalize();
+  }
+  frame(dt) {
+    const g = this.g, B = g.boss, t = this.et += dt, once = (k, at, fn) => this.once('x' + k, at, fn, t);
+    once('ask', 1.6, () => g.hud.talk('Gadreel', 'He said that with this they would have to take me back.'));
+    once('crack', 4.4, () => { const p = B.rig.world('haR'); B.fig.steel(false); g.hud.talk(); g.fx.glass(p, B.pal, 30, 7); g.fx.star(p, '#ffffff', 2.2, .2); lights.flash(p, B.pal.a, 20, .6, 2); g.audio.glass(1.4); g.audio.break_(); g.shake(.5); g.impact(.8, '#e8d0ff', p); });
+    once('loose', 5.4, () => { g.arena.calm = 1; g.audio.bell(); g.audio.vanish(); });
+    once('clean', 7.6, () => g.hud.talk('Gadreel', '...Oh. It only smells of rain.'));
+    once('dark', 11, () => { g.hud.talk(); g.hud.dark(true); }); return t > 11.8;
+  }
+  next() { return null; }
+  card() { return { title: 'The forest lets go', line: 'The gift of Azazel breaks in his hand. Gadreel stays on his knees, and for the first time in a long while he does not smell of sulfur.' }; }
+  cam() {
+    const g = this.g, B = g.boss, d = this.from, s = V(-d.z, 0, d.x), t = this.et;
+    if (t < 3.6) return { pos: B.pos.clone().addScaledVector(d, 3.0 - t * .12).addScaledVector(s, .9).setY(1.0), look: B.pos.clone().setY(.95), fov: 42, kp: 4 };
+    if (t < 5.4) return { pos: B.pos.clone().addScaledVector(d, 1.9).addScaledVector(s, -.9).setY(1.05), look: B.pos.clone().setY(.8), fov: 38, kp: 7 };
+    return { pos: B.pos.clone().addScaledVector(d, 5.5 + (t - 5.4) * .8).addScaledVector(s, 1.4).setY(1.4 + (t - 5.4) * .35), look: B.pos.clone().setY(1.6 + (t - 5.4) * .3), fov: 52, kp: 2.2 };
+  }
 }
+
+/** he cannot fall while the forest holds him up; and when he does, he stays where he fell */
+const OWN = {
+  lastHold(end) { const T = this.g.task; if (T?.knots?.length) { this.hp = end + 1; if (!T.warned) { T.warned = 1; this.g.hud.call('The forest holds him up. Cut the roots', '#ff8a90'); } return true; } if (!this.g.last.wants(this)) return false; this.hp = end + 1; this.lasted = 1; return true; },
+  leave() { },
+};
+/** the last breath (combat/last.js): the cage, the dark, the trees from both sides, and then himself */
+LAST.gadreel = { who: 'Gadreel', name: 'Nothing Left of Heaven', sub: 'He gives everything back', say: 'If they will not open the gate, I will not leave here alone.', clip: 'cage', time: 7.8,
+  run(L, B, g) {
+    g.task.clear(); L.at(.2, () => cage(B, g)); L.at(2.2, () => ray(B, g)); L.at(3.3, () => lash(g)); L.at(3.6, () => lash(g, { delay: 1.5 })); L.at(4.5, () => ray(B, g));
+    L.at(5.8, () => { g.hud.call('Parry', GOLD, 1); L.blow('rush', 0, 1.1, { fin: 1, dmg: 22, r: 4 }); });
+  } };
 
 /** the dummy stance is not needed: every clip is his own */
 export const GADREEL = {
   gadreel: {
-    battle: 1, name: 'Gadreel', focus: [.5, .2], figure: gadreelFigure, blade: 1, task: Thicket, attacks: GADREEL_ATTACKS, clips: gadreelClips, stance: GD, style: { freq: 1.9, stride: .36, lean: 13 }, tune: TUNE.gadreel, opener: [[], ['lash', 'snare'], ['cage', 'flurry']], special: 'cage', fallback: 'rush', counter: ['step', 'burst', 'step'], aura: [.65, .12, 1.1], glow: .12, warm: '#e2b4ff', eye: 1.45, arena: 'bloodwood',
-    title: 'Gadreel', vs: '#2a0a3a', phases: [['He kept the gift', 'Gadreel'], ['The forest answers him', 'The Red Thicket'], ['No heaven will take him back', 'Fallen']], win: ['The forest goes still', 'Gadreel falls, and the tentacles sink back into the ground.'], lose: ['Taken by the wood', ['Gold can be parried: the last cut of a chain leaves him open. Red circles cannot.', 'A tentacle from the trees glints before it strikes. Parry it and Gadreel feels it. Dark lines on the floor burn a moment later.', 'When the ring shuts, dodge. When a cage closes, stand still until it bites, then get out.']],
+    battle: 1, name: 'Gadreel', focus: [.52, .15], figure: gadreelFigure, own: OWN, goal: 'Cut him off from the forest', blade: 1, task: Thicket, attacks: GADREEL_ATTACKS, clips: gadreelClips, stance: GD, style: { freq: 1.9, stride: .36, lean: 13 }, tune: TUNE.gadreel, opener: [[], ['lash', 'snare'], ['cage', 'flurry']], special: 'cage', fallback: 'rush', counter: ['step', 'burst', 'step'], aura: [.65, .12, 1.1], glow: .12, warm: '#e2b4ff', eye: 1.45, arena: 'bloodwood',
+    title: 'Gadreel', vs: '#2a0a3a', phases: [['He kept the gift', 'Gadreel'], ['The forest answers him', 'The Red Thicket'], ['No heaven will take him back', 'Fallen']], win: ['The forest lets go', 'The gift of Azazel breaks in his hand. Gadreel stays on his knees, and for the first time in a long while he does not smell of sulfur.'], lose: ['Taken by the wood', ['Gold can be parried: the last cut of a chain leaves him open. Red circles cannot.', 'A tentacle from the trees glints before it strikes. Parry it and Gadreel feels it. Dark lines on the floor burn a moment later.', 'The roots in the clearing feed him. Cut all of them, heavy blows count twice, and his guard goes. He cannot fall while one beats.']],
   },
 };
