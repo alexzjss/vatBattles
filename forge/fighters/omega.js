@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, pieceGeo, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, skull, skinPart, armF, boots, hairFit, cap, keepSide, near, scalp, HC } from '../kit/tailor.js';
 import { lay, fall, strandlock } from '../kit/hair.js';
 export default () => {
@@ -41,5 +42,7 @@ export default () => {
     lay(b, hair, hairHi, [[0, 9, 74, .020, .30, .034], [14, 16, 80, .021, .42, .034], [34, 18, 80, .023, .50, .024], [58, 18, 74, .024, .52, .010], [82, 17, 62, .024, .46, 0], [106, 15, 46, .024, .34, -.006], [126, 12, 32, .024, .22, -.008]], { seed: 9, tilt: -48, swirl: 0, k: 1.10, brow: .56, side: -.34, nape: -.8, sharp: 1.2 });
   });
   const panel = sg => ({ name: 'tail' + (sg > 0 ? 'L' : 'R'), cols: 9, rows: 14, colorOut: coat, colorIn: lining, trim: '#5f8fb0', trimSide: sg, grav: 7, wind: .9, body: 1.0, bone: 'hips', pleat: 3, amp: .014, rest: (u, v) => { const q = sg > 0 ? u : 1 - u, a = lerp(30, 177, q) * DEG * sg, tip = 1 - abs(q - .62) * 1.6; return V(Math.sin(a) * (.172 + .16 * v), .97 - (.70 + .13 * max(0, tip)) * v, Math.cos(a) * (.146 + (Math.cos(a) < 0 ? .30 : .15) * v) + .002); } });
+  // White Thunder: a winged spaulder on the sword arm side and a steel clasp
+  { const D = dress(b, A); D.pauldron('#1c2436', '#5fb8ff', { side: 'L', r: .096, plates: 3, lift: .020 }); D.knee('#232c40', '#8a94ac', { r: .056, fwd: .045 }); }
   return { id: 'omega', A, b, scale: 1.054, lift: .085, sho: sx + .01, legScale: 1.5, weapon: 'odachi', sheath: saya, face: { skin, blush: '#dba894', lash: '#20232d', brow: '#8c97a8', eye: { col: '#5fb4e6', dark: '#1d3d66', light: '#d9f5ff' }, iris: .76, hatch: 1, bags: 1 }, cloth: [panel(1), panel(-1)] };
 };

@@ -68,6 +68,20 @@ O título não mostra lutadores, então os shaders deles ficam fora do `warm()` 
 
 **Quadros de impacto.** `post.mode` escolhe: 0 alto contraste, 1 silhueta em duas cores, 2 traços de tinta, 3 negativo. A silhueta usa a profundidade e retira o chão por conta, porque ele é um plano.
 
+## Efeitos em tinta e cenas dos especiais
+
+- `src/vfx/tinta.js`: os efeitos novos (estilo "misto": corpo em tinta, rastro e impacto em luz). `fx.risca(forma, tinta, ponto, vida, opções)` desenha uma forma: `arco`, `chao`, `feixe`, `choque`, `cruz`, `fagulha`. `TINTA` tem as cores e o elemento (0 fogo, 1 raio, 2 vento, 3 veneno). `pancada()` é o impacto completo. Tudo anda a doze desenhos por segundo.
+- Enquanto há tinta em cena, `post.fx.seco` segura o brilho da tela, senão o contorno some.
+- Um golpe passa para o estilo novo com `ink: 'ouro'` na sua arte: rastro da arma, impacto e aura velhos são trocados. Com `cena: { vai, bate, fim, mundo, far }` (segundos do clipe) ele ganha a cena de `src/combat/cena.js`: olhos, golpe no mundo pintado, volta à arena. Ninguém mais se move até o golpe acertar; qualquer ataque ou esquiva pula os olhos; a opção de cortes de câmera desliga tudo.
+- O mundo pintado fica em `post.js` (`mundo`): troca só os pixels do cenário, pelo alfa. As cores estão em `MUNDO`. Com "Impact flashes" reduzido ele usa só as cores escuras.
+- Feito: todos os especiais de Shinkai, Mikhail e Thomas, os supremos, os feixes, as auras e os golpes dos chefes.
+
+- `src/vfx/formas.js`: as formas grandes (arco, meia-lua, estouro, cúpula, pilar, aura, raio, esfera, onda, muro, giro, tornado, relâmpago). Servem a heróis e chefes: basta passar a paleta.
+- `tintaDe(pal)` (`src/vfx/tinta.js`): transforma qualquer paleta `{a, b, hot, style}` nas cinco tintas e no elemento (chama, raio, vento, veneno, aço). `mundoDe(pal)` faz o mundo pintado da mesma cor.
+- Cena de um especial: `ink: 1, cena: { vai, bate, fim, mundo, far }` na ficha do golpe, em segundos do clipe. `vai: 0` dispensa o close; `solta` é para o que é arremessado; `larga` abre a câmera do avanço.
+- `g.clarao(mundo, segundos, ponto, quadro)`: o mundo pintado por um instante, sem mexer na câmera (feixe, supremo, despertar, troca de fase). Não aparece com os clarões reduzidos.
+- Durante o close (`fx.olhos`), nada desenhado cruza a frente do rosto; durante a cena (`fx.limpo`), não há poeira.
+
 ## Dobras desenhadas
 
 Roupas costuradas usam os materiais 11 (tronco e mangas), 12 (pernas) e 13 (capa). O shader desenrola a peça em uma faixa (ângulo em volta do membro por altura) e lê `folds.webp`: vermelho é sombra, verde é traço de nanquim. A cor continua sendo a da peça. A sombra desses materiais é de pintor: pano claro fica cinza, pano escuro fica quase preto.
@@ -117,3 +131,24 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - **Land**: meadow flowers and bushes (`wild/flora.js`), golden trees round the tree, rock split into columns (`crag`), and on the horizon an aqueduct, keeps on rock pillars and lone towers (`wild/vistas.js`).
 
 Low quality turns off the near tufts, the flowers, the shafts and what drifts in the air.
+
+## Cenário pintado e golpes
+
+- `TUNE.look.paint` (cel.js + post.js): o cenário vira fundo pintado (cor chapada, sombra azulada, fundo distante suave); os lutadores ficam nítidos.
+- `brush()` (vfx.js): cortes em camadas (lavagem, cor, núcleo branco, borda de tinta), línguas na borda, cauda em fios e gotas.
+- Acerto (power.js `hitMark`): riscos de luz, brasas, onda de choque (`lens.shock`), pedras e poeira. `burst()` solta `blast()`, fogo que vira fumaça.
+- Golpe pesado chama `game.impact()` (quadro de impacto, no máximo um a cada 0,55 s; respeita a opção de flash).
+
+## Clima de cada cenário
+
+A regra: cada arena é marcada pela hora e pelo tempo que faz nela, mas o cenário nunca disputa atenção com os golpes e os poderes. Cada arena já acende a própria luz; por cima, `src/world/moods.js` define o quanto o cenário (só ele) perde cor, luz e brilho em `post.js`, e quanto brilho os lutadores têm ali. `padrao` vale para todas; `sombrio` (escuro, seco, sem brilho) está no pátio em ruínas. Um clima novo entra em `MOODS` e é ligado à arena em `OF`.
+
+## Lutadores
+
+Todo `Fighter` usa: sombra do próprio corpo (um mapa por lutador, `shadows.js`), passagem suave de luz para sombra, cor do cenário na luz e na sombra, pouco brilho, contorno fino e materiais pintados (pele, couro, pano sujo de baixo para cima). A sombra de contato e o brilho menor ao redor do corpo estão em `post.js` e valem para todos. Até 4 lutadores em cena recebem sombra própria ao mesmo tempo (os mais perto do centro da luta).
+
+O cabelo é acabado só por pintura, a forma é a do modelo: fios que descem pela cabeça, uma faixa de brilho quebrada em volta dela, camadas de baixo mais escuras e, no cabelo claro, fios no cinza-azulado da sombra.
+
+## Efeitos semirrealistas (substitui o que acima fala em tinta)
+
+Os poderes não usam mais contorno, cores chapadas nem mundo pintado: `stroke()`/`zap()` (`vfx/tinta.js`), as formas (`vfx/formas.js`) e os raios e a fumaça (`vfx/real.js`) são massas suaves com núcleo claro. As cenas escurecem a arena (`combat/cena.js`, `g.clarao`). Não há distorção de imagem.

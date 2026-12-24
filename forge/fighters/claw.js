@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, smooth, T, both, avatar, ADULT, min, max, abs, hairFit, rng, waist } from '../kit/tailor.js';
 // The Turnkey: what the castle keeps in its last cell. Long, starved, the colour of wet clay, a riveted iron muzzle where the face should be and four hooked claws on each hand, long enough to close round a sword.
 export default () => {
@@ -28,5 +29,7 @@ export default () => {
     for (let i = 0; i < 17; i++) { const a = lerp(-1, 1, i / 16) * 1.9, s = Math.sin(a), c = -Math.cos(a), l = .16 + R() * .16, p = V(s * .108, cy + .030, c * .118); b.lock({ path: [p, p.clone().add(V(s * .040, -.02, c * .045)), p.clone().add(V(s * .055 + (R() - .5) * .04, -l, c * .060))], w: .016 + R() * .010, th: .5, color: '#20221f', tip: '#6e756c', c: [0, 1.6, .05], mat: 3, seg: 8, belly: .3 }); }
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .70; F[i * 3 + 1] = 1.67 + (F[i * 3 + 1] - 1.67) * .70; F[i * 3 + 2] *= .66; } }
+  // the Turnkey: rusted shackles with the broken links still on
+  { const D = dress(b, A); D.bracer('#3a2c28', '#6a4434', { from: .62, to: .90, off: .014, mat: 4, at: [.15, .85] }); D.shin('#3a2c28', '#6a4434', { side: 'R', y0: .12, y1: .20, off: .016, at: [.1, .9] }); D.strap('#4a2c1c', { dir: 1, y: 1.16, w: .014, off: .016 }); }
   return { id: 'claw', A, b, scale: 1.32, lift: -.02, sho: A.sx + .01, legScale: 1.1, weapon: null, inkBody: .9, face: { skin, blush: skin, lash: dark, brow: dark, eye: { col: eye, dark: '#6a4a08', light: '#fff0a0' }, iris: .8 }, cloth: [flap('F', 0, .17, .40, .150, -.6), flap('B', .01, .18, .44, -.150, .6)] };
 };

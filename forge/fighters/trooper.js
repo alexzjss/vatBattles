@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, boots, hairFit, trousers, near, rolled } from '../kit/tailor.js';
 // Soldier of the Archduke: a quilted grey-blue greatcoat crossed by one ochre sash, a fur ruff, a scarf to the eyes, round brass goggles and a round teal cap with a fur brim. An army of no country.
 export default () => {
@@ -24,5 +25,7 @@ export default () => {
     for (const s of [-1, 1]) { H(new THREE.CylinderGeometry(.036, .040, .034, 16), brass, 4, s * .046, cy - .012, cz + .142, Math.PI / 2, 0, -s * .20); H(new THREE.CylinderGeometry(.028, .028, .006, 16), '#9ff4ff', 7, s * .049, cy - .012, cz + .161, Math.PI / 2, 0, -s * .20); } { const g = new THREE.TorusGeometry(.128, .012, 5, 30).rotateX(Math.PI / 2); g.scale(1, 1, 1.12); H(g, leather, 5, 0, cy - .012, cz); }
   });
   { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .74; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .74; F[i * 3 + 2] *= .70; } }
+  // the Archduke's army: cartridge pouches and a bedroll
+  { const D = dress(b, A); D.pouch('#4a3424', '#2c1c14', { x: -.17, off: .10 }); D.pouch('#4a3424', '#2c1c14', { x: .17, off: .10 }); D.roll('#8a7a54', '#3a2c1c', { y: 1.03, len: .34, r: .055, off: .14 }); }
   return { id: 'trooper', A, b, scale: 1.0, lift: .04, sho: sx + .01, weapon: 'glaive', lod: 34000, face: { skin: '#c99a7a', lash: '#101014', brow: '#101014', eye: { col: '#333', dark: '#111', light: '#555' }, iris: .8 }, cloth: [] };
 };

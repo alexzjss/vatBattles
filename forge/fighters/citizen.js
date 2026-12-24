@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart, rolled } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // A man of the city: work jacket, flat cap. The game recolours him (src/combat/crowd.js), so every piece of clothing keeps one flat colour of its own.
@@ -12,5 +13,7 @@ export default () => {
   b.mesh(waist(A, .945, .988, .036), { color: boot, th: .012, mat: 5 }); boots(b, A, { color: boot, sole: '#17120f', top: .15, off: .012, low: 1 });
   hairFit(b, A.fm.k, () => { cap(b, hair, 1.738); lay(b, hair, '#4d382d', [[92, 12, 40, .032, .30, .004], [112, 12, 36, .032, .30, .002], [70, 11, 46, .036, .34, .008]], { seed: 9, k: 1.07, brow: .5, side: -.3 });
     const g = new THREE.SphereGeometry(1, 30, 14, 0, 6.2832, 0, 1.62); g.scale(.150, .092, .168); b.geo(g, 'head', hat, 5, T(0, 1.738, -.006, .06)); const v = new THREE.CylinderGeometry(1, 1, .10, 26, 1, false, -1.05, 2.1); v.scale(.128, .10, .098); b.geo(v, 'head', hat, 5, T(0, 1.728, .086, .22)); });
+  // a working man: satchel on a strap, coat buttons
+  { const D = dress(b, A); D.strap(boot, { dir: 1, off: .040 }); D.pouch(boot, hat, { x: .16, w: .10, h: .10, y: .91, off: .07 }); }
   return { id: 'citizen', A, b, scale: .99, lift: .03, sho: sx + .01, weapon: null, lod: 26000, face: { skin, blush: '#d99a80', lash: '#2a1c18', brow: hair, eye: { col: '#6a4a30', dark: '#2a1a12', light: '#b08a5a' }, iris: .92 }, cloth: [] };
 };

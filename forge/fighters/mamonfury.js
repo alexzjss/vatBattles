@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, rng, lerp, DEG, smooth, clamp, T, avatar, ADULT, min, max, abs, rolled, skull, skinPart, hairFit, keepSide, near, HC, hk } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js';
 // Mamon with nothing left to lose (battle 22): both arms whole, the jacket torn to rags, and marks like burning roots over all of him.
@@ -42,5 +43,7 @@ export default () => {
     for (const s of [1, -1]) { const X = x => 512 + s * x; blade([[X(16), 296], [X(78), 330], [X(34), 398]], 11); blade([[X(92), 300], [X(66), 352], [X(104), 402]], 9); blade([[X(262), 560], [X(306), 600], [X(286), 668]], 11); blade([[X(212), 662], [X(262), 690], [X(300), 744]], 10); blade([[X(300), 520], [X(340), 560], [X(344), 616]], 8); blade([[X(22), 618], [X(66), 598], [X(112), 634]], 9); blade([[X(44), 842], [X(62), 872], [X(48), 914]], 9); }
     for (const s of [1, -1]) { const X = x => 512 + s * x; blade([[X(300), 790], [X(232), 720], [X(196), 590]], 13); blade([[X(246), 752], [X(176), 724], [X(150), 668]], 7); blade([[X(214), 640], [X(280), 610], [X(322), 468]], 10); blade([[X(120), 196], [X(92), 252], [X(34), 286]], 10); blade([[X(188), 214], [X(170), 262], [X(120), 290]], 8); blade([[X(96), 790], [X(150), 838], [X(160), 920]], 9); }
     g.fillStyle = c; g.beginPath(); g.moveTo(512, 328); g.lineTo(530, 366); g.lineTo(512, 420); g.lineTo(494, 366); g.closePath(); g.fill(); blade([[512, 846], [512, 880], [512, 930]], 10); g.restore(); };
+  // what is left of the jacket hangs from the waist
+  { const D = dress(b, A); D.hang('ragA', .09, { z: -.15, len: .46, w: .11, color: '#17151c', inner: '#5a0c12' }); D.hang('ragB', -.08, { z: -.15, len: .36, w: .09, color: '#17151c', inner: '#5a0c12' }); D.bracer('#2a1416', '#8a1018', { from: .60, to: .94, at: [.4] }); }
   return { id: 'mamonfury', A, b, scale: 1.09, lift: .085, sho: sx + .01, inkBody: .6, legScale: 1.45, weapon: null, face: { skin, bold: 1, smirk: 1, blush: '#d79a78', shade: '#a8623f', lash: '#1a1015', brow: '#6d2229', eye: { col: '#e01c2c', dark: '#4a060e', light: '#ff8a80' }, iris: .62, marks } };
 };

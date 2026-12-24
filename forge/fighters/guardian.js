@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, hairFit, rng, waist } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // The chained guardian of the Styx: an ape-shouldered giant the colour of ash, burnt black to the elbows and knees, with a horned beast's skull for a face, a wild mane and four shackles.
@@ -41,5 +42,7 @@ export default () => {
   // fur over the shoulders and down the spine
   for (let r = 0; r < 3; r++) for (let i = 0; i < 13; i++) { const x = lerp(-1, 1, (i + r % 2 * .5) / 12.5) * (.215 + r * .02), y = ny + .012 - abs(x) * .10 - r * .055, z = -.085 - r * .022 + abs(x) * .16; b.lock({ path: [V(x, y, z), V(x * 1.10, y + .035, z - .055), V(x * 1.14, y - .05, z - .10), V(x * 1.12, y - .16 - R() * .06, z - .085)], w: .034, th: .5, color: hair, tip: hair2, c: [0, 1.3, 0], bone: 'chest', mat: 3, seg: 9, belly: .35 }); }
   const rag = (n, x, w, l, z, k) => ({ name: 'rag' + n, cols: 5, rows: 9, colorOut: '#5a1f22', colorIn: '#2c1013', grav: 8, wind: .5, body: 1.12, th: .006, bone: 'hips', flat: 1, rest: (u, v) => V(x + (u - .5) * w * (1 - .25 * v), .945 - l * v * (1 - .22 * abs(u - .4)), z + .03 * v * Math.sign(z) + k * (u - .5) ** 2) });
+  // bone trophies on a cord across the chest
+  { const D = dress(b, A); D.strap('#3a2a24', { dir: 1, y: 1.20, w: .018, off: .050 }); for (let i = -3; i <= 3; i++) { const x = i * .048, y = 1.20 + x * 1.12; b.geo(new THREE.ConeGeometry(.018, .085, 6), 'mid', '#d8ccae', 5, T(x, y - .050, D.surf(x, y) + .075, 0, 0, Math.PI)); } }
   return { id: 'guardian', A, b, scale: 2.95, lift: -.02, sho: A.sx + .01, legScale: 1.4, capScale: 1.2, weapon: null, inkBody: .9, face: { skin, blush: skin, lash: black, brow: black, sclera: '#ff8a3a', scleraShade: '#c0401a', eye: { col: '#ff5a1c', dark: '#6a1206', light: '#ffc080', line: '#2a0804' }, iris: .8, inkCol: black }, cloth: [rag('F', .010, .125, .46, .222, -.6), rag('G', -.108, .085, .30, .200, -.6), rag('H', .125, .080, .24, .190, -.6), rag('B', -.03, .15, .50, -.190, .6), rag('C', .105, .11, .36, -.185, .6)] };
 };

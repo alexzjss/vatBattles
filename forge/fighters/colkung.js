@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, ADULT, min, max, abs, waist, collar, boots, hairFit, cap, trousers, near, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay, strandlock } from '../kit/hair.js';
 // Kung Lee, kung fu (battle 20, the Coliseum): black hair drawn back into one long braid, a crimson jacket with a standing collar and gold frog fastenings, white turned cuffs, loose black trousers bound at the ankle, cloth shoes.
@@ -16,5 +17,7 @@ export default () => {
   // the braid: down the back, thinner at every turn, a gold ring and a tassel at the end
   for (let i = 0; i < 14; i++) { const u = i / 13, y = 1.63 - u * .62, z = -.108 - .075 * smooth(0, .35, u) + .02 * smooth(.6, 1, u), r = .042 - u * .020; b.geo(new THREE.SphereGeometry(1, 12, 9).scale(r, r * 1.35, r * .82), u < .16 ? 'head' : u < .34 ? 'neck' : u < .7 ? 'chest' : 'spine', hair, 0, T((i % 2 ? .010 : -.010) * (1 - u), y, z, 0, 0, (i % 2 ? .5 : -.5))); }
   b.geo(new THREE.CylinderGeometry(.026, .026, .030, 12), 'spine', gold, 4, T(0, .975, -.165)); b.geo(new THREE.ConeGeometry(.028, .11, 10), 'spine', red, 5, T(0, .90, -.165, Math.PI));
+  // kung fu: black cloth bracers bound in gold, a knotted waist sash with two ends
+  { const D = dress(b, A); D.bracer('#1e1b22', '#e0ac3c', { from: .50, to: .90, at: [.1, .9] }); D.belt('#1e1b22', { y: .955, h: .05, off: .040 }); D.hang('sashA', -.10, { z: .13, len: .30, w: .065, color: '#1e1b22', y: .95 }); D.hang('sashB', -.055, { z: .14, len: .24, w: .06, color: '#1e1b22', y: .95 }); }
   return { id: 'colkung', A, b, scale: .99, lift: .04, sho: sx + .01, weapon: null, face: { skin, blush: '#c4805e', lash: '#100c10', brow: hair, eye: { col: '#3a2a22', dark: '#140c0a', light: '#a08070' }, iris: .80 }, cloth: [] };
 };

@@ -1,6 +1,6 @@
 // Parts shared by the far backdrops (vista.js) and the ways into each battle (walk.js, roads/).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { M4, box, rock } from './arena.js'; import { prep, G, NOISE } from '../render/cel.js'; import { V, TAU } from '../core/math.js';
+import { M4, box, rock } from './arena.js'; import { LIT_ADD, prep, G, NOISE } from '../render/cel.js'; import { V, TAU } from '../core/math.js';
 export { M4, box, rock };
 const flat = g => g.index ? g.toNonIndexed() : g;
 /** any geometry, painted and put in its place: colour, material, x, y, z, turn y, x, z, scale */
@@ -28,7 +28,7 @@ export function stones(R, n, tint, mat, at) {
   const sets = [[], [], []]; for (let i = 0; i < n; i++) { const p = at(i); if (p) sets[i % 3].push(M4(p[0], p[1], p[2], R() * 6, R() * 6, R() * 6, p[3] * (.8 + R() * .7), p[3], p[3])); }
   return sets.map((s, i) => { const m = new THREE.InstancedMesh(rock(i + 91), mat, s.length), c = new THREE.Color(tint), k = m.geometry.attributes.aColor; for (let q = 0; q < k.count; q++) k.setXYZ(q, c.r, c.g, c.b); s.forEach((o, q) => m.setMatrixAt(q, o)); m.frustumCulled = false; return m; });
 }
-const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+const ADD = { transparent: true, depthWrite: false, ...LIT_ADD };
 /** pools of light painted on the floor in three flat steps: [x, z, radius, [r, g, b]] */
 export function pools(list, y = .035) {
   const L = list.map(([x, z, r, c]) => { const g = new THREE.CircleGeometry(r, 28).rotateX(-Math.PI / 2).translate(x, y, z), n = g.attributes.position.count; g.setAttribute('c', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => c).flat(), 3)); return g; });

@@ -2,7 +2,7 @@
 // The fight is always at the origin: ring(i) slides the whole building so that arena i sits under the fighters, with the box of the hosts behind the opponent (-z).
 // cheer(k): the stands get up (0..1, it settles by itself). seats: where the nearest civilians stand (combat/coliseum.js puts real figures there).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, box } from './arena.js'; import { bit, cyl, ball, cone, arch } from './kit.js'; import { celEnv, prep, G } from '../render/cel.js'; import { V, rng, damp, TAU } from '../core/math.js';
+import { Arena, box } from './arena.js'; import { bit, cyl, ball, cone, arch } from './kit.js'; import { LIT_ADD, celEnv, prep, G } from '../render/cel.js'; import { V, rng, damp, TAU } from '../core/math.js';
 const SAND = '#c9a474', SAND2 = '#b8915f', STONE = '#d6c3a2', PALE = '#ecdfc2', DARK = '#8f7658', SHADE = '#5f4c3c', INK = '#2a2028', GOLD = '#d8a640';
 /** one colour for each arena, in the order they are fought in */
 export const RINGS = ['#2fbf9a', '#c8423a', '#d8a22c', '#7a58c8', '#3a74c8'];
@@ -110,7 +110,7 @@ export function puddle() {
 }
 /** the Domain Spell: a ring of signs on the floor and a dome of blue light that closes. k: how far it has risen; bright: a flare */
 export function domain() {
-  const g = new THREE.Group(), u = { uTime: G.uTime, k: { value: 0 }, bright: { value: 0 } }, mat = (vs, fs, side) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side, uniforms: u, vertexShader: vs, fragmentShader: fs });
+  const g = new THREE.Group(), u = { uTime: G.uTime, k: { value: 0 }, bright: { value: 0 } }, mat = (vs, fs, side) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...LIT_ADD, side, uniforms: u, vertexShader: vs, fragmentShader: fs });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(1.35, 72).rotateX(-Math.PI / 2).translate(0, .06, 0), mat(FLAT, `varying vec2 v;uniform float uTime,k,bright;
     void main(){float r=length(v),a=atan(v.y,v.x);float l=smoothstep(.02,0.,abs(r-1.))+smoothstep(.014,0.,abs(r-1.28))+smoothstep(.012,0.,abs(r-.62));
     float sig=step(.62,sin(a*24.+uTime*.8)*sin((r-1.14)*38.+a*6.))*step(1.04,r)*step(r,1.24);float star=smoothstep(.016,0.,abs(r-.82*cos(.5236)/cos(mod(a-uTime*.5,1.0472)-.5236)));

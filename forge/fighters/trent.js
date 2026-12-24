@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, ADULT, min, max, abs, waist, collar, rolled, boots, hairFit, skull, cap } from '../kit/tailor.js';
 import { printer } from '../kit/suit.js'; import { lay as comb } from '../kit/hair.js';
 // Trent: White Thunder after the fall. The same helmet and the same cut of armour, burnt black; a breathing grille where the fangs were, a red crystal in the chest that feeds it through two hoses, and a heavy cloak.
@@ -49,6 +50,8 @@ export const trent = bare => {
   });
   if (!bare) { const F = A.fm.P; for (let i = 0; i < A.fm.n; i++) { F[i * 3] *= .78; F[i * 3 + 1] = 1.66 + (F[i * 3 + 1] - 1.66) * .78; F[i * 3 + 2] *= .78; } } // the face stays inside the helmet
   const cape = { name: 'cape', cols: 11, rows: 14, colorOut: lining, colorIn: cloak, th: .012, grav: 9, drag: .980, wind: .9, stiff: 1.3, body: 1.15, bone: 'chest', pleat: 6, amp: .016, rest: (u, w) => { const q = (u - .5) * 2, W = lerp(sx + .045, .43, Math.pow(w, .75)); return V(q * W, 1.432 - .045 * q * q * (1 - w) - 1.20 * w - .05 * w * Math.abs(Math.sin(u * 15)), -.158 + .085 * q * q - .030 * smooth(0, .12, w) - .10 * w); } };
+  // the fall: a broken chain across the chest and spiked iron on one shoulder
+  { const D = dress(b, A); D.strap('#2a2028', { dir: -1, off: .048, buckle: '#8a1a24' }); { const u = J.upR; for (let i = 0; i < 3; i++) b.geo(new THREE.ConeGeometry(.020, .085, 5), 'upR', '#3a343c', 4, T(u.x - .02 - i * .04, u.y + .115 - i * .01, u.z - .01, 0, 0, .35 + i * .18)); } }
   return { id: bare ? 'trentface' : 'trent', A, b, scale: 1.018, lift: .085, sho: sx + .01, weapon: 'sabre', face: { skin, ...(bare ? { bags: 1, hatch: 1, calm: 1, blush: '#c98a70', marks: g => { g.globalAlpha = 1; g.fillStyle = '#b8604c'; for (const l of [[[694, 330], [716, 336], [700, 470], [690, 468]], [[676, 640], [690, 642], [668, 748], [656, 740]]]) { g.beginPath(); l.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); } } } : {}), lash: '#1b1b21', brow: '#1b1b21', eye: { col: '#6b4a34', dark: '#2a1a12', light: '#b08a66' }, iris: .8 }, cloth: [cape] };
 };
 export default () => trent(0);

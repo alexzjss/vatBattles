@@ -1,3 +1,4 @@
+import { dress as fitKit } from '../kit/dress.js';
 import { THREE, Builder, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, cap, skull, armF, skinPart } from '../kit/tailor.js';
 import { lay } from '../kit/hair.js';
 // The regent of Velmara: a long ivory dress, a fitted coat of the city's teal, a gold-edged sash, hair up under a small plumed hat.
@@ -15,5 +16,7 @@ export default () => {
     const g = new THREE.SphereGeometry(1, 30, 16); g.scale(.078, .070, .074); b.geo(g, 'head', hair, 3, T(0, 1.742, -.122));
     const h = new THREE.CylinderGeometry(.080, .098, .056, 30); b.geo(h, 'head', coat, 5, T(0, 1.812, -.012, -.14)); b.geo(new THREE.CylinderGeometry(.150, .150, .010, 36), 'head', coat, 5, T(0, 1.786, -.008, -.14)); b.geo(new THREE.TorusGeometry(.096, .009, 8, 36).rotateX(Math.PI / 2), 'head', gold, 4, T(0, 1.798, -.010, -.14));
     for (const [r, l, c] of [[-.5, .20, scarf], [-.2, .16, scarf], [-.85, .14, gold]]) b.geo(new THREE.ConeGeometry(.022, l, 7).scale(1, 1, .4).translate(0, l / 2, 0), 'head', c, 5, T(.058, 1.822, -.030, -.55, 0, r)); });
+  // the regent: the chain of office with the city's seal
+  { const D = fitKit(b, A); D.pendant('#c9a24a', '#1f9f8d', { y: 1.27, off: .036, r: .030 }); D.badge('#c9a24a', '#1f6a5a', { x: -.075, y: 1.34, r: .016, off: .036 }); }
   return { id: 'regent', A, b, scale: .95, lift: .02, sho: sx + .01, weapon: null, lod: 34000, face: { skin, blush: '#e09a88', lash: '#2a1814', brow: hair, eye: { col: '#4a6a4a', dark: '#1a2a1a', light: '#8ab08a' }, iris: 1.0 }, cloth: [] };
 };

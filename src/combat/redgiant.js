@@ -2,7 +2,7 @@
 // His armour has no weak place: the last piece of his life does not come off. There, breaking his stance puts him on one knee long enough to reach the lance that stands at the edge of the sand. Thrown at his face it ends him,
 // and takes the element of whoever threw it (Stand, the task of the battle).
 // REDGIANT_ATTACKS: same format as attacks.js. Gold can be parried, red circles and the rings that run over the sand can only be dodged. GIANT: what he does differently from Boss.
-import * as THREE from 'three'; import { V, clamp, lerp, damp, rand, smooth, yawDir, turnTo } from '../core/math.js'; import { redgiantClips, RG, AIM_END, heave } from '../anim/redgiantClips.js'; import { STANCES } from '../anim/playerClips.js'; import { HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { MINDS } from './mind.js'; import { burn } from '../world/lance.js'; import { TUNE } from './tuning.js';
+import * as THREE from 'three'; import { V, clamp, lerp, damp, rand, smooth, yawDir, turnTo } from '../core/math.js'; import { redgiantClips, RG, AIM_END, heave } from '../anim/redgiantClips.js'; import { stanceOf } from '../anim/playerClips.js'; import { HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { MINDS } from './mind.js'; import { burn } from '../world/lance.js'; import { TUNE } from './tuning.js';
 PAL.redgiant = { a: '#ff5a2a', b: '#6a0a10', hot: '#ffe6b0', style: 3 };
 MINDS.redgiant = { keep: [5.8, 10.5], pace: 3.1, riposte: ['stomp', 'sweep'], slips: 0, charge: ['charge', 'rend', 'leap'], whiff: ['sweep', 'cleave', 'stomp'], cast: ['charge', 'rend'], far: ['rend', 'leap', 'charge'], wind: ['stomp', 'quake'], corner: ['sweep'], wary: ['quake', 'stomp', 'leap'], kill: ['cleave', 'combo'], follow: { sweep: ['stomp', 'cleave'], cleave: ['sweep'], stomp: ['sweep', 'rend'], charge: ['sweep'], leap: ['sweep', 'cleave'], rend: ['charge', 'leap'] }, link: .3 };
 const arc = (r, a) => ({ type: 'arc', r, a }), cut = (t, n, dmg, o = {}) => ({ t, n, kind: 'p', dmg, hand: 'R', s: arc(9, 100), ...o }), fin = { fin: 1, heavy: 1 };
@@ -65,9 +65,9 @@ export class Stand {
     if (!this.placed) { this.placed = 1; B.pos.set(0, 0, -10); g.player.pos.set(0, 0, 8); }
     if (this.aim) return this.aiming(dt); if (this.fly) return this.flying(dt); this.burning(dt);
     if (!this.floored && B.hp <= this.floor + 2 && !['phase', 'exec', 'execDown'].includes(B.st)) { this.floored = true; B.T.brokenFor = 9; B.T.postureDecay = 1; B.clearHaz(); g.clearHazards(); B.breakGuard(); g.audio.bell(); g.hud.phaseCard('Nada atravessa a armadura', 'A Lança'); }
-    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.call('Ele se levantou. Quebre a postura dele', '#ff9b8a', 1); } /* too slow: it has to be earned again */
+    if (!this.floored) return; if (this.was && !this.chance) { B.posture = 0; this.was = false; g.hud.hint('Ele se levantou. Quebre a postura dele', '#ff9b8a', 1); } /* too slow: it has to be earned again */
     if (B.posture >= 99 && !['broken', 'exec', 'execDown', 'phase'].includes(B.st)) B.breakGuard();
-    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.call('A lança! Corra', '#ffb070', 1); } this.was = on;
+    const on = this.chance; if (A.mark) A.mark.visible = on; if (on) { B.execReady = false; if (!this.was) g.hud.hint('A lança! Corra', '#ffb070', 1); } this.was = on;
   }
   /** the grab button, asked before the hero makes a grab of his own */
   grab() { if (this.g.over || !this.chance || !this.reaches()) return false; this.take(); return true; }
@@ -84,7 +84,7 @@ export class Stand {
     const g = this.g, B = g.boss, P = g.player, A = g.arena; g.cine = true; g.clearHazards(); g.duel.shut(); g.input.flush(); A.lance.visible = false; A.mark.visible = false; this.was = false;
     const d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z); if (d.lengthSq() < 1) d.set(0, 0, 1); d.normalize(); const at = B.pos.clone().addScaledVector(d, 13.5); if (Math.hypot(at.x, at.z) > g.arenaR - 1.5) at.setLength(g.arenaR - 1.5);
     this.aim = { t: 0, pull: 1.5, from: P.pos.clone(), at, x: 3.2 * (Math.random() < .5 ? -1 : 1), y: -2.1, sway: g.diff.dmg > 1 ? 1.3 : g.diff.dmg < 1 ? .6 : 1, near: g.diff.dmg > 1 ? .8 : g.diff.dmg < 1 ? 1.3 : 1.05, on: false, warned: false };
-    P.st = 'haul'; P.t = 0; P.pending = null; P.vel.set(0, 0, 0); P.alt = 0; P.inv = 99; P.combo = 0; P.trail?.clear(); this.clips = heave(STANCES[P.mv]); P.an.play(this.clips.hold); P.fig.steel(false); this.held = A.carry(); this.held.scale.setScalar(SIZE); g.scene.add(this.held); B.seize('scene', 'rise'); B.an.rate = 1; B.inv = true; B.vel.set(0, 0, 0);
+    P.st = 'haul'; P.t = 0; P.pending = null; P.vel.set(0, 0, 0); P.alt = 0; P.inv = 99; P.combo = 0; P.trail?.clear(); this.clips = heave(stanceOf(P.id, P.mv)); P.an.play(this.clips.hold); P.fig.steel(false); this.held = A.carry(); this.held.scale.setScalar(SIZE); g.scene.add(this.held); B.seize('scene', 'rise'); B.an.rate = 1; B.inv = true; B.vel.set(0, 0, 0);
     g.audio.boom(1.2); g.audio.bell(); g.impact(1, '#ffd060', P.chest()); g.shake(.7); g.fx.burst(P.chest(), { a: '#ff7a1e', b: '#8a1a04', hot: '#fff0c0', style: 1 }, 2); g.hud.phaseCard('Do Empalador do Abismo', 'A Lança');
     const R = this.sight = new THREE.Group(), mat = this.sm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthTest: false, depthWrite: false }); R.add(new THREE.Mesh(new THREE.RingGeometry(.52, .62, 40), mat), new THREE.Mesh(new THREE.CircleGeometry(.09, 16), mat)); for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(.09, .42), mat); t.position.set(Math.sin(i * Math.PI / 2) * .84, Math.cos(i * Math.PI / 2) * .84, 0); t.rotation.z = -i * Math.PI / 2; R.add(t); } R.traverse(o => { o.renderOrder = 30; }); R.visible = false; g.scene.add(R);
   }
@@ -99,7 +99,7 @@ export class Stand {
     const ox = q.x + Math.sin(t * 2.1) * .34 * q.sway + Math.sin(t * 5.3) * .08 * q.sway, oy = q.y + Math.sin(t * 2.9 + 1) * .26 * q.sway, on = Math.hypot(ox, oy) < q.near; if (on && !q.on) g.audio.tone(880, 1320, .12, .14, 'triangle'); q.on = on; q.ox = ox; q.oy = oy;
     const d = V(B.pos.x - P.pos.x, 0, B.pos.z - P.pos.z).normalize(), side = V(-d.z, 0, d.x); q.target = this.face().addScaledVector(side, ox).add(V(0, oy, 0));
     // he does not wait for ever
-    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.call('Arremesse, ou esquive e solte', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
+    if (!q.warned && t > AIM_END - 2.2) { q.warned = true; g.audio.tell(true); g.audio.roar(); g.hud.hint('Arremesse, ou esquive e solte', '#ff9b8a', 1); f.ring('#ff2a3c', P.pos, 3.2, 3.2, 2.2, { w: .12, pow: 1.6 }); f.ring('#ff2a3c', P.pos, 0, 3.2, 2.2, { w: .5, pow: .9 }); }
     if (I.buffered('dodge', .12)) { I.consume('dodge'); this.release('Você soltou'); P.startDodge?.(); return; }
     if (t >= AIM_END) { this.release(); P.inv = 0; g.shake(.8); g.audio.boom(1.4); f.crack(P.pos, 3.4, 5, '#ff5a2a'); f.chunks(P.pos, 18, 10, '#8a3a30'); P.receive({ kind: 'r', dmg: 45, heavy: 1, boss: true, by: B, src: B.pos.clone() }); return; }
     if (t > q.pull + .35 && (I.buffered('light', .15) || I.buffered('heavy', .15))) { I.consume('light'); I.consume('heavy'); this.toss(); }

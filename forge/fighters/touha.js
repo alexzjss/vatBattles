@@ -1,3 +1,4 @@
+import { dress } from '../kit/dress.js';
 import { THREE, Builder, WEAPONS, prof, V, lerp, DEG, smooth, T, both, avatar, YOUNG, min, max, abs, waist, collar, boots, hairFit, skull, skinPart, armF, rolled, trousers, near, pieceGeo, bladeGeo } from '../kit/tailor.js';
 import { shell, drape, flames, strandlock } from '../kit/hair.js';
 // Touha (chapter 6.5): the camp's last swordsman. White hair with one red lock, red eyes, a red scarf, light armour over dark cloth and a short ivory jacket.
@@ -42,5 +43,7 @@ export default () => {
   });
   const panel = (name, a, w, y, l, r, col) => { const S = Math.sin(a * DEG), C = Math.cos(a * DEG); return { name, bone: 'hips', cols: 4, rows: 8, flat: 1, colorOut: col, colorIn: '#8d8678', grav: 7, wind: 1.1, body: 1.1, th: .006, legScale: 1.4, rest: (u, v) => { const k = (u - .5) * w * (1 + .2 * v); return V(S * (r + .05 * v) + C * k, y - l * v, C * (r + .05 * v) - S * k); } }; };
   const scarf = { name: 'scarf', bone: 'chest', cols: 4, rows: 11, colorOut: red, colorIn: red2, th: .008, grav: 5.5, drag: .984, wind: 1.6, stiff: .9, body: 1.2, rest: (u, v) => V(-.035 + (u - .5) * (.085 + .03 * v) - .06 * v, ny - .015 - .62 * v, -.112 - .085 * Math.sin(Math.min(1, v * 1.6) * 1.57)) };
+  // the last swordsman: shin guards, a sword-arm spaulder, the camp's cord
+  { const D = dress(b, A); D.shin('#8d8a96', '#b0222e', { y0: .14, y1: .40, off: .020, at: [.1, .9] }); D.pauldron('#c8c4bc', '#8a1a24', { side: 'R', r: .074, plates: 2, lift: .016 }); D.pouch('#3a2028', '#8a1a24', { x: .15, off: .07 }); }
   return { id: 'touha', A, b, scale: .985, lift: .055, sho: sx + .01, legScale: 1.5, weapon: 'touha', face: { skin, lash: '#5a4a58', brow: '#a9a3b8', eye: { col: '#c8202c', dark: '#5c0812', light: '#ff8a68', line: '#2a0408' }, iris: .92 }, cloth: [scarf, panel('b', 180, .22, .99, .38, .158, ivory), panel('bl', 135, .13, .99, .34, .170, ivory), panel('br', -135, .13, .99, .34, .170, ivory)] };
 };
