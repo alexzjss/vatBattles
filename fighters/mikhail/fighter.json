@@ -3,8 +3,8 @@
   "moves": "sword",
   "weapon": "Espada Rubra",
   "element": "Wind",
-  "line": "Fights with his head: ray, rifle and wind from afar, the blade when he must.",
-  "passive": "Second dodge is free of recovery",
+  "line": "Luta com a cabeça: raio, rifle e vento de longe, a lâmina quando precisa.",
+  "passive": "A segunda esquiva não tem recuperação",
   "form": "prateada",
   "attr": { "strength": 4, "vigor": 4, "agility": 4, "range": 5, "control": 4 },
   "palette": {

@@ -34,12 +34,12 @@ export const Kit = {
   kitKeys(I, S) {
     if (this.st === 'aim') return this.aimKeys(I); if (this.st === 'beam') return this.rayKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
-      const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Empty slot', '#d9cfc4', 1); g.audio.ui(2); return false; }
+      const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.call('Espaço vazio', '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (this.recast(id)) { I.consume('slot' + i); return true; }
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.call(no, '#d9cfc4', 1); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Reloading' : this.gun === 'picareta' ? 'Take the pickaxe back' : 'Not ready', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.call(this.gun === 'rifle' ? 'Recarregando' : this.gun === 'picareta' ? 'Recupere a picareta' : 'Ainda não', '#d9cfc4', 1); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -95,7 +95,7 @@ export const Kit = {
     }
     this.vel.multiplyScalar(Math.exp(-7 * dt)); if (t > .62) this.toMove();
   },
-  wakazeMiss(slipped) { const g = this.g, f = g.fx, p = this.palmL(); this.wk.ph = 2; this.t = 0; this.an.play(this.clips.waHit, { rate: .8 }); this.endOrb(); f.burst(p, this.pal, .9); f.ring(this.pal.a, p, .3, 3.4, .35, { up: true, face: yawDir(this.yaw), w: .16 }); f.puff(p, '#e6f6f0', 6, .45, 3); g.audio.noise(.5, .35, 2400, 400, { Q: 1 }); g.shake(.25); if (slipped) g.hud.call('He slips away', '#ff9b8a', 1); },
+  wakazeMiss(slipped) { const g = this.g, f = g.fx, p = this.palmL(); this.wk.ph = 2; this.t = 0; this.an.play(this.clips.waHit, { rate: .8 }); this.endOrb(); f.burst(p, this.pal, .9); f.ring(this.pal.a, p, .3, 3.4, .35, { up: true, face: yawDir(this.yaw), w: .16 }); f.puff(p, '#e6f6f0', 6, .45, 3); g.audio.noise(.5, .35, 2400, 400, { Q: 1 }); g.shake(.25); if (slipped) g.hud.call('Ele escapa', '#ff9b8a', 1); },
 
   // ---- Rifle de Caça ----
   startAim() { const g = this.g, q = this.quarry(g.camYaw), c = q?.rig.world('chest'), y = c ? Math.atan2(c.x - this.pos.x, c.z - this.pos.z) : g.camYaw; this.set('aim', this.aimClip); this.trail.clear(); this.fig.tool(I_[this.gun].prop); this.fig.wield(1); this.aimAt = { y, p: 0, on: null, shot: 0, fresh: 1, q }; this.yaw = y; g.audio.noise(.05, .3, 1800, 900, { Q: 3 }); g.audio.noise(.05, .3, 2600, 1200, { Q: 3, at: .09 }); },
@@ -134,7 +134,7 @@ export const Kit = {
     const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
     const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
-    f.star(end, '#ffe0b0', head ? 2.8 : 1.8, .14); f.sparks(end, '#ffcf8a', head ? 30 : 16, 13, { dir: d, spread: .9 }); B.fig.geki(dir, head ? 1 : .7); g.audio.hit(1); g.hitstop(head ? .14 : .07); if (head) { g.hud.call('Headshot', '#ffd27a', 1); g.impact(.6, '#fff0d8', end); f.ring('#ffd9a0', end, .2, 2.8, .3, { up: true, face: d, w: .14 }); }
+    f.star(end, '#ffe0b0', head ? 2.8 : 1.8, .14); f.sparks(end, '#ffcf8a', head ? 30 : 16, 13, { dir: d, spread: .9 }); B.fig.geki(dir, head ? 1 : .7); g.audio.hit(1); g.hitstop(head ? .14 : .07); if (head) { g.hud.call('Na cabeça', '#ffd27a', 1); g.impact(.6, '#fff0d8', end); f.ring('#ffd9a0', end, .2, 2.8, .3, { up: true, face: d, w: .14 }); }
   },
 
   /** the bullet's trail of lightning */
@@ -201,7 +201,7 @@ export const Kit = {
     const g = this.g, f = g.fx, A = I_.picareta, X = this.axe; if (X.arena !== g.arena) return this.endAxe(); /* the place changed under it: it is back on his belt */
     const open = X.h0 !== null; if (open) { X.p.y += X.h0 - g.arena.tr.h; X.h0 = g.arena.tr.h; X.m.position.copy(X.p); }
     const floor = open ? g.arena.y(X.p.x, X.p.z) : 0;
-    if (X.mode === 'floor') { const far = Math.hypot(this.pos.x - X.p.x, this.pos.z - X.p.z); if (far < A.reach && Math.abs(this.alt + .2 - X.p.y) < 1.6 && this.st !== 'dead') { lights.flash(X.p, this.pal.a, 5, .2, .8); f.star(X.p.clone().setY(X.p.y + .4), this.pal.a, 1.1, .12); g.audio.ui(1); this.endAxe(); } else if (open && ((X.t += dt) > 7 || far > 28 && X.t > 2)) { g.hud.call('The pickaxe is back', this.pal.a, 1); g.audio.ui(1); this.endAxe(); } else if ((X.gT -= dt) < 0) { X.gT = .9; f.glint(X.p.clone().setY(X.p.y + .25), this.pal.a, .6); } return; }
+    if (X.mode === 'floor') { const far = Math.hypot(this.pos.x - X.p.x, this.pos.z - X.p.z); if (far < A.reach && Math.abs(this.alt + .2 - X.p.y) < 1.6 && this.st !== 'dead') { lights.flash(X.p, this.pal.a, 5, .2, .8); f.star(X.p.clone().setY(X.p.y + .4), this.pal.a, 1.1, .12); g.audio.ui(1); this.endAxe(); } else if (open && ((X.t += dt) > 7 || far > 28 && X.t > 2)) { g.hud.call('A picareta voltou', this.pal.a, 1); g.audio.ui(1); this.endAxe(); } else if ((X.gT -= dt) < 0) { X.gT = .9; f.glint(X.p.clone().setY(X.p.y + .25), this.pal.a, .6); } return; }
     const a = X.p.clone(); if (X.mode === 'drop') X.v.y -= 22 * dt; X.p.addScaledVector(X.v, dt); X.flew += X.v.length() * dt; X.spin += dt * (X.mode === 'fly' ? 22 : 12);
     if (open && g.arena.tr.inside(X.p.x, X.p.z, X.p.y + g.arena.tr.h, .05)) { X.p.copy(a); X.v.x = X.v.z = 0; X.mode = 'drop'; }
     if (X.mode === 'fly') {

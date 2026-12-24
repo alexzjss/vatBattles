@@ -35,3 +35,8 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 @media(max-width:900px),(max-height:520px){.gdetail{font-size:14px}.gdetail h3{font-size:20px;margin-bottom:4px}.gboard{gap:5px;grid-template-rows:minmax(44px,1.2fr) minmax(52px,1.4fr) minmax(32px,.8fr) minmax(40px,1fr)}.gs u.art{width:26px!important;height:26px!important}.a-outfit u.art{width:100%!important;height:100%!important}.gs.k-skills u.art{padding:5px}#gs .gs{font-size:13px}.a-weapon span{font-size:18px}.gs.k-acc span{font-size:12px}.gs em{display:none}.ggrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-auto-rows:minmax(72px,auto);gap:5px}#gi .go{font-size:13px}.go u.art{width:28px;height:28px}.ggrid.k-outfit{grid-auto-rows:38vh}.lo{gap:10px}#equip h1{display:none}#equip .eq h2{font-size:24px}#equip .eq{padding-top:1.5vh;padding-bottom:44px}#equip .pri{min-height:36px;font-size:19px}}
 @media(max-width:760px){#equip .eq{width:100%;padding-inline:4vw}.lo{grid-template-columns:1fr}#gd{max-height:22vh}}
 .gdetail .wst{max-width:340px}.gdetail .wst>div{grid-template-columns:80px minmax(30px,1fr) 24px 30px;gap:4px}.gdetail .wst b{color:inherit}
+/* the labels in Portuguese are longer ("Quebra de guarda") */
+#ui .wst>div{grid-template-columns:104px minmax(30px,1fr) 24px 30px;gap:4px}
+@media(max-width:760px),(max-height:560px){#ui .wst>div{grid-template-columns:92px minmax(20px,1fr) 20px 27px}}
+/* the camp's shop on a phone: two-line names still leave room for the price */
+@media(max-width:900px),(max-height:520px){#ui #wm .ware b{font-size:13px;line-height:1.05;gap:1px}#ui #wm .ware i{width:40px;height:40px}}
