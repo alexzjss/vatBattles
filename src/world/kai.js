@@ -1,12 +1,12 @@
-// Appel-Kai: an embankment avenue in Velmara, a city nobody has heard of, on the day of its parade. River and parapet on one side, houses with a walkable eave on the other, the town hall at the end.
-// The car stays at the origin and the street runs under it: advance(dist) moves everything that belongs to the ground, so the fight keeps the rules of any other arena. fit() keeps people on the road and out of the car.
+// Appel-Kai: an embankment avenue on the day of the city's parade. River and parapet on one side, houses with a walkable eave on the other, the town hall at the end.
+// The carriage stays at the origin and the street runs under it: advance(dist) moves everything that belongs to the ground, so the fight keeps the rules of any other arena. fit() keeps people on the road and out of the carriage.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Arena, M4, box } from './arena.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, clamp } from '../core/math.js'; import { bit, cyl, person, lamp, arch, turn } from './kit.js';
+import { Arena, M4, box } from './arena.js'; import { celEnv, prep, G, NOISE } from '../render/cel.js'; import { V, rng, clamp } from '../core/math.js'; import { bit, cyl, person, lamp, arch, turn } from './kit.js'; import { carruagem } from '../characters/carruagem.js';
 /** metres of the route; where the town hall stands when the car has arrived; the eaves the marksman runs along */
 export const ROUTE = 96, HALL_Z = -27, ROOF = { x: 11.75, y: 7.45 }, CAR = { x: 1.2, z: 2.5 };
 const SEG = 20, N = 7, BACK = -100, ROAD = 6.9;
 const STONE = '#c9bda6', PALE = '#e6dcc4', DARK = '#8d8070', IRON = '#2c3038', TEAL = '#1f7a80', IVORY = '#efe6cf', GOLD = '#d3a84c', GLASS = '#33465e', WOOD = '#6b4434';
-/** the arms of Velmara: three arches of a bridge under a star. It belongs to no real place */
+/** the arms of the city: three arches of a bridge under a star. It belongs to no real place */
 const arms = (s, x, y, z, ry = 0) => turn([...[-1, 0, 1].map(k => bit(new THREE.TorusGeometry(.2 * s, .05 * s, 5, 12, Math.PI), GOLD, 4, k * .42 * s, -.12 * s, 0)), box(1.3 * s, .09 * s, .05, 0, -.14 * s, 0, GOLD, 4), bit(new THREE.OctahedronGeometry(.17 * s), GOLD, 4, 0, .32 * s, 0, 0, 0, 0, 1, 1, .3)], x, z, ry, y);
 /** a banner hanging from y */
 export const banner = (w, h, x, y, z, ry = 0) => [...turn([box(w + .2, .1, .1, 0, .04, 0, GOLD, 4), box(w, h, .05, 0, -h / 2, 0, TEAL, 5), box(w, h * .08, .06, 0, -h * .80, 0, IVORY, 5), bit(new THREE.ConeGeometry(w * .71, w * .5, 4).rotateX(Math.PI).rotateY(Math.PI / 4).scale(1, 1, .05), TEAL, 5, 0, -h - w * .25, 0)], x, z, ry, y), ...arms(w * .62, x + Math.sin(ry) * .05, y - h * .42, z + Math.cos(ry) * .05, ry)];
@@ -55,22 +55,13 @@ export function hall() {
   g.push(bit(new THREE.SphereGeometry(3.1, 20, 10, 0, 6.2832, 0, Math.PI / 2), '#4f8a86', 0, 0, 18.4, -5), cyl(.1, .06, 3.4, 0, 21.3, -5, GOLD, 4, 6), ...banner(1.4, 1.1, .8, 24.6, -5)); g.push(...arms(2.2, 0, 11.2, -.9));
   return mergeGeometries(g);
 }
-/** the regent's open car, nose to -z; the floor she stands on is at .72 */
-function motor() {
-  const g = [], B = '#16494f', K = '#1a1c22', L = '#c9a24c', SEAT = '#5a2a2c', bx = (w, h, d, x, y, z, c = B, m = 4, rx = 0) => g.push(box(w, h, d, x, y, z, c, m, 0, 0, rx));
-  bx(1.8, .14, 4.4, 0, .58, .1, K); bx(1.5, .66, 1.35, 0, .98, -1.55); bx(1.56, .08, 1.4, 0, 1.34, -1.55, '#1d5c63'); bx(1.3, .78, .12, 0, .98, -2.28, L); bx(1.1, .6, .14, 0, .98, -2.3, K, 2); for (let i = -4; i <= 4; i++) bx(.04, .58, .03, i * .12, .98, -2.38, L);
-  for (const s of [-1, 1]) { g.push(bit(new THREE.SphereGeometry(.17, 12, 8), L, 4, s * .62, 1.0, -2.42), bit(new THREE.CircleGeometry(.12, 14).rotateY(Math.PI), '#fff4cc', 7, s * .62, 1.0, -2.595)); bx(.14, .62, 2.5, s * .84, .96, .75); bx(.16, .07, 2.55, s * .84, 1.3, .75, L); bx(.34, .06, 2.0, s * 1.06, .42, .05, K); for (const z of [-1.55, 1.45]) g.push(bit(new THREE.TorusGeometry(.56, .09, 6, 18, Math.PI).rotateY(Math.PI / 2), B, 4, s * 1.02, .46, z), bit(new THREE.CylinderGeometry(.2, .2, .03, 14).rotateZ(Math.PI / 2), B, 4, s * 1.0, .46, z)); bx(.05, .9, .05, s * .84, 1.62, -2.0, L); g.push(box(.42, .26, .03, s * .84 + .22, 1.98, -2.0, TEAL, 5), box(.42, .07, .04, s * .84 + .22, 1.98, -2.0, IVORY, 5)); }
-  bx(1.7, .66, .2, 0, .96, 2.05); bx(1.74, .07, .24, 0, 1.31, 2.05, L); bx(1.56, .5, .34, 0, 1.12, 1.78, SEAT, 5); bx(1.56, .2, .7, 0, .82, 1.45, SEAT, 5); bx(1.6, .9, .1, 0, 1.12, -.55); bx(1.62, .08, .12, 0, 1.6, -.55, L); for (const s of [-1, 1]) bx(.05, .5, .05, s * .74, 1.84, -.86, L); bx(1.54, .05, .05, 0, 2.1, -.86, L);
-  bx(.66, .2, .5, -.38, .86, .02, SEAT, 5); bx(.66, .6, .14, -.38, 1.14, .24, SEAT, 5); g.push(bit(new THREE.TorusGeometry(.23, .028, 6, 20), K, 2, -.38, 1.42, -.42, 0, -.95)); g.push(...arms(.55, 0, 1.05, 2.17));
-  return mergeGeometries(g);
-}
-function wheel() { const g = [bit(new THREE.TorusGeometry(.40, .085, 8, 22).rotateY(Math.PI / 2), '#17181c', 2), bit(new THREE.TorusGeometry(.31, .03, 6, 22).rotateY(Math.PI / 2), '#c9a24c', 4), bit(new THREE.CylinderGeometry(.09, .09, .16, 10).rotateZ(Math.PI / 2), '#c9a24c', 4)]; for (let i = 0; i < 5; i++) g.push(bit(new THREE.BoxGeometry(.035, .62, .04).rotateX(i * Math.PI / 5), '#c9a24c', 4)); return mergeGeometries(g); }
 export class Kai extends Arena {
   build(scene) {
     this.R = 12; this.bare = 1; this.camR = 15.5; this.t = 0; this.dist = 0; this.shade = V(0, 0, -4); const mat = this.mat = celEnv(), add = (m, sh = true) => { if (sh) m.layers.enable(1); scene.add(m); return m; };
     const geos = [0, 1, 2].map(stretch); this.segs = Array.from({ length: N }, (_, i) => add(new THREE.Mesh(geos[i % 3], mat))); for (const m of this.segs) m.frustumCulled = false;
     this.hall = add(new THREE.Mesh(hall(), mat)); this.hall.frustumCulled = false;
-    this.car = new THREE.Group(); scene.add(this.car); const body = new THREE.Mesh(motor(), mat); body.layers.enable(1); body.layers.enable(2); this.car.add(body); const w = wheel(); this.wheels = [[-1, -1.55], [1, -1.55], [-1, 1.45], [1, 1.45]].map(([s, z]) => { const m = new THREE.Mesh(w, mat); m.position.set(s * 1.02, .47, z); m.layers.enable(1); this.car.add(m); return m; });
+    // the Duke's carriage, facing down the avenue; set back so that the pair and the body share CAR
+    const car = this.car = carruagem(); car.rotation.y = Math.PI; car.position.z = 1.3; car.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.layers.enable(2); o.frustumCulled = false; } }); scene.add(car); this.was = 0;
     // what is too far to move: the bank under the houses, the river, the other shore and an old bridge
     { const g = [box(40, 1, 320, 30, -.66, 0, '#8d857a')]; const R = rng(12); for (let i = 0; i < 46; i++) { const z = -150 + i * 6.6 + R() * 2, h = 4 + R() * 8, x = -52 - R() * 14; g.push(box(7, h, 5.6, x, h / 2 - 1.4, z, ['#b9a0a0', '#c7b894', '#9fb0bd', '#b7a98a'][R() * 4 | 0], 2), bit(new THREE.ConeGeometry(4.4, 3, 4).rotateY(Math.PI / 4), '#7d6672', 2, x, h + .1, z)); if (i % 9 === 4) g.push(box(3, h + 9, 3, x - 3, (h + 9) / 2 - 1.4, z + 3, '#c7b894', 2), bit(new THREE.ConeGeometry(2.3, 6, 8), '#4f8a86', 2, x - 3, h + 10.6, z + 3)); }
       g.push(box(4, 1, 320, -46, -1.2, 0, DARK)); for (let i = 0; i < 6; i++) { const x = -16 - i * 6.4; g.push(arch(5.2, .3, 3.4, x, -1.8, -82, 0, STONE, 2, .9), box(6.4, .7, 3.8, x, 2.0, -82, PALE, 2), box(6.4, .5, .3, x, 2.6, -80.3, DARK, 2)); }
@@ -87,9 +78,9 @@ export class Kai extends Arena {
   /** the car has come this far along the route: the street is put where that leaves it */
   drive(dist) {
     const d = this.dist = clamp(dist, 0, ROUTE), hz = HALL_Z - (ROUTE - d), L = N * SEG; this.hall.position.z = hz;
-    this.segs.forEach((m, i) => { const z = ((i * SEG + d - BACK) % L + L) % L + BACK; m.position.z = z; m.visible = z - SEG / 2 > hz - 4; }); for (const w of this.wheels) w.rotation.x = -d / .47; this.water.uniforms.run.value = d; this.shadowDirty = true;
+    this.segs.forEach((m, i) => { const z = ((i * SEG + d - BACK) % L + L) % L + BACK; m.position.z = z; m.visible = z - SEG / 2 > hz - 4; }); for (const w of this.car.userData.wheels) w.rotation.x = d / w.userData.r; this.water.uniforms.run.value = d; this.shadowDirty = true;
   }
-  /** people stay on the road, short of the town hall, and nobody walks through the car */
+  /** people stay on the road, short of the town hall, and nobody walks through the carriage */
   fit(P) {
     const p = P.pos; p.x = clamp(p.x, -ROAD + .25, ROAD + .7); p.z = clamp(p.z, -11.5, 10); const ax = Math.abs(p.x) - (CAR.x + .3), az = Math.abs(p.z - .1) - (CAR.z + .25); if (ax < 0 && az < 0) { if (ax > az) p.x = Math.sign(p.x || 1) * (CAR.x + .3); else p.z = .1 + Math.sign(p.z - .1 || 1) * (CAR.z + .25); }
   }
@@ -98,6 +89,7 @@ export class Kai extends Arena {
   resetTower() { this.drive(0); }
   update(dt) {
     this.t += dt; const k = G.uPhase.value += ((this.target ?? 0) - G.uPhase.value) * Math.min(1, dt * 1.2), p = clamp(k), mix = (u, a, b) => u.value.setRGB(a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p);
+    if (this.car && dt > 0) { /* the roofs and the belfry borrow this update and have no carriage */ const v = Math.max(0, this.dist - this.was) / dt; this.was = this.dist; for (const h of this.car.userData.horses) h.pose(dt, v); }
     G.uCrack.value = 0; mix(G.uSunCol, [1.10, 1.0, .84], [1.0, .62, .48]); mix(G.uShade, [.54, .52, .70], [.34, .22, .36]); mix(G.uDeep, [.32, .30, .48], [.18, .10, .22]); mix(G.uRimCol, [1.35, 1.15, .85], [1.7, .6, .5]); mix(G.uFogCol, [.66, .72, .82], [.30, .16, .20]); G.uFog.value.set(34, 150, .8);
   }
 }

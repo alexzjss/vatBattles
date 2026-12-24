@@ -1,13 +1,13 @@
-// The way into Appel-Kai: the avenue on the morning of the parade, before the crowd. Stalls being set up, the car waiting at the end, and four things that say who is coming for it.
+// The way into Appel-Kai: the avenue on the morning of the parade, before the crowd. Stalls being set up, and four things that say who is coming for it.
 import * as THREE from 'three'; import { Kai, hall, banner } from '../kai.js'; import { flats } from '../city.js'; import { walk, along, START, END } from '../walk.js'; import { box, bit, cyl, turn, person, lamp } from '../kit.js'; import { V, TAU } from '../../core/math.js';
 const PALE = '#e6dcc4', DARK = '#8d8070', IRON = '#2c2e38', TEAL = '#1f7a80', IVORY = '#efe6cf', GOLD = '#d3a84c', WOOD = '#6b4434', RED = '#a8444c';
 export class Festival extends walk(Kai) {
   get seed() { return 41; }
   trail() { return { mid: z => 1.4 * Math.sin((z - 10) * .055), half: () => 3.0, nooks: [[38, 1, 2.6, 7], [16, -1, 2.8, 7], [-10, 1, 2.8, 7], [-30, -1, 2.6, 7]], solids: [] }; }
   things(T) { this.accent = '#ffd27a'; return [
-    { at: [T.edge(38, 1) - 1.0, 38], h: 2.2, name: 'O trajeto, num quadro', text: 'O carro vai a passo de gente da ponte velha até a prefeitura. Alguém circulou cada telhado que dá vista para ele.', hint: 'Fique no anel dourado entre o atirador e o carro, e apare quando ele fechar.' },
-    { at: [T.edge(16, -1) + 1.1, 16], h: 2.0, name: 'Um prêmio de tiro', text: '"Primeiro rifle de Velmara, pelo terceiro ano seguido: Ilyan, zelador do relógio da prefeitura." Os olhos do retrato foram riscados.', hint: 'Ele não erra. Um tiro dourado aparado volta para ele; um golpe pesado enquanto mira estraga o tiro.' },
-    { at: [T.edge(-10, 1) - 1.2, -10], h: 1.7, name: 'Um homem com dor de cabeça', text: '"Meu próprio irmão veio para cima de mim com os olhos pretos. Derrubei ele. Quando acordou, perguntou que dia era."', hint: 'Os possuídos são nocauteados, não mortos. Quem vai para o carro é detido por qualquer golpe.' },
+    { at: [T.edge(38, 1) - 1.0, 38], h: 2.2, name: 'O trajeto, num quadro', text: 'A carruagem do Duque vai a passo de gente da ponte velha até a prefeitura. Alguém circulou cada telhado que dá vista para ele.', hint: 'Fique no anel dourado entre o atirador e a carruagem, e apare quando ele fechar.' },
+    { at: [T.edge(16, -1) + 1.1, 16], h: 2.0, name: 'Um prêmio de tiro', text: '"Primeiro rifle de Appel-Kai, pelo terceiro ano seguido: Ilyan, zelador do relógio da prefeitura." Os olhos do retrato foram riscados.', hint: 'Ele não erra. Um tiro dourado aparado volta para ele; um golpe pesado enquanto mira estraga o tiro.' },
+    { at: [T.edge(-10, 1) - 1.2, -10], h: 1.7, name: 'Um homem com dor de cabeça', text: '"Meu próprio irmão veio para cima de mim com os olhos pretos. Derrubei ele. Quando acordou, perguntou que dia era."', hint: 'Os possuídos são nocauteados, não mortos. Quem vai para a carruagem é detido por qualquer golpe.' },
     { at: [T.edge(-30, -1) + 1.2, -30], h: 1.3, name: 'Um desenho de giz', text: 'Uma criança desenhou um homem num telhado. Atrás dele há outro mais alto, todo preto, segurando o braço que segura a arma.', hint: 'Aquilo segura a mão dele, não o coração. Quando ele não puder mais lutar, agarre aquilo.' }]; }
   lay(add, R, T) {
     this.ground(add, '#958d80'); const g = [], C = ['#d9a86a', '#c98d74', '#e2cfa2', '#a9bda8', '#c7b4c0', '#b9c4cf', '#d8bf98'];

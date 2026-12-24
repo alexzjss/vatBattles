@@ -16,6 +16,6 @@ export const ROADS = {
   beast: { arena: 'wake', place: 'Kansas, a cidade portuária', title: 'No Rastro Dela' },
   akademia: { arena: 'hill', place: 'Akademia', title: 'A Estrada da Colina' },
   redgiant: { arena: 'redway', task: RedRoad, place: 'Um mundo vermelho', title: 'A Estrada para o Coliseu' },
-  procession: { arena: 'festival', place: 'Velmara, de manhã cedo', title: 'Antes do Desfile' },
+  procession: { arena: 'festival', place: 'Appel-Kai, de manhã cedo', title: 'Antes do Desfile' },
   rhadamanthus: { arena: 'pilgrim', place: 'Onde as montanhas julgam', title: 'O Caminho dos Peregrinos' },
 };

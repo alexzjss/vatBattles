@@ -1,6 +1,6 @@
 // Appel-Kai, third part: the marksman at bay on the roof of the town hall, and what holds him. He is not killed: when he can fight no longer, the hand is pulled out of him.
 // MARKSMAN_ATTACKS: same format as omega.js (rifle butt, bayonet, shots that can be turned, shadows underfoot). Tower is a task like Ritual (see ritual.js): the way in, the liberation and the end. The numbers are in TUNE.marksman and TUNE.tower.
-import { V, clamp, rand, turnTo, yawDir } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Animator, NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { CS } from '../anim/guardClips.js';
+import { V, clamp, rand, turnTo, yawDir } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Animator, NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js';
 const T = () => TUNE.tower, GOLD = '#ffd27a', DARK = '#7a3cff', arc = (r = 2.9, a = 70) => ({ type: 'arc', r, a }), h = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: arc(), ...o }), fin = { fin: 1, heavy: 1, s: arc(3.2, 85) };
 const near = (a, stop = 1.9, v = 11) => a.map(([x, y]) => [x, y, stop, v]);
 /** one bullet: the line follows the hero from `aim` seconds into the attack until `fire`. Parried, it goes back. A blow that breaks the attack spoils it */
@@ -24,7 +24,7 @@ export const MARKSMAN_ATTACKS = {
   shades: { hits: [], rifts: [.55, .9, 1.25], range: [0, 30], w: [0, 2.2] },
   ricochet: { hits: [], center: 1, inv: [0, 3.5], cues: [[.3, (B, g) => g.hud.hint('Os tiros enchem o ar: fique fora das linhas', '#c8a0ff', 1)]], lanes: { t: .6, n: 6, gap: .46 }, break: 3.5, range: [0, 30], w: [0, 0] },
 };
-/** down on one knee with nothing left, and the regent standing by */
+/** down on one knee with nothing left, and the hero standing by */
 const KNEEL = { ...NEUTRAL, h: [0, .50, -.06], hr: [10, 0, 0], s: [24, 0, 0], hd: [20, 0, 0], R: [-.30, .46, .22], L: [.20, .66, .34], fR: .5, fL: .5, RF: [-.14, 0, -.40, -8, 54], LF: [.16, 0, .26, 8, 0] };
 const kneel = clip(KNEEL, [K(0, {}), K(1.2, { h: [0, .49, -.06], s: [26, 0, 0] }), K(2.4, {})], { loop: true, blend: .2 }), rise = clip(KNEEL, [K(0, {}), K(1.2, { hd: [-14, 0, 0], s: [8, 0, 0], h: [0, .52, -.04] }), K(9, { hd: [-14, 0, 0], s: [8, 0, 0], h: [0, .52, -.04] })], { blend: .5 });
 const KEYS = ['light', 'parry', 'heavy'];
@@ -70,19 +70,20 @@ export class Tower {
     for (let i = 0; i < 8; i++) f.bolt(V(c.x + rand(-3, 3), 16, c.z + rand(-3, 3)), c, i % 2 ? P.pal.a : P.pal.hot, .2 - i * .018, .45, 1.4); f.puff(c, '#100818', 26, 2.4, 7, 2.4, 1.3); f.sparks(c, DARK, 60, 14); f.ring('#ffffff', B.pos, .4, 11, .7, { w: .16 }); g.impact(1, '#ffffff', c); g.audio.boom(1.2); g.audio.glass(1); g.hitstop(.2); g.shake(.9); g.slow(.3, 1); g.hud.stroke?.('Solte-o', P.pal);
     const man = id => { const F = g.figs[id]; g.scene.add(F.group); F.group.visible = true; for (const q of F.cloths) q.ready = false; return F; };
     this.man = { fig: man('ilyan'), an: new Animator(KNEEL, { freq: 1, stride: .3, lean: 2 }), pos: B.pos.clone(), yaw: B.yaw, v: 0 }; this.man.an.play(kneel);
-    const s = P.pos.x > B.pos.x ? -1 : 1; this.she = { fig: man('regent'), an: new Animator(CS, { freq: 1.6, stride: .3, lean: 4 }), pos: V(clamp(B.pos.x + s * 7, -9, 9), 0, clamp(B.pos.z - 1, -8, 8)), yaw: 0, v: 0 }; this.she.fig.group.visible = false; B.gone = true; B.pos.set(0, -40, 0); P.toMove(); g.arena.dawn?.(); g.audio.music(4);
+    B.gone = true; B.pos.set(0, -40, 0); P.toMove(); g.arena.dawn?.(); g.audio.music(4);
   }
   wake(dt) {
-    const g = this.g, P = g.player, M = this.man, S = this.she; g.boss.gone = true; P.vel.set(0, 0, 0); P.yaw = turnTo(P.yaw, Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z), 4 * dt);
+    const g = this.g, P = g.player, M = this.man, hero = HEROES[P.id].name; g.boss.gone = true; P.vel.set(0, 0, 0); P.yaw = turnTo(P.yaw, Math.atan2(M.pos.x - P.pos.x, M.pos.z - P.pos.z), 4 * dt);
     this.once('a', 1.6, () => { this.say('Ilyan', 'Onde... o desfile. Eu dava corda no relógio, e alguém sussurrou.', 3.6); M.an.play(rise); });
-    this.once('b', 5.4, () => this.say('Ilyan', 'Eu acertei alguém?', 2.2)); this.once('her', 5.0, () => { S.fig.group.visible = true; S.on = 1; });
-    this.once('c', 8.0, () => this.say('Regente Ysolde', 'Ninguém. Você está em casa, Ilyan.', 2.8)); this.once('d', 11.0, () => this.say('Regente Ysolde', 'Quem segurava a sua mão soltou. Vamos descobrir quem era.', 3.6));
-    if (S.on) { const side = V(S.pos.x - M.pos.x, 0, S.pos.z - M.pos.z), d = side.length(); if (d > 1.3) { S.pos.addScaledVector(side.normalize(), -Math.min(d - 1.3, 2.0 * dt)); S.v = 2; S.yaw = Math.atan2(-side.x, -side.z); } else { S.v = 0; S.yaw = turnTo(S.yaw, Math.atan2(-side.x, -side.z), 6 * dt); M.yaw = turnTo(M.yaw, Math.atan2(side.x, side.z), 2 * dt); } }
+    this.once('b', 5.4, () => this.say('Ilyan', 'Eu acertei alguém?', 2.2));
+    this.once('c', 8.0, () => this.say(hero, 'Ninguém. O Duque está vivo.', 2.8));
+    /* the boy is simply gone: the story gives no reason */
+    this.once('d', 11.0, () => this.say('', 'Lá embaixo, a porta da carruagem está aberta. O Duque sumiu, e ninguém o viu sair.', 3.6));
     if (this.t > 14.8) { g.hud.talk(); g.over = 'exit'; g.endT = 0; }
   }
   frame(dt) { this.et += dt; return this.et > .8; }
   next() { return null; }
-  card() { return { title: 'Ilyan volta para casa', line: 'A regente vive, ninguém morreu, e o que prendia o atirador perdeu o poder sobre Velmara.', rank: 1, rows: [] }; }
+  card() { return { title: 'Ilyan volta para casa', line: 'O atirador está livre e ninguém morreu. O Duque sobreviveu ao tiro, e depois sumiu sem explicação.', rank: 1, rows: [] }; }
   cam() {
     const g = this.g, P = g.player, B = g.boss, t = this.t; if (this.ph === 'fight') return null;
     if (this.ph === 'enter') return t < 2.6 ? { pos: V(1.6 - t * .3, 1.4, B.pos.z + 3.4), look: V(0, 1.55, B.pos.z), fov: 38, kp: 50 } : { pos: V(3.2, 2.4, 9), look: V(0, 1.4, -3), fov: 50, kp: 3 };
@@ -90,6 +91,6 @@ export class Tower {
     if (this.ph === 'free') return { pos: mid.clone().addScaledVector(s, 4.6).addScaledVector(d, -.6).setY(1.7), look: mid.setY(1.55), fov: 48, kp: 4 };
     return t < 5 ? { pos: c.clone().addScaledVector(d, -.7).addScaledVector(s, 2.9).setY(1.4), look: c.clone().setY(.95), fov: 40, kp: 3 } : { pos: mid.clone().addScaledVector(s, 5.4).addScaledVector(d, -1.2).setY(2.0), look: c.clone().setY(1.05), fov: 46, kp: 2 };
   }
-  render(dt) { if (this.ph !== 'wake') return; for (const a of [this.man, this.she]) { if (!a.fig.group.visible) continue; const F = a.fig; F.rig.pos.copy(a.pos); F.rig.yaw = a.yaw; F.act = false; F.rdt = this.g.rdt; if (a === this.man) F.u.uFace.value = this.t < 1.6 ? 6 : 4; F.update(dt, a.an.update(dt, 0, a.v, 5)); } }
-  dispose() { this.beat = null; this.sc = null; this.g.cine = false; this.g.hud.cine(false); this.g.hud.talk(); if (this.man) this.man.fig.group.visible = false; if (this.she) this.she.fig.group.visible = false; this.man = this.she = null; }
+  render(dt) { if (this.ph !== 'wake') return; const a = this.man, F = a.fig; F.rig.pos.copy(a.pos); F.rig.yaw = a.yaw; F.act = false; F.rdt = this.g.rdt; F.u.uFace.value = this.t < 1.6 ? 6 : 4; F.update(dt, a.an.update(dt, 0, a.v, 5)); }
+  dispose() { this.beat = null; this.sc = null; this.g.cine = false; this.g.hud.cine(false); this.g.hud.talk(); if (this.man) this.man.fig.group.visible = false; this.man = null; }
 }
