@@ -1,12 +1,12 @@
 // Akademia, first part: the courtyard of the school. Its own pupils come at the hero in three waves, the last one out of the four serpent statues.
 // Assault is a task like Square (square.js): the opponents are a Squad, here of three different kinds (Mixed). Each kind is an entry of BOSSES with its own attacks (pupils.js) and clips.
 import { V, clamp, rand, pick } from '../core/math.js'; import { Squad } from './squad.js'; import { MOVES } from './pupils.js'; import { lights } from '../vfx/vfx.js';
-const WEAPON = { akademia: 'scythe', lancer: 'pike', hooded: 'nightblade' }, POOL = { akademia: 3, lancer: 2, hooded: 3 }, GREEN = '#2dff88', VIOLET = '#c04cff';
+const WEAPON = { akademia: 'scythe', lancer: 'pike', cultist: 'nightblade' }, POOL = { akademia: 3, lancer: 2, cultist: 3 }, GREEN = '#2dff88', VIOLET = '#c04cff';
 /** who comes, in order; no more than three stand on the yard at once */
 export const WAVES = [
   { name: 'the pupils', card: ['The bell has stopped', 'The Pupils'], list: ['akademia', 'akademia', 'akademia'] },
   { name: 'the lances', card: ['The armoury is open', 'Lances'], list: ['lancer', 'akademia', 'lancer', 'akademia'] },
-  { name: 'the statues', card: ['The stone serpents wake', 'The Hooded'], list: ['hooded', 'lancer', 'hooded', 'akademia', 'hooded'] },
+  { name: 'the statues', card: ['The stone serpents wake', 'The Hooded'], list: ['cultist', 'lancer', 'cultist', 'akademia', 'cultist'] },
 ];
 const LINE = [[0, -5.5], [-3.6, -4.4], [3.6, -4.4]], DOORS = [V(0, 0, -17), V(0, 0, 16.5)];
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -34,7 +34,7 @@ export class Assault {
   /** one more comes in: the hooded out of a statue, the rest through the door of the school or up the stair */
   spawn() {
     const g = this.g, P = g.player.pos, kind = this.queue[0]; if (!this.sq.of(kind)) return;
-    if (kind === 'hooded') { const A = g.arena, S = A.statues || [V(9, 0, 9), V(-9, 0, -9), V(9, 0, -9), V(-9, 0, 9)], free = S.map((p, i) => ({ p, i })).filter(q => q.p.distanceTo(P) > 5), q = pick(free.length ? free : S.map((p, i) => ({ p, i }))), at = q.p.clone().multiplyScalar(.9), B = this.sq.bring(kind, at, q.p.clone().multiplyScalar(.66)); B.fig.u.uDissolve.value = 1; this.born.push({ B, t: 0 }); A.wake?.(q.i); g.fx.ring(GREEN, at, .3, 2.6, .5, { w: .2 }); g.fx.puff(at.clone().setY(1), '#123a26', 12, 1.4, 2.5, 1); g.fx.chunks(at.clone().setY(1.6), 10, 7, '#6b6778'); g.audio.tone(120, 60, .9, .2, 'sawtooth', { a: .05, wet: .7 }); g.audio.noise(.7, .22, 4200, 900, { Q: 3, wet: .5 }); }
+    if (kind === 'cultist') { const A = g.arena, S = A.statues || [V(9, 0, 9), V(-9, 0, -9), V(9, 0, -9), V(-9, 0, 9)], free = S.map((p, i) => ({ p, i })).filter(q => q.p.distanceTo(P) > 5), q = pick(free.length ? free : S.map((p, i) => ({ p, i }))), at = q.p.clone().multiplyScalar(.9), B = this.sq.bring(kind, at, q.p.clone().multiplyScalar(.66)); B.fig.u.uDissolve.value = 1; this.born.push({ B, t: 0 }); A.wake?.(q.i); g.fx.ring(GREEN, at, .3, 2.6, .5, { w: .2 }); g.fx.puff(at.clone().setY(1), '#123a26', 12, 1.4, 2.5, 1); g.fx.chunks(at.clone().setY(1.6), 10, 7, '#6b6778'); g.audio.tone(120, 60, .9, .2, 'sawtooth', { a: .05, wet: .7 }); g.audio.noise(.7, .22, 4200, 900, { Q: 3, wet: .5 }); }
     else { const from = DOORS.slice().sort((a, b) => b.distanceTo(P) - a.distanceTo(P))[Math.random() < .7 ? 0 : 1].clone(); from.x += rand(-1.5, 1.5); this.sq.bring(kind, from, V(from.x * 2, 0, Math.sign(from.z) * 10.5)); g.audio.tone(300, 220, .5, .10, 'triangle', { wet: .7 }); }
     this.queue.shift();
   }
@@ -47,7 +47,7 @@ export class Assault {
   }
   /** the next wave: a breath, some health back, and a place to start again from */
   next_() { const g = this.g, P = g.player; this.wave++; this.rest = 0; this.gap = 1.6; this.queue = [...WAVES[this.wave].list]; P.hp = Math.min(100, P.hp + 25); g.mark = { boss: 'akademia', arena: 'akademia', task: Assault, wave: this.wave, bout: g.bout, retry: `Try again from ${WAVES[this.wave].name}` }; this.announce(); g.audio.sting('phase'); if (this.wave === 2) { g.arena.setPhase(1); g.shake(.4); } }
-  down(B) { this.killed++; this.gap = Math.max(this.gap, .9); this.tell(); if (B.id === 'hooded') this.g.fx.puff(B.pos.clone().setY(1), '#0d1a14', 10, 1.2, 2, .8); }
+  down(B) { this.killed++; this.gap = Math.max(this.gap, .9); this.tell(); if (B.id === 'cultist') this.g.fx.puff(B.pos.clone().setY(1), '#0d1a14', 10, 1.2, 2, .8); }
   hit() { } won() { }
   sweep(P, dmg, post, heavy, range) { this.sq?.sweep(P, dmg, post, heavy, range); }
   clear() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.hud.cine(true); g.hud.talk(); }

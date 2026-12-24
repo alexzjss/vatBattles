@@ -22,5 +22,5 @@ export const HOODED_ATTACKS = {
 export const MOVES = {
   akademia: [{ id: 'reap', from: 3.0, w: 3 }, { id: 'twice', from: 3.0, w: 2 }, { id: 'harvest', from: 2.6, w: 1 }, { id: 'ram', from: 6, w: 1 }],
   lancer: [{ id: 'thrust', from: 4.0, w: 3 }, { id: 'triple', from: 3.6, w: 2 }, { id: 'fan', from: 3.0, w: 1 }, { id: 'ram', from: 7, w: 2 }],
-  hooded: [{ id: 'strings', from: 2.8, w: 3 }, { id: 'lunge', from: 6, w: 2 }, { id: 'fang', from: 2.6, w: 1 }],
+  cultist: [{ id: 'strings', from: 2.8, w: 3 }, { id: 'lunge', from: 6, w: 2 }, { id: 'fang', from: 2.6, w: 1 }],
 };

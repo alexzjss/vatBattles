@@ -94,7 +94,7 @@ Object.assign(BOSSES, {
 // Akademia (chapter `hour`). Its first part has no boss: three kinds of the possessed share the courtyard (akademia.js). akademia is the one with the scythe and gives the battle its name.
 Object.assign(BOSSES, {
   akademia: {
-    battle: 1, part: 1, name: 'Possessed Pupil', fig: 'pupil', then: ['lancer', 'hooded', 'headmaster', 'engine', 'shinkai', 'thomas', 'mikhail'], legs: ['study', 'stadium'], task: Assault, attacks: PUPIL_ATTACKS, clips: scytheClips, stance: SS, style: { freq: 1.45, stride: .38, lean: 12 }, tune: TUNE.akademia, opener: [[]], special: 'harvest', fallback: 'reap', aura: [.7, .1, 1.0], warm: '#e8c0ff', eye: 1.55, arena: 'akademia',
+    battle: 1, part: 1, name: 'Possessed Pupil', fig: 'pupil', then: ['lancer', 'cultist', 'headmaster', 'engine', 'shinkai', 'thomas', 'mikhail'], legs: ['study', 'stadium'], task: Assault, attacks: PUPIL_ATTACKS, clips: scytheClips, stance: SS, style: { freq: 1.45, stride: .38, lean: 12 }, tune: TUNE.akademia, opener: [[]], special: 'harvest', fallback: 'reap', aura: [.7, .1, 1.0], warm: '#e8c0ff', eye: 1.55, arena: 'akademia',
     title: 'Akademia', vs: '#3a1452', phases: [['The school on the hill', 'The courtyard']], win: ['', ''], lose: ['Class is not dismissed', ['A scythe reaches wide: parry it, or step back past its end. A lance only reaches straight ahead: step to the side. Red circles cannot be parried.']],
   },
   // second part: the same Azazel as in the tower and in Kansas, in the headmaster's room (headmaster.js). Only reached from the courtyard
@@ -111,8 +111,8 @@ Object.assign(BOSSES, {
     battle: 1, part: 1, name: 'Possessed Lancer', fig: 'pupilb', attacks: LANCER_ATTACKS, clips: lanceClips, stance: LS, style: { freq: 1.45, stride: .38, lean: 10 }, tune: TUNE.lancer, opener: [[]], special: 'ram', fallback: 'thrust', aura: [.7, .1, 1.0], warm: '#e8c0ff', eye: 1.5, arena: 'akademia',
     title: 'Akademia', vs: '#3a1452', phases: [['The school on the hill', 'The courtyard']], win: ['', ''], lose: ['Class is not dismissed', ['A lance only reaches straight ahead: step to the side. When it glows red as it charges, dodge across it.']],
   },
-  hooded: {
-    battle: 1, part: 1, name: 'Hooded', fig: 'hooded', blade: 1, attacks: HOODED_ATTACKS, clips: nightClips, stance: NS, style: { freq: 1.2, stride: .34, lean: 6 }, tune: TUNE.hooded, opener: [[]], special: 'fang', fallback: 'strings', aura: [.1, 1.0, .5], warm: '#d8ffe8', eye: 1.75, arena: 'akademia',
+  cultist: {
+    battle: 1, part: 1, name: 'Hooded', fig: 'cultist', blade: 1, attacks: HOODED_ATTACKS, clips: nightClips, stance: NS, style: { freq: 1.2, stride: .34, lean: 6 }, tune: TUNE.cultist, opener: [[]], special: 'fang', fallback: 'strings', aura: [.1, 1.0, .5], warm: '#d8ffe8', eye: 1.75, arena: 'akademia',
     title: 'Akademia', vs: '#0c3a24', phases: [['The school on the hill', 'The courtyard']], win: ['', ''], lose: ['Class is not dismissed', ['The black sword comes three times, the last one heavy: parry it. When it is driven into the ground, leave the circle.']],
   },
 });
