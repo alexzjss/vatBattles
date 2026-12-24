@@ -19,7 +19,7 @@ function trunk(seed) {
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + R(); g.push(limb(V(0, .55, 0), V(Math.sin(a) * .75, -.08, Math.cos(a) * .75), .17, .05, c, 2, 5)); } return mergeGeometries(g);
 }
 /** the only tree that kept its branches, and it is dead */
-function deadTree() {
+export function deadTree() {
   const R = rng(19), g = [], grow = (a, d, l, r, k) => { const n = k > 3 ? 3 : 2; let p = a, q = d.clone(); for (let i = 0; i < n; i++) { const e = p.clone().addScaledVector(q, l / n), r1 = r * (1 - .22 / n * (i + 1)); g.push(limb(p, e, r, r1, k > 2 ? '#5a525c' : '#4c4650', 2, k > 3 ? 8 : 5)); p = e; r = r1; q.add(V((R() - .5) * .55, (R() - .3) * .25, (R() - .5) * .55)).normalize(); } if (!k) return; const m = k > 3 ? 4 : 2 + (R() < .5); for (let i = 0; i < m; i++) { const t = i / m * TAU + R() * 1.6, s = .75 + R() * .5; grow(p, V(Math.cos(t) * s, .35 + R() * .45, Math.sin(t) * s).add(q.clone().multiplyScalar(.7)).normalize(), l * (.58 + R() * .2), r * .66, k - 1); } };
   grow(V(0, -.1, 0), V(-.10, 1, .06).normalize(), 3.1, .46, 4); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + R() * .5, w = 1.2 + R() * .7; g.push(limb(V(0, .75, 0), V(Math.sin(a) * w, -.05, Math.cos(a) * w), .26, .06, '#4c4650', 2, 5)); } g.forEach(q => q.translate(TREE.x, 0, TREE.z));
   const s = [put(new THREE.CylinderGeometry(.25, .24, .07, 14), '#a08a72', 2, STOOL.x, .52, STOOL.z)]; for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .4; s.push(limb(V(STOOL.x + Math.sin(a) * .13, .5, STOOL.z + Math.cos(a) * .13), V(STOOL.x + Math.sin(a) * .24, 0, STOOL.z + Math.cos(a) * .24), .03, .035, '#7d6a58', 2, 6)); } return [...g, ...s];
@@ -35,7 +35,7 @@ export function salt(x0, z0, x1, z1, w, R, y = .055) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); const out = [prep(g, SALT, 5)]; for (let i = 0; i < L * 7; i++) { const t = R() * L, s = (R() - .5) * w * 4.6, k = .02 + R() * .035; out.push(box(k, .02, k, x0 + d.x * t + d.z * s, y - .01, z0 + d.z * t - d.x * s, SALT, 5, R() * 3)); } return out;
 }
 const W = 11.4, FH = 3.15, TOP = FH * 3, LIT = [-1.9, FH * 2 + 1.65];
-function house() {
+export function house() {
   const g = [], R = rng(41), bx = (...a) => g.push(box(...a)), z = FRONT, D = 12.8, DW = .95, DH = 2.62, side = () => SIDE[R() * 3 | 0];
   // walls: a dark shell with boards over it. The front leaves a hole for the door
   const w0 = W / 2 - DW; for (const s of [-1, 1]) { bx(w0, TOP, .3, s * (DW + w0 / 2), TOP / 2, z - .18, DK, 2); bx(.3, TOP, D, s * (W / 2 - .15), TOP / 2, z - D / 2, DK, 2); } bx(DW * 2, TOP - DH, .3, 0, DH + (TOP - DH) / 2, z - .18, DK, 2); bx(W, TOP, .3, 0, TOP / 2, z - D, DK, 2); bx(W, .3, D, 0, TOP, z - D / 2, DK, 2);
@@ -69,7 +69,7 @@ function hall() {
 }
 const w_ = () => HW - .95;
 /** the metal door, its hinge at x = 0 */
-function steel() { const g = [], w = 1.84, h = 2.54, bx = (...a) => g.push(box(...a)); bx(w, h, .10, w / 2, h / 2, 0, '#59616e', 2); for (const s of [-1, 1]) { for (const y of [.3, 1.27, 2.24]) { bx(w - .06, .17, .05, w / 2, y, s * .07, IRON, 2); for (let i = 0; i < 6; i++) g.push(put(new THREE.SphereGeometry(.034, 6, 5), '#8790a0', 2, .16 + i * .30, y, s * .10)); } for (const x of [.08, w - .08]) bx(.13, h, .04, x, h / 2, s * .07, IRON, 2); bx(.07, .34, .07, w - .26, 1.08, s * .13, '#9aa3b2', 2); } for (const [x, y, k] of [[.5, .8, .5], [1.2, 1.75, .36], [.7, 2.0, .28]]) bx(k, .12, .015, x, y, .055, RUST, 2, 0, .4); return mergeGeometries(g); }
+export function steel() { const g = [], w = 1.84, h = 2.54, bx = (...a) => g.push(box(...a)); bx(w, h, .10, w / 2, h / 2, 0, '#59616e', 2); for (const s of [-1, 1]) { for (const y of [.3, 1.27, 2.24]) { bx(w - .06, .17, .05, w / 2, y, s * .07, IRON, 2); for (let i = 0; i < 6; i++) g.push(put(new THREE.SphereGeometry(.034, 6, 5), '#8790a0', 2, .16 + i * .30, y, s * .10)); } for (const x of [.08, w - .08]) bx(.13, h, .04, x, h / 2, s * .07, IRON, 2); bx(.07, .34, .07, w - .26, 1.08, s * .13, '#9aa3b2', 2); } for (const [x, y, k] of [[.5, .8, .5], [1.2, 1.75, .36], [.7, 2.0, .28]]) bx(k, .12, .015, x, y, .055, RUST, 2, 0, .4); return mergeGeometries(g); }
 
 export class Woods extends Arena {
   build(scene) {

@@ -41,31 +41,39 @@ export const ITEMS = {
   // Pedra de Sal: a circle poured at his feet. While the foe stands in it: rate, his speed; weak, what his blows are worth; hurt and post, what he takes
   sal: { kind: 'acc', name: 'Pedra de Sal', icon: 'salt', text: 'Kneel and pour a circle of salt where you stand. For 14 s a foe inside it is slower, hits 30% softer, takes 20% more damage and breaks sooner. Lure him in.', prop: 'bare', cool: 20, walk: 3.4, r: 4, time: 14, at: .4, end: .66, rate: .8, weak: .7, hurt: 1.2, post: 1.5 },
   trio: { kind: 'ult', name: 'Ataque de Trio', cost: 100, icon: 'trio', with: ['shinkai', 'thomas', 'mikhail'], text: 'All three fall on one target from three sides and finish together. Needs the whole team standing.' },
+  // found or forged in the open world only (found: 1): nobody can pick them anywhere else
+  osso: { kind: 'weapon', found: 1, moves: 'sword', name: 'Espada de Osso', icon: 'sword', prop: 'osso', text: 'A jaw and a spine, sharpened by somebody who had time. It bites deep and drinks a little of what it opens.', tune: { rate: 1.0, light: [19, 19, 24, 38], range: 3.3 }, trail: { a: '#f1e6c8', b: '#6a4a2a', hot: '#ffffff', style: 2 } },
+  geada: { kind: 'weapon', found: 1, moves: 'rapier', name: 'Lança de Geada', icon: 'rapier', prop: 'geada', text: 'Forged around a heart of ice from the Buried Town. The longest thrust a hand can hold.', tune: { rate: 1.18, light: [17, 17, 20, 36], range: 3.9 }, trail: { a: '#9be8ff', b: '#1d4f9a', hot: '#ffffff', style: 2 } },
+  chifre: { kind: 'weapon', found: 1, moves: 'hatchet', name: 'Machado de Chifre', icon: 'hatchet', prop: 'chifre', text: 'Two demon horns bound to an iron haft, still hot. Nothing breaks a guard faster.', tune: { light: [26, 26, 31, 50], post: 1.6 }, trail: { a: '#ff6a2a', b: '#6a1006', hot: '#ffe6b0', style: 2 } },
+  noite: { kind: 'weapon', found: 1, moves: 'katana', name: 'Noite de Satã', icon: 'katana', prop: 'noite', aura: '#a04cff', text: 'The black blade of the samurai in the purple sky. It did not break when he did.', tune: { rate: 1.16, light: [21, 21, 26, 42], range: 3.4 }, trail: { a: '#b45cff', b: '#2a0a5a', hot: '#f4e4ff', style: 2 } },
   rifle: { kind: 'acc', name: 'Rifle de Caça', icon: 'rifle', text: 'Hold to aim over the shoulder, then fire. The head takes almost double. One shot, then it reloads.', prop: 'rifle', cool: 8, dmg: 58, head: 108, walk: 2.3 },
 };
+/** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear'. Outside that mode all of it is empty. */
+export const BOON = { attr: null, has: null, gear: null, save: null };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
 export const GEAR = {
-  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
-  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'teia', 'sal', 'hatchet', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
-  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
+  shinkai: { items: ['indra', 'manto', 'passo', 'cintila', 'absorve', 'disparo', 'tsukuyomi', 'step', 'circle', 'lance', 'thousand', 'trio', 'rifle', 'katana', 'osso', 'geada', 'chifre', 'noite', 'drill', 'rapier', 'karate'], start: { skills: ['indra', 'manto', 'passo'], ult: 'thousand', weapon: 'katana', acc: [null, null, null] } },
+  thomas: { items: ['chute', 'incons', 'esquivaD', 'suplex', 'clareza', 'dual', 'brothers', 'tsukuyomi', 'doentio', 'trio', 'teia', 'sal', 'hatchet', 'osso', 'geada', 'chifre', 'noite', 'cacadora', 'saqueadora', 'rapier', 'brawl'], start: { skills: ['chute', 'incons', 'esquivaD'], ult: 'doentio', weapon: 'hatchet', acc: [null, null, null] } },
+  mikhail: { items: ['hound', 'dandelion', 'windblade', 'corrente', 'tentaculo', 'wakazeG', 'canhao', 'canhaoG', 'dente', 'dual', 'brothers', 'tsukuyomi', 'wakaze', 'trio', 'rubra', 'osso', 'geada', 'chifre', 'noite', 'maul', 'rapier', 'retalhadora', 'starcutter', 'sambo', 'rifle', 'hook', 'picareta', 'escudo'], start: { skills: ['hound', 'dandelion', 'windblade'], ult: 'wakaze', weapon: 'rubra', acc: ['rifle', null, null] } },
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;
-export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind);
+export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind && (!ITEMS[k].found || BOON.has?.(k)));
 const KEY = 'vat-gear', memo = {}; let saved = null;
-const stored = () => { if (!saved) { saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { } } return saved; };
+const stored = () => { if (BOON.gear) return BOON.gear; if (!saved) { saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { } } return saved; };
 /** the hero's current choice, or null when he has no menu. Anything unknown or repeated in storage is dropped. */
 export function loadout(id) {
-  const G = GEAR[id]; if (!G) return null; if (memo[id]) return memo[id]; const s = stored()[id] || G.start, own = (k, kind) => choices(id, kind).includes(k) ? k : null;
+  const G = GEAR[id]; if (!G) return null; if (memo[id] && memo[id].of === BOON.gear) return memo[id].L; const s = stored()[id] || G.start, own = (k, kind) => choices(id, kind).includes(k) ? k : null;
   const row = kind => { const seen = new Set(), src = Array.isArray(s[kind]) ? s[kind] : G.start[kind]; return Array.from({ length: ROOM[kind] }, (_, i) => { const k = own(src[i], kind); if (!k || seen.has(k)) return null; seen.add(k); return k; }); };
-  return memo[id] = { skills: row('skills'), ult: own(s.ult, 'ult') || G.start.ult, weapon: own(s.weapon, 'weapon') || G.start.weapon, acc: row('acc') };
+  const L = { skills: row('skills'), ult: own(s.ult, 'ult') || G.start.ult, weapon: own(s.weapon, 'weapon') || G.start.weapon, acc: row('acc') }; memo[id] = { L, of: BOON.gear }; return L;
 }
 /** put an item in a slot; one that already sits elsewhere trades places */
 export function equip(id, kind, i, item) {
   const L = loadout(id); if (ROOM[kind]) { const a = L[kind], from = item ? a.indexOf(item) : -1; if (from >= 0) a[from] = a[i]; a[i] = item; } else if (item) L[kind] = item;
+  if (BOON.gear) { BOON.gear[id] = L; BOON.save?.(); return L; }
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
 /** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js) */
-export function fightingAs(id, empty) { const H = HEROES[id], W = ITEMS[empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : loadout(id)?.weapon], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv }, A = H.attr; return { ...F, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }
+export function fightingAs(id, empty) { const H = HEROES[id], W = ITEMS[empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : loadout(id)?.weapon], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }

@@ -4,9 +4,9 @@ export const PLACES = { kb: 3, pad: 2 };
 const DEF = {
   kb: {
     goU: ['KeyW', 'ArrowUp'], goD: ['KeyS', 'ArrowDown'], goL: ['KeyA', 'ArrowLeft'], goR: ['KeyD', 'ArrowRight'], light: ['Mouse0', 'KeyJ'], heavy: ['KeyE', 'KeyK', 'Mouse1'], parry: ['Mouse2', 'KeyF', 'KeyL'], dodge: ['Space', 'ShiftLeft'], skill: ['KeyQ', 'KeyI'], slot0: ['Digit1'], slot1: ['Digit2'], slot2: ['Digit3'],
-    aim: ['KeyZ'], grab: ['KeyG'], charge: ['KeyR'], ult: ['KeyV'], awaken: ['KeyT'], assist0: ['KeyC'], assist1: ['KeyX'], lock: ['Tab'], pause: ['KeyP'],
+    aim: ['KeyZ'], grab: ['KeyG'], charge: ['KeyR'], ult: ['KeyV'], awaken: ['KeyT'], assist0: ['KeyC'], assist1: ['KeyX'], lock: ['Tab'], pause: ['KeyP'], flask: ['KeyH'], map: ['KeyM'],
   },
-  pad: { light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9] },
+  pad: { light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
 };
 /** menus always answer to these, whatever the fight uses. tab: difficulty, next hero */
 export const MENU_KEY = { Enter: ['confirm'], Space: ['confirm'], Escape: ['back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], KeyQ: ['tab'], Delete: ['clear'] };
@@ -29,7 +29,7 @@ export const nameOf = (v, dev) => v == null ? '' : dev === 'kb' ? keyName(v) : p
 
 const MENU = { xbox: { confirm: 'A', back: 'B', tab: 'RB', clear: 'X', move: 'LS', look: 'RS' }, ps: { confirm: '✕', back: '○', tab: 'R1', clear: '□', move: 'LS', look: 'RS' }, kb: { confirm: 'Enter', back: 'Esc', tab: 'Q', clear: 'Del', look: 'Mouse' } };
 /** what every hint on screen says, by device. Rewritten in place whenever a binding changes */
-export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { slots: 'Skills', aim: 'Aim', light: 'Light', heavy: 'Heavy', dodge: 'Dodge', parry: 'Parry', skill: 'Special', lock: 'Lock', pause: 'Pause', move: 'Stick', look: 'Drag', confirm: '', back: '', tab: '', clear: '', charge: 'Charge', grab: 'Grab', ult: 'Ultimate', awaken: 'Awaken', assist0: '1', assist1: '2' } };
+export const LABELS = { xbox: {}, ps: {}, kb: {}, touch: { slots: 'Skills', aim: 'Aim', light: 'Light', heavy: 'Heavy', dodge: 'Dodge', parry: 'Parry', skill: 'Special', lock: 'Lock', pause: 'Pause', move: 'Stick', look: 'Drag', confirm: '', back: '', tab: '', clear: '', charge: 'Charge', grab: 'Grab', ult: 'Ultimate', awaken: 'Awaken', assist0: '1', assist1: '2', flask: 'Flask', map: 'Map' } };
 function refresh() {
   BINDS.kbOf = {}; for (const a in BINDS.kb) for (const c of BINDS.kb[a]) if (c) BINDS.kbOf[c] = a;
   for (const d of ['xbox', 'ps', 'kb']) { const B = BINDS[d === 'kb' ? 'kb' : 'pad'], L = LABELS[d]; Object.assign(L, MENU[d]); for (const a in B) L[a] = nameOf(B[a].find(v => v != null), d) || '–'; }
