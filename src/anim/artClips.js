@@ -1,5 +1,5 @@
 // Combo finishers, air strikes, new basics, specials and energy poses. Hit times (clip seconds) are listed in HIT and must match combat/arts.js.
-import { airClips, jumpClips } from './airClips.js';
+import { airClips, jumpClips } from './airClips.js'; import { SIGNATURE_CLIPS } from './signatureClips.js';
 // The katana and the Messer are drawn here; the other weapons and the empty hands bring their own finishers (weaponClips.js, fistClips.js).
 // What belongs to a hero and not to his weapon is at the end, in OWN.
 import { clip, sample } from './pose.js'; import { AT, K } from './strikes.js'; import { HERO } from './heroPoses.js';
@@ -121,6 +121,7 @@ export function artClips(mv, S, P, who) {
   const shove = S.arm ? { two: 1, grip: .20, R: [-.20, 1.34, .52], w: [.88, .44, .14], e: [0, .3, .95] } : { R: [-.15, 1.34, .66], L: [.15, 1.34, .66], fR: .1, fL: .1 }, brace = B.blast.limb ? { ...S, ...shove, hr: [16, 0, 0], s: [16, 0, 0], h: [0, .70, .26], LF: [.15, 0, .52, 6, 0], RF: [-.18, 0, -.36, -44, 38] } : sample(B.blast, .43);
   return {
     ...own, ...OWN[who]?.(S, P, rest, mv),
+    ...SIGNATURE_CLIPS[who]?.(S, B, rest, mv, chain),
     run: chain(P, S, [[RUN[mv] || 'l3', .2, .2]], .5), dodgeAtk: chain(P, S, [['l2', .13, .13]], .42),
     storm: chain(P, S, [['l1', .22, .22], ['l2', .36, .1], ['l3', .5, .1], ['l2', .64, .1], ['l1', .78, .1], ['l4', 1.1, .26]], .6),
     ...airClips(mv, S), ...jumpClips(S, restOf(mv, S)), chase: chain(P, S, [['l3', .12, .12]], .42),

@@ -1,7 +1,7 @@
 // Pose format + keyframe sampling. Hands travel on arcs around the shoulder, not straight lines.
 import { EASE, clamp, lerp, TAU } from '../core/math.js'; import { TUNE } from '../combat/tuning.js';
 export const NEUTRAL = {
-  h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, tilt: [0, 0],
+  h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, flip: 0, point: 0, tilt: [0, 0],
   R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
   RF: [-.17, 0, -.12, -25, 0], LF: [.17, 0, .14, 8, 0], w: [0, 1, .2], e: [0, -.2, 1], two: 0, arm: 0, grip: -.13, fR: 1, fL: 1, sheath: 0,
 };
@@ -79,7 +79,7 @@ function alive(P, t, ph, k, pull, side) {
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
   /** what is on screen keeps moving while the next action takes over */
-  carry() { this.from = clone(this.cur); this.from.sp -= 360 * Math.round(this.from.sp / 360); /* a turn already made is not unwound */ this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
+  carry() { this.from = clone(this.cur); this.from.sp -= 360 * Math.round(this.from.sp / 360); this.from.flip -= 360 * Math.round(this.from.flip / 360); /* a turn already made is not unwound */ this.fv = {}; if (this.prev && this.pdt > 0) for (const k of PASS) { const a = this.prev[k], b = this.cur[k]; if (a !== b) this.fv[k] = b.map((x, i) => clamp((x - (a[i] ?? x)) / this.pdt, -600, 600)); } }
   play(c, { rate = 1, blend, t = 0, hits = null } = {}) { if (this.weight && this.clip && this.hits && hits && blend === undefined) blend = Math.max(c.blend ?? .07, Math.min(.11, hits[0] / rate * .8)); /* from blow to blow without passing through the guard, and done before the hit */ this.carry(); this.hits = hits; this.k = 0; this.kd = Math.max(blend ?? c.blend ?? .08, .02); this.clip = c; this.t = t; this.rate = rate; }
   stop(blend = .16) { if (!this.clip) return; if (this.weight && this.hits && blend > .1) blend = this.heft > 1 ? .36 : .28; this.carry(); this.k = 0; this.kd = blend; this.clip = null; }
   /** feet have just met the floor: the knees take it, more for a longer fall */

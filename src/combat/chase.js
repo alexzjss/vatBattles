@@ -23,7 +23,7 @@ export class Chase {
   // ---- the runner ----
   /** what holds the hero to the roofs. Called at the end of every step of his */
   hold(P) {
-    if (this.leap || this.pit || this.g.over) return; const p = P.pos, r = ROOFS[this.roof], next = ROOFS[this.roof + 1], jumping = JUMPS.includes(P.st) || P.st === 'art' && P.artId === 'hound';
+    if (this.leap || this.pit || this.g.over) return; const p = P.pos, r = ROOFS[this.roof], next = ROOFS[this.roof + 1], jumping = JUMPS.includes(P.st) || P.st === 'art' && (P.artId === 'hound' || P.artId === 'ventania');
     for (const [x, z, rad] of CHIMNEYS) { const a = p.x - x, b = p.z - z, d = Math.hypot(a, b) || 1e-3; if (d < rad + .35) { p.x += a / d * (rad + .35 - d); p.z += b / d * (rad + .35 - d); } }
     for (const [i, z] of WALLS) if (i === this.roof) { const side = this.was > z ? 1 : -1; if ((p.z - z) * side < .45) { if (jumping) { this.hop = { t: 0, z }; } if (!this.hop || this.hop.z !== z) p.z = z + side * .45; } }
     p.x = clamp(p.x, r.x - r.half, r.x + r.half); p.z = Math.min(p.z, r.z0 - (this.roof ? .35 : 0));

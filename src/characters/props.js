@@ -174,6 +174,11 @@ export const PROPS = {
     [box(.030, .028, .075), '#3a2a34', 4, T(0, .056, 0)], ...[-1, 1].map(s => [new THREE.ConeGeometry(.018, .095, 5), '#3a2a34', 4, T(0, .082, s * .068, s * .85)]),
     [new THREE.SphereGeometry(.016, 10, 8), '#ffb020', 7, T(0, .057, 0, 0, 0, 0, [1.15, 1, 1])], [new THREE.OctahedronGeometry(.020), '#3a2a34', 4, T(0, -.125, 0)],
   ]) }),
+  // the short dagger Mikhail spins with: a leaf of bright steel, a straight guard, a wrapped grip
+  adaga: () => ({ w: { y0: .08, y1: .42 }, hold: { lo: -.12, hi: .42, r: .015, handle: .015 }, geo: build([
+    [gem([[.065, .022, .022, .008], [.16, .030, .030, .008], [.30, .024, .024, .007], [.43, .001, .001, .001]]), '#c9d2de', 4], [gem([[.08, .003, .003, .0092], [.28, .003, .003, .0082]]), '#7fe8d8', 7],
+    [cyl(.0145, .014, .13, 8), '#2a1c16', 0, T(0, -.015, 0)], [box(.026, .018, .10), '#8f7a3a', 4, T(0, .056, 0)], [new THREE.SphereGeometry(.018, 8, 6), '#8f7a3a', 4, T(0, -.090, 0)],
+  ]) }),
   /** empty hands */
   bare: () => ({ bare: 1, w: { y0: 0, y1: .1 }, hold: null, geo: new THREE.BufferGeometry() }),
   // Marreta: a long hickory haft, a block of forged iron banded at both faces

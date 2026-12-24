@@ -21,7 +21,7 @@ export const Kit = {
   /** how far from a, along d, the land or a wall stands in the way; null when nothing does */
   landHit(a, d, far, from = .6) { if (!this.open) return null; const A = this.g.arena, T = A.tr; for (let s = from; s <= far; s += .4) { const x = a.x + d.x * s, y = a.y + d.y * s, z = a.z + d.z * s; if (y < A.y(x, z) || T.inside(x, z, y + T.h, .1)) return s; } return null; },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
-  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && I_[this.kit.weapon].trail || this.pal; },
+  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && I_[this.kit.weapon].trail || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
   get tools() { return this.kit?.acc.filter(k => k && I_[k].prop) || []; },
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
