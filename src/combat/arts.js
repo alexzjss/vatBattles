@@ -82,6 +82,13 @@ const OWN = {
     dandelion: { named: 1, name: ITEMS.dandelion.name, clip: 'dandelion', hits: [], cancel: .56, ev: [[.42, P => P.bloom()]] },
     windblade: { special: 1, name: ITEMS.windblade.name, clip: 'skill', hits: [], cancel: .62, ev: [[.31, P => P.windBlade()]] } },
 };
+/** the third blow held back a beat: light, light, wait, light. The string goes on from there (next: the fourth) */
+const DELAY = {
+  thomas: (k, S) => ({ name: 'Calcanhar em redemoinho', clip: 'delay', reach: 3, cancel: .56, next: 3, hits: [{ t: .34, dmg: 44 * k, post: 16, react: 'break', heavy: 1, hs: .11, ...S.heavy }], ev: [[.33, (P, g, B, f) => f.ring(P.pal.a, P.chest(), .3, 2.2, .24, { up: true, face: P.toBoss(), w: .14 })]] }),
+  mikhail: (k, S, bare) => ({ name: 'Passo longo', clip: 'delay', reach: 5.2, cancel: .52, next: 3, hits: [{ t: .34, dmg: 40 * k, post: 9, react: 'light', heavy: 1, hs: .09, ...(bare ? S.blast : S.l1) }], ev: [[.26, (P, g, B, f) => { P.fig.ghost(P.pal.a, .35); f.speedLines(P.chest(), P.toBoss(), P.pal.a, 14); f.dustRing(P.pos, 1.4); }]] }),
+  shinkai: (k, S) => ({ name: 'Finta e saque', clip: 'delay', reach: 3.2, cancel: .5, next: 3, hits: [{ t: .16, dmg: 8 * k, post: 2, react: 'poke', ...S.l3 }, { t: .34, dmg: 40 * k, post: 12, react: 'break', heavy: 1, hs: .10, ...S.l2 }], ev: [[.24, (P, g, B, f) => { P.fig.ghost(P.pal.a, .3); f.glint(P.tip(), P.pal.hot, 1); }]] }),
+};
+const BARE_ = { karate: 1, brawl: 1, sambo: 1 };
 /** every art of hero id with style mv */
-export const artsOf = (id, mv) => ({ ...shared(K[mv], shapeOf(id, mv)), ...(FINALE[id] ? { finale: FINALE[id](K[mv], shapeOf(id, mv)) } : {}), ...OWN[id] });
+export const artsOf = (id, mv) => ({ ...shared(K[mv], shapeOf(id, mv)), ...(FINALE[id] ? { finale: FINALE[id](K[mv], shapeOf(id, mv)) } : {}), ...(DELAY[id] ? { delay: DELAY[id](K[mv], shapeOf(id, mv), BARE_[mv]) } : {}), ...OWN[id] });
 export { near, ahead };

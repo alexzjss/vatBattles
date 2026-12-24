@@ -62,7 +62,7 @@ export const Techniques = {
     }
     if (I.buffered('light')) {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }
-      const i = this.combo, r = this.H.rate * this.haste; this.combo = (i + 1) % 4; this.ci = i; this.set('attack', 'l' + (i + 1), { rate: r, hits: [this.H.hits[i]] }); this.cancelT = this.H.cancel[i] / r; this.comboT = this.cancelT + .42; g.audio.swing(i === 3); return true;
+      if (this.combo === 2 && this.delayAt && this.time >= this.delayAt && this.arts.delay) { this.startArt('delay'); return true; } const i = this.combo, r = this.H.rate * this.haste; /* a beat of patience before the third makes it another blow */ this.delayAt = this.cueAt = i === 1 ? this.time + this.H.cancel[1] / r + .18 : 0; this.combo = (i + 1) % 4; this.ci = i; this.set('attack', 'l' + (i + 1), { rate: r, hits: [this.H.hits[i]] }); this.cancelT = this.H.cancel[i] / r; this.comboT = this.cancelT + .42; g.audio.swing(i === 3); return true;
     }
     if (mod && (st === 'move' || !busy && st !== 'charge') && (this.energy < 100 || !this.zenReady)) { this.set('charge', 'charge'); this.g.audio.aura(); return true; }
     return false;
@@ -71,7 +71,7 @@ export const Techniques = {
   get comboLive() { return this.st === 'attack' && this.g.boss.st !== 'kneel' && this.g.input.buffered('heavy') && this.ci >= 1; },
 
   // ---- arts: every data-driven move ----
-  startArt(id, own) { const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
+  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.fx.dustRing(this.pos, 1.6); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } },
   /** a special of his own: an entry of arts.js */
   startSpecial(k) { const up = this.stored * SKILLS.absorve.store; this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
@@ -164,7 +164,8 @@ export const Techniques = {
   recoverStamina(dt) { const S = R.stamina; if (this.st === 'dodge' || this.st === 'cdash') return; if (this.rest > 0) { this.rest -= dt; return; } this.stamina = Math.min(S.max, this.stamina + S.regen * dt * (this.swift?.regen || 1) * (this.st === 'move' && this.vel.lengthSq() < 1 || this.awake > 0 ? S.idle : 1)); },
   /** timers that run whatever he is doing */
   artTimers(dt) {
-    const g = this.g; this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
+    const g = this.g; if (this.cueAt && this.time >= this.cueAt) { this.cueAt = 0; if (this.combo === 2 && this.comboT > 0 && this.arts.delay) g.fx.glint(this.tip(), '#ffffff', .8); } // now the third blow is another one
+    this.zenith(dt); this.kitTimers(dt); this.canAir = Math.max(0, this.canAir - dt); this.grabCool = Math.max(0, this.grabCool - dt); this.recoverStamina(dt); this.skillTimers(dt); this.sinceDodge = this.st === 'dodge' ? 0 : (this.sinceDodge ?? 9) + dt;
     if (this.awake > 0 && !g.cine) { this.awake -= dt; if (this.awake <= 0) { this.awake = 0; g.hud.call('A luz se apaga', '#d9cfc4', 1); g.fx.ring(this.pal.a, this.pos, 2, .2, .4); } }
     if (this.alt > 0 && !['air', 'chase', 'ult', 'rush', 'plunge', 'choked', 'glide'].includes(this.st)) { const J = TUNE.jump; this.valt = Math.max(-J.cap, (this.valt || 0) - ((this.valt || 0) > 0 ? J.rise : J.fall) * dt); this.alt = Math.max(0, this.alt + this.valt * dt); if (this.st === 'hop' && !this.falling && this.valt < 1.5) { this.falling = true; this.an.play(this.clips.jumpFall); } if (this.alt <= 0) { this.touch(-this.valt); this.valt = 0; } } if (this.st === 'drop') { this.vel.multiplyScalar(Math.exp(-3 * dt)); if (this.alt <= 0) this.toMove(); }
   },

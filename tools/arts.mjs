@@ -16,6 +16,12 @@ export default async ({ p, step, shot, S }) => {
   await run('grab', 170, [[2, 'grab']], ['P:toss', 'B:held', 'B:blown'], 2, { pics: [22, 40] }); await run('dash', 60, [[2, 'dodge'], [9, 'dodge'], [30, L]], ['P:cdash'], 9, { pics: [16] }); await run('charge', 150, [[2, '+charge'], [120, '-charge']], ['P:charge'], 8, { energy: 0, pics: [80] });
   if (id === 'thomas') await run('noform', 60, [[2, 'awaken'], [40, "!if(P.awake===0&&P.energy===100)__seen.add('kept')"]], ['P:move', 'kept'], 3); // he has no other form
   else { await run('awaken', 260, [[2, 'awaken'], [200, "!if(P.awake>10)__seen.add('form')"]], ['P:awaken', 'form', 'B:crumple'], 3, { pics: [16, 40, 60, 86, 100, 108, 130, 160] }); await run('awakenSkip', 180, [[2, 'awaken'], [55, L], [75, "!if(P.awake>10)__seen.add('form')"]], ['P:awaken', 'form'], 3); }
+  await run('delay', 130, [[2, L], [2 + beat, L], [2 + beat + 46, L]], ['P:art:delay'], 2, { pics: [2 + beat + 68] });
+  // back to the hero under test, his partners' buttons ready again
+  const back = () => p.evaluate(id => { const g = __game; if (g.player.id !== id) g.swapTo(id); g.duel.cool = {}; }, id);
+  const relay = async (name, n, want) => { if (only && !only.includes(name)) return; await back(); await step(60); await run(name, 200, [...chain(n, [0, H]), ...Array.from({ length: 12 }, (_, i) => [2 + n * beat + 8 + i * 4, `!if(P.artHit&&P.id==='${id}')g.input.fire('assist0')`]), ...Array.from({ length: 20 }, (_, i) => [2 + n * beat + 14 + i * 4, `!if(g.player.id!=='${id}')__seen.add('swapped')`])], want, 2, { at: -5, posture: name === 'relayLaunch' ? 60 : 0 }); await back(); };
+  await relay('relayBlast', 3, id === 'thomas' ? ['swapped', 'P:art:relay'] : ['P:art:blast', 'swapped', 'P:chase']); // his third blow reaches the boss too late for the throw
+  await relay('relayLaunch', 2, ['P:art:launch', 'swapped', 'P:air']); await relay('relayBreak', 1, ['P:art:brk', 'swapped', 'P:art:relay']);
   await run('finale', 230, chain(4, [id === 'thomas' ? 9 : 0, H]), ['P:art:finale', 'B:blown'], 2, { at: -3, pics: [84, 98, 104, 112, 122, 134, 146] });
   if (!only || only.includes('kit')) { const n = await p.evaluate(() => __game.player.kit.skills.filter(Boolean).length); console.log((n === 3 ? 'ok   ' : 'FAIL ') + 'kit        three skills equipped'); }
   const seen = (f, js, tag) => [f, `!if(${js})__seen.add('${tag}')`], mod = (k, at = 6) => [[1, `!P.kit={...P.kit,skills:[null,'${k}',null]}`], [at, 'slot1']], gold = i => [[1, '!P.awake=9'], [6, 'slot' + i]];

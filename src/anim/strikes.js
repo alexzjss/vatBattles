@@ -6,9 +6,9 @@ export const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });
 export const turns = p => ({ sp: Math.round((p.sp || 0) / 360) * 360, flip: Math.round((p.flip || 0) / 360) * 360 });
 export const turned = (p, by) => p.sp === undefined && p.flip === undefined ? p : { ...p, ...(p.sp === undefined ? {} : { sp: p.sp + by.sp }), ...(p.flip === undefined ? {} : { flip: p.flip + by.flip }) };
 /** contact time of each strike, in clip seconds */
-export const AT = { l1: .15, l2: .14, l3: .152, l4: .195, heavy: .4, riposte: .14, skill: .30, brk: .3, launch: .26, sweep: .27, blast: .42, retreat: .18 };
+export const AT = { l1: .15, l2: .14, l3: .152, l4: .195, heavy: .4, delay: .34, riposte: .14, skill: .30, brk: .3, launch: .26, sweep: .27, blast: .42, retreat: .18 };
 /** seconds from contact until he stands again */
-const REST = { l1: .37, l2: .36, l3: .39, l4: .45, heavy: .46, skill: .6, brk: .44, launch: .5, sweep: .53, blast: .6, retreat: .42 };
+const REST = { l1: .37, l2: .36, l3: .39, l4: .45, heavy: .46, delay: .5, skill: .6, brk: .44, launch: .5, sweep: .53, blast: .6, retreat: .42 };
 /** f: { load, deep?, hit, follow?, settle?, ease?, limb? (what draws the trail when it is not the weapon), thrust? } */
 export function strike(S, name, f) {
   const T = AT[name], R = REST[name], slow = T > .24, d = slow ? T - .09 : T - .065;

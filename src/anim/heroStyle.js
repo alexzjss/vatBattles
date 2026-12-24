@@ -4,7 +4,7 @@
 //   Shinkai: the avenger's school. Upright and still, then very fast: short draws, points, heels.
 // Contact times are those of every style (strikes.js), so combat numbers do not change.
 // Each hero: stance(mv), loco (laid over STYLE), strikes(mv, S) over l1..retreat, finish(F) for riposte and execution, vfx(mv), air(mv), dodge(S, dx, dz, hands).
-import { build, strike, riposte, execution } from './strikes.js';
+import { AT, build, strike, combo, riposte, execution } from './strikes.js';
 
 const BARE = { karate: 1, brawl: 1, sambo: 1 };
 /** feet. lead: left foot forward, right behind */
@@ -50,6 +50,8 @@ const thomas = {
   strikes(mv) {
     const g = hands(mv), F = {
       l2: KICK.round(g, 1.34), l3: KICK.side(g, 1.22), launch: KICK.rise(g), sweep: KICK.sweep(g), blast: KICK.fly(g), retreat: KICK.hopBack(g),
+      // held back a beat: the whole turn on the standing leg, ending in the heel
+      delay: (k => ({ ...k, load: { ...k.load, sp: 0 }, deep: { ...k.deep, sp: 220 }, hit: { ...k.hit, sp: 360 }, settle: { ...k.settle, sp: 360 } }))(KICK.side(hands(mv, [.42, 1.26, .08]), 1.22)),
       // the whirlwind: the one full turn, with the whole wind-up it needs
       heavy: (w => ({ ...w, load: { ...w.load, h: [0, .58, -.10], hr: [14, -74, 0], s: [20, -36, 0] } }))(KICK.wheel(hands(mv, [.40, 1.28, .10]), 1.38)),
     };
@@ -76,6 +78,10 @@ const mikhail = {
   strikes(mv) {
     const g = hands(mv, [.46, 1.14, -.24], [-.48, 1.10, -.22]), open = { two: 0, L: [.48, 1.10, -.22], fL: 0 };
     const F = { launch: KICK.rise(g), sweep: KICK.sweep(g), retreat: KICK.hopBack(hands(mv, [.40, 1.40, .16])) };
+    // held back a beat: he sinks, then crosses the ground with the arm at full length
+    F.delay = BARE[mv]
+      ? { limb: 'haR', load: { two: 0, h: [0, .56, -.16], hr: [16, -50, 0], s: [18, -26, 0], hd: [-14, 50, 0], R: [-.38, 1.00, -.30], fR: 1, L: [.20, 1.10, .34], fL: .2, ...lead(.22, .66) }, hit: { R: [-.04, 1.26, 1.04], fR: 1, L: [.48, 1.04, -.30], h: [0, .60, .56], hr: [20, 34, 0], s: [14, 20, 0], hd: [-20, -28, 0], LF: [.14, 0, -.14, 50, 30], RF: [-.12, 0, 1.06, 0, 0] }, ease: 'snap' }
+      : { load: { ...open, h: [0, .54, -.18], hr: [18, 46, 0], s: [20, 30, 0], hd: [-16, -44, 0], R: [.18, .94, .12], w: [.66, -.20, -.72], L: [.30, 1.04, .26], ...pass(.20, .66) }, hit: { R: [-.14, 1.22, 1.00], w: [-.08, .04, .99], h: [0, .58, .58], hr: [22, -12, 0], s: [14, -10, 0], hd: [-18, 12, 0], L: [.52, 1.06, -.34], ...pass(1.04, 1.18) }, follow: { R: [-.64, 1.40, .28], w: [-.92, .26, .28], hr: [12, -50, 0], s: [6, -32, 0] }, ease: 'snap' };
     if (mv === 'sword' || mv === 'katana' || mv === 'hatchet') Object.assign(F, {
       // drawn from behind him as he passes, the arm all the way out
       l1: { load: { ...open, h: [0, .62, -.08], hr: [14, 40, 0], s: [18, 26, 0], R: [.16, 1.02, .16], w: [.82, -.18, -.54], L: [.34, 1.06, .20], ...lead(.20) }, hit: { R: [-.20, 1.30, .84], w: [-.20, .10, .97], h: [0, .64, .36], hr: [18, -16, 0], s: [14, -12, 0], L: [.50, 1.08, -.30], ...DEEP }, follow: { R: [-.62, 1.36, .34], w: [-.94, .14, .30], hr: [12, -46, 0], s: [8, -32, 0] } },
@@ -135,6 +141,10 @@ const shinkai = {
         heavy: { load: { two: 0, h: [0, .60, -.12], hr: [16, 48, 0], s: [20, 32, 0], hd: [-14, -48, 0], R: [.20, .98, .14], w: [.50, -.20, -.84], L: [.26, .98, .06], fL: .6, ...pass(.22, .66) }, hit: { R: [-.16, 1.28, .92], w: [-.10, .06, .99], h: [0, .62, .46], hr: [18, -10, 0], s: [14, -10, 0], hd: [-14, 10, 0], L: [.48, 1.02, -.34], ...pass(.92, 1.14) }, follow: { R: [-.66, 1.42, .14], w: [-.86, .34, -.38], hr: [10, -58, 0], s: [4, -36, 0] }, ease: 'snap' },
       });
     }
+    // held back a beat: a short point he has to answer, then the cut he did not see
+    F.delay = BARE[mv]
+      ? [{ limb: 'haL', load: { ...g, ...SEAL, h: [0, .80, 0], ...lead(.24) }, hit: { L: [.04, 1.36, .62], fL: 0, h: [0, .78, .12], hr: [6, -40, 0], ...lead(.40, .66) } }, KICK.round(g, 1.22, 'L')]
+      : [{ thrust: 1, load: { two: 0, L: [.40, 1.10, -.12], fL: .3, h: [0, .78, -.02], hr: [6, -40, 0], R: [-.30, 1.16, .06], w: [.04, .02, 1], ...lead(.20) }, hit: { R: [-.10, 1.20, .66], w: [.02, 0, 1], h: [0, .76, .14], hr: [8, 10, 0], ...lead(.40) } }, { load: { two: 0, L: [.40, 1.10, -.12], fL: .3, h: [0, .62, .06], hr: [16, 40, 0], s: [20, 26, 0], R: [.18, .92, .22], w: [.56, -.54, -.62], ...pass(.34) }, hit: { R: [-.30, 1.50, .70], w: [-.60, .56, .57], h: [0, .74, .34], hr: [6, -30, 0], s: [2, -24, 0], ...pass(.72, .84) }, follow: { R: [-.56, 1.66, .20], w: [-.80, .60, -.08], hr: [2, -48, 0] }, ease: 'snap' }];
     if (BARE[mv]) Object.assign(F, {
       // palm, shin, heel coming round, and the kick that goes over the top
       l1: { limb: 'haL', load: { ...g, ...SEAL, h: [0, .80, 0], hr: [4, -16, 0], s: [6, -2, 0], ...lead(.26) }, hit: { L: [.04, 1.38, .86], Lg: [1, .1, 0], fL: 0, R: [-.34, 1.04, -.14], h: [0, .74, .24], hr: [10, -46, 0], s: [8, -16, 0], ...lead(.56, .76) } },
@@ -152,7 +162,7 @@ export const HERO_STYLE = { thomas, mikhail, shinkai };
 /** the set of a hero with a weapon: what he does his own way, over the set of the weapon (B). null for anyone else */
 export function heroStrikes(who, mv, S, B) {
   const H = HERO_STYLE[who]; if (!H) return null;
-  const F = H.strikes(mv), o = {}; for (const n in F) o[n] = strike(S, n, F[n]);
+  const F = H.strikes(mv), o = {}; for (const n in F) o[n] = Array.isArray(F[n]) ? combo(S, [[F[n][0], .16, .12], [F[n][1], AT[n], .12]], .42, { blend: .06 }) : strike(S, n, F[n]);
   // counters and executions need the drawings, not the finished clips: where he keeps the blow of the weapon, so do they
   const fin = H.finish(F, mv, B.drawings || {}); if (fin.riposte.every(Boolean)) o.riposte = riposte(S, ...fin.riposte); if (fin.exec.every(Boolean)) o.exec = execution(S, ...fin.exec);
   return o;
