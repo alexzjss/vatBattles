@@ -46,6 +46,9 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Feiticeiro: velho, capa de inverno pesada, capuz, varinha longa. Chave de Salomão: é um livro de couro escuro, selos originais de metal, fecho em espada. Velho da cabana: lenhador de uns 70 anos, barba branca, morto no porão. Fragmento de Gadreel: cristal vermelho longo e rachado com símbolo em brasa.
 - Referências de terceiros: só clima e silhueta, modelos originais, imagens fora do repositório.
 
+- Prólogo A: abre com a estrela vista pelos três ao som do sino, depois Domino City. Amaterasu fica para depois. Sem luz azulada nas ruas.
+- 1.3 e 1.4 ficam no norte da Nação da Natureza (N-25 e N-26).
+
 ## Arquivos
 
 | Arquivo | O que é |

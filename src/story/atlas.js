@@ -159,6 +159,8 @@ export const LOCAIS = [
     ['N-21', 'Cemitério dos Flamel', 'A sudoeste, além das montanhas, atrás de uma barreira artificial.', 0, 7, 89],
     ['N-22', 'Base da expedição dos dragões', 'O acampamento de Kian.', 0, 71, 13, 1],
     ['N-23', 'Saint Mundus', 'Uma cidade em preto e branco, de sol sem cor e sino dobrando.', 0, 89, 19, 1],
+    ['N-25', 'Castelo do Sol Primordial', 'No topo do castelo, um mestre de cabelos brancos.', 0, 58, 7, 1],
+    ['N-26', 'Vale do Amanhecer', 'Um cemitério falso e uma noite até a meia-noite.', 0, 33, 4, 1],
     ['N-24', 'Battoran', 'A cidade subterrânea de Salazar, em andares, fria e vazia.', 0, 72, 93, 1],
   ]),
 ];
