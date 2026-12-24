@@ -6,7 +6,8 @@ Os três heróis (Shinkai, Thomas, Mikhail) podem trocar de roupa na tela de equ
 |---|---|---|
 | `traje` (padrão) | `fighters/<id>/model.glb` | a roupa de sempre, com `cloth.js` e `soft.js`, sem nenhuma mudança |
 | `armadura` | `fighters/<id>/gear/plate.glb` | placas góticas sem capacete, sobre gibão de armar e malha |
-| `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Shinkai de Papai Noel, Thomas de duende, Mikhail de suéter com galhada |
+| `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Mikhail de Papai Noel, Thomas de duende, Shinkai de suéter com galhada |
+| `vestes` | `fighters/<id>/gear/hunter.glb` | casaco longo, capa nos ombros, tricórnio e máscara, iguais para os três |
 | `corpo` | `fighters/<id>/gear/base.glb` | corpo base com short de compressão |
 
 ## Como funciona
@@ -21,7 +22,7 @@ Um chapéu esconde o cabelo acima da aba: a receita devolve `extras.hat = [altur
 npm run gear
 ```
 
-Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `base.mjs`, `plate.mjs`, `xmas.mjs` e `lib.mjs` (corpo do herói, pesos, sombra de contato e escrita do arquivo). O corpo é o mesmo que a forja usa para cortar as roupas (`forge/fighters/<id>.js`).
+Só precisa de Node (não usa Blender). As receitas estão em `forge/gear/`: `base.mjs`, `plate.mjs`, `xmas.mjs`, `hunter.mjs` e `lib.mjs` (corpo do herói, pesos, sombra de contato e escrita do arquivo). O corpo é o mesmo que a forja usa para cortar as roupas (`forge/fighters/<id>.js`).
 
 ## Criar outro equipamento
 
