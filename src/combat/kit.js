@@ -16,7 +16,7 @@ export const Kit = {
   get tools() { return this.kit?.acc.filter(k => k && I_[k].prop) || []; },
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
-  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.gunCool) / I_[k].cool || 0; },
+  toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.gunCool) / (I_[k].cool * (k === 'sal' ? 1 : this.H.attr.reload)) || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
   sealed(k) { const t = this.g.task; if (k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
 
@@ -119,10 +119,10 @@ export const Kit = {
     for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + pad); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r + pad); if (hit) hit.p = a.clone().addScaledVector(d, hit.d); return hit;
   },
   shoot() {
-    const g = this.g, f = g.fx, B = g.boss, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool; else this.volt(m, end); this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
+    const g = this.g, f = g.fx, B = g.boss, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, 32); this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips.gunshot); if (end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
     const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
-    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1), dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
+    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
     f.star(end, '#ffe0b0', head ? 2.8 : 1.8, .14); f.sparks(end, '#ffcf8a', head ? 30 : 16, 13, { dir: d, spread: .9 }); B.fig.geki(dir, head ? 1 : .7); g.audio.hit(1); g.hitstop(head ? .14 : .07); if (head) { g.hud.call('Headshot', '#ffd27a', 1); g.impact(.6, '#fff0d8', end); f.ring('#ffd9a0', end, .2, 2.8, .3, { up: true, face: d, w: .14 }); }
   },
 
@@ -141,7 +141,7 @@ export const Kit = {
     /* the web: a foe off his balance is the light end of the strand, and he is the one who moves */
     const pull = web && t.boss && B.movable && !B.C.big && !B.huge && (B.airborne || ['stagger', 'recoil', 'crumple', 'broken', 'blown', 'down'].includes(B.st)); if (pull) to.copy(this.pos).setY(0);
     const d = (pull ? B.pos : to).clone().sub(this.pos).setY(0), L = to.distanceTo(this.pos.clone().setY(0)); if (d.length() > .1) this.yaw = Math.atan2(d.x, d.z);
-    this.aimAt.shot = 1; this.hookCool = A.cool; this.set('zip', 'hookShot'); this.airSteps = 0;
+    this.aimAt.shot = 1; this.hookCool = A.cool * this.H.attr.reload; this.set('zip', 'hookShot'); this.airSteps = 0;
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1, 5, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: web ? '#dff6ff' : '#8a7048' })), head = web ? new THREE.Group() : this.thrown('hook'); if (web) g.scene.add(head); rope.frustumCulled = false; g.scene.add(rope);
     this.zip = { from: this.pos.clone(), to, anchor: t.p.clone().setY(Math.max(.05, t.p.y)), fly: clamp(t.p.distanceTo(this.pos) / 90, .06, .16), go: clamp(L / A.speed, .08, .6), rope, head, web, pull, boss: t.boss && B };
     g.audio.noise(.3, .4, 900, 3600, { Q: 2 }); g.audio.swing(1);
@@ -186,7 +186,7 @@ export const Kit = {
     if (X.mode === 'fly') {
       const h = this.struck(a, X.p);
       if (h) {
-        const head = h.part === 'head', dmg = (head ? A.head : A.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1), dir = X.v.clone().setY(0).normalize(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? A.post * 1.6 : A.post, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.gain(TUNE.aura.shot);
+        const head = h.part === 'head', dmg = (head ? A.head : A.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * this.H.attr.ranged, dir = X.v.clone().setY(0).normalize(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, head ? A.post * 1.6 : A.post, { heavy: 1 }); B.react(was ? 'pop' : head ? 'break' : 'light', dir, { push: 5 }); this.gain(TUNE.aura.shot);
         f.star(h.p, this.pal.a, head ? 2.6 : 1.8, .14); f.sparks(h.p, '#ffcf8a', head ? 30 : 18, 12, { dir: dir.clone().negate(), spread: .9 }); B.fig.geki(dir, 1); g.audio.hit(1); g.hitstop(head ? .14 : .09); g.shake(.25);
         // it comes off him and falls short, where it can be reached
         X.mode = 'drop'; X.p.copy(h.p); X.v.copy(dir).multiplyScalar(-(3.6 + B.girth * 2)); X.v.y = 5;

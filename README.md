@@ -124,6 +124,16 @@ Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a ab
 
 Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
+**Atributos.** Cada herói tem os seus, por cima de qualquer arma que carregue (`attr` em `fighters/<id>/fighter.json`; o que cada número faz está em `ATTR`, em `src/combat/tuning.js`).
+
+| Herói | Papel | O que muda |
+|---|---|---|
+| Thomas | Curto alcance, dano bruto | +22% de dano e +20% de quebra de postura de perto; alcance −8%, golpes −7% e passos −4% mais lentos |
+| Shinkai | Velocidade e destreza | Golpes +12% e corrida +14% mais rápidos, esquiva 20% mais barata, parry perfeito 10% mais largo; dano −14% |
+| Mikhail | Estratégia e distância | +25% de dano em feixes, tiros, picareta e vento lançado; ferramentas voltam 25% antes, +15% de aura, alcance +10%; dano de perto −10% |
+
+Supremos e o golpe do parceiro não mudam com os atributos.
+
 Os três heróis usam os mesmos botões. Cada um leva 3 skills (1, 2 e 3 no teclado; RB/R1 + golpe leve, golpe forte ou parry no controle), 1 supremo (V ou ▼), 1 arma e até 3 acessórios. Tudo é escolhido na tela **Equipment**, antes da luta, e fica salvo.
 
 O golpe, o alcance e a velocidade vêm da arma; o elemento é sempre o do herói.
