@@ -71,6 +71,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
 | Campaign | The Frontier | até 3 | Rhadamanthus colossal na ponte, o Guarda Real e o Carrasco no portão, Sirius na sala do trono |
+| Campaign | Gadreel | até 3 | O anjo caído na floresta dos tentáculos de sangue, as raízes que o curam e o fim do presente de Azazel |
 | Training | Treino | 1, não cai | o boneco, que nunca revida |
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
@@ -383,6 +384,10 @@ Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `
 - **O portal** enche o tempo todo. Acertar um para-raios aceso tira 40% da carga. Cheio, ele solta o Juízo: raios no campo inteiro, e Cronos recupera vida por cada torre ainda presa.
 - **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
 - **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
+
+### Gadreel
+
+Pequeno e muito rápido, com a adaga que Azazel lhe deu e energia sombria. Os tentáculos da floresta brotam sob os pés, prendem, fecham em gaiola e chicoteiam das árvores; o chicote aparado fere o próprio Gadreel. A partir da segunda fase, três raízes surgem na clareira e o curam: corte as três para interromper a cura e quebrar a guarda dele. Ele não cai enquanto houver uma viva.
 
 ### Appel-Kai
 
