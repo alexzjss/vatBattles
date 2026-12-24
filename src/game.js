@@ -107,7 +107,7 @@ export class Game {
   /** to: what comes after the walk */
   stroll(id, to) { const road = ROADS[id]; this.walked.add(id); this.shift({ boss: id, arena: road.arena, task: road.task || Journey, road, to, last: 1 }); }
   /** character screen for the current mode */
-  toSelect(mode = this.setup.mode) { this.leave(); this.setup.mode = mode; this.state = 'select'; this.front.chars(); this.choose(this.heroId, 1); this.chooseBoss(this.front.view.boss); }
+  toSelect(mode = this.setup.mode) { this.leave(); this.setup.mode = mode; this.state = 'select'; this.front.chars(); this.choose(this.front.view.hero, 1); this.chooseBoss(this.front.view.boss); }
   /** preview of a hero on the character screen; in one-on-one modes this is also the pick */
   async choose(id, quiet) {
     if (this.state !== 'select') return; const n = this.pick = (this.pick || 0) + 1; if (this.solo) this.setup.team = [id];
