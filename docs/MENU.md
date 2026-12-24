@@ -56,3 +56,7 @@ A tela de capítulos é uma trilha (`#chapters`) sobre a página do capítulo em
 - As dicas ficam em `TIPS` e recebem os nomes dos botões atuais.
 - Trabalho longo passa por `src/core/pace.js` (`slicer`, `paint`), para a página continuar viva.
 - Com `?test` nada disso aparece.
+
+## Mouse e cursor
+
+O mouse só fica preso (pointer lock) durante a luta. Todo menu o solta. Como o navegador usa o Esc para soltar o mouse sem avisar a página da tecla, perder o mouse na luta abre a pausa, e o mesmo Esc não a fecha. Sem o mouse preso, a luta mostra "Click to control the camera".

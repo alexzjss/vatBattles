@@ -42,7 +42,7 @@ export class Front {
     this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
     const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest('#tips,#' + this.at); };
     ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
-    ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click) this.focus(b, b === this.f); this.press(b); });
+    ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click && b.offsetParent) this.focus(b, b === this.f); /* not one that the click itself put away */ this.press(b); });
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b, 0, 1); });
     $('#chapters').addEventListener('wheel', e => { const c = e.currentTarget; if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
   }
@@ -85,7 +85,7 @@ export class Front {
   act(a) {
     const kb = this.g.input.device === 'kb'; if (this.at === 'controls' && this.binds.act(a)) return; if (this.at === 'title') { if (a === 'confirm' || (!kb && ['clear', 'heavy', 'pause'].includes(a))) { this.g.audio.ui(1); this.go('menu'); } return; }
     if (a === 'back') return this.back(); if (a === 'tab') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
-    if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm' && this.f?.isConnected) this.f.click();
+    if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm') { if (this.f?.isConnected && this.f.offsetParent) this.f.click(); else this.move('down'); }
   }
   cycle() { const g = this.g; if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && g.setup.team.length > 1) { this.who = (this.who + 1) % g.setup.team.length; g.audio.ui(0); this.drawEquip(); } }
   back() {

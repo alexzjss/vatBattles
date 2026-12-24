@@ -15,14 +15,18 @@ export class Input {
     // while a new button is being chosen (ui/binds.js) nothing else hears the press, nor the click it would become
     addEventListener('mousedown', e => { if (!this.capture || performance.now() - this.touchT < 800) return; e.preventDefault(); e.stopImmediatePropagation(); this.mute = true; this.capture('kb', 'Mouse' + e.button); }, true); /* the click that belongs to that press comes right after the button is let go, if at all */ addEventListener('mouseup', () => { if (this.mute) setTimeout(() => { this.mute = false; }); }, true); addEventListener('click', e => { if (this.mute) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     addEventListener('keydown', e => {
-      if (e.target.closest?.('input')) return; const c = e.code; if (this.capture) { e.preventDefault(); if (!e.repeat) this.capture('kb', c); return; }
+      if (e.target.closest?.('input')) return; const c = e.code; if (c === 'Escape' && performance.now() - this.lostT < 300) return;   /* the same press that freed the mouse */ if (this.capture) { e.preventDefault(); if (!e.repeat) this.capture('kb', c); return; }
       const a = BINDS.kbOf[c], m = MENU_KEY[c]; if (a || m) e.preventDefault(); if (e.repeat) return; this.keys.add(c); this.setDevice('kb'); if (this.secret(CODE_KEY[c])) return; if (this.inMenu) { if (m) m.forEach(k => this.fire(k)); else if (a) this.fire(a); } else if (c === 'Escape') this.fire('pause'); else if (a) this.fire(a);
     });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.mouse.clear(); this.onBlur?.(); });
-    el.addEventListener('mousedown', e => { if (performance.now() - this.touchT < 800) return; this.setDevice('kb'); this.mouse.add(e.button); const a = BINDS.kbOf['Mouse' + e.button]; if (a) this.fire(a); if (this.wantLock && !document.pointerLockElement) try { el.requestPointerLock?.()?.catch?.(() => { }); } catch { } }); addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('mousedown', e => { if (performance.now() - this.touchT < 800) return; this.setDevice('kb'); this.mouse.add(e.button); const a = BINDS.kbOf['Mouse' + e.button]; if (a) this.fire(a); this.grab(); }); addEventListener('contextmenu', e => e.preventDefault());
+    // the mouse belongs to the fight and to nothing else. The browser takes it back on Esc without telling the page about the key: that is a pause
+    this.el = el; document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; if (on && this.inMenu) return document.exitPointerLock?.(); const lost = this.locked && !on; this.locked = on; if (lost && !this.inMenu) { this.lostT = performance.now(); this.onUnlock?.(); } });
     addEventListener('mousemove', e => { if (document.pointerLockElement) { this.mdx += e.movementX; this.mdy += e.movementY; } });
     addEventListener('gamepadconnected', e => { this.setDevice(this.kind(e.gamepad)); this.onPad?.(true, e.gamepad.id); }); addEventListener('gamepaddisconnected', () => { this.setDevice('kb'); this.onPad?.(false); });
   }
+  /** takes the mouse for the camera, if a fight wants it and no menu is open. The browser may refuse outside a click or a key */
+  grab() { if (!this.wantLock || this.device !== 'kb' || document.pointerLockElement || this.inMenu) return; try { this.el.requestPointerLock?.()?.catch?.(() => { }); } catch { } }
   /** one step of the secret code, listened for only where codeAt says. True: the press is its B or A and must do nothing else */
   secret(k) {
     if (!this.codeAt?.()) { this.step = 0; return false; } const i = this.step || 0;
@@ -40,7 +44,7 @@ export class Input {
   held(a) { if (this.vheld.has(a) || this.tdown.has(a)) return true; for (const k of this.keys) if (acting(BINDS.kbOf[k]) === a) return true; for (const b of this.mouse) if (acting(BINDS.kbOf['Mouse' + b]) === a) return true; if (this.pad) for (let i = 0; i < this.prev.length; i++) if (this.prev[i] && acting(this.padAct(i)) === a) return true; return false; }
   consume(a) { delete this.press[a]; } flush() { this.press = {}; }
   update(dt) {
-    this.t += dt; const k = a => { for (const c of this.keys) if (BINDS.kbOf[c] === a) return 1; for (const b of this.mouse) if (BINDS.kbOf['Mouse' + b] === a) return 1; return 0; }; let x = k('goR') - k('goL'), y = k('goU') - k('goD'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } let lx = this.mdx * .0045 / Math.max(dt, .004) * .12, ly = this.mdy * .0045 / Math.max(dt, .004) * .12; this.mdx = this.mdy = 0;
+    this.t += dt; if (document.pointerLockElement && this.inMenu) document.exitPointerLock?.(); /* a menu always has its cursor */ const k = a => { for (const c of this.keys) if (BINDS.kbOf[c] === a) return 1; for (const b of this.mouse) if (BINDS.kbOf['Mouse' + b] === a) return 1; return 0; }; let x = k('goR') - k('goL'), y = k('goU') - k('goD'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } let lx = this.mdx * .0045 / Math.max(dt, .004) * .12, ly = this.mdy * .0045 / Math.max(dt, .004) * .12; this.mdx = this.mdy = 0;
     let gp = null; try { for (const p of navigator.getGamepads?.() || []) if (p && p.connected && p.buttons.length >= 10) { gp = p; break; } } catch { } this.pad = gp;
     if (gp) {
       const dz = (a, b) => { const m = Math.hypot(a, b), { stickDeadzone: i, stickOuter: o } = TUNE.input; if (m < i) return [0, 0]; const s = clamp((m - i) / (o - i)) / m; return [a * s, b * s]; }; // radial deadzone, rescaled

@@ -44,11 +44,9 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #stages b{position:relative;display:block;padding:18px 10px 7px;background:linear-gradient(transparent,rgba(14,8,16,.95) 60%);color:var(--bone);font-weight:600}#stages small{display:block}
 #stages button.f{background:var(--c);box-shadow:var(--glow)}#stages .f img{filter:none;transform:scale(1.08)}#stages .f b{color:var(--gold)}
 #who button{border-radius:99px}
-#gs button,#gi button{border-radius:30px}#gs button>svg,#gi button>svg{width:38px;height:38px;padding:7px;border-radius:50%;background:#3a2638}#gs .f>svg,#gi .f>svg{background:var(--ink);color:var(--gold)}
-#gs .at{box-shadow:inset 0 0 0 2px var(--me)}#gi .on{box-shadow:inset 0 0 0 2px var(--gold)}
 #cl div{background:rgba(22,14,24,.6);border-radius:12px;padding:3px 4px 3px 12px}#cl button{border-radius:10px;box-shadow:inset 0 -3px 0 rgba(138,106,80,.8)}
 #ctabs button{border-radius:99px}
-@media(max-height:560px){#stages button{height:72px}#stages{max-height:44vh}#gs button>svg,#gi button>svg{width:28px;height:28px;padding:4px}.slots span{width:36px;height:36px}}
+@media(max-height:560px){#stages button{height:72px}#stages{max-height:44vh}.slots span{width:36px;height:36px}}
 
 /* ---- the camp ---- */
 #wild{padding:2.5vh 2.5vw;background:radial-gradient(circle at 50% 56%,rgba(255,150,60,.2),rgba(14,8,16,.62) 34%,rgba(14,8,16,.93) 80%)}
@@ -104,11 +102,7 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #wm .node.got i{background:#6a4a1c;color:var(--gold);box-shadow:inset 0 0 0 3px var(--gold)}#wm .node.got em{background:var(--gold);color:var(--ink)}#wm .node.can i{box-shadow:inset 0 0 0 3px var(--bone)}#wm .node.shut i{opacity:.55}
 #wm .node.f i{background:#ffb561;color:var(--ink);box-shadow:var(--glow);opacity:1}
 
-/* equipment: a slot for each thing carried */
-#wm .slot{left:calc(22% + var(--x)*23%);top:calc(4% + var(--y)*23%);width:22%;height:20%;justify-content:flex-start;gap:10px;padding:0 30px;text-align:left;border-radius:99px;background:var(--coal);box-shadow:inset 0 0 0 2px var(--rim)}
-#wm .slot.f,#wm .slot:hover{background:var(--coal);box-shadow:var(--glow)}#wm .slot i{width:min(8vh,58px);height:min(8vh,58px)}#wm .slot b{font-size:clamp(15px,2.6vh,20px)}
-#wm .slot.shut,#wm .slot.empty{opacity:.55}#wm .slot.f{opacity:1}
-#wm .slot span{display:none}#wm .slot u{position:absolute;top:50%;translate:0 -50%;text-decoration:none;font-size:30px;opacity:.45;padding:6px}#wm .slot .prev{left:4px}#wm .slot .nxt{right:4px}#wm .slot u:hover{opacity:1}
+
 .big{display:grid;place-items:center;width:min(150px,20vh);height:min(150px,20vh);margin:0 auto 14px;border-radius:50%;background:var(--coal);box-shadow:0 0 0 3px var(--rim),0 0 34px rgba(255,138,48,.3);color:var(--c,var(--gold))}.big svg{width:62%;height:62%}
 
 /* the forge and the pack: what there is, in a flow that scrolls */
@@ -137,5 +131,9 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #ui:has(#wild.on) :is(#talk,#clue,#walk){opacity:0}#ui:has(#wild.on) #hud{opacity:0}#ui:has(#wild.on) #touch{display:none}
 
 /* small and upright screens: the sides go, the ring and the lists stay */
-@media(max-width:900px),(max-height:520px){.team{display:none}#wild .info{font-size:15px}#wild .pur{font-size:16px}#wm{font-size:15px}#wm .hero small{font-size:13px}#wm .hero{font-size:18px;gap:6px}#wm .orb{font-size:15px}.clock{width:90px;top:2%}#wm .hour{right:calc((2 - var(--x))*8%);width:8%;top:44%}#wm .tile b,#wm .tile em{font-size:19px}#wm .tile i{width:36px;height:36px}.pips{display:none}#wm .slot{padding:0 20px;gap:6px}#wm .slot small{font-size:12px}#wm .node b{font-size:13px}.mats{grid-template-columns:repeat(2,1fr)}#wm .ware{width:112px;height:118px}#wm .ware i{width:50px;height:50px}#wild[data-p=forge] #wm .out{width:112px;height:118px}.big{display:none}}
+@media(max-width:900px),(max-height:520px){.team{display:none}#wild .info{font-size:15px}#wild .pur{font-size:16px}#wm{font-size:15px}#wm .hero small{font-size:13px}#wm .hero{font-size:18px;gap:6px}#wm .orb{font-size:15px}.clock{width:90px;top:2%}#wm .hour{right:calc((2 - var(--x))*8%);width:8%;top:44%}#wm .tile b,#wm .tile em{font-size:19px}#wm .tile i{width:36px;height:36px}.pips{display:none}#wm .node b{font-size:13px}.mats{grid-template-columns:repeat(2,1fr)}#wm .ware{width:112px;height:118px}#wm .ware i{width:50px;height:50px}#wild[data-p=forge] #wm .out{width:112px;height:118px}}
 @media(prefers-reduced-motion:reduce){#wm i,#pm i,#em i,#stages img{transition:none!important}}
+/* equipment at the camp: faces, the board (gear.css), and the words */
+#wild[data-p=gear] #wm{inset:0 26% 0 17%;gap:8px}#wild[data-p=gear] #wm.ggrid{display:grid;overflow:hidden auto;padding:6px}
+#wild[data-p=gear] #wm .hero,#wild[data-p=gear] #wm .out{position:absolute}#wild[data-p=gear] .hero{left:-30%;width:28%;top:calc(var(--y)*22% + 6%)}#wild[data-p=gear] #wm .out{left:-30%;top:auto;bottom:0}
+#wild[data-p=gear] .info{width:24%}
