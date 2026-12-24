@@ -66,6 +66,7 @@ Os controles aparecem sozinhos em telas de toque e somem se um controle, teclado
 | Campaign | The One | até 3 | Oito guardas da cidade com seis civis para proteger, depois o próprio The One, no chão e no ar, até o Cataclismo |
 | Campaign | The Buried Prison | até 3 | Descida de sete voltas pela prisão, Módulo T no fundo e a Sombra do Mal numa plataforma sobre o abismo |
 | Campaign | The Beast of Kansas | até 3 | A Besta gigante no porto, o sofrimento, a queda da cidade, a coluna, e o que há dentro dela |
+| Campaign | Appel-Kai | até 3 | A escolta no desfile, a perseguição pelos telhados e o atirador sob o relógio da prefeitura |
 | Campaign | Castle Machiavelli | até 3 | Guardas e a Turnkey nas masmorras, soldados e Bruce no salão do domo, Alkor na cripta, Príncipe Agouro com Alice, e a fuga do castelo que cai |
 | Campaign | Breach of the Eclipse | até 3 | The Icebound numa mina gelada, três ondas de soldados num acampamento enquanto o Sol some, e The Hooded One, que sai da brecha |
 | Campaign | The Hunts | até 3 | Um acampamento com o mural de casos e seis caçadas: o Hudson, a mina, o pântano, o Piasa, o inverno e a tempestade |
@@ -383,6 +384,29 @@ Batalha 13. É o capítulo `hour` (The Last Hour) da campanha e também o modo `
 - **As torres:** quebre a corrente na base. Cada torre aberta devolve vida e aura, e os alunos passam a golpear o Cronos sozinhos.
 - **O canhão de aura:** no fim da barra os três heróis disparam juntos, com um anel para cada um. Dois acertos bastam; com menos, ele se levanta com 16% e a luta continua.
 
+### Appel-Kai
+
+Batalha 14, o capítulo `appelkai` da campanha, em três partes mais uma caminhada (`FOE=procession` no robô, `FROM=roofs` começa nos telhados e `FROM=tower` no confronto). A cidade de Velmara, a regente Ysolde, Ilyan e o brasão dos três arcos são inventados.
+
+**Antes.** A avenida na manhã do desfile, com quatro pistas.
+
+**O desfile.** A regente segue num carro aberto até a prefeitura e o herói a escolta; a barra Regent é a vida dela.
+
+- **Tiros dos telhados:** um anel dourado marca o ponto entre o atirador e o carro. Fique nele e apare quando o anel fechar: a bala volta. O primeiro é um tiro de aviso.
+- **Possuídos:** homens de olhos negros saem da multidão e o carro para. São derrubados, não mortos. Quem vai até o carro é parado por qualquer golpe.
+- **O tiro negro:** na escada da prefeitura, segure a linha e acerte dois de três anéis, um botão para cada.
+
+**Os telhados.** O atirador foge e o herói vai atrás; a barra Marksman diz a distância, e quem fica longe demais o perde.
+
+- **Vãos e muretas:** esquiva na beirada salta para a casa seguinte; na mureta, passa por cima. Cair custa vida e volta para a beirada.
+- **Tiros correndo:** o dourado se apara e o faz tropeçar; do vermelho se sai. Perto demais, ele some em fumaça negra e reaparece adiante.
+- **O terraço:** possuídos seguram a passagem enquanto ele atira da casa da frente.
+- **O grande salto:** um anel, esquiva, até a prefeitura.
+
+**Sob o relógio.** O atirador luta de perto com o rifle: coronhadas e baioneta (douradas), giro baixo (vermelho), tiros que se aparam e voltam nele (um golpe pesado enquanto mira estraga o tiro). Na segunda fase vêm as sombras sob os pés e a sala cheia de linhas. Ele não morre: sem forças, três anéis arrancam dele a mão que o segura, e Ilyan volta a si.
+
+Há retorno no meio da avenida, depois do terraço, no alto da torre e na segunda fase. Os cenários são `src/world/kai.js` (a rua corre por baixo do carro), `roofs.js`, `belfry.js` e `roads/festival.js`; as partes são `src/combat/parade.js`, `chase.js` e `tower.js`; os números estão em `TUNE.parade`, `chase`, `marksman` e `tower`. O atirador também aparece no Duel.
+
 ## O Trickster (oponente secreto)
 
 No Duel há uma carta sem rosto, "???". Ela é revelada quando todos os capítulos da Campanha que têm adversário foram vencidos, e junto com ela o cenário dele, a pequena vila. Ele fica fora do Team Battle e do Boss Rush.
@@ -419,6 +443,7 @@ Na campanha e nos modos de história, cada batalha começa a pé: um trecho de u
 | A Besta de Kansas | In Its Wake | O rastro dela pela cidade: casas derrubadas, incêndios, pegadas enormes e a silhueta no mar |
 | Akademia | The Hill Road | A ponte sobre o rio, a encosta com corujas e o portão da escola |
 | Rhadamanthus | The Pilgrims' Path | A trilha dos peregrinos ao lado do abismo, com o juiz sentado na montanha ao fundo |
+| Appel-Kai | Before the Parade | A avenida na manhã do desfile, com as barracas sendo montadas |
 | Azazel | A floresta de Kansas | A caminhada de sempre, agora com três pistas |
 
 ## Chefes
