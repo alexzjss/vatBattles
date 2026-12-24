@@ -79,16 +79,16 @@ export class Pit {
   }
   /** the vision begins: Mikhail and Thomas come to their senses with Kaiser, hurt, between them */
   wake() {
-    const g = this.g, P = g.player, B = g.boss; this.once('woke', -WOKE, () => { B.pos.copy(HOME); B.yaw = 0; B.set('scene', 'sleep'); g.hud.cine(true); g.hud.talk(); g.audio.music(-1); g.audio.heartbeat?.(); this.cast(); g.camPos.set(1.9, 1.5, 8.6); g.camLook.set(.2, .5, 11.4); });
+    const g = this.g, P = g.player, B = g.boss; this.once('woke', -WOKE, () => { B.pos.copy(HOME); B.yaw = 0; B.set('scene', 'sleep'); g.hud.cine(true); g.hud.talk(); g.audio.music(-1); g.audio.heartbeat?.(); this.gather(); g.camPos.set(1.9, 1.5, 8.6); g.camLook.set(.2, .5, 11.4); });
     P.pos.set(-.9, 0, 11.3); P.yaw = 1.35; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); B.pos.copy(HOME); if (B.st !== 'scene') B.set('scene', 'sleep'); this.once('k', -1.7, () => g.audio.heartbeat?.());
   }
-  cast() {
+  gather() {
     const g = this.g, other = { mikhail: 'thomas', thomas: 'mikhail' }[g.player.id]; this.people = [];
     if (g.figs.kaiser) { const k = new Actor(g, g.figs.kaiser, guardClips, CS, { freq: 1.6, stride: .36, lean: 8 }); k.pos.set(.3, 0, 11.4); k.yaw = 2.5; k.an.play(guardClips.lie); this.people.push(k); }
-    if (other && g.figs[other]) { const mv = fightingAs(other).moves, a = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); a.pos.set(1.5, 0, 11.5); a.yaw = -1.55; this.people.push(a); }
+    if (other && g.figs[other]) { const mv = fightingAs(other).moves, a = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); a.pos.set(1.5, 0, 11.5); a.yaw = -1.55; this.people.push(a); this.cast = { [other]: 1 }; /* not on the field as a partner meanwhile (trio.js) */ }
     for (const a of this.people) a.fig.u.uDissolve.value = 0;
   }
-  leave() { for (const a of this.people || []) a.hide(); this.people = null; }
+  leave() { for (const a of this.people || []) a.hide(); this.people = this.cast = null; }
   render(dt) { for (const a of this.people || []) a.render(dt); }
   begin(queue) { this.leave(); const g = this.g, B = g.boss; this.st = 'fight'; g.arena.mound?.(0); g.arena.gutter?.(0); g.cine = false; g.hud.cine(false); g.hud.talk(); g.lock = true; g.input.flush(); B.queue = queue; B.recover(.2); g.audio.music(1); }
   resume() { this.begin([...this.g.boss.C.opener[this.g.boss.phase]]); }

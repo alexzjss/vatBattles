@@ -10,7 +10,7 @@ import { Techniques, SAFE } from './techniques.js'; import { RULES, shapeOf, art
 /** the bone before each striking one: where a blow of the body points */
 const BEFORE = { ha: 'fo', fo: 'up', ft: 'sh', sh: 'th', up: 'chest', head: 'chest' }, PAST = { ha: .32, ft: .28, fo: .1, sh: .12, up: .1, head: .3 };
 export class Player {
-  constructor(game, id, fig) {
+  constructor(game, id, fig) { this.wish = V(); /* a partner just taken over is read before his first step */
     this.g = game; this.id = id; this.pal = PAL[id]; this.el = HEROES[id].element; this.fig = fig; this.rig = this.fig.rig; this.restyle(); this.trail = new Trail(game.scene, this.pal); game.scene.add(this.fig.group); this.pos = V(); this.vel = V(); this.yaw = Math.PI; this.stats = { parries: 0, perfect: 0, hits: 0, dodges: 0, ripostes: 0 }; this.reset();
   }
   /** takes up the style of the weapon in his hand (gear.js). el, his element, never changes */
