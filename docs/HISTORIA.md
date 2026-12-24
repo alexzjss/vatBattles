@@ -1,0 +1,93 @@
+# Modo história
+
+Substitui a antiga Campaign e reúne o Open World: atos e capítulos, um seletor, cenas curtas e o mapa-múndi. Este arquivo é o contrato entre quem produz cada trecho.
+
+## Decisões do mestre
+
+- O terreno aberto atual (`src/world/wild/`) é a **Nação da Natureza**. Cada outra nação ganha o próprio mapa aberto aos poucos.
+- Tudo o que o jogador lê é em **português do Brasil**: história, menus, batalhas.
+- Propostas `(P)` e contradições `⚠` da bíblia são perguntadas **por ato, com opções**, antes de produzir o ato.
+- Capítulos novos saem **na ordem da história**: prólogos A, B e C, depois Ato I em diante.
+- **Nunca criar personagem, criatura, cenário ou item sem referência visual ou descrição do mestre.** Faltou, ou ficou dúbio: pare, não invente, e devolva a pergunta a quem orquestra.
+- O seletor deixa todos os capítulos jogáveis abertos.
+
+## Arquivos
+
+| Arquivo | O que é |
+|---|---|
+| `src/story/chapters.js` | `ATOS` e `CAPITULOS`, na ordem. É a única lista de capítulos |
+| `src/story/scenes.js` | `CENAS`: as falas de antes e depois de cada capítulo |
+| `src/story/scene.js` | O tocador de cenas |
+| `src/story/atlas.js` | `NACOES`, `LOCAIS`, `ROTAS`: o que existe no mapa |
+| `src/ui/atlas.js`, `atlas.css` | A tela do mapa-múndi e das nações |
+| `src/campaign.js` | O que foi vencido (`vat-campaign`) |
+
+## Capítulo
+
+```js
+{ id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'Uma frase.', foe: 'omega', art: 'campaign/x.webp', local: 'V-N05' }
+```
+
+- `id` nunca muda: é o que fica salvo no navegador.
+- Sem `foe` nem `abre`, o capítulo aparece como "Em produção".
+- `foe`: chave de `BOSSES`. `from`: função ou dado que começa a batalha numa parte posterior. `abre: 'wild'`: abre o terreno aberto em vez de uma batalha.
+- `local`: código do atlas (ou lista), para o mapa marcar onde o capítulo acontece.
+
+| Código | id | Usa |
+|---|---|---|
+| A, B, C | `pro-shinkai`, `pro-mikhail`, `pro-thomas` | em produção |
+| 1.1 | `door` | `omega` |
+| 1.2 a 1.5 | `norte`, `sol`, `vale`, `pecado` | em produção |
+| 2.1, 2.2 | `serraria`, `venganza` | em produção |
+| 2.3 | `ouroboros` | `ritual` |
+| 2.4 a 2.7 | `vanagard`, `whitechapel`, `infinito`, `yggdrasil` | em produção |
+| 2.8 | `babel` | `trovao` |
+| 3.1 | `hades` | `guardian` |
+| 3.2, 3.3 | `cinzeiro`, `deuses` | em produção |
+| 3.4 | `estrela` | a batalha de Hades a partir de Cronos |
+| 3.5 a 3.7 | `regime`, `visitantes`, `sabedoria` | em produção |
+| 3.8 | `one` | `square` |
+| 4.1 a 4.6 | `alameda`, `loucura`, `purgatorio`, `narkaria`, `montanha`, `relogio` | em produção |
+| 4.7 | `dragons` | `trent` |
+| 4.8 | `biblioteca` | em produção |
+| 5.1 | `kansas` | `kansas` |
+| 5.2 a 5.6 | `aurakin`, `oz`, `linha`, `mina-prata`, `infancia` | em produção |
+| 6.1 | `prison` | `prison` |
+| 6.2 | `beast` | `beast` |
+| 6.3 | `encriptorium` | em produção |
+| 6.4 | `castle` | `castle` |
+| 6.5 | `eclipse` | `eclipse` |
+| 6.6 | `coma` | em produção |
+| 7.1, 7.2 | `trem`, `aluno` | em produção |
+| 7.3 | `hour` | a batalha atual da Akademia |
+| 7.4 | `appelkai` | `procession` |
+| 8.1 a 8.6 | `hudson`, `mine`, `swamp`, `piasa`, `snow`, `storm` | cada caçada de `ROUTES`, direto. Quem já venceu `hunts` tem as seis |
+| 8.7 | `frontier` | `rhadamanthus` |
+| 9.1 | `parker` | em produção |
+| 9.2 | `cell` | `cell` |
+| 9.3 | `gadreel` | `gadreel` |
+| 9.4 | `yamaji` | em produção |
+| 9.5 | `coliseum` | `colray` |
+| 9.6 | `giant` | `redgiant` |
+| 9.7 | `shadow` | `mamonfury` |
+| 9.8 | `doenca` | em produção |
+| 9.9 | `natureza` | `abre: 'wild'` |
+| 10.1 a 10.4 | `selo`, `apocalipse`, `inferno`, `escolha` | em produção |
+
+## Cena
+
+```js
+CENAS.door = { antes: [{ texto: 'Narração.' }, { quem: 'mikhail', texto: 'Fala.' }], depois: [...] }
+```
+
+`quem` é o id de um lutador (nome e rosto vêm dele) ou um nome solto, sem retrato. Sem `quem`, é narração. Uma cena tem de 3 a 8 linhas, sempre pode ser pulada, e só afirma o que a história já estabeleceu.
+
+## Mapa
+
+`src/ui/atlas.js` exporta `class Atlas { constructor(front, el); open(o); act(a); close() }`. `front.go('atlas')` a mostra na seção `#atlas` de `play.html`. `act` recebe as ações de menu e devolve `true` se tratou; `back` sem tratar sai da tela. Escolher um local com capítulo chama `front.play(id)`; explorar a Natureza chama `setOut`.
+
+## Como trabalhar
+
+- `index.html` e `assets.json` da raiz são gerados pelo build. Quem produz um trecho não os inclui no commit; a integração os refaz.
+- Um trecho só vai para a `main` com `npm run build` sem erro e a batalha ou tela percorrida em `tools/play.mjs`.
+- Um texto traduzido pode também ser uma chave (comparação, `split`, nome de ícone, nome de pista). Procure os usos antes de trocar.
