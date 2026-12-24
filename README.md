@@ -132,13 +132,13 @@ Ao perder, a tela final oferece continuar da fase em que a luta acabou, sem a ab
 
 Em **Settings**, `Impact camera` desliga os cortes laterais de câmera e `Impact flashes` suaviza os quadros de impacto.
 
-**Atributos.** Cinco, de 1 a 5; Thomas soma 15 pontos, Shinkai 17 e Mikhail 18 (`attr` em `fighters/<id>/fighter.json`). Valem por cima de qualquer arma, e são as barras da tela de seleção. O 3 não muda nada; cada ponto acima ou abaixo muda o combate (`attrOf`, em `src/combat/tuning.js`).
+**Atributos.** Cinco, de 1 a 5; Thomas soma 15 pontos, Shinkai 19 e Mikhail 21 (`attr` em `fighters/<id>/fighter.json`). Valem por cima de qualquer arma, e são as barras da tela de seleção. O 3 não muda nada; cada ponto acima ou abaixo muda o combate (`attrOf`, em `src/combat/tuning.js`).
 
 | Atributo | Cada ponto | Thomas | Shinkai | Mikhail |
 |---|---|---|---|---|
-| Força (Strength) | 8% de dano de perto e de quebra de postura | 5 | 3 | 3 |
-| Vigor | 10% de vida máxima | 5 | 3 | 3 |
-| Agilidade (Agility) | 5% nos golpes e no parry perfeito, 6% na corrida, 8% no custo da esquiva | 2 | 5 | 3 |
+| Força (Strength) | 8% de dano de perto e de quebra de postura | 5 | 4 | 4 |
+| Vigor | 10% de vida máxima | 5 | 4 | 4 |
+| Agilidade (Agility) | 5% nos golpes e no parry perfeito, 6% na corrida, 8% no custo da esquiva | 2 | 5 | 4 |
 | Alcance (Range) | 12% de dano à distância, 4% de alcance da arma | 1 | 3 | 5 |
 | Controle (Control) | 15% na duração de gelo, poças, Campo de Dente-de-Leão e sal; 7% de aura; 10% na recarga das ferramentas | 2 | 3 | 4 |
 
