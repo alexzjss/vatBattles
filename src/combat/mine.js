@@ -1,7 +1,7 @@
 // Breach of the Eclipse, first part: the disused mine under the camp, and the thing in plate that sleeps in the ice at the bottom of it.
 // RIME_ATTACKS: same format as attacks.js. RIME is laid over Boss (bosses.js: own): a door on his arm stops whatever comes from the front, and he turns slowly. Pit is the task (see ritual.js for the names Game calls).
 // The door goes down (low > 0) when the last blow of a string is parried, when he is struck from behind, or when his run ends in the rock. Until then blows from the front hardly count.
-import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, turnTo, wrap, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { REACT } from './reactions.js'; import { celEnv } from '../render/cel.js'; import { prop } from '../characters/props.js'; import { HOME, HOIST, WALL } from '../world/mine.js';
+import * as THREE from 'three'; import { V, clamp, lerp, rand, smooth, turnTo, wrap, yawDir, TAU } from '../core/math.js'; import { TUNE, HEROES } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { REACT } from './reactions.js'; import { celEnv } from '../render/cel.js'; import { prop } from '../characters/props.js'; import { HOME, HOIST, WALL } from '../world/mine.js'; import { Actor } from './cataclysm.js'; import { CS, guardClips } from '../anim/guardClips.js'; import { playerClips, STANCES, STYLE } from '../anim/playerClips.js'; import { fightingAs } from './gear.js';
 const R_ = () => TUNE.rimeguard, ICE = '#a8ecff', DUST = '#a9bdd8', WARN = { a: '#ff2a3c', b: '#7a0010', hot: '#ffd0d0', style: 3 }, FROST = { a: '#7fe0ff', b: '#1c5a9a', hot: '#f0fcff', style: 4 };
 const arc = (r, a) => ({ type: 'arc', r, a }), fin = { fin: 1, heavy: 1 }, h = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: arc(4.4, 66), ...o });
 /** lances of ice break out of the floor, one after another along a line */
@@ -60,8 +60,10 @@ export const RIME = {
   /** the door hangs on the forearm. Knocked aside it tips over and shows its back */
   carry() { const m = this.door; if (!m) return; m.visible = this.fig.group.visible && !this.gone; if (!m.visible) return; const k = this.rig.scale * 1.12, h_ = this.rig.world('haL'), s = this.rig.world('upL'), up_ = this.rig.world('chest').sub(this.rig.world('hips')).normalize().lerp(V(0, 1, 0), .5).normalize(), n = h_.clone().sub(s).setY(0).normalize().multiplyScalar(.5).add(yawDir(this.yaw + .06)).normalize(), x = V().crossVectors(up_, n).normalize(); up_.crossVectors(n, x); m.matrix.makeBasis(x, up_, n).scale(V(k, k, k)).setPosition(h_.addScaledVector(n, .16).addScaledVector(up_, -.10)); m.material.uniforms.uAura && m.material.uniforms.uAura.value.setRGB(0, 0, 0); },
 };
+/** how long the two stay with Kaiser before they go down the rails (t = 0) */
+const WOKE = 3.2;
 export class Pit {
-  constructor(g, leg) { this.g = g; this.leg = leg; this.label = 'A porta dele'; this.st = 'in'; this.t = this.et = 0; this.done = {}; this.opened = 0; this.refusals = 0; const A = g.arena; A.resetTower(); A.mound?.(1); this.duel = g.setup.mode === 'duel'; }
+  constructor(g, leg) { this.g = g; this.leg = leg; this.label = 'A porta dele'; this.st = 'in'; this.t = this.et = 0; this.done = {}; this.opened = 0; this.refusals = 0; const A = g.arena; A.resetTower(); A.mound?.(1); this.duel = g.setup.mode === 'duel'; this.t = -WOKE; }
   get entering() { return this.st === 'in'; } get hush() { return this.g.over === 'exit' || this.st === 'in'; } get staged() { return this.st === 'in' || this.g.over === 'exit' && this.et > 1.5; }
   get k() { const l = this.g.boss.low || 0; return l > 0 ? 1 - l / R_().low : 1; } get state() { return this.g.boss.low > 0 ? 'stopped' : 'held'; } get text() { return this.g.boss.low > 0 ? 'Abaixada: bata agora' : 'Erguida: apare ou dê a volta'; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
@@ -69,13 +71,26 @@ export class Pit {
   step(dt) { this.t += dt; if (this.st === 'in') this.enter(dt); }
   /** down the rails with the lamps going out one after another, to a heap of ice that is breathing */
   enter(dt) {
-    const g = this.g, B = g.boss, P = g.player, A = g.arena, f = g.fx, t = this.t; g.cine = true; this.once('set', 0, () => { P.pos.set(0, 0, 11.2); P.yaw = g.camYaw = Math.PI; P.toMove(); B.pos.copy(HOME); B.yaw = 0; B.set('scene', 'sleep'); g.hud.cine(true); g.hud.talk(); g.audio.music(-1); g.camPos.set(-3.2, 1.5, 8.4); g.camLook.set(0, 1.2, 0); });
+    const g = this.g, B = g.boss, P = g.player, A = g.arena, f = g.fx, t = this.t; g.cine = true; if (t < 0) return this.wake(); this.once('set', 0, () => { P.pos.set(0, 0, 11.2); P.yaw = g.camYaw = Math.PI; P.toMove(); B.pos.copy(HOME); B.yaw = 0; B.set('scene', 'sleep'); g.hud.cine(true); g.hud.talk(); g.audio.music(-1); g.camPos.set(-3.2, 1.5, 8.4); g.camLook.set(0, 1.2, 0); });
     P.yaw = Math.PI; P.vel.set(0, 0, t < 2.4 ? -2.9 : 0); if (t < 3.6) { B.vel.set(0, 0, 0); B.pos.copy(HOME); } if (this.st === 'in' && B.st !== 'scene') B.set('scene', t < 3.4 ? 'sleep' : 'intro');
     this.once('wind', .7, () => { g.audio.noise(2.4, .16, 260, 700, { Q: 2, a: 1, wet: .8 }); A.gutter?.(1); }); this.once('say', 1.0, () => g.hud.talk(HEROES[P.id].name, 'Os trilhos estão congelados, e o gelo é quente no ouvido. Ele zumbe.')); for (const [i, s] of [1.9, 2.6].entries()) this.once('q' + i, s, () => { g.audio.boom(.6); g.shake(.35); f.chunks(HOME, 8, 5, '#9fb8d8'); f.puff(HOME, DUST, 5, 1.2, 2, .4); g.audio.heartbeat(); });
     this.once('burst', 3.4, () => { A.mound?.(0); A.gutter?.(0); g.hud.talk(); const c = HOME.clone().setY(1.2); f.glass(c, FROST, 70, 13); f.chunks(c, 34, 12, '#8b98b4'); f.puff(c, DUST, 20, 1.8, 6, .6); f.crack(HOME, 5, 8, FROST.a); f.ring(FROST.a, HOME, .5, 8, .5, { w: .2 }); lights.flash(c, FROST.a, 14, .7, 1.2); g.audio.glass(1.4); g.audio.boom(1.4); g.shake(.9); g.impact(.7, B.pal.hot, c); B.set('scene', 'intro'); }); this.once('cry', 4.55, () => { g.audio.roar(); g.shake(.6); f.ring(FROST.a, HOME, .5, 9, .5, { w: .2 }); g.hud.phaseCard(...B.C.phases[0]); });
     this.once('go', 6.1, () => this.begin(['crush']));
   }
-  begin(queue) { const g = this.g, B = g.boss; this.st = 'fight'; g.arena.mound?.(0); g.arena.gutter?.(0); g.cine = false; g.hud.cine(false); g.hud.talk(); g.lock = true; g.input.flush(); B.queue = queue; B.recover(.2); g.audio.music(1); }
+  /** the vision begins: Mikhail and Thomas come to their senses with Kaiser, hurt, between them */
+  wake() {
+    const g = this.g, P = g.player, B = g.boss; this.once('woke', -WOKE, () => { B.pos.copy(HOME); B.yaw = 0; B.set('scene', 'sleep'); g.hud.cine(true); g.hud.talk(); g.audio.music(-1); g.audio.heartbeat?.(); this.cast(); g.camPos.set(1.9, 1.5, 8.6); g.camLook.set(.2, .5, 11.4); });
+    P.pos.set(-.9, 0, 11.3); P.yaw = 1.35; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); B.pos.copy(HOME); if (B.st !== 'scene') B.set('scene', 'sleep'); this.once('k', -1.7, () => g.audio.heartbeat?.());
+  }
+  cast() {
+    const g = this.g, other = { mikhail: 'thomas', thomas: 'mikhail' }[g.player.id]; this.people = [];
+    if (g.figs.kaiser) { const k = new Actor(g, g.figs.kaiser, guardClips, CS, { freq: 1.6, stride: .36, lean: 8 }); k.pos.set(.3, 0, 11.4); k.yaw = 2.5; k.an.play(guardClips.lie); this.people.push(k); }
+    if (other && g.figs[other]) { const mv = fightingAs(other).moves, a = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); a.pos.set(1.5, 0, 11.5); a.yaw = -1.55; this.people.push(a); }
+    for (const a of this.people) a.fig.u.uDissolve.value = 0;
+  }
+  leave() { for (const a of this.people || []) a.hide(); this.people = null; }
+  render(dt) { for (const a of this.people || []) a.render(dt); }
+  begin(queue) { this.leave(); const g = this.g, B = g.boss; this.st = 'fight'; g.arena.mound?.(0); g.arena.gutter?.(0); g.cine = false; g.hud.cine(false); g.hud.talk(); g.lock = true; g.input.flush(); B.queue = queue; B.recover(.2); g.audio.music(1); }
   resume() { this.begin([...this.g.boss.C.opener[this.g.boss.phase]]); }
   won() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; this.et = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.hud.cine(true); g.audio.music(-1); g.duel.shut(); }
   /** the cold goes out of the mine with him, the way to the hoist is open, and from above comes the sound of an alarm */
@@ -86,10 +101,10 @@ export class Pit {
     on('bell', 4.5, () => { g.audio.bell(); g.shake(.2); f.puff(V(0, 8, -6), DUST, 8, 1, 1, -.4); }); on('bell2', 5.5, () => { g.audio.bell(); g.audio.boom(.7); g.shake(.35); }); on('say', 4.8, () => g.hud.talk(HEROES[P.id].name, 'É o alarme. Eles estão no acampamento.')); if (t > 5.0) { P.yaw = Math.PI; P.vel.set(0, 0, -5.4); P.passing = 1; } on('dark', 7.2, () => { g.hud.talk(); g.hud.dark(true); }); return t > 8.2;
   }
   cam() {
-    const g = this.g, P = g.player; if (this.st === 'in') { const t = this.t; if (t < 1.8) return { pos: V(lerp(-3.0, -2.2, t / 1.8), 1.5, lerp(8.6, 5.2, t / 1.8)), look: P.pos.clone().setY(1.2), fov: 50, kp: 4 }; if (t < 3.4) { const u = smooth(1.8, 3.4, t); return { pos: V(lerp(2.4, 1.6, u), .9, lerp(1.6, -.6, u)), look: HOME.clone().setY(.9), fov: 46, kp: 5 }; } const u = smooth(3.4, 6, t); return { pos: V(lerp(2.2, -2.8, u), lerp(.7, 1.0, u), lerp(.2, 1.0, u)), look: HOME.clone().setY(1.9), fov: 54, kp: 5 }; }
+    const g = this.g, P = g.player; if (this.st === 'in') { const t = this.t; if (t < 0) { const u = smooth(-WOKE, 0, t); return { pos: V(lerp(1.9, 1.2, u), lerp(1.5, 1.8, u), lerp(8.6, 8.2, u)), look: V(.2, .55, 11.4), fov: 48, kp: 5 }; } if (t < 1.8) return { pos: V(lerp(-3.0, -2.2, t / 1.8), 1.5, lerp(8.6, 5.2, t / 1.8)), look: P.pos.clone().setY(1.2), fov: 50, kp: 4 }; if (t < 3.4) { const u = smooth(1.8, 3.4, t); return { pos: V(lerp(2.4, 1.6, u), .9, lerp(1.6, -.6, u)), look: HOME.clone().setY(.9), fov: 46, kp: 5 }; } const u = smooth(3.4, 6, t); return { pos: V(lerp(2.2, -2.8, u), lerp(.7, 1.0, u), lerp(.2, 1.0, u)), look: HOME.clone().setY(1.9), fov: 54, kp: 5 }; }
     const t = this.et; if (t < 3.2) return { pos: V(1.0, 1.0, 2.9), look: g.boss.pos.clone().setY(.9), fov: 50, kp: 5 }; if (t < 4.6) return { pos: V(2.4, 1.8, -5.4), look: V(0, 1.5, -WALL), fov: 50, kp: 6 }; return { pos: V(1.7, 1.6, Math.max(P.pos.z + 4.2, -8)), look: V(0, 1.4, HOIST.z - 2), fov: 52, kp: 4 };
   }
   next() { return this.duel ? null : { boss: 'camp', arena: 'warcamp', retry: 'Tentar de novo a partir do acampamento' }; }
   card() { return { title: 'A mina está em silêncio', line: 'Dentro da armadura só havia gelo, em forma de homem.', rows: [['Vezes que a guarda dele foi aberta', this.opened]], rank: 1 }; }
-  dispose() { this.g.player.passing = 0; if (this.g.boss.door) this.g.boss.door.visible = false; }
+  dispose() { this.leave(); this.g.player.passing = 0; if (this.g.boss.door) this.g.boss.door.visible = false; }
 }
