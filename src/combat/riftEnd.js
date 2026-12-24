@@ -61,7 +61,7 @@ export class Last {
     this.sc = sc; const g = this.g = sc.g, P = g.player; this.t = -RUIN; this.did = {};
     // the two stand facing the camp; Touha is between them and it, the breach at their backs
     this.d = sc.d.clone(); this.s = sc.s.clone(); this.p = sc.p.clone(); this.wallAt = this.p.clone().addScaledVector(this.d, -2.1); this.tp = this.p.clone().addScaledVector(this.d, -4.4);
-    const other = { mikhail: 'thomas', thomas: 'mikhail' }[P.id]; if (other) { const mv = fightingAs(other).moves; this.o = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); this.o.pos.copy(this.p).addScaledVector(this.s, 1.15); this.o.yaw = Math.atan2(-this.d.x, -this.d.z); this.o.fig.u.uDissolve.value = 0; }
+    const other = { mikhail: 'thomas', thomas: 'mikhail' }[P.id]; if (other) { const mv = fightingAs(other).moves; this.o = new Actor(g, g.figs[other], playerClips(mv, other), STANCES[mv], STYLE[mv], PAL[other]); this.o.pos.copy(this.p).addScaledVector(this.s, 1.15); this.o.yaw = Math.atan2(-this.d.x, -this.d.z); this.o.fig.u.uDissolve.value = 0; sc.task.cast = { [other]: 1 }; /* he is in the scene, not on the field as a partner (trio.js) */ }
     this.mid = this.p.clone(); if (this.o) this.mid.addScaledVector(this.s, .57);
   }
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
