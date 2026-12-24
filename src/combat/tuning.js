@@ -39,8 +39,8 @@ export const TUNE = {
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   // given: stretches the stops written on particular blows
-  hitstop: { light: .065, heavy: .15, perfect: .14, perfectFinisher: .2, hurt: .125, riposte: .15, exec: .20, given: 1.3 },
-  shake: { light: .2, heavy: .42, perfect: .34, slam: .55, hurt: .42, phase: .9 },
+  hitstop: { light: .08, heavy: .18, perfect: .14, perfectFinisher: .2, hurt: .125, riposte: .15, exec: .20, given: 1.3 },
+  shake: { light: .27, heavy: .56, perfect: .34, slam: .55, hurt: .42, phase: .9 },
   // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
   // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.

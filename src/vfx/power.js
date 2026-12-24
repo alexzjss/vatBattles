@@ -91,11 +91,19 @@ for(int i=0;i<2;i++){float N=i==0?9.:15.,q=an*N+seed*(i==0?1.:1.7),id=mod(floor(
 float N2=5.,q=an*N2+seed*3.1,id=floor(q),hh=h11(id+seed+77.),L2=(.6+.4*hh)*g;float nd=abs(fract(q)-.5)*r*6.2832/N2;if(nd<.010*(1.-r/L2)*(1.-out_*.8)&&r<L2&&r>L2*out_*1.1){c=hot*2.6;al=1.;}
 float R=.17*(1.-smoothstep(0.,.55,k));if(r<R){c=hot*2.8;al=1.;}if(al<.5)discard;gl_FragColor=vec4(c,1.);}`, paint);
     setPal(m.material.uniforms, pal); m.renderOrder = 14; const at = p.clone(), R = [.62, 1.2, 2.1][tier]; this.run(m, life * 1.15, (t, m, u) => { u.k.value = t; m.position.copy(at); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(R * 2.3); });
+    this.streaks(pal, at, tier); this.embers(at, pal, 8 + tier * 10, .25 + tier * .2); this.lens.shock(at, 1.6 + tier * 1.3, .35 + tier * .2, .22 + tier * .08); this.chunks(at, 3 + tier * 5, 5 + tier * 3); this.dustRing(at, .8 + tier * .9);
     if (!tier || this.low) return;
     const c = this.mesh('torn', this.planeG, `void main(){vec2 p=(v-.5)*2.;p.y+=.10*k;float r=length(p*vec2(1.,.92)),t=floor(uTime*24.)/24.;vec2 q=p*(1.2-.35*k)+seed;float n=fbm(q*2.7+vec2(0.,-t*2.4))+.22*(vn(q*8.+vec2(0.,-t*7.))-.5);float g=1.-pow(1.-min(1.,k*2.2),3.);
 float d=n*1.15-r*1.02/max(g,.05)+.34-k*.50;float hole=vn(q*6.5+vec2(3.,-t*4.));d-=step(hole,.20+.42*k)*.5;if(d<0.)discard;float e=1.-smoothstep(.035,.045,d),h=smoothstep(.20,.22,d);float half_=step(vn(q*1.3+7.),.5);vec3 k1=mix(a*1.25,mix(b,a,.35)*1.8,half_);vec3 c=mix(k1,k1*.55,e);c=mix(c,hot*1.8,h);float al=.94;gl_FragColor=vec4(c*al,al);}`, paint);
     setPal(c.material.uniforms, pal); c.renderOrder = 10; const away = V().subVectors(p, this.cam.position).normalize(), o = p.clone().addScaledVector(away, .45); this.run(c, .30 + .13 * tier, (t, m, u) => { u.k.value = t; m.position.copy(o); m.position.y += t * .25; m.quaternion.copy(this.cam.quaternion); m.scale.setScalar([0, 2.2, 3.9][tier] * (.75 + .35 * t)); });
     for (let i = 0; i < 3 + tier * 2; i++) { const q = rand(TAU), e = V(Math.cos(q), Math.sin(q) * .8 + .2, 0).applyQuaternion(this.cam.quaternion); this.add.emit({ p: p.clone().addScaledVector(e, .2), v: e.multiplyScalar(rand(9, 17) * (.7 + tier * .3)), life: rand(.16, .30), s: .16 + .06 * tier, s1: .03, d: 3, c: i % 2 ? pal.a : pal.hot, pow: 2.4 }); }
+  },
+  /** long thin lines of light that cross at the point of contact and run past the edges of the picture */
+  streaks(pal, p, tier) {
+    const m = this.mesh('streak', this.planeG, `void main(){vec2 p=(v-.5)*2.;float r=length(p),an=atan(p.y,p.x),g=1.-pow(1.-min(1.,k*2.4),3.),fade=1.-smoothstep(.35,1.,k);float al=0.,core=0.;
+for(int i=0;i<7;i++){float j=float(i),q=h11(seed+j*7.3)*6.2832,len=(.45+.55*h11(seed+j*3.1))*g;float d=abs(atan(sin(an-q),cos(an-q)))*r;float w=.0075*(.5+h11(seed+j))*fade*max(0.,1.-r/max(len,.01));float on=step(r,len)*step(len*smoothstep(.3,1.,k),r);al=max(al,(1.-smoothstep(w,w*3.2,d))*on);core=max(core,step(d,w)*on);}
+al*=step(.001,fade);if(al<.02)discard;vec3 c=mix(a*2.2,hot*3.,core);gl_FragColor=vec4(c*al,al);}`);
+    setPal(m.material.uniforms, pal); m.renderOrder = 16; const at = p.clone(), R = [1.5, 3.2, 6][tier]; this.run(m, [.16, .26, .40][tier], (t, m, u) => { u.k.value = t; m.position.copy(at); m.quaternion.copy(this.cam.quaternion); m.scale.setScalar(R * 2); });
   },
   /** the drawing left in the air by a blow. tier 0 light, 1 heavy, 2 finisher. dir: where the blow goes */
   hitMark(pal, p, tier = 0, dir, el = elementOf(pal)) {
@@ -134,7 +142,7 @@ al*=out_;if(al<.01)discard;gl_FragColor=vec4(c,al);}` })); m.frustumCulled = fal
     const m = this.rushM, u = m.material.uniforms, o = { end: () => { if (this.veil === o) { this.veil = null; m.visible = false; } } }; setPal(u, pal); u.k.value = 1; m.visible = true; this.veil = o; return o;
   },
   /** draws one of everything while the loading screen is still up, so nothing is compiled in the middle of a fight */
-  warm(renderer, cam) { const p = V(0, -40, 0), q = V(0, -39, 0), P = { a: '#ffffff', b: '#888888', hot: '#ffffff', style: 0 }, S = P; this.dome(p, P, 4); this.hitMark(P, p, 1, V(0, 0, 1)); this.arc(P, p, 0, 0, 1); this.ring('#fff', p, .1, 1); for (const w of ['0.1', .12, .14, .16, .2, .22, .24, .25, .3, .5]) this.ring('#fff', p, .1, 1, .1, { w: +w }); this.crack(p, 1, .1); this.scar('burn', p, 1, S); this.tornado(P, p, 1, 1, .1); this.gyre(P, p, V(0, 0, 1), 1, 1, .1); this.glint(p, '#fff'); this.tell(p, '#fff', .1); this.aura('hero', P, p, 1, 1); const r = this.ray(P), o = this.orb(P), v = this.rush(P); r.set(p, q, .1, 1); o.set(p, 1, 1); this.storm(P, 1); for (const m of [this.skyM, this.rushM]) m.visible = true; renderer.compile(this.scene, cam); r.end(); o.end(); v.end(); this.aura('hero', P, p, 0); this.clear(); },
+  warm(renderer, cam) { const p = V(0, -40, 0), q = V(0, -39, 0), P = { a: '#ffffff', b: '#888888', hot: '#ffffff', style: 0 }, S = P; this.dome(p, P, 4); this.hitMark(P, p, 1, V(0, 0, 1)); this.arc(P, p, 0, 0, 1); this.blast(P, p, 1, .1); this.ring('#fff', p, .1, 1); for (const w of ['0.1', .12, .14, .16, .2, .22, .24, .25, .3, .5]) this.ring('#fff', p, .1, 1, .1, { w: +w }); this.crack(p, 1, .1); this.scar('burn', p, 1, S); this.tornado(P, p, 1, 1, .1); this.gyre(P, p, V(0, 0, 1), 1, 1, .1); this.glint(p, '#fff'); this.tell(p, '#fff', .1); this.aura('hero', P, p, 1, 1); const r = this.ray(P), o = this.orb(P), v = this.rush(P); r.set(p, q, .1, 1); o.set(p, 1, 1); this.storm(P, 1); for (const m of [this.skyM, this.rushM]) m.visible = true; renderer.compile(this.scene, cam); r.end(); o.end(); v.end(); this.aura('hero', P, p, 0); this.clear(); },
 
   // ---- the world answers ----
   /** a great blow was felt: the sky darkens and turns, its light stains everything, and the air is pushed out. k 0..1 */

@@ -117,3 +117,10 @@ Os golpes são escritos como alvos de mão e pé, e `rig.js` os resolve dentro d
 - **Land**: meadow flowers and bushes (`wild/flora.js`), golden trees round the tree, rock split into columns (`crag`), and on the horizon an aqueduct, keeps on rock pillars and lone towers (`wild/vistas.js`).
 
 Low quality turns off the near tufts, the flowers, the shafts and what drifts in the air.
+
+## Cenário pintado e golpes
+
+- `TUNE.look.paint` (cel.js + post.js): o cenário vira fundo pintado (cor chapada, sombra azulada, fundo distante suave); os lutadores ficam nítidos.
+- `brush()` (vfx.js): cortes em camadas (lavagem, cor, núcleo branco, borda de tinta), línguas na borda, cauda em fios e gotas.
+- Acerto (power.js `hitMark`): riscos de luz, brasas, onda de choque (`lens.shock`), pedras e poeira. `burst()` solta `blast()`, fogo que vira fumaça.
+- Golpe pesado chama `game.impact()` (quadro de impacto, no máximo um a cada 0,55 s; respeita a opção de flash).
