@@ -38,6 +38,19 @@ export function snapTime(t, hits, w) {
   for (let i = 0; i < hits.length; i++) { const h = hits[i], a = Math.min(w, (h - (i ? hits[i - 1] : 0)) * .45), b = i + 1 < hits.length ? Math.min(w, (hits[i + 1] - h) * .45) : w; if (t > h - a && t <= h) return h - a * ((h - t) / a) ** .62; if (t > h && t < h + b) return h + b * ((t - h) / b) ** 1.9; }
   return t;
 }
+/** Weight in a blow, laid over the drawn keys: the hips turn before the shoulders, the body loads back and low, then drives through, and the rear heel leaves the floor.
+ *  The blow keeps its drawing (the arms ride with the hips) and the times of its hits. */
+function weigh(P, c, t, hits) {
+  if (P.y > .02 || P.LF[1] > .08 || P.RF[1] > .08) return P; // in the air there is nothing to push from
+  const W = TUNE.anim.weight, bump = (x, a, b) => x <= a || x >= b ? 0 : Math.sin((x - a) / (b - a) * Math.PI) ** 2;
+  let load = 0, drive = 0; for (const h of hits) { const u = t - h; load = Math.max(load, bump(u, -.24, -.02)); drive = Math.max(drive, bump(u, -.07, .2)); }
+  const A = sample(c, snapTime(t + W.lead, hits, TUNE.anim.snap)), d = clamp((A.hr[1] + A.s[1] - P.hr[1] - P.s[1]) * W.twist, -W.most, W.most);
+  if (!load && !drive && Math.abs(d) < .5) return P;
+  const o = { ...P, hr: [P.hr[0] + drive * W.bend, P.hr[1] + d, P.hr[2]], s: [P.s[0], P.s[1] - d, P.s[2]] }; // the chest ends where it was drawn
+  o.h = [P.h[0], Math.max(Math.min(P.h[1], .58), P.h[1] - load * W.sink - drive * W.drop), P.h[2] - load * W.back + drive * W.fwd];
+  for (const k of ['R', 'L']) o[k] = P[k].map((v, i) => v + o.h[i] - P.h[i]); // the arms ride with the body, so the blow keeps its shape
+  const rear = P.LF[2] < P.RF[2] ? 'LF' : 'RF', F = P[rear].slice(); F[4] = (F[4] || 0) + drive * W.heel; F[3] = (F[3] || 0) + d * .4; o[rear] = F; return o;
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 export class Animator {
   constructor(stance, style) { this.stance = stance; this.style = style; this.cur = clone(stance); this.from = null; this.k = 1; this.kd = .1; this.clip = null; this.t = 0; this.rate = 1; this.phase = 0; this.mv = [0, 0]; this.breath = Math.random() * 6; this.kick = [0, 0, 0]; this.kv = [0, 0, 0]; }
@@ -67,7 +80,7 @@ export class Animator {
     return P;
   }
   update(dt, vx = 0, vz = 0, maxV = 5) {
-    let P; if (this.clip) { this.t += dt * this.rate; P = sample(this.clip, this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
+    let P; if (this.clip) { this.t += dt * this.rate; const at = this.hits ? snapTime(this.t, this.hits, TUNE.anim.snap) : this.t; P = sample(this.clip, at); if (this.weight && this.hits) P = weigh(P, this.clip, at, this.hits); if (this.clip.additiveBreath !== false) this.breath += dt; } else P = this.loco(dt, vx, vz, maxV);
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.kd); const e = Math.exp(-9 * dt); for (const k in this.fv) { const v = this.fv[k], q = this.from[k] = this.from[k].slice(); for (let i = 0; i < q.length; i++) { q[i] += (v[i] || 0) * dt; v[i] *= e; } } P = mix(this.from, P, lerp(EASE.io(this.k), EASE.out(this.k), .5)); }
     this.prev = this.cur; this.pdt = dt; this.cur = P; let out = P;
     { // overlap: chest, then head, then the free hand arrive a beat after the hips
