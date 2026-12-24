@@ -3,6 +3,16 @@ const n = texto => ({ texto });
 const f = (quem, texto) => ({ quem, texto });
 
 export const CENAS = {
+  // Prólogo A: the opening (the star and the bell) is played by the chapter itself (prologoStar.js), so there is no `antes`
+  'pro-shinkai': {
+    depois: [
+      n('O vulto de manto vermelho some tão depressa quanto veio. Ficam Musashi Museigen, sem memória, e uma katana igual à de Shinkai.'),
+      n('O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.'),
+      n('Lilian, a Yaksha das Borboletas, aparece com chá e portais. Depois, os corvos passam a guiar e a marcar os garotos.'),
+      n('Na cozinha de Caim há gás, luta e uma explosão. Então o filhote de dragão acorda, rompe a cúpula e voa para o sudeste.'),
+      f('shinkai', 'O Ekklai não volta. Mas a gente vai atrás desse dragão.'),
+    ],
+  },
   door: {
     antes: [
       n('O Sino de Sete Além badala só para jovens de certa idade. Mikhail, Shinkai e Thomas ouviram.'),

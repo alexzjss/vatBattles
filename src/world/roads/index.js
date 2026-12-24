@@ -2,7 +2,10 @@
 import { RedWay } from './redway.js';
 import { RedRoad } from '../../combat/redroad.js';
 import { Pilgrim } from './pilgrim.js'; import { Festival } from './festival.js'; import { Hill } from './hill.js'; import { Street } from './street.js'; import { Tunnel } from './tunnel.js'; import { Nest } from './nest.js'; import { Isles } from './isles.js'; import { Quay } from './quay.js'; import { Avenue } from './avenue.js'; import { Watch } from './watch.js'; import { Climb } from './climb.js'; import { Temple } from './temple.js'; import { Wake } from './wake.js';
+import { PROLOGO_WAYS } from '../prologo/index.js';
 export const WAYS = { redway: RedWay, street: Street, tunnel: Tunnel, nest: Nest, isles: Isles, quay: Quay, avenue: Avenue, watch: Watch, climb: Climb, temple: Temple, wake: Wake, pilgrim: Pilgrim, festival: Festival, hill: Hill };
+/** Prólogo A: os caminhos do capítulo (combat/prologoA.js os percorre, sem entrada em ROADS) */
+Object.assign(WAYS, PROLOGO_WAYS);
 export const ROADS = {
   cronos: { arena: 'street', place: 'Akademia', title: 'A Rua que Parou' },
   omega: { arena: 'tunnel', place: 'Sob a montanha', title: 'O Túnel de Acesso' },
