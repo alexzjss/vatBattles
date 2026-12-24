@@ -17,7 +17,7 @@ export const CHAPTERS = [
   { id: 'frontier', foe: 'rhadamanthus', name: 'The Frontier', text: 'Rhadamanthus holds the bridge. Sirius holds the castle.', art: 'campaign/frontier.webp' },
   { id: 'cell', foe: null, name: 'The Beast in the Cell', text: 'Something is crying under the trapdoor.' },
   { id: 'gadreel', foe: 'gadreel', name: 'Gadreel', text: 'A fallen angel in a forest of blood.', art: 'campaign/gadreel.webp' },
-  { id: 'coliseum', foe: null, name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another.' },
+  { id: 'coliseum', foe: 'colray', name: 'Tournament of the Coliseum', text: 'Five arenas, one fighter against another. Bare hands only.', art: 'campaign/coliseum.webp' },
   { id: 'giant', foe: 'redgiant', name: 'The Red Giant', text: 'A red world, and armour without a weak spot.' },
   { id: 'shadow', foe: null, name: 'The Dark Enemy', text: 'Mamon, Azrael, and whoever stands behind them.' },
 ];
