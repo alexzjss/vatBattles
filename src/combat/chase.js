@@ -16,7 +16,7 @@ export class Chase {
     const fig = g.figs.marksman; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; fig.arm('rifle'); const M = this.man = { fig, an: new Animator(STANCES.katana, { freq: 1.9, stride: .42, lean: 16 }), pos: V(1.2, 0, -10), yaw: Math.PI, st: 'run', run: 6, stun: 0 };
     g.arena.holder = p => this.hold(p); this.roof = 0; this.leap = null; this.pit = null; this.list = script(); this.safe = 0; P.pos.set(0, 0, 3); P.yaw = Math.PI; g.camYaw = Math.PI; g.lock = false;
     if (this.from === 'terrace') { this.roof = TERRACE; const r = ROOFS[TERRACE]; P.pos.set(r.x, 0, r.z1 + 3); M.pos.set(ROOFS[TERRACE + 1].x + 1, 0, ROOFS[TERRACE + 1].z0 - 7); this.list = this.list.filter(([z]) => z < r.z1); this.fought = 1; g.hud.phaseCard('Depois do terraço', 'Atrás dele'); }
-    else { g.hud.phaseCard('Os telhados de Velmara', 'Não o perca de vista'); this.say('O Atirador', 'Fiquem longe! Não consigo parar!', 3); }
+    else { g.hud.phaseCard('Os telhados de Appel-Kai', 'Não o perca de vista'); this.say('O Atirador', 'Fiquem longe! Não consigo parar!', 3); }
     g.cine = false; g.hud.cine(false); g.input.flush(); this.was = P.pos.z; g.audio.music(3); this.cam(0, true);
   }
   say(who, line, time = 3.5) { this.g.hud.talk(who, line); this.talk = time; }
@@ -88,7 +88,7 @@ export class Chase {
   /** parried: it goes back to him and costs him his footing */
   turnBack(p) {
     const g = this.g, P = g.player, M = this.man, m = this.muzzle(); this.turned++; M.stun = T().stun; M.an.impulse(-280, 140); this.tracer(p.clone(), m, P.pal.a); g.fx.bolt(p, m, P.pal.a, .12, .22, .9); if (P.el === 'Lightning') g.fx.bolt(V(p.x, 12, p.z), p, P.pal.a, .12, .24, 1); if (P.el === 'Corrosion') g.fx.puff(p, '#62c936', 10, 1.2, 3); if (P.el === 'Wind') for (let i = 0; i < 3; i++) g.fx.arc(P.pal, p.clone().setY(.8 + i * .35), P.yaw + i * 2, rand(-.3, .3), 1.6, .35);
-    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.call('Ele cambaleia: chegue perto', P.pal.a, 1);
+    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.hint('Ele cambaleia: chegue perto', P.pal.a, 1);
   }
   // ---- the terrace ----
   raid() { const g = this.g; this.ambush = { left: T().terrace, next: 4, gap: 0 }; this.say('O Atirador', 'Eles vieram atrás de vocês. Não sou eu... não sou eu fazendo isso!', 4); g.hud.call('O terraço está tomado', '#ffd890'); g.audio.tell(1); for (let i = 0; i < 3; i++) this.send(); }

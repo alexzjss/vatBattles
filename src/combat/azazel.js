@@ -14,7 +14,7 @@ export function root(g, { r = X().root.r, delay = X().root.delay, dmg = X().root
 const BRONZE = '#c98f3c', BELL = [[0, .62], [.10, .62], [.13, .52], [.24, .44], [.30, .20], [.34, -.10], [.46, -.34], [.50, -.42], [.42, -.42], [.30, -.30]];
 /** three bells come down on ropes while the choir sings. A blow makes one ring, and the blood goes to the sound; a heavy one tears it off its rope and sends it to Azazel, still ringing */
 const bells = (B, g) => {
-  const T = X().bell, A = B.atk, f = g.fx, a0 = rand(TAU), list = [], task = g.task; let t = 0, bursts = 0; if (!task) return; g.hud.call(task.rang ? 'Os sinos outra vez' : 'Toque um sino. Um golpe pesado o arremessa nele', '#ffd890'); task.rang = 1;
+  const T = X().bell, A = B.atk, f = g.fx, a0 = rand(TAU), list = [], task = g.task; let t = 0, bursts = 0; if (!task) return; g.hud.hint(task.rang ? 'Os sinos outra vez' : 'Toque um sino. Um golpe pesado o arremessa nele', '#ffd890'); task.rang = 1;
   const burst = p => { f.ring('#ffd890', p, .4, 2.4, .3, { w: .2 }); if (B.st !== 'attack' || B.atk !== A || g.over || Math.hypot(B.pos.x - p.x, B.pos.z - p.z) > 1.9) return; bursts++; B.damage(T.dmg, 10, { quiet: 1 }); f.splash(B.rig.world('chest'), 26, 9); g.shake(.3); g.audio.hurt(); if (B.st !== 'attack' || B.dead || bursts < T.cut) return; B.atk = null; B.set('recoil', 'recoil'); B.fig.u.uFace.value = 2; B.posture = Math.min(99, B.posture + T.posture); g.clearHazards(); g.hud.call('O coro se cala', '#ffd890'); g.audio.break_(); g.slow(.4, .3); g.impact(.7, '#ffd890', B.rig.world('chest')); };
   const ring = (o, p) => { task.toll = { p, until: g.time + T.rings, burst }; o.sw = 1; g.audio.bell(); g.audio.tone(620, 610, 1.6, .16, 'triangle', { wet: .9 }); f.ring('#ffd890', V(p.x, .1, p.z), .4, 5, .6, { w: .12 }); };
   for (let i = 0; i < T.n; i++) {
@@ -71,7 +71,7 @@ export class Reaping {
   step(dt) {
     const g = this.g, B = g.boss, P = g.player; if (g.over) return; if (this.staged) return this.enter(dt);
     const v = Math.hypot(P.vel.x, P.vel.z), noisy = P.st === 'choked' ? 0 : !['move', 'parry', 'hurt', 'fall'].includes(P.st) || v > 1.1 && P.st === 'move'; this.loud = damp(this.loud, noisy ? 1 : 0, noisy ? 26 : 5.5, dt); this.k = this.loud; this.state = this.loud > .3 ? 'heard' : 'quiet';
-    const ear = B.st === 'attack' && B.atk?.listen || g.haz.some(h => h.vein); if (ear && !this.was) g.hud.call('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
+    const ear = B.st === 'attack' && B.atk?.listen || g.haz.some(h => h.vein); if (ear && !this.was) g.hud.hint('Ele está ouvindo. Fique parado', '#ffb0a8', 1); this.was = ear; if (ear && this.loud > .3 && (this.rip -= dt) < 0) { this.rip = .24; g.fx.ring('#ffb0a8', P.pos, .3, 2.6, .5, { w: .07, pow: 1.1 }); }
   }
   hit() { }
   won() { const g = this.g, B = g.boss; this.out = 'ruin'; this.et = 0; this.staged = true; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.audio.music(-1); g.hud.cine(true); }

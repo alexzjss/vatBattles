@@ -23,7 +23,7 @@ export const AGOURO_ATTACKS = {
   feathers: { hits: [], cues: [[.40, call], [.80, fan(3)], [1.30, fan(4)]], range: [3, 22], w: [2.4, 1.8] },
   swoop: { hits: [{ t: 1.14, n: 'kiri', kind: 'r', dmg: 18, s: { type: 'circle', r: 3.0 }, heavy: 1 }], leap: [.52, 1.14], range: [3, 14], w: [2, 1.6] },
   flock: { hits: [{ t: 1.72, n: 'kiri', kind: 'r', dmg: 19, s: { type: 'circle', r: 3.0 }, heavy: 1 }], cues: [[.60, scatter], [1.02, gather], [1.52, appear]], tellAt: 1.04, range: [0, 24], w: [1.2, 2.2] },
-  storm: { hits: [], cues: [[.80, (B, g) => { g.audio.roar(); g.hud.call('Penas. Saia das linhas vermelhas', '#ffc0c8', 1); }], [.95, rain(0)], [1.45, rain(1)], [1.95, rain(2)], [2.45, rain(3)]], range: [0, 40], w: [0, .6] },
+  storm: { hits: [], cues: [[.80, (B, g) => { g.audio.roar(); g.hud.hint('Penas. Saia das linhas vermelhas', '#ffc0c8', 1); }], [.95, rain(0)], [1.45, rain(1)], [1.95, rain(2)], [2.45, rain(3)]], range: [0, 40], w: [0, .6] },
 };
 const up = B => Object.getPrototypeOf(B);
 export const AGOURO = {
@@ -48,7 +48,7 @@ export class Omen {
   tie() { if (this.thread.length) return; for (let i = 0; i < 3; i++) this.thread.push(this.g.fx.ray({ ...THREAD, a: ['#7a4bff', '#b06aff', '#4a2ad0'][i] }, 2)); }
   untie(n = 3) { while (n-- > 0 && this.thread.length) this.thread.pop().end(); }
   /** he took nothing: the light runs down the thread and she jerks */
-  holds() { const g = this.g; if (this.t - (this.held_ ?? -9) < 1.4) return; this.held_ = this.t; const a = this.al.rig.world('chest'), b = this.B.rig.world('chest'); for (let i = 0; i < 12; i++) { const u = i / 12; g.fx.sparks(a.clone().lerp(b, u), THREAD.a, 2, 4); } g.audio.tone(240, 480, .4, .14, 'triangle', { wet: .6 }); this.al.an.play(aliceClips.flinch); g.hud.call(this.told ? 'O fio o sustenta' : 'Ele não cai enquanto o fio existir. Chegue até Alice', '#c9a8ff', 1); this.told = 1; }
+  holds() { const g = this.g; if (this.t - (this.held_ ?? -9) < 1.4) return; this.held_ = this.t; const a = this.al.rig.world('chest'), b = this.B.rig.world('chest'); for (let i = 0; i < 12; i++) { const u = i / 12; g.fx.sparks(a.clone().lerp(b, u), THREAD.a, 2, 4); } g.audio.tone(240, 480, .4, .14, 'triangle', { wet: .6 }); this.al.an.play(aliceClips.flinch); g.hud.hint(this.told ? 'O fio o sustenta' : 'Ele não cai enquanto o fio existir. Chegue até Alice', '#c9a8ff', 1); this.told = 1; }
   struck(heavy) {
     const g = this.g, al = this.al, p = al.rig.world('chest'), T = O_().alice; if (!this.bound || this.sc || this.held || this.st !== 'fight' || g.over) return; this.k = Math.max(0, this.k - (heavy ? T.heavy : T.light)); this.guardT = 3.4; plumes(g, p, 5, .7); g.fx.ring(THREAD.a, p, .2, 1.4, .2, { up: true, face: yawDir(al.yaw), w: .22 }); g.audio.guard(); if (!al.busy) al.an.play(aliceClips.flinch);
     if (this.B.st === 'idle' && this.B.dist() > 3.6 && (this.rush ?? -9) < this.t - T.rush) { this.rush = this.t; this.B.queue = ['pierce']; this.B.wait = Math.min(this.B.wait, this.B.t + .5); } if (this.k <= 0) this.sc = new Cut(this);

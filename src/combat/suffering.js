@@ -10,7 +10,7 @@ export class Taught extends Habit {
   fade(dt) { for (const k in this.n) this.n[k] = Math.max(0, this.n[k] - X().forget * dt); }
   get free() { const B = this.B; return B.opened && !B.inv && (B.st === 'attack' || B.st === 'limp'); }
   aside(P, again) {
-    const B = this.B, g = B.g, f = g.fx, p = B.hitPoint(P.pos), d = P.toBoss(); g.hud.call(this.told ? 'Ela conhece esse golpe' : 'Ela aprendeu esse golpe. Mude', '#cfd6e6', 1); this.told = 1; f.ring('#cfd6e6', p, .1, 3, .25, { up: true, face: d, w: .2 }); f.sparks(p, '#ffe6b0', 22, 11, { dir: d.clone().negate(), spread: .8 }); lights.flash(p, '#cfd6e6', 10, .2, 1.2); g.audio.guard(); g.hitstop(.06); g.shake(.3, d); g.input.rumble(.6, .3, 120); P.vel.addScaledVector(d, -9); g.task.count.read++; B.deny(); return 0;
+    const B = this.B, g = B.g, f = g.fx, p = B.hitPoint(P.pos), d = P.toBoss(); g.hud.hint(this.told ? 'Ela conhece esse golpe' : 'Ela aprendeu esse golpe. Mude', '#cfd6e6', 1); this.told = 1; f.ring('#cfd6e6', p, .1, 3, .25, { up: true, face: d, w: .2 }); f.sparks(p, '#ffe6b0', 22, 11, { dir: d.clone().negate(), spread: .8 }); lights.flash(p, '#cfd6e6', 10, .2, 1.2); g.audio.guard(); g.hitstop(.06); g.shake(.3, d); g.input.rumble(.6, .3, 120); P.vel.addScaledVector(d, -9); g.task.count.read++; B.deny(); return 0;
   }
 }
 
@@ -22,7 +22,7 @@ class Kin {
   come() { const g = this.g, B = g.boss, d = yawDir(B.th), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1])); this.at = d.clone().multiplyScalar(rand(4, 7)).addScaledVector(s, rand(6.5, 8.5)); this.out = s; this.set = [0, 1, 2].map(i => this.all[(this.turn * 3 + i) % 6]); this.turn++; this.set.forEach((c, i) => { const a = i / 3 * 6.28 + .6; c.goal = this.at.clone().add(V(Math.sin(a) * .85, 0, Math.cos(a) * .85)); c.place(this.at.clone().addScaledVector(s, 13 + i * 1.3).addScaledVector(d, i - 1), 0); c.cut = 1; c.flee([c.goal]); }); this.st = 'in'; this.t = 0; }
   step(dt) {
     const g = this.g, B = g.boss; for (const c of this.set) { if (!c.lost && c.away && c.cut) { c.away = false; c.cut = 0; c.pos.copy(c.goal); c.yaw = B.toPlayer() + rand(-.4, .4); c.do(pick(['cower', 'huddle'])); c.fig.group.visible = true; } c.step(dt); } this.t += dt;
-    if (this.st === 'off') { if (!g.cine && B.phase < 9 && (this.wait -= dt) < 0 && B.st === 'idle') this.come(); } else if (this.st === 'in') { if (this.t > 1 && this.set.every(c => !c.cut)) { this.st = 'held'; g.hud.call('Eles estão isolados. Fique junto deles', GOLD); } } else if (this.st === 'gone' && this.t > 6) { this.set.forEach(c => this.hide(c)); this.st = 'off'; this.wait = rand(...X().kin.every); }
+    if (this.st === 'off') { if (!g.cine && B.phase < 9 && (this.wait -= dt) < 0 && B.st === 'idle') this.come(); } else if (this.st === 'in') { if (this.t > 1 && this.set.every(c => !c.cut)) { this.st = 'held'; g.hud.hint('Eles estão isolados. Fique junto deles', GOLD); } } else if (this.st === 'gone' && this.t > 6) { this.set.forEach(c => this.hide(c)); this.st = 'off'; this.wait = rand(...X().kin.every); }
   }
   run() { this.set.forEach((c, i) => c.flee([this.at.clone().addScaledVector(this.out, 6 + i).add(V(0, 0, i)), this.at.clone().addScaledVector(this.out, 15 + i)])); this.st = 'gone'; this.t = 0; }
   lose(from) { this.set.forEach(c => c.fall(from)); this.st = 'gone'; this.t = 0; }

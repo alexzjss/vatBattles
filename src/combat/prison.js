@@ -38,7 +38,7 @@ export class Descend extends Haunt {
   first() { const g = this.g; g.arena.levers[0].want = 1; this.clunk(); this.open(0); this.later(1.9, () => { rattle(g.audio, .8, 12); this.say('', 'Lá no fundo, algo responde. Correntes.', 3.6); }); }
   symbol(l) {
     const g = this.g, A = g.arena; l.want = 1; this.clunk(); this.pulled.push(l.sym); const i = this.pulled.length - 1; if (this.pulled[i] === this.order[i]) { lights.flash(l.pos.clone().setY(1.9), COLD, 5, .5, .8); g.audio.tone(330 + i * 110, 330 + i * 110, .7, .14, 'triangle', { wet: .7 }); if (i === 2) { this.open(1); this.g.hud.call('O portão se abre', COLD, 1); } return; }
-    this.later(.35, () => { this.pulled = []; for (const q of A.levers.slice(1, 4)) q.want = 0; g.audio.boom(.6); rattle(g.audio, 1, 9); g.shake(.4); g.hud.call('Ordem errada', '#ff8a90', 1); this.gutter(l.a, 5); this.say('', 'Os traços sob cada símbolo dizem quando ele vem. Olhe dentro das celas.', 5); this.strike(1.0); });
+    this.later(.35, () => { this.pulled = []; for (const q of A.levers.slice(1, 4)) q.want = 0; g.audio.boom(.6); rattle(g.audio, 1, 9); g.shake(.4); g.hud.hint('Ordem errada', '#ff8a90', 1); this.gutter(l.a, 5); this.say('', 'Os traços sob cada símbolo dizem quando ele vem. Olhe dentro das celas.', 5); this.strike(1.0); });
   }
   /** torches near an angle choke for a while */
   gutter(a, t) { for (const f of this.g.arena.fire) if (Math.abs(f.a - a) < 1.8) { f.gutter = 1; f.on = .16; this.later(t, () => { f.gutter = 0; if (!f.out) f.on = 1; }); } }
@@ -78,7 +78,7 @@ export class Descend extends Haunt {
     if (this.fear >= 1) { w.drop(); w.eyesOnly = false; this.strike(0); }
   }
   kindle(f) { const g = this.g; f.on = 1; g.audio.noise(.6, .35, 500, 1800, { Q: .8, a: .05 }); const p = f.p.clone(); p.y += g.arena.scene.position.y; g.fx.sparks(p, '#ffb060', 14, 4, { life: .6 }); lights.flash(p, '#ff9a4a', 9, .5, 1.4); this.fear = Math.min(this.fear, .35); this.later(T().dark.burn, () => { f.on = 0; }); }
-  turn() { const g = this.g, l = g.arena.levers[7]; this.crank++; this.crankT = 0; l.want = this.crank / 4; this.clunk(); rattle(g.audio, .8, 6); g.arena.gates[3].want = this.crank >= 4 ? 1 : this.crank * .12; if (this.crank >= 4) { g.hud.call('O portão se abre', COLD, 1); this.open(3, 0); this.later(2.2, () => this.say('', 'Há luz no fundo, e não é fogo.', 4)); } else { g.hud.call(`${this.crank} de 4`, '#f3e9da', 1); g.player.vel.set(0, 0, 0); this.fear = Math.min(.95, this.fear + .10); } }
+  turn() { const g = this.g, l = g.arena.levers[7]; this.crank++; this.crankT = 0; l.want = this.crank / 4; this.clunk(); rattle(g.audio, .8, 6); g.arena.gates[3].want = this.crank >= 4 ? 1 : this.crank * .12; if (this.crank >= 4) { g.hud.call('O portão se abre', COLD, 1); this.open(3, 0); this.later(2.2, () => this.say('', 'Há luz no fundo, e não é fogo.', 4)); } else { g.hud.hint(`${this.crank} de 4`, '#f3e9da', 1); g.player.vel.set(0, 0, 0); this.fear = Math.min(.95, this.fear + .10); } }
 
   // ---- the bottom ----
   bottom() { if (this.tr.a < END + .1) return; const g = this.g, A = g.arena, w = this.prowler; this.once('lair', () => { w.drop(); this.lunge = this.glimpse = null; w.eyesOnly = false; const d = A.den, o = Math.atan2(d.x, d.z); w.put(V(d.x, 0, d.z), o + Math.PI, END); w.kneel(true); w.look = 0; w.bound = 1; g.audio.tone(110, 110, 3, .14, 'triangle', { a: .8, wet: .9 }); g.audio.tone(165, 165, 3, .10, 'triangle', { a: 1, wet: .9 }); }); if (this.tr.room === LAIR && g.player.pos.distanceTo(V(A.stoneAt.x, 0, A.stoneAt.z)) < 3.4) this.finish(); }

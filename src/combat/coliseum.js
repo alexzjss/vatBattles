@@ -52,7 +52,7 @@ export const COLISEUM = Object.fromEntries(ORDER.map((id, n) => { const F = n ? 
 function hold(B, g, how) {
   const P = g.player, A = how === 'arm', f = g.fx; let t = 0, k = 0, tick = 0;
   P.set('choked', 'choked'); P.an.play(caught[how]); P.vel.set(0, 0, 0); P.fig.u.uFace.value = 2; P.combo = 0; P.pending = null; g.combo.reset(); g.duel.shut(); g.duel.p?.end(); g.input.flush(); g.audio.guard(); g.audio.hurt(); g.shake(.4); g.input.rumble(.8, .6, 300); P.stats.hits++;
-  B.clearHaz(); B.seize('scene', 'hold'); g.hud.call(A ? 'Chave de braço! Aperte sem parar para se soltar' : 'Abraço de urso! Aperte sem parar para se soltar', '#ff9a8a');
+  B.clearHaz(); B.seize('scene', 'hold'); g.hud.hint(A ? 'Chave de braço! Aperte sem parar para se soltar' : 'Abraço de urso! Aperte sem parar para se soltar', '#ff9a8a');
   const free = out => {
     P.fig.u.uFace.value = 0; P.hold = 0; if (P.st === 'choked') { P.an.stop(.2); P.toMove(); } if (B.st !== 'scene' || g.over) return;
     const d = V(P.pos.x - B.pos.x, 0, P.pos.z - B.pos.z).normalize();
@@ -131,7 +131,7 @@ export class Bout {
   flood() {
     if (this.water) return; const g = this.g, f = g.fx; this.water = PUDDLES.map(([x, z, r]) => { const m = puddle(); m.position.set(x, .02 + Math.random() * .004, z); m.scale.set(r, 1, r); g.scene.add(m); return { m, r }; }); this.wet = 0;
     for (const j of this.jars) { if (!j.visible) continue; j.visible = false; const p = j.position.clone().setY(.6); f.chunks(p, 16, 9, '#b86e42'); f.splash?.(p, 20, 9); f.puff(p, '#8fd0f0', 10, 1.3, 3, .7); f.ring('#cfefff', j.position, .3, 3, .5, { w: .2 }); }
-    g.audio.glass(1.2); g.audio.splash(1); g.shake(.5); g.hud.call('Os potes estouraram: fique na pedra seca', '#9fd8ff');
+    g.audio.glass(1.2); g.audio.splash(1); g.shake(.5); g.hud.hint('Os potes estouraram: fique na pedra seca', '#9fd8ff');
   }
   /** his hand on the wet floor: every puddle warns, then carries the current */
   shock(delay) { if (!this.water || this.current) return; this.current = { t: 0, delay, hit: 0 }; this.g.audio.tell(1); this.g.audio.tone(90, 420, delay, .22, 'sawtooth', { a: .3 }); }

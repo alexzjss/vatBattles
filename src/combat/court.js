@@ -18,7 +18,7 @@ export const HEADSMAN_ATTACKS = {
 /** id, how far away it starts from, how often, whose it is */
 const MOVES = [{ id: 'combo', from: 2.8, w: 3, who: 'royal' }, { id: 'lunge', from: 5.5, w: 2, who: 'royal' }, { id: 'step', from: 3.6, w: 2, who: 'royal' }, { id: 'held', from: 2.8, w: 2, who: 'headsman' }, { id: 'exhale', from: 4.5, w: 2, who: 'headsman' }, { id: 'surge', from: 2.6, w: 2, who: 'headsman' }];
 export class Gate {
-  constructor(g) { this.g = g; this.label = 'O portão'; this.k = 1; this.state = 'run'; this.text = 'Dois o guardam'; this.built = false; this.et = 0; this.done = {}; this.lesson = null; this.reached = ''; this.on = false; this.it = 0; }
+  constructor(g) { this.g = g; this.elite = true; this.label = 'O portão'; this.k = 1; this.state = 'run'; this.text = 'Dois o guardam'; this.built = false; this.et = 0; this.done = {}; this.lesson = null; this.reached = ''; this.on = false; this.it = 0; }
   get foes() { return this.sq?.live || [this.g.boss]; } get hush() { return this.g.over === 'exit'; } get staged() { return this.g.over === 'exit' || !this.on && this.g.cine; } get prompt() { return ''; }
   build() {
     const g = this.g; this.built = true; const Boss = Object.getPrototypeOf(g.boss).constructor, lead = g.boss, axe = g.bossObj.headsman ||= new Boss(g, g.figs.headsman, 'headsman');
