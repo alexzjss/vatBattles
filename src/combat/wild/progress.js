@@ -2,44 +2,44 @@
 // Nothing here reaches the other modes: the numbers go through BOON (combat/gear.js), which the task fills in while it runs and empties when it ends.
 import { BOON, GEAR, ITEMS, loadout, equip } from '../gear.js'; import { load, save, TEAM } from './save.js';
 export const ATTR = {
-  power: { name: 'Strength', text: 'Every blow hits 4% harder and wears the guard down faster.' },
-  vigor: { name: 'Vigor', text: '7% more health.' },
-  agility: { name: 'Agility', text: 'Faster blows, faster feet, and dodges that cost less stamina.' },
-  spirit: { name: 'Spirit', text: '6% more aura from every blow, and stronger shots.' },
+  power: { name: 'Força', text: 'Cada golpe fica 4% mais forte e gasta a guarda mais depressa.' },
+  vigor: { name: 'Vigor', text: '7% mais vida.' },
+  agility: { name: 'Agilidade', text: 'Golpes e passos mais rápidos, e esquivas que gastam menos fôlego.' },
+  spirit: { name: 'Espírito', text: '6% mais aura a cada golpe, e tiros mais fortes.' },
 };
 export const level = id => 1 + Object.values(load().at[id]).reduce((a, b) => a + b, 0);
 export const cost = id => Math.round(60 * 1.17 ** (level(id) - 1) / 5) * 5;
 export function raise(id, k) { const S = load(), c = cost(id); if (S.souls < c) return false; S.souls -= c; S.at[id][k]++; save(); return true; }
 /** the tree. need: nodes that come first. who: only his */
 export const TREE = {
-  art2: { name: 'Second Art', text: 'Opens a second place for a skill.', cost: 1 },
-  art3: { name: 'Third Art', text: 'Opens the third place for a skill.', cost: 2, need: ['art2'] },
-  might: { name: 'Heavy Hand', text: 'Blows hit 10% harder.', cost: 1 },
-  breaker: { name: 'Guard Breaker', text: 'Blows wear the guard down 25% faster.', cost: 1, need: ['might'] },
-  grit: { name: 'Thick Skin', text: '14% more health.', cost: 1 },
-  stand: { name: 'Last Stand', text: 'Once between rests, a blow that would end him leaves him on his feet.', cost: 2, need: ['grit'] },
-  bond: { name: 'Shoulder to Shoulder', text: 'While somebody else is played he hits 40% harder and takes a third less.', cost: 1 },
-  entrance: { name: 'Entrance', text: 'Taking control of him in a fight throws back whoever is near.', cost: 1, need: ['bond'] },
-  thunder: { name: 'Answering Thunder', text: 'A perfect parry brings lightning down on every enemy around him.', cost: 2, who: 'shinkai', need: ['might'] },
-  rot: { name: 'What Is Left Behind', text: 'Whoever he brings down leaves a pool of acid behind.', cost: 2, who: 'thomas', need: ['might'] },
-  tail: { name: 'Tailwind', text: 'Whoever he brings down gives him back aura and a little health.', cost: 2, who: 'mikhail', need: ['might'] },
+  art2: { name: 'Segunda Arte', text: 'Abre um segundo espaço de habilidade.', cost: 1 },
+  art3: { name: 'Terceira Arte', text: 'Abre o terceiro espaço de habilidade.', cost: 2, need: ['art2'] },
+  might: { name: 'Mão Pesada', text: 'Golpes 10% mais fortes.', cost: 1 },
+  breaker: { name: 'Quebra-Guarda', text: 'Golpes gastam a guarda 25% mais depressa.', cost: 1, need: ['might'] },
+  grit: { name: 'Couro Grosso', text: '14% mais vida.', cost: 1 },
+  stand: { name: 'Último Fôlego', text: 'Uma vez entre descansos, um golpe que o derrubaria o deixa de pé.', cost: 2, need: ['grit'] },
+  bond: { name: 'Ombro a Ombro', text: 'Enquanto você joga com outro, ele bate 40% mais forte e sofre um terço a menos de dano.', cost: 1 },
+  entrance: { name: 'Entrada Triunfal', text: 'Assumir o controle dele numa luta arremessa quem estiver por perto.', cost: 1, need: ['bond'] },
+  thunder: { name: 'Trovão em Resposta', text: 'Uma aparada perfeita faz cair raios em todos os inimigos ao redor.', cost: 2, who: 'shinkai', need: ['might'] },
+  rot: { name: 'O Que Fica Para Trás', text: 'Quem ele derruba deixa uma poça de ácido.', cost: 2, who: 'thomas', need: ['might'] },
+  tail: { name: 'Vento a Favor', text: 'Quem ele derruba devolve aura e um pouco de vida.', cost: 2, who: 'mikhail', need: ['might'] },
 };
 export const knows = (id, k) => load().skills[id].includes(k);
 export const tree = id => Object.keys(TREE).filter(k => !TREE[k].who || TREE[k].who === id);
 /** '' when he can learn it, or why not */
-export function closed(id, k) { const N = TREE[k], m = (N.need || []).find(q => !knows(id, q)); return knows(id, k) ? 'Learned' : m ? 'After ' + TREE[m].name : load().pts < N.cost ? 'Not enough points' : ''; }
+export function closed(id, k) { const N = TREE[k], m = (N.need || []).find(q => !knows(id, q)); return knows(id, k) ? 'Aprendido' : m ? 'Depois de ' + TREE[m].name : load().pts < N.cost ? 'Pontos insuficientes' : ''; }
 export function learn(id, k) { if (closed(id, k)) return false; const S = load(); S.pts -= TREE[k].cost; S.skills[id].push(k); save(); return true; }
 /** places for skills that are open */
 export const arts = id => 1 + (knows(id, 'art2') ? 1 : 0) + (knows(id, 'art3') ? 1 : 0);
 
 // ---- the forge ----
-export const MATS = { steel: 'Old steel', bone: 'Grave bone', frost: 'Heart of ice', horn: 'Demon horn', amber: 'Golden amber' };
+export const MATS = { steel: 'Aço velho', bone: 'Osso de cova', frost: 'Coração de gelo', horn: 'Chifre de demônio', amber: 'Âmbar dourado' };
 const STEPS = [{ steel: 3, souls: 100 }, { steel: 5, souls: 220 }, { steel: 7, bone: 3, souls: 420 }, { steel: 9, frost: 2, amber: 1, souls: 700 }, { steel: 12, horn: 3, amber: 2, souls: 1100 }];
 export const MAKE = { geada: { frost: 5, steel: 6, souls: 400 }, chifre: { horn: 5, steel: 6, souls: 600 } };
 export const plus = k => load().plus[k] || 0, step = k => STEPS[plus(k)];
 export const afford = c => { const S = load(); return Object.entries(c).every(([k, n]) => (k === 'souls' ? S.souls : S.mats[k]) >= n); };
 const pay = c => { const S = load(); for (const k in c) if (k === 'souls') S.souls -= c[k]; else S.mats[k] -= c[k]; };
-export const price = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'souls' ? 'souls' : MATS[k]} (${k === 'souls' ? load().souls : load().mats[k]})`).join(', ');
+export const price = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'souls' ? 'almas' : MATS[k]} (${k === 'souls' ? load().souls : load().mats[k]})`).join(', ');
 export function temper(k) { const c = step(k); if (!c || !afford(c)) return false; pay(c); load().plus[k] = plus(k) + 1; save(); return true; }
 export function make(k) { if (load().items.includes(k) || !afford(MAKE[k])) return false; pay(MAKE[k]); load().items.push(k); save(); return true; }
 // ---- the keeper of the tower: he buys and sells ----
@@ -51,7 +51,7 @@ export function sellMat(k) { const S = load(); if (!S.mats[k]) return false; S.m
 export const STOCK = { geada: 1600, chifre: 2100 };
 export function buyWeapon(k) { const S = load(); if (S.items.includes(k) || S.souls < STOCK[k]) return false; S.souls -= STOCK[k]; S.items.push(k); save(); return true; }
 export function sellWeapon(k) { const S = load(); if (!S.items.includes(k)) return false; for (const id of TEAM) if (loadout(id).weapon === k) equip(id, 'weapon', 0, GEAR[id].start.weapon); S.items.splice(S.items.indexOf(k), 1); S.souls += Math.round(STOCK[k] / 3); save(); return true; }
-export const WARES = { 'Sorcerer\'s ward': 900, 'Charm of the hunt': 650 };
+export const WARES = { 'Amuleto do feiticeiro': 900, 'Talismã da caça': 650 };
 export function buyRelic(k) { const S = load(); if (S.relics.includes(k) || S.souls < WARES[k]) return false; S.souls -= WARES[k]; S.relics.push(k); save(); return true; }
 export const seedPrice = () => [800, 1600][load().flags.seeds || 0];
 export function buySeed() { const S = load(), c = seedPrice(); if (!c || S.souls < c) return false; S.souls -= c; S.flags.seeds = (S.flags.seeds || 0) + 1; S.flasks++; S.flask++; save(); return true; }

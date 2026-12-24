@@ -5,18 +5,18 @@ const T = () => TUNE.chase, GOLD = '#ffd27a', RED = '#ff2a3c', DARK = '#7a3cff',
 /** how far down the course, in metres of z, the hero has to be for each thing he does: [z, shots] */
 const script = () => [[ROOFS[1].z0 - 2, 'g'], [ROOFS[3].z0 - 2, 'gg'], [ROOFS[4].z0 - 3, 'r'], [ROOFS[6].z0 - 2, 'gr'], [ROOFS[7].z0 - 6, 'rr'], [ROOFS[8].z0 - 3, 'ggg']];
 export class Chase {
-  constructor(g, leg) { this.g = g; this.label = 'Marksman'; this.from = leg?.from || ''; this.k = 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.built = false; this.orb = [0, 0]; this.pace = T().pace; this.shots = []; this.queue = []; this.turned = 0; this.falls = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = null; g.arena.setPhase(0, true); g.arena.follow(0); }
+  constructor(g, leg) { this.g = g; this.label = 'O Atirador'; this.from = leg?.from || ''; this.k = 1; this.state = 'run'; this.text = ''; this.t = 0; this.et = 0; this.done = {}; this.built = false; this.orb = [0, 0]; this.pace = T().pace; this.shots = []; this.queue = []; this.turned = 0; this.falls = 0; this.lesson = null; this.reached = ''; this.prompt = null; this.beat = null; this.sc = null; this.drift = null; g.arena.setPhase(0, true); g.arena.follow(0); }
   get foes() { return this.sq?.live || []; }
   get solo() { return !this.sq?.live.length; }
   get staged() { return true; }
   get entering() { return this.t < .1; }
   once(k, at, fn, t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   build() {
-    const g = this.g, P = g.player; this.built = true; this.lesson = ['The roofs keep you', 'Dodge out of the red circles, parry his shots, and leap the streets with a dodge at the edge.']; this.sq = new Squad(g, T().pool, { down: B => this.down(B), hit: () => { } });
+    const g = this.g, P = g.player; this.built = true; this.lesson = ['Os telhados ficam com você', 'Esquive para fora dos círculos vermelhos, apare os tiros e salte as ruas com uma esquiva na beirada.']; this.sq = new Squad(g, T().pool, { down: B => this.down(B), hit: () => { } });
     const fig = g.figs.marksman; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; fig.arm('rifle'); const M = this.man = { fig, an: new Animator(STANCES.katana, { freq: 1.9, stride: .42, lean: 16 }), pos: V(1.2, 0, -10), yaw: Math.PI, st: 'run', run: 6, stun: 0 };
     g.arena.holder = p => this.hold(p); this.roof = 0; this.leap = null; this.pit = null; this.list = script(); this.safe = 0; P.pos.set(0, 0, 3); P.yaw = Math.PI; g.camYaw = Math.PI; g.lock = false;
-    if (this.from === 'terrace') { this.roof = TERRACE; const r = ROOFS[TERRACE]; P.pos.set(r.x, 0, r.z1 + 3); M.pos.set(ROOFS[TERRACE + 1].x + 1, 0, ROOFS[TERRACE + 1].z0 - 7); this.list = this.list.filter(([z]) => z < r.z1); this.fought = 1; g.hud.phaseCard('Past the terrace', 'After him'); }
-    else { g.hud.phaseCard('The roofs of Velmara', 'Do not lose him'); this.say('Marksman', 'Stay back! I cannot stop it!', 3); }
+    if (this.from === 'terrace') { this.roof = TERRACE; const r = ROOFS[TERRACE]; P.pos.set(r.x, 0, r.z1 + 3); M.pos.set(ROOFS[TERRACE + 1].x + 1, 0, ROOFS[TERRACE + 1].z0 - 7); this.list = this.list.filter(([z]) => z < r.z1); this.fought = 1; g.hud.phaseCard('Depois do terraço', 'Atrás dele'); }
+    else { g.hud.phaseCard('Os telhados de Velmara', 'Não o perca de vista'); this.say('O Atirador', 'Fiquem longe! Não consigo parar!', 3); }
     g.cine = false; g.hud.cine(false); g.input.flush(); this.was = P.pos.z; g.audio.music(3); this.cam(0, true);
   }
   say(who, line, time = 3.5) { this.g.hud.talk(who, line); this.talk = time; }
@@ -39,13 +39,13 @@ export class Chase {
     const g = this.g, P = g.player, L = this.leap, v = L.v || T().leap, u = clamp((L.from - (P.pos.z - v * dt)) / (L.from - L.to)); P.pos.z = lerp(L.from, L.to, u); P.pos.x = lerp(L.x0, L.x1, u); P.alt = Math.sin(u * Math.PI) * L.y; P.valt = 0; P.vel.set(0, 0, 0); P.inv = Math.max(P.inv, .05); P.yaw = turnTo(P.yaw, Math.PI, 12 * dt);
     if (u >= 1) { this.leap = null; P.alt = 0; this.roof++; this.was = P.pos.z; g.fx.dustRing(P.pos, 2); g.shake(.14); g.audio.noise(.1, .2, 900, 200, { Q: .8 }); if (P.st === 'move') P.vel.set(0, 0, -T().leap * .4); L.then?.(); }
   }
-  fall() { const g = this.g, P = g.player; this.pit = { t: 0 }; this.falls++; P.plunge(); P.stats.hits++; g.combo.reset(); g.audio.hurt(); g.audio.noise(.9, .4, 300, 1400, { Q: .8, a: .2 }); g.hud.call('Missed the leap', '#ff8a90', 1); }
+  fall() { const g = this.g, P = g.player; this.pit = { t: 0 }; this.falls++; P.plunge(); P.stats.hits++; g.combo.reset(); g.audio.hurt(); g.audio.noise(.9, .4, 300, 1400, { Q: .8, a: .2 }); g.hud.call('Errou o salto', '#ff8a90', 1); }
   climb(dt) {
     const g = this.g, P = g.player, Q = this.pit; P.vel.set(0, 0, 0); if ((Q.t += dt) < .85) return; this.pit = null; const r = ROOFS[this.roof]; P.pos.set(clamp(P.pos.x, r.x - r.half + .5, r.x + r.half - .5), 0, r.z1 + 2.6); this.was = P.pos.z; P.alt = P.valt = 0; P.toMove(); P.inv = 1.5; P.fig.u.uFace.value = 0; P.yaw = Math.PI; g.fx.puff(P.pos, '#c9bdb4', 8, 1, 3);
     P.damage(T().pit * g.diff.dmg); g.post.fx.red = 1; if (P.hp <= 0) { P.set('dead', 'die'); g.onDeath(); }
   }
   /** the street in front of the town hall: one great leap, taken when the ring closes */
-  great() { const g = this.g, P = g.player; for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.sc = 1; g.cine = true; g.hud.cine(true); P.vel.set(0, 0, 0); P.yaw = Math.PI; P.set('choked'); g.input.flush(); g.slow(.35, 1.2); this.beat = { key: 'dodge', i: 0, t: 0, max: T().ring, gap: .25 }; this.say('', 'Too wide to clear at a run. Leap as the ring closes.', 2); }
+  great() { const g = this.g, P = g.player; for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.sc = 1; g.cine = true; g.hud.cine(true); P.vel.set(0, 0, 0); P.yaw = Math.PI; P.set('choked'); g.input.flush(); g.slow(.35, 1.2); this.beat = { key: 'dodge', i: 0, t: 0, max: T().ring, gap: .25 }; this.say('', 'Largo demais para passar correndo. Salte quando o anel fechar.', 2); }
   greatStep(dt) {
     const g = this.g, P = g.player, b = this.beat; if (!b) return; if (b.gap > 0) { if ((b.gap -= dt) <= 0) g.input.flush(); return; } b.t += dt; const hit = g.input.buffered('dodge', .1); if (hit) g.input.consume('dodge'); if (!hit && b.t < b.max + .18) return;
     const ok = hit && b.t > b.max * .55; this.beat = null; this.sc = null; g.cine = false; g.hud.cine(false); g.hud.talk(); P.toMove(); if (!ok) { P.pos.z = ROOFS[this.roof].z1 - .3; this.fall(); return; }
@@ -88,17 +88,17 @@ export class Chase {
   /** parried: it goes back to him and costs him his footing */
   turnBack(p) {
     const g = this.g, P = g.player, M = this.man, m = this.muzzle(); this.turned++; M.stun = T().stun; M.an.impulse(-280, 140); this.tracer(p.clone(), m, P.pal.a); g.fx.bolt(p, m, P.pal.a, .12, .22, .9); if (P.el === 'Lightning') g.fx.bolt(V(p.x, 12, p.z), p, P.pal.a, .12, .24, 1); if (P.el === 'Corrosion') g.fx.puff(p, '#62c936', 10, 1.2, 3); if (P.el === 'Wind') for (let i = 0; i < 3; i++) g.fx.arc(P.pal, p.clone().setY(.8 + i * .35), P.yaw + i * 2, rand(-.3, .3), 1.6, .35);
-    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.call('He staggers: close in', P.pal.a, 1);
+    g.fx.star(m, P.pal.a, 3, .16, 3); g.fx.sparks(m, P.pal.a, 24, 12); lights.flash(m, P.pal.a, 12, .35, 1.6); g.audio.zap(.7); if (this.turned === 1) g.hud.call('Ele cambaleia: chegue perto', P.pal.a, 1);
   }
   // ---- the terrace ----
-  raid() { const g = this.g; this.ambush = { left: T().terrace, next: 4, gap: 0 }; this.say('Marksman', 'They are here for you. Not me... it is not me doing this!', 4); g.hud.call('The terrace is held', '#ffd890'); g.audio.tell(1); for (let i = 0; i < 3; i++) this.send(); }
+  raid() { const g = this.g; this.ambush = { left: T().terrace, next: 4, gap: 0 }; this.say('O Atirador', 'Eles vieram atrás de vocês. Não sou eu... não sou eu fazendo isso!', 4); g.hud.call('O terraço está tomado', '#ffd890'); g.audio.tell(1); for (let i = 0; i < 3; i++) this.send(); }
   send() { const r = ROOFS[TERRACE], P = this.g.player, s = this.ambush.left % 2 ? 1 : -1, to = V(r.x + s * rand(1.5, 4.5), 0, Math.max(r.z1 + 2, P.pos.z - rand(5, 9))), from = V(r.x + s * (r.half + 1.5), 0, to.z - 2); if (this.sq.send(from, to)) { this.ambush.left--; this.g.fx.puff(from.clone().setY(1.2), '#1a1024', 8, 1.2, 1.6, .5); } }
   down(B) { const g = this.g, p = B.rig.world('head'); g.fx.puff(p, '#12081c', 12, 1.1, 2.2, 1.6); g.fx.ring(DARK, p, .1, 1.5, .4, { up: true, w: .2 }); g.audio.noise(.6, .3, 900, 200, { Q: 2, wet: .7 }); }
   raids(dt) {
     const A = this.ambush, S = this.sq, g = this.g; if (!A) return; const r = ROOFS[TERRACE]; if (A.left > 0 && S.live.length < 3 && (A.gap -= dt) < 0) { A.gap = 2; this.send(); }
     for (const B of S.all) if (!B.out) { B.pos.x = clamp(B.pos.x, r.x - r.half + .3, r.x + r.half + (B.st === 'enter' ? 2 : -.3)); B.pos.z = clamp(B.pos.z, r.z1 + .8, r.z0 - .8); }
     if (!this.shots.length && !this.queue.length && (A.next -= dt) < 0) { A.next = T().crossfire; this.queue.push('g'); }
-    if (!A.left && !S.live.length) { this.ambush = null; this.fought = 1; this.queue = []; g.hud.call('The way is open', GOLD); g.mark = { boss: 'procession', arena: 'roofs', task: Chase, from: 'terrace', retry: 'Try again from past the terrace' }; }
+    if (!A.left && !S.live.length) { this.ambush = null; this.fought = 1; this.queue = []; g.hud.call('O caminho está aberto', GOLD); g.mark = { boss: 'procession', arena: 'roofs', task: Chase, from: 'terrace', retry: 'Tentar de novo a partir de depois do terraço' }; }
   }
   park() { const B = this.g.boss, M = this.man; if (!this.sq.live.length && B.out) { B.pos.set(M.pos.x, 0, M.pos.z); B.vel.set(0, 0, 0); } }
   // ---- the frame of it ----
@@ -110,18 +110,18 @@ export class Chase {
     if (this.roof === TERRACE && !this.fought && !this.ambush && P.pos.z < ROOFS[TERRACE].z0 - 4) this.raid(); if (this.list.length && P.pos.z < this.list[0][0]) { this.queue.push(...this.list.shift()[1]); this.wait ??= 0; }
     this.flee(dt); this.raids(dt); this.shooting(dt); g.arena.follow(P.pos.z);
     // the prompts of the run
-    const r = ROOFS[this.roof], near = P.pos.z - r.z1; this.prompt = null; if (!this.sc && !this.leap && !this.pit) { if (this.roof < LAST - 1 && !this.ambush && near < 4.6) this.prompt = 'dodge|Leap'; else if (WALLS.some(([i, z]) => i === this.roof && P.pos.z - z > 0 && P.pos.z - z < 2.6)) this.prompt = 'dodge|Hop the wall'; else { const s = this.shots.find(s => s.first && s.t >= 0); if (s) this.prompt = null; else if (this.t > 1 && P.pos.z > 1 && P.vel.lengthSq() < 1) this.prompt = 'move|Run after him'; } }
-    const d = this.ahead; this.reached = `Roof ${this.roof + 1} of ${LAST + 1}`; this.k = clamp(1 - (d - 12) / (T().lost - 12)); this.state = this.ambush || d < T().far ? 'run' : 'close'; this.text = this.ambush ? 'Waiting for you' : this.roof === LAST ? 'Cornered' : `${Math.max(1, Math.round(d))} m ahead`;
+    const r = ROOFS[this.roof], near = P.pos.z - r.z1; this.prompt = null; if (!this.sc && !this.leap && !this.pit) { if (this.roof < LAST - 1 && !this.ambush && near < 4.6) this.prompt = 'dodge|Saltar'; else if (WALLS.some(([i, z]) => i === this.roof && P.pos.z - z > 0 && P.pos.z - z < 2.6)) this.prompt = 'dodge|Pular o muro'; else { const s = this.shots.find(s => s.first && s.t >= 0); if (s) this.prompt = null; else if (this.t > 1 && P.pos.z > 1 && P.vel.lengthSq() < 1) this.prompt = 'move|Corra atrás dele'; } }
+    const d = this.ahead; this.reached = `Telhado ${this.roof + 1} de ${LAST + 1}`; this.k = clamp(1 - (d - 12) / (T().lost - 12)); this.state = this.ambush || d < T().far ? 'run' : 'close'; this.text = this.ambush ? 'Esperando por você' : this.roof === LAST ? 'Encurralado' : `${Math.max(1, Math.round(d))} m à frente`;
     if (!this.ambush && d > T().lost) this.fail(); if (this.roof === LAST && !this.leap && M_DONE(this)) this.win();
   }
-  fail() { const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['He is gone', 'Keep running. Dodge to leap the streets and hop the walls, and parry his shots: a bullet turned back makes him stumble.']; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
+  fail() { const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.lesson = ['Ele sumiu', 'Continue correndo. Esquive para saltar as ruas e pular os muros, e apare os tiros: uma bala devolvida o faz tropeçar.']; g.over = 'lose'; g.endT = 0; g.clearHazards(); this.quiet(); g.audio.music(-1); g.audio.bell(); }
   quiet() { for (const s of this.shots) s.line?.end(); this.shots = []; this.queue = []; this.prompt = null; this.beat = null; this.sc = null; this.g.hud.talk(); }
   win() { const g = this.g, P = g.player; this.quiet(); g.over = 'exit'; g.endT = 0; g.cine = true; this.et = 0; g.hud.cine(true); g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.audio.bell(); P.vel.set(0, 0, 0); P.toMove(); P.yaw = Math.atan2(this.man.pos.x - P.pos.x, this.man.pos.z - P.pos.z); }
   hit() { } won() { }
   sweep(...a) { this.sq?.sweep(...a); }
-  frame(dt) { const g = this.g; this.et += dt; this.man.run = 0; this.man.pos.y = 0; this.once('him', .8, () => this.say('Marksman', 'There is nowhere left. Run, while it still lets me talk!', 3.4), this.et); this.once('you', 4.6, () => this.say('', 'His eyes go black again. He raises the rifle.', 2.6), this.et); if (this.et > 6.6) { g.hud.talk(); g.hud.dark(true); } return this.et > 7.2; }
+  frame(dt) { const g = this.g; this.et += dt; this.man.run = 0; this.man.pos.y = 0; this.once('him', .8, () => this.say('O Atirador', 'Não há mais para onde ir. Corram, enquanto ainda me deixam falar!', 3.4), this.et); this.once('you', 4.6, () => this.say('', 'Os olhos dele escurecem de novo. Ele ergue o rifle.', 2.6), this.et); if (this.et > 6.6) { g.hud.talk(); g.hud.dark(true); } return this.et > 7.2; }
   get shame() { return this.falls * 5; }
-  next() { return { boss: 'marksman', arena: 'belfry', retry: 'Try again from the clock tower' }; }
+  next() { return { boss: 'marksman', arena: 'belfry', retry: 'Tentar de novo a partir da torre do relógio' }; }
   cam(dt = this.g.rdt, cut = false) {
     const g = this.g, P = g.player, I = g.input, O = this.orb, M = this.man, free = Math.hypot(I.look.x, I.look.y) > .05; if (free) { O[0] = clamp(O[0] - I.look.x * 2.4 * dt, -1.2, 1.2); O[1] = clamp(O[1] + I.look.y * 1.4 * dt, -.5, .8); } else { O[0] *= Math.exp(-1.5 * dt); O[1] *= Math.exp(-1.5 * dt); }
     const yaw = Math.PI + O[0], f = V(Math.sin(yaw), 0, Math.cos(yaw)); g.camYaw = yaw; const x = lerp(ROOFS[this.roof].x, P.pos.x, .7); let pos = V(x - f.x * 6.8, 3.7 + O[1] * 4, P.pos.z - f.z * 6.8), look = V(lerp(x, M.pos.x, .25) + f.x * 6, .9, P.pos.z + f.z * 6), fov = 58, kp = 9;

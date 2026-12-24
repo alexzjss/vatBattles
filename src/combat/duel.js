@@ -6,7 +6,7 @@ import { Animator } from '../anim/pose.js';
 import { playerClips, stanceOf, STYLE } from '../anim/playerClips.js';
 import { PAL, lights } from '../vfx/vfx.js';
 import { fighter, dress } from '../characters/roster.js'; import { ITEMS, fightingAs } from './gear.js'; import { SKILLS } from './skillset.js';
-const GRADES = [[900, 'Timeless'], [620, 'Legendary'], [400, 'Savage'], [240, 'Fierce'], [120, 'Clean']], flat = v => v.setY(0).normalize();
+const GRADES = [[900, 'Atemporal'], [620, 'Lendário'], [400, 'Selvagem'], [240, 'Feroz'], [120, 'Limpo']], flat = v => v.setY(0).normalize();
 export class Combo {
   constructor(g) { this.g = g; this.reset(); this.best = 0; }
   reset() { this.n = 0; this.dmg = 0; this.t = 0; }
@@ -40,7 +40,7 @@ export class Duel {
   }
   startClash() {
     const g = this.g, P = g.player, B = g.boss, f = g.fx, d = P.toBoss(), m = P.pos.clone().lerp(B.pos, .5), r = Math.hypot(m.x, m.z), L = g.arenaR - 5; if (r > L) m.multiplyScalar(L / r); g.clearHazards(); B.seize('clash', 'push'); P.set('clash', 'brace'); P.pending = null; P.trail.clear();
-    this.c = { k: .5, t: 0, d, m, kick: 0, hard: g.diff.dmg > 1 ? 1.15 : g.diff.dmg < 1 ? .75 : 1, a: f.ray(P.pal), b: f.ray(B.pal), o: f.orb(P.pal), q: f.orb(B.pal), end() { for (const x of [this.a, this.b, this.o, this.q]) x.end(); } }; this.cool.clash = R.clash.cool; g.hud.call('Clash of powers', '#ffffff'); g.impact(.8, '#ffffff'); g.shake(.5); g.audio.boom(.9); g.audio.wave(); g.fov(8);
+    this.c = { k: .5, t: 0, d, m, kick: 0, hard: g.diff.dmg > 1 ? 1.15 : g.diff.dmg < 1 ? .75 : 1, a: f.ray(P.pal), b: f.ray(B.pal), o: f.orb(P.pal), q: f.orb(B.pal), end() { for (const x of [this.a, this.b, this.o, this.q]) x.end(); } }; this.cool.clash = R.clash.cool; g.hud.call('Choque de poderes', '#ffffff'); g.impact(.8, '#ffffff'); g.shake(.5); g.audio.boom(.9); g.audio.wave(); g.fov(8);
   }
   clashStep(dt) {
     const g = this.g, P = g.player, B = g.boss, C = this.c, f = g.fx; C.t += dt; C.k -= (R.clash.push + R.clash.perPhase * B.stage + C.t * .035) * C.hard * dt; C.kick = damp(C.kick, 0, 9, dt); const h = 3.6;
@@ -52,13 +52,13 @@ export class Duel {
   endClash(win, quiet) {
     const g = this.g, P = g.player, B = g.boss, C = this.c, f = g.fx; C.end(); this.c = null; const p = (win ? B : P).rig.world('chest'); if (B.st === 'clash') B.st = 'idle', B.t = 0, B.an.stop(.1), B.wait = .8; if (P.st === 'clash') P.toMove(); if (quiet) return;
     f.burst(p, win ? P.pal : B.pal, 2.4); f.crack(win ? B.pos : P.pos, 4, 5, win ? P.pal.a : B.pal.a); f.chunks(win ? B.pos : P.pos, 26, 11); f.dustRing(win ? B.pos : P.pos, 4); for (let i = 0; i < 3; i++) f.ring(win ? P.pal.a : B.pal.a, p, .4, 5 + i * 2, .4 + i * .1, { up: true, face: C.d, w: .16 }); g.audio.boom(1.3); g.shake(.8); g.hitstop(.14); g.impact(1, win ? P.pal.hot : B.pal.hot, p);
-    if (win) { g.hud.call('Overpowered', P.pal.a); g.combo.hit(R.clash.win); B.damage(R.clash.win, 20, { heavy: 1 }); if (B.react('blast', C.d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.clash.lose, heavy: 1, src: B.pos.clone() }); }
+    if (win) { g.hud.call('Sobrepujado', P.pal.a); g.combo.hit(R.clash.win); B.damage(R.clash.win, 20, { heavy: 1 }); if (B.react('blast', C.d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.clash.lose, heavy: 1, src: B.pos.clone() }); }
   }
 
   // ---- fast exchange ----
   /** called when a blow of the hero lands in the same instant as one of the boss */
   trade() { const g = this.g, P = g.player, B = g.boss; if (this.cool.rush > 0 || this.u || this.c || this.r || g.cine || g.over || B.huge || B.st !== 'attack' || !B.atk || B.inv) return false; const h = B.atk.hits.find((h, i) => h.kind === 'p' && !B.fired.has('h' + i)); if (!h || Math.abs(h.t - B.at) > .15) return false;
-    g.clearHazards(); B.seize('rush', 'push'); P.set('rush', 'l1'); P.pending = null; this.cool.rush = R.rush.cool; this.r = { i: -1, t: 0, max: 1, key: null, gap: .3, m: P.pos.clone().lerp(B.pos, .5) }; g.hud.call('Exchange', '#ffffff'); g.impact(.7, '#ffffff'); g.audio.parry(1); g.fov(6); this.flash(); return true; }
+    g.clearHazards(); B.seize('rush', 'push'); P.set('rush', 'l1'); P.pending = null; this.cool.rush = R.rush.cool; this.r = { i: -1, t: 0, max: 1, key: null, gap: .3, m: P.pos.clone().lerp(B.pos, .5) }; g.hud.call('Troca de golpes', '#ffffff'); g.impact(.7, '#ffffff'); g.audio.parry(1); g.fov(6); this.flash(); return true; }
   flash() { // both are somewhere else before the sound arrives
     const g = this.g, P = g.player, B = g.boss, f = g.fx, r = this.r; for (const q of [P, B]) { q.fig.ghost(q.pal.a, .35); f.speedLines(q.rig.world('chest'), V(rand(-1, 1), .2, rand(-1, 1)).normalize(), q.pal.a, 8); } const a = rand(6.28), T = g.arena.track, L = T ? 0 : g.arenaR - 6; /* open ground: they stay where they are */ if (T) r.m.copy(P.pos); else r.m.set(Math.sin(a) * rand(1, L), 0, Math.cos(a) * rand(1, L)).lerp(P.pos, .35); const y = rand(6.28), d = yawDir(y); P.pos.copy(r.m).addScaledVector(d, -.95); B.pos.copy(r.m).addScaledVector(d, .95); P.yaw = y; B.yaw = y + Math.PI; P.alt = B.alt = r.i % 2 === 1 ? rand(.8, 2) : 0; P.valt = B.valt = 0; P.trail.clear(); B.trail?.clear();
     const l = pick(['l1', 'l2', 'l3']); P.an.play(P.clips[l], { t: .06, rate: 1, blend: .03 }); const A = B.C.attacks, id = ['combo', 'jab3'].find(k => A[k]) || Object.keys(A).find(k => A[k].hits.length && B.C.clips[k]), h = A[id].hits[0].t; B.an.play(B.C.clips[id], { t: h - .1, blend: .03 }); const p = r.m.clone().setY(1.35 + P.alt); f.star(p, '#ffffff', 2.6, .16, 3); f.sparks(p, P.pal.a, 16, 12); f.sparks(p, B.pal.a, 16, 12); f.ring('#ffffff', p, .2, 3, .26, { up: true, face: d, w: .12 }); lights.flash(p, '#ffffff', 12, .25, 1.4); g.audio.guard(); g.audio.hit(1, P.el); g.shake(.25); g.hitstop(.05);
@@ -70,7 +70,7 @@ export class Duel {
   beat(ok) { const r = this.r; if (!r || r.gap > 0 || !r.key) return; if (!ok) return this.endRush(0); r.gap = .16; this.g.combo.hit(0); this.flash(); }
   endRush(win) {
     const g = this.g, P = g.player, B = g.boss, f = g.fx; this.r = null; P.alt = B.alt = 0; if (B.st === 'rush') { B.st = 'idle'; B.t = 0; B.wait = .8; B.an.stop(.1); } if (P.st === 'rush') P.toMove(); const d = P.toBoss(), p = (win ? B : P).rig.world('chest'); f.burst(p, win ? P.pal : B.pal, 1.6); g.audio.boom(.8); g.shake(.5); g.hitstop(.12); g.impact(.9, win ? P.pal.hot : B.pal.hot, p);
-    if (win) { P.set('art', 'blast', { t: .4 }); P.art = P.arts.blast; P.artRate = 1; P.fired = 1; P.evI = 0; P.cancelT = .3; g.hud.call('Too slow', P.pal.a); g.combo.hit(R.rush.win); B.damage(R.rush.win, 18, { heavy: 1 }); if (B.react('blast', d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.rush.lose, heavy: 1, src: B.pos.clone() }); }
+    if (win) { P.set('art', 'blast', { t: .4 }); P.art = P.arts.blast; P.artRate = 1; P.fired = 1; P.evI = 0; P.cancelT = .3; g.hud.call('Lento demais', P.pal.a); g.combo.hit(R.rush.win); B.damage(R.rush.win, 18, { heavy: 1 }); if (B.react('blast', d, { force: 1, speed: 24 })) this.open(0); } else { P.inv = 0; P.takeHit({ dmg: R.rush.lose, heavy: 1, src: B.pos.clone() }); }
   }
 
   // ---- after-blows of an awakened finisher ----
@@ -82,13 +82,13 @@ export class Duel {
   holding(dt) { const h = this.hold; if (!h) return; if (this.g.over || this.g.cine) this.hold = null; else if (!this.g.input.held('assist' + h.i)) { this.hold = null; this.assist(h.i); } else if ((h.t += dt) >= R.swap.hold) { this.hold = null; this.swap(h.i); } }
   /** why the two cannot change places now; empty when they can */
   stuck(i) {
-    const g = this.g, P = g.player, id = this.partners[i], task = g.task; if (!id || !g.figs[id] || i === 1 && task?.guest) return 'Nobody to change with'; if (task?.sealed || task?.sc || task?.keys) return 'Not here'; if (this.cool.swap > 0) return 'Too soon to change';
-    if (g.over || g.cine || this.u || this.c || this.r || g.last?.on || g.boss.st === 'held' || P.alt > .15 || !['move', 'attack', 'heavy', 'parry', 'dodge', 'charge', 'cdash'].includes(P.st)) return 'Not now'; return '';
+    const g = this.g, P = g.player, id = this.partners[i], task = g.task; if (!id || !g.figs[id] || i === 1 && task?.guest) return 'Sem ninguém para trocar'; if (task?.sealed || task?.sc || task?.keys) return 'Aqui não'; if (this.cool.swap > 0) return 'Cedo demais para trocar';
+    if (g.over || g.cine || this.u || this.c || this.r || g.last?.on || g.boss.st === 'held' || P.alt > .15 || !['move', 'attack', 'heavy', 'parry', 'dodge', 'charge', 'cdash'].includes(P.st)) return 'Agora não'; return '';
   }
   swap(i) { const g = this.g, why = this.stuck(i); if (why) { g.hud.call(why, '#d9cfc4', 1); g.audio.ui(2); return false; } this.shut(); this.p?.end(); this.p = null; const wait = Object.fromEntries(this.partners.map((id, j) => [id, this.cool['a' + j] || 0])); g.swapTo(this.partners[i]); this.partners.forEach((id, j) => { this.cool['a' + j] = wait[id] || 0; }); /* the wait is the hero's, wherever his medallion goes */ this.cool.swap = R.swap.cool; return true; }
   async assist(i) {
     if (this.g.task?.call?.(i)) return;
-    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' needs a moment', '#d9cfc4', 1); g.audio.ui(2); return; }
+    const g = this.g, id = this.partners[i]; if (!id || this.p || this.loading || g.over || g.cine) return; if (this.cool['a' + i] > 0) { g.hud.call(HEROES[id].name + ' precisa de um instante', '#d9cfc4', 1); g.audio.ui(2); return; }
     this.loading = 1; let fig; try { fig = await fighter(id); } catch (e) { console.error(e); } this.loading = 0; if (!fig || g.state !== 'fight' || g.over || g.cine || this.p) return; const windy = g.player.on('alice'), was = windy && g.player.changePlaces(); this.cool['a' + i] = windy ? SKILLS.alice.swap : R.assist.cool; g.hud.cutin(id, HEROES[id].name, 1); this.p = new Partner(g, id, fig, () => { this.p = null; }, 0, was);
   }
 
@@ -99,14 +99,14 @@ export class Duel {
 
   // ---- ultimate ----
   ult() {
-    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Needs the three of them', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
+    const g = this.g, P = g.player, B = g.boss, I = ITEMS[P.kit.ult]; if (I.with && !I.with.every(k => k === P.id || this.partners.includes(k) && g.figs[k])) { g.hud.call('Exige os três', '#d9cfc4', 1); g.audio.ui(2); return false; } if (!this.canUlt(R.ult.range)) return false; if (I.with) { this.p?.end(); this.p = null; } P.energy -= R.ult.cost; P.zen = 0; P.zenReady = false; return this.scene(B.C.ult || SCENES[P.kit.ult], ITEMS[P.kit.ult].name, 4.2); }
   /** Wakaze has connected: he is already face to face, so the scene starts where they stand */
   wakaze() { return this.scene(this.g.boss.C.ult || SCENES.wakaze, ITEMS[this.g.player.kit.ult].name, this.g.boss.mounted ? 3.3 : this.g.boss.C.big ? 2.0 : 1.28); }
   /** paid: the bar was already checked, stay silent */
   canUlt(range, paid) {
-    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('Aura must be full', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (!paid && !P.zenReady) { g.hud.call(P.zen > 0 ? 'Zenith not full yet' : 'Hold charge to fill the Zenith', '#d9cfc4', 1); g.audio.ui(2); return false; }
-    if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Too far', '#d9cfc4', 1); return false; } return true;
+    const g = this.g, P = g.player, B = g.boss; if (!paid && P.energy < R.ult.cost) { g.hud.call('A aura precisa estar cheia', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    if (!paid && !P.zenReady) { g.hud.call(P.zen > 0 ? 'O Zênite ainda não encheu' : 'Segure carregar para encher o Zênite', '#d9cfc4', 1); g.audio.ui(2); return false; }
+    if (this.u || this.c || this.r || g.cine || g.over || !B.hittable || ['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'burst', 'roused'].includes(B.st) || P.pos.distanceTo(B.pos) > range) { if (!paid) g.hud.call('Longe demais', '#d9cfc4', 1); return false; } return true;
   }
   scene(make, name, gap) {
     const g = this.g, P = g.player, B = g.boss; g.clearHazards(); B.seize('scene', 'held'); B.floor = true; this.shut(); const r = Math.hypot(B.pos.x, B.pos.z); if (r > 8 && !g.arena.track) B.pos.multiplyScalar(8 / r); const d = P.toBoss(); P.pos.copy(B.pos).addScaledVector(d, -gap); P.alt = 0; P.vel.set(0, 0, 0); P.yaw = Math.atan2(d.x, d.z); B.yaw = P.yaw + Math.PI; P.pending = null; g.cine = true; P.set('ult'); P.riposteT = 0; g.input.flush(); g.shot = null; const pre = make === SCENES.wakaze ? .62 : .95; if (make !== SCENES.wakaze) P.an.play(P.clips.charge); g.fx.rush(P.pal);
@@ -118,8 +118,8 @@ export class Duel {
   /** the last instant before the end: strike the button on the glint and the blow is a quarter heavier. Pressing early spoils it. from, to: seconds of the scene */
   seal(u, [from, to]) {
     if (u.sealed || u.t < from - .5) return; const g = this.g, P = g.player, I = g.input, hit = ['light', 'heavy', 'ult'].some(k => I.buffered(k, .05)); if (u.t < from) { if (hit) u.sealed = 1; return; }
-    if (!u.cue) { u.cue = 1; g.hud.call('Now', '#ffffff', 1); g.fx.glint(P.chest().setY(P.chest().y + .4), '#ffffff', 1.5); g.audio.tone(1500, 1900, .16, .16, 'triangle', { wet: .4 }); } if (u.t > to) { u.sealed = 1; return; }
-    if (hit) { u.sealed = 1; u.more = R.ult.seal; const c = P.chest(); g.hud.call('Perfect finish', P.pal.a); g.fx.star(c, P.pal.a, 3, .2, 3); g.fx.ring('#ffffff', c, .3, 5, .4, { up: true, face: u.d, w: .14 }); g.audio.bell(); g.input.rumble(.8, 1, 160); }
+    if (!u.cue) { u.cue = 1; g.hud.call('Agora', '#ffffff', 1); g.fx.glint(P.chest().setY(P.chest().y + .4), '#ffffff', 1.5); g.audio.tone(1500, 1900, .16, .16, 'triangle', { wet: .4 }); } if (u.t > to) { u.sealed = 1; return; }
+    if (hit) { u.sealed = 1; u.more = R.ult.seal; const c = P.chest(); g.hud.call('Final perfeito', P.pal.a); g.fx.star(c, P.pal.a, 3, .2, 3); g.fx.ring('#ffffff', c, .3, 5, .4, { up: true, face: u.d, w: .14 }); g.audio.bell(); g.input.rumble(.8, 1, 160); }
   }
   ultFinal(share) { const g = this.g, P = g.player, B = g.boss; B.floor = false; this.ultHit(share * (this.u.more || 1), .2); if (B.st === 'scene') { B.st = 'idle'; B.react('blast', this.u.d, { force: 1, speed: 17 }); } }
   ultEnd() { const g = this.g, P = g.player, B = g.boss; this.u = null; B.floor = false; g.cine = false; g.hud.cine(false); if (B.st === 'scene') { B.st = 'idle'; B.stand(.3); } if (P.st === 'ult') P.alt > .1 ? P.fall() : P.toMove(); P.inv = Math.max(P.inv, .4); g.input.flush(); }
@@ -136,7 +136,7 @@ export class Duel {
 /** another hero drops in for one blow */
 class Partner {
   constructor(g, id, fig, done, twin, from) {
-    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(stanceOf(this.mv, id), STYLE[this.mv]); this.an.weight = true; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
+    this.g = g; this.id = id; this.fig = fig; this.done = done; const H = fightingAs(id); this.mv = H.moves; this.el = H.element; this.pal = PAL[id]; this.clips = playerClips(this.mv, id); dress(fig, id); this.an = new Animator(stanceOf(this.mv, id), STYLE[this.mv]); this.an.weight = true; this.an.mass = TUNE.mass[this.mv] || 1; g.scene.add(fig.group); fig.group.visible = true; for (const c of fig.cloths) c.ready = false; this.t = 0; this.i = 0; this.alt = 0; this.pos = V(); this.yaw = 0; const P = g.player, B = g.boss, d = P.toBoss(), s = V(d.z, 0, -d.x).multiplyScalar(pick([-1, 1]));
     // a hero in his own right, only borrowed: same blow code, his colours, his weapon
     this.as = Object.create(P, { pal: { value: this.pal }, mv: { value: this.mv }, el: { value: this.el }, pos: { value: this.pos }, H: { value: H }, fig: { value: fig }, rig: { value: fig.rig }, yaw: { get: () => this.yaw, set: v => { this.yaw = v; } }, energy: { value: 0, writable: true }, buff: { value: {} }, surge: { value: 0 }, kit: { value: null }, wind: { value: 0 }, alt: { get: () => this.alt } });
     if (twin === 'act') { this.act = 1; this.puff(); return; } /* a scene moves him */

@@ -6,9 +6,9 @@ export class Street extends walk(Arena) {
   get seed() { return 21; }
   trail() { return { mid: z => 1.7 * Math.sin((z - 10) * .075), half: z => 3.1 + .5 * Math.sin(z * .3), nooks: [[34, 1, 3.6, 7], [6, -1, 4.2, 8], [-22, 1, 3.4, 7]], solids: [[-1.3, 24.5, 1.5], [6.2, 6.0, .5], [-3.6, 4.2, .55], [2.2, -9.4, .55]] }; }
   things(T) { return [
-    { at: [T.edge(34, 1) - 1.5, 34.6], h: 1.9, name: 'A clock with no hands', text: 'Every clock on this street stopped at the same second. This one lost its hands. Somebody took them.', hint: 'Step past the clock hands with a dodge as they reach you.' },
-    { at: [T.edge(6, -1) + 2.2, 5.4], h: 2.2, name: 'A runner made of dust', text: 'He was still looking over his shoulder when the second ended. He saw it start.', hint: 'Watch his shoulder: gold glints can be parried, red circles must be dodged.' },
-    { at: [T.edge(-22, 1) - 1.8, -21.4], h: 2.0, name: 'A ring in the stone', text: 'One fist, straight down. The street rose in a circle around it, and it has not come down again.', hint: 'Dodge through the shockwave, not away from it.' }]; }
+    { at: [T.edge(34, 1) - 1.5, 34.6], h: 1.9, name: 'Um relógio sem ponteiros', text: 'Todos os relógios desta rua pararam no mesmo segundo. Este perdeu os ponteiros. Alguém os levou.', hint: 'Passe pelos ponteiros com uma esquiva quando chegarem em você.' },
+    { at: [T.edge(6, -1) + 2.2, 5.4], h: 2.2, name: 'Um corredor feito de pó', text: 'Ele ainda olhava por cima do ombro quando o segundo acabou. Ele viu começar.', hint: 'Observe o ombro dele: brilhos dourados podem ser aparados, círculos vermelhos exigem esquiva.' },
+    { at: [T.edge(-22, 1) - 1.8, -21.4], h: 2.0, name: 'Um anel na pedra', text: 'Um único soco, direto para baixo. A rua se ergueu em círculo em volta, e não voltou a descer.', hint: 'Esquive através da onda de choque, não para longe dela.' }]; }
   lay(add, R, T) {
     this.ground(add, '#a8978a'); const g = [], P = [];
     // houses on both sides, some with their fronts torn off

@@ -26,12 +26,12 @@ function rootAt(g, p, { r = 1.5, delay = .8, dmg = 14, shared = {}, grab } = {})
 const run = (B, g, off = 0) => { const T = X().roots, a = B.toPlayer() + off, d = yawDir(a), p0 = B.pos.clone().addScaledVector(d, 1.8), shared = {}; g.audio.tell(1); for (let i = 0; i < 10; i++) { const p = p0.clone().addScaledVector(d, i * 1.6); if (Math.hypot(p.x, p.z) > g.arenaR) break; rootAt(g, p, { r: T.r, delay: T.delay + i * T.step, dmg: T.dmg, shared }); } };
 const roots = (B, g) => { g.audio.boom(.6); g.shake(.2); run(B, g); if (B.phase > 0) for (const o of [-.45, .45]) run(B, g, o); };
 /** the one that does not hurt much and does not let go */
-const snare = (B, g) => { const T = X().snare, P = g.player; g.audio.tell(1); g.hud.call('The roots want you', '#ff8a90', 1); rootAt(g, P.pos.clone().addScaledVector(P.vel, .2), { r: T.r, delay: T.delay, dmg: 0, grab: () => g.task?.snared?.() }); };
+const snare = (B, g) => { const T = X().snare, P = g.player; g.audio.tell(1); g.hud.call('As raízes querem você', '#ff8a90', 1); rootAt(g, P.pos.clone().addScaledVector(P.vel, .2), { r: T.r, delay: T.delay, dmg: 0, grab: () => g.task?.snared?.() }); };
 
 // ---- fire ----
 /** fire that falls where the hero stands */
 const ember = (B, g, lead = .25) => { const T = X().pyre, P = g.player; spot(g, P.pos.clone().addScaledVector(P.vel, lead), { r: T.r, delay: T.delay, dmg: T.dmg, kind: 'fire', pal: FIRE }); };
-const gather = life => (B, g) => { const p = B.pos.clone(); g.audio.noise(life, .4, 200, 1800, { Q: .8, a: life * .8 }); g.hud.call('Get away from him', '#ffb27a', 1); g.addHaz({ friendly: 1, t: 0, step(dt) { this.t += dt; if (B.st !== 'attack' && B.st !== 'scene') return false; for (let i = 0; i < 3; i++) { const a = rand(TAU), r = rand(1.5, 4), q = p.clone().add(V(Math.sin(a) * r, rand(.1, 1.6), Math.cos(a) * r)); g.fx.add.emit({ p: q, v: p.clone().setY(1.2).sub(q).multiplyScalar(2.4), life: .4, s: .09, c: i ? '#ff7a1a' : '#ffd070', pow: 2.2 }); } return this.t < life; } }); };
+const gather = life => (B, g) => { const p = B.pos.clone(); g.audio.noise(life, .4, 200, 1800, { Q: .8, a: life * .8 }); g.hud.call('Saia de perto dele', '#ffb27a', 1); g.addHaz({ friendly: 1, t: 0, step(dt) { this.t += dt; if (B.st !== 'attack' && B.st !== 'scene') return false; for (let i = 0; i < 3; i++) { const a = rand(TAU), r = rand(1.5, 4), q = p.clone().add(V(Math.sin(a) * r, rand(.1, 1.6), Math.cos(a) * r)); g.fx.add.emit({ p: q, v: p.clone().setY(1.2).sub(q).multiplyScalar(2.4), life: .4, s: .09, c: i ? '#ff7a1a' : '#ffd070', pow: 2.2 }); } return this.t < life; } }); };
 
 const arc = (r = 3.3, a = 80) => ({ type: 'arc', r, a }), h = (t, dmg, hand, o = {}) => ({ t, kind: 'p', dmg, hand, s: arc(), ...o }), fin = { fin: 1, heavy: 1, s: arc(3.6, 95) }, near = (a, stop = 1.95, v = 14) => a.map(([x, y]) => [x, y, stop, v]);
 export const FURY_ATTACKS = {
@@ -44,7 +44,7 @@ export const FURY_ATTACKS = {
   roots: { hits: [], cues: [[.52, roots]], range: [3, 30], w: [2.2, 2.4, 2] },
   snare: { hits: [], cues: [[.50, snare]], range: [2, 30], w: [.8, 1.8, 1.6] },
   hurl: { hits: [], proj: [{ t: .50, hand: 'R' }, { t: .90, hand: 'L' }, { t: 1.42, hand: 'R', big: 1 }], v: 14, range: [4.5, 30], w: [2.6, 2, 2] },
-  pyre: { hits: [{ t: 3.34, kind: 'r', dmg: 26, s: { type: 'circle', r: 5.6 }, heavy: 1 }], inv: [0, 2.4], cues: [[.62, (B, g) => { g.hud.call('Everything burns', '#ff9a4a'); g.fx.crack(B.pos, 7, 6, FIRE.a); g.shake(.5); g.audio.boom(1); }], ...Array.from({ length: 9 }, (_, i) => [.7 + i * .2, ember]), [2.4, gather(.85)]], range: [0, 30], w: [0, 0, 0], tellAt: 2.5 },
+  pyre: { hits: [{ t: 3.34, kind: 'r', dmg: 26, s: { type: 'circle', r: 5.6 }, heavy: 1 }], inv: [0, 2.4], cues: [[.62, (B, g) => { g.hud.call('Tudo queima', '#ff9a4a'); g.fx.crack(B.pos, 7, 6, FIRE.a); g.shake(.5); g.audio.boom(1); }], ...Array.from({ length: 9 }, (_, i) => [.7 + i * .2, ember]), [2.4, gather(.85)]], range: [0, 30], w: [0, 0, 0], tellAt: 2.5 },
 };
 export const FURY = {
   /** three lines of fire, as if the fingers were hot iron */
@@ -61,10 +61,10 @@ export const FURY = {
 };
 
 /** what he does with the last of it */
-const LASTFIRE = { who: 'Mamon', name: 'Burn With Me', sub: 'Nothing left to lose', say: 'If I fall, this whole wood falls with me!', clip: 'pyre', time: 7.4,
+const LASTFIRE = { who: 'Mamon', name: 'Queime Comigo', sub: 'Nada a perder', say: 'Se eu cair, este bosque inteiro cai comigo!', clip: 'pyre', time: 7.4,
   run(L, B, g) {
     const T = X().pyre; g.arena.setPhase(2); for (let i = 0; i < 7; i++) L.at(.3 + i * .34, () => { const P = g.player; L.circle(P.pos.clone().addScaledVector(P.vel, .2), T.r, .75, 9, q => { burn(g, q, 1.4, 30, 1.6); g.fx.crack(q, 1.6, 3, FIRE.a); g.audio.boom(.4); g.shake(.15); }); if (i % 2) rootAt(g, V(rand(-6, 6), 0, rand(-6, 6)), { r: 1.6, delay: .8, dmg: 10 }); });
-    L.at(3.0, () => { B.an.play(B.C.clips.roots, { t: .3 }); g.hud.call('Through it', '#ffb27a', 1); L.closing(FIRE, 6.4, 16); });
+    L.at(3.0, () => { B.an.play(B.C.clips.roots, { t: .3 }); g.hud.call('Atravesse', '#ffb27a', 1); L.closing(FIRE, 6.4, 16); });
     L.at(5.3, () => { const P = g.player, a = P.yaw + Math.PI, q = P.pos.clone().addScaledVector(yawDir(a), 3.4); if (q.length() > g.arenaR - 1) q.setLength(g.arenaR - 1); B.blink(q); L.blow('frenzy', 5, 1.1, { fin: 1, dmg: 24 }); });
   } };
 
@@ -72,17 +72,17 @@ const LASTFIRE = { who: 'Mamon', name: 'Burn With Me', sub: 'Nothing left to los
 export class Wildfire {
   constructor(g, leg) {
     this.g = g; this.B = g.boss; this.summit = leg?.arena !== 'blackwood'; this.t = this.et = 0; this.done = {}; this.held = null; this.out = 0; this.staged = !this.summit; this.burnT = 0; LAST.mamonfury ||= LASTFIRE; this.angel = new Angel(g); this.guest = null; this.scene = null; this.bye = null;
-    if (!this.summit) { this.label = 'Fire'; this.state = 'run'; this.text = 'The wood is dry'; this.k = 0; this.B.pos.set(0, 0, -3.4); this.B.yaw = 0; }
+    if (!this.summit) { this.label = 'Fogo'; this.state = 'run'; this.text = 'A mata está seca'; this.k = 0; this.B.pos.set(0, 0, -3.4); this.B.yaw = 0; }
   }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   get hush() { return !!this.out || !!this.scene; } get idle() { return !this.hush; } hit() { } fell() { }
   /** the second partner button is his, from the moment he lands */
-  call(i) { const g = this.g; if (i !== 1 || !this.guest) return false; if (g.over || g.cine) return true; if (g.duel.cool.a1 > 0) { g.hud.call('Azrael is gathering it', '#d9cfc4', 1); g.audio.ui(2); return true; } if (this.angel.strike()) { g.duel.cool.a1 = TUNE.azrael.cool; g.hud.cutin('azrael', 'Azrael', 1); } else g.audio.ui(2); return true; }
+  call(i) { const g = this.g; if (i !== 1 || !this.guest) return false; if (g.over || g.cine) return true; if (g.duel.cool.a1 > 0) { g.hud.call('Azrael está juntando forças', '#d9cfc4', 1); g.audio.ui(2); return true; } if (this.angel.strike()) { g.duel.cool.a1 = TUNE.azrael.cool; g.hud.cutin('azrael', 'Azrael', 1); } else g.audio.ui(2); return true; }
   step(dt) {
     const g = this.g, B = this.B, P = g.player; if (g.over) return; if (this.scene) return this.arrive(dt); if (this.staged) return this.enter(dt); this.t += dt;
-    if (this.summit) { if (!g.cine) { this.once('a', .2, () => g.hud.talk('Mamon', 'You are ripe at last. I will not leave anything of you.')); this.once('b', 4, () => g.hud.talk()); } return this.hang(dt); }
+    if (this.summit) { if (!g.cine) { this.once('a', .2, () => g.hud.talk('Mamon', 'Enfim maduro. Não vou deixar nada de você.')); this.once('b', 4, () => g.hud.talk()); } return this.hang(dt); }
     if (!this.guest && this.ripe()) return this.call_(); this.angel.step(dt, g.cine || g.last.on);
-    g.arenaR = Math.min(g.arena.R, g.arena.fireR + .3); const on = g.arena.burn > .5; this.k = g.arena.burn; if (on) { this.text = 'Stay out of the flames'; this.state = 'close'; this.once('hot', this.t, () => g.hud.call('The fire is closing in', '#ffb27a', 1)); }
+    g.arenaR = Math.min(g.arena.R, g.arena.fireR + .3); const on = g.arena.burn > .5; this.k = g.arena.burn; if (on) { this.text = 'Fique fora das chamas'; this.state = 'close'; this.once('hot', this.t, () => g.hud.call('O fogo está fechando', '#ffb27a', 1)); }
     const W = X().fire, near = on && Math.hypot(P.pos.x, P.pos.z) > g.arenaR - W.near; this.burnT = near ? this.burnT + dt : 0; if (this.burnT > W.every && !['dead', 'fall', 'exec', 'choked'].includes(P.st) && !P.iframe) { this.burnT = 0; P.damage(W.dmg * g.diff.dmg, true); P.fig.flash('#ff8a3a', .6, 8); burn(g, P.chest(), .3, 12); g.audio.noise(.12, .2, 2600, 900, { Q: 1 }); }
     this.hang(dt);
   }
@@ -98,13 +98,13 @@ export class Wildfire {
   }
   arrive(dt) {
     const g = this.g, B = this.B, P = g.player, Z = this.angel, S = this.scene, f = g.fx, t = S.t += dt, on = (k, at, fn) => { if (t >= at && !S.done[k]) { S.done[k] = 1; fn(); } }, d = S.d, s = V(-d.z, 0, d.x), me = HEROES[P.id].name; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); Z.step(dt, true);
-    on('gloat', .5, () => g.hud.talk('Mamon', 'Stay. Let me watch you burn from close by.'));
+    on('gloat', .5, () => g.hud.talk('Mamon', 'Fique. Deixa eu ver você queimar de perto.'));
     on('red', 2.4, () => { g.hud.talk(); const p = P.pos.clone().setY(.8); for (let i = 0; i < 3; i++) f.bolt(p.clone().add(V(rand(-3, 3), 18, rand(-3, 3))), p, i ? PAL.azrael.a : '#ffffff', .22 - i * .06, .35, 1.2); f.sparks(p, PAL.azrael.a, 60, 12, { life: .8 }); f.ring(PAL.azrael.a, P.pos, .4, 4, .5, { w: .2 }); lights.flash(p, PAL.azrael.a, 26, .8, 2); g.audio.thunder(.9); g.audio.boom(.8); g.shake(.6); P.toMove(); P.fig.u.uFace.value = 0; P.yaw = Math.atan2(d.x, d.z); });
     on('land', 3.0, () => { const at = P.pos.clone().addScaledVector(s, -1.9).addScaledVector(d, .5); if (at.length() > g.arenaR - 1) at.setLength(g.arenaR - 1); S.at = at; Z.join(at, Math.atan2(d.x, d.z)); });
-    on('thud', 3.45, () => { f.dustRing(S.at, 2.6); f.crack(S.at, 1.8, 4, PAL.azrael.a); g.audio.boom(.6); g.shake(.35); g.hud.phaseCard('He did not come to watch', 'Azrael'); });
-    on('s1', 4.6, () => g.hud.talk('Azrael', 'Up. I did not cross the dark to watch you be planted.')); on('s2', 7.2, () => g.hud.talk('Mamon', 'Azrael. Still choosing who is allowed to die?')); on('s3', 9.8, () => g.hud.talk('Azrael', 'Keep him looking at you. I will do the burning.'));
+    on('thud', 3.45, () => { f.dustRing(S.at, 2.6); f.crack(S.at, 1.8, 4, PAL.azrael.a); g.audio.boom(.6); g.shake(.35); g.hud.phaseCard('Ele não veio para assistir', 'Azrael'); });
+    on('s1', 4.6, () => g.hud.talk('Azrael', 'De pé. Não atravessei o escuro para ver você ser plantado.')); on('s2', 7.2, () => g.hud.talk('Mamon', 'Azrael. Ainda escolhendo quem pode morrer?')); on('s3', 9.8, () => g.hud.talk('Azrael', 'Faça ele olhar para você. Do fogo cuido eu.'));
     if (t < 12.2) return;
-    this.scene = null; this.staged = false; g.cine = false; g.hud.cine(false); g.hud.talk(); P.inv = 1; B.inv = false; B.set('idle'); B.an.stop(.3); B.wait = 1; this.guest = 'azrael'; g.duel.cool.a1 = TUNE.azrael.first; g.audio.music(B.stage + 1); g.input.flush(); g.hud.call('Azrael fights with you. The second partner button asks him for everything', PAL.azrael.a, 1);
+    this.scene = null; this.staged = false; g.cine = false; g.hud.cine(false); g.hud.talk(); P.inv = 1; B.inv = false; B.set('idle'); B.an.stop(.3); B.wait = 1; this.guest = 'azrael'; g.duel.cool.a1 = TUNE.azrael.first; g.audio.music(B.stage + 1); g.input.flush(); g.hud.call('Azrael luta com você. O segundo botão de parceiro pede tudo dele', PAL.azrael.a, 1);
   }
   release() { const g = this.g, P = g.player; if (!this.held) return; this.held = null; P.hold = 0; P.fig.u.uFace.value = 0; P.toMove(); P.inv = 1; g.input.flush(); g.fx.chunks(P.pos.clone().setY(.8), 14, 8, '#2a1c24'); }
   /** Mamon is down: what follows is not his */
@@ -112,7 +112,7 @@ export class Wildfire {
     const g = this.g, P = g.player, B = this.B; if (this.out) return; this.out = 2; this.staged = true; this.held = null; g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.duel.p?.end(); g.duel.p = null; g.duel.shut(); g.clearHazards(); g.audio.music(-1); g.hud.cine(true); P.hold = 0; if (P.st !== 'move') P.toMove(); P.vel.set(0, 0, 0); P.alt = 0; B.vel.set(0, 0, 0); this.angel.clear(); this.angel.put(this.angel.on ? this.angel.pos.clone() : V(2, 0, 2), this.angel.yaw); this.bye = new Farewell(g, this.angel); g.hud.talk();
   }
   /** caught: every button pulls a little. Left alone too long, the roots crush and throw him out */
-  snared() { const g = this.g, P = g.player; this.held = { t: 0, k: 0, P }; P.set('choked', 'choked'); P.vel.set(0, 0, 0); P.fig.u.uFace.value = 2; P.combo = 0; g.combo.reset(); g.duel.shut(); g.input.flush(); P.stats.hits++; g.audio.hurt(); g.shake(.35); g.input.rumble(.8, .6, 300); erupt(g, P.pos, .75, X().snare.hold + .1); g.hud.call('Break free! Press the attack buttons', '#ffd0c8', 1); }
+  snared() { const g = this.g, P = g.player; this.held = { t: 0, k: 0, P }; P.set('choked', 'choked'); P.vel.set(0, 0, 0); P.fig.u.uFace.value = 2; P.combo = 0; g.combo.reset(); g.duel.shut(); g.input.flush(); P.stats.hits++; g.audio.hurt(); g.shake(.35); g.input.rumble(.8, .6, 300); erupt(g, P.pos, .75, X().snare.hold + .1); g.hud.call('Solte-se! Aperte os botões de ataque', '#ffd0c8', 1); }
   hang(dt) {
     const H = this.held; if (!H) return; const g = this.g, P = g.player, B = this.B, T = X().snare; if (P !== H.P || P.st !== 'choked') { this.held = null; P.hold = 0; return; } H.t += dt; if (B.st === 'idle') B.t = 0; // he watches: nothing new is started while the hero is held
     for (const a of ['light', 'heavy', 'dodge', 'parry', 'grab']) if (g.input.buffered(a, .12)) { g.input.consume(a); H.k += T.tap; P.shakeT = .08; g.audio.noise(.06, .12, 900, 1600); } H.k = Math.max(0, H.k - T.slip * dt); P.hold = H.k; if (H.k < 1 && H.t < T.hold) return; this.held = null; P.hold = 0; P.fig.u.uFace.value = 0; P.toMove(); g.input.flush(); g.fx.chunks(P.pos.clone().setY(.8), 14, 8, '#2a1c24'); if (H.k < 1) { P.inv = 0; P.takeHit({ dmg: T.crush, heavy: 1, src: B.pos.clone() }); } else { P.inv = 1; g.fx.ring(P.pal.a, P.pos.clone().setY(1), .3, 3, .3, { up: true, face: yawDir(P.yaw), w: .14 }); g.audio.parry(0); }
@@ -124,16 +124,16 @@ export class Wildfire {
   frame(dt) {
     if (this.bye) return this.bye.step(dt);
     const g = this.g, B = this.B, P = g.player, f = g.fx, t = this.et += dt, on = (k, at, fn) => this.once(k, at, fn, t); B.vel.set(0, 0, 0); P.vel.set(0, 0, 0); B.yaw = B.toPlayer(); P.yaw = B.yaw + Math.PI;
-    on('say', .4, () => g.hud.talk('Mamon', 'Too much light up here. Come down to where I grew.')); on('roar', .9, () => { g.audio.roar(); g.shake(.6); f.ring(FIRE.a, B.pos, .5, 8, .6, { w: .2 }); f.crack(B.pos, 7, 10, FIRE.a); });
+    on('say', .4, () => g.hud.talk('Mamon', 'Luz demais aqui em cima. Desça até onde eu cresci.')); on('roar', .9, () => { g.audio.roar(); g.shake(.6); f.ring(FIRE.a, B.pos, .5, 8, .6, { w: .2 }); f.crack(B.pos, 7, 10, FIRE.a); });
     for (let i = 0; i < 14; i++) on('r' + i, 1.5 + i * .09, () => { const a = i * 2.4, r = 1.3 + (i % 4) * .5; erupt(g, P.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), .8 + (i % 3) * .25, 4); g.audio.boom(.3); g.shake(.2); });
     on('grip', 2.6, () => { erupt(g, P.pos, 1.3, 3); P.set('choked', 'choked'); P.fig.u.uFace.value = 2; g.hud.talk(); g.audio.break_(); g.shake(.8); }); if (t > 2.6) P.alt = -1.6 * smooth(2.8, 3.7, t); on('dark', 3.3, () => g.hud.dark(true)); return t > 4.1;
   }
-  next() { return this.bye ? { boss: 'blackring', arena: 'hexspire', task: BOSSES.blackring.task, hp: 1, retry: 'Try again from the tower' } : { boss: 'mamonfury', arena: 'blackwood', task: Wildfire, at: 1, phase: 1, hp: 1, retry: 'Try again from the wood' }; }
+  next() { return this.bye ? { boss: 'blackring', arena: 'hexspire', task: BOSSES.blackring.task, hp: 1, retry: 'Tentar de novo: a torre' } : { boss: 'mamonfury', arena: 'blackwood', task: Wildfire, at: 1, phase: 1, hp: 1, retry: 'Tentar de novo: o bosque' }; }
   /** down in the wood: he is already waiting */
   enter(dt) {
     const g = this.g, B = this.B, P = g.player, t = this.t += dt; g.cine = true; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); g.arenaR = g.arena.R;
     this.once('set', 0, () => { g.hud.dark(false); g.hud.cine(true); g.arena.setPhase(B.stage, true); B.seize('scene', 'land'); B.inv = true; B.pos.set(0, 0, -3.4); B.yaw = 0; g.audio.tone(52, 44, 2.2, .35, 'sawtooth', { a: .5, wet: .7 }); for (let i = 0; i < 6; i++) erupt(g, V(Math.sin(i * 1.05) * 3, 0, -3.4 + Math.cos(i * 1.05) * 3), .7, 1.2); const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); });
-    this.once('name', .5, () => g.hud.phaseCard('Nothing grows here but him', 'The black wood')); this.once('me', 2.0, () => g.hud.talk(HEROES[P.id].name, 'The trees... they move with him.')); this.once('up', 3.6, () => { g.hud.talk(); B.an.play(B.C.clips.roar); g.audio.roar(); g.shake(.5); });
+    this.once('name', .5, () => g.hud.phaseCard('Aqui só ele cresce', 'O bosque negro')); this.once('me', 2.0, () => g.hud.talk(HEROES[P.id].name, 'As árvores... elas se mexem com ele.')); this.once('up', 3.6, () => { g.hud.talk(); B.an.play(B.C.clips.roar); g.audio.roar(); g.shake(.5); });
     this.once('go', 5.4, () => { if (B.phase > 1 && !this.guest) { this.angel.join(V(-3, 0, 1), Math.PI); this.guest = 'azrael'; g.duel.cool.a1 = TUNE.azrael.first; } this.staged = false; this.t = 0; g.cine = false; g.hud.cine(false); B.inv = false; B.set('idle'); B.an.stop(.3); B.wait = .8; B.queue = [...B.C.opener[B.phase]]; g.audio.music(B.stage + 1); g.hud.phaseCard(...B.C.phases[B.phase]); g.input.flush(); });
   }
   cam() {

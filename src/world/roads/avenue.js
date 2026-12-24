@@ -5,9 +5,9 @@ export class Avenue extends walk(Starfall) {
   get seed() { return 55; }
   trail() { return { mid: z => 1.5 * Math.sin((z + 6) * .06), half: z => 3.4, nooks: [[36, -1, 3.8, 8], [5, 1, 4.6, 9], [-24, -1, 3.8, 8]], solids: [[T0(20) + 1.6, 20, 1.0], [T0(-10) - 1.2, -10, .75]] }; }
   things(T) { this.accent = '#ff9a6a'; return [
-    { at: [T.edge(36, -1) + 1.9, 36], h: 2.0, name: 'A guard with a hole in his shield', text: 'The blow came out of the air next to him. There is nobody in front, and there never was. A gold ring is burned round the hole.', hint: 'The fist comes out beside you, not where he stands. Parry the gold ring, and the last one takes you to him.' },
-    { at: [T.edge(5, 1) - 2.2, 5], h: 1.8, name: 'Words on the wall', text: 'Three signs, written with a finger. The third one stops halfway: somebody hit the wall while it was still wet.', hint: 'Strike him hard while he writes and the word is lost. When the clap comes, dodge into the light.' },
-    { at: [T.edge(-24, -1) + 1.9, -24], h: 1.8, name: 'A plan of the city', text: 'Six towers in a ring, and a straight line drawn from each. On every line, a burned street. Only the towers with a light have a line.', hint: 'Each tower lights before it fires. Step off the line, then parry the fist that follows.' }]; }
+    { at: [T.edge(36, -1) + 1.9, 36], h: 2.0, name: 'Um guarda com um furo no escudo', text: 'O golpe saiu do ar ao lado dele. Não há ninguém na frente, e nunca houve. Um anel dourado está queimado em volta do furo.', hint: 'O punho sai ao seu lado, não onde ele está. Apare o anel dourado, e o último leva você até ele.' },
+    { at: [T.edge(5, 1) - 2.2, 5], h: 1.8, name: 'Palavras na parede', text: 'Três sinais, escritos com o dedo. O terceiro para no meio: alguém bateu na parede quando ainda estava fresco.', hint: 'Bata com força enquanto ele escreve e a palavra se perde. Quando vier a palma, esquive para dentro da luz.' },
+    { at: [T.edge(-24, -1) + 1.9, -24], h: 1.8, name: 'Um mapa da cidade', text: 'Seis torres em círculo, e uma linha reta saindo de cada uma. Em cada linha, uma rua queimada. Só as torres acesas têm linha.', hint: 'Cada torre acende antes de disparar. Saia da linha e depois apare o punho que vem.' }]; }
   lay(add, R, T) {
     this.ground(add, '#533a40'); const g = [], P = [];
     // colonnades, half of them down, with temples behind

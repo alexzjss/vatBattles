@@ -26,10 +26,10 @@ const crack = (B, g) => { const T = X().crack, a = B.yaw, delay = .42 / B.rate, 
 // ---- what the words teach him ----
 const bolt = (n = 1) => (B, g) => { const P = g.player, T = X().bolt; for (let i = 0; i < n; i++) spot(g, P.pos.clone().addScaledVector(P.vel, i ? 0 : .35).add(i ? V(rand(-3.4, 3.4), 0, rand(-3.4, 3.4)) : V()), { r: T.r, delay: T.delay, dmg: T.dmg, kind: 'bolt' }); };
 /** the river climbs the bank behind him and crosses it: a wall of water as wide as the landing. Dodge into it */
-const tide = (B, g, back = 0) => { const T = X().tide, a = B.toPlayer() + back, d = yawDir(a), m = tideMesh(g.scene), at0 = -g.arenaR - 3, f = g.fx; let t = 0, x = at0, spray = 0; g.arena.swell = 1; g.audio.noise(T.delay + 2, .5, 160, 700, { Q: .7, a: T.delay, wet: .4 }); g.audio.tell(1); g.hud.call('The river rises', SEALS[1].a, 1);
+const tide = (B, g, back = 0) => { const T = X().tide, a = B.toPlayer() + back, d = yawDir(a), m = tideMesh(g.scene), at0 = -g.arenaR - 3, f = g.fx; let t = 0, x = at0, spray = 0; g.arena.swell = 1; g.audio.noise(T.delay + 2, .5, 160, 700, { Q: .7, a: T.delay, wet: .4 }); g.audio.tell(1); g.hud.call('O rio sobe', SEALS[1].a, 1);
   const H = g.addHaz({ t: 0, delay: 99, inside: P => Math.abs(P.pos.x * d.x + P.pos.z * d.z - x) < .55, step: dt => { t += dt; if (t > T.delay) x += T.v * dt; const P = g.player, pr = P.pos.x * d.x + P.pos.z * d.z; H.t = t; H.delay = t + Math.max(-.02, (pr - x - .5) / T.v); m.set(d, a, x, Math.min(1, t / T.delay) * clamp((-at0 - x) / 3)); if (t > T.delay && (spray += dt) > .03) { spray = 0; const s = rand(-g.arenaR, g.arenaR); f.nrm.emit({ p: V(d.x * x + d.z * s, 1.7, d.z * x - d.x * s), v: d.clone().multiplyScalar(T.v * .8).setY(rand(2, 5)), life: .6, s: rand(.12, .34), s1: .04, g: 14, c: Math.random() < .5 ? '#ffb7a6' : '#b01a24', t: 1, floor: true }); g.shake(.03); } if (x > 0) g.arena.swell = 0; if (!H.done && t > T.delay && H.inside(P)) { const q = P.receive({ kind: 'r', dmg: T.dmg, heavy: 1, src: P.pos.clone().addScaledVector(d, -2) }); if (q !== 'none') H.done = 1; if (q === 'hit') f.splash(P.chest(), 20, 7); } return x < -at0; }, end: () => { m.end(); g.arena.swell = 0; } }); };
 /** he breathes in and everything slides towards him */
-const gale = (len = 1.9) => (B, g) => { const A = B.atk, f = g.fx, S = SEALS[2]; let t = 0, e = 0; g.audio.noise(len, .5, 300, 1500, { Q: 1, a: len * .5, wet: .4 }); g.hud.call('Do not let him pull you in', S.a, 1); g.addHaz({ step: dt => { if (B.atk !== A || g.over) return false; t += dt; const P = g.player, to = V(B.pos.x - P.pos.x, 0, B.pos.z - P.pos.z), D = to.length(), k = smooth(0, .4, t) * smooth(len, len - .2, t); to.divideScalar(D || 1); if (D > 3.2 && !['dodge', 'exec', 'ult'].includes(P.st)) P.pos.addScaledVector(to, X().gale.pull * k * dt); if ((e += dt) > .02) { e = 0; const a = rand(TAU), r = rand(4, 11), p = B.pos.clone().add(V(Math.sin(a) * r, rand(.2, 3), Math.cos(a) * r)); f.add.emit({ p, v: B.pos.clone().setY(2.6).sub(p).multiplyScalar(1.9).add(V(Math.cos(a) * 5, 0, -Math.sin(a) * 5)), life: .42, s: .06, c: S.a, pow: 1.3 }); } g.shake(.02); return t < len; } }); };
+const gale = (len = 1.9) => (B, g) => { const A = B.atk, f = g.fx, S = SEALS[2]; let t = 0, e = 0; g.audio.noise(len, .5, 300, 1500, { Q: 1, a: len * .5, wet: .4 }); g.hud.call('Não deixe que ele puxe você', S.a, 1); g.addHaz({ step: dt => { if (B.atk !== A || g.over) return false; t += dt; const P = g.player, to = V(B.pos.x - P.pos.x, 0, B.pos.z - P.pos.z), D = to.length(), k = smooth(0, .4, t) * smooth(len, len - .2, t); to.divideScalar(D || 1); if (D > 3.2 && !['dodge', 'exec', 'ult'].includes(P.st)) P.pos.addScaledVector(to, X().gale.pull * k * dt); if ((e += dt) > .02) { e = 0; const a = rand(TAU), r = rand(4, 11), p = B.pos.clone().add(V(Math.sin(a) * r, rand(.2, 3), Math.cos(a) * r)); f.add.emit({ p, v: B.pos.clone().setY(2.6).sub(p).multiplyScalar(1.9).add(V(Math.cos(a) * 5, 0, -Math.sin(a) * 5)), life: .42, s: .06, c: S.a, pow: 1.3 }); } g.shake(.02); return t < len; } }); };
 const h = (t, dmg, o = {}) => ({ t, kind: 'p', dmg, hand: 'R', s: { type: 'arc', r: 6.1, a: 74 }, ...o }), LASH = { lash: 1, s: { type: 'arc', r: 10.4, a: 62 } };
 export const GUARDIAN_ATTACKS = {
   swipe: { hits: [h(1.0, 15, { claw: 1 }), h(1.80, 21, { claw: -1, hand: 'L', fin: 1, heavy: 1 })], moves: [[.55, 1.0, 3.3, 5], [1.35, 1.80, 3.3, 6]], range: [0, 7.5], w: [3, 2.6, 2.2, 2] },
@@ -43,7 +43,7 @@ export const GUARDIAN_ATTACKS = {
   gale: { hits: [], cues: [[.40, gale()], [1.62, (B, g) => pound(B, g, { delay: 1.02, r: 4.4, dmg: 24, reach: 1.6, ring: 10 })]], range: [3, 40], w: [0, 0, 0, 2.6] },
   twice: { hits: [], cues: [[.20, (B, g) => pound(B, g, { delay: 1.02 })], [1.30, (B, g) => pound(B, g, { delay: .78, ring: 10.5 })]], moves: [[.40, 1.0, 3.6, 4], [1.45, 1.92, 3.6, 5]], range: [0, 9], w: [0, 1.4, 1.8, 1.8] },
   /** everything he was taught, at once */
-  wrath: { hits: [], cues: [[.95, (B, g) => { g.audio.roar(); g.shake(.6); g.hud.call('Everything he was taught', B.pal.a, 1); }], [1.10, bolt(2)], [1.55, bolt(2)], [1.50, (B, g) => tide(B, g)], [2.6, bolt(2)], [3.05, bolt(2)], [3.5, bolt(3)], [3.0, (B, g) => tide(B, g, Math.PI / 2)], [4.28, (B, g) => pound(B, g, { delay: 1.02, r: 4.2, dmg: 24, reach: 2.4, ring: 10.5 })]], range: [0, 40], w: [0, 0, 0, 0] },
+  wrath: { hits: [], cues: [[.95, (B, g) => { g.audio.roar(); g.shake(.6); g.hud.call('Tudo o que lhe ensinaram', B.pal.a, 1); }], [1.10, bolt(2)], [1.55, bolt(2)], [1.50, (B, g) => tide(B, g)], [2.6, bolt(2)], [3.05, bolt(2)], [3.5, bolt(3)], [3.0, (B, g) => tide(B, g, Math.PI / 2)], [4.28, (B, g) => pound(B, g, { delay: 1.02, r: 4.2, dmg: 24, reach: 2.4, ring: 10.5 })]], range: [0, 40], w: [0, 0, 0, 0] },
 };
 
 /** laid over a Boss: the giant's own turn of speed, leash, chains, blows and falls. up: the Boss it covers */
@@ -62,7 +62,7 @@ export const GUARDIAN = {
   /** he may not fall below the mark of the chain that still holds: reaching it brings him to his knees instead */
   damage(d, post, o) { const open = this.st === 'broken'; up(this).damage.call(this, d, post, o); if (this.hp < this.floorHp) this.hp = this.floorHp; if (open && this.st === 'broken' && this.floor) this.t = Math.min(this.t, 1); },
   toPhase() { this.hp = this.floorHp; if (this.floor || ['broken', 'scene', 'roused'].includes(this.st)) return; this.breakGuard(); }, yield() { this.toPhase(); },
-  breakGuard() { up(this).breakGuard.call(this); this.vel.set(0, 0, 0); const g = this.g; g.clearHazards(); g.hud.call('He is down. Pull a chain', '#ffd27a'); this.crashT = .42; },
+  breakGuard() { up(this).breakGuard.call(this); this.vel.set(0, 0, 0); const g = this.g; g.clearHazards(); g.hud.call('Ele caiu. Puxe uma corrente', '#ffd27a'); this.crashT = .42; },
   /** scenes of the heroes end by letting him go: a giant is not thrown, he sinks to his knees if he has nothing left */
   stand(e) { this.recover(e); if (this.hp <= this.floorHp + .5 || this.posture >= 100) this.breakGuard(); },
   quake(p, r) { const g = this.g, f = g.fx; f.crack(p, r * 1.5, 6, this.pal.a); f.ring(this.C.warm, p, .5, r * 1.7, .4, { w: .3 }); f.chunks(p, 26, 11, ROCK); f.puff(p, '#8d6a66', 14, 1.9, 6, .6, 1); f.dustRing(p, r * 1.3); f.sparks(p.clone().setY(.2), this.pal.a, 24, 13, { dir: V(0, .8, 0), life: .7 }); lights.flash(p.clone().setY(1), this.pal.a, 15, .5, 1.8); g.audio.boom(1.3); g.shake(.6); g.input.rumble(.9, .5, 260); },
@@ -101,7 +101,7 @@ export const GUARDIAN = {
 
 const once = (o, k, at, t, fn) => { if (t >= at && !o[k]) { o[k] = 1; fn(); } };
 export class Binding {
-  constructor(g) { this.g = g; this.n = 0; this.k = 0; this.label = 'Chain'; this.state = 'pull'; this.p = null; this.out = null; this.et = 0; this.done = {}; }
+  constructor(g) { this.g = g; this.n = 0; this.k = 0; this.label = 'Corrente'; this.state = 'pull'; this.p = null; this.out = null; this.et = 0; this.done = {}; }
   /** words already pulled, for the row under his health */
   get seals() { return this.n + (this.p?.won && !this.p.done.back ? 1 : 0); }
   /** the bar is only there while a chain is being pulled */
@@ -109,7 +109,7 @@ export class Binding {
   /** his bars leave the screen for the last scene */
   get hush() { return this.g.over === 'exit'; }
   get staged() { return !!this.p || this.g.over === 'exit'; }
-  get prompt() { const g = this.g, B = g.boss; if (g.over) return ''; if (this.p) return this.p.won || this.p.t < .3 ? '' : 'light|Mash to pull'; return B.execReady && B.dist() < X().pull.reach ? 'heavy|Pull the chain' : ''; }
+  get prompt() { const g = this.g, B = g.boss; if (g.over) return ''; if (this.p) return this.p.won || this.p.t < .3 ? '' : 'light|Aperte sem parar para puxar'; return B.execReady && B.dist() < X().pull.reach ? 'heavy|Puxar a corrente' : ''; }
   /** taken up again further on: the chains before this one are already pulled */
   resume(n) { const g = this.g; this.n = n; for (let i = 0; i < n; i++) { const c = g.boss.chains[i]; c.want = c.pullTo = 1; g.arena.light(i, 1); } }
   hit() { } won() { } get reach() { return X().pull.reach; }
@@ -128,11 +128,11 @@ export class Binding {
   }
   hands(q) { const P = this.g.player, B = this.g.boss; B.pin.p.copy(P.rig.world('haL')).lerp(P.rig.world('haR'), .4); }
   free() { const g = this.g, P = g.player, B = g.boss; this.p = null; this.k = 0; B.pin = null; P.inv = .8; P.toMove(); g.cine = false; g.hud.cine(false); g.input.flush(); }
-  slipped(q) { const g = this.g, B = g.boss, P = g.player; B.chains[q.i].want = 0; g.arena.light(q.i, 0); rattle(g, 1.4); g.hud.call('The chain slips', '#ff9b8a'); this.free(); P.vel.copy(q.d).multiplyScalar(7); B.posture = 40; B.recover(.6); }
+  slipped(q) { const g = this.g, B = g.boss, P = g.player; B.chains[q.i].want = 0; g.arena.light(q.i, 0); rattle(g, 1.4); g.hud.call('A corrente escapa', '#ff9b8a'); this.free(); P.vel.copy(q.d).multiplyScalar(7); B.posture = 40; B.recover(.6); }
   /** the word wakes */
   pulled(q) {
     const g = this.g, B = g.boss, P = g.player, S = q.S, f = g.fx, last = q.i === 3; q.won = 1; q.t = 0; this.k = 1; const c = B.chains[q.i]; c.want = 1; c.pullTo = 1; g.arena.light(q.i, 1); P.an.play(this.clips.won); const a = B.cuff(q.i); f.burst(a, S, 1.8); f.ring(S.a, a, .3, 5, .4, { up: true, face: q.d, w: .16 }); f.sparks(a, S.a, 40, 14, { life: .7 }); lights.flash(a, S.a, 22, .6, 2.2); rattle(g, 2.4); g.audio.break_(); g.audio.parry(1); g.hitstop(.14); g.slow(.35, .4); g.impact(1, S.hot, a); g.shake(.8); g.input.rumble(1, .8, 380); B.pin = null; B.seize('scene', q.i < 2 ? 'tornR' : 'tornL'); B.fig.u.uFace.value = 2; g.audio.roar(); P.stats.ripostes++;
-    B.hp = B.floorHp; B.hpGhost = Math.max(B.hpGhost, B.hp); g.hud.call(last ? 'The last chain' : `${S.name}. ${['Three', 'Two', 'One'][q.i]} left`, S.a);
+    B.hp = B.floorHp; B.hpGhost = Math.max(B.hpGhost, B.hp); g.hud.call(last ? 'A última corrente' : `${S.name}. ${['Restam três', 'Restam duas', 'Resta uma'][q.i]}`, S.a);
   }
   after(dt, q) {
     const g = this.g, B = g.boss, P = g.player, t = q.t, S = q.S, f = g.fx, post = g.arena.posts[q.i]; once(q.done, 'seal', .75, t, () => { const p = post.seal; lights.flash(p, S.a, 26, 1, 2.4); f.ring(S.a, p, .3, 5, .7, { up: true, face: V(-p.x, 0, -p.z).normalize(), w: .1 }); g.audio.bell(); if (q.i === 0) { for (let k = 0; k < 6; k++) f.bolt(p.clone().add(V(rand(-3, 3), 14, rand(-3, 3))), p.clone().add(V(rand(-1, 1), rand(-1, 2), rand(-1, 1))), k % 2 ? S.a : '#ffffff', .16, .5, 1.3); g.audio.thunder(1); } else if (q.i === 1) { g.arena.swell = 1; for (let k = 0; k < 40; k++) f.nrm.emit({ p: V(p.x * 1.1 + rand(-3, 3), -1, p.z * 1.1 + rand(-3, 3)), v: V(rand(-1, 1), rand(7, 13), rand(-1, 1)), life: 1.1, s: rand(.2, .6), s1: .05, g: 13, c: k % 3 ? S.a : '#e6fffb', t: 1 }); g.audio.splash(1.3); } else if (q.i === 2) { f.tornado(S, p.clone().setY(0), 3.4, 9, 1.3); g.audio.noise(1.4, .5, 400, 2600, { Q: 1, wet: .5 }); } else { f.burst(p, S, 3); g.audio.boom(1.4); } g.shake(.5); });
@@ -150,12 +150,12 @@ export class Binding {
   // ---- the end of this part ----
   finale() { const g = this.g, B = g.boss, P = g.player; g.over = 'exit'; g.endT = 0; this.et = 0; this.done = {}; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.hud.cine(true); B.execReady = false; B.inv = true; B.seize('scene', 'hoist'); this.face = V(-B.pos.x * .3, 0, 1).normalize(); B.yaw = Math.atan2(this.face.x, this.face.z); P.toMove(); P.inv = 99; P.pos.copy(B.pos).addScaledVector(this.face, 5.2).addScaledVector(V(-this.face.z, 0, this.face.x), -2.6); lim(g, P.pos, 1); P.yaw = Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z); g.arena.setPhase(2); }
   frame(dt) {
-    const g = this.g, B = g.boss, f = g.fx, t = this.et += dt, on = (k, at, fn) => once(this.done, k, at, t, fn); B.taut = damp(B.taut, t < 3.2 ? 1 : 0, 6, dt); on('up', .05, () => { B.chains.forEach((c, i) => { c.want = 1; g.arena.light(i, 1); }); rattle(g, 3); g.audio.roar(); g.shake(.6); g.arena.quake = .45; g.hud.phaseCard('Thunder, water, wind and black', 'The four chains'); });
+    const g = this.g, B = g.boss, f = g.fx, t = this.et += dt, on = (k, at, fn) => once(this.done, k, at, t, fn); B.taut = damp(B.taut, t < 3.2 ? 1 : 0, 6, dt); on('up', .05, () => { B.chains.forEach((c, i) => { c.want = 1; g.arena.light(i, 1); }); rattle(g, 3); g.audio.roar(); g.shake(.6); g.arena.quake = .45; g.hud.phaseCard('Trovão, água, vento e negro', 'As quatro correntes'); });
     if (t < 2.9) { g.shake(dt * (1 + t)); if (Math.random() < dt * 50) { const i = Math.floor(rand(4)), c = B.chains[i], p = c.p[Math.floor(rand(c.n))]; f.sparks(p.clone(), SEALS[i].a, 3, 7); } }
     const tear = (s, x) => B.tear(s, V(B.g.arena.posts[s === 'R' ? 0 : 2].at.x - B.pos.x, 0, g.arena.posts[s === 'R' ? 0 : 2].at.z - B.pos.z).normalize()); on('right', 1.75, () => { tear('R'); B.an.impulse(-160, -120, 30); }); on('left', 2.75, () => { tear('L'); B.an.impulse(-160, 120, -30); });
     on('fall', 3.5, () => { B.set('scene', 'fall'); B.fig.u.uFace.value = 2; }); on('knees', 4.05, () => B.quake(B.pos.clone(), 2.4)); on('face', 5.55, () => { B.quake(B.pos.clone().addScaledVector(this.face, 2.2), 3.4); g.slow(.4, .5); g.audio.bell(); }); on('cool', 5.2, () => B.chains.forEach(c => { c.want = .25; }));
     if (t > 6.6) { B.melt = clamp((t - 6.6) / 2.4); if (Math.random() < dt * 60 && B.melt < .9) { const p = B.pos.clone().addScaledVector(this.face, rand(-1, 3.2)).add(V(rand(-1, 1), rand(.2, 1.2), rand(-1, 1))); f.add.emit({ p, v: V(rand(-.6, .6), rand(1, 3.5), rand(-.6, .6)), life: rand(.8, 1.8), s: .1, c: Math.random() < .5 ? '#ff5a2a' : '#ffb27a', pow: 2, g: -1, d: .5 }); } if (B.melt >= 1) { B.gone = true; } }
     on('win', 7.4, () => g.player.set('win', 'win')); on('dark', 9.0, () => g.hud.dark(true)); if (t > 9.8) { B.melt = 0; return true; } return false;
   }
-  next() { return { boss: 'crono', arena: 'starfall', retry: 'Try again from the city' }; }
+  next() { return { boss: 'crono', arena: 'starfall', retry: 'Tentar de novo a partir da cidade' }; }
 }

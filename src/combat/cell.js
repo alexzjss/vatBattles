@@ -79,7 +79,7 @@ function tears(B, dt) {
 export class Cell {
   constructor(g) { this.g = g; this.dazed = 0; this.label = null; this.stuns = 0; this.cuts = 0; }
   get idle() { return true; }
-  get prompt() { return this.dazed > 0 && !this.g.over ? 'light|Mash to shake it off' : ''; }
+  get prompt() { return this.dazed > 0 && !this.g.over ? 'light|Aperte sem parar para se recompor' : ''; }
   /** it cries: a ring of sound over the whole floor. Dodge through it, or lose your feet */
   wail() {
     const g = this.g, B = g.boss, f = g.fx, at = B.pos.clone(), C = X().cry; const w = f.wall(B.pal, at); let r = 1, hit = false;
@@ -88,7 +88,7 @@ export class Cell {
   }
   stun() {
     const g = this.g, P = g.player, C = X().cry; if (P.st === 'dead' || g.over) return;
-    P.damage(C.dmg * g.diff.dmg, true); this.dazed = C.stun; this.stuns++; g.combo.reset(); g.duel.shut(); P.set('hurt', 'hurt'); P.vel.set(0, 0, 0); P.combo = 0; P.fig.u.uFace.value = 2; g.hud.call('Stunned', TEAR); g.post.fx.chroma = .7; g.audio.tone(1900, 1850, 1.2, .07, 'sine', { wet: .5 }); g.input.flush();
+    P.damage(C.dmg * g.diff.dmg, true); this.dazed = C.stun; this.stuns++; g.combo.reset(); g.duel.shut(); P.set('hurt', 'hurt'); P.vel.set(0, 0, 0); P.combo = 0; P.fig.u.uFace.value = 2; g.hud.call('Atordoado', TEAR); g.post.fx.chroma = .7; g.audio.tone(1900, 1850, 1.2, .07, 'sine', { wet: .5 }); g.input.flush();
     g.boss.want = 'lunge'; /* it comes for him while he reels: the rush winds up long enough to be met */
   }
   step(dt) {
@@ -104,13 +104,13 @@ export class Cell {
   }
   /** a heavy blow while it draws breath closes its mouth */
   hit(d, heavy) {
-    const g = this.g, B = g.boss; if (!heavy || B.st !== 'attack' || B.aid !== 'cry' || B.at >= 1.35) return; this.cuts++; B.atk = null; B.set('recoil', 'recoil'); B.vel.copy(yawDir(B.yaw)).multiplyScalar(-4); B.posture = Math.min(99, B.posture + X().cry.cut); g.hud.call('Cry cut short', GOLD); g.audio.glass(.8); g.shake(.3);
+    const g = this.g, B = g.boss; if (!heavy || B.st !== 'attack' || B.aid !== 'cry' || B.at >= 1.35) return; this.cuts++; B.atk = null; B.set('recoil', 'recoil'); B.vel.copy(yawDir(B.yaw)).multiplyScalar(-4); B.posture = Math.min(99, B.posture + X().cry.cut); g.hud.call('Grito cortado', GOLD); g.audio.glass(.8); g.shake(.3);
   }
   /** it is spent, and curls up. It is not over */
   won() { const g = this.g; if (g.over) return; this.dazed = 0; g.over = 'exit'; g.endT = 0; g.cine = true; g.execCam = 0; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.duel.p?.end(); g.duel.p = null; g.clearHazards(); g.hud.cine(true); g.audio.music(-1); this.scene = new Arrival(g); }
   get staged() { return !!this.scene; } get hush() { return !!this.scene; } cam() { return this.scene?.cam(); }
   frame(dt) { return this.scene.frame(dt); }
-  next() { return { boss: this.scene.boss, arena: 'oubliette', task: Turned, retry: `Try again from the sick one` }; }
+  next() { return { boss: this.scene.boss, arena: 'oubliette', task: Turned, retry: `Tentar de novo: o doente` }; }
   render(dt) { this.scene?.render(dt); }
   dispose() { const P = this.g.player; this.dazed = 0; this.scene?.dispose(); if (P) P.fig.u.uFace.value = 0; }
 }
@@ -122,7 +122,7 @@ export function cellFrame(pos, look, dt, t) {
     this.pos.set(0, 0, -2.2); this.yaw = 0; P.pos.set(0, 0, 4.4); P.yaw = Math.PI;
     if (t < 3.25) {
       const u = smooth(1.2, 3.2, t), open = smooth(1.65, 2.35, t), eye = smooth(2.25, 2.65, t), blink = t > 2.9 && t < 3.04 ? 1 : 0; A.far = 90; A.peek(open, eye, blink);
-      if (t > 1.5 && !this.said) { this.said = 1; g.audio.noise(.9, .3, 180, 700, { Q: 7, a: .15 }); g.hud.talk('', 'Something is crying under the trapdoor.'); for (let i = 0; i < 3; i++) g.audio.tone(380 - i * 40, 260 - i * 30, .3, .09, 'triangle', { at: .5 + i * .34, a: .06, wet: .9 }); }
+      if (t > 1.5 && !this.said) { this.said = 1; g.audio.noise(.9, .3, 180, 700, { Q: 7, a: .15 }); g.hud.talk('', 'Alguma coisa chora embaixo do alçapão.'); for (let i = 0; i < 3; i++) g.audio.tone(380 - i * 40, 260 - i * 30, .3, .09, 'triangle', { at: .5 + i * .34, a: .06, wet: .9 }); }
       if (eye > .5 && this.said === 1) { this.said = 2; g.audio.heartbeat(); }
       pos.set(LOFT.x + .25 - u * .2, lerp(3.9, 2.3, u), lerp(3.6, 2.0, u)); look.set(LOFT.x, lerp(.3, -.6, u), lerp(-.3, .1, u)); return { fov: 46, kp: t < 1.3 ? 90 : 8 };
     }

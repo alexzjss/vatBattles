@@ -3,9 +3,9 @@
   "moves": "katana",
   "weapon": "Katana",
   "element": "Lightning",
-  "line": "Fastest hands and feet. Lighter blows, many of them, and never where the foe aims.",
-  "passive": "Perfect parries call down a bolt",
-  "skill": "Thunder Step",
+  "line": "Mãos e pés mais rápidos. Golpes mais leves, muitos deles, e nunca onde o inimigo mira.",
+  "passive": "Aparadas perfeitas chamam um raio",
+  "skill": "Raijin",
   "form": "dourada",
   "attr": { "strength": 4, "vigor": 4, "agility": 5, "range": 3, "control": 3 },
   "palette": {

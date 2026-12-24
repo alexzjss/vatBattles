@@ -9,9 +9,9 @@ export class Isles extends walk(Spire) {
   get seed() { return 91; }
   trail() { return { mid: z => 3.0 * Math.sin((z - 50) * .068), half: wide, rise: z => 1.6 * smooth(40, 34, z) + 1.4 * smooth(-4, -10, z), solids: [[3.0 * Math.sin(-23 * .068) + .2, 27.6, .95], [3.0 * Math.sin(-67 * .068) - 2.6, -19.5, .7]] }; }
   things(T) { this.accent = '#5dffb0'; const m = T.mid; return [
-    { at: [m(28) - 2.7, 28.4], h: 1.9, name: 'A clock of sand and bone', text: 'The sand only falls while nobody touches it. I put a finger on the glass, and it stops.', hint: 'Hitting him holds the ritual back. Leave him alone and it runs.' },
-    { at: [m(3) + 2.7, 3.4], h: 1.8, name: 'A serpent of green glass', text: 'It broke against a shield. The burns run back the way it came.', hint: 'The green serpents can be parried: they fly back at him.' },
-    { at: [m(-17) + 3.2, -16.6], h: 1.7, name: 'The last page', text: 'A circle, a verse, and a crack straight through the stone where he sat. "Something heavy fell. I lost the word."', hint: 'When he chants in the circle, a heavy blow breaks the chant.' }]; }
+    { at: [m(28) - 2.7, 28.4], h: 1.9, name: 'Um relógio de areia e osso', text: 'A areia só cai enquanto ninguém toca. Encosto um dedo no vidro, e ela para.', hint: 'Bater nele segura o ritual. Deixe-o em paz e o ritual avança.' },
+    { at: [m(3) + 2.7, 3.4], h: 1.8, name: 'Uma serpente de vidro verde', text: 'Quebrou contra um escudo. As queimaduras voltam pelo caminho de onde veio.', hint: 'As serpentes verdes podem ser aparadas: elas voltam para ele.' },
+    { at: [m(-17) + 3.2, -16.6], h: 1.7, name: 'A última página', text: 'Um círculo, um verso, e uma rachadura atravessando a pedra onde ele se sentava. "Caiu algo pesado. Perdi a palavra."', hint: 'Quando ele entoa no círculo, um golpe pesado quebra o cântico.' }]; }
   lay(add, R, T) {
     const Y = T.rise, g = [], bridge = z => wide(z) < 1.3; g.push(...deck(T, { c: z => bridge(z) ? '#7a8297' : '#8a92a8', over: .35, h: .7, skip: z => bridge(z) && [32.75, 14.25, -6.25, -29.25].some(q => Math.abs(q - z) < .3) }));
     // the undersides: hanging rock, and a light in some of them

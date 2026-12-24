@@ -4,6 +4,7 @@ import { celFace, outlineChar } from '../render/cel.js';
 const EXPR = { // named weight sets
   0: { BRW_Angry: 1, EYE_Angry: 1, EYE_Close: .10 }, 1: { BRW_Angry: 1, EYE_Angry: .9, MTH_Angry: .75, MTH_A: .35 }, 2: { BRW_Sorrow: .3, BRW_Angry: .5, EYE_Close: .62, MTH_E: .55, MTH_Down: .5 }, 3: { BRW_Angry: .6, MTH_Joy: .4 },
   4: { BRW_Sorrow: .45, EYE_Close: .38 }, 5: { BRW_Sorrow: .5, EYE_Joy: .55, MTH_Fun: .9 }, 6: { EYE_Close: 1 }, // worn out; a tired smile; eyes shut and at peace
+  7: { BRW_Sorrow: 1, EYE_Surprised: 1, EYE_Sorrow: .35, MTH_A: .55, MTH_Down: .6 }, // frightened
 };
 export class Face {
   /** part: { geo, map, morphs, x: { hull: indices that belong to the skin and get an outline } } */

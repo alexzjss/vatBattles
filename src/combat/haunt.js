@@ -52,7 +52,7 @@ export class Haunt {
     if (L.st === 'back') { w.vel.multiplyScalar(Math.exp(-3 * dt)); if (L.t > .5) { w.smoke(12); w.drop(); this.lunge = null; this.after(1); } }
   }
   /** parried or struck: it is thrown back into the dark */
-  repel(hard) { const L = this.lunge, w = this.prowler, g = this.g; if (!L || L.st === 'back') return; L.st = 'back'; L.t = 0; w.vel.copy(L.dir || V(0, 0, 1)).multiplyScalar(-9); w.look = .4; rattle(g.audio, 1.2, 12); g.audio.noise(.7, .4, 700, 200, { Q: 2, a: .03, wet: .8 }); if (hard) g.hud.call('It backs away', COLD, 1); }
+  repel(hard) { const L = this.lunge, w = this.prowler, g = this.g; if (!L || L.st === 'back') return; L.st = 'back'; L.t = 0; w.vel.copy(L.dir || V(0, 0, 1)).multiplyScalar(-9); w.look = .4; rattle(g.audio, 1.2, 12); g.audio.noise(.7, .4, 700, 200, { Q: 2, a: .03, wet: .8 }); if (hard) g.hud.call('Ela recua', COLD, 1); }
   after(won) { this.fear = won ? 0 : .3; this.rushIn = won ? rand(11, 14) : rand(7.5, 10); }
   sweep(P, dmg, post, heavy, range) { const w = this.prowler, L = this.lunge; if (L && L.st === 'run' && !L.hit && w.pos.distanceTo(P.pos) < range + .5) { L.hit = 1; this.g.fx.star(w.rig.world('chest'), P.pal.a, 1.8, .12); this.g.audio.hit(1, P.el); this.g.hitstop(.06); this.repel(1); } }
   /** the camera on open ground: behind him, turned by the stick, and slowly by where he runs */

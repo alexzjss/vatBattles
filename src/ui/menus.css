@@ -32,6 +32,13 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 @media(max-height:900px){#mm button{font-size:clamp(24px,min(3.2vw,4.8vh),50px)}#mm button.minor{font-size:clamp(20px,min(2.4vw,3.6vh),30px)}}
 
 /* ---- campaign, fighters, stage, equipment, controls ---- */
+/* story: the acts and the two ways out into the world, under the title */
+#story{gap:1.4vh}#story .nav,#story #an{position:relative;z-index:1}#story .nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;pointer-events:auto}#acts{display:flex;flex-wrap:wrap;gap:5px}#story .go2{display:flex;gap:8px}
+#story .nav button{min-height:36px;padding:0 13px;border-radius:99px;font-size:17px;white-space:nowrap;justify-content:center}#acts .won{box-shadow:inset 0 -3px 0 var(--ember)}#story #acts .s{background:var(--ember);color:var(--ink)}#story .go2 button{box-shadow:inset 0 0 0 2px var(--rim)}#story .nav button.f{background:var(--bone);color:var(--ink);box-shadow:var(--glow)}
+#an{margin:0;font:600 clamp(20px,3.6vh,32px)/1 'Grenze Gotisch',serif;color:var(--gold)}
+#chapters .soon,#show.soon em{opacity:.6}#chapters u{white-space:nowrap}
+#atlas:has(>.soon){background:rgba(18,12,20,.85)}#atlas .soon{margin:auto;padding:14px 24px;background:var(--ink);font-size:22px;font-weight:600}
+@media(max-height:560px){#story{padding-top:2.5vh}#story h1{font-size:34px}#story .nav{gap:5px}#story .nav button{min-height:30px;padding:0 8px;font-size:15px}#an{font-size:19px}#story #show u{display:none}#chapters i{width:44px;height:44px;margin:4px 0}#chapters button{min-height:96px;gap:6px}#chapters button:before{top:25px}#story #show b{bottom:calc(11vh + 148px);font-size:28px}}
 #story h1 .prog{display:inline-flex;align-items:center;gap:10px;margin-left:24px;vertical-align:middle;font:600 19px/1 'Barlow Condensed',sans-serif}.prog i{width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffa35c calc(var(--v)*100%),rgba(243,233,218,.25) 0)}
 #chapters i{rotate:0deg;border-radius:50%;width:60px;height:60px;margin:6px 0}#chapters img{rotate:0deg;scale:1.1}#chapters u{rotate:0deg}
 #cards .card{border-radius:14px}#cards .card.f{box-shadow:var(--glow)}#cards .in{box-shadow:0 0 0 3px var(--gold)}

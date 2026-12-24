@@ -13,15 +13,20 @@ export const TUNE = {
   },
   // iEnd: untouchable until here, the rest of the step can be hit. slip: only a blow met this early slows time
   // again: dodging over and over. rest: seconds without a dodge until he is fresh again, guard: what each one in a row leaves of the protection, cost: extra stamina for each, max: how many count, least: it never protects for less than this
-  dodge: { time: .46, dist: 2.95, iStart: .0, iEnd: .14, cancel: .36, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
-  // accel, brake: how quickly he gets to speed and how quickly he stops. turn: radians per second.
-  player: { hp: 100, run: 7.6, accel: 9, brake: 11, hurtInv: .75, turn: 12 },
+  dodge: { time: .52, coil: .16, dist: 2.95, iStart: .0, iEnd: .14, cancel: .42, slip: .08, perfectSlow: .32, perfectSlowFor: .38, again: { rest: 1.0, guard: .75, cost: .25, max: 3, least: .06 } },
+  // accel, brake: how quickly he gets to speed and how quickly he stops. turn: radians per second his body turns, standing; turnRun: at a full run.
+  // curveFrom: faster than this he cannot change course on the spot: the way he is running swings round at curve radians per second. skid: braking from faster than this scrapes the floor.
+  player: { hp: 100, run: 7.6, accel: 5, brake: 6, hurtInv: .75, turn: 12, turnRun: 7, curveFrom: 3, curve: 6, skid: 4.5 },
+  // What the weapon weighs in the hand (the move set of it): how much the body loads and drives, how far the weapon runs on, how slowly he recovers and how hard the blow stops the picture and the camera.
+  mass: { maul: 1.45, drill: 1.25, hatchet: 1.1, brawl: 1.1, sword: 1.05, katana: 1, sambo: 1, karate: .85, rapier: .75 },
+  // after contact of a plain blow or a heavy one, how much slower he comes back to guard (times the mass of the weapon)
+  recover: { light: .16, heavy: .26 },
   // coil: seconds crouched before he leaves the floor. up: speed of take-off. rise, fall: gravity going up and coming down. cap: fastest he falls.
-  jump: { coil: .07, up: 9.7, rise: 28, fall: 44, cap: 30 },
+  jump: { coil: .1, up: 9.7, rise: 28, fall: 44, cap: 30 },
   // a landing, from 0 (a hop) to 1 (a long fall). soft, hard: falling speeds at those ends. slow: share of speed lost. drag: seconds he stays heavy. sag: how far the camera drops, metres.
-  land: { soft: 4, hard: 18, slow: .55, drag: .2, sag: .16 },
+  land: { soft: 4, hard: 18, slow: .7, drag: .34, sag: .24 },
   // a blow that lands throws the lens along it, metres. thud: the camera drops.
-  jolt: { light: .075, heavy: .19, hurt: .14, fov: 1.4 },
+  jolt: { light: .11, heavy: .28, hurt: .2, fov: 2 },
   // how far he is thrown when hit (speed, metres per second) by a light and by a heavy blow
   knock: { light: 9, heavy: 15.5 },
   // how an enemy gives under an ordinary blow, on top of whatever he is doing (spring speed, about 40 to a degree). big: share a giant still takes. back: how far the hero is thrown off a giant.
@@ -33,7 +38,7 @@ export const TUNE = {
   // tired: below this stamina, or this share of health, it shows on him
   tired: { stamina: 45, hp: .35 },
   // a turn about at a run: faster than this, he plants a foot for that long before he goes back
-  pivot: { speed: 5.2, time: .17, brake: 16 },
+  pivot: { speed: 5.2, time: .25, brake: 13 },
   // a heavy blow into nothing: seconds more before he recovers
   whiff: .24,
   // feet on the floor stay where they were put. most: metres a foot may trail before it lets go. fast: speed above which nothing is planted
@@ -41,8 +46,8 @@ export const TUNE = {
   // the hero's aura: what he starts with, and what a plain blow, a heavy one or a shot gives back. Skills and ultimates give nothing; the rest comes from a perfect parry (parry.aura) or from charging (RULES.charge)
   aura: { start: 20, light: 1, heavy: 3, shot: 3 },
   // given: stretches the stops written on particular blows
-  hitstop: { light: .08, heavy: .18, perfect: .14, perfectFinisher: .2, hurt: .125, riposte: .15, exec: .20, given: 1.3 },
-  shake: { light: .27, heavy: .56, perfect: .34, slam: .55, hurt: .42, phase: .9 },
+  hitstop: { light: .085, heavy: .19, perfect: .14, perfectFinisher: .2, hurt: .155, riposte: .18, exec: .24, given: 1.5 },
+  shake: { light: .27, heavy: .54, perfect: .38, slam: .65, hurt: .52, phase: .9 },
   // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
   boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
   // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
@@ -180,11 +185,15 @@ export const TUNE = {
   // snap: how long, in seconds, the wind-up and the contact pose linger around each blow. The blow itself lands on the same instant.
   // smear: metres of painted blur per metre a hand travels in a thirtieth of a second.
   // drag: the most, in metres, a dash may pull the figure's back edge.
-  anim: { hold: 0, snap: .13, smear: .42, drag: .16,
+  anim: { hold: 0, snap: .16, smear: .42, drag: .16,
     // weight of a blow (heroes). lead: how far ahead the hips are of the shoulders, seconds. twist: share of that turn they take, most: its limit in degrees. sink/back: loading, drop/fwd: driving, metres. bend, heel: degrees.
-    weight: { lead: .06, twist: .5, most: 26, sink: .05, back: .06, drop: .06, fwd: .1, bend: 7, heel: 30 },
+    weight: { lead: .07, twist: .65, most: 34, sink: .085, back: .1, drop: .095, fwd: .16, bend: 11, heel: 38 },
+    // the leading foot goes out with a blow and stamps: metres it travels and how high it leaves the floor.
+    step: { reach: .17, lift: .09 },
+    // running: metres of ground for one cycle of the legs, at a walk and at a full run, and how far the hips drop as each foot takes the weight. lean: degrees he throws himself into a start or back into a stop, and into a turn.
+    gait: { walk: 1.25, run: 3.4, sink: .05 }, lean: { pull: 17, side: 14 },
     // after contact the weapon runs on past the drawn pose and is hauled back. time: seconds it lasts. arm, blade: share of the last movement carried on. most: metres the hand may stray. heavy: how much more for a heavy blow.
-    follow: { time: .3, arm: .55, blade: .5, most: .14, heavy: 1.7 } },
+    follow: { time: .42, arm: .72, blade: .65, most: .2, heavy: 1.9 } },
   // clothes. weight: how hard loose cloth falls. hold: pull back to the tailored shape, 0..1 per step. drag: speed kept. reach: farthest a loose edge may stray, in metres. follow: how much it travels with the body.
   cloth: { weight: 9, hold: .022, drag: .955, reach: .15, stretch: 1.18, tether: 1.05, hang: .42, follow: .86, wind: 2.2 },
   // Look of the fighters. gloss: shine on skin and hair (0 = matte, like Storm; 1.3 = polished, like Sparking). rim: light along the edge.
@@ -216,7 +225,7 @@ export const TUNE = {
     storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
 /** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
-export const DIFF = { Acolyte: { name: 'Easy', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Wider parry window, lighter blows' }, Duelist: { name: 'Medium', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'The intended duel' }, Executioner: { name: 'Hard', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Tight windows, brutal damage' } };
+export const DIFF = { Acolyte: { name: 'Fácil', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Mais tempo para aparar, golpes mais leves' }, Duelist: { name: 'Médio', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'O duelo como foi pensado' }, Executioner: { name: 'Difícil', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Janelas curtas, dano brutal' } };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.
@@ -235,7 +244,7 @@ export const MOVES = {
 };
 /** What sets the heroes apart, on top of any weapon they carry: five attributes from 1 to 5 ("attr" in fighter.json). The light builds carry a few points more, to make up for it.
  *  3 changes nothing; every point above or below moves the numbers in attrOf. The bars on the selection screen are these points. */
-export const ATTRS = { strength: 'Strength', vigor: 'Vigor', agility: 'Agility', range: 'Range', control: 'Control' };
+export const ATTRS = { strength: 'Força', vigor: 'Vigor', agility: 'Agilidade', range: 'Alcance', control: 'Controle' };
 /** the points as multipliers.
  *  power, post: close damage and guard damage   vigor: health   speed: attacks   run: feet   dodge: stamina a dodge costs   window: width of the perfect parry
  *  ranged: rays, shots and whatever strikes from afar   reach: how far a blow reaches   hold: how long ice, fields and pools last   aura: aura gained   reload: seconds a tool takes to come back */

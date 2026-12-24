@@ -26,6 +26,29 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 8.5 | a bíblia | o velho da cabana existe e morre |
 | 9.3 | a bíblia | Gadreel foge com o fragmento |
 
+## Prólogo A (Shinkai): decisões
+
+- Shinkai de 14 anos: o modelo atual em menor (sem modelo novo).
+- Lobo do Void: lobo negro com energia preta e verde. A forma humana fica em segredo.
+- Nightslasher: duas fases; Ekklai é aliado na primeira e a morte dele vira a segunda. Lobo do Void e Red Fury são encontros do caminho.
+- Ekklai: franja preta, roupa civil. Dominik: detalhes roxos e faíscas. Ser de manto: capuz vermelho, sem rosto, contorno e rastro azuis, menos de dois segundos.
+- Domino City: cúpula de vidro, peixes, luz ondulando. Árvore: oca, com escadas e brasas. Filhote: olhos vermelhos.
+- As referências são de obras e pessoas de terceiros: servem de clima e silhueta. Criar modelos originais, sem retrato de pessoa real, e nunca pôr as imagens no repositório.
+
+## Finais refeitos: decisões
+
+- 6.4: Kaiser surge na luta contra o Príncipe Agouro e corta o vínculo matando Alice; só então o Agouro pode ser vencido. Kaiser se sacrifica no portal no fim.
+- 7.3: a Akademia explode numa cena depois da vitória; o trio acha a Chave nos escombros.
+- 7.4: o Duque sobrevive ao tiro e some depois da luta na torre, sem explicação.
+
+- 6.5: o Feiticeiro cai durante a última fase (a barreira dele some); Touha, numa cena final com as falas narradas.
+- 7.4: o Duque é o garoto de 10 a 12 anos dentro da carruagem; o adulto não leva o título. O jornal é fictício.
+- Feiticeiro: velho, capa de inverno pesada, capuz, varinha longa. Chave de Salomão: é um livro de couro escuro, selos originais de metal, fecho em espada. Velho da cabana: lenhador de uns 70 anos, barba branca, morto no porão. Fragmento de Gadreel: cristal vermelho longo e rachado com símbolo em brasa.
+- Referências de terceiros: só clima e silhueta, modelos originais, imagens fora do repositório.
+
+- Prólogo A: abre com a estrela vista pelos três ao som do sino, depois Domino City. Amaterasu fica para depois. Sem luz azulada nas ruas.
+- 1.3 e 1.4 ficam no norte da Nação da Natureza (N-25 e N-26).
+
 ## Arquivos
 
 | Arquivo | O que é |

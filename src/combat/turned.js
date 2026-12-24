@@ -83,10 +83,10 @@ export class Arrival {
     const g = this.g, B = g.boss, P = g.player, t = this.t += dt, f = g.fx, me = HEROES[P.id].name, him = HEROES[this.id].name, F = this.fig;
     this.once('calm', .1, () => { this.from = B.pos.clone(); this.p0 = P.pos.clone(); P.toMove(); P.alt = 0; P.vel.set(0, 0, 0); }); B.vel.set(0, 0, 0); if (this.from) { B.pos.lerpVectors(this.from, CORNER, smooth(.8, 2.8, t)); B.yaw = turnTo(B.yaw, .75, 3 * dt); }
     if (this.p0) { P.pos.lerpVectors(this.p0, V(1.5, 0, 2.6), smooth(.2, 2.2, t)); P.vel.set(0, 0, 0); P.yaw = turnTo(P.yaw, t < 3 ? Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z) : Math.atan2(this.pos.x - P.pos.x, this.pos.z - P.pos.z), 5 * dt); }
-    this.once('quiet', 1.2, () => g.hud.talk(me, 'It stopped fighting. It is only crying now.')); this.once('hush', 3.2, () => { g.hud.talk(); g.audio.noise(.8, .3, 180, 600, { Q: 7, a: .1 }); });
+    this.once('quiet', 1.2, () => g.hud.talk(me, 'Ela parou de lutar. Agora só chora.')); this.once('hush', 3.2, () => { g.hud.talk(); g.audio.noise(.8, .3, 180, 600, { Q: 7, a: .1 }); });
     this.once('drop', 3.3, () => { F.group.visible = true; for (const c of F.cloths) c.ready = false; }); if (t > 3.3) { const u = clamp((t - 3.3) / .7); this.pos.y = 6.6 * (1 - u * u); }
     this.once('land', 4.0, () => { this.an.play(cough); f.dustRing(this.pos, 2); f.puff(this.pos, '#aaa08c', 8, 1, 3, .4); g.audio.boom(.7); g.shake(.35); });
-    this.once('hail', 4.4, () => g.hud.talk(me, `${him}? You made it down.`)); this.once('sick', 6.0, () => { g.hud.talk(him, 'Stay... away from me.'); this.an.play(cough); for (let i = 0; i < 3; i++) g.audio.noise(.14, .3, 900, 300, { Q: 2, at: i * .3 }); });
+    this.once('hail', 4.4, () => g.hud.talk(me, `${him}? Você conseguiu descer.`)); this.once('sick', 6.0, () => { g.hud.talk(him, 'Fique... longe de mim.'); this.an.play(cough); for (let i = 0; i < 3; i++) g.audio.noise(.14, .3, 900, 300, { Q: 2, at: i * .3 }); });
     this.once('lit', 7.9, () => { g.hud.talk(); this.an.play(turnedClips.intro); this.lit = 1; g.audio.heartbeat(); g.audio.tone(70, 210, 1.2, .3, 'sawtooth', { a: .2, wet: .6 }); const p = F.rig.world('head'); f.star(p, GREEN, 2.2, .2, 3); lights.flash(p, GREEN, 12, .9, 1.4); f.ring(GREEN, this.pos, .4, 4.2, .6, { w: .2 }); g.shake(.4); });
     this.once('axe', 8.9, () => { F.steel(true); const p = F.rig.world('haR'); f.sparks(p, GREEN, 30, 8); g.audio.zap(.7); g.hud.talk(me, `${him}!`); }); this.once('out', 10.2, () => g.hud.talk());
     this.eye = this.lit ? Math.min(1, this.eye + dt * 3) : 0; this.yaw = turnTo(this.yaw, Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z), 4 * dt);
@@ -122,7 +122,7 @@ export class Turned {
     // the green that comes off him, and the fist filling with it
     const fist = B.st === 'attack' && B.aid === 'fist' && B.at < 1.28; if (Math.random() < dt * (fist ? 70 : 7)) g.fx.add.emit({ p: B.rig.world(fist ? 'haL' : ['chest', 'head', 'shL', 'shR', 'hips'][Math.floor(rand(5))]).add(V(rand(-.15, .15), rand(-.1, .2), rand(-.15, .15))), v: V(rand(-.3, .3), rand(.4, 1.5), rand(-.3, .3)), life: rand(.3, .8), s: fist ? rand(.06, .13) : rand(.03, .07), c: Math.random() < .2 ? PALE : GREEN, pow: 2, g: -1, d: .4 });
     if (fist && (this.hum = (this.hum || 0) - dt) < 0) { this.hum = .2; g.audio.tone(90 + B.at * 260, 130 + B.at * 300, .22, .14, 'sawtooth', { a: .05, wet: .4 }); g.fx.ring(GREEN, B.rig.world('haL'), .9, .05, .24, { up: true, face: yawDir(B.yaw), w: .14 }); }
-    if (B.st === 'attack' && B.aid === 'cough') { if ((this.hk = (this.hk ?? .4) - dt) < 0) { this.hk = .48; g.audio.noise(.14, .3, 900, 300, { Q: 2 }); g.fx.puff(B.rig.world('head'), SICK_, 2, .25, .8, .2); } if (!this.told) { this.told = 1; g.hud.call('The sickness takes him', PALE, 1); } }
+    if (B.st === 'attack' && B.aid === 'cough') { if ((this.hk = (this.hk ?? .4) - dt) < 0) { this.hk = .48; g.audio.noise(.14, .3, 900, 300, { Q: 2 }); g.fx.puff(B.rig.world('head'), SICK_, 2, .25, .8, .2); } if (!this.told) { this.told = 1; g.hud.call('A doença o toma', PALE, 1); } }
   }
   hit() { }
   /** he is beaten, not killed: the green goes out of him */
@@ -132,11 +132,11 @@ export class Turned {
     once('calm', .1, () => P.toMove()); P.yaw = turnTo(P.yaw, Math.atan2(B.pos.x - P.pos.x, B.pos.z - P.pos.z), 4 * dt);
     this.eye = 1 - smooth(2.0, 3.6, t); if (t > 1.6 && t < 3.8 && Math.random() < dt * 40) f.add.emit({ p: B.rig.world('chest'), v: V(rand(-1, 1), rand(.8, 2.4), rand(-1, 1)), life: rand(.6, 1.4), s: rand(.04, .09), c: GREEN, pow: 1.8, g: -1, d: .5 });
     once('leaves', 1.8, () => { g.audio.vanish(); f.ring(GREEN, B.pos, 2.4, .3, .9, { w: .14 }); }); once('gone', 3.7, () => { B.fig.u.uFace.value = 0; g.audio.bell(); });
-    once('wake', 4.0, () => { B.set('scene', 'rise'); g.hud.talk(him, 'My head... was that me?'); }); once('beast', 6.4, () => { this.watch.stub.st = 'calm'; g.hud.talk(); }); once('quiet', 7.6, () => g.hud.talk(me, 'Listen. It stopped crying.'));
+    once('wake', 4.0, () => { B.set('scene', 'rise'); g.hud.talk(him, 'Minha cabeça... aquilo era eu?'); }); once('beast', 6.4, () => { this.watch.stub.st = 'calm'; g.hud.talk(); }); once('quiet', 7.6, () => g.hud.talk(me, 'Escuta. Parou de chorar.'));
     once('dark', 9.8, () => { g.hud.talk(); g.hud.dark(true); }); return t > 11;
   }
   next() { return null; }
-  card() { return { title: 'It stops crying', line: `${HEROES[this.id].name} is himself again, and nothing is left to weep in the cell.`, rows: [['Health left', Math.ceil(this.g.player.hp)]], rank: 1 }; }
+  card() { return { title: 'O choro acaba', line: `${HEROES[this.id].name} voltou a si, e não sobrou nada para chorar na cela.`, rows: [['Vida restante', Math.ceil(this.g.player.hp)]], rank: 1 }; }
   render(dt) { this.watch.render(dt); }
   dispose() { this.watch.hide(); const B = this.g.bossObj['sick_' + this.id]; if (B?.eyeM) B.eyeM.visible = false; }
   cam() {

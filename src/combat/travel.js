@@ -33,7 +33,7 @@ export const Travel = {
   // ---- the horse ----
   mount(horse) {
     const g = this.g; this.horse = horse; horse.rider = this; this.set('ride', 'ride'); this.pace_ = 0; this.gait_ = 0; this.pos.copy(horse.pos); this.vel.set(0, 0, 0); this.alt = this.valt = 0; this.pending = null; this.riposteT = 0; for (const c of this.fig.cloths) c.ready = false;
-    g.audio.noise(.25, .3, 300, 120, { Q: 1 }); g.fx.dustRing(this.pos, 1.4); g.hud.call('Mounted', this.pal.a, 1);
+    g.audio.noise(.25, .3, 300, 120, { Q: 1 }); g.fx.dustRing(this.pos, 1.4); g.hud.call('Montado', this.pal.a, 1);
   },
   /** off the horse. thrown: it was not his idea */
   dismount(thrown) {
