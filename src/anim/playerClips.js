@@ -1,20 +1,20 @@
-import { NEUTRAL, clip } from './pose.js'; import { ULT_CLIPS } from './ultClips.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js';
+import { NEUTRAL, clip } from './pose.js'; import { ULT_CLIPS } from './ultClips.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js'; import { LANCE, lance } from './lanceClips.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
   katana: st({ h: [0, .85, 0], hr: [2, 8, 0], s: [5, -4, 0], R: [-.02, 1.07, .40], w: [.03, .46, .89], e: [0, -.88, .46], two: 1, grip: -.16, Rp: [-.8, -.7, -.2], Lp: [.8, -.7, -.2], RF: [-.11, 0, .22, -4, 0], LF: [.13, 0, -.26, 14, 16] }),
   // one-handed long knife: left foot leads, blade resting high over the right shoulder, free hand guards the chest
   sword: st({ h: [0, .83, -.02], hr: [2, -26, 0], s: [6, -4, 0], R: [-.33, 1.33, .13], w: [-.12, .90, -.42], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.08, 1.22, .32], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.18, 0, -.28, -50, 0], LF: [.13, 0, .24, 4, 0] }),
-  hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
+  lance: LANCE, hatchet: HATCHET, maul: MAUL, rapier: RAPIER, drill: DRILL, karate: KARATE, brawl: BRAWL, sambo: SAMBO,
 };
 // Mikhail's own guard with the long knife: low and wide, the shoulders coiled, the blade thrown back and the free hand reaching for the foe
 const WILD = st({ h: [0, .76, -.04], hr: [8, -36, 0], s: [16, -12, -4], hd: [-8, 14, 0], R: [-.40, 1.30, -.02], w: [-.30, .60, -.74], e: [0, .42, .9], Rp: [-.9, -.6, -.2], L: [.14, 1.10, .50], Lp: [.8, -.7, -.1], Lg: [-.5, .85, 0], RF: [-.24, 0, -.34, -58, 0], LF: [.16, 0, .34, 6, 0] });
-export const STYLE = { maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
+export const STYLE = { lance: { freq: 1.65, stride: .40, lean: 14 }, maul: { freq: 1.5, stride: .40, lean: 16 }, katana: { freq: 1.75, stride: .38, lean: 17 }, sword: { freq: 1.9, stride: .37, lean: 15 }, hatchet: { freq: 1.75, stride: .38, lean: 18 }, rapier: { freq: 1.9, stride: .37, lean: 12 }, drill: { freq: 1.55, stride: .39, lean: 12 }, karate: { freq: 1.95, stride: .38, lean: 16 }, brawl: { freq: 1.7, stride: .38, lean: 19 }, sambo: { freq: 1.95, stride: .35, lean: 13 } };
 const worn = {};
 /** how he waits and how he moves: the weapon sets it, the hero makes it his own (heroStyle.js) */
 export const stanceOf = (who, mv) => who === 'mikhail' && mv === 'sword' ? WILD /* his own guard with the long knife */ : HERO_STYLE[who] ? worn[who + mv] ||= HERO_STYLE[who].stance(mv, STANCES[mv]) : STANCES[mv];
 export const styleOf = (who, mv) => ({ ...STYLE[mv], ...HERO_STYLE[who]?.loco });
-const SETS = { katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
+const SETS = { lance, katana, sword: messer, hatchet, maul, rapier, drill, karate, brawl, sambo };
 const K = (t, o, ease) => ({ t, ...o, ...(ease ? { ease } : {}) });
 /** the gesture each hero makes with his weapon when he steps onto the character screen */
 function pickClip(c, S, who) {
@@ -79,7 +79,9 @@ function messer(S) {
 /** every clip of a style (mv, his weapon) plus the ones that belong to the hero (who) */
 export function playerClips(mv, who) {
   // the drill is worn, so the arm that carries it keeps it level through everything it does not strike with
-  const S = stanceOf(who, mv), hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; } : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
+  const S = stanceOf(who, mv), hold = mv === 'drill' ? k => { const r = restOf(mv, S); return k.R || k.w ? { ...k, ...(k.h?.[1] < .6 ? { R: [-.42, .62, .12], w: [-.30, .42, .86] } : r) } : k; }
+    // the lance is too long to be carried point down: where a gesture lets the weapon hang, it stands
+    : mv === 'lance' ? k => k.w && k.w[1] < -.3 && (k.R?.[1] ?? 1) < 1.15 ? { ...k, w: [-.08, .99, .10] } : k : k => k, c = (k, o) => clip(S, k.map(x => x.h === S.h ? x : hold(x)), o);
   // Thomas slips it with the palm still out, Mikhail leaves low with his arms behind him, Shinkai is simply not there
   const own = { thomas: [{ L: [.06, 1.24, .60], fL: 0 }, { h: [0, .70, 0] }], mikhail: [{ R: [-.46, 1.04, -.28], L: [.46, 1.04, -.28], fL: 0 }, {}], shinkai: [{ h: [0, .52, 0], hd: [-24, 0, 0] }, {}] }[who] || [{}, {}];
   const dodge = (dx, dz) => c([
@@ -89,7 +91,7 @@ export function playerClips(mv, who) {
     K(.29, { h: [-dx * .09, .56, -dz * .11], hr: [-dz * 13, 0, dx * 12], s: [12, 0, dx * 6], R: [-.46, .86, .12], L: [.46, .90, .10], LF: [.19 + dx * .24, 0, .12 + dz * .3, 8, 0], RF: [-.19 + dx * .24, 0, -.12 + dz * .3, -32, 0] }, 'out'), // and digs in against it
     K(.44, { ...S })], { blend: .035 });
   const set = SETS[mv](S), hero = heroStrikes(who, mv, S, set), base = { ...set, ...hero };
-  return {
+  const all = {
     ...base, ...artClips(mv, S, base, who, hero, set), ...ULT_CLIPS[who]?.(S, base, restOf(mv, S, base)), ...(who === 'shinkai' && mv !== 'katana' ? { azraelCuts: playerClips('katana', who).azraelCuts } : {}), // Azrael's blade is cut with like a sword, whatever he carries
 
     dodgeF: dodge(0, 1), dodgeB: dodge(0, -1), dodgeL: dodge(1, 0), dodgeR: dodge(-1, 0),
@@ -111,4 +113,7 @@ export function playerClips(mv, who) {
     pick: pickClip(c, S, who),
     win: c([K(0, { two: 0 }), K(.6, { h: [0, .93, 0], hr: [0, 0, 0], s: [-2, 0, 0], hd: [4, 0, 0], R: [-.34, .9, .06], w: [-.35, -.72, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(3, {})], { blend: .2, rest: true }),
   };
+  // gestures that are no blow, wherever they were drawn: the lance stands in the hand there too
+  if (mv === 'lance') for (const n of ['charge', 'awaken', 'forma', 'intro', 'win', 'pick', 'noto', 'judge', 'sickCoil', 'sickFist']) if (all[n]) all[n] = { ...all[n], K: all[n].K.map(k => k.p.w[1] < -.3 && k.p.R[1] < 1.3 ? { ...k, p: { ...k.p, w: [-.08, .99, .10] } } : k) };
+  return all;
 }

@@ -28,6 +28,7 @@ const from = o => ({ launch: RISE, sweep: LOW, run: o.l3, dodgeAtk: o.l2, retrea
 export const SHAPE = {
   katana: BLADE, sword: BLADE,
   rapier: from({ l1: poke(1), l2: poke(1), l3: poke(1.7), l4: cut(.95), heavy: poke(2.4), brk: fist(1.3), blast: poke(2.4), riposte: [poke(2.2), cut(.95, 1, { life: .3 })], exec: [poke(1.4), poke(1.4), cut(1, 1, { life: .5 })] }),
+  lance: from({ l1: poke(1.6), l2: cut(-.05, -1), l3: cut(-.9), l4: DOWN, heavy: poke(2.6), brk: fist(1.5), blast: cut(.08, 1, { life: .34 }), run: poke(1.8), retreat: poke(1.3), riposte: [poke(2.4), DOWN], exec: [cut(-.05, -1), cut(-.9), cut(1.5, 1, { life: .5 })] }),
   drill: from({ l1: poke(1.5), l2: poke(1.5), l3: cut(.08), l4: DOWN, heavy: poke(2.8), brk: fist(1.7), blast: poke(2.8), run: poke(1.8), retreat: poke(1.3), riposte: [poke(2.4), DOWN], exec: [cut(.08), poke(1.8), cut(1.5, 1, { life: .5 })] }),
   hatchet: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.25), l4: DOWN, heavy: cut(1.45, 1, { life: .34 }), brk: fist(1.6), blast: kick(.2, 1, 2.2), run: cut(.95), riposte: [cut(.25), cut(.95, 1, { life: .3 })], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .5 })] }),
   maul: from({ l1: cut(.95), l2: cut(-.15, -1), l3: cut(.08), l4: DOWN, heavy: cut(1.5, 1, { life: .38, pitch: -.3 }), brk: fist(1.8), blast: cut(.08, 1, { life: .34 }), riposte: [cut(.08), DOWN], exec: [cut(.95), cut(-.15, -1), cut(1.5, 1, { life: .55 })] }),
@@ -42,7 +43,7 @@ export function shapeOf(id, mv) {
   const S = SHAPE[mv], own = HERO_STYLE[id]?.vfx(mv); if (!own) return S; const o = { ...S }; for (const k in own) o[k] = MARK[own[k]];
   if (own.l1) o.retreat = own.retreat ? o.retreat : o.l1; if (own.l2) o.dodgeAtk = o.l2; if (own.l3) { o.run = o.l3; o.chase = [o.l3, o.l3, o.l3]; } o.storm = [o.l1, o.l2, o.l3, o.l2, o.l1, o.l4]; return o;
 }
-const K = { katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
+const K = { lance: 1.1, katana: 1, sword: 1.05, rapier: .95, drill: 1.15, hatchet: 1.12, maul: 1.25, karate: .92, brawl: 1.05, sambo: 1 };
 /** moves everyone has, in the shape of his weapon */
 const shared = (k, S) => ({
   // --- finishers: light, light, heavy and so on

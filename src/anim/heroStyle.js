@@ -10,7 +10,7 @@ const BARE = { karate: 1, brawl: 1, sambo: 1 };
 /** feet. lead: left foot forward, right behind */
 const lead = (z, d = .58) => ({ LF: [.13, 0, z, 4, 0], RF: [-.19, 0, z - d, -52, 16] }), pass = (z, d = .6) => ({ RF: [-.13, 0, z, -6, 0], LF: [.17, 0, z - d, 44, 34] });
 /** where the weapon waits while the legs or the other hand work: [hand, point] */
-const AWAY = { katana: [[-.40, .96, -.14], [-.30, -.40, -.87]], sword: [[-.40, .96, -.14], [-.30, -.40, -.87]], rapier: [[-.42, .98, -.10], [-.30, -.40, -.87]], hatchet: [[-.42, 1.00, -.08], [-.34, .60, -.72]], maul: [[-.34, 1.16, .12], [-.16, .80, -.58]], drill: [[-.40, 1.08, .06], [-.30, .14, .94]] };
+const AWAY = { lance: [[-.44, 1.00, .00], [-.16, .97, .18]], katana: [[-.40, .96, -.14], [-.30, -.40, -.87]], sword: [[-.40, .96, -.14], [-.30, -.40, -.87]], rapier: [[-.42, .98, -.10], [-.30, -.40, -.87]], hatchet: [[-.42, 1.00, -.08], [-.34, .60, -.72]], maul: [[-.34, 1.16, .12], [-.16, .80, -.58]], drill: [[-.40, 1.08, .06], [-.30, .14, .94]] };
 /** the hands of a kick or a leap: what he carries held out of the way, the free arm thrown for balance */
 const hands = (mv, L = [.34, 1.24, .26], R = [-.40, 1.06, -.06]) => BARE[mv] ? { two: 0, R, L, fR: 1, fL: .4 } : { two: 0, R: AWAY[mv][0], w: AWAY[mv][1], L, fL: .4 };
 
@@ -43,6 +43,7 @@ const KICK = {
 const PALM = { L: [.06, 1.24, .66], Lg: [0, 1, 0], Lp: [.5, -.9, 0], fL: 0 };
 const thomas = {
   stance(mv, S) {
+    if (mv === 'lance') return S; // the lance takes both hands: his guard is the spear's
     const base = { ...S, two: 0, h: [0, .83, 0], hr: [0, -46, 0], s: [0, -8, 0], hd: [0, 46, 0], ...PALM, RF: [-.20, 0, -.34, -62, 0], LF: [.12, 0, .30, 0, 0] };
     return BARE[mv] ? { ...base, R: [-.08, .98, -.22], Rp: [-.8, -.2, -.6], fR: .3 } : { ...base, R: AWAY[mv][0], w: AWAY[mv][1] };
   },
@@ -55,6 +56,8 @@ const thomas = {
       // the whirlwind: the one full turn, with the whole wind-up it needs
       heavy: (w => ({ ...w, load: { ...w.load, h: [0, .58, -.10], hr: [14, -74, 0], s: [20, -36, 0] } }))(KICK.wheel(hands(mv, [.40, 1.28, .10]), 1.38)),
     };
+    // with the lance the haft does the work; his legs keep what a spearman would use them for
+    if (mv === 'lance') for (const k of ['l2', 'l3', 'blast', 'heavy']) delete F[k];
     if (BARE[mv]) Object.assign(F, {
       // the lead leg snaps out before the hands have moved, then the other goes over it, then the side kick, then the heel coming down
       l1: KICK.round({ ...g, ...PALM }, 1.02, 'L'), l4: KICK.axe(g),
@@ -63,7 +66,7 @@ const thomas = {
     return F;
   },
   finish: (F, mv, B) => ({ riposte: [F.l2, F.l3 || B.l3], exec: [F.l2, F.launch, BARE[mv] ? F.l4 : KICK.axe(hands(mv))] }),
-  vfx: mv => ({ l2: 'round', l3: 'flying', launch: 'rise', sweep: 'sweep', blast: 'flying', retreat: 'rise', heavy: 'round', ...(BARE[mv] ? { l1: 'round', l4: 'axe', brk: 'blunt' } : {}) }),
+  vfx: mv => mv === 'lance' ? { launch: 'rise', sweep: 'sweep', retreat: 'rise' } : ({ l2: 'round', l3: 'flying', launch: 'rise', sweep: 'sweep', blast: 'flying', retreat: 'rise', heavy: 'round', ...(BARE[mv] ? { l1: 'round', l4: 'axe', brk: 'blunt' } : {}) }),
 };
 
 // ============ Mikhail: the shinobi ============

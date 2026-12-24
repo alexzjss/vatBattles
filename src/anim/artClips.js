@@ -5,7 +5,7 @@ import { airClips, jumpClips } from './airClips.js'; import { SIGNATURE_CLIPS } 
 import { clip, sample } from './pose.js'; import { AT, K, turns, turned } from './strikes.js'; import { HERO } from './heroPoses.js';
 /** which blow of the string opens from a run: the longest one */
 const BARE = { karate: 1, brawl: 1, sambo: 1 };
-export const RUN = { drill: 'l1', hatchet: 'l1', maul: 'l1', sambo: 'l2' };
+export const RUN = { lance: 'l1', drill: 'l1', hatchet: 'l1', maul: 'l1', sambo: 'l2' };
 /** string existing cuts into one clip, each landing exactly at its time: [name, time, wind-up length, pose override] */
 export function chain(P, S, list, rest = .4, end) {
   const first = clip(S, [K(0, {}), K(1, {})]).K[0], out = []; let last = -1;
@@ -21,6 +21,8 @@ export function chain(P, S, list, rest = .4, end) {
 const AIR = { h: [0, .9, .04], LF: [.14, .20, .20, 0, 26], RF: [-.14, .10, -.26, 0, 52] }, AIR2 = { h: [0, .9, .04], LF: [.14, .08, -.22, 0, 50], RF: [-.14, .24, .18, 0, 22] };
 /** poses every style shares: the free hand grabs, the weapon rests out of the way */
 const REST = { katana: { R: [-.42, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, sword: { R: [-.44, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, rapier: { R: [-.44, .98, .02], w: [-.40, -.34, -.85], e: [0, -1, .3] }, hatchet: { R: [-.42, 1.02, .06], w: [-.34, .80, -.20], e: [0, 0, 1] },
+  // the lance stands in one hand
+  lance: { R: [-.42, 1.02, .08], w: [-.08, .99, .08], e: [0, 0, 1] },
   // the maul rides on the shoulder
   maul: { R: [-.34, 1.16, .16], w: [-.16, .80, -.58], e: [0, .5, .86] },
   // the drill is always carried level: anywhere else it would be in the ground
