@@ -313,7 +313,7 @@ export const CENAS = {
     antes: [
       n('Depois da cela, a trilha entra numa floresta tomada por tentáculos de sangue.'),
       n('No meio dela está Gadreel, o garoto loiro, anjo caído, que já foi companheiro de luta.'),
-      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento de meteoro vermelho.'),
+      n('Ele cheira a enxofre, carrega uma espada dada por Azazel e está com um fragmento de meteoro vermelho que levou da funerária.'),
       f('shinkai', 'Gadreel. Larga isso e vem com a gente.'),
     ],
     depois: [
@@ -326,7 +326,7 @@ export const CENAS = {
   coliseum: {
     antes: [
       n('Touha e o velho Yamaji treinaram a dupla no Coliseu Velho: ímãs opostos, mas alinhados.'),
-      n('Então um ladrão levou da funerária um fragmento, prêmio do último torneio que Azrael venceu.'),
+      n('O fragmento que Gadreel levou da funerária é o prêmio do último torneio que Azrael venceu.'),
       f('Velho Yamaji', 'Cinco dias para recuperar. Ou Azrael mata vocês.'),
       n('O caminho é o torneio: cinco arenas, uma juíza e Maximillian Snape abrindo os combates.'),
       f('mikhail', 'Um de cada vez, então.'),
