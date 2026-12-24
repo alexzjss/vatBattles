@@ -15,7 +15,7 @@ export async function paintFace(src, o) {
   const ref = [249, 229, 208]; recolor(g, T.Face, (r, gg, b) => { if (r - b > 46 && r > 150) { gg = lerp(gg, r * .92, .5); b = lerp(b, r * .835, .5); } const k = Math.min(1.04, gg / ref[1]), t = clamp((r - b - 40) / 90); return [sk[0] * Math.min(1, r / ref[0]) * (1 - t * .1), (sk[1] * (1 - t * .22)) * k, (sk[2] * (1 - t * .25)) * Math.min(1, b / ref[2] + t * .2)]; });
   const ln = hex(o.lash || '#17131c'), br = hex(o.brow || '#1d1a22'); recolor(g, T.FaceEyeline, (r, gg, b, u, v) => { return [...ln]; }); recolor(g, T.FaceEyelash, () => ln); recolor(g, T.FaceBrow, () => br); const wh = hex(o.sclera || '#f7f3f5'), ws = hex(o.scleraShade || '#a9a3bd'); recolor(g, T.EyeWhite, (r, q, b, u, v) => v < .42 ? ws : wh); recolor(g, T.EyeHighlight, () => [255, 255, 255]);
   g.clearRect(...T.EyeIris); for (const x of [1662, 1922]) iris(g, x, 126, 59 * (o.iris || 1), 68 * (o.iris || 1), o.eye);
-  if (o.bold) bold(g, o, T); else features(g, o); if (o.veil) veil(g, o);
+  if (o.bold) bold(g, o, T); else if (o.sheet) sheetFace(g, o); else features(g, o); if (o.veil) veil(g, o);
   if (o.hairline) hairline(g, o.hairline, T.Face);
   if (o.grin) grin(g); if (o.marks) o.marks(g, ln); return cv.encode('webp', 88);
 }
@@ -23,6 +23,23 @@ const ln = (g, c, w, p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); 
 /** a lower hairline for a short forehead: the top of the face skin takes the hair colour. y: height in the face tile at the middle; it rises towards the temples */
 function hairline(g, { y, color }, T) {
   g.save(); g.beginPath(); g.rect(...T); g.clip(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.beginPath(); g.moveTo(0, 0); g.lineTo(1024, 0); g.lineTo(1024, y - 70); g.quadraticCurveTo(512, y + 70, 0, y - 70); g.closePath(); g.fill(); g.restore();
+}
+/** a healed scar as the sheets draw it: a ragged tan band with a darker ragged core. pts: face-tile pixels, w: half-width */
+export function scarBand(g, pts, w, { fill = '#b98a72', core = '#8f5f4e', seed = 3 } = {}) {
+  let sd = seed; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, n = 18;
+  const at = t => { const f = t * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)); return [lerp(pts[k][0], pts[k + 1][0], f - k), lerp(pts[k][1], pts[k + 1][1], f - k)]; };
+  const band = (k, a, c) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const t = i / n, [x, y] = at(t), h = w * k * Math.sin(Math.min(1, Math.max(.04, t * .92 + .04)) * Math.PI) ** .6; A.push([x, y - h * (.5 + r() * 1.1)]); B.push([x, y + h * (.5 + r() * 1.1)]); } g.globalAlpha = a; g.fillStyle = c; g.beginPath(); [...A, ...B.reverse()].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.fill(); };
+  band(1, .85, fill); band(.34, .75, core);
+}
+/** The face of the character sheets: a thin lid crease, a small nose shadow on one side and a short, closed, level mouth. */
+function sheetFace(g, o) {
+  g.save(); g.lineCap = g.lineJoin = 'round'; const ink = o.inkCol || '#5e2e24';
+  g.drawImage(g.canvas, 410, 736, 204, 24, 410, 762, 204, 48); // the base atlas has a wide mouth of its own: clean skin over it
+  for (const s of [1, -1]) { const X = x => 512 + s * x; g.globalAlpha = .65; ln(g, ink, 4, [[X(92), 500], [X(158), 474], [X(228), 492]]); g.globalAlpha = .4; ln(g, ink, 3, [[X(122), 608], [X(168), 616], [X(212), 602]]); }
+  g.globalAlpha = .5; g.fillStyle = o.noseShade || '#b4725e'; g.beginPath(); g.moveTo(506, 634); g.lineTo(516, 694); g.lineTo(490, 688); g.closePath(); g.fill(); g.globalAlpha = .8; ln(g, ink, 4, [[510, 694], [520, 697], [530, 692]]);
+  const w = o.mouthW || 62; g.globalAlpha = .95; ln(g, ink, 6, [[512 - w, 779], [512, 772], [512 + w, 779]]); g.globalAlpha = .7; ln(g, ink, 4, [[512 - w - 4, 776], [512 - w + 12, 779]]); ln(g, ink, 4, [[512 + w - 12, 779], [512 + w + 4, 776]]); g.globalAlpha = .45; ln(g, ink, 4, [[494, 805], [512, 809], [530, 805]]);
+  if (o.lines) o.lines(g, ln);
+  g.restore();
 }
 /** hand-inked detail: lid crease, nose shadow, mouth, bridge hatching, scars */
 function features(g, o) {

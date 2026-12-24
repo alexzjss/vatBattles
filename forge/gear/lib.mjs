@@ -12,9 +12,9 @@ initBase(readFileSync(root + 'forge/base/base.bin'));
 
 /** what each hero's own recipe paints on the head */
 export const LOOK = {
-  shinkai: { skin: '#f2c3a4', scalp: '#131624', accent: '#3b66c8', cloth: '#232838' },
-  thomas: { skin: '#f7d5bf', scalp: '#837ba8', accent: '#2a8a50', cloth: '#22302a' },
-  mikhail: { skin: '#efb68e', scalp: '#141319', accent: '#7a52c4', cloth: '#2a2534' },
+  shinkai: { skin: '#f4d1b6', scalp: '#1c2029', accent: '#3b66c8', cloth: '#232838' },
+  thomas: { skin: '#f9dcc8', scalp: '#8c90a2', accent: '#2a8a50', cloth: '#22302a' },
+  mikhail: { skin: '#f5cfb4', scalp: '#2f2f33', accent: '#7a52c4', cloth: '#2a2534' },
 };
 
 export async function hero(id) {

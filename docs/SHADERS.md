@@ -23,6 +23,8 @@ A referência é o anime de arena: Naruto Storm e Dragon Ball Sparking. O que fo
 
 **Brilho do cabelo.** Uma faixa dentada por mecha (`vFo.y` é a posição ao longo da mecha, `vFo.x` a largura), discreta por padrão. A força vem de `TUNE.look.gloss`; com 0 ela some.
 
+**Cabelo das art sheets** (`forge/kit/sheet.js`, dos três heróis; `aFold.w` = 0.75). Chapado como no desenho: sem a faixa de brilho nem os fios do shader. Os riscos de luz, as mechas pretas e as separações são geometria própria, e o cabelo claro sombreia em cinza-azulado em vez de lilás.
+
 **O canal alfa diz o que é cada pixel.** 0 é energia ou fumaça, 1 é cenário, 2 é lutador (`WHO` em `cel.js`). `post.js` usa isso para dar brilho fácil e colorido só à energia, e para escurecer só o cenário (`post.fx.power`, em `game.js`) na transformação, no supremo e na troca de fase.
 
 **Corpo com energia.** `Fighter.power(cor, k)` liga duas coisas: um terceiro casco atrás do nanquim (`glowChar`, afundado na profundidade para só a silhueta acender) e a luz da própria energia, em dois tons, no lado oposto à luz (`uEn`).
