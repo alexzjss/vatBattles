@@ -256,13 +256,14 @@ export const CENAS = {
   snow: {
     antes: [
       n('De Wisconsin a Minnesota, há geada fora de época e torres congeladas.'),
-      n('Numa cabana abandonada, um totem de ossos. Cavaleiros do Shogun rondam a região.'),
+      n('Numa cabana velha mora um lenhador. Na porta há um totem de ossos, e cavaleiros do Shogun rondam a região.'),
       n('O que caça aqui é um Wendigo Primordial, mais velho e mais duro que o de Nova York.'),
       f('thomas', 'O selo do frio antes. Depois, o peito.'),
     ],
     depois: [
       n('Caçado: o clima volta ao normal.'),
-      f('shinkai', 'Se eu nunca mais vir neve em pleno verão, já está ótimo.'),
+      n('O velho da cabana não foi salvo a tempo.'),
+      f('mikhail', 'O inverno acabou tarde demais para ele.'),
       n('Próxima parada: Dakota do Norte.'),
     ],
   },
