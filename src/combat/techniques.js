@@ -1,5 +1,6 @@
 // What a hero can do beyond the basic string: combo tree, air combo, chase, grab, specials, aura, awakening, stamina, dash.
 // Mixed into Player. Data lives in arts.js, moments shared by both fighters in duel.js.
+import { BINDS } from '../core/binds.js';
 import { V, clamp, damp, lerp, turnTo, yawDir, rand } from '../core/math.js';
 import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
@@ -19,6 +20,7 @@ export const Techniques = {
 
   /** a walk with nobody to fight: the weapon stays down and only the dodge answers */
   stroll(I) { if (I.buffered('light')) { I.consume('light'); this.g.task.examine?.(); } const go = I.buffered('dodge') && this.st === 'move'; I.press = {}; if (!go || this.stamina < this.dodgeCost) return false; this.tire(this.dodgeCost); this.startDodge(); return true; },
+  startJump() { const p = this.pos.clone().setY(this.alt); this.set('hop', 'fallAir'); this.valt = 9.2; this.alt = .02; this.g.fx.dustRing(p, .9); this.g.audio.noise(.1, .1, 600, 1400, { Q: 1 }); },
   tryActions() {
     const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine) return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
@@ -34,6 +36,7 @@ export const Techniques = {
     const lean = this.lean(), dist = this.pos.distanceTo(B.pos);
     if (I.buffered('dodge') && st === 'dodge' && t > .015 && t < .32 && (lean === 'none' || lean === 'fwd') && dist > 2.9) { I.consume('dodge'); if (this.tire(R.stamina.dash)) { this.startDash(); return true; } return false; }
     if (I.buffered('dodge') && !(st === 'parry' && t < .06) && (defOk || spent)) { I.consume('dodge'); const cost = this.dodgeCost; if (this.stamina < cost * (this.swift?.tire || 1)) this.tire(cost); else if (defOk || this.cancel()) { this.tire(cost); this.startDodge(); return true; } }
+    if (BINDS.roam && this.alt <= 0 && I.buffered('jump') && (st === 'move' || st === 'dodge' && t > .2 || st === 'attack' && t > this.cancelT)) { I.consume('jump'); this.startJump(); return true; }
     const free = !busy || st === 'attack' || st === 'parry';
     if (B.execReady && dist < (g.task?.reach ?? 6.5) && (I.buffered('heavy') || (I.buffered('light') && !I.held('charge'))) && free && !this.comboLive) { I.consume('heavy'); I.consume('light'); this.startExec(); return true; }
     if (this.riposteT > 0 && st !== 'riposte' && (I.buffered('light', .3) || I.buffered('heavy', .3)) && t > .06) { I.consume('light'); I.consume('heavy'); this.startRiposte(); return true; }

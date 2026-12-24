@@ -1,5 +1,5 @@
 // The five places of the open world and what lies round the tree. Each function fills a Site and says where things are: SPOTS holds every point the story uses, in world coordinates.
-import * as THREE from 'three'; import { V, rng, lerp, clamp, TAU } from '../../core/math.js'; import { PLACE, ground, road, cold } from './land.js'; import { tube } from '../kit.js';
+import * as THREE from 'three'; import { V, rng, lerp, clamp, TAU } from '../../core/math.js'; import { PLACE, ground, road, cold } from './land.js'; import { town } from './walled.js'; import { tube } from '../kit.js';
 import { Site, M4, box, bit, cyl, ball, cone, bar, turn, arch, dial, home, fence, grave, hearth, tent, forge, banner, well, scarecrow, cart, tower, slit, gear, column, crag, DK, IRON, STONE, PALE, WOOD, SNOW } from './parts.js';
 const at = (n, x, z) => V(PLACE[n].x + x, 0, PLACE[n].z + z);
 export const BARN = { x: -46, z: -22, ry: 1.12, w: 11, d: 15, door: 4.4 };
@@ -78,17 +78,7 @@ export function snow(T) {
   for (const [x, z, k] of [[-44, 26, 1.1], [38, 40, 1], [46, -32, 1.2], [-22, -52, 1], [18, 2, .7], [-60, 10, 1.4], [62, 18, 1.5], [-6, 46, .8]]) { const g = []; for (let i = 0; i < 7; i++) { const a = R() * TAU, t = .2 + R() * .5, h = (1.6 + R() * 3) * k; g.push(bar(V(Math.sin(a) * .4, -.2, Math.cos(a) * .4), V(Math.sin(a) * (.4 + h * t), h, Math.cos(a) * (.4 + h * t)), .4 * k, .04, i % 2 ? '#8fd4f4' : '#5f9ed0', 2, 5)); } S.put(g, x, z + (k < 1.3 ? -2.2 : 0)).post(x, z + (k < 1.3 ? -2.2 : 0), .8 * k, 3); } return S;
 }
 
-export function city(T) {
-  const S = new Site(T, PLACE.city), R = rng(90), RW = 72, n = 30, C = '#6e625a', C2 = '#5a504c';
-  for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU, x = Math.sin(a) * RW, z = Math.cos(a) * RW, L = TAU * RW / n + .4; if (Math.abs(Math.atan2(x, z)) < .16) continue; const g = [box(L, 13, 2.6, 0, 6.5, 0, C, 0), box(L, .8, 3.4, 0, 13.2, 0, C2, 0)]; for (let k = 0; k < 6; k++) g.push(box(1.2, 1.3, .6, -L / 2 + 1.3 + k * 2.5, 14.2, 1.3, C, 0)); S.put(g, x, z, a, [L / 2, 1.5, 13]); if (i % 3 === 1) S.put(tower(3.4, 17, C, '#3a2a2e', { spire: .6 }), Math.sin(a + .1) * RW, Math.cos(a + .1) * RW).post(Math.sin(a + .1) * RW, Math.cos(a + .1) * RW, 3.9); }
-  for (const s of [-1, 1]) { S.put(tower(4, 20, C, '#3a2a2e', { spire: .6 }), s * 7.2, RW).post(s * 7.2, RW, 4.5); S.put([box(6, 13, 2.6, 0, 6.5, 0, C, 0), box(6, .8, 3.4, 0, 13.2, 0, C2, 0)], s * 12.6, RW - .3, 0, [3, 1.5, 13]); } S.put([arch(6, 5, 4, 0, 0, 0, 0, C2, 0, 1.4), box(9, 4, 4, 0, 12, 0, C, 0)], 0, RW);
-  // tall houses, shoulder to shoulder, along a cross of streets
-  const W = ['#7c6a5c', '#6e5f58', '#86735f', '#665a58'], spots = []; for (const r of [27, 42, 57]) { const k = Math.floor(TAU * r / 11.2); for (let i = 0; i < k; i++) { const a = (i + .5) / k * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x) < 9.2 || Math.abs(z) < 8.2 && r < 60) continue; spots.push([x, z, a, r]); } }
-  spots.forEach(([x, z, a, r], i) => { const h = r === 27 ? 15 + R() * 5 : 12 + R() * 9, w = 7.4 + R(), d = 6.6 + R() * .8; S.put(home(w, d, h, i + 130, { wall: W[R() * 4 | 0], roof: '#3a2c30', trim: '#42342e', floors: Math.round(h / 3.4), lit: .16, glow: '#d8401c', pitch: 1.25, sign: 1, ruin: R() < .2 ? .5 : 0 }), x, z, a + Math.PI, [w / 2 + .15, d / 2 + .15, h + 5]); });
-  // the square: an altar where the market was, and a cage
-  S.put([dial(13.6, 14.2, .2, 0, TAU - .01, '#4c2a28', 0, 0, .02, 0, 0, -Math.PI / 2)], 0, 0); const c = SPOTS.cage, cx = c.x - S.x, cz = c.z - S.z; S.put([cyl(1.7, 1.7, .3, 0, 0, 0, '#3c3a42', 4, 14), ...Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU; return cyl(.06, .06, 3, Math.sin(a) * 1.5, .3, Math.cos(a) * 1.5, '#4c4a54', 4, 5); }), cone(1.8, 1.0, 0, 3.2, 0, '#3c3a42', 4, 12)], cx, cz).post(cx, cz, 1.8, 3);
-  for (const [x, z] of [[-13, 13], [13, 13], [13, -13], [-6, 40], [6, 24], [6, 56], [-30, 5], [30, -5], [-5, -34]]) { S.put([cyl(.5, .7, 1.1, 0, 0, 0, '#3c3a42', 4, 8)], x, z).post(x, z, .7, 1); flame(S, x, z, 1.1, .8, 'red'); } S.put([box(12, 7, 4, 0, 3.5, 0, C2, 0), ...[-4.5, 4.5].flatMap(x => [tower(1.4, 14, C2, '#2a1e22', { spire: .8 }), []].flat().map(g => g.translate(x, 0, 0))), box(3, 4.4, .4, 0, 2.2, 2, '#0e0a0c', 2)], 0, -22, 0, [6, 2, 14]); for (const [x, z, y] of [[-7, 48, .3], [7, 34, -.5], [22, 5, 1.5]]) S.put(cart(), x, z, y, [.9, 1.6, 1.4]); return S;
-}
+export const city = town;
 
 /** the gravestones round the tree are thousands: only where they stand. fn(kind, x, z, turn, size, lean) */
 export function graves(fn) { const R = rng(5), P = PLACE.tree; for (let i = 0; i < 2300; i++) { const a = R() * TAU, d = 24 + Math.sqrt(R()) * 66, x = Math.sin(a) * d, z = Math.cos(a) * d; if (Math.abs(x) < 3.4 && z > 0) continue; fn(R() * 4 | 0, P.x + x, P.z + z, Math.atan2(-x, -z) + (R() - .5) * .4, .9 + R() * .9, (R() - .5) * .16); } }
