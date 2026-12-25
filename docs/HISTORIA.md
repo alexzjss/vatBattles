@@ -96,7 +96,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | A | `pro-shinkai` | `nightslasher` (o capítulo inteiro: `combat/prologoA.js`) |
 | B, C | `pro-mikhail`, `pro-thomas` | em produção |
 | 1.1 | `door` | `omega` |
-| 1.2 | `norte` | em produção |
+| 1.2 | `norte` | `norte` (o capítulo inteiro: `combat/ato1/norte.js`) |
 | 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |
 | 2.3 | `ouroboros` | `ritual` |

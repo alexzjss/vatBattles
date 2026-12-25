@@ -36,7 +36,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
-- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas é mais cheio na cintura e nas costelas (nada de ampulheta): `src/characters/trunk.js`, aplicado na carga sobre o modelo e todos os trajes.
+- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
 ## Menus
@@ -46,7 +46,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
-- Falta refazer no mesmo estilo: cenários, equipamento, opções e controles.
+- **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
+- Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Mundo aberto (segredos)
 

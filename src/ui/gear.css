@@ -1,44 +1,86 @@
 /* Equipment (gearcards.js): a board of slots, and a grid with everything that fits one of them. */
 .k-weapon{--k:#ff7a5c}.k-outfit{--k:#c99bff}.k-skills{--k:#62bdff}.k-ult{--k:#ffd27a}.k-acc{--k:#6fe0a0}
 u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(--k)}u.art svg{width:100%;height:100%}u.art img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
-#gs .gs,#gi .go{position:relative;left:auto;top:auto;bottom:auto;width:auto;height:auto;min-width:0;min-height:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;text-align:center;font:600 17px/1.08 'Barlow Condensed',sans-serif;color:var(--bone);background:linear-gradient(160deg,color-mix(in srgb,var(--k) 24%,#160e18),#160e18 70%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;clip-path:none;transition:box-shadow .12s,transform .12s;pointer-events:auto}
-#gs .gs.f,#gi .go.f{background:linear-gradient(160deg,color-mix(in srgb,var(--k) 46%,#160e18),#20141f 75%);color:var(--bone);box-shadow:inset 0 0 0 3px #fff1d8,0 0 22px 2px color-mix(in srgb,var(--k) 75%,transparent);z-index:1}
-.gs small,.go small{display:block;font:600 13px/1.2 'Barlow Condensed',sans-serif;color:var(--k);opacity:1}.go small:empty{display:none}
-.gs em{display:flex;gap:3px;font-style:normal}.gs em:empty{display:none}.gs em kbd{height:22px;min-width:22px;font-size:13px;padding:0 4px}
-.gs.empty,.gs.shut{opacity:.62;border:2px dashed color-mix(in srgb,var(--k) 55%,transparent);box-shadow:none}.gs.empty.f,.gs.shut.f{opacity:1}
 
-/* the medals (ui/icons.js): the one under the cursor turns inside out, white figure on a dark disc */
-u.art svg.ic{border-radius:50%}#gs .gs.f u.art svg.ic,#gi .go.f u.art svg.ic{filter:invert(1);box-shadow:0 0 0 2px #fff,0 0 14px 2px rgba(235,245,240,.7)}
+/* ---- the character sheet (equip.js): tabs at the left, the hero in the middle, the words at the right. Painted like the fight's rings: ink under, the hero's colour over it, no glow ---- */
+#equip{display:block;padding:0;background:linear-gradient(90deg,rgba(6,6,14,.62),transparent 30%,transparent 56%,rgba(6,6,14,.66) 76%);--paper:#efe7d8;--ink2:rgba(9,8,16,.82)}
+#gear,.fc{position:absolute;inset:0;overflow:visible;pointer-events:none}.fc button{pointer-events:auto;font-family:'Barlow Condensed',sans-serif;color:var(--paper);clip-path:none;border:0;min-width:0;min-height:0;height:auto;margin:0}
+.fhd{position:absolute;left:104px;top:2.6vh;margin:0;font:600 clamp(28px,5.4vh,48px)/.95 'Grenze Gotisch',serif;color:var(--paper);text-shadow:0 2px 8px #05060c}.fhd small{display:block;font:600 clamp(14px,2.2vh,19px)/1.2 'Barlow Condensed',sans-serif;color:var(--me)}
+.fpur{position:absolute;right:calc(3vw + 66px);top:3vh;margin:0;display:flex;gap:18px;font:600 19px/1 'Barlow Condensed',sans-serif}.fpur span{display:flex;align-items:center;gap:6px;background:var(--ink2);padding:7px 14px;border-radius:99px}
+.fc button.fx{position:absolute;right:3vw;top:2.4vh;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink2);box-shadow:inset 0 0 0 2px var(--me);font-size:20px}
 
-/* the board: the outfit stands at the side, then weapon, skills, ultimate and tools, each with its own shape */
-.gboard{display:grid!important;grid-template-columns:minmax(108px,1.6fr) repeat(6,minmax(0,1fr));grid-template-rows:minmax(72px,1.25fr) minmax(86px,1.55fr) minmax(46px,.8fr) minmax(58px,1.05fr);gap:8px}
-.gboard .a-outfit{grid-area:1/1/5/2}.gboard .a-weapon{grid-area:1/2/2/8}.gboard .a-s0{grid-area:2/2/3/4}.gboard .a-s1{grid-area:2/4/3/6}.gboard .a-s2{grid-area:2/6/3/8}.gboard .a-ult{grid-area:3/2/4/8}.gboard .a-a0{grid-area:4/2/5/4}.gboard .a-a1{grid-area:4/4/5/6}.gboard .a-a2{grid-area:4/6/5/8}
-#gs .a-outfit{flex-direction:column;justify-content:flex-end;gap:0}.a-outfit u.art{position:absolute;inset:0}.a-outfit span{position:relative;width:100%;padding:16px 4px 8px;background:linear-gradient(transparent,#160e18 62%)}
-#gs .a-weapon{gap:18px}.a-weapon u.art{width:clamp(44px,8vh,64px);height:clamp(44px,8vh,64px);rotate:-8deg}.a-weapon span{font:600 clamp(22px,3.6vh,30px)/1 'Grenze Gotisch',serif;text-align:left}.a-weapon small{margin-bottom:3px}
-#gs .gs.k-skills{flex-direction:column;gap:4px;padding:4px}.gs.k-skills u.art{width:clamp(46px,8vh,64px);height:clamp(46px,8vh,64px)}.gs.k-skills em{position:absolute;right:5px;top:5px}.gs.k-skills small{display:none}
-#gs .a-ult{gap:14px;border-radius:99px;background:linear-gradient(90deg,#5a3d12,#24170f 45%,#5a3d12)}.a-ult u.art{width:42px;height:42px}.a-ult span{display:flex;align-items:baseline;gap:10px;text-align:left}.a-ult span small{margin:0}.a-ult em{position:absolute;right:16px}
-#gs .gs.k-acc{flex-direction:column;gap:2px;padding:3px}.gs.k-acc u.art{width:clamp(30px,5.2vh,40px);height:clamp(30px,5.2vh,40px)}.gs.k-acc small{display:none}.gs.k-acc span{font-size:14px}
+/* the heroes, down the left edge */
+#equip #who{position:absolute;left:18px;top:2.6vh;bottom:auto;display:flex;flex-direction:column;gap:12px;background:none;z-index:2;pointer-events:auto}
+#equip #who button{width:62px;height:62px;min-height:0;min-width:0;padding:0;overflow:hidden;border-radius:50%;clip-path:none;background:var(--ink2);box-shadow:inset 0 0 0 2px rgba(239,231,216,.3);opacity:.6}
+#equip #who img{width:100%;height:100%;object-fit:cover;border-radius:50%}#equip #who button.s{opacity:1;box-shadow:0 0 0 3px var(--c),0 0 0 6px var(--ink2);background:var(--c)}#equip #who button.s img{scale:.92}#equip #who button.f{opacity:1;outline:3px solid var(--paper);outline-offset:4px}
 
-/* everything that fits the slot, all in sight */
-.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:minmax(96px,auto);gap:8px;align-content:start}
-#gi .go{flex-direction:column;gap:6px;padding:8px 4px}.go u.art{width:58px;height:58px}.go.on{box-shadow:inset 0 0 0 3px var(--k)}.go.on small{color:var(--bone)}
-.go.on:after{content:'✓';position:absolute;right:5px;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k);color:#160e18;font-size:14px}
-.ggrid.k-outfit{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,29vh,250px)}
-#gi .go.k-outfit{justify-content:flex-end;padding:0;gap:0}.go.k-outfit u.art{position:absolute;inset:0;width:100%;height:100%}.go.k-outfit span{position:relative;width:100%;padding:18px 4px 8px;background:linear-gradient(transparent,#160e18 55%)}
+/* tabs: a painted diamond and the name; the open one has a brush stroke under it */
+.ftabs{position:absolute;left:104px;top:50%;translate:0 -46%;display:flex;flex-direction:column;gap:clamp(2px,1.1vh,14px)}
+.fc .ftabs button{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:clamp(190px,21vw,290px);padding:clamp(5px,1.1vh,11px) 12px;background:none;box-shadow:none;text-align:left;font:600 clamp(19px,3.3vh,30px)/1 'Grenze Gotisch',serif;color:rgba(239,231,216,.68);text-shadow:0 2px 6px #05060c}
+.ftabs i{width:9px;height:9px;rotate:45deg;background:currentColor;flex:none}
+.fc .ftabs button.on{color:#fff;font-size:clamp(23px,4vh,36px);background:linear-gradient(90deg,color-mix(in srgb,var(--me) 48%,rgba(9,8,16,.9)),rgba(9,8,16,.55) 62%,transparent);border-radius:3px 0 0 3px}
+.ftabs .on i{width:13px;height:13px;background:var(--me);box-shadow:0 0 0 3px var(--ink2),0 0 0 5px var(--paper)}
+.fc .ftabs button.f{color:#fff;box-shadow:inset 4px 0 0 var(--paper)}
+.fc.pick .ftabs{display:none}.fhd{z-index:2;pointer-events:none}
+/* the menu's plain highlight turns words to ink: here the plate under them stays dark */
+#equip .fc button.fs.f,#equip .fc button.go.f,#equip .fc button.fn.f,#equip .fc button.fx.f,#equip .fc .ftabs button.f{color:var(--paper)}
 
-/* the words about one item */
+/* the words, at the right */
+.fside{position:absolute;right:3vw;top:11vh;bottom:17vh;width:clamp(270px,29vw,430px);display:flex;flex-direction:column;gap:6px;overflow:hidden auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--me) transparent;padding:4px 6px;text-shadow:0 1px 4px #05060c;font:400 18px/1.3 'Barlow Condensed',sans-serif;color:var(--paper)}
+.fside>*{flex:none}.fc h3{margin:0 0 6px;font:600 clamp(24px,4.2vh,36px)/1.05 'Grenze Gotisch',serif;color:var(--paper)}.fc h4{display:flex;justify-content:space-between;margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--me);font:600 20px/1.2 'Barlow Condensed',sans-serif}.fc h4 span{color:var(--me)}
+.fst>div,.fup{display:grid;align-items:center;gap:10px;padding:4px 10px;background:rgba(9,8,16,.42)}.fst>div{grid-template-columns:92px 1fr 18px}.fst>div:nth-child(even),div.fup:nth-of-type(even){background:rgba(9,8,16,.22)}.fst i{height:6px;background:linear-gradient(90deg,var(--me) var(--v),rgba(239,231,216,.18) var(--v))}.fst b{text-align:right}
+.fup{grid-template-columns:22px 1fr auto;font-size:18px}.fup .mk{width:20px;height:20px;color:var(--me)}.fup b{font-weight:600}.fup em{font-style:normal;font-weight:600}.fc button.fup{box-shadow:none;border-radius:6px;text-align:left;font-size:18px;padding:5px 10px;text-shadow:inherit}.fup small{display:block;font-weight:400;font-size:14px;line-height:1.15;opacity:.7}.fc button.fup.dim em{color:#ff8d7a}.fc button.fup.f{background:var(--paper);color:#14101a;text-shadow:none}
+.fnote{margin:6px 0 0;font-size:16px;opacity:.8}.fnote.short{color:#ff8d7a;opacity:1}.fline{margin:14px 0 0;opacity:.78}
+.fdl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 8px}.fdl dt{color:var(--me);font-weight:600}.fdl dd{margin:0}
+.fside .gdetail{font-size:18px}
+
+/* techniques and slots: a column of names, each with its mark in a ring */
+.flist{display:flex;flex-direction:column;gap:6px}
+.fc .fs,.fc .fopt .go{position:relative;display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;gap:14px;width:100%;padding:5px 6px 5px 40px;background:linear-gradient(90deg,transparent,rgba(9,8,16,.6) 30%);box-shadow:none;border-radius:4px 40px 40px 4px;text-align:right;font:600 clamp(17px,2.6vh,22px)/1.05 'Barlow Condensed',sans-serif;text-shadow:0 1px 3px #05060c}
+.fs u.art,.fopt u.art{width:clamp(38px,6.4vh,52px);height:clamp(38px,6.4vh,52px);padding:8px;border-radius:50%;background:var(--ink2);box-shadow:inset 0 0 0 2px var(--k),0 0 0 4px rgba(9,8,16,.45);color:var(--paper)}
+.fs small,.fopt small{display:block;font:600 14px/1.2 'Barlow Condensed',sans-serif;color:var(--k)}.fopt small:empty{display:none}
+.fs em{position:absolute;left:6px;top:50%;translate:0 -50%;display:flex;gap:3px;font-style:normal}.fs em kbd{height:22px;min-width:22px;font-size:13px;padding:0 4px}
+.fs.empty{opacity:.6}.fc .fs.f,.fc .fopt .go.f,.fc .fopt .go.sel{opacity:1;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 46%,rgba(9,8,16,.9)) 34%)}
+.fc .fs.f,.fc .fopt .go.f{box-shadow:inset -4px 0 0 var(--paper)}
+.fopt .go.on u.art{background:var(--k);color:#14101a}
+.fside>.flist+.fd{margin-top:10px;padding-top:10px;border-top:2px solid color-mix(in srgb,var(--me) 60%,transparent)}
+
+/* the list of one slot: things in a grid at the left (their words stay at the right), techniques in a column at the right with the words at the left */
+.fgrid{position:absolute;left:104px;top:13vh;bottom:11vh;width:clamp(230px,27vw,390px);display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:minmax(104px,auto);align-content:start;gap:8px;overflow:hidden auto;pointer-events:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--me) transparent}
+.fgrid h3{grid-column:1/-1;grid-row:auto;height:max-content}.fgrid h3{align-self:start}.fgrid{grid-template-rows:max-content}
+.fc .fgrid .go{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 4px 6px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--k) 30%,#14101a),#14101a 72%);box-shadow:inset 0 0 0 2px rgba(239,231,216,.16);border-radius:6px 14px;text-align:center;font:600 16px/1.05 'Barlow Condensed',sans-serif}
+.fgrid u.art{width:46px;height:46px}.fgrid small{display:block;font-size:13px;color:var(--k)}.fgrid small:empty{display:none}
+.fc .fgrid .go.sel{box-shadow:inset 0 0 0 3px var(--paper)}.fc .fgrid .go.f{box-shadow:inset 0 0 0 3px var(--paper),0 0 0 3px var(--ink2)}
+.fgrid .go.on:after{content:'✓';position:absolute;right:5px;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k);color:#14101a;font-size:14px}
+.fgrid.k-outfit{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(130px,26vh,220px)}
+.fc .fgrid .go.k-outfit{padding:0;gap:0}.go.k-outfit u.art{position:absolute;inset:0;width:100%;height:100%}.go.k-outfit span{position:relative;width:100%;padding:18px 3px 6px;background:linear-gradient(transparent,#14101a 58%)}
+.fdet{position:absolute;left:0;top:0;bottom:0;width:clamp(290px,34vw,500px);display:flex;flex-direction:column;justify-content:center;overflow:hidden auto;pointer-events:auto;padding:12vh 30px 9vh 104px;background:linear-gradient(90deg,rgba(10,10,20,.92) 78%,rgba(10,10,20,.72));box-shadow:2px 0 0 color-mix(in srgb,var(--me) 55%,transparent);font:400 19px/1.35 'Barlow Condensed',sans-serif;color:var(--paper)}
+.flist.fopt{position:absolute;right:3vw;top:11vh;bottom:17vh;width:clamp(240px,26vw,360px);overflow:hidden auto;pointer-events:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--me) transparent}.fopt>*{flex:none}.fopt h3{text-align:right}
+
+/* the tree: each branch set in under the one it grows from */
+.fc .fn{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:calc(100% - var(--d)*22px);margin-left:calc(var(--d)*22px);padding:4px 12px 4px 4px;background:rgba(9,8,16,.5);box-shadow:none;border-radius:40px 4px 4px 40px;text-align:left;font:600 18px/1.1 'Barlow Condensed',sans-serif}
+.fn u{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink2);box-shadow:inset 0 0 0 2px rgba(239,231,216,.3);text-decoration:none}.fn u .mk{width:20px;height:20px}.fn em{font-style:normal}
+.fn.got u{background:var(--me);color:#14101a}.fn.can u{box-shadow:inset 0 0 0 2px var(--me)}.fn.shut{opacity:.62}.fc .fn.f{opacity:1;background:color-mix(in srgb,var(--me) 46%,rgba(9,8,16,.9));box-shadow:inset 4px 0 0 var(--paper)}
+
+/* the buttons at the foot: a stroke of paper with ink on it */
+.fact{position:absolute;right:3vw;bottom:9vh;display:flex;gap:12px}
+#equip .fc .fgo,#equip #go{pointer-events:auto;min-width:clamp(150px,15vw,220px);min-height:46px;padding:0 26px;justify-content:center;border-radius:4px 22px;clip-path:none;background:var(--paper);color:#14101a;box-shadow:0 0 0 3px var(--ink2);font:600 23px/1 'Barlow Condensed',sans-serif;text-shadow:none}
+#equip .fc .fgo.f,#equip #go.f{background:var(--me);box-shadow:0 0 0 3px var(--ink2),0 0 0 5px var(--paper)}
+#equip #go{position:absolute;right:calc(3vw + clamp(150px,15vw,220px) + 16px);bottom:9vh;margin:0}#equip:not(:has(.fact .fgo)) #go{right:3vw}
+
+/* narrow or low screens */
+@media(max-width:900px),(max-height:520px){.fhd{left:74px;top:1.5vh}#equip #who{left:8px;gap:8px}#equip #who button{width:48px;height:48px}.ftabs{left:70px}.fc .ftabs button{width:150px;gap:10px}.fside{width:min(40vw,300px);top:10vh;bottom:64px;font-size:15px}.fside .gdetail{font-size:15px}.fc h3{font-size:21px}.fgrid{left:70px;width:34vw;top:14vh;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-auto-rows:minmax(80px,auto);gap:5px}.fgrid.k-outfit{grid-auto-rows:34vh}.fdet{width:42vw;padding:10vh 14px 8vh 72px;font-size:15px}.flist.fopt{width:32vw;top:70px;bottom:64px}.fact,#equip #go{bottom:44px}#equip .fc .fgo,#equip #go{min-height:36px;min-width:110px;font-size:19px;padding:0 14px}.fpur{font-size:15px}.fs em{display:none}}
+@media(max-aspect-ratio:4/5){.ftabs{left:8px;right:8px;top:auto;bottom:calc(44vh + 8px);translate:none;flex-direction:row;overflow-x:auto;pointer-events:auto}.fc .ftabs button,.fc .ftabs button.on{width:auto;flex:none;font-size:18px;padding:8px 10px;gap:8px}.fside,.flist.fopt{left:4vw;right:4vw;width:auto;top:56vh;bottom:110px}.fgrid{left:4vw;right:4vw;width:auto;top:56vh;bottom:110px}.fc.pick:not(.arts) .fside{top:44vh;bottom:46vh;background:var(--ink2)}.fdet{top:auto;right:0;width:auto;height:30vh;bottom:auto;top:12vh;padding:10px 16px;background:var(--ink2);justify-content:flex-start;left:40%}.fpur{right:16px;top:74px}.fact,#equip #go{bottom:56px}#equip #who{flex-direction:row;left:auto;right:64px;top:1.6vh}.fhd{left:16px}}
+
 .gdetail{font-size:18px;line-height:1.3}.gdetail h3{font:600 30px/1 'Grenze Gotisch',serif;margin:0 0 8px}.gdetail p{margin:0 0 8px}.gdetail b{display:block;color:var(--me)}.gdetail .fm{opacity:.8;font-size:16px}
-
-/* before the fight */
-#equip{background:linear-gradient(270deg,rgba(18,12,20,.94) 56%,rgba(18,12,20,.4) 70%,transparent 80%)}#equip .eq{width:min(68vw,860px);padding:2.5vh 3vw 8vh 1vw;gap:6px}#equip h1{font-size:clamp(30px,5.4vh,52px)}#equip .eq h2{font-size:clamp(28px,4.6vh,44px);margin:0}
-#gear{overflow:hidden!important}.lo{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,32%);gap:18px;height:100%;min-height:0}
-#gs{min-height:0;max-height:470px}#gp{display:none;flex-direction:column;gap:8px;min-height:0}#gt{display:flex;align-items:center;gap:14px;font:600 26px/1 'Grenze Gotisch',serif;color:var(--k)}#gt button{font-size:17px;min-height:34px;padding:0 14px;border-radius:99px}#gi{overflow:hidden auto;min-height:0;padding:4px;scrollbar-width:thin;scrollbar-color:var(--k) transparent}
-.lo.open #gs{display:none!important}.lo.open #gp{display:flex}#gd{overflow:auto;min-height:0;max-height:470px}
-@media(max-height:760px){#equip #el{display:none}}
-@media(max-width:900px),(max-height:520px){.gdetail{font-size:14px}.gdetail h3{font-size:20px;margin-bottom:4px}.gboard{gap:5px;grid-template-rows:minmax(44px,1.2fr) minmax(52px,1.4fr) minmax(32px,.8fr) minmax(40px,1fr)}.gs u.art{width:30px!important;height:30px!important}.a-outfit u.art{width:100%!important;height:100%!important}#gs .gs{font-size:13px}.a-weapon span{font-size:18px}.gs.k-acc span{font-size:12px}.gs em{display:none}.ggrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-auto-rows:minmax(72px,auto);gap:5px}#gi .go{font-size:13px}.go u.art{width:40px;height:40px}.ggrid.k-outfit{grid-auto-rows:38vh}.lo{gap:10px}#equip h1{display:none}#equip .eq h2{font-size:24px}#equip .eq{padding-top:1.5vh;padding-bottom:44px}#equip .pri{min-height:36px;font-size:19px}}
-@media(max-width:760px){#equip .eq{width:100%;padding-inline:4vw}.lo{grid-template-columns:1fr}#gd{max-height:22vh}}
-.gdetail .wst{max-width:340px}.gdetail .wst>div{grid-template-columns:80px minmax(30px,1fr) 24px 30px;gap:4px}.gdetail .wst b{color:inherit}
+.gdetail .wst{max-width:360px}
 /* the labels in Portuguese are longer ("Quebra de guarda") */
 #ui .wst>div{grid-template-columns:104px minmax(30px,1fr) 24px 30px;gap:4px}
 @media(max-width:760px),(max-height:560px){#ui .wst>div{grid-template-columns:92px minmax(20px,1fr) 20px 27px}}
 /* the camp's shop on a phone: two-line names still leave room for the price */
+
+/* the item medals (ui/icons.js) carry their own rim: they fill their ring. Under the cursor one turns inside out, white figure on a dark disc */
+.fs u.art:has(svg.ic),.fopt u.art:has(svg.ic){padding:0;background:none;width:clamp(44px,7.4vh,60px);height:clamp(44px,7.4vh,60px)}.fopt .go.on u.art:has(svg.ic){background:none;box-shadow:0 0 0 3px var(--k)}
+.fgrid u.art:has(svg.ic){width:62px;height:62px}u.art svg.ic{border-radius:50%}
+.fc .fs.f u.art svg.ic,.fc .go.f u.art svg.ic{filter:invert(1);box-shadow:0 0 0 2px #fff,0 0 14px 2px rgba(235,245,240,.7)}
+@media(max-width:900px),(max-height:520px){.fgrid u.art:has(svg.ic){width:48px;height:48px}}

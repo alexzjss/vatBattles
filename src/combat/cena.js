@@ -21,7 +21,7 @@ export class Cena {
     const g = this.g, P = this.P, I = g.input, f = g.post.fx, p = this.parte; this.at += dt;
     // any attack button cuts his eyes short
     if (this.on && p === 0 && this.at > .1 && !this.livre && (I.buffered('light') || I.buffered('heavy') || I.buffered('dodge'))) { this.livre = 1; I.press = {}; }
-    if (this.on && (P.st !== 'art' || P.artId !== this.id || g.over || this.k >= this.o.fim)) { this.on = 0; g.hud.cine(false); g.fx.apaga(); g.cut0 = 1; }
+    if (this.on && (g.player !== P /* a partner took over: the one filmed will never move again */ || P.st !== 'art' || P.artId !== this.id || g.over || this.k >= this.o.fim)) { this.on = 0; g.hud.cine(false); g.fx.apaga(); g.cut0 = 1; }
     const want = this.on ? 1 : 0; this.w = want ? 1 : Math.max(0, this.w - dt / .16); f.mundo = 0; f.dark = this.w * this.escuro; g.fx.olhos = this.on && p === 0 && !this.livre ? this : null;
     return this.on || this.w > 0;
   }
