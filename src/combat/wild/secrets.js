@@ -5,8 +5,10 @@
 //   add(add)            what can be worked by hand, for Land.spots()
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, damp, lerp, TAU, rng } from '../../core/math.js'; import { ground, region, NAMES } from '../../world/wild/land.js'; import { box, cyl, ball, cone, bar, turn, gear, crag, M4, IRON, STONE, PALE, WOOD, DK } from '../../world/wild/parts.js'; import { PAL, lights } from '../../vfx/vfx.js';
-import { SITES } from '../../world/wild/sites.js'; import { fires, SPOTS } from '../../world/wild/regions.js'; import { DUNGEONS, ENTRIES, POOL } from '../../world/wild/dungeons.js'; import { PLACE } from '../../world/wild/land.js'; import { save } from './save.js'; import { ITEMS } from '../gear.js'; import { NOTES } from './data.js';
+import { SITES } from '../../world/wild/sites.js'; import { fires, SPOTS } from '../../world/wild/regions.js'; import { DUNGEONS, ENTRIES, POOL } from '../../world/wild/dungeons.js'; import { PLACE } from '../../world/wild/land.js'; import { save } from './save.js'; import { carries } from './progress.js'; import { ITEMS } from '../gear.js'; import { NOTES } from './data.js';
 
+/* Salazar's spare key: one more of what the chest holds, or a piece of old steel when it holds no material */
+const richer = (o = {}) => { const m = Object.keys(o.mats || {})[0] || 'steel'; return { ...o, mats: { ...o.mats, [m]: (o.mats?.[m] || 0) + 1 } }; };
 export const PIECES = 4, CROWS = SITES.filter(s => s[0] === 'crow').length;
 const TONES = [392, 440, 523, 587, 659], ICE = '#a8d4ee', RED = '#9a2f2a';
 /* what a chest of no particular story holds, in turn. A piece of seed comes once in twenty: more would fill the flask too far */
@@ -51,7 +53,7 @@ class Spot {
   done() { this.group.updateMatrixWorld(); if (this.lists.length) { const m = new THREE.Mesh(mergeGeometries(this.lists), this.A.mat); m.layers.enable(1); this.group.add(m); this.lists = []; } }
   open() {
     const C = this.box, g = this.g; this.set('c'); C.opening = 1; g.audio.noise(.5, .5, 300, 1500, { Q: 2 }); g.audio.boom(.25); const y = () => this.y(C.p), f = V(Math.sin(C.ry), 0, Math.cos(C.ry));
-    this.T.again(); this.T.shot(1.9, t => ({ pos: this.S.keep(V(C.p.x, y() + 2.1 - t * .2, C.p.z).addScaledVector(f, 3.4 - t * .35)), look: V(C.p.x, y() + .7, C.p.z), fov: 46, kp: t < .1 ? 300 : 8 }), () => { this.S.gain(C.give); this.T.again(); });
+    this.T.again(); this.T.shot(1.9, t => ({ pos: this.S.keep(V(C.p.x, y() + 2.1 - t * .2, C.p.z).addScaledVector(f, 3.4 - t * .35)), look: V(C.p.x, y() + .7, C.p.z), fov: 46, kp: t < .1 ? 300 : 8 }), () => { this.S.gain(carries('chave') ? richer(C.give) : C.give); this.T.again(); });
   }
   /** it gives way */
   solve(at = this.box?.p || this.p) { this.set(); this.S.solve(at); }
@@ -444,6 +446,8 @@ export class Secrets {
   }
   step(dt) {
     const g = this.g, A = this.A, Z = this.here; if (this.wire.length && this.wireZone !== A.zone.id) this.unwire(); if (!Z) return; this.t += dt; const p = g.player.pos, land = Z.id === 'land';
+    /* the brass eyelid: a low chink while an iron crow is near and still there */
+    if ((this.chink -= dt) <= 0 || !(this.chink > -1)) { this.chink = 2.4; if (carries('palpebra') && Z.list.some(s => s.kind === 'crow' && !s.has() && (!s.o.night || A.night > .5) && Math.hypot(s.p.x - p.x, s.p.z - p.z) < 30)) g.audio.tone(2100, 2000, .14, .035, 'sine', { wet: .8 }); }
     for (const s of Z.list) {
       const near = !land || Math.hypot(s.p.x - p.x, s.p.z - p.z) < 130; if (near !== s.group.visible) { s.group.visible = near; A.shadowDirty = true; } if (!near) continue;
       s.k.step?.(dt); const C = s.box; if (C?.opening) { C.lid.rotation.x = damp(C.lid.rotation.x, -1.9, 7, dt); if (C.lid.rotation.x < -1.88) C.opening = 0; }

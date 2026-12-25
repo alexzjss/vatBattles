@@ -2,7 +2,7 @@
 // The cards come from skillset.js. way: one of the specials that belong to the hero (arts.js).
 // A weapon brings its style with it: moves names an entry of MOVES (tuning.js) and a set of clips (anim/playerClips.js); prop is its body (characters/props.js), or none for the one in his model.
 // Items: name, cost (aura), text (one line for the menu), icon (ui/icons.js). Numbers of each effect sit here too.
-import { SKILLS, FORMS, ICE } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
+import { cleared } from '../campaign.js'; import { SKILLS, FORMS, ICE } from './skillset.js'; import { HEROES, MOVES } from './tuning.js';
 const way = (way, name, icon, text) => ({ kind: 'skills', name, cost: 35, way, icon, text });
 export const ITEMS = {
   ...Object.fromEntries(Object.entries(SKILLS).map(([k, S]) => [k, { kind: 'skills', name: S.name, cost: S.cost, time: S.dist ? 0 : S.time, cool: S.once || k === 'absorve' || S.gun ? 0 : S.cool, quick: S.quick, aimed: !!S.ray, icon: S.icon, text: S.note + '.' }])),
@@ -22,8 +22,8 @@ export const ITEMS = {
   brawl: { kind: 'weapon', moves: 'brawl', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', tune: { post: 1.25 }, text: 'Sem arma. Briga de rua: costelas, cotovelos, joelhos e testa. Pesa na guarda.' },
   sambo: { kind: 'weapon', moves: 'sambo', name: 'Mãos Nuas', icon: 'fists', prop: 'bare', tune: { post: 1.1 }, text: 'Sem arma. Sambo e boxe: mãos rápidas, uma direita forte e arremessos que doem mais.' },
   // the Lance of Creation (chapter 1.5): one style, two forms. trail: what the blade paints; live: what lives on it (vfx/ato1Fx.js, LanceAura)
-  lancara: { kind: 'weapon', found: 1, moves: 'lance', name: 'Lança da Criação: Ra', icon: 'spear', prop: 'lancara', live: 'ra', aura: '#ffb030', text: 'A lança nascida da fênix, na forma dourada. Longa, nas duas mãos: estocadas e arcos amplos.', trail: { a: '#ffb42a', b: '#8a3a04', hot: '#fff2c4', style: 1 } },
-  lancaserp: { kind: 'weapon', found: 1, moves: 'lance', name: 'Lança da Criação: Serpente', icon: 'spear', prop: 'lancaserp', live: 'serpent', aura: '#3dff8a', text: 'A lança nascida da fênix, com a serpente verde enrolada na lâmina. Longa, nas duas mãos: estocadas e arcos amplos.', trail: { a: '#3dff8a', b: '#064a24', hot: '#e4ffee', style: 3 } },
+  lancara: { kind: 'weapon', found: 1, chapter: 'pecado', moves: 'lance', name: 'Lança da Criação: Ra', icon: 'spear', prop: 'lancara', live: 'ra', aura: '#ffb030', text: 'A lança nascida da fênix, na forma dourada. Longa, nas duas mãos: estocadas e arcos amplos.', trail: { a: '#ffb42a', b: '#8a3a04', hot: '#fff2c4', style: 1 } },
+  lancaserp: { kind: 'weapon', found: 1, chapter: 'pecado', moves: 'lance', name: 'Lança da Criação: Serpente', icon: 'spear', prop: 'lancaserp', live: 'serpent', aura: '#3dff8a', text: 'A lança nascida da fênix, com a serpente verde enrolada na lâmina. Longa, nas duas mãos: estocadas e arcos amplos.', trail: { a: '#3dff8a', b: '#064a24', hot: '#e4ffee', style: 3 } },
   rubra: { kind: 'weapon', moves: 'sword', name: 'Espada Rubra', icon: 'sword', text: 'Uma espada média com lâmina de rubi vermelho-sangue.', prop: 'rubra', tune: { light: [16, 16, 20, 33], post: 1.1 }, trail: { a: '#ff2f4e', b: '#7a0418', hot: '#ffd9d2', style: 2 } },
   maul: { kind: 'weapon', moves: 'maul', name: 'Marreta', icon: 'maul', prop: 'maul', text: 'Uma marreta nas duas mãos. Muito lenta e pesada: bate muito mais forte que qualquer lâmina e esmaga a guarda.', tune: { rate: .68, slow: .64, light: [26, 26, 31, 51] } },
   cacadora: { kind: 'weapon', moves: 'katana', name: 'Katana Caçadora', icon: 'katana', prop: 'cacadora', text: 'Uma velha katana de caça, enferrujada sobre o metal dourado. Um pouco mais lenta que uma lâmina sã, e corta mais fundo.', tune: { rate: 1.08, light: [16, 16, 20, 33], post: 1.1 }, trail: { a: '#e8b84a', b: '#7a3a10', hot: '#fff0c4', style: 2 } },
@@ -74,7 +74,7 @@ export const ITEMS = {
   pistola: { kind: 'acc', name: 'Pistola', icon: 'pistol', text: 'Nas duas mãos. Tiro leve que volta a ficar pronto quase na hora, para não deixar o inimigo em paz.', prop: 'pistola', cool: 1.6, dmg: 14, head: 25, post: [4, 8], kick: 3, drag: 11, climb: .03, after: .34, shake: .24, stop: [.045, .08], push: 3.5, walk: 3.6, aim: 'aimPistol', fire: 'pistolShot' },
 };
 /** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear', forge(item) is what the forge has added to a weapon and open(id) how many skill places the hero has opened. Outside that mode all of it is empty. */
-export const BOON = { attr: null, has: null, gear: null, save: null, forge: null, open: null };
+export const BOON = { relic: null, attr: null, has: null, gear: null, save: null, forge: null, open: null };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };
@@ -85,7 +85,7 @@ export const GEAR = {
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;
-export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind && (!ITEMS[k].found || BOON.has?.(k)));
+export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind && (!ITEMS[k].found || BOON.has?.(k) || ITEMS[k].chapter && cleared().includes(ITEMS[k].chapter)));
 const KEY = 'vat-gear', memo = {}; let saved = null;
 const stored = () => { if (BOON.gear) return BOON.gear; if (!saved) { saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { } } return saved; };
 /** the hero's current choice, or null when he has no menu. Anything unknown or repeated in storage is dropped. */

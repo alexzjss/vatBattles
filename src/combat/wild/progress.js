@@ -1,6 +1,6 @@
 // How the three grow in the open world: attributes bought with souls, a tree of nodes bought with points, weapons made better or made from nothing at the forge, relics that everybody feels.
 // Nothing here reaches the other modes: the numbers go through BOON (combat/gear.js), which the task fills in while it runs and empties when it ends.
-import { BOON, GEAR, ITEMS, loadout, equip } from '../gear.js'; import { load, save, TEAM } from './save.js';
+import { BOON, GEAR, ITEMS, loadout, equip } from '../gear.js'; import { load, save, TEAM } from './save.js'; import { RELICS } from './relics.js';
 export const ATTR = {
   power: { name: 'Força', text: 'Cada golpe fica 4% mais forte e gasta a guarda mais depressa.' },
   vigor: { name: 'Vigor', text: '7% mais vida.' },
@@ -60,12 +60,13 @@ export const weaponName = k => ITEMS[k].name + (plus(k) ? ' +' + plus(k) : '');
 // ---- what the rest of the game feels of it ----
 function attr(id, A) {
   const S = load(), L = S.at[id]; if (!L) return A; const has = k => S.skills[id].includes(k), n = 1 + .08 * (S.plus[loadout(id)?.weapon] || 0);
-  return { ...A, power: A.power * (1 + .04 * L.power + (has('might') ? .10 : 0)) * n, post: A.post * (1 + .03 * L.power) * (has('breaker') ? 1.25 : 1), vigor: A.vigor * (1 + .07 * L.vigor + .06 * S.relics.length + (has('grit') ? .14 : 0)), aura: A.aura * (1 + .06 * L.spirit), ranged: A.ranged * (1 + .04 * L.spirit) * n, speed: A.speed * Math.min(1.18, 1 + .012 * L.agility), run: A.run * Math.min(1.2, 1 + .012 * L.agility), dodge: A.dodge * Math.max(.6, 1 - .025 * L.agility) };
+  return { ...A, power: A.power * (1 + .04 * L.power + (has('might') ? .10 : 0)) * n, post: A.post * (1 + .03 * L.power) * (has('breaker') ? 1.25 : 1), vigor: A.vigor * (1 + .07 * L.vigor + (has('grit') ? .14 : 0)), aura: A.aura * (1 + .06 * L.spirit), ranged: A.ranged * (1 + .04 * L.spirit) * n, speed: A.speed * Math.min(1.18, 1 + .012 * L.agility), run: A.run * Math.min(1.2, 1 + .012 * L.agility), dodge: A.dodge * Math.max(.6, 1 - .025 * L.agility), reload: A.reload * (carries('cravelha') ? .8 : 1) };
 }
 const has = k => load().items.includes(k);
+export const carries = k => load().relics.includes(RELICS[k][0]);
 /** a hero starts with one skill; the other places are opened in the tree */
 /** the tools each one walks into the open world with */
 const TOOLS = { shinkai: ['rifle', 'pistola', null], thomas: ['escopeta', 'teia', 'sal'], mikhail: ['rifle', 'hook', 'picareta'] };
 export function lend() { const S = load(); if (S.flags.x_m_prizec && !S.items.includes('carretel')) { S.items.push('carretel'); save(); } /* a well already emptied before the boots lay there */ if (S.flags.x_p_prizec && !S.items.includes('botas')) { S.items.push('botas'); save(); } for (const id of TEAM) S.gear[id] ||= { skills: [GEAR[id].start.skills[0], null, null], ult: GEAR[id].start.ult, weapon: GEAR[id].start.weapon, acc: [...TOOLS[id]] };
-  if (!S.flags.tools) { S.flags.tools = 1; for (const id of TEAM) { const acc = S.gear[id].acc ||= []; for (const k of TOOLS[id]) if (k && !acc.includes(k)) { const i = [0, 1, 2].find(i => !acc[i]); if (i !== undefined) acc[i] = k; } } save(); } /* an older save gets them in its empty places */ Object.assign(BOON, { forge: plus, open: arts, attr, has, gear: S.gear, save }); }
-export function take() { Object.assign(BOON, { attr: null, has: null, gear: null, save: null, forge: null, open: null }); }
+  if (!S.flags.tools) { S.flags.tools = 1; for (const id of TEAM) { const acc = S.gear[id].acc ||= []; for (const k of TOOLS[id]) if (k && !acc.includes(k)) { const i = [0, 1, 2].find(i => !acc[i]); if (i !== undefined) acc[i] = k; } } save(); } /* an older save gets them in its empty places */ Object.assign(BOON, { relic: carries, forge: plus, open: arts, attr, has, gear: S.gear, save }); }
+export function take() { Object.assign(BOON, { relic: null, attr: null, has: null, gear: null, save: null, forge: null, open: null }); }

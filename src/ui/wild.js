@@ -1,7 +1,7 @@
 // The pages of the open world, over the paused game: the camp, the forge, the tree, equipment, the map that fills in as the land is walked, the pack. And the small things the HUD shows only here: souls, flask, what was just picked up.
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
-import { weaponCard } from './stats.js'; import { found as secretsFound } from '../combat/wild/secrets.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
+import { effectOf } from '../combat/wild/relics.js'; import { weaponCard } from './stats.js'; import { found as secretsFound } from '../combat/wild/secrets.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
 import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { BREW, brew, closed as closedBrew, known, count, cap } from '../combat/wild/brew.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
 const $ = q => document.querySelector(q), CELL = 36, SIZE = 280, TALL = NZ;
 const NIGHT = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
@@ -141,7 +141,7 @@ export class Panel {
     const ware = (name, end, sym, d, title, text, go, k, cls = '') => ({ cls: 'row' + (S.souls + d < 0 ? ' short' : '') + cls, html: line(name, end, sym), info: () => card(title, `${k ? weaponCard(this.who, k, { against: loadout(this.who).weapon, was: plus(loadout(this.who).weapon), forge: plus(k) }) : ''}<p>${text}</p>`) + sum(d) + mats, go });
     const buy = () => [
       ...Object.keys(STOCK).filter(k => !S.items.includes(k)).map(k => ware(ITEMS[k].name, STOCK[k], icon(ITEMS[k].icon), -STOCK[k], ITEMS[k].name, ITEMS[k].text, () => done(buyWeapon(k)), k)),
-      ...Object.keys(WARES).filter(k => !S.relics.includes(k)).map(k => ware(relic(k), WARES[k], mark('ending'), -WARES[k], relic(k), 'Uma relíquia: todos ficam mais difíceis de matar.', () => done(buyRelic(k), 1))),
+      ...Object.keys(WARES).filter(k => !S.relics.includes(k)).map(k => ware(relic(k), WARES[k], mark('ending'), -WARES[k], relic(k), effectOf(k), () => done(buyRelic(k), 1))),
       ...(seed ? [ware('Semente dourada', seed, mark('vigor'), -seed, 'Semente dourada', 'O frasco ganha mais uma dose.', () => done(buySeed()))] : []),
       ...Object.keys(MATS).map(k => ware(MATS[k], PRICE[k], mark(SIGN[k]), -PRICE[k], MATS[k], 'Para a forja na montanha.', () => done(buyMat(k)))),
     ];
@@ -160,7 +160,7 @@ export class Panel {
   p_map() { return { title: 'Mapa', under: () => this.map(), info: `<ul class="legend"><li><i class="me"></i>Você</li><li><i class="camp"></i>Acampamento</li><li><i class="drop"></i>Almas perdidas</li><li><i class="treeL"></i>A árvore de luz</li></ul>`, items: [] }; }
   p_pack() {
     const S = load(), list = (t, v, none) => `<h3>${t}</h3>${v.length ? `<ul class="chips">${v.join('')}</ul>` : `<p>${none}</p>`}`;
-    const carried = this.mats() + list('Relíquias', S.relics.map(r => `<li>${mark('ending')}${relic(r)}</li>`), 'Nenhuma ainda. Cada uma deixa todos mais difíceis de matar.') + list('Segredos', secretsFound(S.flags).map(t => `<li>${mark('note')}${t}</li>`), '') + list('Armas achadas', S.items.map(k => `<li>${icon(ITEMS[k].icon)}${ITEMS[k].name}</li>`), 'Nenhuma ainda.');
+    const carried = this.mats() + list('Relíquias', S.relics.map(r => `<li>${mark('ending')}<span>${relic(r)}<br><small>${effectOf(r)}</small></span></li>`), 'Nenhuma ainda. Cada uma faz uma coisa diferente.') + list('Segredos', secretsFound(S.flags).map(t => `<li>${mark('note')}${t}</li>`), '') + list('Armas achadas', S.items.map(k => `<li>${icon(ITEMS[k].icon)}${ITEMS[k].name}</li>`), 'Nenhuma ainda.');
     return { title: 'Mochila e anotações', info: carried, items: [{ cls: 'row', html: line('O que levamos', '', mark('pack')), info: carried, go: () => { } }, ...S.notes.map(k => ({ cls: 'row', html: line(NOTES[k].name, '', mark('note')), info: card(NOTES[k].name, `<p class="nt">${NOTES[k].text}</p>`), go: () => { } }))] };
   }
   p_again() { return { title: 'Recomeçar', info: card('Do alto da montanha', '<p>Almas, níveis, armas, relíquias e tudo o que foi achado serão perdidos. Não dá para desfazer.</p>'), items: [{ cls: 'row danger', html: line('Perder tudo'), go: async () => { const g = this.g, lead = load().lead; this.at = null; g.pause(false); wipe(); await g.toSelect('wild'); const { setOut } = await import('../combat/wild/jump.js'); setOut(g, lead); } }] }; }
