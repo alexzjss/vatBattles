@@ -114,3 +114,17 @@ Object.assign(MOODS, {
   velasHarry: { ...MOODS.padrao, sat: .74, expo: 1.02, tint: [1.03, .99, .94], bloom: .5, gloss: .55, line: 1.05, dust: '#8a745c' },
 });
 Object.assign(OF, { vanagardPorto: 'manhaPorto', navioTempestade: 'tempestadeMar', praiaNaufragio: 'luaRosada', whitechapel: 'nevoaGas', casaHarry: 'velasHarry', poraoHarry: 'velasHarry' });
+// Ato III, C01 a C04 (world/a3c1/): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** noite sem fim de cinza sob a lua vermelha */
+  luaDeCinza: { ...MOODS.padrao, sat: .64, expo: .96, tint: [1.03, .97, .98], bloom: .40, gloss: .4, line: 1.15, dust: '#8d8580' },
+  /** entardecer acima das nuvens */
+  acimaDasNuvens: { ...MOODS.padrao, sat: .76, expo: .96, tint: [1.02, .98, .97], bloom: .45, gloss: .55 },
+});
+Object.assign(MOODS, {
+  /** fundo de caverna: azul frio, a cor vem dos cristais */
+  cavernaFria: { ...MOODS.padrao, sat: .72, expo: 1.0, tint: [.96, .98, 1.05], bloom: .42, gloss: .5, line: 1.15, dust: '#66708a' },
+  /** crepúsculo num salão aberto no alto do mundo */
+  crepusculoAlto: { ...MOODS.padrao, sat: .72, expo: .90, tint: [1.02, .98, .96], bloom: .42, gloss: .5, line: 1.1, dust: '#948c80' },
+});
+Object.assign(OF, { cinzeiroArautos: 'luaDeCinza', navioVoador: 'acimaDasNuvens', cavernaMemorias: 'cavernaFria', temploDeuses: 'crepusculoAlto' });
