@@ -61,6 +61,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 1.5: a luta contra o Mikhail possuído acontece na forja da Yae.
 
+- O lobo Fubuki adota Mikhail no 1.3 (decisão do autor; o 2.2 e o 3.7 da bíblia repetem o lobo e não devem refazer a adoção).
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos
