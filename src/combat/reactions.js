@@ -1,6 +1,7 @@
 // What a combo does to a boss: he flinches, folds, flies, hits the walls, falls, and breaks free when it goes on too long.
 import { V, clamp, damp, rand, yawDir } from '../core/math.js';
 import { lights, Trail, PAL } from '../vfx/vfx.js';
+import { TUNE } from './tuning.js';
 export const REACT = new Set(['stagger', 'crumple', 'air', 'blown', 'wall', 'down', 'held', 'daze', 'burst', 'scene', 'clash', 'rush']);
 const FIXED = new Set(['phase', 'kneel', 'exec', 'execDown', 'yield', 'dying', 'depart', 'intro', 'burst', 'scene', 'clash', 'rush']);
 const G = 24, POISE = 4, CRUSH = 3.5, IRON = 3, WALL = 8;
@@ -40,7 +41,7 @@ export const Reactions = {
   own(a, b) { return this.C.clips[a] ? a : b; },
   /** drop whatever he was doing */
   cut() { this.clearHaz(); this.want = null; if (this.st === 'attack' || this.st === 'broken') this.g.dial(0); if (this.st === 'broken') { this.posture = 0; this.execReady = false; } this.atk = null; this.airY = 0; },
-  burst() { const g = this.g; this.cut(); this.juice = 0; this.iron = IRON; this.set('burst', 'burst'); this.vel.set(0, 0, 0); this.inv = true; g.audio.tell(1); g.fx.ring('#ff2a3c', this.pos, 4.2, 4.2, .46, { w: .12, pow: 1.6 }); g.fx.ring('#ff2a3c', this.pos, 0, 4.2, .46, { w: .5, pow: .9 }); this.blew = 0; },
+  burst() { const g = this.g; this.cut(); this.juice = 0; this.iron = IRON; this.set('burst', 'burst'); this.vel.set(0, 0, 0); this.inv = true; g.audio.tell(1); if (TUNE.tells) { g.fx.ring('#ff2a3c', this.pos, 4.2, 4.2, .46, { w: .12, pow: 1.6 }); g.fx.ring('#ff2a3c', this.pos, 0, 4.2, .46, { w: .5, pow: .9 }); } /* his gathering himself is the only warning */ this.blew = 0; },
   /** scripted moments: he belongs to the scene until free() */
   seize(st, clip) { this.cut(); this.execReady = false; this.vel.set(0, 0, 0); if (this.mounted) { this.st = st; this.t = 0; this.an.stop(.1); } else this.set(st, clip); this.set2 = 0; },
   land(hard) { const g = this.g, f = g.fx, p = this.pos; this.alt = 0; this.valt = 0; f.crack(p, hard ? 3.6 : 1.8, 4); f.dustRing(p, hard ? 4 : 2); f.puff(p, '#c9bdb4', hard ? 14 : 6, 1.4, hard ? 6 : 3, .5); f.chunks(p, hard ? 22 : 6, hard ? 10 : 5); g.audio.boom(hard ? 1.1 : .5); g.shake(hard ? .6 : .22); if (hard) { g.hitstop(.08); lights.flash(p.clone().setY(.6), g.player.pal.a, 14, .4, 1.6); this.damage(hard, 6, { heavy: 1 }); if (!REACT.has(this.st)) return; } if (this.st === 'blown') this.furrow(); const w = this.skipped; this.skipped = 0; this.set('down', 'down', w ? { t: .2 } : undefined); if (w) this.t = .2; /* the bounce already took its time */ this.vel.multiplyScalar(hard ? 0 : .35); },
