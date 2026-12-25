@@ -38,7 +38,7 @@ const STEPS = [{ steel: 3, souls: 100 }, { steel: 5, souls: 220 }, { steel: 7, b
 export const MAKE = { geada: { frost: 5, steel: 6, souls: 400 }, chifre: { horn: 5, steel: 6, souls: 600 } };
 export const plus = k => load().plus[k] || 0, step = k => STEPS[plus(k)];
 export const afford = c => { const S = load(); return Object.entries(c).every(([k, n]) => (k === 'souls' ? S.souls : S.mats[k]) >= n); };
-const pay = c => { const S = load(); for (const k in c) if (k === 'souls') S.souls -= c[k]; else S.mats[k] -= c[k]; };
+export const pay = c => { const S = load(); for (const k in c) if (k === 'souls') S.souls -= c[k]; else S.mats[k] -= c[k]; };
 export const price = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'souls' ? 'almas' : MATS[k]} (${k === 'souls' ? load().souls : load().mats[k]})`).join(', ');
 export function temper(k) { const c = step(k); if (!c || !afford(c)) return false; pay(c); load().plus[k] = plus(k) + 1; save(); return true; }
 export function make(k) { if (load().items.includes(k) || !afford(MAKE[k])) return false; pay(MAKE[k]); load().items.push(k); save(); return true; }

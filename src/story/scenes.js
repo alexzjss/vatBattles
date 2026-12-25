@@ -28,35 +28,6 @@ export const CENAS = {
       n('Montados nos dragões de fogo e de gelo, os caçadores partem para uma cidade a nordeste.'),
     ],
   },
-  // 1.3 Castelo do Sol Primordial. `aula` é dita dentro da Câmara de Jade (combat/ato1/sol.js): plano é a câmera, faz é o que acontece em cena
-  sol: {
-    antes: [
-      n('Da Cidade do Norte, Azrael e Newt levaram o grupo ao Templo do Ar, diante da Rainha Yamanaka e de Seraphine, a Yaksha do Gelo.'),
-      n('Dali, o caminho sobe até o Castelo do Sol Primordial.'),
-      n('No alto, na Câmara de Jade, um homem de cabelos brancos, manto azul e rapier espera por eles.'),
-    ],
-    aula: [
-      { quem: 'alfa', plano: 'mestre', texto: 'Sou o Alfa e o Ômega, o último Mestre da Lua. Este corpo já foi tomado por um demônio.' },
-      { quem: 'alfa', plano: 'alunos', texto: 'Primeira lição. A Aura é a energia branca: tudo flui dela. Há também a energia negra.' },
-      { quem: 'alfa', plano: 'mestre', texto: 'A alquimia transmuta, mas a troca é sempre equivalente. Nada sai de graça.' },
-      { quem: 'alfa', plano: 'alunos', texto: 'Quem força a Aura além do que aguenta entra em sobrecarga.' },
-      { quem: 'alfa', plano: 'mestre', texto: 'E a Pedra Filosofal só se faz com sacrifício humano.' },
-      { quem: 'alfa', plano: 'livro', texto: 'Este livro é O Poder Dourado. Fala de um ser de armadura dourada e rubi que caiu num lago.' },
-      { quem: 'alfa', plano: 'amuletos', faz: 'amuletos', texto: 'Tomem: amuletos de experiência.' },
-      { quem: 'alfa', plano: 'mestre', texto: 'Há um sexto sentido, o Nirvana. Aprendam a ouvi-lo.' },
-      { quem: 'alfa', plano: 'teseu', faz: 'some', texto: 'E a Arte de Teseu: estar ali… e já estar aqui.' },
-      { quem: 'alfa', plano: 'lenda', faz: 'volta', texto: 'Agora, os Yakshas. O primeiro foi o Dobrador de Sangue.' },
-      { quem: 'alfa', plano: 'mestre', texto: 'Aos dezesseis anos, Kaizer criou a primeira Shizenjutsu. O irmão dele, Bakura, virou o demônio Mazoru.' },
-      { quem: 'alfa', plano: 'lenda', texto: 'E o Conquistador do Sol matou os treze demônios daquela geração.' },
-      { quem: 'alfa', plano: 'descida', texto: 'Chega de sala de aula. A planície nevada espera vocês.' },
-    ],
-    depois: [
-      n('O Elemental de Neve tinha vinte e cinco metros e ainda era um filhote.'),
-      n('Na planície, o lobo de neve Fubuki adotou Mikhail.'),
-      f('mikhail', 'Então você vem com a gente.'),
-      n('Pouco depois, um sinal falso atrai o grupo ao Vale do Amanhecer.'),
-    ],
-  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.'),
