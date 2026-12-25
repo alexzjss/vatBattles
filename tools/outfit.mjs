@@ -2,7 +2,7 @@
 export default async ({ p, step, shot, S }) => {
   const pics = process.env.SHOTS, ok = (n, v) => { console.log((v ? 'ok   ' : 'FAIL ') + n); if (!v) process.exitCode = 1; }, ev = (f, a) => p.evaluate(f, a), pic = async n => { if (pics) { await p.waitForTimeout(1200); await step(2, false); await shot(`${S}o_${n}.png`); } };
   const open = async id => { await ev(async id => { const g = __game; g.toSelect(); await g.choose(id); g.setup.team = [id]; g.setup.foes = ['cronos']; g.front.who = 0; g.front.go('equip'); }, id); await step(20); };
-  const choose = async name => { await ev(name => { const row = [...document.querySelectorAll('#gs button')].find(b => b.querySelector('small').textContent === 'Traje'); row.click(); [...document.querySelectorAll('#gi button')].find(b => b.textContent.includes(name)).click(); }, name); await p.waitForTimeout(900); await step(30); };
+  const choose = async name => { await ev(name => { if (document.querySelector('.fc.pick')) __game.front.back(); document.querySelector('#gear [data-tab="outfit"]').click(); document.querySelector('#gear [data-s="0"]').click(); const b = [...document.querySelectorAll('#gear [data-o]')].find(b => b.textContent.includes(name)); b.click(); if (b.isConnected) document.querySelector('#gear [data-eq]').click(); }, name); await p.waitForTimeout(900); await step(30); };
   const look = () => ev(() => { const f = __game.player.fig; return { tris: f.mesh.geometry.index.count / 3, cloths: f.cloths.length, soft: !!f.soft, rags: f.rags.visible, same: f.hull.geometry === f.mesh.geometry && f.ghosts.every(q => q.s.geometry === f.mesh.geometry) }; });
   for (const id of ['shinkai', 'thomas', 'mikhail']) {
     await open(id); const own = await look(); await pic(id + '_menu');

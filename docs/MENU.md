@@ -56,26 +56,29 @@ As cenas (`src/story/scene.js`, falas em `scenes.js`) passam antes da luta (depo
 
 `fighters/dummy/model.glb` é gerado por `node forge/dummy.mjs`. No jogo é um chefe com `still: 1`: não anda, não ataca, não escapa de combos e não morre. Só aparece no Training.
 
-## Tela de equipamentos
+## Ficha do personagem
 
-É a única tela de equipamento do jogo, aberta em quatro lugares:
+A única tela em que um herói é visto e cuidado, no desenho da tela de personagem do Genshin Impact com a nossa tinta: abas à esquerda, o herói no meio, o texto à direita e os rostos dos heróis no canto. Abas: Atributos, Arma, Técnicas, Acessórios, Trajes, Habilidades e Perfil.
 
 | De onde | Como | O que faz |
 |---|---|---|
-| Menu principal, **Equipamento** | `front.armory()` | Os três heróis, sem adversário |
+| Menu principal, **Personagens** | `front.armory()` | Os três heróis, sem adversário |
 | Antes da luta | `front.go('equip')` | Escolhe e começa |
-| Pausa de qualquer modo, **Ver equipamento** | `front.lend('equip', { view: true })` | Só consulta e compara |
-| Fogueira do Open World | `front.lend('equip', { change, done })` | Escolhe, com o equipamento e a forja daquele modo |
+| Pausa, **Ver equipamento** | `front.lend('equip', { view: true })` | Só consulta e compara |
+| Fogueira do Open World | `front.lend('equip', { camp, tab, team, change, done })` | Também gasta almas e pontos |
 
-No Open World, `BOON.open` fecha as skills que a árvore não abriu, `BOON.forge` dá o `+N` das armas e `BOON.has` esconde as não achadas. O equipamento desse modo continua salvo à parte.
+Nível e árvore aparecem em toda ficha, mas só se gasta na fogueira (`camp`).
 
-`src/ui/equip.js` é o único ponto de contato. O menu chama `panel(id, el, game, o)` ao abrir a tela e a cada troca de herói. Todos os heróis têm os mesmos espaços: 3 skills, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). As cartas de `src/combat/skillset.js` viram itens sozinhas; os outros são criados em `ITEMS`, com o efeito em `src/combat/kit.js`. Item sem `prop` na arma usa a que veio no modelo. `tools/gear.mjs` testa a tela e os botões.
+Em **Arma** e **Trajes**, "Trocar" abre a grade à esquerda; em **Técnicas** e **Acessórios**, escolher um espaço abre a lista (nas técnicas, a descrição ocupa o lado esquerdo e a lista o direito). O item em foco é experimentado no herói; a segunda confirmação, ou "Equipar", o põe.
 
-- Todo `<button>` colocado em `el` já responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles os atributos `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-diff`, `data-next`, `data-who`, `data-fight` e `data-click`, que são do menu.
-- Se o painel for redesenhado, o botão em foco some: chame `game.front.focus(novoBotao, 1)`.
-- O botão em foco recebe o evento `focused`, que sobe até o painel. `inward()` devolve `true` quando Voltar só saiu da lista de itens.
-- A escolha fica em `gear.js` (`loadout`, `equip`) e é lembrada entre visitas (`localStorage`, chave `vat-gear`).
-- A luta começa em `Game.begin()`, que cria o `Player` de `team[0]`. Os outros são criados em `tagIn()`. Os dois passam por `mkPlayer`, que veste o equipamento (`dress`).
+`src/ui/equip.js` é o único ponto de contato: o menu chama `panel(id, el, game, o)` a cada abertura e troca de herói. O estilo está em `ui/gear.css`; a figura de cada traje, em `fighters/<id>/gear/<item>.webp` (`node tools/outfit-art.mjs`).
+
+`src/ui/galaxia.js` desenha o herói, numa cena própria: fundo galáctico na cor dele (`PAL`), a pose de cada aba (`SHOW`, `CAST`, `AIM`), os gestos de quem espera (`IDLE`) e o giro arrastando ou com o direcional direito. Vale também para o lado dos heróis na seleção de personagens; o lado do adversário continua na arena dele.
+
+- Todos os heróis têm os mesmos espaços: 3 técnicas, supremo, arma e 3 acessórios. O que cada um pode levar está em `GEAR` (`src/combat/gear.js`). No Open World, `BOON.open` fecha as técnicas que a árvore não abriu, `BOON.forge` dá o `+N` das armas e `BOON.has` esconde as não achadas.
+- Todo `<button>` colocado em `el` responde a controle, setas e mouse. A ação vai no `click` dele. Não use neles `data-go`, `data-mode`, `data-pick`, `data-stage`, `data-diff`, `data-next`, `data-who`, `data-fight`, que são do menu.
+- O botão em foco recebe o evento `focused`. `inward()` devolve `true` quando Voltar só saiu de uma lista.
+- A escolha fica em `gear.js` (`loadout`, `equip`, chave `vat-gear`). `tools/gear.mjs` e `tools/outfit.mjs` testam a tela.
 
 ## Controles
 
