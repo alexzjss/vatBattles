@@ -109,7 +109,7 @@ function tell(R, k) {
 function attributes() {
   const { id, o } = S, H = HEROES[id], P = load(), c = cost(id), poor = P.souls < c;
   const shape = Object.entries(ATTRS).map(([k, n]) => `<div><span>${n}</span><i style="--v:${H.points[k] * 20}%"></i><b>${H.points[k]}</b></div>`).join('');
-  const grown = Object.keys(ATTR).map(k => o.camp ? `<button class="fup${poor ? ' dim' : ''}" data-up="${k}">${mark(k)}<b>${ATTR[k].name}<small>${ATTR[k].text}</small></b><em>${P.at[id][k]} → ${P.at[id][k] + 1}</em></button>` : `<div class="fup">${mark(k)}<b>${ATTR[k].name}</b><em>${P.at[id][k]}</em></div>`).join('');
+  const grown = Object.keys(ATTR).map(k => o.camp ? `<button class="fup${poor ? ' dim' : ''}" data-up="${k}">${mark(k)}<b>${ATTR[k].name}<small>${ATTR[k].text}</small></b><em>${P.at[id][k]} → ${P.at[id][k] + 1}</em></button>` : `<div class="fup">${mark(k)}<b>${ATTR[k].name}</b><em>${P.at[id]?.[k] || 0}</em></div>`).join('');
   return `<h3>${H.name}</h3><div class="fst">${shape}</div><h4>Mundo aberto <span>Nível ${level(id)}</span></h4>${grown}<p class="fnote${o.camp && poor ? ' short' : ''}">${o.camp ? `${c} almas para o nível ${level(id) + 1}${poor ? `, faltam ${c - P.souls}` : ''}` : 'Sobe com almas, nas fogueiras.'}</p><p class="fline">${H.line}</p>`;
 }
 /** the tree as a list, each branch under the one it grows from */
