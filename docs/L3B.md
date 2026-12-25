@@ -1,6 +1,6 @@
 # Ato III, criaturas grandes (trecho l3-b)
 
-Corpos prontos. **Nada está registrado no jogo** (`bosses.js`, `roster.json`, `chapters.js`, `scenes.js`): batalhas e capítulos vêm depois que o autor aprovar as galerias.
+Corpos prontos e **aprovados pelo autor** (galeria das criaturas grandes). Falta definir, para a batalha, que cor de armadura fere cada elemental. **Nada está registrado no jogo** (`bosses.js`, `roster.json`, `chapters.js`, `scenes.js`): batalhas e capítulos vêm depois que o autor aprovar as galerias.
 
 Ver sem registrar: `npx vite --port 5199` e `lab-l3b.html?items=cerbero:idle:35,lobojoseph:lie:60&d=20&y=2` (parâmetros no começo de `src/lab-l3b.js`). Retratos: `node tools/l3b-art.mjs [id]`. Galeria: `node tools/l3b-galeria.mjs <pasta>`.
 
