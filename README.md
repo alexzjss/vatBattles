@@ -826,7 +826,7 @@ Leia também [docs/ROSTER.md](docs/ROSTER.md) (novo personagem ou chefe), [docs/
 
 ## Som
 
-Tudo é sintetizado na hora com WebAudio, sem arquivos. Os efeitos, de anime de luta, ficam em `src/core/audio.js`, os instrumentos em `src/audio/synth.js` e a trilha orquestral em `src/audio/score.js`. Cada chefe tem um tema em `THEMES`, com a chave igual ao id dele: andamento por fase, acordes, percussão, instrumento solista e melodia. Chefe novo sem entrada toca o tema base.
+Os efeitos sonoros são gravações em domínio público (CC0): os arquivos ficam em `sounds/` (créditos em `sounds/CREDITS.md`), são gerados por `node tools/sounds.mjs` e tocados por `src/audio/foley.js`; o que cada efeito do jogo empilha fica em `src/core/audio.js`. As chamadas soltas de `tone` e `noise` nos chefes também caem em gravações, escolhidas pelo formato do som. A trilha é sintetizada na hora com WebAudio: os instrumentos em `src/audio/synth.js` e a trilha orquestral em `src/audio/score.js`. Cada chefe tem um tema em `THEMES`, com a chave igual ao id dele: andamento por fase, acordes, percussão, instrumento solista e melodia. Chefe novo sem entrada toca o tema base.
 
 ## Teste automático
 
