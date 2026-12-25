@@ -40,6 +40,24 @@ Object.assign(MOODS, {
   alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
 });
 Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
+// Ato II, 2.6 (world/a2c4/): C13 a C15
+Object.assign(MOODS, {
+  /** lampiões no escuro sem fim */
+  semFim: { ...P, sat: .74, expo: 1.02, tint: [1.03, .98, .95], bloom: .45, gloss: .5, line: 1.1 },
+  /** noite de tempestade parada no ar */
+  temporal: { ...P, sat: .60, expo: .90, tint: [.94, .97, 1.05], bloom: .40, gloss: .4, line: 1.15, dust: '#6c6a70' },
+  /** chuva forte de dia: quase sem cor */
+  aguaceiro: { ...P, sat: .52, expo: .80, tint: [.95, .98, 1.04], bloom: .28, gloss: .5, rim: .85, line: 1.2, dust: '#77787c' },
+  /** pátio à noite, chuva e nesgas de luar */
+  chuvaDeLua: { ...P, sat: .46, expo: .90, tint: [.93, .97, 1.07], bloom: .40, gloss: .55, line: 1.15, dust: '#6e7078' },
+  /** corredor de hospital fechado */
+  ala: { ...P, sat: .56, expo: .90, tint: [.96, 1.0, 1.02], bloom: .35, gloss: .4, line: 1.15 },
+  /** o domínio: penumbra fria e o vermelho dos cristais */
+  tundra: { ...P, sat: .66, expo: .94, tint: [1.0, .98, 1.02], bloom: .42, gloss: .45, line: 1.15, dust: '#8d8a9c' },
+  /** cinza caindo num dia morto */
+  cinzas: { ...P, sat: .42, expo: .80, tint: [1.02, .99, .98], bloom: .25, gloss: .35, rim: .85, line: 1.2, dust: '#9a9694' },
+});
+Object.assign(OF, { infinito: 'semFim', infinitoMansao: 'temporal', waverly: 'aguaceiro', waverlyPatio: 'chuvaDeLua', waverlyAla: 'ala', arquimedes: 'tundra', casebre: 'cinzas' });
 // Ato II, 2.7 (world/a2c5/): a hora e o clima de cada cenário
 Object.assign(MOODS, {
   /** sob a árvore do mundo: penumbra verde, o dourado vem do alto */
