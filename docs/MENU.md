@@ -26,7 +26,7 @@ O menu principal segue o menu de *Breath of the Wild*: `src/ui/keyart.js` pinta 
 
 ## Seleção de personagens
 
-Nomes numa coluna à esquerda, a ficha embaixo, a dificuldade no canto. Só quem está sendo escolhido aparece, grande, no terço direito, na arena do adversário (`stage()` e a câmera `select` em `game.js`). Com muitos para escolher, a coluna vira uma grade de rostos. Ao trocar, uma contraluz curta (`revealed()` em `game.js`) e cada herói faz um gesto com a arma (clip `pick`, em `playerClips.js`).
+Nomes numa coluna à esquerda, a ficha embaixo. Só quem está sendo escolhido aparece, grande, no terço direito, na arena do adversário (`stage()` e a câmera `select` em `game.js`). Com muitos para escolher, a coluna vira uma grade de rostos. Ao trocar, uma contraluz curta (`revealed()` em `game.js`) e cada herói faz um gesto com a arma (clip `pick`, em `playerClips.js`).
 
 ## Posição parada
 

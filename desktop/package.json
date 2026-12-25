@@ -1,0 +1,28 @@
+{
+  "name": "vinculos-desktop",
+  "productName": "Vinculos Alem do Tempo",
+  "version": "1.0.0",
+  "description": "Vínculos Além do Tempo instalado no computador, com os arquivos locais e atualização automática",
+  "author": "alexzjss",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.alexzjss.vinculos",
+    "productName": "Vinculos Alem do Tempo",
+    "files": ["main.cjs", "preload.cjs"],
+    "extraResources": [{ "from": "../dist", "to": "game" }],
+    "icon": "../icon-512.png",
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "VinculosAlemDoTempo-Setup.${ext}" },
+    "linux": { "target": "AppImage", "category": "Game", "artifactName": "VinculosAlemDoTempo.${ext}" },
+    "mac": { "target": "dmg", "category": "public.app-category.games", "artifactName": "VinculosAlemDoTempo.${ext}" }
+  }
+}

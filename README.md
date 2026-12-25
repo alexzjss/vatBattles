@@ -93,7 +93,7 @@ Chefes têm a barra no topo, no estilo soulsborne: nome sobre ela e a postura po
 
 A campanha tem os capítulos The Last Hour (Cronos), The Open Door (Omega), The Sky Dragon (White Thunder) e The Ouroboros Ritual, ainda por escrever. Cada um abre quando o anterior é vencido. Os capítulos estão em `src/campaign.js`.
 
-O caminho é título, menu, capítulo (só na campanha), personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca a dificuldade na tela de personagens e o herói na de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
+O caminho é título, menu, capítulo (só na campanha), personagens, cenário (só no Duel), equipamentos, luta. Os capítulos formam uma trilha no pé da tela, com a arte do capítulo em foco ao fundo. Q ou RB/R1 troca o herói na tela de equipamentos. Como mexer: [docs/MENU.md](docs/MENU.md).
 
 ## Equipamento visual
 
@@ -309,7 +309,7 @@ Fim de golpe pode ser cancelado com esquiva, especial ou parry por 15 de aura. L
 
 ## Como os chefes pensam
 
-Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas, golpes que perseguem, e golpes segurados por um instante ou fintas para pegar a esquiva cedo demais. O brilho do aviso nunca mente: ele só aparece quando o golpe vem mesmo. A dificuldade muda a frequência e a rapidez dessas respostas.
+Entre um ataque e outro, o chefe observa e responde, com um pequeno atraso de reação. Carregar aura, mirar, preparar skill, errar um golpe ou ficar longe demais chama um ataque escolhido para aquilo. Segurar um pesado pode fazê-lo sair de lado. Quando desvia um golpe que já leu, ele pode emendar um contra-ataque próprio. Ele também se adapta: contra quem apara muito, usa mais golpes vermelhos e à distância; contra quem esquiva muito, sequências longas, golpes que perseguem, e golpes segurados por um instante ou fintas para pegar a esquiva cedo demais. O brilho do aviso nunca mente: ele só aparece quando o golpe vem mesmo.
 
 | Chefe | Estratégia |
 |---|---|
@@ -843,3 +843,10 @@ FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 O corte do casaco dos três heróis tem como referência visual "Hunter Set | Bloodborne", de vishnevsky.yaroslav no Sketchfab (CC BY-NC 4.0). Nenhuma malha ou textura desse modelo está no jogo: as peças são cortadas em `forge/kit/hunter.js`.
 
 A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Os quatro kanji das correntes vêm da fonte Yuji Boku (OFL), convertidos em desenho em `src/world/seals.js`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
+
+## Baixar, instalar e atualizar
+
+- **Aplicativo** (`desktop/`): instalador com o jogo inteiro. Abre dos arquivos do computador; ao iniciar compara o `assets.json` do site e baixa só o que mudou. Sem internet, joga a versão que já tem. O instalador é gerado pelo GitHub Actions (`desktop.yml`) e fica em Releases, na entrada "Baixar o jogo". F11 alterna tela cheia. Para testar aqui: `npm run build && cd desktop && npm install && npm start`.
+- **Navegador**: o site guarda o jogo no aparelho (`sw.js`, `src/core/update.js`) e pode ser instalado como app.
+
+Atualizar os jogadores é só publicar na `main`, como sempre.
