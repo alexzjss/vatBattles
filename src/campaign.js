@@ -7,6 +7,10 @@ export const cleared = () => { try { const won = JSON.parse(localStorage.getItem
 export const clear = id => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...cleared(), id])])); } catch { } };
 /** every chapter that has an opponent is won: what keeps the secret one of the Duel hidden */
 export const beaten = () => { const won = cleared(); return won.includes('shadow') /* the story was seen to its end */ || CAPITULOS.every(c => !c.foe || won.includes(c.id)); };
+/** the rank of a battle won, the best one kept: its place in RANKS */
+export const RANKS = [['C', 'Sobrevivente'], ['B', 'Duelista'], ['A', 'Mestre'], ['S', 'Atemporal']];
+export const ranks = () => { try { return JSON.parse(localStorage.getItem('vat-ranks')) || {}; } catch { return {}; } };
+export const rate = (id, r) => { try { const all = ranks(); if (!(all[id] >= r)) localStorage.setItem('vat-ranks', JSON.stringify({ ...all, [id]: r })); } catch { } };
 export const playable = c => !!(c?.foe || c?.abre);
 /** the nearest playable chapter before (-1) or after (1) this one; -1 if there is none */
 export const near = (i, d) => { do i += d; while (CAPITULOS[i] && !playable(CAPITULOS[i])); return CAPITULOS[i] ? i : -1; };

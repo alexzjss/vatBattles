@@ -2,7 +2,7 @@ import { kbd } from './glyph.js';
 // Everything before the fight: title, main menu, characters, equipment, options, controls. See docs/MENU.md.
 import { setOut } from '../combat/wild/jump.js'; import './front.css';
 import { weaponCard } from './stats.js';
-import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face } from '../characters/roster.js'; import { CAPITULOS, cleared, beaten, playable } from '../campaign.js'; import { ATOS } from '../story/chapters.js'; import { scene, tell } from '../story/scene.js'; import { ROUTES } from '../combat/hunts/index.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { GEAR, ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js'; import { mark } from './marks.js'; import './menus.css';
+import { LABELS } from '../core/input.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES, DIFF, ATTRS } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { art, face } from '../characters/roster.js'; import { CAPITULOS, cleared, beaten, playable } from '../campaign.js'; import { ATOS } from '../story/chapters.js'; import { Story } from './story.js'; import { scene, tell } from '../story/scene.js'; import { ROUTES } from '../combat/hunts/index.js'; import { ARENAS } from '../world/arenas.js'; import { panel, inward } from './equip.js'; import { GEAR, ITEMS, loadout } from '../combat/gear.js'; import { Controls } from './binds.js'; import { Epilogue } from './epilogue.js'; import { mark } from './marks.js'; import './menus.css';
 const $ = s => document.querySelector(s);
 /** the world map is a screen of its own (ui/atlas.js); the glob builds without the file */
 const ATLAS = import.meta.glob('./atlas.js');
@@ -49,12 +49,11 @@ const MENU = [['story', 'História', 'Capítulo por capítulo, do prólogo ao fi
 const dialled = list => list.map(([k, n, t], i) => { const a = -29 + i * 56 / (list.length - 1), r = a * Math.PI / 180; return `<button data-go="${k}" data-a="${a.toFixed(1)}" style="--x:${(-29 + 61 * Math.cos(r)).toFixed(2)};--y:${(60 + 61 * Math.sin(r)).toFixed(2)}"><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`; }).join('');
 export class Front {
   constructor(g) {
-    this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); const ui = $('#ui');
+    this.g = g; this.at = 'load'; this.last = {}; this.binds = new Controls(this); this.story = new Story(this, picture, rivalOf); const ui = $('#ui');
     const hit = e => { if (!this.open) return null; const b = e.target.closest('button'); return b && !b.closest('#om') && b.closest(this.at === 'atlas' ? '#tips' /* the map hears its own buttons */ : '#tips,#' + this.at); };
     ui.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // the browser's own focus stays out of the way
     ui.addEventListener('click', e => { if (this.g.state === 'title' && this.at === 'title') { this.g.immerse(); this.g.audio.start(); this.g.audio.ui(1); return this.go('menu'); } const b = hit(e) && e.target.closest('button'); if (!b) return; if (!b.dataset.click && b.offsetParent) this.focus(b, b === this.f); /* not one that the click itself put away */ this.press(b); });
     ui.addEventListener('mousemove', e => { const b = hit(e) && e.target.closest('button'); if (b && b !== this.f && !b.dataset.click) this.focus(b, 0, 1); });
-    $('#chapters').addEventListener('wheel', e => { const c = e.currentTarget; if (c.scrollWidth > c.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); c.scrollLeft += e.deltaY; } }, { passive: false });
   }
   /** the secret code on the title or main menu: the hidden opponent of the Duel, kept in memory only, so a reload hides him again */
   cheat() { this.cheated = true; this.g.audio.bell?.(); this.g.audio.ui(1); this.say('Código secreto! O Trickster está esperando no Duelo.'); }
@@ -83,23 +82,23 @@ export class Front {
   go(at) {
     const back = this.at; if (at !== 'atlas') this.shutAtlas(); this.at = at; this.say(''); this.g.hud.items = null; const S = $('#' + at);
     if (at === 'menu') $('#mm').innerHTML = dialled([...MENU.slice(0, 4), ...(cleared().includes('shadow') ? [['ending', 'O fim', 'Veja de novo o fim da história']] : []), ...MENU.slice(4)]);
-    if (at === 'story') { if (back === 'chars') this.ato = CAPITULOS[this.g.setup.chapter]?.ato; this.drawStory(); const c = this.pending; if (c?.foe) this.g.foresee([c.foe]); } if (at === 'stage') this.drawStages(); if (at === 'atlas') this.openAtlas();
+    if (at === 'story') { if (back === 'chars') this.story.ato = CAPITULOS[this.g.setup.chapter]?.ato; this.story.draw(); const c = this.story.pending; if (c?.foe) this.g.foresee([c.foe]); } if (at === 'stage') this.drawStages(); if (at === 'atlas') this.openAtlas();
     if (at === 'options') this.g.hud.menu('#om', this.g.settings()); if (at === 'controls') this.binds.open(); if (at === 'equip') this.drawEquip();
-    if (this.g.state === 'select') this.g.stage(); this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && S.querySelector('#chapters .next') || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); if (at !== 'atlas') this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
+    if (this.g.state === 'select') this.g.stage(); this.g.hud.screen(at); this.tips(); const to = at === 'menu' && S.querySelector(`[data-go="${back}"]`) || S.querySelector(this.last[at] || '#none') || at === 'story' && this.story.start()?.el || S.querySelector('.pri') || S.querySelector('#chapters button, #stages button') || S.querySelector('button'); if (at !== 'atlas') this.focus(at === 'options' ? null : at === 'controls' ? this.f : to, 1);
   }
   /** button hints at the bottom of every screen */
-  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Selecionar'], ['back', 'Título']], story: [['confirm', 'Jogar'], ['tab', 'Próximo ato'], ['back', 'Voltar']], options: [['back', 'Voltar']], controls: this.g.hud.dev === 'touch' ? [['back', 'Voltar']] : [['confirm', 'Trocar'], ['clear', 'Limpar'], ['back', 'Voltar']], chars: [['confirm', 'Escolher'], ['tab', 'Dificuldade'], ['back', 'Voltar']], equip: [['confirm', 'Selecionar'], ...(this.roster().length > 1 ? [['tab', 'Próximo herói']] : []), ['back', 'Voltar']] }[this.at] || [['confirm', 'Selecionar'], ['back', 'Voltar']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}">${kbd(L[k], this.g.hud.dev)}${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
+  tips() { const L = LABELS[this.g.hud.dev], T = { menu: [['confirm', 'Selecionar'], ['back', 'Título']], story: [['confirm', 'Selecionar'], ['tab', 'Próximo ato'], ['back', 'Voltar']], options: [['back', 'Voltar']], controls: this.g.hud.dev === 'touch' ? [['back', 'Voltar']] : [['confirm', 'Trocar'], ['clear', 'Limpar'], ['back', 'Voltar']], chars: [['confirm', 'Escolher'], ['tab', 'Dificuldade'], ['back', 'Voltar']], equip: [['confirm', 'Selecionar'], ...(this.roster().length > 1 ? [['tab', 'Próximo herói']] : []), ['back', 'Voltar']] }[this.at] || [['confirm', 'Selecionar'], ['back', 'Voltar']]; $('#tips').innerHTML = this.at === 'title' ? '' : T.map(([k, n]) => `<button data-click="${k}">${kbd(L[k], this.g.hud.dev)}${n}</button>`).join(''); $('#tips').classList.toggle('on', this.open); }
   device() { if (!this.open) return; this.tips(); if (this.at === 'controls') this.binds.device(); if (this.at === 'equip') this.drawEquip(); }
 
   // ---- focus: every visible button of the screen, reached by direction ----
   /** still: under the mouse, so the screen must not move beneath it */
-  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.ch ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) { this.last.menu = `[data-go="${d.go}"]`; $('#menu').style.setProperty('--a', d.a + 'deg'); } if (d.ch) { this.last.story = `[data-ch="${d.ch}"]`; this.showChapter(+d.ch); } if (d.ato && !still) this.showAct(+d.ato); if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
+  focus(b, quiet, still) { this.f?.classList.remove('f'); this.f = b; if (!b) return; b.classList.add('f'); b.dispatchEvent(new Event('focused', { bubbles: true })); if (!still) b.scrollIntoView?.({ block: 'nearest', inline: b.dataset.node ? 'center' : 'nearest' }); if (!quiet) this.g.audio.ui(0); const d = b.dataset; if (d.go) { this.last.menu = `[data-go="${d.go}"]`; $('#menu').style.setProperty('--a', d.a + 'deg'); } if (d.node) { this.last.story = `[data-id="${d.id}"]`; this.story.focus(+d.node); } if (d.ato && !still) this.story.show(+d.ato); if (d.stage) { this.last.stage = `[data-stage="${d.stage}"]`; this.g.chooseStage(d.stage); } if (d.pick && !quiet) this.look(d.pick); }
   move(dir) {
+    if (this.at === 'story' && this.story.move(dir)) return;
     const L = [...$('#' + this.at).querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!L.length) return; if (!L.includes(this.f)) return this.focus(L[0]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(this.f), H = dir === 'left' || dir === 'right', s = dir === 'left' || dir === 'up' ? -1 : 1; let best, bd = 1e9;
     for (const b of L) { if (b === this.f) continue; const [u, v] = mid(b), a = (H ? u - x : v - y) * s, c = Math.abs(H ? v - y : u - x); if (a < 4 || (H && c > a * 1.6)) continue; const d = a + c * 2; if (d < bd) { bd = d; best = b; } }
     if (!best && this.at === 'menu' && !H) best = L[s > 0 ? 0 : L.length - 1];
-    /* past the end of the trail, on into the next act */ if (H && this.at === 'story' && this.f.dataset.ch && (!best || !best.dataset.ch)) { const a = this.ato + s; if (ATOS[a]) { this.showAct(a); const T = $('#chapters').children; this.focus(T[s > 0 ? 0 : T.length - 1]); } return; }
     if (best) this.focus(best);
   }
   act(a) {
@@ -108,19 +107,19 @@ export class Front {
     if (a === 'back') return this.back(); if (a === 'tab') return this.cycle(); if (this.at === 'options') return this.g.hud.nav(a);
     if (['left', 'right', 'up', 'down'].includes(a)) this.move(a); else if (a === 'confirm') { if (this.f?.isConnected && this.f.offsetParent) this.f.click(); else this.move('down'); }
   }
-  cycle() { const g = this.g; if (this.at === 'story') { this.showAct((this.ato + 1) % ATOS.length); g.audio.ui(0); this.focus($('#chapters .next') || $('#chapters button'), 1); } else if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && this.roster().length > 1) { this.who = (this.who + 1) % this.roster().length; g.audio.ui(0); this.drawEquip(); } }
+  cycle() { const g = this.g; if (this.at === 'story') { this.story.show((this.story.ato + 1) % ATOS.length); g.audio.ui(0); this.focus(this.story.start()?.el, 1); } else if (this.at === 'chars') { const D = Object.keys(DIFF); g.setDiff(D[(D.indexOf(g.diffName) + 1) % D.length]); g.audio.ui(0); this.drawDiff(); } else if (this.at === 'equip' && this.roster().length > 1) { this.who = (this.who + 1) % this.roster().length; g.audio.ui(0); this.drawEquip(); } }
   back() {
-    const g = this.g; g.audio.ui(2); if (this.at === 'atlas') return this.go('story'); if (this.at === 'equip' && inward()) return; if (this.over) return this.giveBack(); if (this.at === 'equip' && g.setup.mode === 'armory') return g.toMenu(); if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
+    const g = this.g; g.audio.ui(2); if (this.at === 'atlas') return this.go('story'); if (this.at === 'story' && this.story.shut()) return; if (this.at === 'equip' && inward()) return; if (this.over) return this.giveBack(); if (this.at === 'equip' && g.setup.mode === 'armory') return g.toMenu(); if (this.at === 'equip' && this.mode.pickStage) return this.go('stage'); if (this.at === 'stage') { this.side = 1; this.drawChars(); return; } if (this.at === 'menu') this.go('title'); else if (this.at === 'equip') { this.side = this.mode.foes === 'all' || this.mode.fixed || this.fixed ? 0 : 1; this.drawChars(); g.choose(g.setup.team[0], 1); }
     else if (this.at === 'chars') { if (this.side) { this.side = 0; this.drawChars(); } else g.toMenu(g.setup.mode === 'campaign' ? 'story' : 'menu'); } else this.go('menu');
   }
   press(b) {
     const g = this.g, d = b.dataset, S = g.setup; if (d.click) return this.act(d.click); g.audio.ui(1); if (this.at === 'controls') return this.binds.press(d);
-    if (d.go === 'ending') { g.audio.music(-1); new Epilogue(g, { menu: true }); } else if (d.go === 'wild') { g.immerse(); setOut(g); } else if (d.go === 'gear') this.armory(); else if (d.go) { if (MODES[d.go]) g.toSelect(d.go); else this.go(d.go); } else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.ch) this.play(CAPITULOS[+d.ch].id); else if (d.ato) this.showAct(+d.ato); else if (d.pick) this.pick(d.pick); else if (d.locked) this.say('Vença todos os capítulos da História para descobrir quem se esconde aqui'); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); this.fight(); }
+    if (d.go === 'ending') { g.audio.music(-1); new Epilogue(g, { menu: true }); } else if (d.go === 'wild') { g.immerse(); setOut(g); } else if (d.go === 'gear') this.armory(); else if (d.go) { if (MODES[d.go]) g.toSelect(d.go); else this.go(d.go); } else if (d.stage) { this.g.chooseStage(d.stage); this.who = 0; this.go('equip'); } else if (d.node) this.story.press(+d.node); else if (d.ask) this.story.answer(d.ask); else if (d.ato) this.story.show(+d.ato); else if (d.pick) this.pick(d.pick); else if (d.locked) this.say('Vença todos os capítulos da História para descobrir quem se esconde aqui'); else if (d.diff) { g.setDiff(d.diff); this.drawDiff(); } else if (d.next) this.next(); else if (d.who) { this.who = +d.who; this.drawEquip(); } else if (d.fight) { for (const k of ['team', 'foes']) if (!S[k].length) return; g.immerse(); this.fight(); }
   }
   /** straight to a chapter: from the story screen, the map or the end of the one before */
-  play(id) {
+  play(id, skip) {
     const i = CAPITULOS.findIndex(c => c.id === id), c = CAPITULOS[i], g = this.g; if (!c) return; if (!playable(c)) return this.say(`${c.nome}: em produção`);
-    this.told = null; g.setup.chapter = i; if (!c.abre) return g.toSelect('campaign'); g.immerse(); tell(g, scene(c.id, 'antes'), picture(c)).then(() => setOut(g));
+    /* skip: the battle alone, without the words before it */ this.told = skip ? id : null; g.setup.chapter = i; if (!c.abre) return g.toSelect('campaign'); g.immerse(); tell(g, skip ? null : scene(c.id, 'antes'), picture(c)).then(() => setOut(g));
   }
   /** the words before a chapter are said once: not again on the way back from the equipment */
   async fight() {
@@ -161,23 +160,6 @@ export class Front {
     const S = this.g.setup, M = this.mode, row = (el, ids, n, T) => { el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<span class="${ids[i] ? 'on' : ''}">${ids[i] ? `<img src="${face(ids[i])}" alt="${T[ids[i]].name}">` : i + 1}</span>`).join('') : ''; };
     row($('#tl'), S.team, M.team || 1, HEROES); row($('#tr'), S.foes, this.fixed || M.foes === 'all' ? S.foes.length : M.foes || 1, BOSSES); const L = this.picks; document.querySelectorAll('#cards .card').forEach(c => { const i = this.max > 1 ? L.indexOf(c.dataset.pick) : -1; c.classList.toggle('in', i >= 0); c.lastChild.textContent = i >= 0 ? i + 1 : ''; }); $('#next').disabled = !L.length;
   }
-
-  // ---- story: the acts along the top, the chapters of one of them along the bottom ----
-  /** the first playable chapter not won yet */
-  get pending() { const won = cleared(); return CAPITULOS.find(c => c.foe && !won.includes(c.id)); }
-  drawStory() {
-    const won = cleared(), all = CAPITULOS.filter(c => c.foe), done = all.filter(c => won.includes(c.id)).length; this.ato ??= (this.pending || CAPITULOS.find(c => c.foe)).ato;
-    $('#story h1').innerHTML = `História<span class="prog"><i style="--v:${done / all.length}"></i>${done} de ${all.length} vencidos</span>`;
-    $('#acts').innerHTML = ATOS.map(a => { const L = CAPITULOS.filter(c => c.ato === a.id && c.foe); return `<button data-ato="${a.id}" class="${L.length && L.every(c => won.includes(c.id)) ? 'won' : ''}" title="${a.nome}">${a.id ? `Ato ${a.id}` : a.nome}</button>`; }).join(''); this.showAct(this.ato, true);
-  }
-  showAct(n, redraw) {
-    if (n === this.ato && !redraw) return; this.ato = n; const won = cleared(), next = this.pending; if (!redraw) delete this.last.story;
-    for (const b of $('#acts').children) b.classList.toggle('s', +b.dataset.ato === n); $('#an').textContent = ATOS[n].nome;
-    $('#chapters').innerHTML = CAPITULOS.map((c, i) => { if (c.ato !== n) return ''; const on = playable(c), w = won.includes(c.id), state = !on ? 'Em produção' : c.abre ? 'Terreno aberto' : w ? 'Vencido' : 'Disponível', img = picture(c); return `<button data-ch="${i}" class="${c.art ? 'page' : img ? '' : 'blank'}${on ? '' : ' soon'}${c === next ? ' next' : ''}${w ? ' won' : ''}" style="--d:${c.foe ? BOSSES[rivalOf(c)].vs : c.abre ? '#1d3a26' : '#2a2030'}"><i>${img ? `<img src="${img}" alt="" loading="lazy"${c.pos ? ` style="object-position:${c.pos}"` : ''}>` : ''}<u>${c.cod}</u></i><em>${state}</em><b><s>Capítulo ${c.cod}</s>${c.nome}</b><span>${c.texto}</span></button>`; }).join(''); $('#chapters').scrollLeft = 0;
-    this.showChapter(+($('#chapters .next') || $('#chapters button')).dataset.ch);
-  }
-  /** the large page of the chapter in focus (the one the trail stands on) */
-  showChapter(i) { const b = $(`#chapters [data-ch="${i}"]`), S = $('#show'); if (!b) return; S.style.setProperty('--d', b.style.getPropertyValue('--d')); S.className = b.className.replace(/\bf\b/, ''); S.innerHTML = b.innerHTML; S.querySelector('img')?.removeAttribute('loading'); }
 
   // ---- stage of a duel ----
   drawStages() {
