@@ -17,6 +17,7 @@ const POSES = {
   guard: { ...base, R: [-.30, 1.08, .30], Rg: [-.1, .2, 1], L: [.30, 1.08, .30], Lg: [.1, .2, 1] },
   sky: { ...base, R: [-.34, 1.78, .12], Rg: [-.1, 1, .1], L: [.34, 1.78, .12], Lg: [.1, 1, .1] },
   hang: { ...base, hang: 1 },
+  flauta: { ...base, arm: 1, R: [-.30, 1.42, .19], Rg: [1, -.1, -.1], L: [-.05, 1.41, .25], Lg: [-1, .1, .1] },
 };
 if (who) { f = new Fighter(await loadFighter(who)); f.rig.yaw = num('yaw') * Math.PI / 180; sc.add(f.group); pose = POSES[q.get('pose')] || stanceOf(who, 'katana'); }
 let p; const all = [];
@@ -24,11 +25,11 @@ const up = o => { sc.add(o.group); all.push(o); return o; };
 if (item === 'icone') { document.body.innerHTML = `<div style="display:flex;gap:30px;align-items:center;background:#160e18;height:100vh;justify-content:center">${[200, 84, 32].map(s => `<div style="width:${s}px;height:${s}px">${icon.wrap ? icon.wrap(kazeIcon.kazerehai) : `<svg viewBox="0 0 96 96" width="${s}" height="${s}"><circle cx="48" cy="48" r="46" fill="#c6c9c3"/>${kazeIcon.kazerehai}</svg>`}</div>`).join('')}<div style="width:84px;height:84px">${icon('retalhadora')}</div></div>`; window.info = 'ok'; window.ready = 1; await new Promise(() => { }); }
 p = up(A3[item](side));
 if (f) {
-  if (p.vestir) { p.vestir(f, side); if (q.has('par')) { const o = up(A3[item]()); o.vestir(f, side === 'R' ? 'L' : 'R'); o.irmao = true; }; f.steel(false); }
+  if (state === 'naBoca') { } else if (p.vestir) { p.vestir(f, side); if (q.has('par')) { const o = up(A3[item]()); o.vestir(f, side === 'R' ? 'L' : 'R'); o.irmao = true; }; f.steel(false); }
   else if (p.hold) p.segurar(f);
   else { f.steel(false); p.naPalma(f, q.get('mao') || 'L', { x: num('px'), y: num('py', .03), z: num('pz', .03), rx: num('prx'), ry: num('pry') }); }
 } else { p.group.position.set(0, num('h', 1), 0); p.group.rotation.set(num('pitch') * Math.PI / 180, num('turn') * Math.PI / 180, num('roll') * Math.PI / 180); }
-const start = () => { if (state) for (const x of all) x[state]?.(sc, f); };
+const start = () => { if (state === 'naBoca') p.naBoca(f); else if (state === 'apontar') p.apontar(V(num('ax', 3), num('az', 1.2), 0), sc); else if (state) for (const x of all) x[state]?.(sc, f); if (q.has('blood')) p.sangue(sc); };
 for (let i = 0; i < Math.round(T * 60); i++) { G.uTime.value = i * DT; if (i === 1) start(); if (f) f.update(DT, pose); for (const x of all) x.update(DT); lights.update(DT); }
 sc.updateMatrixWorld();
 const D = num('d', 3), y = num('y', 1), cx = num('cx'); cam.position.set(cx, y + num('up', .15), D); cam.lookAt(cx, y, 0);
