@@ -1,6 +1,6 @@
 // Dev-only viewer of the big creatures of Act III (not registered in the game).
 // lab-l3b.html?items=id:state:yaw:t:x:z,...  state: a state of the creature, or an attack id (see ACTS); t in seconds.
-// &d= distance &y= height &cx= &cy= camera height over y &sp= spacing &fov= &bg=#hex (no floor) &dark=1 &man=x (a man of 1.75 m for scale)
+// &d= distance &y= height &cx= &cy= camera height over y &sp= spacing &fov= &bg=#hex (no floor) &dark=1 &far=n (haze starts at n metres) &man=x (a man of 1.75 m for scale)
 // window.paint(hex) paints again, window.where(i) the head on screen
 import * as THREE from 'three';
 import { L3_GRANDES } from './characters/l3/grandes.js';
@@ -11,6 +11,7 @@ if (!q.get('bg')) { const fl = new THREE.Mesh(prep(new THREE.PlaneGeometry(400, 
 const items = q.get('items').split(',').map(s => { const [who, cl = 'idle', yaw, t, x, z] = s.split(':'); return { who, cl, yaw: (+yaw || 0) * Math.PI / 180, t: +t || 0, x: x === undefined || x === '' ? undefined : +x, z: +z || 0 }; });
 const sp = +(q.get('sp') || 2), DT = 1 / 60, ACTS = ['bite', 'pounce', 'howlA', 'claw', 'slam', 'beam', 'flames', 'stomp', 'tail', 'punch', 'gust', 'breach', 'emerge', 'bolt'];
 const D = +(q.get('d') || 6), y = +(q.get('y') || 1), cx = +(q.get('cx') || 0); cam.position.set(cx, y + +(q.get('cy') ?? .3), D); cam.lookAt(cx, y, 0); cam.updateMatrixWorld();
+if (q.has('far')) G.uFog.value.set(+q.get('far'), +q.get('far') * 4, .6); // colossi are framed from far off: push the haze back with the camera
 let time = 0; const tick = () => G.uTime.value = time += DT;
 for (const [i, it] of items.entries()) {
   const x = it.x ?? (i - (items.length - 1) / 2) * sp, f = it.f = L3_GRANDES[it.who](); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group);
