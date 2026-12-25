@@ -58,7 +58,7 @@ export function seaSky(scene, { top = [.30, .70, .80], deep = [.015, .09, .17], 
 }
 
 /** céu de uma cor só, para dentro de casa ou de tronco */
-export function darkSky(scene, c = '#07060a') { const m = new THREE.Mesh(new THREE.SphereGeometry(50, 12, 8), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) } }, vertexShader: 'void main(){vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}', fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}' })); m.frustumCulled = false; m.renderOrder = -10; scene.add(m); return m; }
+export function darkSky(scene, c = '#07060a') { const m = new THREE.Mesh(new THREE.SphereGeometry(50, 12, 8), new THREE.ShaderMaterial({ userData: { interior: 1 }, side: THREE.BackSide, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) } }, vertexShader: 'void main(){vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}', fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}' })); m.frustumCulled = false; m.renderOrder = -10; scene.add(m); return m; }
 
 /** partículas em volta de quem olha (ou presas em at: [x, z]). vel: metros por segundo (y negativo cai); sway: balanço; size em metros; leaf: losango que gira */
 export function motes(scene, { n = 300, box = [40, 14, 40], y = 0, color = '#ffffff', size = .06, vel = [0, .2, 0], sway = .5, add = true, leaf = false, alpha = 1, seed = 5, at = null } = {}) {

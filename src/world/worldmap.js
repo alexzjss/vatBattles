@@ -1,6 +1,7 @@
 // The world, seen whole, at the end of the game (ui/epilogue.js): snow peaks in the north-west, a violet range on the western edge, the great wood and its tower,
 // the canyon, rivers and lakes, the ringed monument, ruins and fields. Then fire falls out of the sky and a bird flies over while it all burns.
 // Everything is laid out in the units of a 1448 x 1086 chart (px below); one unit is .2 m of the little world. When each thing catches fire is worked out once (arrive).
+import { enrich } from '../render/skyfx.js';
 import { LIT_ADD } from '../render/cel.js';
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, rng, lerp, clamp, smooth, TAU } from '../core/math.js';
@@ -128,6 +129,7 @@ function standing(out, R, u, v, r, n, h) { for (let i = 0; i < n; i++) { const a
 export function buildWorld({ lite = false } = {}) {
   const R = rng(1448), U = { uT: { value: 0 }, uDark: { value: 0 }, uFog: { value: new THREE.Color('#d9c2a0') }, uCrack: { value: 0 } }, scene = new THREE.Scene(), mat = landMat(U), add = m => { m.frustumCulled = false; scene.add(m); return m; };
   scene.add(sky(U));
+  queueMicrotask(() => enrich(scene)); // the photographs on the sky, the sea and the land, once all of it is there
   // ---- the land ----
   { const nu = lite ? 300 : 430, nv = lite ? 226 : 322, P = new Float32Array((nu + 1) * (nv + 1) * 3), Cc = new Float32Array(P.length), B = new Float32Array(P.length / 3), I = [], c = new THREE.Color();
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * (nu + 1) + i, u = i / nu * 1448, v = j / nv * 1086, g = ground(u, v), x = (u - 724) * S, z = (v - 543) * S, rim = Math.min(u, 1448 - u, v, 1086 - v); P.set([x, rim < 6 ? -14 : g.h, z], k * 3); paint(u, v, g, c); Cc.set([c.r, c.g, c.b], k * 3); B[k] = arrive(x, z); }

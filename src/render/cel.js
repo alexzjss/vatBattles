@@ -352,9 +352,10 @@ void main(){
       if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55)*mix(vec3(1.),gr,.12); } }
     #endif
     #ifndef WILD
-    if(uReal>.5&&uTexOn>.5&&mt!=7.&&mt!=21.&&mt!=23.){ // wood and stone that are not the ground
+    if(uReal>.5&&uTexOn>.5&&mt!=7.&&mt!=23.){ // wood and stone that are not the ground
       vec3 op=vR; vec3 sp=vec3(vW.x,vW.y-uShift,vW.z),sw=blendW(N); vec3 base0=base,Ns0=Ns;
       if(mt==22.){ vec2 bq=vec2((op.x+op.z)*.9,op.y*.38); vec3 bk=rel(uTBark,bq); base*=mix(vec3(dot(bk,vec3(.33))),bk,.6); vec2 bn=bump2(uNBark,bq); Ns=normalize(Ns+vec3(bn.x,bn.y*.4,-bn.x)*.9); }
+      else if(mt==21.){ base*=mix(1.,dot(tri(uTDirt,sp*.22,sw),vec3(.33)),.14); Ns=normalize(Ns+triN(uNDirt,sp*.22,sw)*.3); } // snow: its own grain, faintly
       else if(mt==25.){ vec3 st=tri(uTRock,sp*.055,sw)*mix(vec3(1.),tri(uTRock,sp*.013,sw),.8); base*=mix(vec3(1.),vec3(dot(st,vec3(.33))),.8); Ns=normalize(Ns+triN(uNRock,sp*.055,sw)*.9+triN(uNRock,sp*.013,sw)*1.1); } // the mountains far off
       else if(mt==9.){ base*=mix(vec3(1.),tri(uTDirt,sp*.3,sw),.75); Ns=normalize(Ns+triN(uNDirt,sp*.3,sw)*.8); } // bare earth
       else if(mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
@@ -367,7 +368,8 @@ void main(){
         if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
         else base*=mix(vec3(1.),st,.75);
         Ns=normalize(Ns+triN(uNRock,sp*.42,sw)*(mt==24.?1.2:.6)+triN(uNRock,sp*.024,sw)*.7); }
-      if(uWild<.5&&N.y>.8&&mt!=25.){ base=mix(base0,base,.3); Ns=normalize(mix(Ns0,Ns,.3)); } // the floor of a fight stays quiet under the blows
+      if(uWild<.5&&N.y>.8&&mt!=25.&&mt!=21.){ base=mix(base0,base,.45); Ns=normalize(mix(Ns0,Ns,.45)); } // the floor of a fight stays quiet under the blows
+      else if(uWild<.5&&mt!=25.){ base=mix(base0,base,.7); Ns=normalize(mix(Ns0,Ns,.75)); } // walls and things of a stage: a step under the open world's
     }
     #endif
     if((mt==0.||mt==1.)&&(uReal<.5||uTexOn<.5||(uWild<.5&&N.y>.8))){ // (the floor of a fight keeps its drawn joints) // masonry: triplanar brick with chips + grime
