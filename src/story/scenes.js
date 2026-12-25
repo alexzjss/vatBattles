@@ -139,6 +139,19 @@ export const CENAS = {
       n('O caminho agora leva às raízes da árvore do mundo, a Yggdrasil.'),
     ],
   },
+  // Ato II, 2.2: o miolo do capítulo (estrada, cemitério, templo, floresta) é dito dentro da própria batalha (combat/ato2/venganza.js)
+  venganza: {
+    antes: [
+      n('Foram 1.700 km de jornada até San Venganza, depois da vila dos mortos e da serraria.', 'shinkai thomas mikhail |'),
+      n('No caminho há um rio que some na mata densa, e uma estrada do outro lado.', 'shinkai thomas mikhail | suna'),
+      f('suna', 'Não gosto desse rio. A água está se mexendo contra o vento.', 'shinkai thomas mikhail | suna'),
+    ],
+    depois: [
+      n('Suna ficou no rio. Fubuki segue com o grupo.', 'shinkai thomas mikhail |'),
+      n('Em San Venganza, Kenny virou cavaleiro de Mephisto, e os cinco Selos do Diabo formam um pentagrama.'),
+      n('No templo, a Mão do Destino despertou. O ritual começa.'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.', 'shinkai thomas mikhail |'),

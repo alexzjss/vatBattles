@@ -2,8 +2,9 @@
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
 import { flaskImg } from './flask.js';
+import { CAMP, turnTab } from './camp.js';
 import { effectOf } from '../combat/wild/relics.js'; import { weaponCard } from './stats.js'; import { found as secretsFound } from '../combat/wild/secrets.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
-import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { BREW, brew, closed as closedBrew, known, count, cap } from '../combat/wild/brew.js'; import { MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, ZMAX, NAMES } from '../world/wild/land.js'; import { PLACES, PORTS, at as worldAt, outside, nationAt } from '../world/wild/globe.js'; import { NACOES } from '../story/atlas.js'; import { chart, around, points, dot, badge } from './chart.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
+import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { BREW, brew, closed as closedBrew, known, count, cap } from '../combat/wild/brew.js'; import { MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { PLACE, NAMES } from '../world/wild/land.js'; import { PLACES, PORTS, outside, nationAt } from '../world/wild/globe.js'; import { NACOES } from '../story/atlas.js'; import { tacmap } from './tacmap/tacmap.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
 const $ = q => document.querySelector(q), CELL = 36;
 const NIGHT = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
 const HOURS = [['morning', 'Manhã', 'Esperar a manhã', .32], ['dusk', 'Anoitecer', 'Esperar o anoitecer', .74], ['night', 'Noite', 'Esperar a noite', .92]];
@@ -26,22 +27,9 @@ function build() {
   hud = document.createElement('div'); hud.id = 'purse'; hud.innerHTML = '<ul></ul>'; $('#hud').append(hud);
   vial = document.createElement('div'); vial.id = 'vial'; vial.innerHTML = VIAL; purse = document.createElement('div'); purse.id = 'souls'; purse.innerHTML = '<i></i><b></b><span>almas</span>'; $('#me').append(vial, purse);
 }
-/** how much of the world each of the three maps shows: round the hero, his nation, everything */
-const LEVELS = [['perto', 'Aqui perto', 'O chão em volta.'], ['nacao', 'A nação', 'A terra inteira onde estamos.'], ['mundo', 'O mundo', 'Todas as nações, como no mapa da campanha.']];
-function frameOf(level, p) {
-  const old = !outside(p.x, p.z);
-  if (level === 'mundo') { const [x0, z0] = worldAt(-180, 84), [x1, z1] = worldAt(180, -90); return { key: 'mundo', W: 1200, H: 615, b: { x0, z0, x1, z1 }, o: { marks: false, roads: false } }; }
-  if (level === 'nacao') { const id = old ? 'natureza' : nationAt(p.x, p.z), list = PLACES.filter(q => q.nacao === id); if (list.length) return { key: 'nacao:' + id, W: 750, H: 1000, b: around(list, .75, .1, 1400), o: { marks: false } }; }
-  if (old) return { key: 'velha', W: 720, H: 1286, b: { x0: -HALF, z0: -HALF, x1: HALF, z1: ZMAX }, o: { marks: false } };
-  const cx = Math.round(p.x / 500) * 500, cz = Math.round(p.z / 500) * 500; return { key: `perto:${cx}:${cz}`, W: 750, H: 1000, b: { x0: cx - 750, z0: cz - 1000, x1: cx + 750, z1: cz + 1000 }, o: { marks: false } };
-}
-/** the map opens the point under the mouse, or the one tapped */
-function hover(c, pts) {
-  const base = document.createElement('canvas'); base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0); let on = null;
-  const show = (p, u) => { if (p === on) return; on = p; const x = c.getContext('2d'); x.drawImage(base, 0, 0); if (p) badge(x, p.a, p.d, p.kind, p.name, u); };
-  c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(), u = 1 / Math.min(r.width / c.width, r.height / c.height), a = (e.clientX - r.left) * u, d = (e.clientY - r.top) * u; let best = null, bd = (e.pointerType === 'mouse' ? 12 : 22) * u; for (const p of pts) { const q = Math.hypot(p.a - a, p.d - d); if (q < bd) { bd = q; best = p; } } show(best, u); };
-  c.onpointerleave = e => { if (e.pointerType === 'mouse') show(null); };
-}
+const NAT = Object.fromEntries(NACOES.map(n => [n.id, n]));
+/** names of the old land, written where they lie once it has been walked */
+const SPOKEN = [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292], ['tower', -165, 668], ['oak', 80, 648], ['shrine', -30, 935], ['hunt', -20, 590], ['ravines', 250, 590], ['rift', -210, 1200], ['meadow', 140, 1120]];
 /** the flask beside the hero's ribbons: of the open world, and of every other battle (combat/trio.js) */
 export function paintVial(flask, n, dev) {
   build(); const k = [flask, n, dev].join(); if (vial.dataset.shown === k) return; vial.dataset.shown = k;
@@ -52,9 +40,15 @@ export function paintVial(flask, n, dev) {
 export class Panel {
   constructor(task) { build(); this.T = task; this.g = task.g; this.at = null; this.who = task.g.player.id; this.feed = []; hud.hidden = false; document.body.classList.add('wild'); }
   // ---- opening and closing ----
-  open(page, o = {}) { if (['gear', 'level', 'tree'].includes(page)) return this.equipment({ level: 'attr', tree: 'tree' }[page] || 'weapon'); const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) this.mi = null; this.up = o.up; if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
-  close() { this.at = null; el.classList.remove('on'); }
-  back() { const g = this.g; if (this.up) { const u = this.up; return this.open(u, { up: u === 'rest' ? null : 'rest' }); } this.at = null; if (this.world) g.pause(false); else { g.state = g.ps; g.pause(true); } }
+  open(page, o = {}) {
+    if (['gear', 'level', 'tree'].includes(page)) return this.equipment({ level: 'attr', tree: 'tree' }[page] || 'weapon', o.who);
+    if (page === 'brew') { page = 'forge'; this.cat = 'use'; } else if (page === 'forge' && !this.at) this.cat = 'arms'; if (page === 'travel') page = 'map';
+    if (page === 'rest') this.fire = 1; else if (!this.at) this.fire = 0; /* at a fire the sections are one screen with tabs */
+    const g = this.g; if (g.state === 'fight') { this.world = 1; g.audio.ui(1); g.pause(true); if (g.state !== 'pause') return; } else if (!this.at) this.world = 0; if (page !== this.at) this.mi = null; this.up = o.up || (this.fire && page !== 'rest' && CAMP[page] ? 'rest' : null); if (!this.at) this.who = g.player.id; this.at = page; g.hud.screen('wild'); this.draw(); }
+  close() { this.at = null; this.unsee(); el.classList.remove('on'); }
+  /** the hero leaves the forge's picture */
+  unsee() { if (!this.preview) return; this.preview = null; this.g.galaxia.try(null); }
+  back() { this.shown = null; const g = this.g; if (this.up) { const u = this.up; return this.open(u, { up: u === 'rest' ? null : 'rest' }); } this.at = null; this.unsee(); if (this.world) g.pause(false); else { g.state = g.ps; g.pause(true); } }
   act(a) {
     if (!this.at) return false; const H = this.g.hud;
     if (a === 'back' || a === 'pause' || a === 'map' && this.at === 'map') { this.g.audio.ui(0); this.back(); }
@@ -66,6 +60,7 @@ export class Panel {
   }
   /** the next hero, or the other side of the counter */
   turn(d) {
+    if (CAMP[this.at]) return turnTab(this, d);
     if (this.at === 'shop') { this.sell = !this.sell; this.mi = null; this.g.audio.ui(0); this.draw(); }
   }
   /** a setting changes sideways and is left up or down; among medallions the direction is followed on the screen */
@@ -79,10 +74,13 @@ export class Panel {
   /** moves the highlight without drawing again, so nothing moves under the mouse */
   focus(i, mouse) { const H = this.g.hud, L = el.querySelectorAll('#wm button'); if (i === H.mi) return; L[H.mi]?.classList.remove('f'); H.mi = this.mi = i; L[i].classList.add('f'); this.info(); if (!mouse) { L[i].scrollIntoView({ block: 'nearest' }); this.g.audio.ui(0); } }
   /** the equipment screen of the whole game (ui/equip.js), laid over the camp */
-  equipment(tab) { const g = this.g; g.front.lend('equip', { camp: 1, tab, team: TEAM, change: () => this.T.suit(), done: () => { g.hud.screen('wild'); this.redo(); } }); }
+  equipment(tab, who) { const g = this.g; this.unsee(); g.front.lend('equip', { camp: 1, tab, who, team: TEAM, change: () => this.T.suit(), done: () => { g.hud.screen('wild'); this.redo(); } }); }
   sub(page) { if (['gear', 'level', 'tree'].includes(page)) return this.open(page); this.open(page, { up: this.at }); }
   draw() {
-    const P = this['p_' + this.at](), S = load(), H = this.g.hud; el.dataset.p = this.at; el.querySelector('h1').textContent = P.title;
+    if (this.at !== 'forge') this.unsee();
+    if (this.at !== 'map') { this.shown = null; this.host?.remove(); }
+    const fresh = CAMP[this.at]; el.dataset.p = this.at; el.classList.toggle('camp', !!fresh); if (fresh) return this.paint(fresh);
+    const P = this['p_' + this.at](), S = load(), H = this.g.hud; el.querySelector('h1').textContent = P.title;
     el.querySelector('.pur').innerHTML = `<span>${mark('souls')}<b>${S.souls}</b> almas</span><span>${mark('tree')}<b>${S.pts}</b> ${S.pts === 1 ? 'ponto' : 'pontos'}</span>`;
     const tabs = P.tabs || [];
     const items = tabs.concat(P.items, { cls: 'row out', style: at(0, P.items.length), html: `<b>${this.up ? 'Voltar' : this.at === 'rest' ? 'Levantar' : 'Fechar'}</b>`, go: () => this.back() }); this.items = items;
@@ -91,22 +89,27 @@ export class Panel {
     el.querySelector('.keys').textContent = H.dev === 'touch' || !P.tabs ? '' : `${H.dev === 'kb' ? 'Q' : 'RB'}: comprar ou vender`;
     $('#wm').onmouseover = e => { const b = e.target.closest('button'); if (b) this.focus(+b.dataset.i, 1); };
   }
+  /** a page of the camp (ui/camp.js): its own layout, with the buttons wherever it puts them, in the order they were made */
+  paint(page) {
+    const H = this.g.hud, items = [], W = $('#wm'), I = el.querySelector('.info'), top = W.querySelector('.cp-scroll')?.scrollTop || 0;
+    const button = (cls, html, item) => { items.push(item); return `<button data-i="${items.length - 1}" class="${cls}">${html}</button>`; };
+    if (this.at === 'map' && this.shown !== 'map') { this.shown = 'map'; this.snap = true; }
+    const P = page(this, button); this.items = items; if (this.at !== 'map') el.querySelector('.under').replaceChildren(); else this.map(); W.innerHTML = P.html;
+    H.items = items; H.mel = W; H.draw = () => { }; const mi = Math.min(this.mi ?? P.start ?? 0, items.length - 1); H.mi = this.mi = mi;
+    W.querySelector(`[data-i="${mi}"]`)?.classList.add('f'); W.onclick = e => { const b = e.target.closest('button'); if (!b) return; this.focus(+b.dataset.i, 1); H.act(1, true); };
+    W.onmouseover = e => { const b = e.target.closest('button[data-i]'); if (b) this.focus(+b.dataset.i, 1); };
+    const list = W.querySelector('.cp-scroll'); if (list) { list.scrollTop = top; W.querySelector('.cp-scroll .f')?.scrollIntoView({ block: 'nearest' }); }
+    el.querySelector('.keys').textContent = H.dev === 'touch' || !P.keys ? '' : `${H.dev === 'kb' ? 'Q' : 'RB'}: ${P.keys}`;
+    I.className = 'info ' + (P.side || ''); this.text = P.info || ''; this.info();
+  }
   info(i = this.g.hud.mi) { const it = this.items[i], I = el.querySelector('.info'), t = (typeof it?.info === 'function' ? it.info() : it?.info) ?? (typeof this.text === 'function' ? this.text() : this.text) ?? ''; if (t instanceof Node) I.replaceChildren(t); else I.innerHTML = t; }
   redo() { this.mi = this.g.hud.mi; this.draw(); }
+  /** drawn again from where the page opens */
+  redo0() { this.mi = null; this.draw(); }
   no() { this.g.audio.ui(2); }
   // ---- pages ----
-  /** at the fire: a plain column at the left, the three and the land left in sight */
-  p_rest() {
-    const S = load(), C = SPOTS.camps[S.camp];
-    const list = [['level', 'Subir nível', 'Gaste almas para fortalecer um herói.'], ['tree', 'Habilidades', 'Gaste pontos em artes novas.'], ['gear', 'Personagens', 'Armas, técnicas, trajes e ferramentas.'], ...(S.camp === 'start' ? [['forge', 'Forja', 'Faça as armas baterem mais forte.']] : []), ['brew', 'Fabricar', 'Coisas de um uso só, com o que se acha pela terra.'], ['travel', 'Viajar', 'Vá até qualquer acampamento já aceso.'], ['map', 'Mapa', 'O que já foi visto.'], ['pack', 'Mochila', 'Materiais, relíquias e anotações.'], ['time', 'Passar o tempo', NIGHT]];
-    return { title: C.name, under: this.tally(), items: list.map(([k, n, text], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${text}</p>`, go: () => this.sub(k) })) };
-  }
   /** a bench in a place under the land: what is carried can be changed there */
   p_bench() { return { title: 'Uma bancada', under: this.tally(), items: [{ cls: 'row', style: at(0, 0), html: '<b>Equipamento</b>', info: '<p>Armas, skills e ferramentas.</p>', go: () => this.sub('gear') }] }; }
-  /** the hours that can be waited for */
-  p_time() {
-    return { title: 'Passar o tempo', under: this.tally(), items: HOURS.map(([k, n, title, to], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${title}. ${NIGHT}</p>`, go: () => { this.T.wait(to); this.g.audio.bell(); this.back(); } })) };
-  }
   /** what is held, and what time it is, at the foot of the fire's pages */
   tally() {
     const S = load(), t = this.T.A.time ?? S.time, hour = t < .22 || t > .84 ? 'Noite' : t < .45 ? 'Manhã' : t < .66 ? 'Dia' : 'Anoitecer';
@@ -114,15 +117,6 @@ export class Panel {
   }
   /** what is carried, as tiles; with a price, what is missing is marked */
   mats(c) { const S = load(), keys = c ? Object.keys(c) : Object.keys(MATS); return `<ul class="mats">${keys.map(k => { const have = k === 'souls' ? S.souls : S.mats[k]; return `<li class="${c ? have < c[k] ? 'short' : 'full' : have ? '' : 'none'}">${mark(SIGN[k])}<b>${c ? `${have}/${c[k]}` : have}</b><span>${MATS[k] || 'Almas'}</span></li>`; }).join('')}</ul>`; }
-  p_brew() {
-    const have = this.mats(), keys = Object.keys(BREW).filter(known), closed = closedBrew;
-    return { title: 'Fabricar', info: card('Fabricar', keys.length ? '<p>Leve na mão como uma ferramenta: mirar, pesado para passar à próxima, leve para usar.</p>' : '<p>Nenhuma receita ainda. Elas estão pela terra.</p>') + have, items: keys.map((k, i) => ({ cls: 'row' + (closed(k) ? ' dim' : ' ready'), style: at(0, i), html: line(BREW[k].name, `${count(k)} / ${cap()}`, icon(ITEMS[k].icon)), info: () => card(BREW[k].name, `<p>${BREW[k].text}</p>${closed(k) ? `<p class="cost short"><b>${closed(k)}</b></p>` : ''}${this.mats(BREW[k].cost)}`), go: () => { if (brew(k)) { this.T.again(); this.ok(); } else this.no(); this.redo(); } })) };
-  }
-  p_forge() {
-    const S = load(), W = TEAM.map(id => [id, loadout(id).weapon]).filter(([, k], i, a) => a.findIndex(q => q[1] === k) === i), others = S.items.filter(k => ITEMS[k]?.kind === 'weapon' && !W.some(w => w[1] === k)), mats = this.mats();
-    const up = (k, id) => ({ cls: 'row' + (step(k) && afford(step(k)) ? ' ready' : ''), html: line(ITEMS[k].name, `${id ? coin(id) : ''}+${plus(k)}`, icon(ITEMS[k].icon)), info: () => card(weaponName(k), step(k) ? `${weaponCard(id || this.who, k, { against: k, forge: plus(k) + 1, was: plus(k) })}<p>Próximo: <b>+${plus(k) + 1}</b>. Bate 8% mais forte, com quem a usar.</p>${this.mats(step(k))}` : '<p>Não há mais nada a acrescentar.</p>') + '<h3>Na mochila</h3>' + mats, go: () => { if (temper(k)) { this.T.suit(); this.hammer(); } else this.no(); this.redo(); } });
-    return { title: 'A forja', info: card('A forja', '<p>Faça as armas baterem mais forte.</p>') + mats, items: [...W.map(([id, k]) => up(k, id)), ...others.map(k => up(k)), ...Object.keys(MAKE).filter(k => !S.items.includes(k)).map(k => ({ cls: 'row new' + (afford(MAKE[k]) ? ' ready' : ''), html: line(ITEMS[k].name, 'Forjar', icon(ITEMS[k].icon)), info: () => card(ITEMS[k].name, `${weaponCard(this.who, k, { against: loadout(this.who).weapon, was: plus(loadout(this.who).weapon) })}<p>${ITEMS[k].text || ITEMS[k].desc || ''}</p><p title="${price(MAKE[k]).replace(/"/g, '')}">Precisa de:</p>${this.mats(MAKE[k])}`), go: () => { if (make(k)) this.hammer(); else this.no(); this.redo(); } }))] };
-  }
   /** the sorcerer of the tower buys and sells */
   p_shop() {
     const S = load(), mats = this.mats(), seed = seedPrice(), sell = !!this.sell;
@@ -143,46 +137,39 @@ export class Panel {
     const quote = card('Compra e venda', '<p>"Almas na mesa. O que não serve a você, serve a mim."</p>') + sum(0) + mats;
     return { title: 'O guardião da torre', info: quote, tabs: [['Comprar', false], ['Vender', true]].map(([n, v], i) => ({ cls: 'tab' + (v === sell ? ' on' : ''), style: at(i, 0), html: `<b>${n}</b>`, info: quote, go: () => { if (v !== sell) { this.sell = v; this.mi = null; queueMicrotask(() => this.draw()); } } })), items: sell ? give() : buy() };
   }
-  /** the camps in a column, the chart beside it with the one in question lit */
-  p_travel() {
-    const S = load();
-    return { title: 'Viajar', info: () => this.map(), items: Object.keys(SPOTS.camps).filter(k => S.camps.includes(k)).map(k => ({ cls: 'row', html: line(SPOTS.camps[k].name, k === S.camp ? 'Aqui' : ''), info: () => this.map(k), go: () => { if (k === S.camp && this.T.A.zone.id === 'land') return this.no(); this.at = null; this.g.pause(false); this.T.jump(k); } })) };
-  }
-  p_map() { return { title: 'Mapa', under: () => this.map(), info: `<ul class="legend"><li><i class="me"></i>Você</li><li><i class="camp"></i>Acampamento</li><li><i class="drop"></i>Almas perdidas</li><li><i class="treeL"></i>A árvore de luz</li></ul>`, items: LEVELS.map(([k, n, text]) => ({ cls: 'row' + ((this.lv || 'perto') === k ? ' on' : ''), html: line(n), info: `<p>${text}</p>`, go: () => { this.lv = k; this.redo(); } })) }; }
-  p_pack() {
-    const S = load(), list = (t, v, none) => `<h3>${t}</h3>${v.length ? `<ul class="chips">${v.join('')}</ul>` : `<p>${none}</p>`}`;
-    const carried = this.mats() + list('Relíquias', S.relics.map(r => `<li>${mark('ending')}<span>${relic(r)}<br><small>${effectOf(r)}</small></span></li>`), 'Nenhuma ainda. Cada uma faz uma coisa diferente.') + list('Segredos', secretsFound(S.flags).map(t => `<li>${mark('note')}${t}</li>`), '') + list('Armas achadas', S.items.map(k => `<li>${icon(ITEMS[k].icon)}${ITEMS[k].name}</li>`), 'Nenhuma ainda.');
-    return { title: 'Mochila e anotações', info: carried, items: [{ cls: 'row', html: line('O que levamos', '', mark('pack')), info: carried, go: () => { } }, ...S.notes.map(k => ({ cls: 'row', html: line(NOTES[k].name, '', mark('note')), info: card(NOTES[k].name, `<p class="nt">${NOTES[k].text}</p>`), go: () => { } }))] };
-  }
   p_again() { return { title: 'Recomeçar', info: card('Do alto da montanha', '<p>Almas, níveis, armas, relíquias e tudo o que foi achado serão perdidos. Não dá para desfazer.</p>'), items: [{ cls: 'row danger', html: line('Perder tudo'), go: async () => { const g = this.g, lead = load().lead; this.at = null; g.pause(false); wipe(); await g.toSelect('wild'); const { setOut } = await import('../combat/wild/jump.js'); setOut(g, lead); } }] }; }
-  // ---- the map ----
-  map(lit, pins, level) {
-    const S = load(), F = S.flags, P = this.g.player, here = this.T.A.zone.id === 'land' ? P.pos : SPOTS.camps[S.camp].at, focus = lit ? SPOTS.camps[lit].at : here;
-    const M = frameOf(level || (lit ? outside(focus.x, focus.z) ? 'nacao' : 'perto' : this.lv || 'perto'), focus), { W, H, b } = M, c = this.cv ||= document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d')), k = W / (b.x1 - b.x0), at = (wx, wz) => [(wx - b.x0) * k, (wz - b.z0) * k];
-    // the whole sheet, faint: coasts and hills as anybody knows them; what was walked, in full
-    x.drawImage(chart('wild:bare:' + M.key, W, H, b, { bare: 1 }), 0, 0); x.fillStyle = 'rgba(22,28,40,.66)'; x.fillRect(0, 0, W, H);
-    if (M.key === 'mundo') x.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0);
+  // ---- the map (ui/tacmap): behind the list of camps (ui/camp.js), over the whole screen ----
+  get here() { const S = load(); return this.T.A.zone.id === 'land' ? this.g.player.pos : SPOTS.camps[S.camp].at; }
+  map() {
+    const S = load(), F = S.flags, P = this.g.player, M = tacmap(), host = this.host ||= Object.assign(document.createElement('div'), { className: 'tmhost' });
+    if (!host.isConnected) el.querySelector('.under').append(host);
+    M.mount(host, { cls: 'behind', back: () => this.back(), tool: () => this.aim(), pick: id => M.select(id, { go: 1 }) });
+    const seen = p => F['r_' + p.id] || S.seen[Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL)];
+    const known = [...Object.entries(PLACE).map(([id, p]) => ({ id, x: p.x, z: p.z, name: NAMES[id], kind: 'place' })), ...PLACES.filter(p => !p.old).map(p => ({ id: 'g:' + p.cod, x: p.x, z: p.z, name: p.nome, kind: 'place' })), ...Object.values(PORTS).map(p => ({ id: 'p:' + p.id, x: p.x, z: p.z, name: NAMES['p:' + p.id], kind: 'port' }))].filter(seen);
+    M.marks([...known.map(p => ({ ...p, rank: 1 })),
+      ...S.camps.filter(k => SPOTS.camps[k]?.at).map(k => ({ id: 'camp:' + k, x: SPOTS.camps[k].at.x, z: SPOTS.camps[k].at.z, name: SPOTS.camps[k].name, kind: 'camp', rank: k === S.camp ? 0 : 1, at: 900 })),
+      ...(S.drop ? [{ id: 'drop', x: S.drop.x, z: S.drop.z, name: 'Almas perdidas', kind: 'drop', rank: 0, at: 900 }] : []),
+      // the tree is seen from everywhere
+      { id: 'arvore', x: 0, z: -140, name: 'A Árvore de Luz', kind: 'main', rank: 1, at: 1400 }]);
+    M.regions([...SPOKEN.filter(([r]) => F['r_' + r]).map(([r, x, z]) => ({ x, z, text: NAMES[r], near: 600, far: 5200, geo: 1 })), ...NACOES.map(n => { const L = PLACES.filter(p => p.nacao === n.id); return L.length && { x: L.reduce((a, p) => a + p.x, 0) / L.length, z: L.reduce((a, p) => a + p.z, 0) / L.length, text: n.nome, big: true, near: 5200 }; }).filter(Boolean)]);
+    M.player(this.T.A.zone.id === 'land' ? { x: P.pos.x, z: P.pos.z, yaw: P.yaw } : null);
+    M.fog(S.seen, .6);
+    const p = this.here, id = outside(p.x, p.z) ? nationAt(p.x, p.z) : 'natureza';
+    M.q('.tm-br').innerHTML = `<h2>${NAMES[this.g.task.reg] || NAT[id]?.curto || 'Mundo'}</h2><div><span>Acampamentos acesos</span><b>${S.camps.length}/${Object.keys(SPOTS.camps).length}</b></div>${S.drop ? '<div class="y"><span>Almas perdidas ◉</span><b>1</b></div>' : ''}<p>${NAT[id]?.nome || ''}</p>`;
+  }
+  /** looks at a camp, or at what a view takes in, to the right of the list */
+  aim(camp, level = this.lv || 'perto') {
+    const M = tacmap(), C = camp && SPOTS.camps[camp]?.at, p = C || this.here, now = this.snap; this.snap = false;
+    M.select(C ? 'camp:' + camp : null);
+    if (C) M.look({ x: C.x, z: C.z, d: 1900, yaw: 0, pitch: .9 }, now);
+    else if (level === 'mundo') M.world(now);
     else {
-      // the walked cells are laid sharp and blurred once, all together
-      const m = document.createElement('canvas'), q0 = document.createElement('canvas'); m.width = q0.width = W; m.height = q0.height = H; const y = m.getContext('2d'), z = q0.getContext('2d'); z.fillStyle = '#000'; const cell = Math.max(3, CELL * k); for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, d] = at(i * CELL, j * CELL); if (a > -cell && d > -cell && a < W && d < H) z.fillRect(a - 3, d - 3, cell + 6, cell + 6); } y.filter = 'blur(10px)'; y.drawImage(q0, 0, 0); y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0); x.drawImage(m, 0, 0);
+      const id = outside(p.x, p.z) ? nationAt(p.x, p.z) : 'natureza', L = level === 'nacao' ? PLACES.filter(q => q.nacao === id) : [];
+      if (L.length) M.frame(L, now, 1400); else M.look({ x: p.x, z: p.z, d: 1500, yaw: 0, pitch: .9 }, now);
     }
-    x.textAlign = 'center'; x.lineJoin = 'round'; const word = (t, wx, wz, s = 30) => { const [a, d] = at(wx, wz); if (a < 0 || d < 0 || a > W || d > H) return; x.font = `600 ${s}px 'Grenze Gotisch',serif`; x.lineWidth = s / 4; x.strokeStyle = 'rgba(243,233,218,.88)'; x.strokeText(t, a, d); x.fillStyle = '#22161f'; x.fillText(t, a, d); };
-    // the tree is seen from everywhere
-    if (M.key === 'velha') { const [a, d] = at(0, -140), g = x.createRadialGradient(a, d, 0, a, d, 70); g.addColorStop(0, 'rgba(255,214,110,.95)'); g.addColorStop(.4, 'rgba(255,190,70,.5)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(a - 70, d - 70, 140, 140); }
-    if (M.key === 'mundo') for (const n of NACOES) { const [wx, wz] = worldAt(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74); word(n.curto, wx, wz, 42); }
-    else {
-      const s = M.key === 'velha' ? 30 : 26;
-      for (const [r, px, pz] of [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292], ['tower', -165, 668], ['oak', 80, 648], ['shrine', -30, 935], ['hunt', -20, 590], ['ravines', 250, 590], ['rift', -210, 1200], ['meadow', 140, 1120]]) if (F['r_' + r] && M.key !== 'nacao:natureza') word(NAMES[r], px, pz, s);
-      for (const p of PLACES) if (!p.old && F['r_g:' + p.cod]) word(p.nome, p.x, p.z + 26 / k, s - 4);
-      for (const p of Object.values(PORTS)) if (F['r_p:' + p.id] || S.camps.includes('port_' + p.id)) word(NAMES['p:' + p.id], p.x, p.z + 30 / k, s - 4);
-    }
-    // the points are kept as small as can be seen; the one under the mouse or the finger opens (hover)
-    const pts = [], seen = p => F['r_' + p.id] || S.seen[Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL)], put = (p, fill, r) => { const [a, d] = at(p.x, p.z); if (a < 0 || d < 0 || a > W || d > H) return; dot(x, a, d, fill, r); pts.push({ a, d, kind: p.kind, name: p.name }); };
-    if (M.key !== 'mundo') for (const p of points()) if (seen(p)) put(p);
-    for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id]?.at; if (C) put({ x: C.x, z: C.z, kind: 'peak', name: SPOTS.camps[id].name }, id === lit ? '#ff7a2a' : '#8fe0a0', id === lit ? 7 : 3.5); }
-    if (S.drop) put({ x: S.drop.x, z: S.drop.z, kind: 'graves', name: 'Almas perdidas' }, '#ffd27a', 4);
-    if (this.T.A.zone.id === 'land') { const [a, d] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, d); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -12); x.lineTo(7.5, 8); x.lineTo(0, 4); x.lineTo(-7.5, 8); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#0e1016'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); }
-    hover(c, pts); c.className = 'map'; return c;
+    // what is looked at stands clear of the list: right of it on a wide screen, under it on an upright one
+    const k = M.to.d * .61, W = M.el.clientWidth, H = M.el.clientHeight;
+    if (W > 760) M.look({ x: M.to.x - k * .17 * W / H }, now); else M.look({ z: M.to.z - k * .24 }, now);
   }
   // ---- sounds ----
   ok() { const A = this.g.audio; A.tone(392, 392, .3, .12, 'sine', { wet: .5 }); A.tone(587, 587, .5, .12, 'sine', { at: .08, wet: .6 }); }

@@ -75,7 +75,9 @@ export class Galaxia {
     addEventListener('pointerup', () => { this.drag = undefined; }); addEventListener('pointercancel', () => { this.drag = undefined; });
   }
   /** the character sheet, and our side of the character screen */
-  wanted() { const g = this.g, F = g.front; return !this.failed && (F.at === 'equip' && (g.state === 'select' || F.over) || F.at === 'chars' && g.state === 'select' && !F.side && !g.starting); }
+  /** the forge of the open world shows whoever would carry what is looked at, at the left (ui/camp.js) */
+  get atForge() { const g = this.g; return g.state === 'pause' && !g.front.over && !!g.task?.panel?.preview; }
+  wanted() { const g = this.g, F = g.front; return !this.failed && (this.atForge || F.at === 'equip' && (g.state === 'select' || F.over) || F.at === 'chars' && g.state === 'select' && !F.side && !g.starting); }
   get busy() { return this.on && this.flash > 0; }
   get key() { return [this.on, this.id, this.page, JSON.stringify(this.trying), !!this.figs[this.id]?.f, this.turn.toFixed(1)].join(); }
   build() {
@@ -144,8 +146,8 @@ export class Galaxia {
     this.update(dt);
     // on the sheet he stands in the middle, a little left of it (the words are wider than the tabs); on the character screen on the right third
     const c = this.cam, w = innerWidth / innerHeight, tall = w < .8, chars = g.front.at === 'chars';
-    const x = tall ? 0 : chars ? -.78 * Math.min(1, w - .8) : this.page === 'pick' ? 0 : .07, sway = Math.sin(this.clock * .25) * .035;
-    c.aspect = w; c.fov = tall ? 40 : w < 1.2 ? 36 : 30; const d = tall ? 5.4 : 4.55, y = tall ? .55 : .94; c.position.set(x + sway, 1.12, d); c.lookAt(x, y, 0); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const left = this.atForge, x = tall ? 0 : left ? .37 * 2.44 * w : chars ? -.78 * Math.min(1, w - .8) : this.page === 'pick' ? 0 : .07, sway = Math.sin(this.clock * .25) * .035;
+    c.aspect = w; c.fov = tall ? 40 : w < 1.2 ? 36 : 30; const d = tall ? 5.4 : left ? 4.9 : 4.55, y = tall ? .55 : .94; c.position.set(x + sway, 1.12, d); c.lookAt(x, y, 0); c.updateProjectionMatrix(); c.updateMatrixWorld();
     const h = this.halo; this.flash = Math.max(0, this.flash - dt * 1.8); const k = smooth(0, 1, this.flash); h.visible = k > .01; if (h.visible) { h.position.set(0, 1.1, -.5); h.quaternion.copy(c.quaternion); h.scale.setScalar(.6 + (1 - k) * .5); h.material.uniforms.uK.value = k * soft * .5; h.material.uniforms.uC.value.set(pal.a); }
     const P = g.post, fx = { ...P.fx }; for (const n in P.fx) P.fx[n] = 0; P.reach = 6;
     this.scene.updateMatrixWorld(); aimKey(c, dt || 1); g.shadows.update(this.scene, V(0, .8, 0), V(0, 0, -1)); P.render(this.scene, c); Object.assign(P.fx, fx);

@@ -36,7 +36,7 @@ export const arts = id => 1 + (knows(id, 'art2') ? 1 : 0) + (knows(id, 'art3') ?
 export const MATS = { steel: 'Aço velho', bone: 'Osso de cova', frost: 'Coração de gelo', horn: 'Chifre de demônio', amber: 'Âmbar dourado' };
 const STEPS = [{ steel: 3, souls: 100 }, { steel: 5, souls: 220 }, { steel: 7, bone: 3, souls: 420 }, { steel: 9, frost: 2, amber: 1, souls: 700 }, { steel: 12, horn: 3, amber: 2, souls: 1100 }];
 export const MAKE = { geada: { frost: 5, steel: 6, souls: 400 }, chifre: { horn: 5, steel: 6, souls: 600 } };
-export const plus = k => load().plus[k] || 0, step = k => STEPS[plus(k)];
+export const plus = k => load().plus[k] || 0, step = k => STEPS[plus(k)], stepAt = i => STEPS[i], TOP = STEPS.length;
 export const afford = c => { const S = load(); return Object.entries(c).every(([k, n]) => (k === 'souls' ? S.souls : S.mats[k]) >= n); };
 export const pay = c => { const S = load(); for (const k in c) if (k === 'souls') S.souls -= c[k]; else S.mats[k] -= c[k]; };
 export const price = c => Object.entries(c).map(([k, n]) => `${n} ${k === 'souls' ? 'almas' : MATS[k]} (${k === 'souls' ? load().souls : load().mats[k]})`).join(', ');

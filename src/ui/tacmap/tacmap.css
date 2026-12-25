@@ -1,0 +1,97 @@
+/* The tactical map (ui/tacmap/tacmap.js): the relief fills the screen, dark plates with condensed capitals lie over it. */
+.tacmap{--plate:rgba(24,30,35,.84);--ink2:#0b0e11;--txt:#d5dbde;--dim:#8b959b;--blue:#7fd0f5;--yellow:#f2c21a;position:absolute;inset:0;overflow:hidden;background:#1f2830;color:var(--txt);font:600 clamp(14px,2vh,21px)/1.15 'Barlow Condensed',sans-serif;letter-spacing:.015em;pointer-events:auto;user-select:none;touch-action:none;text-align:left}
+.tacmap button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-width:0;min-height:0;width:auto;height:auto;text-shadow:none;cursor:pointer;scale:none;translate:none}
+.tacmap [hidden]{display:none!important}
+.tm-view,.tm-pins,.tm-shade,.tm-clouds{position:absolute;inset:0}
+.tm-view canvas{display:block;cursor:grab}.tm-view canvas:active{cursor:grabbing}
+.tm-pins,.tm-shade,.tm-clouds{pointer-events:none}
+.tm-shade{background:linear-gradient(rgba(3,5,7,.9),rgba(3,5,7,.45) 9%,transparent 20%),linear-gradient(transparent 82%,rgba(3,5,7,.6)),radial-gradient(120% 100% at 55% 45%,transparent 55%,rgba(4,7,10,.62))}
+/* banks of cloud that creep over the corners */
+.tm-clouds{opacity:.55;background:radial-gradient(28% 20% at 101% 62%,rgba(178,188,196,.8),transparent 70%),radial-gradient(18% 24% at 98% 78%,rgba(200,208,214,.7),transparent 70%),radial-gradient(24% 12% at 90% 96%,rgba(150,162,172,.55),transparent 70%),radial-gradient(22% 30% at -3% 92%,rgba(130,142,152,.5),transparent 70%),radial-gradient(30% 14% at 8% -2%,rgba(110,122,132,.4),transparent 70%);filter:blur(14px);animation:tm-drift 26s ease-in-out infinite alternate}
+@keyframes tm-drift{to{translate:-2.5% -1.2%;scale:1.05}}
+
+/* marks: a disc on the spot, rings round it, the name on a plate beside it */
+.tm-pins .tm-pin,.tm-me{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
+.tm-pin i{position:absolute;width:clamp(24px,3.6vh,36px);aspect-ratio:1;translate:-50% -50%;display:block;transition:scale .12s}
+.tm-pin i svg,.tm-me svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tm-pin:is(.mission,.won) i:before,.tm-pin:is(.mission,.won) i:after{content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%;pointer-events:none;border:1px solid rgba(220,228,232,.2);width:210%;aspect-ratio:1;background:rgba(8,12,16,.16)}
+.tm-pin:is(.mission,.won) i:after{width:330%;border-color:rgba(220,228,232,.1);background:none}
+.tm-pin .flag{position:absolute;left:4%;bottom:6%;width:22%;aspect-ratio:1;background:#c0392b;border-radius:1px}
+.tm-pin:is(.place,.port,.camp,.drop) i{width:clamp(18px,2.6vh,27px)}
+.tm-pin.sel{z-index:3}.tm-pin.sel i{scale:1.3}.tm-pin.sel i svg{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tm-pin span{position:absolute;left:0;top:0;width:max-content;padding:2px 7px 3px;background:var(--plate);text-transform:uppercase;font-size:.82em;white-space:nowrap}
+.tm-pin.sel span{background:#e4e9eb;color:var(--ink2)}
+.tacmap em{display:inline-block;font-style:normal;font-weight:700;color:var(--ink2);background:var(--blue);padding:0 .36em;margin:-2px .4em -3px -7px;align-self:stretch;line-height:1.55}
+.tacmap em.yellow{background:var(--yellow)}.tacmap em.green{background:#8fbf7a}.tacmap em.grey{background:#8b959b}
+.tm-me{pointer-events:none;z-index:2}.tm-me svg{position:absolute;width:clamp(36px,5.4vh,54px);height:clamp(36px,5.4vh,54px);translate:-50% -50%}
+
+/* region names */
+.tm-pins .tm-name{position:absolute;left:0;top:0;width:max-content;padding:3px 9px 4px 7px;background:var(--plate);text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#b9c2c7;pointer-events:none}
+.tm-pins button.tm-name{pointer-events:auto}
+.tm-pins .tm-name.big{font-size:1.25em;letter-spacing:.08em;color:#dfe4e7}
+.tm-pins button.tm-name:hover,.tm-pins button.tm-name.sel{background:#e4e9eb;color:var(--ink2)}
+
+/* the frame round it */
+.tm-back{position:absolute;left:clamp(10px,2.6vw,50px);top:clamp(8px,3vh,34px);color:var(--dim)!important;text-transform:uppercase}
+.tacmap kbd{display:inline-block;min-width:1.6em;padding:0 .35em;margin-right:.3em;border-radius:4px;background:#aeb6bb;color:var(--ink2);font:700 .72em/1.7 'Barlow Condensed',sans-serif;text-align:center}
+.tm-top{position:absolute;left:50%;translate:-50% 0;top:clamp(8px,6vh,70px);display:flex;max-width:92vw;overflow-x:auto;scrollbar-width:none;background:rgba(14,18,22,.92)}
+.tm-top button{padding:0 clamp(9px,1.3vw,22px)!important;height:clamp(32px,4.4vh,46px)!important;text-transform:uppercase;color:var(--dim)!important;white-space:nowrap;position:relative}
+.tm-top .tm-title{display:flex;align-items:center;gap:8px;padding:0 clamp(12px,1.6vw,28px);background:rgba(96,108,116,.3);font-size:1.35em;color:var(--txt)}
+.tm-top button.on{color:#fff!important;box-shadow:inset 0 -3px 0 #c9d1d5!important;background:rgba(150,162,170,.16)!important}
+.tm-top button i{position:absolute;right:3px;top:3px;width:.7em;height:.95em;background:var(--yellow);color:var(--ink2);font:700 .6em/1.55 'Barlow Condensed',sans-serif;font-style:normal;text-align:center}
+
+.tm-left{position:absolute;left:clamp(10px,2.4vw,48px);top:clamp(96px,23vh,270px);bottom:clamp(96px,14vh,150px);width:min(430px,30vw);display:flex;flex-direction:column;gap:clamp(8px,2vh,22px);pointer-events:none}
+.tm-mission:empty,.tm-card:empty,.tm-br:empty{display:none}
+.tm-mission{border-left:5px solid var(--yellow);pointer-events:auto;flex:none}
+.tm-mission .tag{display:flex;gap:2px;text-transform:uppercase;font-size:.82em}.tm-mission .tag span{background:var(--ink2);padding:2px 8px}.tm-mission .tag span+span{color:#fff}
+.tm-mission h3{margin:0;padding:4px 10px;font:600 1.15em/1.15 'Barlow Condensed',sans-serif;color:#b7b778;background:linear-gradient(90deg,rgba(70,74,60,.85),rgba(70,74,60,.1))}
+.tm-mission p{margin:0;padding:6px 10px 6px 36px;position:relative;background:linear-gradient(90deg,rgba(16,20,24,.8),rgba(16,20,24,.1))}
+.tm-mission p:before{content:'';position:absolute;left:12px;top:.55em;width:.7em;height:.7em;border:2px solid var(--txt)}
+
+.tm-card{background:var(--plate);pointer-events:auto;overflow:hidden auto;min-height:0;scrollbar-width:thin;box-shadow:0 10px 30px rgba(0,0,0,.45);border-inline:1px solid rgba(213,219,222,.35);touch-action:pan-y;user-select:text}
+.tm-card h2{margin:0;padding:6px 9px 7px;font:700 1.18em/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#eef1f2;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
+.tm-card p{margin:0;padding:6px 9px;font-weight:400}
+.tm-card h3{margin:2px 9px;padding:1px 6px 2px;font:700 .9em/1.4 'Barlow Condensed',sans-serif;text-transform:uppercase;background:var(--blue);color:var(--ink2)}
+.tm-card .row,.tacmap .tm-card button.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 18px);margin:2px 9px;padding:3px 8px 4px;background:linear-gradient(90deg,rgba(82,140,170,.3),rgba(82,140,170,.04));font-weight:400}
+.tm-card .row b{font-weight:600;color:var(--blue)}.tm-card .row>span{min-width:0}
+.tm-card .row em{flex:none;margin:0;line-height:1.4;font-size:.82em;text-transform:uppercase}
+.tacmap .tm-card button.row:hover,.tacmap .tm-card button.row.pick{background:#e4e9eb;color:var(--ink2)}.tm-card button.row:is(:hover,.pick) b{color:var(--ink2)}
+.tm-card .row.off{opacity:.6}
+.tm-card .dim{color:var(--dim);font-size:.86em}
+.tm-card .stars{color:var(--yellow);letter-spacing:.12em}.tm-card .stars i{font-style:normal;color:rgba(213,219,222,.2)}
+.tacmap .tm-card button.act{display:block;width:calc(100% - 18px);margin:8px 9px;padding:5px 10px;background:var(--yellow);color:var(--ink2);text-transform:uppercase;text-align:center}
+.tm-card>:last-child{margin-bottom:9px}
+.tm-card.no{animation:tm-no .3s}@keyframes tm-no{25%{translate:-8px 0}75%{translate:8px 0}}
+
+.tm-compass{position:absolute;right:clamp(8px,4vw,100px);top:52%;width:clamp(70px,13vh,130px);translate:0 -50%;pointer-events:none}
+.tm-compass svg{overflow:visible}.tm-compass text{fill:#e8edf0;font:700 13px 'Barlow Condensed',sans-serif;text-anchor:middle}
+.tm-br{position:absolute;right:clamp(8px,2.6vw,56px);bottom:clamp(44px,4vh,48px);width:min(410px,32vw);text-transform:uppercase;text-align:right;pointer-events:none}
+.tm-br h2{margin:0;padding:6px 10px 8px;background:var(--plate);font:700 1.7em/1 'Barlow Condensed',sans-serif;color:#fff}
+.tm-br div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:3px;padding:0 0 0 12px;background:var(--plate)}
+.tm-br div b{min-width:2.1em;padding:3px 0 4px;text-align:center;font-size:1.15em;background:rgba(255,255,255,.1);color:#fff}
+.tm-br div.y{color:var(--yellow);background:linear-gradient(90deg,rgba(24,30,35,.84),rgba(90,62,16,.9))}.tm-br div.y b{background:var(--yellow);color:var(--ink2)}
+.tm-br p{margin:4px 4px 0;color:var(--dim);text-transform:none;font-weight:400}
+
+.tm-hints{position:absolute;left:50%;translate:-50% 0;bottom:clamp(38px,6vh,66px);display:flex;gap:clamp(10px,1.6vw,26px);white-space:nowrap;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.tm-zoom{position:absolute;left:50%;translate:-50% 0;bottom:clamp(6px,1.6vh,20px);display:grid;grid-template-columns:auto clamp(120px,14vw,190px) auto;align-items:center;column-gap:10px;justify-items:center}
+.tm-zoom div{justify-self:stretch;height:5px;background:repeating-linear-gradient(90deg,rgba(213,219,222,.22) 0 8px,transparent 8px 11px)}
+.tm-zoom div i{display:block;height:100%;background:repeating-linear-gradient(90deg,#e8edf0 0 8px,transparent 8px 11px)}
+.tm-zoom button{width:1.6em!important;font-size:1.3em;line-height:1}
+.tm-zoom span{grid-column:2;font-size:.78em;color:var(--dim)}
+.tm-wait{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;padding:6px 16px;background:var(--plate);text-transform:uppercase;pointer-events:none}
+
+/* inside the camp's pages the map is what lies behind the list of camps */
+.tacmap.behind :is(.tm-back,.tm-top,.tm-mission,.tm-card,.tm-hints){display:none}
+.tacmap.behind .tm-compass{top:auto;bottom:24vh}
+.tacmap.behind .tm-zoom{bottom:2vh}
+
+@media(max-width:900px),(max-height:560px){
+  .tm-left{top:clamp(84px,19vh,130px);width:min(300px,42vw);bottom:54px}
+  .tm-top{top:6px}.tm-back{top:12px}.tm-back kbd,.tm-hints kbd{display:none}
+  .tm-back{top:auto;bottom:10px}.tm-hints{display:none}.tm-mission h3{display:none}
+  .tm-zoom{bottom:4px}.tm-br{width:min(260px,34vw);bottom:40px}.tm-br h2{font-size:1.25em}.tm-br p,.tm-compass{display:none}
+}
+@media(orientation:portrait){.tm-left{top:auto;bottom:100px;left:8px;right:8px;width:auto;max-height:36vh}.tm-br{top:56px;bottom:auto;width:44vw}.tm-mission{display:none}.tm-top{left:0;translate:none;max-width:100vw}}
+@media(prefers-reduced-motion:reduce){.tm-clouds,.tm-card{animation:none}}
+/* narrow camp pages keep only the land under the list */
+@media(max-width:760px){.tacmap.behind :is(.tm-br,.tm-compass,.tm-zoom){display:none}}

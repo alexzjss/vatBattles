@@ -123,7 +123,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 1.2 | `norte` | `norte` (o capítulo inteiro: `combat/ato1/norte.js`) |
 | 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1 | `serraria` | `serraria` (o capítulo inteiro: `combat/ato2/serraria.js`) |
-| 2.2 | `venganza` | em produção |
+| 2.2 | `venganza` | `venganza` (o capítulo inteiro: `combat/ato2/venganza.js`) |
 | 2.3 | `ouroboros` | `ritual`, com Salazar e o fim no bunker (`combat/ato2/ouroboros.js`) |
 | 2.4 | `vanagard` | `garras` (o capítulo inteiro: `combat/ato2/vanagard.js`) |
 | 2.6 | `infinito` | `infinito` (o capítulo inteiro: `combat/ato2/infinito.js`) |
@@ -181,3 +181,20 @@ CENAS.door = { antes: [{ texto: 'Narração.' }, { quem: 'mikhail', texto: 'Fala
 
 ## Lança da Criação
 Decisão do autor: fica travada até o capítulo 1.5 (`found: 1` em `lancara` e `lancaserp`, `src/combat/gear.js`). Quando o 1.5 for montado, liberar as duas formas ali.
+
+## Ato III: decisões do autor (aprovadas)
+
+1. 3.1: o Pecado da Ira é luta antes do gigante; Satan só em cena.
+2. As Garras de Hades são usadas por Azrael e Gadreel, em cena ou como apoio na luta.
+3. 3.2: as armaduras são trajes novos que ficam no equipamento.
+4. 3.3: cada elemental só recebe dano da cor certa; o jogador troca de herói.
+5. 3.4: uma fase curta por torre.
+6. 3.5: fase furtiva jogável, desarmado.
+7. 3.6: duas partes.
+8. 3.7: o Lobisomem em dois encontros.
+9. 3.8: refazer o olho esquerdo, os aliados e o Cataclismo.
+10. Interlúdios solo jogáveis e curtos.
+
+I10: um modelo só, a Kazerehai com a lâmina preto-esverdeada; Kumoze é o nome dos golpes.
+
+Produção: `docs/trechos/l3-*.md` (personagens) e `a3-*.md` (cenários, itens, armaduras). Os capítulos vêm depois que o autor aprovar as galerias.

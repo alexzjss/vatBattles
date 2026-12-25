@@ -54,6 +54,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
 - **Carregamento** (pedido do autor: inspirado no de *Zelda: Breath of the Wild*; vale para todos os loadings): claro em cima, preto embaixo, dica com título na divisa, estado do grupo no canto, armas do trio em silhueta no horizonte, a marca sem cor e os pontos girando. Não volta a tela dividida com os dois lutadores. Uma só tela em `src/ui/loading.js` (abertura e batalhas); o registro da abertura só aparece quando algo dá errado.
 - **Fim de jogo** (pedido do autor: copiar a tela de *game over* de *Dishonored 2*): só na derrota; o herói caído pintado de perfil à esquerda, faixas em lâmina, título inclinado em vermelho, escolhas em manchas de tinta e a escolhida numa faixa clara (`src/ui/gameover.js`; retratos tirados dos modelos com `tools/ko.py`). Copie o método, nunca a arte deles. A vitória segue como era.
+- **Acampamento** (pedido do autor: refazer todos os menus integrando o que existe; na fabricação, copiar o *Monster Hunter*): uma tela com abas, a ferraria em grade de ícones com o herói à esquerda, materiais, custo e ficha; viagem junto do mapa (`src/ui/camp.js`, detalhes em `docs/MENU.md`). Copie o método, nunca a arte deles.
 - Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Cenas e diálogos (pedido do autor, com imagem de referência)
@@ -62,6 +63,12 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Texto em faixa de tinta sem moldura: nome em Grenze, traço pintado na cor de quem fala, frase em EB Garamond; narração centrada e sem nome. As falas de dentro da luta seguem o mesmo estilo (`src/story/voice.js`).
 - Quem está em cena é escrito junto da fala em `src/story/scenes.js` (`com: 'esquerda | direita'`; `onde` troca de cenário). Toda cena nova nasce com isso.
 - **Ícone do capítulo: o inimigo principal no cenário dele**, tirado do próprio jogo (`campaign/icons/`, `tools/chapters.mjs`). Capítulo novo ou inimigo que muda: refaça o ícone.
+
+## Mapa (pedido do autor, com imagem de referência: o mapa tático de *Ghost Recon Breakpoint*)
+
+- **Um só mapa** para o jogo todo (`src/ui/tacmap/`): o mundo inteiro contínuo, com **relevo 3D real** tirado do mesmo chão que se anda. História (`ui/atlas.js`) e mundo aberto (`ui/wild.js`, mapa e viagem) só dizem que marcas e textos vão por cima; nada de folha separada por nação ou região.
+- Visual da referência: terreno de satélite apagado, mar liso com curvas de profundidade, placas escuras com nomes em maiúsculas condensadas, marcas em alfinete e anel, seta azul do jogador, missão à esquerda, região no canto de baixo, bússola, abas em cima e zoom embaixo, nuvens nos cantos. Copie o método, nunca a arte deles.
+- Lugar, região ou nação novos entram nesse mapa. O que for construído grande aparece em volume (`built()` em `tacmap.js`).
 
 ## Mundo aberto (segredos)
 
@@ -75,7 +82,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
-- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`. Já construídos: Akademia, Floresta proibida, Montanha da Forja e Pirâmides do Egito (`src/world/wild/great.js`).
+- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Detalhes em `docs/MUNDO.md`. Já construídos: Akademia, Floresta proibida, Montanha da Forja e Pirâmides do Egito (`src/world/wild/great.js`).
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto.
 - **Andar e correr** (pedido do autor: "obrigatoriamente humanamente possíveis e realistas"): uma só marcha para heróis e inimigos, em luta e fora dela (`stride` em `src/anim/pose.js`). O pé no chão não escorrega; de lado o quadril vira para onde vai e o peito fica no inimigo; para trás ele recua na ponta dos pés; devagar em luta mantém a guarda, rápido leva a arma. O jeito de cada herói fica em `RUNS`. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - **Punho** (pedido do autor: nada de mão torcida): o punho fechado não aponta a lâmina de volta pelo próprio antebraço nem gira além de um giro confortável (`JOINT.gripBack`, `gripTurn` em `src/characters/rig.js`). Pose nova não pede empunhadura invertida. Confira com `node tools/joints.mjs` (a parte "andar e correr").

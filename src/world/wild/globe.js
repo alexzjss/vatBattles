@@ -1,5 +1,5 @@
 // The whole world of the story, in the same metres as the open land (land.js). The continents are the ones of the campaign map (story/geography.js) and every
-// place of the atlas has a spot on them. Only numbers here: the streamed ground (outer.js) and the maps (ui/chart.js) read it; land.js hands over to it past its own edges.
+// place of the atlas has a spot on them. Only numbers here: the streamed ground (outer.js) and the map (ui/tacmap) read it; land.js hands over to it past its own edges.
 import { clamp, lerp, smooth } from '../../core/math.js'; import { vn, fbm, ridge } from './noise.js'; import { LANDS } from '../../story/geography.js'; import { LOCAIS, NACOES, ROTAS } from '../../story/atlas.js'; import { GREAT, deckAt, roofAt } from './great.js';
 
 /** metres to a degree of the campaign map, and the point of it that lies at x 0, z 440: the middle of the land that was already there */

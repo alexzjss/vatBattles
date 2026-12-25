@@ -8,7 +8,13 @@ Título, menu principal, capítulo (só na História), personagens, equipamentos
 
 `hud.menu(el, items)` monta a pausa, as opções, o fim de luta e as páginas do mundo aberto. Cada item pode ter `icon`, `value`, `meter` (barra de 0 a 1), `cls`, `style` e `html`. Item com `change` é um ajuste (esquerda e direita mudam, as setas na tela também); os outros são medalhões, e esquerda e direita andam entre eles.
 
-As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, o que é pintado atrás deles (`under`: o quadro de almas da fogueira, as ligações da árvore, o mapa) e o texto do item em foco. Só a árvore e os heróis dela usam `--x` e `--y` no `style` do item para a posição. Todas as páginas são uma coluna de texto à esquerda, no jeito dos soulslikes, com um painel ao lado para o item em foco; na fogueira (`rest`) e na espera (`time`) não há painel, e o cenário fica à vista. Linhas usam a classe `row`; as abas (heróis, comprar e vender), `tab`. A navegação segue a direção na tela. Q ou RB troca de herói. O frasco e as almas da HUD ficam junto do mostrador do herói (`#vial` e `#souls`).
+### Acampamento (`src/ui/camp.js` e `camp.css`)
+
+Uma tela só, com abas no alto quando se está numa fogueira: **Fogueira** (o cenário à vista, os três com nível, arma e ferramentas, os materiais, a hora), **Personagens** (a ficha do personagem), **Ferraria**, **Mapa** (com a viagem junto) e **Mochila**. Aberta pela pausa ou na bigorna, a página vem sozinha, sem as abas.
+
+A **Ferraria** segue a oficina do *Monster Hunter World* (o método, nunca a arte): o herói à esquerda experimentando o que está em foco (`ui/galaxia.js`), a lista em linhas com uma casa por grau (+0 a +5) ou por vaga no bornal, os materiais e o custo do que está em foco e a ficha. Duas categorias: Armas (só se faz na forja) e Uso único (em qualquer fogueira). Entram todas as armas que alguém do trio pode carregar; Mãos Nuas só se alguém as estiver usando. Cada material tem o seu ícone (`ui/items/mats.js`).
+
+Cada página é uma função `(painel, botão) → { html, start, info, side, keys }`; os botões ficam na ordem em que são criados e a navegação segue a direção na tela. Q ou RB passa à parte seguinte da página (categoria, seção da mochila, escala do mapa). Loja do guardião, bancada e Recomeçar continuam em `src/ui/wild.js`, na coluna de texto. Teste: `node tools/play.mjs tools/camp.mjs`.
 
 ## Título e menu principal
 
@@ -48,7 +54,7 @@ A tela (`#story`, `src/ui/story.js` e `story.css`) segue o modo história do *St
 
 Escolher uma cena a revê. Escolher uma batalha com cena de abertura pergunta: "Capítulo inteiro" ou "Só a batalha" (`front.play(id, true)`). Cada batalha vencida guarda a melhor nota (C, B, A, S: `RANKS` em `campaign.js`, chave `vat-ranks`); vitórias de antes disso aparecem com ✓.
 
-Esquerda e direita andam pelo caminho (e passam de ato nas pontas), cima e baixo trocam de rota ou sobem para os atos, Q ou RB passa de ato. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js`) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
+Esquerda e direita andam pelo caminho (e passam de ato nas pontas), cima e baixo trocam de rota ou sobem para os atos, Q ou RB passa de ato. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js` sobre o mapa tático de `ui/tacmap/`, o mesmo do mundo aberto) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
 
 `from` começa a batalha numa parte posterior (`Game.opening`): `{ boss, arena }` é um trecho para `shift()`, e `{ hunt }` é um caso das Caçadas, que ao ser vencido vai à tela final em vez de voltar ao acampamento. `abre: 'wild'` abre o terreno aberto.
 
