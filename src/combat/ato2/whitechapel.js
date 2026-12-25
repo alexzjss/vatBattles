@@ -62,11 +62,11 @@ const ATTACKS = {
   salto: { hits: [{ t: 1.12, kind: 'r', dmg: 17, s: { type: 'circle', r: 2.3 }, heavy: 1 }], leap: [.55, 1.12], range: [3, 16], w: [1.2, 1.2] },
   sumir: { hits: [h(1.45, 15, { ...fin, s: arc(2.9, 70) })], cues: [[.18, hide], [.90, show]], moves: [[1.12, 1.45, 1.4, 12]], range: [0, 40], w: [0, 2.4] },
 };
-/** o que ele faz por cima de um chefe comum: as fitas saem das lâminas, e no fim ele some na névoa em vez de se quebrar */
+/** o que ele faz por cima de um chefe comum: as fitas saem das lâminas, e no fim ele não se quebra: vai embora andando (Blades.frame) */
 const OWN = {
   sweep(dt) { const A = this.atk, hit = this.st === 'attack' && !!A && !this.gone && A.hits.find(x => x.s.type !== 'circle' && this.at > x.t - .17 && this.at < x.t + .08); this.trail?.clear(); this.g.task?.twin?.update(dt, this.fig, !!hit, hit?.heavy); },
   swingFx(x) { const g = this.g; if (x.s.type === 'circle') { g.fx.dustRing(this.pos, x.s.r); g.fx.crack(this.pos, x.s.r, 3); g.audio.boom(.6); g.shake(.25); return; } g.audio.swing(x.heavy ? 1 : 0); if (x.heavy) { lights.flash(this.rig.world('chest'), PAL.jack.a, 6, .2, .8); g.shake(.14); } },
-  leave() { if (this.gone) return; this.gone = true; this.g.task?.twin?.clear(); mist(this.g, this.pos, 34); },
+  leave() { },
 };
 
 // ================================================================================================================ a investigação
@@ -197,6 +197,13 @@ export class Chase {
 }
 
 // ================================================================================================================ a luta
+/** a chave de portal: um cristal roxo do tamanho de um palmo, caído no chão */
+const KEY_GLOW = '#a060ff';
+function portalKey() {
+  const group = new THREE.Group(), mat = celEnv(), add = (geo, color, y) => { geo.translate(0, y, 0); const m = new THREE.Mesh(prep(geo.toNonIndexed(), color, 7), mat); m.layers.enable(1); group.add(m); };
+  add(new THREE.CylinderGeometry(.055, .048, .17, 6), '#3c1878', 0); add(new THREE.ConeGeometry(.055, .09, 6), '#5c2ea6', .13); add(new THREE.ConeGeometry(.048, .07, 6).rotateX(Math.PI), '#24104e', -.12);
+  group.rotation.set(0, .6, 1.32); return group;
+}
 const HOUSE = () => ({ boss: 'jack', arena: 'casaHarry', task: Catalyst, retry: 'Rever a casa do Harry' });
 export class Blades {
   constructor(g, leg) { this.g = g; this.B = g.boss; this.leg = leg; this.t = 0; this.done = {}; this.idle = true; this.folk = []; this.end = null; this.in_ = true; this.short = !!g.walked.has('wc_jack'); this.built = false; }
@@ -232,21 +239,36 @@ export class Blades {
   won() {
     const g = this.g; g.bestCombo = Math.max(g.bestCombo, g.combo.best); this.hide_(false); g.over = 'exit'; g.endT = 0; g.cine = true; g.hud.cine(true); g.clearHazards(); this.end = { t: 0 }; g.audio.music(-1); g.audio.sting('win');
   }
+  /** ele se levanta, dá as costas e vai embora; no lugar onde estava fica a chave */
+  away() {
+    const g = this.g, B = this.B, E = this.end; B.gone = true; this.twin.clear(); E.spot = B.pos.clone().setY(0); E.dir = Math.sign(B.pos.z - g.player.pos.z) || -1;
+    const him = this.him = new Actor(g, 'jack', E.spot, 0); armed(him.fig).blades.draw(false); him.stand(L2B_POSES.ease); E.to = V(clamp(E.spot.x * .5, -3, 3), 0, clamp(E.spot.z + E.dir * 24, -32, 32)); him.face(E.to, 1, 99);
+    const k = this.key = portalKey(); k.position.copy(E.spot).setY(.06); g.scene.add(k);
+  }
   frame(dt) {
     const g = this.g, E = this.end; E.t += dt;
-    this.once('out', 2.0, () => this.B.leave(), E.t); // uma execução no último golpe o deixaria em pé
-    this.once('a', 2.2, () => g.hud.talk('', 'Jack recua até onde a névoa é mais grossa, e não está mais lá.'), E.t);
-    this.once('b', 5.2, () => g.hud.talk('Harry', 'Aqui não sobra mais nada dele. Venham para casa.'), E.t);
-    this.once('c', 8.0, () => g.hud.dark(true), E.t);
-    if (E.t > 8.6) { g.hud.talk(); return true; } return false;
+    this.once('dim', .9, () => g.hud.dark(true), E.t);
+    this.once('away', 1.5, () => this.away(), E.t);
+    this.once('see', 1.9, () => { g.hud.dark(false); g.hud.cine(true); g.hud.talk('', 'Jack se levanta, dá as costas e vai embora.'); }, E.t);
+    if (this.him && !this.him.gone) { this.him.walk(E.to, dt, 2.1); if (E.t > 6.4) this.him.gone = true; }
+    if (this.key && (E.glow = (E.glow || 0) - dt) < 0) { E.glow = .35; lights.flash(E.spot.clone().setY(.35), KEY_GLOW, 1.1, .6, 1.0); }
+    this.once('found', 6.4, () => { g.audio.tone(660, 990, 1.4, .1, 'sine', { a: .1, wet: .8 }); g.hud.talk('', 'No chão, onde ele estava, ficou um cristal roxo.'); }, E.t);
+    this.once('harry', 9.4, () => g.hud.talk('Harry', 'Uma chave de portal. Guardem, e venham para casa.'), E.t);
+    this.once('black', 12.4, () => g.hud.dark(true), E.t);
+    if (E.t > 13) { g.hud.talk(); return true; } return false;
   }
   next() { return { ...HOUSE(), walked: 1 }; }
   cam() {
-    const B = this.B; if (this.end) return { pos: V(B.pos.x + 2.4, 1.8, B.pos.z + 4.4), look: V(B.pos.x, 1.1, B.pos.z), fov: 46, kp: 2.4 };
+    const B = this.B, E = this.end; if (E) {
+      if (!this.him) return { pos: V(B.pos.x + 2.4, 1.8, B.pos.z + 4.4), look: V(B.pos.x, 1.1, B.pos.z), fov: 46, kp: 2.4 };
+      const s = E.spot, side = s.x > 0 ? -1 : 1;
+      if (E.t < 6.4) return { pos: V(s.x + side * 1.5, 2.3, s.z - E.dir * 3.6), look: V(this.him.pos.x, 1.1, this.him.pos.z), fov: 46, kp: E.t < 2 ? 300 : 2.4 };
+      return { pos: V(s.x + side * .55, .95, s.z - E.dir * .95), look: V(s.x, .08, s.z), fov: 40, kp: E.t < 6.5 ? 300 : 2 };
+    }
     return { pos: V(1.9, 1.7, 1.2), look: V(0, 1.25, -5), fov: 44, kp: this.t < .1 ? 300 : 3 };
   }
-  render(dt) { if (!this.built) return; for (const c of this.folk) c.render(dt); if (this.B.gone) this.twin.update(dt, this.B.fig, false); }
-  dispose() { if (!this.built) return; this.hidden = false; this.B.gone = false; this.B.fig.blades?.draw(false); this.twin.dispose(); for (const c of this.folk) c.fig.group.removeFromParent(); this.folk = []; this.built = false; const g = this.g; g.hud.talk(); g.hud.cine(false); g.hud.dark(false); g.cine = false; }
+  render(dt) { if (!this.built) return; for (const c of this.folk) c.render(dt); this.him?.draw(dt); if (this.B.gone && !this.end) this.twin.update(dt, this.B.fig, false); }
+  dispose() { if (!this.built) return; this.hidden = false; this.B.gone = false; this.B.fig.blades?.draw(false); this.twin.dispose(); this.him?.dispose(); if (this.key) { this.key.removeFromParent(); for (const m of this.key.children) m.geometry.dispose(); } this.him = this.key = null; for (const c of this.folk) c.fig.group.removeFromParent(); this.folk = []; this.built = false; const g = this.g; g.hud.talk(); g.hud.cine(false); g.hud.dark(false); g.cine = false; }
 }
 
 // ================================================================================================================ a casa
@@ -287,7 +309,7 @@ export class Catalyst {
   finish() { const g = this.g; if (this.done) return; this.done = true; g.hud.talk(); g.hud.dark(true); g.over = 'exit'; g.endT = 0; }
   frame() { return this.g.endT > .7; }
   next() { return null; }
-  card() { return { title: 'Whitechapel', line: 'Jack se perde na névoa. Harry abre o caminho para o Castelo Infinito.', rank: 1 }; }
+  card() { return { title: 'Whitechapel', line: 'Jack vai embora. O grupo fica com a chave de portal, um cristal roxo, e Harry abre o caminho para o Castelo Infinito.', rank: 1 }; }
   shot() {
     const t = this.spent || 0; return [{ pos: V(-2.4, 2.5, 1.8 - t * .12), look: V(2.8, 1.0, -3.8), fov: 50 }, { pos: V(2.6, 1.65, -3.0), look: V(3.9, 1.45, -4.6), fov: 44 }, { pos: V(2.7, 1.65, -3.3), look: V(1.2, 1.35, -1.6), fov: 46 }, { pos: V(2.4 - t * .04, 2.7, -2.6 + t * .06), look: V(5.4, .7, -5.6), fov: 52 }, { pos: V(3.3, 1.7, -3.7), look: V(2.0, 1.5, -5.4), fov: 42 }][this.view];
   }
