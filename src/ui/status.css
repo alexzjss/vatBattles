@@ -56,7 +56,9 @@
 #slots div{position:absolute;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#14101a 0 56%,var(--hi) 57% 62%,var(--br) 63%);color:var(--me);transition:transform .1s;right:calc(var(--d)/2 - 16px + var(--x));bottom:calc(var(--d)/2 - 16px + var(--y))}
 #slots div:before{content:'';position:absolute;inset:-4px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(var(--br) 0 20deg,transparent 20deg 40deg)}
 #slots div:nth-of-type(1){--x:42px;--y:61px}#slots div:nth-of-type(2){--x:0px;--y:74px}#slots div:nth-of-type(3){--x:-42px;--y:61px}#slots div:nth-of-type(4){--x:80px;--y:62px}
-#slots div>svg{position:absolute;inset:7px;width:18px;height:18px}
+#slots div>svg{position:absolute;inset:0;width:32px;height:32px}
+/* the item medals: dim when spent or short of aura, inside out while the skill runs */
+#slots div>svg.ic{border-radius:50%}#slots div.off>svg.ic{filter:brightness(.42)}#slots div.live>svg.ic{filter:invert(1)}
 #slots div.off{color:rgba(243,233,218,.36)}
 #slots.held div:not(.gun){transform:scale(1.14)}
 #slots div:after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(18,12,20,.82);transform-origin:50% 0;transform:scaleY(var(--w,0))}

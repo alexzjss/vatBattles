@@ -14,13 +14,15 @@ Cada masmorra dessas ganha, depois do baú, uma sala que ensina o uso sem texto.
 
 ## Fabricar (uso único, em qualquer acampamento; a forja continua só para armas)
 
+**Feito** (`src/combat/wild/brew.js`), com a aparência ainda por aprovar. Na mão como uma ferramenta: mirar, pesado passa à próxima, leve usa. Leva dois de cada (quatro com o bornal). Custos: geada 1 coração de gelo; óleo 2 ossos; isca 1 chifre e 1 osso. Receitas: óleo na Fazenda, geada nas Encostas, isca na mata; bornal no Castelo. Falta só o que depende dos puzzles: a geada travar engrenagem e a isca levar inimigo a uma placa.
+
 - Frasco de Geada (coração de gelo): congela água para pisar, trava uma engrenagem; na luta, a arma esfria.
 - Óleo de Cova (osso de cova): o archote não apaga; na luta, a arma pega fogo por pouco tempo.
 - Isca de Chifre (chifre e osso): atrai inimigos até uma placa ou para longe de uma passagem.
 
 ## Achar
 
-Receitas (liberam cada fabricável), bornal (leva mais consumíveis), quarta estaca do Carretel, vidro que alarga a luz do Lampião, trava que faz as Botas pesarem mais. A aparência destes ainda passa pelo autor.
+Receitas (liberam cada fabricável, **feito**), bornal (leva mais consumíveis, **feito**), quarta estaca do Carretel, vidro que alarga a luz do Lampião, trava que faz as Botas pesarem mais. A aparência destes ainda passa pelo autor.
 
 ## Relíquias (**feito**; todas ativas, no lugar dos 6% de vida; o Vigor pode ser ajustado depois do teste)
 

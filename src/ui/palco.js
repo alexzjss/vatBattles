@@ -1,6 +1,7 @@
 // The stage behind the title and the main menu: a summit by day over a valley, with one of the three seen from behind.
 // Every few seconds a light grows behind him, takes him over and leaves the next one in his place.
 // A scene and camera of its own: the arenas and the fight are never touched.
+import { enrich } from '../render/skyfx.js';
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { M4, box, rock } from '../world/arena.js'; import { bit, cyl } from '../world/kit.js'; import { peaks } from '../world/vista.js';
 import { celEnv, prep, G, NOISE, LIT_ADD, aimKey } from '../render/cel.js'; import { loadFighter, Fighter } from '../characters/fighter.js'; import { dress } from '../characters/roster.js';
@@ -72,7 +73,7 @@ export class Palco {
   /** builds the stage and the first figure, then the other two while the menu is already up */
   prepare() { return this.loading ||= this.load().catch(e => { console.error(e); this.failed = true; }); }
   async load() {
-    this.scene = new THREE.Scene(); summit(this.scene); this.halo = halo(this.scene);
+    this.scene = new THREE.Scene(); summit(this.scene); this.halo = halo(this.scene); enrich(this.scene);
     for (const id of HEROES) {
       const f = new Fighter(await loadFighter(id)); await dress(f, id); f.group.visible = false; this.scene.add(f.group); this.figs[id] = f; await this.g.compile(f.group, this.scene, this.cam);
       if (!this.ready) { await this.g.compile(this.scene, this.scene, this.cam); this.ready = true; }

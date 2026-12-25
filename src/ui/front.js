@@ -44,7 +44,7 @@ const rivals = any => Object.keys(BOSSES).filter(k => { const B = BOSSES[k]; ret
 const secrets = () => Object.keys(BOSSES).filter(k => BOSSES[k].secret);
 const SEEN = 'vat-trickster';
 /** main menu: screen or mode, name, what it is */
-const MENU = [['story', 'História', 'Capítulo por capítulo, do prólogo ao fim'], ['duel', 'Duelo', 'Um herói contra qualquer chefe, em qualquer cenário'], ['training', 'Treino', 'Pratique no boneco'], ['gear', 'Equipamento', 'Todos os heróis, armas e habilidades'], ['controls', 'Controles'], ['options', 'Opções']];
+const MENU = [['story', 'História', 'Capítulo por capítulo, do prólogo ao fim'], ['duel', 'Duelo', 'Um herói contra qualquer chefe, em qualquer cenário'], ['training', 'Treino', 'Pratique no boneco'], ['gear', 'Personagens', 'Atributos, armas, técnicas e trajes'], ['controls', 'Controles'], ['options', 'Opções']];
 /** the options stand round the rim of a clock face, its centre off the screen to the left; the hand points at the one in focus (--x, --y in vh) */
 const dialled = list => list.map(([k, n, t], i) => { const a = -29 + i * 56 / (list.length - 1), r = a * Math.PI / 180; return `<button data-go="${k}" data-a="${a.toFixed(1)}" style="--x:${(-29 + 61 * Math.cos(r)).toFixed(2)};--y:${(60 + 61 * Math.sin(r)).toFixed(2)}"><span>${n}${t ? `<small>${t}</small>` : ''}</span></button>`; }).join('');
 export class Front {
@@ -66,7 +66,7 @@ export class Front {
   lend(at = 'controls', o = {}) { this.lent = o; this.at = at; if (at === 'controls') this.binds.open(); else { const L = this.roster(); this.who = Math.max(0, L.indexOf(this.g.player.id)); } this.g.hud.screen(at); if (at === 'equip') { this.f = null; this.drawEquip(); } this.tips(); }
   giveBack() { const o = this.lent; this.lent = null; document.documentElement.style.setProperty('--me', PAL[this.g.player.id].a); if (o.done) o.done(); else this.g.hud.screen('pause'); }
   /** the heroes the equipment screen goes through */
-  roster() { return this.g.setup.team.filter(id => GEAR[id]); }
+  roster() { return (this.over && this.lent.team || this.g.setup.team).filter(id => GEAR[id]); }
   /** from the main menu: the three of them, with nobody to fight */
   armory() { const g = this.g; g.leave(); g.state = 'select'; g.setup.mode = 'armory'; g.setup.team = Object.keys(GEAR); g.setup.foes = ['dummy']; this.view ||= { hero: g.heroId, boss: g.bossId }; this.who = Math.max(0, g.setup.team.indexOf(g.heroId)); this.go('equip'); }
   /** opponents that nobody picks */
@@ -137,7 +137,7 @@ export class Front {
   chars() { this.shutAtlas(); const S = this.g.setup, M = this.mode; this.say(''); this.side = 0; this.who = 0; S.stage = ''; if (M.team) S.team = []; const F = this.fixed; if (M.foes) S.foes = F ? [...F] : M.foes === 'all' ? rivals() : []; if (M.fixed) S.foes = [CAPITULOS[S.chapter].foe]; const R = [...rivals(M.anyBoss), ...(M.secret && this.revealed ? secrets() : [])], here = BOSSES[this.g.bossId].fig || this.g.bossId, boss = M.fixed ? rivalOf(CAPITULOS[S.chapter]) : F || M.foes === 'all' ? S.foes[0] : R.includes(here) ? here : R[0]; this.view = { hero: this.cast && !this.cast.includes(this.g.heroId) ? this.cast[0] : this.g.heroId, boss }; this.drawChars(); }
   get picks() { return this.g.setup[this.side ? 'foes' : 'team']; }
   get max() { return (this.side ? this.mode.foes : this.mode.team) || 1; }
-  look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); } this.drawSides(); }
+  look(id) { if (this.side) { if (id === this.view.boss) return; this.view.boss = id; this.g.chooseBoss(id); } else { if (id === this.view.hero) return; this.view.hero = id; this.g.choose(id, 1); this.g.galaxia.show(id, 'chars'); } this.drawSides(); }
   pick(id) {
     this.look(id); const S = this.g.setup, k = this.side ? 'foes' : 'team'; if (this.max === 1) { S[k] = [id]; return this.next(); }
     const L = S[k]; if (L.includes(id)) L.splice(L.indexOf(id), 1); else if (L.length < this.max) L.push(id); this.drawPicks(); if (L.length === this.max || L.length === $('#cards').children.length) this.focus($('#next'), 1);
@@ -147,7 +147,7 @@ export class Front {
     const T = this.side ? BOSSES : HEROES, many = this.max > 1; this.at = 'chars'; $('#ch').textContent = this.side ? many ? 'Escolha os adversários' : 'Escolha o adversário' : many ? 'Escolha a equipe' : 'Escolha o lutador'; const C = CAPITULOS[this.g.setup.chapter]; $('#cs').textContent = `${this.mode.fixed ? `Capítulo ${C.cod}: ${C.nome}` : this.mode.name}${many ? `, até ${this.max}. O primeiro escolhido luta primeiro.` : ''}`;
     const hidden = this.side && this.mode.secret ? secrets() : [], known = hidden.length && this.revealed, locked = known ? 0 : hidden.length;
     const ids = this.side ? [...rivals(this.mode.anyBoss), ...(known ? hidden : [])] : Object.keys(T).filter(k => T[k].name && (!this.cast || this.cast.includes(k))), twice = k => ids.some(o => o !== k && T[o].name === T[k].name); /* two of a name: say which */
-    $('#cards').classList.toggle('many', ids.length + locked > 6); $('#cards').innerHTML = ids.map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${face(k)}" alt=""><b>${T[k].name}${twice(k) ? `<small>${T[k].title}</small>` : ''}</b><u></u></button>`).join('') + '<button class="card secret" data-locked="1" style="--c:#2a2030" aria-label="Adversário oculto"><i>?</i><b>???</b><u></u></button>'.repeat(locked); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.g.stage(); this.drawDiff(); this.drawSides(); this.drawPicks(); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
+    $('#cards').classList.toggle('many', ids.length + locked > 6); $('#cards').innerHTML = ids.map(k => `<button class="card" data-pick="${k}" style="--c:${this.side ? BOSSES[k].vs : PAL[k].b}"><img src="${face(k)}" alt=""><b>${T[k].name}${twice(k) ? `<small>${T[k].title}</small>` : ''}</b><u></u></button>`).join('') + '<button class="card secret" data-locked="1" style="--c:#2a2030" aria-label="Adversário oculto"><i>?</i><b>???</b><u></u></button>'.repeat(locked); $('#next').hidden = !many; $('#chars').dataset.side = this.side; this.g.stage(); this.drawDiff(); this.drawSides(); this.drawPicks(); if (!this.side) this.g.galaxia.show(this.view.hero, 'chars'); this.g.hud.screen('chars'); this.tips(); this.focus($(`#cards [data-pick="${this.side ? this.view.boss : this.view.hero}"]`), 1);
     if (known && beaten()) { try { if (!localStorage.getItem(SEEN)) { localStorage.setItem(SEEN, '1'); this.say('Um novo adversário se revela: o Trickster!'); } } catch { } }
   }
   drawDiff() { const D = Object.keys(DIFF), at = D.indexOf(this.g.diffName); $('#diff').dataset.at = at; $('#diff').innerHTML = D.map((k, i) => `<button data-diff="${k}" class="${i === at ? 's' : ''}${i <= at ? ' lit' : ''}" aria-pressed="${i === at}"><i></i>${DIFF[k].name}</button>`).join(''); $('#dd').textContent = DIFF[this.g.diffName].desc; if (this.f && !this.f.isConnected) this.focus($('#diff .s'), 1); }
@@ -172,7 +172,7 @@ export class Front {
 
   // ---- equipment ----
   drawEquip() {
-    const g = this.g, o = this.over ? this.lent : {}, T = this.roster(), id = T[this.who] || T[0]; $('#en').textContent = HEROES[id].name; $('#el').textContent = HEROES[id].line; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}">${HEROES[k].name}</button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); if (!this.over) this.view.hero = id;
-    $('#go').hidden = this.over || g.setup.mode === 'armory'; panel(id, $('#gear'), g, o); if (this.f && !this.f.isConnected || !this.f) this.focus($('#who .s') || $('#gear button'), 1); g.choose(id, 1);
+    const g = this.g, o = this.over ? this.lent : {}, T = this.roster(), id = T[this.who] || T[0]; $('#who').innerHTML = T.length > 1 ? T.map((k, i) => `<button data-who="${i}" class="${k === id ? 's' : ''}" style="--c:${PAL[k].a}" aria-label="${HEROES[k].name}"><img src="${face(k)}" alt=""></button>`).join('') : ''; document.documentElement.style.setProperty('--me', PAL[id].a); if (!this.over) this.view.hero = id;
+    $('#go').hidden = this.over || g.setup.mode === 'armory'; panel(id, $('#gear'), g, o); if (this.f && !this.f.isConnected || !this.f) this.focus($('#gear .ftabs .on'), 1); g.choose(id, 1);
   }
 }

@@ -16,7 +16,7 @@ export function swimPose(who, P, dt, surface, speed, yaw) {
   const mix = (x, y) => x.map((v, i) => lerp(v, y[i], k));
   const hand = (side, p) => mix([side * (.44 + .08 * Math.sin(p * 1.3)), 1.16, .24 + .10 * Math.cos(p * 1.3)], [side * (.24 + .14 * Math.max(0, -Math.sin(p))), 1.38 + .56 * Math.cos(p), .40 * Math.sin(p)]);
   const foot = (side, p) => mix([side * .18, .14 + .13 * Math.max(0, Math.sin(p)), .12 * Math.cos(p), side * 18, 22], [side * .11, .06, .17 * Math.sin(p * 3), 0, 62]);
-  return { ...P, two: 0, hang: 0, y: 0, sp: 0, flip: 0, tilt: [a, 0], h: [0, .9, 0], hr: [0, Math.sin(ph) * 9 * k, 0], s: [lerp(4, -4, k), Math.sin(ph) * 14 * k, 0], hd: [lerp(0, -46, k), -Math.sin(ph) * 16 * k, 0], R: hand(-1, ph + Math.PI), L: hand(1, ph), Rp: [-.8, .1, -.6], Lp: [.8, .1, -.6], RF: foot(-1, ph + Math.PI), LF: foot(1, ph) };
+  return { ...P, am: 0, kn: 0, two: 0, hang: 0, y: 0, sp: 0, flip: 0, tilt: [a, 0], h: [0, .9, 0], hr: [0, Math.sin(ph) * 9 * k, 0], s: [lerp(4, -4, k), Math.sin(ph) * 14 * k, 0], hd: [lerp(0, -46, k), -Math.sin(ph) * 16 * k, 0], R: hand(-1, ph + Math.PI), L: hand(1, ph), Rp: [-.8, .1, -.6], Lp: [.8, .1, -.6], RF: foot(-1, ph + Math.PI), LF: foot(1, ph) };
 }
 
 export const Travel = {

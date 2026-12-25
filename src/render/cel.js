@@ -15,6 +15,7 @@ function noiseTexture() {
 export const LIT_ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export const G = {
   ...TEX,
+  uReal: { value: 1 },       // the scenery lit and surfaced as things are, on every stage and not only out in the open world
   uTime: { value: 0 },
   uFour: { value: 4 }, // a loop bound the shader compiler cannot see through
   uNoise: { value: noiseTexture() }, // the noise lattice of the painted surfaces (see CEL_NOISE)
@@ -159,7 +160,7 @@ precision highp float;
 #define WHO 1.
 #endif
 uniform float uPaint,uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uEyeDark,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CARD
 varying vec2 vUv; uniform sampler2D uCards;
@@ -170,7 +171,7 @@ varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint;
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
 #endif
-varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild;
+varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild,uReal;
 #ifdef WILD
 varying vec4 vLay;
 #endif
@@ -351,10 +352,13 @@ void main(){
       if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55)*mix(vec3(1.),gr,.12); } }
     #endif
     #ifndef WILD
-    if(uWild>.5&&uTexOn>.5&&mt!=7.&&mt!=21.&&mt!=23.){ // wood and stone that are not the ground
-      vec3 op=vR; vec3 sp=vec3(vW.x,vW.y-uShift,vW.z),sw=blendW(N);
+    if(uReal>.5&&uTexOn>.5&&mt!=7.&&mt!=23.){ // wood and stone that are not the ground
+      vec3 op=vR; vec3 sp=vec3(vW.x,vW.y-uShift,vW.z),sw=blendW(N); vec3 base0=base,Ns0=Ns;
       if(mt==22.){ vec2 bq=vec2((op.x+op.z)*.9,op.y*.38); vec3 bk=rel(uTBark,bq); base*=mix(vec3(dot(bk,vec3(.33))),bk,.6); vec2 bn=bump2(uNBark,bq); Ns=normalize(Ns+vec3(bn.x,bn.y*.4,-bn.x)*.9); }
-      else if(mt<2.5&&(mt<1.5||N.y<.93)&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
+      else if(mt==21.){ base*=mix(1.,dot(tri(uTDirt,sp*.22,sw),vec3(.33)),.14); Ns=normalize(Ns+triN(uNDirt,sp*.22,sw)*.3); } // snow: its own grain, faintly
+      else if(mt==25.){ vec3 st=tri(uTRock,sp*.055,sw)*mix(vec3(1.),tri(uTRock,sp*.013,sw),.8); base*=mix(vec3(1.),vec3(dot(st,vec3(.33))),.8); Ns=normalize(Ns+triN(uNRock,sp*.055,sw)*.9+triN(uNRock,sp*.013,sw)*1.1); } // the mountains far off
+      else if(mt==9.){ base*=mix(vec3(1.),tri(uTDirt,sp*.3,sw),.75); Ns=normalize(Ns+triN(uNDirt,sp*.3,sw)*.8); } // bare earth
+      else if(mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
         bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
         if(N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
         else if(vC.r>vC.b*1.22){ bq*=.55; pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
@@ -364,9 +368,11 @@ void main(){
         if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
         else base*=mix(vec3(1.),st,.75);
         Ns=normalize(Ns+triN(uNRock,sp*.42,sw)*(mt==24.?1.2:.6)+triN(uNRock,sp*.024,sw)*.7); }
+      if(uWild<.5&&N.y>.8&&mt!=25.&&mt!=21.){ base=mix(base0,base,.45); Ns=normalize(mix(Ns0,Ns,.45)); } // the floor of a fight stays quiet under the blows
+      else if(uWild<.5&&mt!=25.){ base=mix(base0,base,.7); Ns=normalize(mix(Ns0,Ns,.75)); } // walls and things of a stage: a step under the open world's
     }
     #endif
-    if((mt==0.||mt==1.)&&(uWild<.5||uTexOn<.5)){ // masonry: triplanar brick with chips + grime
+    if((mt==0.||mt==1.)&&(uReal<.5||uTexOn<.5||(uWild<.5&&N.y>.8))){ // (the floor of a fight keeps its drawn joints) // masonry: triplanar brick with chips + grime
       vec3 an=abs(N),pW=vec3(vW.x,vW.y-uShift,vW.z); vec2 q=an.y>.6?pW.xz:(an.x>an.z?pW.zy:pW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
       vec2 b=q*vec2(.85,1.75); float row=floor(b.y); b.x+=.5*mod(row,2.)+.13*h11(row); vec2 id=floor(b); vec2 f=fract(b); float r=h21(id);
       float g=min(min(f.x,1.-f.x)/.85,min(f.y,1.-f.y)/1.75); float n=fbm(q*1.6);
@@ -414,7 +420,7 @@ void main(){
   #endif
   // a painted backdrop: each surface keeps its own colour in two or three broad patches, and the small texture goes
   #if !defined(CHAR)&&!defined(WILD)
-    if(uPaint>0.&&mt!=7.&&uWild<.5){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
+    if(uPaint>0.&&mt!=7.&&(uReal<.5||(uWild<.5&&N.y>.8))){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
       vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
   #endif
   #if defined(REAL)&&!defined(FACE)
@@ -544,10 +550,10 @@ void main(){
       float e1=smoothstep(.22-ew,.22+ew,ne),e2=smoothstep(.62-ew,.62+ew,ne); vec3 pc=uEn*(.30+base*1.15); col=mix(col,pc,(e1*.38+e2*.34)*uEnK*(1.-line_*.7)); }
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
-    col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.)*(1.-uWild);
+    col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.)*(1.-uReal);
   #endif
   #ifndef CHAR
-    if(uWild>.5&&mt!=7.&&mt!=15.){ // out of doors, lit as things are: the sun falls off smoothly, the sky fills from above, the ground bounces from below
+    if(uReal>.5&&mt!=7.&&mt!=15.){ // out of doors, lit as things are: the sun falls off smoothly, the sky fills from above, the ground bounces from below
       float soft=min(shade1(uShS,uShSm,vW+N*.06,.0012,900.),shade1(uShD,uShDm,vW+N*.025,.0011,800.));
       #ifdef WILD
         soft=min(soft,smoothstep(.15,.85,vLay.z));
@@ -556,7 +562,7 @@ void main(){
       #ifdef CARD
         if(vUv.x>=0.){ dif=clamp(ndl*.55+.45,0.,1.); dif+=pow(clamp(dot(-Vd,uSunDir),0.,1.),3.)*.6; sky*=1.15; soft=mix(.25,1.,soft); } // light comes through leaves
       #endif
-      col=base*(sky+uSunCol*dif*soft*1.25);
+      col=base*(sky+uSunCol*dif*soft*1.25); col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); // the joints between stones stay
       #ifdef WILD
         col*=mix(.55,1.,vLay.w);
       #endif
@@ -570,6 +576,9 @@ void main(){
       col+=uPLc[i]*q*(base*.85+.05)*(mt==21.?.5:1.); // snow is bright already
     #endif
   }
+  #ifdef FACE
+    if(uEyeDark>.01&&(mt==8.||mt==9.)) col=mix(col,vec3(.004,.003,.007),uEyeDark); // taken over: the whole eye goes black, white and all; after every light, or a fire in the room paints it back
+  #endif
   col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.35+col*.8+smoothstep(.45,.6,fr)*.9),min(uFlash*.4,.24));
   gl_FragColor=vec4(fogIt(col),WHO);
   #endif
@@ -579,7 +588,7 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeDark: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }

@@ -16,6 +16,15 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
+## Ícones (pedido do autor: "imita esses de Dishonored 2, todos em preto/branco"; vale para tudo que vier)
+
+- **Todo item novo (arma, acessório, fabricável, skill, supremo) nasce com o seu ícone**, na mesma leva: um desenho só dele em `src/ui/items/`, sob a chave do item. Nunca reaproveitar o desenho de outro.
+- Estilo estêncil: só preto e branco, sem cor, sem degradê. Figura preta chapada num medalhão claro e gasto; os detalhes são recortados no claro (`K`, `W`, `c` em `src/ui/items/kit.js`). O selecionado inverte (CSS). Copie o método de Dishonored 2, nunca a arte deles.
+- Desenhe o que a coisa é no jogo: a arma segue o modelo em `characters/props.js` (lâmina, guarda, punho, pomo); a skill mostra o gesto ou o efeito dela, com corpo, mão ou figura em movimento.
+- **Skill: o ícone tem de mostrar o que ela faz** (pedido do autor): quem age, o golpe ou efeito e, se atinge alguém, o inimigo (`foe()`). Um símbolo solto do elemento (só um olho, só um raio) não basta.
+- A silhueta tem de distinguir sozinha, inclusive a 32 px; várias armas do mesmo tipo mudam de forma, não só de miudeza.
+- Confira antes de publicar: `npm run test:icones` (`node tools/icons.mjs folha.png` desenha a folha).
+
 ## Interações (botões em cena)
 
 - Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.
@@ -27,7 +36,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
-- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas é mais cheio na cintura e nas costelas (nada de ampulheta): `src/characters/trunk.js`, aplicado na carga sobre o modelo e todos os trajes.
+- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
 ## Menus
@@ -37,7 +46,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
-- Falta refazer no mesmo estilo: cenários, equipamento, opções e controles.
+- **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
+- Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Mundo aberto (segredos)
 
@@ -53,9 +63,23 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`.
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
+- **Andar e correr soltos** (aprovado, os três; `loose` em `src/anim/pose.js`, quem usa em `TUNE.gait`): pés perto da linha do meio e joelhos à frente; andando, braços quase esticados; correndo, cotovelos dobrados junto às costelas. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
 
-- **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. Falta levar às arenas de luta e às masmorras (aprovação dele primeiro).
+- **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. A pedido dele foi levado também às arenas, com o piso de luta mantido calmo (juntas desenhadas e só um grão por cima, em `src/render/cel.js`).
+- **Céu e montanhas** (pedido do autor: "tudo mais detalhado"): nuvens fotografadas pintadas com as cores de cada cenário, Via Láctea e lua com crateras (`src/render/skyfx.js`, `tools/skytex.py`), sol no mundo aberto, serras com cristas e neve (`ridges()` em `src/world/wild/sky.js`, `peaks()` em `src/world/vista.js`).
+
+## Padrão de cenário (pedido do autor: texturas em tudo, hoje e no futuro)
+
+Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só pintado.
+
+- Sólidos: use `celEnv()` (ou `celSee`, `celTree`, `celWild`) e `prep(geo, cor, mt)`. O material dá a textura pelo `mt`: 0 e 1 pedra lavrada (telha no telhado, tábua se a cor for de madeira), 2 pedra, 9 terra, 21 neve, 22 casca, 24 rocha, 25 serra distante.
+- Superfície com shader próprio (água, lava, mar de nuvem) e céu: termine em `gl_FragColor=vec4(cor,1.);` com `varying vec3 w` (superfície) ou `varying vec3 d` (céu); `enrich()` (`src/render/skyfx.js`) põe a foto. Cena montada fora de `game.build` chama `enrich(cena)`.
+- Domo que não é céu (interior): `userData.interior = 1`. Luz, fogo ou pintura que não é superfície: `userData.effect = 1`.
+- Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
+- O piso da luta fica calmo (`src/render/cel.js`).
+- Confira antes de publicar: `npm run test:texturas`.
+- Personagens não usam essas texturas.
 
 ## Como propor mudanças visuais
 

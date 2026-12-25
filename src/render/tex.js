@@ -1,12 +1,14 @@
 // The photographed surfaces of the scenery (world/tex, made by tools/textures.py). Until they arrive uTexOn is 0.
 import * as THREE from 'three';
 export const TEX = { uTexOn: { value: 0 } };
-const FILES = { uTGrass: 'grass', uNGrass: 'grass_n', uTDirt: 'dirt', uNDirt: 'dirt_n', uTRock: 'rock', uNRock: 'rock_n', uTBark: 'bark', uNBark: 'bark_n', uTWood: 'wood', uNWood: 'wood_n', uTBlocks: 'blocks', uNBlocks: 'blocks_n', uTTiles: 'tiles', uNTiles: 'tiles_n', uCards: 'cards' };
+const FILES = { uTGrass: 'grass', uNGrass: 'grass_n', uTDirt: 'dirt', uNDirt: 'dirt_n', uTRock: 'rock', uNRock: 'rock_n', uTBark: 'bark', uNBark: 'bark_n', uTWood: 'wood', uNWood: 'wood_n', uTBlocks: 'blocks', uNBlocks: 'blocks_n', uTTiles: 'tiles', uNTiles: 'tiles_n', uCards: 'cards', uCloudT: 'clouds', uStarsT: 'stars', uMoonT: 'moon' };
 let left = Object.keys(FILES).length;
 for (const [u, f] of Object.entries(FILES)) {
   const t = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(`world/tex/${f}.webp`, () => { if (!--left) TEX.uTexOn.value = 1; });
-  if (!f.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace;
-  if (f !== 'cards') t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (!f.endsWith('_n') && f !== 'clouds') t.colorSpace = THREE.SRGBColorSpace;
+  if (f !== 'cards' && f !== 'moon') t.wrapS = THREE.RepeatWrapping;
+  if (!['cards', 'moon', 'clouds', 'stars'].includes(f)) t.wrapT = THREE.RepeatWrapping;
+  if (f === 'clouds' || f === 'stars') { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
   t.anisotropy = 8; TEX[u] = { value: t };
 }
 /** a region of the card sheet, in texture coordinates: [u0, v0, u1, v1] */
