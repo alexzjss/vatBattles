@@ -2,7 +2,7 @@
 //   mates       the two who are not played (allies.js), by id. standing: those on their feet, here
 //   swap(id)    the player becomes him, there and then: assist buttons, or by itself when the one played falls (fallen)
 //   shot()      a camera of its own for a moment, with the fight held
-import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HEROES, TUNE } from '../tuning.js'; import { dress } from '../../characters/roster.js'; import { ITEMS } from '../gear.js'; import { Ally } from './allies.js'; import { KINDS } from './foes.js'; import { load, save, TEAM } from './save.js'; import { knows, lend, take, MATS } from './progress.js'; import { Panel } from '../../ui/wild.js';
+import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HEROES, TUNE } from '../tuning.js'; import { dress } from '../../characters/roster.js'; import { ITEMS } from '../gear.js'; import { Ally } from './allies.js'; import { KINDS } from './foes.js'; import { load, save, TEAM } from './save.js'; import { knows, lend, take, MATS, carries } from './progress.js'; import { Panel } from '../../ui/wild.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
 export class Field {
   constructor(g, leg) {
@@ -54,9 +54,9 @@ export class Field {
   key(a) { if (this.g.cine) { if (['light', 'confirm', 'dodge', 'jump'].includes(a) && this.skippable && this.t - this.shot0 > .4) this.shotT = Math.min(this.shotT, .01); return; } if (a === 'flask') this.drink(); }
   drink() {
     const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('O frasco está vazio. Descanse num acampamento', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Ninguém está ferido', '#d9cfc4');
-    S.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
+    S.flask--; this.drinkT = carries('agua') ? .4 : 1; const sip = carries('farpa') ? 1.3 : 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5 * sip); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3 * sip); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
   }
-  extras() { return [{ label: 'Mapa', icon: 'map', go: () => this.panel.open('map') }, { label: 'Mochila e anotações', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Recomeçar', icon: 'restart', go: () => this.panel.open('again') }]; }
+  extras() { return [...carries('corda') && !this.battle ? [{ label: 'Viajar', icon: 'map', go: () => this.panel.open('travel') }] : [], { label: 'Mapa', icon: 'map', go: () => this.panel.open('map') }, { label: 'Mochila e anotações', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Recomeçar', icon: 'restart', go: () => this.panel.open('again') }]; }
   // ---- the loop ----
   get staged() { return this.shotT > 0 || !!this.holdCam || !this.g.lock && !this.g.over && this.g.player.st !== 'aim' && this.g.player.st !== 'beam' && !this.g.duel.u; }
   tick(dt) {
@@ -69,15 +69,19 @@ export class Field {
     const away = this.g.player.st === 'ride' || this.g.player.st === 'glide'; for (const a of this.party) if (away && !a.gone && a.up && !a.held && !a.exile) a.gone = a.afoot = true; else if (!away && a.afoot) { a.gone = a.afoot = false; a.beside(); }
     for (const a of this.party) if (!a.gone) a.step(dt);
     if (g.lock && !this.lockable) g.lock = false; this.horses?.step(dt);
+    if (carries('alianca')) for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .01 * dt);
+    for (const [B, e] of this.embers || []) { e.t -= dt; if (B.dead || B.out || e.t <= 0) { this.embers.delete(B); continue; } B.damage(e.dmg * dt, 0, { quiet: 1 }); if (Math.random() < dt * 14) g.fx.sparks(B.pos.clone().setY((B.lift || 0) + .6 + Math.random()), '#b060ff', 2, 2, { life: .35 }); }
     // what the tree gives in a fight
     const N = g.player; if (N.stats.perfect > this.seenP) { this.seenP = N.stats.perfect; if (knows(N.id, 'thunder')) for (const B of this.targets) if (near(B.pos, N.pos) < 7) { g.fx.bolt(B.pos.clone().setY(9), B.pos.clone().setY(B.lift || 0), '#8fd0ff', .1, .24, 1); B.damage(34 * N.H.attr.power, 6, { quiet: 1 }); g.audio.zap(.6); } } else this.seenP = N.stats.perfect;
     return true;
   }
+  /** the violet ember: a heavy blow leaves him burning for a few seconds */
+  ember(B, who) { (this.embers ||= new Map()).set(B, { t: 3, dmg: 9 * who.H.attr.power }); }
   /** souls, materials, and what his nodes give when an enemy goes down */
   reap(B) {
-    const g = this.g, S = this.S, K = B.K, P = g.player, n = Math.round(K.souls * (.9 + Math.random() * .2)); S.souls += n; S.kills++; this.gain = (this.gain || 0) + n; this.gainT = 2.4; for (let i = 0; i < 7; i++) g.fx.add.emit({ p: B.pos.clone().setY((B.lift || 0) + .5 + Math.random()), v: P.pos.clone().sub(B.pos).multiplyScalar(1.1).setY(.8), life: .8, s: .09, c: GOLD, pow: 2 });
-    for (const [m, p, q] of K.drop || []) if (Math.random() < p) { S.mats[m] += q; this.news(`${MATS[m]}${q > 1 ? ' ×' + q : ''}`); }
-    if (knows(P.id, 'rot')) g.addPool(B.pos.clone().setY(0), 2.2, 5); if (knows(P.id, 'tail')) { P.energy = Math.min(100, P.energy + 16); P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .05); }
+    const g = this.g, S = this.S, K = B.K, P = g.player, n = Math.round(K.souls * (.9 + Math.random() * .2) * (carries('moeda') ? 1.15 : 1)); S.souls += n; S.kills++; this.gain = (this.gain || 0) + n; this.gainT = 2.4; for (let i = 0; i < 7; i++) g.fx.add.emit({ p: B.pos.clone().setY((B.lift || 0) + .5 + Math.random()), v: P.pos.clone().sub(B.pos).multiplyScalar(1.1).setY(.8), life: .8, s: .09, c: GOLD, pow: 2 });
+    for (const [m, p, q] of K.drop || []) if (Math.random() < p * (carries('talisma') ? 1.4 : 1)) { S.mats[m] += q; this.news(`${MATS[m]}${q > 1 ? ' ×' + q : ''}`); }
+    if (carries('dente')) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .04); if (knows(P.id, 'rot')) g.addPool(B.pos.clone().setY(0), 2.2, 5); if (knows(P.id, 'tail')) { P.energy = Math.min(100, P.energy + 16); P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .05); }
   }
   /** a line at the edge of the screen: something went into the pack */
   news(t) { this.panel.news(t); }

@@ -22,7 +22,7 @@ Cada masmorra dessas ganha, depois do baú, uma sala que ensina o uso sem texto.
 
 Receitas (liberam cada fabricável), bornal (leva mais consumíveis), quarta estaca do Carretel, vidro que alarga a luz do Lampião, trava que faz as Botas pesarem mais. A aparência destes ainda passa pelo autor.
 
-## Relíquias (todas ativas, no lugar dos 6% de vida; o Vigor pode ser ajustado depois do teste)
+## Relíquias (**feito**; todas ativas, no lugar dos 6% de vida; o Vigor pode ser ajustado depois do teste)
 
 Cotovia: aparada perfeita esfria. Pálpebra: tilintar perto de corvo de ferro. Aliança: heróis fora do controle recuperam vida. Anel: choque de poderes mais fácil. Auréola: levantar-se devolve mais vida. Brasa: golpe pesado queima. Chave: um material a mais por baú. Corda: viajar de qualquer lugar fora de luta. Cravelha: ferramentas recarregam 20% mais rápido. Dente: derrubar inimigo devolve vida. Farpa: o frasco cura mais. Moeda: 15% mais almas. Veludo: os inimigos demoram a notar. Água: beber mais rápido. Último suspiro: com pouca vida, bate mais forte. Amuleto do feiticeiro: menos dano à distância. Talismã: mais material de inimigos.
 

@@ -70,7 +70,7 @@ export const ITEMS = {
   pistola: { kind: 'acc', name: 'Pistola', icon: 'pistol', text: 'Nas duas mãos. Tiro leve que volta a ficar pronto quase na hora, para não deixar o inimigo em paz.', prop: 'pistola', cool: 1.6, dmg: 14, head: 25, post: [4, 8], kick: 3, drag: 11, climb: .03, after: .34, shake: .24, stop: [.045, .08], push: 3.5, walk: 3.6, aim: 'aimPistol', fire: 'pistolShot' },
 };
 /** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear', forge(item) is what the forge has added to a weapon and open(id) how many skill places the hero has opened. Outside that mode all of it is empty. */
-export const BOON = { attr: null, has: null, gear: null, save: null, forge: null, open: null };
+export const BOON = { relic: null, attr: null, has: null, gear: null, save: null, forge: null, open: null };
 /** together, awakening and Dente-de-Leão never go past these */
 export const CAP = { rate: 1.28, dmg: 1.4 };
 export const ROOM = { skills: 3, acc: 3 };

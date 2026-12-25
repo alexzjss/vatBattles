@@ -1,5 +1,5 @@
 // Moments that belong to both fighters: combo counter, chase window, clash of powers, fast exchange, ultimates and partner assists.
-import { SCENES } from './ultimates.js'; import { MUNDO, mundoDe } from '../vfx/tinta.js'; import { V, clamp, damp, lerp, rand, pick, yawDir, smooth } from '../core/math.js';
+import { BOON } from './gear.js'; import { SCENES } from './ultimates.js'; import { MUNDO, mundoDe } from '../vfx/tinta.js'; import { V, clamp, damp, lerp, rand, pick, yawDir, smooth } from '../core/math.js';
 import { TUNE, HEROES } from './tuning.js';
 import { rate, might, struggle } from './struggle.js';
 import { RULES as R } from './arts.js';
@@ -48,7 +48,7 @@ export class Duel {
   clashStep(dt) {
     const g = this.g, P = g.player, B = g.boss, C = this.c, f = g.fx; C.t += dt; const X = TUNE.clash, U = X.surge; if ((C.clock += dt) > C.next) { C.clock = 0; C.next = rand(...U.every); C.surge = U.for; g.shake(.3); g.audio.boom(.45); g.input.rumble(.8, .4, 200); B.an.impulse(90, rand(-30, 30), 0); P.an.impulse(-60, 0, 0); f.crack(P.pos, 1.6, 4, B.pal.a); f.ring(B.pal.a, B.pos.clone().setY(1.2 + B.alt), .4, 3.4, .3, { up: true, face: C.d, w: .14 }); }
     const duty = U.for / ((U.every[0] + U.every[1]) / 2 + U.for), lunge = C.surge > 0 ? U.push : 1; C.surge = Math.max(0, C.surge - dt); // his lunges are counted in the average, so the rate asked stays the rate
-    C.k -= R.clash.press * Math.min(X.top, C.rate + X.stage * B.stage) * (lunge / (1 + (U.push - 1) * duty) + X.creep * C.t) * dt;
+    C.k -= (BOON.relic?.('anel') ? .75 : 1) * R.clash.press * Math.min(X.top, C.rate + X.stage * B.stage) * (lunge / (1 + (U.push - 1) * duty) + X.creep * C.t) * dt;
     for (const [at, q] of [[.68, B], [.86, B], [.32, P], [.14, P]]) if (at > .5 ? C.k >= at : C.k <= at) { const key = 'm' + at; if (!C[key]) { C[key] = 1; f.crack(q.pos, 2.6, 5, (q === B ? P : B).pal.a); f.chunks(q.pos, 14, 8); g.audio.break_(); g.shake(.35); q.an.impulse(-80, 0, 0); } } g.fov(-5 * Math.abs(C.k - .5) * 2); C.kick = damp(C.kick, 0, 9, dt); const h = 3.6;
     P.pos.x = damp(P.pos.x, C.m.x - C.d.x * h, 9, dt); P.pos.z = damp(P.pos.z, C.m.z - C.d.z * h, 9, dt); B.pos.x = damp(B.pos.x, C.m.x + C.d.x * h, 9, dt); B.pos.z = damp(B.pos.z, C.m.z + C.d.z * h, 9, dt); P.yaw = Math.atan2(C.d.x, C.d.z); B.yaw = P.yaw + Math.PI; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0);
     const a = P.tip().lerp(P.chest(), .25), b = B.mounted ? B.beast.at('head') : B.C.blade ? B.handPos({ hand: 'R' }) : B.rig.world('haR').lerp(B.rig.world('haL'), .5), x = V().lerpVectors(a, b, clamp(.12 + C.k * .76)); C.a.set(a, x, .30 + C.kick * .12, 1); C.b.set(b, x, .34, 1); const s = 1.0 + Math.sin(C.t * 50) * .08 + C.kick * .25; C.o.set(x.clone().addScaledVector(C.d, -.18), s, 1); C.q.set(x.clone().addScaledVector(C.d, .18), s * .9, 1);
@@ -105,7 +105,7 @@ export class Duel {
     g.post.fx.red = Math.max(g.post.fx.red, .55 * (1 - U.k));
     if (U.t < X.wait) { g.input.flush(); return; }
     U.k = struggle(g, U.k, dt, { t: U.t - X.wait, T: X.time, slip: X.slip }); g.struggle.label = 'Levante-se'; g.struggle.down = true;
-    if (U.k >= 1) { this.up = null; P.hp = P.hpGhost = Math.round(P.maxHp * X.hp); P.toMove(); P.inv = X.safe; const c = P.chest(); g.fx.sparks(c, P.pal.a, 18, 7); g.fx.ring(P.pal.a, P.pos, .4, 6, .5, { w: .2 }); g.fx.dustRing(P.pos, 2.4); g.audio.boom(.9); g.impact(.4, P.pal.hot, c); g.shake(.6); g.hud.call('De pé', P.pal.a); if (!B.huge && B.dist() < 5) B.vel.copy(P.toBoss()).multiplyScalar(9); P.fig.flash(P.pal.a, .35, 8); }
+    if (U.k >= 1) { this.up = null; P.hp = P.hpGhost = Math.round(P.maxHp * Math.min(1, X.hp * (BOON.relic?.('aureola') ? 1.5 : 1))); P.toMove(); P.inv = X.safe; const c = P.chest(); g.fx.sparks(c, P.pal.a, 18, 7); g.fx.ring(P.pal.a, P.pos, .4, 6, .5, { w: .2 }); g.fx.dustRing(P.pos, 2.4); g.audio.boom(.9); g.impact(.4, P.pal.hot, c); g.shake(.6); g.hud.call('De pé', P.pal.a); if (!B.huge && B.dist() < 5) B.vel.copy(P.toBoss()).multiplyScalar(9); P.fig.flash(P.pal.a, .35, 8); }
     else if (U.t - X.wait > X.time) { this.up = null; P.set('dead', 'die'); g.onDeath(); }
   }
 
