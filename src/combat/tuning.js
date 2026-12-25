@@ -2,6 +2,10 @@
 export const TUNE = {
   // blows announced before they land (closing ring, gold glint, warning sound, red ring round him). Off: they are learnt by watching him
   tells: false,
+  // The difficulty of the base game (all three levels), the author's choice. gap: share of an enemy's pauses that is left. rate: how much faster his attacks run. team: share more life a boss has for each partner on the field.
+  // flask: doses, share of health one gives back (to the drinker alone), seconds to drink it, when it takes effect, pace walking while drinking. ally: what a partner's blow is worth, on the life bar and on the guard bar;
+  // hurt: share of a blow he takes; far: metres he waits at while the other one is in; rest: seconds between two goes. low: share of health under which a boss goes for him. swap: chance of changing mark between two blows.
+  hard: { gap: .65, rate: 1.1, team: .3, flask: { n: 1, heal: .35, time: 1.4, at: 1.05, pace: 2 }, ally: { dmg: .2, bond: .28, post: .2, hurt: 1, hurtBond: .67, far: 6.5, rest: [.8, 1.8] }, low: .35, finish: .75, swap: .45 },
   // grabs (struggle.js). rate: presses a second it takes on easy, medium and hard before the enemy's strength, never above top. slip: what is lost per second, against each grab's own.
   // tire: the last presses are worth less than the first. squeeze: now and then he tightens: how often, for how long, how much faster it slips and how little a press is worth then.
   struggle: { rate: [4, 5.6, 6.6], top: 7.5, slip: 1.25, tire: .3, squeeze: { every: [.8, 1.5], for: .34, slip: 2.4, press: .55 } },
@@ -13,7 +17,7 @@ export const TUNE = {
   clash: { rate: [3.8, 5.2, 6.2], top: 7, stage: .25, creep: .012, surge: { every: [1.0, 1.7], for: .34, push: 1.9 } },
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },
   parry: {
-    perfect: .15,        // press this long (or less) before impact = Perfect Parry
+    perfect: .11,        // press this long (or less) before impact = Perfect Parry
     guard: .32,          // up to here = partial block (chip damage)
     late: .045,          // grace AFTER impact in which a parry still counts
     recover: .34,        // whiffed parry lock-out
@@ -58,10 +62,10 @@ export const TUNE = {
   hitstop: { light: .085, heavy: .19, perfect: .14, perfectFinisher: .2, hurt: .155, riposte: .18, exec: .24, given: 1.5 },
   shake: { light: .27, heavy: .54, perfect: .38, slam: .65, hurt: .52, phase: .9 },
   // burst: how much of a combo he takes before he breaks free with an explosion (a light stagger counts 1, anything bigger 1.6)
-  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 7 },
+  boss: { phaseHp: [2600, 3100, 3600], posture: 100, strikePosture: .5, postureDecay: 1.6, rate: [1, 1.08, 1.16], gap: [[.75, 1.15], [.5, .85], [.3, .6]], brokenFor: 4.4, brokenDmg: 1.4, tell: .44, burst: 3.5 },
   // How bosses think (mind.js). react: seconds until he answers what he sees, rest: between two answers, patience: how long you may keep away, wall: metres from the edge that count as cornered.
   // hold: he keeps a blow back before its tell, for so many seconds; odds: how often, dodger: how much more often against somebody who lives by dodging. feint: chance of breaking a blow off for another one, feinter: the same against a dodger.
-  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6, hold: [.16, .42], odds: .12, dodger: .55, feint: .05, feinter: .30 },
+  mind: { react: .26, rest: 1.6, patience: 1.5, wall: 2.6, hold: [.2, .5], odds: .3, dodger: .65, feint: .15, feinter: .40 },
   // Cronos turns the clock back once in his last hour. at: health at which he may, back: seconds he goes back, least and most: health it takes to be worth it and what it can return, end: when it is done (time in the attack), posture: what being stopped costs him.
   rewind: { at: .55, back: 9, least: 260, most: 1100, end: 3.0, posture: 34 },
   // A boss that learns. read: the count at which he has learned a move, by stage of the fight; each use in a row adds one (3.5 = he turns the fifth aside). other: what is left of that count when a different move is used, forget: what it loses per second.

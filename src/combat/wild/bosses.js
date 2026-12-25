@@ -2,6 +2,7 @@
 //   sata        the Hollow: a samurai in black. He looks for whoever he likes, not only the one played
 //   mamonwild   the square of the walled city: the Mamon of chapter 3, and this time he does not leave
 import * as THREE from 'three'; import { V, clamp, lerp, rand, pick, smooth, yawDir } from '../../core/math.js'; import { TUNE, HEROES } from '../tuning.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { prep, celEnv } from '../../render/cel.js'; import { loadFighter, Fighter } from '../../characters/fighter.js'; import { BI } from '../../characters/rig.js'; import { SPOTS, HOLLOW_AT } from '../../world/wild/wild.js';
+import { choose } from '../trio.js';
 import { PIKE_ATTACKS, TURNKEY_ATTACKS, TURNKEY } from '../castle.js'; import { halberdClips, HS } from '../../anim/halberdClips.js'; import { clawClips, CS_ } from '../../anim/clawClips.js'; import { TROOP_ATTACKS } from '../camp.js'; import { trooperClips, TRS } from '../../anim/trooperClips.js'; import { HOODED_ATTACKS } from '../pupils.js'; import { nightClips, NS } from '../../anim/pupilClips.js'; import { guardClips, GS } from '../../anim/guardClips.js'; import { GUARD_ATTACKS } from '../square.js'; import { SHADE_ATTACKS, SHADE } from '../shade.js'; import { shadeClips, SH } from '../../anim/shadeClips.js'; import { MAMON, MAMON_ATTACKS } from '../mamon.js'; import { mamonClips, MS } from '../../anim/mamonClips.js'; import { FRONTIER } from '../frontier.js';
 import { Field, near, GOLD } from './field.js'; import { Land } from './task.js'; import { save } from './save.js'; import { lend } from './progress.js';
 const up = B => Object.getPrototypeOf(B);
@@ -34,7 +35,7 @@ const SATA = {
   ...SHADE, get mark() { return this.prey && this.prey.up && this.g.player !== this.prey ? this.prey : this.g.player; },
   /** he picks whoever he likes when he is about to move */
   step(dt) {
-    const g = this.g, P = g.player, F = g.task, free = !g.cine && ['idle', 'attack'].includes(this.st); if (this.st === 'idle' && this.was_ !== 'idle') { const L = (F.standing || []).filter(a => near(a.pos, this.pos) < 14); this.prey = L.length && Math.random() < .42 ? pick(L) : null; } this.was_ = this.st; const X = free ? this.mark : P; g.player = X; try { up(this).step.call(this, dt); } finally { g.player = P; }
+    const g = this.g, P = g.player, F = g.task, free = !g.cine && ['idle', 'attack'].includes(this.st); if (free) choose(this, P, F.standing || []); this.was_ = this.st; const X = free ? this.mark : P; g.player = X; try { up(this).step.call(this, dt); } finally { g.player = P; }
   },
   render(dt) { up(this).render.call(this, dt); if (this.gone || !dt) return; const f = this.g.fx; if (Math.random() < dt * (16 + 10 * this.phase)) f.add.emit({ p: this.rig.world(pick(['shL', 'shR', 'hips', 'head', 'ftL', 'ftR'])).add(V(rand(-.1, .1), rand(-.1, .1), rand(-.1, .1))), v: V(rand(-.2, .2), rand(.4, 1.3), rand(-.2, .2)), life: rand(.4, 1), s: rand(.05, .12), c: Math.random() < .5 ? '#b060ff' : '#5a20a0', pow: 2 }); },
 };

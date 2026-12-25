@@ -43,6 +43,14 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Roupa de anime, nanquim forte** (pedido do autor: os trajes pareciam massinha 3D; escolhida a opção B): em todos os lutadores, tecido e couro em dois tons de divisa dura, terceiro tom atrás e dobras desenhadas (`TUNE.look.anime: 3`, `garb()` em `src/render/cel.js`). Aprovado também no rosto, na pele e no cabelo (`animeHead: 1`): sombra quente de divisa dura, cabelo em dois tons com anel de luz serrilhado, só pintura. Isso substitui a textura fotografada e a luz contínua em tudo menos no metal. Traje e lutador novos nascem assim.
 - **Superfícies fotografadas nos três heróis** (pedido do autor; escolhida a opção B, textura com luz realista): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). `TUNE.look.photo` (textura) e `photoSoft` (luz contínua); comparar com `lab.html?items=...&photo=0`. Espalhar para outros lutadores só com pedido.
 
+## Dificuldade (pedido do autor: nível soulslike, no jogo base, valendo para os três níveis)
+
+- Ninguém é levantado no meio da luta (o "Levante-se" individual, uma vez, continua). Entre adversários de uma sequência, quem caiu volta com 30%; no mundo aberto, só fora de combate.
+- Frasco: 1 dose de base (as melhorias somam), cura 35% só de quem bebe, com animação lenta que um golpe interrompe e perde a dose; o chefe ataca quem bebe. Não enche entre adversários.
+- Aliados: 20% do dano, quase sem barra de guarda, dano cheio recebido, um ataca por vez e o outro espera longe.
+- Chefe: +60% de vida contra três, mira quem está quase caindo, troca de alvo no combo, explode após 4 golpes; pausas 35% menores, ataques 10% mais rápidos, mais atrasos e fintas. Aparo perfeito de 0,11 s.
+- Números em `TUNE.hard` (`src/combat/tuning.js`). Adiado pelo autor: golpes em área e giros contra o cerco.
+
 ## Menus
 
 - Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo, sobre o cume de `src/ui/palco.js`, trocando os três em contraluz.

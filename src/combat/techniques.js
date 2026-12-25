@@ -7,7 +7,7 @@ import { TUNE } from './tuning.js';
 import { RULES as R } from './arts.js'; import { SKILLS, FORMS } from './skills.js';
 import { lights } from '../vfx/vfx.js';
 import { CAP, ITEMS } from './gear.js'; import { formaStep, formaCam, formaStart } from './forma.js';
-const LOCKED = new Set(['hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'downed', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
+const LOCKED = new Set(['drink', 'hurt', 'fall', 'dead', 'exec', 'win', 'intro', 'downed', 'chase', 'ult', 'clash', 'rush', 'awaken', 'toss', 'suplex', 'melt', 'drop', 'wakaze', 'plunge', 'choked', 'zip']);
 export const SAFE = new Set(['chase', 'ult', 'clash', 'rush', 'air', 'toss', 'suplex', 'melt', 'drop', 'plunge', 'choked']);
 export const Techniques = {
   resetArts() { this.veil?.end(); this.veil = null; this.alt = 0; this.valt = 0; this.awake = 0; this.awoke = 0; this.stamina = R.stamina.max; this.rest = 0; this.lvl = 0; this.canAir = 0; this.grabCool = 0; this.art = null; this.fig.u.uAwake.value = 0; this.fig.u.uEye.value = 0; this.resetKit(); },
@@ -27,7 +27,7 @@ export const Techniques = {
   /** feet on the floor again: the longer the fall, the more it costs him */
   touch(speed) { const g = this.g, L = TUNE.land, k = clamp((speed - L.soft) / (L.hard - L.soft), .2, 1); this.an.land(k); this.vel.multiplyScalar(1 - L.slow * k); this.heavyT = L.drag * k; g.fx.dustRing(this.pos, 1.3 + k * 1.4); g.fx.puff(this.pos, '#c9bdb4', 3 + Math.round(k * 6), .8 + k * .4, 2 + k * 1.5, .3); g.audio.land(k); g.thud(L.sag * k); g.shake(.1 + k * .28); g.input.rumble(.2 + k * .5, .2, 60 + k * 120); },
   tryActions() {
-    const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine || st === 'swim') return false; if (g.task?.use?.(I) || g.trio?.use(I)) return true; if (g.task?.unarmed) return this.stroll(I);
+    const g = this.g, I = g.input, T = TUNE, B = g.boss, st = this.st, t = this.t; if (st === 'clash' || st === 'rush') return g.duel.keys(I); if (g.cine || st === 'swim') return false; if (g.task?.use?.(I)) return true; if (g.task?.unarmed) return this.stroll(I);
     if (g.duel.window && I.buffered('dodge', .1)) { I.consume('dodge'); if (g.duel.window.t >= R.chase.lead) { this.startChase(); return true; } g.duel.shut(); return false; }
     if (LOCKED.has(st)) return false; if (st === 'air') return this.airKeys(I);
     // in the saddle or on the wind only these: get down, jump, let go
