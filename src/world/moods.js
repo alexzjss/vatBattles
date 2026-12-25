@@ -156,7 +156,11 @@ Object.assign(MOODS, {
   luaNoRio: { ...MOODS.padrao, sat: .62, expo: .94, tint: [.96, .98, 1.05], bloom: .42, gloss: .65, line: 1.15, dust: '#dce6f6' },
   /** entardecer rosado no alto do monte, contido para a neve não estourar */
   cumeRosado: { ...MOODS.padrao, sat: .68, expo: .78, tint: [1.01, .97, 1.02], bloom: .38, gloss: .55, rim: .9, line: 1.15, dust: '#d0c8dc' },
+  /** antes do amanhecer no lago */
+  lagoCedo: { ...MOODS.padrao, sat: .62, expo: .83, tint: [.99, .98, 1.02], bloom: .40, gloss: .65, line: 1.15, dust: '#c8d0dc' },
+  /** caverna sombria: quase sem cor, só a luz do centro */
+  cavernaSombria: { ...MOODS.padrao, sat: .58, expo: 1.02, tint: [.97, .99, 1.04], bloom: .45, gloss: .5, line: 1.2, dust: '#6a7080' },
   /** meia-noite de névoa no cemitério: quase sem cor, só as velas quentes */
   nevoaCova: { ...MOODS.padrao, sat: .52, expo: .98, tint: [.96, .98, 1.05], bloom: .45, gloss: .5, line: 1.15, dust: '#7a808c' },
 });
-Object.assign(OF, { cemiterioVelas: 'nevoaCova', cabanaNeve: 'cabanaFria', cabanaDentro: 'lareira', rioGelado: 'luaNoRio', crateraMeteoro: 'cumeRosado' });
+Object.assign(OF, { cemiterioVelas: 'nevoaCova', cabanaNeve: 'cabanaFria', cabanaDentro: 'lareira', rioGelado: 'luaNoRio', crateraMeteoro: 'cumeRosado', lagoSentinela: 'lagoCedo', cavernaNucleo: 'cavernaSombria' });

@@ -8,6 +8,8 @@ const VISTAS = {
   cabanaDentro: [['lareira', [3.4, 2.4, 3.2], [-5, 1.0, .2], 62, [-1, 0, 1.6], -1.6], ['porta', [-2.6, 2.3, -2.8], [.8, 1.3, 6], 62, [0, 0, 1], 0], ['pintura', [1.8, 2.0, 2.6], [-.6, 2.0, -6], 58, [1.2, 0, -.6]]],
   rioGelado: [['rio', [3, 3.2, 3.5], [-2, 1.4, -14], 62, [1, 0, -3]], ['beira', [-6, 1.8, -4.5], [8, 1.2, -12], 64, [-2.5, 0, -6.4], 1.9], ['mata', [-1, 3, -6], [2, 2.4, 14], 62, [0, 0, -2], 0]],
   crateraMeteoro: [['chegada', [1.8, 2.6, 6.5], [-.3, 2.0, -14], 60, [1, 0, 0]], ['espada', [2.6, 2.3, -8.6], [-.5, 1.9, -14.6], 52, [3.4, 0, -10], -2.3], ['bacia', [-9, 5.5, 6], [3, 1, -16], 66, [-4, 0, 1], 2.4]],
+  lagoSentinela: [['ilha', [2.2, 2.4, 5], [1, 3.6, -40], 58, [.6, 0, -1]], ['margem', [6, 2.2, -2], [-10, 1, -16], 62, [3, 0, -5], -2.0], ['boca', [3, 5, -24], [3, 3, -40], 46]],
+  cavernaNucleo: [['chegada', [2.2, 2.6, 6.5], [-.3, 1.6, -8], 60, [1, 0, 0]], ['centro', [2.8, 2.2, -3.4], [-.2, 1.0, -7.8], 54, [3.2, 0, -5.4], -2.2], ['fundo', [-8, 3.5, 5], [1, 2, -12], 66, [-3, 0, 0], 2.4]],
 };
 const [out = './', ...names] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1120, height: 630 } });
