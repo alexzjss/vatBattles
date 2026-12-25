@@ -108,9 +108,11 @@ export const CENAS = {
     ],
     depois: [
       n('O Renegado das Sombras se desfaz, e a serraria fica quieta.', 'shinkai thomas mikhail |', 'serraria'),
-      n('Nem todos saem da vila. Akashi Kodama e Kamui morrem aqui.'),
+      n('Lá fora, Akashi Kodama e Kamui ainda seguram a rua.', 'akashi kamui |', 'vilaFantasma'),
+      n('Um homem de chapéu branco os espera na neblina.', 'akashi kamui | azazel'),
+      n('Quando o grupo chega, é tarde: ele matou os dois.', 'shinkai thomas mikhail | azazel'),
       f('thomas', 'A gente entrou junto. Era para sair junto.'),
-      n('San Venganza fica a 1.700 quilômetros. Não há o que esperar.', 'shinkai thomas mikhail |', 'vilaFantasma'),
+      n('San Venganza fica a 1.700 quilômetros. Não há o que esperar.', 'shinkai thomas mikhail |'),
       n('São dias de estrada e noites em acampamento, com pouca conversa em volta do fogo.'),
       f('mikhail', 'Um dia de cada vez. A gente chega lá.'),
     ],
