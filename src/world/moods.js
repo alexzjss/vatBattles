@@ -40,6 +40,18 @@ Object.assign(MOODS, {
   alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
 });
 Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
+// Ato II, 2.1 e a viagem (world/a2c1/): C01 a C04
+Object.assign(MOODS, {
+  /** fim de tarde encoberto numa vila morta: quase sem cor */
+  vilaMorta: { ...P, sat: .56, expo: .80, tint: [.96, .98, 1.02], bloom: .30, gloss: .4, rim: .85, line: 1.2, dust: '#77706a' },
+  /** galpão fechado, a luz só pelas frestas */
+  serrariaBruma: { ...P, sat: .70, expo: .98, tint: [1.01, .99, .96], bloom: .40, gloss: .5, line: 1.15 },
+  /** rio sob a mata fechada */
+  rioMata: { ...P, sat: .68, expo: .86, tint: [.95, 1.01, .99], bloom: .40, gloss: .55 },
+  /** manhã limpa sobre as flores: cor presente, mas um passo atrás dos golpes */
+  estradaClara: { ...P, sat: .80, expo: .86, tint: [1.01, .99, .96], bloom: .45, gloss: .65 },
+});
+Object.assign(OF, { vilaFantasma: 'vilaMorta', serraria: 'serrariaBruma', travessiaRio: 'rioMata', estradaLadrilhos: 'estradaClara' });
 // Ato II, 2.6 (world/a2c4/): C13 a C15
 Object.assign(MOODS, {
   /** lampiões no escuro sem fim */

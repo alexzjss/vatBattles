@@ -8,6 +8,7 @@ import { Wild } from './wild/wild.js';
 import { PROLOGO_ARENAS } from './prologo/index.js';
 import { NORTE_SOL_ARENAS } from './norte-sol/index.js';
 import { ATO1B_ARENAS } from './ato1b/index.js';
+import { A2C1_ARENAS } from './a2c1/index.js';
 export const ARENAS = {
   wild: [Wild, 'O mundo aberto', 1],
   bloodwood: [Bloodwood, 'Floresta dos tentáculos de sangue'],
@@ -23,6 +24,8 @@ export const ARENAS = {
 /** Prólogo A */
 Object.assign(ARENAS, PROLOGO_ARENAS);
 Object.assign(ARENAS, NORTE_SOL_ARENAS, ATO1B_ARENAS);
+/** Ato II, 2.1 e a viagem (C01 a C04) */
+Object.assign(ARENAS, A2C1_ARENAS);
 // Ato II, 2.6 (world/a2c4/)
 import { A2C4_ARENAS } from './a2c4/index.js';
 Object.assign(ARENAS, A2C4_ARENAS);
