@@ -114,6 +114,22 @@ export const CENAS = {
       n('O livro de Salazar guarda a próxima pista: Midgard.', 'shinkai thomas mikhail |'),
     ],
   },
+  // Ato II, 2.7
+  yggdrasil: {
+    antes: [
+      n('Do Castelo Infinito ao sanatório e ao gigante de gelo, o caminho acaba sobre o vazio.', 'shinkai thomas mikhail |'),
+      n('O que parecia galho é raiz: a árvore do mundo, larga como uma estrada.'),
+      f('shinkai', 'Se isso é a raiz, não quero nem ver o tronco.'),
+      f('mikhail', 'Anda. Alguma coisa aqui embaixo está se mexendo.'),
+    ],
+    depois: [
+      n('A serpente fica para trás, e a visão de Svartalfheim se apaga.', 'shinkai thomas mikhail |', 'temploTyr'),
+      f('thomas', 'A lança está diferente. Dá pra sentir o calor daqui.'),
+      n('Numa igreja em ruínas, um corredor dourado se abre.'),
+      f('shinkai', 'E pra onde isso leva?'),
+      n('Para uma torre que alcançou o céu: Babel.'),
+    ],
+  },
   babel: {
     antes: [
       n('Desde a guerra declarada, o grupo foi a Midgard, naufragou na travessia e caçou um assassino em Whitechapel.', 'shinkai thomas mikhail |'),

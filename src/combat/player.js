@@ -6,7 +6,7 @@ import { Animator, plant } from '../anim/pose.js';
 import { playerClips, stanceOf, styleOf } from '../anim/playerClips.js';
 import { PAL, Trail, lights } from '../vfx/vfx.js'; import { TINTA, tintaDe } from '../vfx/tinta.js';
 import { traitBlow, traitLanded } from './weapons.js'; import { LanceAura } from '../vfx/ato1Fx.js';
-import { Techniques, SAFE } from './techniques.js'; import { RULES, shapeOf, artsOf } from './arts.js'; import { Skills, SKILLS } from './skills.js'; import { Kit } from './kit.js'; import { Rays } from './ray.js'; import { Travel } from './travel.js'; import { ITEMS, fightingAs, BOON } from './gear.js'; import { formaLook } from './forma.js';
+import { Techniques, SAFE } from './techniques.js'; import { RULES, shapeOf, artsOf } from './arts.js'; import { Skills, SKILLS } from './skills.js'; import { Kit } from './kit.js'; import { Rays } from './ray.js'; import { Travel } from './travel.js'; import { ITEMS, fightingAs, BOON, forged } from './gear.js'; import { formaLook } from './forma.js';
 /** the bone before each striking one: where a blow of the body points */
 const BEFORE = { ha: 'fo', fo: 'up', ft: 'sh', sh: 'th', up: 'chest', head: 'chest' }, PAST = { ha: .32, ft: .28, fo: .1, sh: .12, up: .1, head: .3 };
 export class Player {
@@ -171,8 +171,8 @@ export class Player {
   }
   /** a weapon with something living on it (gear.js, live): it follows the hand, and is gone when the weapon is */
   liveRender(dt) {
-    const form = !this.empty && ITEMS[this.H.trait]?.live; if (this.lanceFx && this.lanceFx.form !== form) { this.lanceFx.dispose(); this.lanceFx = null; } if (!form) return;
-    const fx = this.lanceFx ||= new LanceAura(this.g.scene, form); fx.show(this.fig.group.visible && this.fig.wielding !== 1); fx.update(dt, this.rig.weapon.m);
+    const form = !this.empty && ITEMS[this.H.trait]?.live, col = forged(this.H.trait)?.fire; if (this.lanceFx && (this.lanceFx.form !== form || this.lanceFx.asked !== col)) { this.lanceFx.dispose(); this.lanceFx = null; } if (!form) return;
+    const fx = this.lanceFx ||= Object.assign(new LanceAura(this.g.scene, form, { col }), { asked: col }); fx.show(this.fig.group.visible && this.fig.wielding !== 1); fx.update(dt, this.rig.weapon.m);
   }
 }
 Object.defineProperties(Player.prototype, { ...Object.getOwnPropertyDescriptors(Techniques), ...Object.getOwnPropertyDescriptors(Skills), ...Object.getOwnPropertyDescriptors(Kit), ...Object.getOwnPropertyDescriptors(Rays), ...Object.getOwnPropertyDescriptors(Travel), ...Object.getOwnPropertyDescriptors(Signature) });

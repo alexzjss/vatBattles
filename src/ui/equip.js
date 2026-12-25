@@ -7,7 +7,7 @@ import { kbd } from './glyph.js';
 //   inward()          true when "back" was used up to leave a list of items instead of the screen.
 // Any <button> put inside el is reachable with stick, arrows and mouse; its click handler is the action, and it receives a
 // bubbling "focused" event when it is highlighted. Choices live in combat/gear.js, which remembers them. See docs/MENU.md.
-import { BOON, ITEMS, ROOM, choices, equip, loadout, lent } from '../combat/gear.js'; import { HEROES, ATTRS } from '../combat/tuning.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js';
+import { BOON, ITEMS, ROOM, choices, equip, loadout, lent, forged } from '../combat/gear.js'; import { HEROES, ATTRS } from '../combat/tuning.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js';
 import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows } from '../combat/wild/progress.js'; import { load } from '../combat/wild/save.js';
 import { slotCard, optionCard, detail } from './gearcards.js'; import { icon } from './icons.js'; import { mark } from './marks.js';
 
@@ -21,7 +21,7 @@ let S = null;   // hero, element, game, tab, the slot whose list is open, the it
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
 /** in the open world: a skill place the tree has not opened yet */
 const shutSlot = ([kind, i]) => kind === 'skills' && !!BOON.open && i >= BOON.open(S.id);
-const forge = k => BOON.forge?.(k) || 0, named = k => ITEMS[k] ? ITEMS[k].name + (forge(k) ? ' +' + forge(k) : '') : 'Vazio';
+const forge = k => BOON.forge?.(k) || 0, named = k => ITEMS[k] ? ITEMS[k].name + (forge(k) ? ' +' + forge(k) : '') + (forged(k) ? ' (Sindri)' : '') : 'Vazio';
 /** what may go in a slot: weapons, outfits and ultimates always hold something, the others may be empty (not the first skill of the open world) */
 const options = () => { const [k, i] = S.pick; return shutSlot(S.pick) ? [] : [...choices(S.id, k), ...(ROOM[k] && !(BOON.open && k === 'skills' && !i) ? [null] : [])]; };
 const keys = (kind, i, dev) => { const L = LABELS[dev]; return dev === 'touch' ? '' : kind === 'skills' ? dev === 'kb' ? kbd(L['slot' + i], dev) : kbd(L.skill, dev) + kbd(L[['light', 'heavy', 'parry'][i]], dev) : kind === 'ult' ? kbd(L.ult, dev) : ''; };

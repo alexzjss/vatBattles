@@ -123,8 +123,8 @@ function serpent() {
 }
 /** what lives on the Lance of Creation: 'ra' breathes gold motes and light, 'serpent' winds a green dragon round its head. update(dt, matrixOfTheWeapon) (fig.rig.weapon.m) */
 export class LanceAura {
-  constructor(scene, form, { n = 26 } = {}) {
-    this.form = form; this.t = 0; this.col = form === 'ra' ? '#ffb030' : '#3dff8a'; this.cards = new Cards(scene, n + 1, MOTE, { col: { value: new THREE.Color(this.col) } }, 1);
+  constructor(scene, form, { n = 26, col } = {}) {
+    this.form = form; this.t = 0; this.col = col || (form === 'ra' ? '#ffb030' : '#3dff8a'); this.cards = new Cards(scene, n + 1, MOTE, { col: { value: new THREE.Color(this.col) } }, 1);
     this.p = Array.from({ length: n }, () => ({ life: rand(1), y: rand(.3, 1.6), a: rand(TAU), r: rand(.03, .16), rate: rand(.6, 1.4), seed: rand(1) }));
     if (form !== 'ra') { this.snake = serpent(); this.snake.group.matrixAutoUpdate = false; scene.add(this.snake.group); }
   }
