@@ -17,7 +17,7 @@ export { frame };
 const _d = V(0, -1, 0), _u = V(), _f = V(), _r = V(), _l = V(), _k = V(), _s = Q(), _ic = Q();
 const over = (x, m) => Math.max(0, x - m), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = x => x * x * (3 - 2 * x);
 /** Human joint limits, in degrees. Every pose goes through them, whatever the clip asks for. */
-export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 38, hipFlex: 130, hipExt: 50, hipOut: 95, hipIn: 45 };
+export const JOINT = { elbow: 146, knee: 148, pronation: 82, wristUp: 22, wristDown: 42, gripOpen: 40, gripClose: 12, gripTurn: 72, gripBack: 8, neckYaw: 74, neckPitch: 48, neckRoll: 34, footTwist: 38, footBend: 54, speed: 2400, roll: 24, hipFlex: 130, hipExt: 50, hipOut: 95, hipIn: 45 };
 /** keep the turn of q about axis and its tilt away from it inside limits */
 function cone(q, axis, turn, tilt) {
   const d = q.x * axis.x + q.y * axis.y + q.z * axis.z, a = wrap(2 * Math.atan2(d, q.w)), t = Q().setFromAxisAngle(axis, a), s = q.clone().multiply(t.clone().invert()); if (s.w < 0) s.set(-s.x, -s.y, -s.z, -s.w); const w = 2 * Math.acos(Math.min(1, s.w)); if (Math.abs(a) <= turn && w <= tilt) return q;
@@ -167,7 +167,7 @@ export class Rig {
     // head keeps facing forward regardless of torso twist
     const hq = this.eul(P.hd, Q()); if (this.look) hq.premultiply(this.look); q[B.head].copy(q[B.chest]).slerp(hq, .85); { const r = _e.setFromQuaternion(qa.copy(q[B.chest]).invert().multiply(q[B.head]), 'YXZ'), J_ = JOINT, cl = (v, m) => clamp(v, -m * DEG, m * DEG); r.set(cl(r.x, J_.neckPitch), cl(r.y, J_.neckYaw), cl(r.z, J_.neckRoll), 'YXZ'); q[B.head].copy(q[B.chest]).multiply(qa.setFromEuler(r)); } q[B.neck].copy(q[B.chest]).slerp(q[B.head], .5); at('head', 'neck');
     const hg = P.hang > 0 ? Math.min(1, P.hang) : 0; this.hang = hg; // arms let down at ease: straight from the shoulder, a little out from the body, the weapon pointing down and ahead
-    const W = this.weapon, wd = this._wdir(P); if (hg) wd.lerp(P.pole > .5 ? _hang.set(-.07, .99, .10).normalize() /* a long pole stands in the hand, or it would go into the floor */ : _hang.set(-.16, -.8, .56).normalize(), hg).normalize(); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
+    const W = this.weapon, wd = this._wdir(P); if (P.am > 0 && P.carry > 0) this.carried(P, wd, Math.min(1, P.am * P.carry)); if (hg) wd.lerp(P.pole > .5 ? _hang.set(-.07, .99, .10).normalize() /* a long pole stands in the hand, or it would go into the floor */ : _hang.set(-.16, -.8, .56).normalize(), hg).normalize(); this.two = P.two; // the weapon obeys the hand, the hand obeys the forearm, the forearm obeys the elbow
     const feet = this.stride(P);
     for (const s of ['R', 'L']) {
       const sg = s === 'L' ? 1 : -1;
@@ -210,7 +210,9 @@ export class Rig {
     const q = this.q, m = V(0, 0, 1).applyQuaternion(q[BI['fo' + s]]); m.addScaledVector(f, -m.dot(f)).normalize(); const x = V().crossVectors(f, m), lim = JOINT.pronation * DEG, T = this.tw ||= {}, C = this.cr ||= {}, fresh = !(this.dt > 0) || T[s] === undefined;
     const az = v => Math.atan2(v.dot(x), v.dot(m)); let free = az(g); { const a = Math.abs(free); free = clamp(free, -lim, lim) * (1 - sm(clamp((a - 1.9) / 1.1))); } // a free hand asked for the impossible relaxes to neutral
     let tau = free, psi = 0;
-    if (k > .01) { const c = clamp(w.dot(f), -1, 1); let a = az(w.clone().addScaledVector(edge.addScaledVector(w, -edge.dot(w)), -c * .25)); const pr = fresh ? 0 : T[s]; if (Math.abs(a) > lim) { a = pr + wrap(a - pr); a = clamp(a, -lim, lim); } // blade in line with the arm: the edge says how the hand turns
+    if (k > .01) { let c = clamp(w.dot(f), -1, 1); const back = -Math.sin(JOINT.gripBack * DEG), turn = JOINT.gripTurn * DEG; // a fist cannot point the steel back along its own arm: it would take a wrist bent the wrong way
+      if (c < back) { const side = w.clone().addScaledVector(f, -c); if (side.lengthSq() < 1e-4) side.copy(m); side.normalize().multiplyScalar(Math.sqrt(1 - back * back)).addScaledVector(f, back); w.lerp(side, k).normalize(); c = clamp(w.dot(f), -1, 1); }
+      let a = az(w.clone().addScaledVector(edge.addScaledVector(w, -edge.dot(w)), -c * .25)); const pr = fresh ? 0 : T[s]; if (Math.abs(a) > turn) { if (Math.abs(a) > 2.6) a = pr + wrap(a - pr); a = clamp(a, -turn, turn); } // past a comfortable turn it is the handle that gives // blade in line with the arm: the edge says how the hand turns
       tau = lerp(free, a, k); psi = Math.asin(c) * k; }
     if (!fresh) tau = T[s] + (tau - T[s]) * (1 - Math.exp(-38 * this.dt)); T[s] = tau;
     const J_ = JOINT, op = clamp(psi * .5, -J_.gripClose * DEG, J_.gripOpen * DEG), de = clamp(psi - op, -J_.wristUp * DEG, J_.wristDown * DEG), p = V().copy(m).multiplyScalar(Math.cos(tau)).addScaledVector(x, Math.sin(tau)), hz = V().copy(p).multiplyScalar(Math.cos(de)).addScaledVector(f, Math.sin(de)), hy = V().copy(f).multiplyScalar(Math.cos(de)).addScaledVector(p, -Math.sin(de));
@@ -237,6 +239,11 @@ export class Rig {
     const K = this.kn ||= { L: V(), R: V() }, N = this.nr, v = this.vol, d = this.dt > 0 ? Math.exp(-6 * this.dt) : 0; K.L.multiplyScalar(d); K.R.multiplyScalar(d); for (const a of ['thigh', 'shin']) for (const b of ['thigh', 'shin']) { const A = v[a + 'L'], C = v[b + 'R'], top = a === 'thigh' && b === a; near(top ? this.t1.lerpVectors(A.a, A.b, .55) : A.a, A.b, top ? this.t2.lerpVectors(C.a, C.b, .55) : C.a, C.b, N); const x = (A.r + C.r) * .85 - N.d; if (x > .002) for (const [s, o] of [['L', 1], ['R', -1]]) K[s].addScaledVector(N.n, x * 2.2 * o).clampLength(0, 1.2); }
   }
   _wdir(P) { return V(...P.w).normalize(); }
+  /** A weapon on the move goes as the arm carries it, the fist closed on it with the wrist straight: out of the thumb side, ahead of the forearm and clear of the legs. A long pole stands up; a gauntlet lies along the forearm. */
+  carried(P, wd, k) {
+    const b = (P.sw[2] + P.sw[3]) * DEG, W = this.body?.weapon, f = V(0, -Math.cos(b), Math.sin(b)), t = V(0, Math.sin(b), Math.cos(b)), long = P.pole > .5 || W?.hi > 1.15, a = 40 * DEG;
+    const to = W?.arm ? f : long ? V(-.12, .9, .42) : f.multiplyScalar(Math.cos(a)).addScaledVector(t, Math.sin(a)).add(V(-.24, 0, 0)); wd.lerp(to.normalize(), k).normalize();
+  }
   world(bone, out = V()) { return out.setFromMatrixPosition(this.bones[BI[bone]].matrixWorld); }
   /** rest-space point carried by a bone -> world */
   carry(bone, rest, out) { const j = this.J[bone]; return out.set(rest.x - j.x, rest.y - j.y, rest.z - j.z).applyMatrix4(this.bones[BI[bone]].matrixWorld); }
