@@ -9,6 +9,7 @@ import { GADREEL } from './gadreel.js'; import { WILD } from './wild/bosses.js';
 import { PROLOGO_A } from './prologoA.js';
 import { SOL } from './ato1/sol.js';
 import { PECADO } from './ato1/pecado.js';
+import { VALE } from './ato1/vale.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -214,6 +215,8 @@ Object.assign(BOSSES, PROLOGO_A);
 Object.assign(BOSSES, SOL);
 /** Ato I, 1.5: combat/ato1/pecado.js */
 Object.assign(BOSSES, PECADO);
+// Ato I, 1.4: the whole chapter (ato1/vale.js)
+Object.assign(BOSSES, VALE);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
