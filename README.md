@@ -14,6 +14,10 @@ npm run dev
 
 A página de desenvolvimento é `play.html`. É preciso WebGL 2. `npm run build` gera `dist/index.html` e copia para `index.html` na raiz, que é o que o GitHub Pages publica. Não edite `index.html` à mão. Os modelos ficam em `fighters/` e são baixados pela página (e guardados no navegador de quem joga: `sw.js` só baixa de novo o arquivo cujo conteúdo mudou, segundo `assets.json`, gerado pelo build), então o jogo precisa de um servidor: abrir o arquivo com dois cliques não funciona.
 
+## Oficina
+
+`npm run ia` cria e fotografa armas, skills, cenários e personagens em rascunho, forja modelos e roda os testes. Guia para quem programa com IA: [docs/IA.md](docs/IA.md).
+
 ## Controles
 
 | Ação | Xbox | PlayStation | Teclado e mouse |

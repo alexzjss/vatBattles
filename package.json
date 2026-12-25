@@ -10,7 +10,8 @@
     "test:texturas": "node tools/play.mjs tools/textured.mjs",
     "test:icones": "node tools/icons.mjs",
     "forge": "bash forge/forge.sh",
-    "gear": "node forge/gear/build.mjs"
+    "gear": "node forge/gear/build.mjs",
+    "ia": "node oficina/ia.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

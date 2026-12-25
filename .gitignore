@@ -5,3 +5,5 @@ dist
 forge/.work
 forge/art
 dist-sound
+.venv-forja
+oficina/saida

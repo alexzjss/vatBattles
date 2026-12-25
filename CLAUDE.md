@@ -2,6 +2,11 @@
 
 Responda em português. Estas são decisões do autor do jogo; siga-as a menos que ele peça outra coisa.
 
+## Oficina das IAs (pedido do autor: ambiente de testes completo e fácil para as IAs, com mais detalhe nos modelos)
+
+- Para criar ou olhar arma, skill, cenário ou personagem, use `npm run ia` (guia em `docs/IA.md`). Rascunhos não mexem no jogo; só entram depois de aprovados.
+- Mais detalhe nos modelos: miudezas de `forge/kit/detail.js` e, se valer o custo, `detail: 2`. Em lutador que já existe, só com aprovação (antes e depois: `npm run ia -- ver <id> --comparar`).
+
 ## Direção visual
 
 - Referências: *Demon Slayer: The Hinokami Chronicles* e *Naruto Shippuden: Ultimate Ninja Storm 4*. Copie o método (luz, shader, cor, desenho dos efeitos), nunca arte, personagens ou interface.
