@@ -8,7 +8,7 @@ export const CENAS = {
   'pro-shinkai': {
     depois: [
       n('O vulto de manto vermelho some tão depressa quanto veio. Ficam Musashi Museigen, sem memória, e uma katana igual à de Shinkai.', 'shinkai | redcloak musashi'),
-      n('O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.', 'shinkai | yaksha'),
+      n('O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.', 'shinkai | kaizer'),
       n('Lilian, a Yaksha das Borboletas, aparece com chá e portais. Depois, os corvos passam a guiar e a marcar os garotos.', 'shinkai | lilian'),
       n('Na cozinha de Caim há gás, luta e uma explosão. Então o filhote de dragão acorda, rompe a cúpula e voa para o sudeste.', 'shinkai | caim ekklai'),
       f('shinkai', 'O Ekklai não volta. Mas a gente vai atrás desse dragão.', 'shinkai |'),
@@ -120,12 +120,12 @@ export const CENAS = {
   // Ato II, 2.6: o que se passa no meio (o catalisador, o Castelo, o sanatório, Brok) é em cena, na própria luta (combat/ato2/infinito.js)
   infinito: {
     antes: [
-      n('Em Whitechapel, depois da caçada a Jack, Harry leva o grupo até a casa dele.', 'shinkai thomas mikhail | harry andromeda'),
+      n('Em Whitechapel, depois da caçada a Jack, Harry leva o grupo até a casa dele.', 'shinkai thomas mikhail | harry andromeda kenny'),
       n('Dali, há um caminho para o Castelo Infinito, o reino dos Onis.'),
-      f('shinkai', 'Um reino inteiro de Onis. Então vamos.', 'shinkai thomas mikhail | harry andromeda'),
+      f('shinkai', 'Um reino inteiro de Onis. Então vamos.', 'shinkai thomas mikhail | harry andromeda kenny'),
     ],
     depois: [
-      n('Brok tombou no Domínio de Arquimedes.', 'shinkai thomas mikhail | harry andromeda dean', 'casebre'),
+      n('Brok tombou no Domínio de Arquimedes.', 'shinkai thomas mikhail | andromeda kenny dean', 'casebre'),
       n('O casebre fica para trás, coberto de cinzas.'),
       n('O caminho agora leva às raízes da árvore do mundo, a Yggdrasil.'),
     ],

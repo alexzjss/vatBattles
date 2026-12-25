@@ -2,7 +2,7 @@
 import { V, clamp, damp, smooth } from '../core/math.js'; import { TUNE } from './tuning.js'; import { PAL, lights } from '../vfx/vfx.js'; import { Animator } from '../anim/pose.js'; import { HS, hunterClips } from '../anim/hunterClips.js';
 const T = () => TUNE.hunter, JET = '#ffb060', VIAL = '#8dff5a', BUSY = ['phase', 'kneel', 'yield', 'dying', 'exec', 'execDown', 'scene', 'clash', 'rush', 'held', 'burst'];
 export class Hunter {
-  constructor(g) { this.g = g; this.fig = g.figs.hunter; this.rig = this.fig.rig; this.an = new Animator(HS, { freq: 1.6, stride: .38, lean: 10 }); this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.on = false; g.scene.add(this.fig.group); this.fig.group.visible = false; }
+  constructor(g) { this.g = g; this.fig = g.figs.hunter; this.rig = this.fig.rig; this.an = new Animator(HS, { freq: 1.6, stride: .38, lean: 10 }); this.an.size = this.rig.scale; this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.on = false; g.scene.add(this.fig.group); this.fig.group.visible = false; }
   get busy() { return this.on; }
   come(at, yaw, act) { this.pos.copy(at); this.yaw = yaw; this.alt = 9; this.t = 0; this.act = act; this.did = {}; this.on = true; this.vel.set(0, 0, 0); this.fig.u.uDissolve.value = 0; for (const c of this.fig.cloths) c.ready = false; this.an.play(hunterClips.drop); this.g.audio.noise(.7, .4, 300, 1400, { Q: 1, a: .1 }); }
   once(k, at, fn) { if (this.t >= at && !this.did[k]) { this.did[k] = 1; fn(); } }
