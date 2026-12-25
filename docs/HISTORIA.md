@@ -26,6 +26,13 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 8.5 | a bíblia | o velho da cabana existe e morre |
 | 9.3 | a bíblia | Gadreel foge com o fragmento |
 
+## Capítulo 0, o tutorial (pedido do autor)
+
+- "Treino ao luar": Kaizer (controlado) contra Orion num campo à noite, plantas brancas e lua cheia. Os dois são Aurakin e se chamam de irmãos.
+- Este Kaizer (`fighters/kaizerluz`, katana dourada, vermelho e amarelo) é outro modelo que o Yaksha das Chamas (`fighters/kaizer`); se são a mesma pessoa, o autor decide.
+- Lições na luta (`src/combat/tutorial.js`); vencida, entra a cena final dirigida (`src/combat/despedida.js`, lembrança em `src/world/memoria.js`), com as falas do autor, corte para o preto e tela de título.
+- Não conta para o fim da história (`tutorial: 1` em `chapters.js`).
+
 ## Prólogo A (Shinkai): decisões
 
 - Shinkai de 14 anos: o modelo atual em menor (sem modelo novo).

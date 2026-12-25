@@ -4,6 +4,15 @@ const n = (texto, com, onde) => ({ texto, com, onde });
 const f = (quem, texto, com, onde) => ({ quem, texto, com, onde });
 
 export const CENAS = {
+  // before the Prologues: the training in the white field
+  tutorial: {
+    antes: [
+      n('Noite de lua cheia. O vento deita o capim branco para o mesmo lado.', 'kaizerluz | orion'),
+      f('orion', 'Você veio. Achei que fosse deixar para amanhã.', 'kaizerluz | orion'),
+      f('kaizerluz', 'Amanhã você teria outra desculpa para perder.', 'kaizerluz | orion'),
+      f('orion', 'Então saque. Devagar, desde o primeiro corte.', 'kaizerluz | orion'),
+    ],
+  },
   // Prólogo A: the opening (the star and the bell) is played by the chapter itself (prologoStar.js), so there is no `antes`
   'pro-shinkai': {
     depois: [

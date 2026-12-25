@@ -73,3 +73,6 @@ export const ULT_CLIPS = {
     own.ultEnd = own.ultRest; return own;
   },
 };
+
+// Kaizer (the tutorial) fights with the same katana school: the draw, the raise and the sheathing are Shinkai's
+ULT_CLIPS.kaizerluz = ULT_CLIPS.shinkai;

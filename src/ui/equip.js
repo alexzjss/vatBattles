@@ -13,7 +13,7 @@ import { slotCard, optionCard, detail } from './gearcards.js'; import { icon } f
 
 const TABS = [['attr', 'Atributos'], ['weapon', 'Arma'], ['skills', 'Técnicas'], ['acc', 'Acessórios'], ['outfit', 'Trajes'], ['tree', 'Habilidades'], ['profile', 'Perfil']];
 const SLOTS = { weapon: [['weapon', 0, 'Arma']], outfit: [['outfit', 0, 'Traje']], skills: [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Técnica ' + (i + 1)]), ['ult', 0, 'Supremo']], acc: Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Acessório ' + (i + 1)]) };
-const ELEMENT = { Lightning: 'Raio', Corrosion: 'Corrosão', Wind: 'Vento' };
+const ELEMENT = { Lightning: 'Raio', Corrosion: 'Corrosão', Wind: 'Vento', Light: 'Luz' };
 /** the mark of each branch of the tree */
 const SIGN = { art2: 'gear', art3: 'gear', might: 'power', breaker: 'duel', grit: 'vigor', stand: 'ending', bond: 'heroes', entrance: 'play', thunder: 'flash', rot: 'souls', tail: 'agility' };
 

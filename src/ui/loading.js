@@ -40,7 +40,7 @@ export class Loading {
   dress(page, team) {
     this.page = page; const S = load(), lead = TEAM.includes(team[0]) ? team[0] : null, row = (n, k, name) => `<p aria-label="${name}: ${n}">${n.toLocaleString('pt-BR')} ${mark(k)}</p>`;
     $(page + ' .ld-stat').innerHTML = `<p class="fls" aria-label="Frascos: ${S.flask} de ${S.flasks}">${Array.from({ length: S.flasks }, (_, i) => FLASK(i < S.flask)).join('')}</p>` + (lead ? row(level(lead), 'level', 'Nível') : '') + row(S.pts, 'tree', 'Pontos') + row(S.souls, 'souls', 'Almas');
-    $(page + ' .ld-arms').innerHTML = team.map(id => { const w = TEAM.includes(id) && loadout(id)?.weapon; return w ? silhouette(ITEMS[w].icon) : ''; }).join('');
+    $(page + ' .ld-arms').innerHTML = team.map(id => { const w = (TEAM.includes(id) || HEROES[id]?.guest) && loadout(id)?.weapon; return w ? silhouette(ITEMS[w].icon) : ''; }).join('');
     this.tip(); let was = true; const pad = () => { if (this.page !== page) return; let down = false; try { down = [...navigator.getGamepads?.() || []].some(p => p?.buttons[0]?.pressed); } catch { } if (down && !was) this.tip(); was = down; requestAnimationFrame(pad); }; pad();
   }
   /** the page the game starts behind */

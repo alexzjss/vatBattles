@@ -8,6 +8,7 @@ import { Judgement, ENGINE_ATTACKS } from './judgement.js'; import { cronoClips 
 import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from './tower.js'; import { marksmanClips, MS as MKS } from '../anim/marksmanClips.js';
 import { GADREEL } from './gadreel.js'; import { WILD } from './wild/bosses.js';
 import { PROLOGO_A } from './prologoA.js';
+import { TUTORIAL } from './tutorial.js';
 import { SOL } from './ato1/sol.js';
 import { PECADO } from './ato1/pecado.js';
 import { VALE } from './ato1/vale.js';
@@ -236,6 +237,8 @@ Object.assign(BOSSES, SERRARIA);
 
 // Ato II, capítulo 2.6: o Castelo Infinito (ato2/infinito.js)
 Object.assign(BOSSES, INFINITO);
+// Antes dos Prólogos: o treino de Kaizer contra Orion (tutorial.js)
+Object.assign(BOSSES, TUTORIAL(omegaClips, OS));
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {

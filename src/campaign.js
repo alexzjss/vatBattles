@@ -6,7 +6,7 @@ const KEY = 'vat-campaign', HUNTS = ['hudson', 'mine', 'swamp', 'piasa', 'snow',
 export const cleared = () => { try { const won = JSON.parse(localStorage.getItem(KEY)) || []; return won.includes('hunts') ? [...new Set([...won, ...HUNTS])] : won; } catch { return []; } };
 export const clear = id => { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...cleared(), id])])); } catch { } };
 /** every chapter that has an opponent is won: what keeps the secret one of the Duel hidden */
-export const beaten = () => { const won = cleared(); return won.includes('shadow') /* the story was seen to its end */ || CAPITULOS.every(c => !c.foe || won.includes(c.id)); };
+export const beaten = () => { const won = cleared(); return won.includes('shadow') /* the story was seen to its end */ || CAPITULOS.every(c => !c.foe || c.tutorial || won.includes(c.id)); };
 /** the rank of a battle won, the best one kept: its place in RANKS */
 export const RANKS = [['C', 'Sobrevivente'], ['B', 'Duelista'], ['A', 'Mestre'], ['S', 'Atemporal']];
 export const ranks = () => { try { return JSON.parse(localStorage.getItem('vat-ranks')) || {}; } catch { return {}; } };

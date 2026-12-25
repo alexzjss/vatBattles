@@ -1,5 +1,6 @@
 // The equipped set of a hero: skill slots, the wind on his blade, the charge of Wakaze and the tools he aims (rifle, rope, pickaxe).
 // Mixed into Player. What an item is called and costs is in gear.js; what he is wearing is in this.kit (null for a partner who only drops in).
+import { LUZ } from './solar.js';
 import * as THREE from 'three';
 import { TUNE } from './tuning.js'; import { V, clamp, damp, lerp, rand, turnTo, wrap, yawDir } from '../core/math.js';
 import { ITEMS as I_, CAP, loadout, BOON, forged } from './gear.js';
@@ -21,7 +22,7 @@ export const Kit = {
   /** how far from a, along d, the land or a wall stands in the way; null when nothing does */
   landHit(a, d, far, from = .6) { if (!this.open) return null; const A = this.g.arena, T = A.tr; for (let s = from; s <= far; s += .4) { const x = a.x + d.x * s, y = a.y + d.y * s, z = a.z + d.z * s; if (y < A.y(x, z) || T.inside(x, z, y + T.h, .1)) return s; } return null; },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
-  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && (forged(this.kit.weapon)?.trail || I_[this.kit.weapon].trail) || this.pal; },
+  get edge() { return this.on('graca') ? LUZ : this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && (forged(this.kit.weapon)?.trail || I_[this.kit.weapon].trail) || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
   get tools() { const own = this.kit?.acc.filter(k => k && I_[k].prop) || [], made = this.g.player === this && this.g.task?.brew?.held; return made?.length ? [...own, ...made] : own; },
   /** the name of a thing in hand; what is used up says how many are left */
