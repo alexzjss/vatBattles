@@ -46,3 +46,6 @@ Object.assign(ARENAS, A3C1_ARENAS);
 // Ato III, C05 a C08 (world/a3c2/)
 import { A3C2_ARENAS } from './a3c2/index.js';
 Object.assign(ARENAS, A3C2_ARENAS);
+// Ato III, C13 a C16 (world/a3c4/)
+import { A3C4_ARENAS } from './a3c4/index.js';
+Object.assign(ARENAS, A3C4_ARENAS);

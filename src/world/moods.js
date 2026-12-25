@@ -146,3 +146,9 @@ Object.assign(MOODS, {
   sinoNaChuva: { ...P, sat: .52, expo: .92, tint: [.95, .98, 1.05], bloom: .38, gloss: .6, rim: .9, line: 1.2, dust: '#6a6c74' },
 });
 Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo', torreSino: 'sinoNaChuva', torreSinoAlto: 'sinoNaChuva' });
+// Ato III, C13 a C16 (world/a3c4/)
+Object.assign(MOODS, {
+  /** meia-noite de névoa no cemitério: quase sem cor, só as velas quentes */
+  nevoaCova: { ...MOODS.padrao, sat: .52, expo: .98, tint: [.96, .98, 1.05], bloom: .45, gloss: .5, line: 1.15, dust: '#7a808c' },
+});
+Object.assign(OF, { cemiterioVelas: 'nevoaCova' });
