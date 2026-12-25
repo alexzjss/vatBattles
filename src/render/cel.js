@@ -45,6 +45,7 @@ export const G = {
   // the look of the fighters, from TUNE.look
   uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy }, uInkK: { value: 1 }, // share of the painted leather lines
   uAnime: { value: TUNE.look.anime }, // the clothes of the fighters drawn as in an anime: 0 off, 1 clean, 2 with the photographed grain, 3 heavy ink
+  uAnimeHead: { value: TUNE.look.animeHead }, // the same drawing on face, skin and hair; 0 off
   uPaint: { value: TUNE.look.paint }, // 0..1: the scenery as a painted backdrop: broad flat colour, little texture, thin haze
 };
 
@@ -286,7 +287,7 @@ vec2 anatomy(){
   for(int i=from;i<to;i++){ int k=skip>0&&i>1?i+skip:i; f=max(f,stk(p,ANA[k].xy,ANA[k].zw,ANW[k].x,ANW[k].y,aa)); }
   return f; }
 // The folds an animator draws on clothes, in metres on the rest pose: a wedge of shadow, wide at the seam that pulls (A) and dying at B, with a pen line along its upper edge.
-uniform float uAnime;
+uniform float uAnime,uAnimeHead;
 // torso 0-5 (from the armpit, to the waist, across the belly); sleeve 6-9 (shoulder, inside of the elbow, forearm); leg 10-16 (hip, knee, ankle). x y = A, z w = B
 const vec4 GARB[17]=vec4[17](vec4(.170,1.345,.058,1.265),vec4(.158,1.292,.085,1.225),vec4(.152,1.135,.030,1.172),vec4(.148,1.078,.052,1.062),vec4(.190,1.262,.118,1.215),vec4(.150,1.215,.092,1.150),
   vec4(.012,.105,.135,.150),vec4(.232,.055,.208,.170),vec4(.272,.170,.322,.080),vec4(.405,.075,.350,.150),
@@ -465,10 +466,11 @@ void main(){
       vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
   #endif
   #ifdef CHAR
-    bool garbed=false; float own_=1.;
+    bool garbed=false,drawnSkin=false,drawnHair=false; float own_=1.,cut_=1.;
     #ifndef FACE
       garbed=uAnime>.5&&(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||(mt>15.5&&mt<20.5));
     #endif
+    drawnSkin=uAnimeHead>.5&&(mt==1.||mt==2.); drawnHair=uAnimeHead>.5&&mt==3.;
     vec3 flatBase=base;
   #endif
   #if defined(REAL)&&!defined(FACE)
@@ -482,7 +484,7 @@ void main(){
       }
       else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
         float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
-    if(garbed&&abs(uAnime-2.)>.5)base=flatBase; // a drawn garment is one colour: no grain, no dirt
+    if(garbed&&abs(uAnime-2.)>.5||drawnSkin||drawnHair)base=flatBase; // a drawn thing is one colour: no grain, no dirt
   #endif
   #ifdef PHOTO
     int pk=-1; // 0 cloth, 1 leather, 2 metal, 3 skin, 4 hair
@@ -492,7 +494,7 @@ void main(){
       else if(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||mt==16.){ pk=0; if(uPWeap>.5||(vC.r>vC.b*1.7&&vC.r>vC.g*1.2&&vC.r<.45))pk=1; } // what is brown is strapwork and belts
     }
     #ifdef CHAR
-      if(garbed&&abs(uAnime-2.)>.5&&pk>=0&&pk<2)pk=-1;
+      if(garbed&&abs(uAnime-2.)>.5&&pk>=0&&pk<2||drawnSkin||drawnHair)pk=-1;
     #endif
     if(pk>=0){
       vec3 pp=vP.z>.5?vec3(vP.xy,0.):vR,pw=pow(abs(vP.z>.5?vec3(0.,0.,1.):vRN),vec3(6.)); pw/=max(pw.x+pw.y+pw.z,1e-4);
@@ -543,7 +545,7 @@ void main(){
   vec3 sun=uSunCol,shd=base*mix(uDeep,uShade,deep);
   #ifdef CHAR
     #ifdef FACE
-      float hs=vR.y-uHairY-.012*abs(fract(vR.x*26.+.25)-.5)*2.; float s2=smoothstep(-.02,.02,dot(Ns*vec3(1.,.3,1.),uKey)+.10); lit=s2*(1.-smoothstep(-.0008,.0008,hs)); deep=1.;
+      float hs=vR.y-uHairY-.012*abs(fract(vR.x*26.+.25)-.5)*2.; float s2=smoothstep(-.02,.02,dot(Ns*vec3(1.,.3,1.),uKey)+.10); lit=s2*(1.-smoothstep(-.0008,.0008,hs)); cut_=lit; deep=1.;
       if(mt==8.)lit=max(lit,.6); if(mt==9.)lit=1.;
       if(mt==8.&&dot(uAura,vec3(1.))>0.&&ft.r>.75&&ft.g>.4&&ft.b<.35){emi=.8;emc=ft.rgb*2.2;}
     #endif
@@ -625,10 +627,38 @@ void main(){
       if(mt>16.5&&mt<20.5)col=mix(col,paint*1.8+vec3(.05,.058,.085),smoothstep(.45,.60,hd_.z)*(.25+.55*l)); // the worn edges of leather, as strokes
       float ink=max(line_,gf.y*(heavy?1.:.85)); col=mix(col,paint*(heavy?.06:.14),ink);
     }
+    vec3 keyH=uSunCol/max(max(uSunCol.r,uSunCol.g),max(uSunCol.b,.001));
+    if(drawnSkin){ // face and skin: one lit tone, one warm shadow with a hard edge, the hair's shadow cut across the brow
+      float t=dot(Ns,uKey)+ndlBias*.55,w=fwidth(t)*.8+.008,own=smoothstep(.42,.58,own_);
+      #ifdef FACE
+        float l=cut_*mix(1.,own,.85);
+      #else
+        float l=smoothstep(.17-w,.17+w,t)*own;
+      #endif
+      vec3 top=base*mix(vec3(1.),keyH,.5)*1.04,low=base*vec3(.66,.40,.40);
+      col=mix(low,top,l);
+      #ifndef FACE
+        col*=mix(vec3(.70,.60,.66),vec3(1.),max(l,smoothstep(-.42-w,-.42+w,t)));
+        col+=vec3(.16,.13,.10)*smoothstep(.90-w,.90+w,t)*l;
+      #endif
+      col=mix(col,base*vec3(.20,.05,.035),line_);
+    }
+    if(drawnHair){ // hair: two cut tones, a deeper one behind, one toothed ring of light round the head
+      bool sheet=vFo.w>.6&&vFo.w<.9; float t=dot(Ns,uKey)+ndlBias*.55,w=fwidth(t)*.8+.008,pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15)));
+      float l=smoothstep(.20-w,.20+w,t)*smoothstep(.42,.58,own_);
+      vec3 paint=base+vec3(.010,.012,.022)*(1.-pale);
+      col=mix(paint*mix(vec3(.34,.32,.52),vec3(.46,.49,.66),pale),paint*mix(vec3(1.),keyH,.4)*mix(1.06,.86,pale),l);
+      col*=mix(mix(.45,.80,pale),1.,max(l,smoothstep(-.36-w,-.36+w,t)));
+      float a=atan(vR.x,vR.z+.004),tooth=abs(fract(a*5.5)-.5)*2.,tooth2=abs(fract(a*13.+.3)-.5)*2.;
+      float y0=1.712+.030*tooth+.012*tooth2,th=.006+.022*tooth*tooth,e=fwidth(vR.y)+.001;
+      float ring=(1.-smoothstep(th-e,th+e,abs(vR.y-y0)))*smoothstep(-.15,.25,dot(Ns,uKey)); // only where the key can reach
+      col=mix(col,mix(paint*2.2+vec3(.10,.15,.30),paint*1.12+vec3(.10,.11,.15),pale),ring*(sheet?.8:.9)*mix(1.,.8,pale));
+      col=mix(col,paint*.06,line_);
+    }
   #endif
   #ifdef PHOTO
     #ifdef CHAR
-      if(garbed&&pk<2&&abs(uAnime-2.)>.5)pk=-1;
+      if(garbed&&pk<2&&abs(uAnime-2.)>.5||drawnSkin||drawnHair)pk=-1;
     #endif
     if(pk>=0&&uPSoft>0.){ // each stuff answers the light in its own way: cloth not at all, leather and skin with a soft gleam, steel sharply
       vec3 H2=normalize(uKey+Vd); float h=max(dot(Ns,H2),0.); vec3 R=reflect(-Vd,Ns);
