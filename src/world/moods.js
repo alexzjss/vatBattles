@@ -119,4 +119,8 @@ Object.assign(MOODS, {
   /** salão fechado do templo, à luz dos braseiros */
   roletaTemplo: { ...P, sat: .78, expo: .94, tint: [1.02, .98, .95], bloom: .45, gloss: .55, line: 1.1, dust: '#8a8276' },
 });
-Object.assign(OF, { salaRoleta: 'roletaTemplo' });
+Object.assign(MOODS, {
+  /** sete andares abaixo: úmido, quase sem cor, uma lâmpada quente */
+  subsolo: { ...P, sat: .60, expo: .98, tint: [.98, .99, 1.01], bloom: .45, gloss: .65, line: 1.15, dust: '#6e6c66' },
+});
+Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo' });

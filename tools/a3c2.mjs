@@ -3,6 +3,7 @@
 import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from 'fs'; const { chromium } = createRequire(import.meta.url)('playwright');
 // VISTAS=1: só as vistas escolhidas de cada cenário [nome, câmera, para onde olha, campo de visão, onde fica o lutador, para onde ele olha]
 const VISTAS = {
+  celaSetimo: [['porta', [2.6, 2.3, 4.6], [-.6, 1.3, -5], 66, [0, 0, -2.2]], ['grade', [-3.4, 2.4, -4.2], [1.5, 1.0, 5], 66, [1, 0, 0], .4], ['correntes', [3.8, 3.4, .8], [-1, .2, -3.6], 60, [-2.2, 0, -2.6], .3]],
   salaRoleta: [['disco', [3.5, 6.5, 11.5], [0, 0, -1.5], 58], ['combate', [1, 2.2, 6.5], [-.5, 1.4, -6], 58, [0, 0, 2.5]]],
 };
 const [out = './', ...names] = process.argv.slice(2); mkdirSync(out, { recursive: true });
