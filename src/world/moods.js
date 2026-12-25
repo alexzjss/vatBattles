@@ -123,4 +123,8 @@ Object.assign(MOODS, {
   /** sete andares abaixo: úmido, quase sem cor, uma lâmpada quente */
   subsolo: { ...P, sat: .60, expo: .98, tint: [.98, .99, 1.01], bloom: .45, gloss: .65, line: 1.15, dust: '#6e6c66' },
 });
-Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo' });
+Object.assign(MOODS, {
+  /** caverna de gelo: azul frio, contida para o branco não estourar */
+  geloFundo: { ...P, sat: .60, expo: .76, tint: [.95, .99, 1.05], bloom: .35, gloss: .8, rim: .85, line: 1.15, dust: '#b8c8d8' },
+});
+Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo' });
