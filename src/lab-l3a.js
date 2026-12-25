@@ -14,7 +14,7 @@ const D = +(q.get('d') || 6), y = +(q.get('y') || 1), cx = +(q.get('cx') || 0); 
 let time = 0;
 for (const [i, it] of items.entries()) {
   const x = it.x ?? (i - (items.length - 1) / 2) * sp;
-  if (L3A_FIGHTERS[it.who]) { const f = it.f = await l3aFighter(it.who); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group); const P = it.cl === 'idle' ? poseOf(it.who) : L3A_POSES[it.cl]; const fx = q.get('fx') === '0' ? null : dressL3a(it.who, f, sc); for (let k = 0; k < 130; k++) { f.update(DT, P); fx?.step(DT, cam); } }
+  if (!L3A_CREATURES[it.who]) { const f = it.f = await l3aFighter(it.who); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group); const P = it.cl === 'idle' ? poseOf(it.who) : L3A_POSES[it.cl]; const fx = q.get('fx') === '0' ? null : dressL3a(it.who, f, sc); for (let k = 0; k < 130; k++) { f.update(DT, P); fx?.step(DT, cam); } }
   else { const f = it.f = L3A_CREATURES[it.who](); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group);
     const act = ACTS.includes(it.cl); f.state = act || it.cl === 'idle' ? 'idle' : it.cl;
     const n = Math.round((act || it.cl === 'dying' ? 1.5 : 1.5 + it.t) * 60); if (it.cl === 'dying') f.state = 'idle';
