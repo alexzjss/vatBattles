@@ -24,7 +24,15 @@ export class Audio {
   hit(h = 0, el = '', bare) {
     if (bare) { this.p('punch', { vol: 1, rate: h ? .9 : 1.05 }); this.p('thud', { vol: h ? .6 : .35, rate: 1.1 }); } else { this.p('cut', { vol: h ? .8 : .6, rate: h ? .85 : 1 }); this.p('knock', { vol: h ? .65 : .4, at: .006 }); }
     if (h) { this.p('thud', { vol: .9, rate: .7, wet: .4 }); this.p('flesh', { vol: .3, rate: .9, at: .02 }); this.p(bare ? 'knock' : 'clash', { vol: .25, rate: .8, at: .03, wet: .5 }); }
-    if (el === 'Lightning') this.zap(.5 + h * .3); if (el === 'Corrosion') this.p('flesh', { vol: .3, rate: 1.3, at: .02 }); if (el === 'Wind') this.p('whoosh', { vol: .35, rate: 1.25, at: .02 });
+    this.elem(el, h ? 'heavy' : 'hit');
+  }
+  /** the voice of an element. k: 'swing' (the blow in the air), 'hit', 'heavy', 'dash', 'power' (a skill, the awakening, the ultimate) */
+  elem(el, k = 'hit') {
+    const big = k === 'power', v = { swing: .5, hit: .75, heavy: 1, dash: .6, power: 1 }[k], p = (g, vol, o) => this.p(g, { ...o, vol: vol * v });
+    if (el === 'Lightning') { p('volt', .7, { dur: big ? .9 : k === 'heavy' ? .45 : .22, rate: k === 'dash' ? 1.3 : 1 }); if (k === 'heavy' || big) p('thunder', .45, { dur: big ? 1.8 : .55, rate: 1.25, wet: .3 }); if (big) p('volt', .4, { at: .18, rate: .75, dur: .7, wet: .4 }); }
+    else if (el === 'Wind') { p('gust', .7, { rate: k === 'heavy' || big ? .8 : 1.15, dur: big ? 1.4 : .5 }); if (k === 'heavy') p('swish', .4, { rate: .8, at: .07 }); if (big) { p('gust', .55, { at: .15, rate: .6, wet: .5 }); p('wind', .9, { dur: 1.5, att: .5, loop: true, lp: 900, lp1: 6000 }); } }
+    else if (el === 'Corrosion') { if (k !== 'swing') p('bubble', .55, { dur: big ? 1.2 : .35, rate: .9 }); p('hiss', k === 'swing' ? .25 : .4, { dur: big ? 1.3 : k === 'heavy' ? .7 : .3, rate: .8, at: .02 }); if (k === 'heavy' || big) p('flesh', .55, { rate: .65 }); if (big) p('water', .4, { rate: .55, at: .12, wet: .4 }); }
+    else if (el === 'Fire') { p('flame', .7, { dur: big ? 1.2 : .4, rate: k === 'dash' ? 1.2 : .9 }); if (k === 'heavy' || big) p('fire', .6, { rate: .85, wet: .3 }); if (big) p('boom', .4, { rate: .7, at: .05, dur: 1 }); }
   }
   zap(v = .7) { this.p('spark', { vol: .38 * v, dur: .35 }); this.p('spark', { vol: .22 * v, rate: 1.4, at: .06, dur: .2 }); }
   parry(fin = 0) { this.p('clash', { vol: fin ? 1 : .85, rate: fin ? .9 : 1.05, wet: .35 }); this.p('clang', { vol: fin ? .7 : .35, wet: .5 }); this.p('thud', { vol: fin ? .7 : .35, rate: fin ? .6 : 1 }); if (fin) { this.p('gong', { vol: .25, rate: 1.4, at: .03, wet: .6 }); this.p('whoosh', { vol: .35, rate: .7, at: .08 }); } }

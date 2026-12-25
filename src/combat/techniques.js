@@ -65,14 +65,14 @@ export const Techniques = {
       I.consume('light'); if (this.comboT <= 0) this.combo = 0; if (st === 'cdash') { this.startArt('run'); return true; } if (this.combo === 0 && st !== 'attack') { if (st === 'dodge' || this.sinceDodge < .16) { this.startArt('dodgeAtk'); return true; } if (lean === 'back') { this.startArt('retreat'); return true; } if (lean === 'fwd' && dist > 3.6 && this.vel.length() > 4) { this.startArt('run'); return true; } }
       if (this.combo === 2 && this.delayAt && this.time >= this.delayAt && this.arts.delay) { this.startArt('delay'); return true; } const i = this.combo, r = this.H.rate * this.haste; /* a beat of patience before the third makes it another blow */ this.delayAt = this.cueAt = i === 1 ? this.time + this.H.cancel[1] / r + .18 : 0; this.combo = (i + 1) % 4; this.ci = i; this.set('attack', 'l' + (i + 1), { rate: r, hits: [this.H.hits[i]] }); this.cancelT = this.H.cancel[i] / r; this.comboT = this.cancelT + .42; g.audio.swing(i === 3); return true;
     }
-    if (mod && (st === 'move' || !busy && st !== 'charge') && (this.energy < 100 || !this.zenReady)) { this.set('charge', 'charge'); this.g.audio.aura(); return true; }
+    if (mod && (st === 'move' || !busy && st !== 'charge') && (this.energy < 100 || !this.zenReady)) { this.set('charge', 'charge'); this.g.audio.aura(); this.g.audio.elem(this.el, 'power'); return true; }
     return false;
   },
   /** a finisher waits for the string, an execution should not steal it */
   get comboLive() { return this.st === 'attack' && this.g.boss.st !== 'kneel' && this.g.input.buffered('heavy') && this.ci >= 1; },
 
   // ---- arts: every data-driven move ----
-  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); if (!A.ink) { this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); this.g.fx.dustRing(this.pos, 1.6); } lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } if (A.cena) this.g.filmar(A.cena); },
+  startArt(id, own) { this.delayAt = this.cueAt = 0; const A = own || (id === 'grab' ? { clip: 'grab', hits: [], cancel: .7, reach: 2.6, grab: 1 } : this.arts[id]); if (!own) this.surge = 0; this.art = A; this.artId = id; const r = this.artRate = (A.rate || 1) * this.haste * (A.special ? 1 : .5 + .5 * this.H.rate); this.set('art', A.clip || id, { rate: r, hits: A.hits.map(h => h.t) }); this.dropProp(); this.tint(); this.evI = 0; this.cancelT = A.cancel / r; this.combo = A.next || 0; this.comboT = this.cancelT + .42; this.g.audio.swing(1); this.g.audio.elem(this.el, 'swing'); this.artHit = 0; this.trail.life = .17; if (A.special || A.named) { this.g.hud.call(A.name, this.pal.a); if (!A.ink) { this.g.fx.ring(this.pal.a, this.pos, 2.6, .3, .28); this.g.fx.dustRing(this.pos, 1.6); } lights.flash(this.chest(), this.pal.a, 7, .4, .8); this.g.audio.tone(200, 900, .3, .2, 'sawtooth'); } if (A.cena) this.g.filmar(A.cena); },
   /** a special of his own: an entry of arts.js */
   startSpecial(k) { const up = this.stored * SKILLS.absorve.store; this.startArt(k); this.surge = up; this.stored = 0; },
   artStep(dt, t) {
@@ -100,7 +100,7 @@ export const Techniques = {
 
   // ---- air ----
   startAir() { this.canAir = 0; this.st = 'air'; this.airN = 0; this.g.fx.dustRing(this.pos, 1.8); this.fig.ghost(this.pal.a, .4); this.g.audio.dodge(); this.g.hud.call('Combo aéreo', this.pal.a, 1); this.airHit(); },
-  airHit() { const slam = this.airN >= 4 || this.g.input.buffered('heavy'); this.g.input.consume('light'); this.g.input.consume('heavy'); this.slam = slam; const n = this.airN++; this.t = 0; this.fired = 0; const r = slam ? 1 : 1.1 * this.haste; this.airT = (slam ? .26 : .13) / r; this.an.play(this.clips[slam ? 'airSlam' : 'air' + (n + 1)], { rate: r, hits: [slam ? .26 : .13] }); this.g.audio.swing(slam); this.airI = n; },
+  airHit() { const slam = this.airN >= 4 || this.g.input.buffered('heavy'); this.g.input.consume('light'); this.g.input.consume('heavy'); this.slam = slam; const n = this.airN++; this.t = 0; this.fired = 0; const r = slam ? 1 : 1.1 * this.haste; this.airT = (slam ? .26 : .13) / r; this.an.play(this.clips[slam ? 'airSlam' : 'air' + (n + 1)], { rate: r, hits: [slam ? .26 : .13] }); this.g.audio.swing(slam); this.g.audio.elem(this.el, 'swing'); this.airI = n; },
   airKeys(I) { if (!this.fired || this.slam || this.t < this.airT + .1) return false; if (I.buffered('light') || I.buffered('heavy')) { this.airHit(); return true; } return false; },
   airStep(dt, t) {
     const g = this.g, B = g.boss, f = g.fx, d = this.toBoss(), up = this.slam ? .55 : 0; this.yaw = Math.atan2(d.x, d.z); const lost = !B.airborne && !(this.slam && this.fired); if (lost || t > (this.slam ? .52 : .5)) return this.fall();
@@ -130,7 +130,7 @@ export const Techniques = {
   /** the world holds its breath while he transforms: game.js steps nobody else */
   get transforming() { return this.st === 'awaken'; },
   /** only those with a form of their own can transform (form, in fighter.json). The scene itself: combat/forma.js */
-  startAwaken() {
+  startAwaken() { this.g.audio.elem(this.el, 'power');
     const g = this.g, F = FORMS[this.H.form]; if (this.awake > 0) return false; if (!F) { g.hud.lack('#me .en'); g.audio.ui(2); return false; } const low = this.hp <= R.awake.low / 100 * this.maxHp && !this.awoke; if (!low && this.energy < 100) { g.hud.lack('#me .en'); g.audio.ui(2); return false; }
     if (low) this.awoke = 1; else this.energy = 0; this.set('awaken', 'forma'); this.pending = null; this.trail.clear(); this.vel.set(0, 0, 0); this.face(9); g.input.flush(); g.hud.cine(true); formaStart(this); return true;
   },

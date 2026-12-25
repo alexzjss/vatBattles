@@ -177,7 +177,7 @@ export class Duel {
   }
   scene(make, name, gap) {
     const g = this.g, P = g.player, B = g.boss; g.clearHazards(); B.seize('scene', 'held'); B.floor = true; this.shut(); const r = Math.hypot(B.pos.x, B.pos.z); if (r > 8 && !g.arena.track) B.pos.multiplyScalar(8 / r); const d = P.toBoss(); P.pos.copy(B.pos).addScaledVector(d, -gap); P.alt = 0; P.vel.set(0, 0, 0); P.yaw = Math.atan2(d.x, d.z); B.yaw = P.yaw + Math.PI; P.pending = null; g.cine = true; P.set('ult'); P.riposteT = 0; g.input.flush(); g.shot = null; const pre = make === SCENES.wakaze ? .62 : .95; if (make !== SCENES.wakaze) P.an.play(P.clips.charge);
-    this.u = { t: -pre, pre, i: 0, d, side: V(d.z, 0, -d.x), S: make(this, g, P, B, d, Partner) }; g.hud.cine(true); g.hud.stroke(name, P.pal); g.audio.bell(); g.audio.ultimate(); g.impact(.6, P.pal.hot); return true;
+    this.u = { t: -pre, pre, i: 0, d, side: V(d.z, 0, -d.x), S: make(this, g, P, B, d, Partner) }; g.hud.cine(true); g.hud.stroke(name, P.pal); g.audio.bell(); g.audio.ultimate(); g.audio.elem(P.el, 'power'); g.impact(.6, P.pal.hot); return true;
   }
   ultStep(dt) { const u = this.u, S = u.S, g = this.g, I = g.input; u.t += dt; if (g.opt.flash) g.luz = Math.max(g.luz || 0, .06); /* the arena stays dark: what is seen is the blow */
     if (u.t < 0 && u.t > .25 - u.pre && ['light', 'heavy', 'dodge'].some(k => I.buffered(k, .05))) { I.flush(); u.t = -.001; } // any attack button or a dodge cuts the close-up short
