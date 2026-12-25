@@ -42,7 +42,11 @@ Com `pickStage`, a tela `stage` lista `ARENAS` (`src/world/arenas.js`), e um cen
 
 `src/story/chapters.js` tem `ATOS` e `CAPITULOS` (o contrato está em `docs/HISTORIA.md`); `src/campaign.js` guarda o que foi vencido (`localStorage`, chave `vat-campaign`, pelo `id`). Todo capítulo jogável fica aberto. O `hunts` de saves antigos vale como as seis caçadas vencidas.
 
-A tela (`#story`) tem os atos em cima (`#acts`), os capítulos do ato em uma trilha (`#chapters`) e a página do capítulo em foco atrás (`#show`). Q ou RB passa de ato, e andar além da ponta da trilha também. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js`) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
+A tela (`#story`, `src/ui/story.js` e `story.css`) segue o modo história do *Storm 4*: um quadro por ato, com um caminho pintado a pincel (o mesmo de `ui/ink.js`). Cada capítulo é uma sequência de peças: cena de abertura, batalha e cena final. A cena final só abre depois da vitória; um capítulo sem batalha escrita é uma peça "Em produção". As caçadas (8.1 a 8.6) correm em duas rotas que se juntam na Fronteira. Em cima ficam o percentual da história e os atos (a barra de cada um é o que já foi vencido nele); embaixo, a ficha da peça em foco.
+
+Escolher uma cena a revê. Escolher uma batalha com cena de abertura pergunta: "Capítulo inteiro" ou "Só a batalha" (`front.play(id, true)`). Cada batalha vencida guarda a melhor nota (C, B, A, S: `RANKS` em `campaign.js`, chave `vat-ranks`); vitórias de antes disso aparecem com ✓.
+
+Esquerda e direita andam pelo caminho (e passam de ato nas pontas), cima e baixo trocam de rota ou sobem para os atos, Q ou RB passa de ato. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js`) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
 
 `from` começa a batalha numa parte posterior (`Game.opening`): `{ boss, arena }` é um trecho para `shift()`, e `{ hunt }` é um caso das Caçadas, que ao ser vencido vai à tela final em vez de voltar ao acampamento. `abre: 'wild'` abre o terreno aberto.
 

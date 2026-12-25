@@ -99,7 +99,7 @@ export const Kit = {
 
   // ---- Rifle de Caça ----
   startAim() { const g = this.g, q = this.quarry(g.camYaw), c = q?.rig.world('chest'), y = c ? Math.atan2(c.x - this.pos.x, c.z - this.pos.z) : g.camYaw; this.set('aim', this.aimClip); this.trail.clear(); this.fig.tool(I_[this.gun].prop); this.fig.wield(1); this.aimAt = { y, p: 0, on: null, shot: 0, fresh: 1, q }; this.yaw = y; g.audio.noise(.05, .3, 1800, 900, { Q: 3 }); g.audio.noise(.05, .3, 2600, 1200, { Q: 3, at: .09 }); },
-  get aimClip() { return { hook: 'aimHook', teia: 'aimHook', picareta: 'aimThrow' }[this.gun] || 'aim'; },
+  get aimClip() { return { hook: 'aimHook', teia: 'aimHook', picareta: 'aimThrow' }[this.gun] || I_[this.gun]?.aim || 'aim'; },
   /** Disparo Elétrico: the rifle comes to the shoulder and stays there until Light, a dodge, or the aim button */
   startVolt(id) { const k = this.stored; this.stored = 0; this.toolAt = this.tools.indexOf(SKILLS[id].gun); this.startAim(); Object.assign(this.aimAt, { stay: 1, volt: id, kept: k }); this.g.hud.call(SKILLS[id].name, this.pal.a); this.g.audio.zap(1); },
   /** heavy, while aiming: the next tool that is ready */
@@ -129,12 +129,33 @@ export const Kit = {
     for (B of this.sightList()) { if (!B.hittable || !B.rig.vol) continue; for (const n in B.rig.vol) { const v = B.rig.vol[n], s = B.rig.scale; test(n === 'head' ? 'head' : 'body', v.a.clone().applyMatrix4(B.rig.root), v.b.clone().applyMatrix4(B.rig.root), v.r * s + pad); } if (B.mounted && B.beast) for (const c of B.beast.solid()) test('body', c.a, c.b, c.r + pad); }
     if (hit) { const w = this.landHit(a, d, hit.d, from + .3); if (w !== null && w < hit.d - .5) return null; hit.p = a.clone().addScaledVector(d, hit.d); } return hit;
   },
+  /** a shotgun's cone: a fixed ring of pellets round the sight, each with its own line. { hits, head, part, B, p, ends, dmg } */
+  scatter(G_) {
+    const e = this.eye(), d = this.aimDir(), side = V(-d.z, 0, d.x).normalize(), up = V().crossVectors(side, d), out = { hits: 0, head: 0, dmg: 0, ends: [], B: null, p: null };
+    for (let i = 0; i < G_.pellets; i++) {
+      const a = i * 2.399963, k = G_.spread * Math.sqrt((i + .15) / G_.pellets), q = d.clone().addScaledVector(side, Math.cos(a) * k).addScaledVector(up, Math.sin(a) * k).normalize(), h = this.struck(e, e.clone().addScaledVector(q, G_.reach), AIM.near);
+      out.ends.push(h ? h.p : e.clone().addScaledVector(q, this.landHit(e, q, G_.reach) ?? G_.reach));
+      if (!h || out.B && h.B !== out.B) continue; const far = h.p.distanceTo(this.pos), fall = 1 - .67 * clamp((far - G_.near) / (G_.reach - G_.near)); out.B = h.B; out.p ||= h.p; out.hits++; if (h.part === 'head') out.head++; out.dmg += (h.part === 'head' ? G_.head : G_.dmg) * fall;
+    }
+    return out;
+  },
   shoot() {
-    const g = this.g, f = g.fx, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, this.landHit(this.eye(), d, 45) ?? 32); if (h) this.found(h.B); const B = h?.B || g.boss; this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips.gunshot); if (!this.open && end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
-    const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
+    if (!this.aimAt.volt && I_[this.gun].pellets) return this.blast(I_[this.gun]);
+    const g = this.g, f = g.fx, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, this.landHit(this.eye(), d, 45) ?? 32); if (h) this.found(h.B); const B = h?.B || g.boss; this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips[!V_ && G_.fire || 'gunshot']); if (!this.open && end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
+    const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34 * Math.min(1, .5 + (G_.kick ?? 3) / 6), d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -(!V_ && G_.kick || 3)).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
-    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
+    const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : G_.post?.[head ? 1 : 0] ?? (head ? 18 : 8), { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
     f.star(end, '#ffe0b0', head ? 2.8 : 1.8, .14); f.sparks(end, '#ffcf8a', head ? 30 : 16, 13, { dir: d, spread: .9 }); B.fig.geki(dir, head ? 1 : .7); g.audio.hit(1); g.hitstop(head ? .14 : .07); if (head) { g.hud.call('Na cabeça', '#ffd27a', 1); g.impact(.6, '#fff0d8', end); f.ring('#ffd9a0', end, .2, 2.8, .3, { up: true, face: d, w: .14 }); }
+  },
+
+  /** both barrels: every pellet draws its own streak, and what lands is one blow */
+  blast(G_) {
+    const g = this.g, f = g.fx, h = this.scatter(G_), d = this.aimDir(), m = this.tip(); if (h.B) this.found(h.B); const B = h.B || g.boss; this.aimAt.shot = 1; this.t = 0; this.gunCool = G_.cool * this.H.attr.reload; this.an.play(this.clips.gunshot);
+    for (const end of h.ends) { if (!this.open && end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y))); const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.11, k => r.set(m, end, .014 * (1 - k), .8 * (1 - k))); if (!h.B) f.sparks(end, '#ffcf8a', 3, 5); }
+    f.star(m, '#ffd9a0', 2.6, .1, 4); f.sparks(m, '#ffc27a', 26, 14, { dir: d, spread: .8, life: .28 }); f.puff(m, '#d9d0c8', 9, .55, 2.4, .7, .6); lights.flash(m, '#ffb65a', 14, .18, 2); g.audio.noise(.11, 1, 3600, 700, { Q: .4 }); g.audio.tone(120, 30, .4, .95); g.audio.noise(1, .38, 1100, 160, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.06, .3, 1900, 900, { Q: 3, at: .42 }); g.shake(.5, d.clone().negate()); g.fov(8); g.input.rumble(1, .9, 220); this.vel.addScaledVector(d, -G_.kick).setY(0);
+    if (!h.hits) return;
+    const head = h.head * 2 > h.hits, k = h.hits / G_.pellets, dmg = h.dmg * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, G_.post[head ? 1 : 0] * k, { heavy: 1 }); B.react(was ? 'pop' : k > .5 ? 'break' : 'light', dir, { push: 4 + 7 * k }); this.gain(TUNE.aura.shot);
+    f.star(h.p, '#ffe0b0', 1.4 + 1.6 * k, .14); f.sparks(h.p, '#ffcf8a', 10 + 24 * k | 0, 13, { dir: d, spread: 1 }); B.fig.geki(dir, k); g.audio.hit(1); g.hitstop(.04 + .1 * k); if (head) g.hud.call('Na cabeça', '#ffd27a', 1);
   },
 
   /** the bullet's trail of lightning */
