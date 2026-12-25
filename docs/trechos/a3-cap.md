@@ -11,3 +11,5 @@ Ponha a batalha em arquivo novo (src/combat/ato3/<id>.js). Em fighters/roster.js
 Verifique jogando no navegador headless (tools/play.mjs; tools/bot.mjs como base): chegue ao fim, perca e tente de novo, olhe capturas das cenas e de cada etapa. `npm run build` deve passar e, se mexer em cenário, `npm run test:texturas`.
 
 ENTREGA: commits na branch `claude/historia-a3-cap-<seu trecho>`, com push só nela, nunca na main; sem pull request. Não inclua index.html, assets.json, node_modules nem imagens de referência (o repositório é público). Ao terminar, avise a sessão que orquestra (session_0171LeHBbosXnCz5DnNHjjSJ) com send_message: o que o jogador faz, o que não foi verificado e as dúvidas. Responda em português.
+
+A Sakura (modelo 318) é a mesma pessoa que a Yae: no Ato III aparece como Sakura, com o modelo novo.

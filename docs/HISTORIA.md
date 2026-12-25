@@ -187,7 +187,7 @@ Decisão do autor: fica travada até o capítulo 1.5 (`found: 1` em `lancara` e 
 1. 3.1: o Pecado da Ira é luta antes do gigante; Satan só em cena.
 2. As Garras de Hades são usadas por Azrael e Gadreel, em cena ou como apoio na luta.
 3. 3.2: as armaduras são trajes novos que ficam no equipamento.
-4. 3.3: cada elemental só recebe dano da cor certa; o jogador troca de herói.
+4. 3.3: os elementais não têm fraqueza por cor (os elementos ainda não foram implementados por inteiro); é luta comum.
 5. 3.4: uma fase curta por torre.
 6. 3.5: fase furtiva jogável, desarmado.
 7. 3.6: duas partes.
@@ -200,3 +200,5 @@ I10: um modelo só, a Kazerehai com a lâmina preto-esverdeada; Kumoze é o nome
 Produção: `docs/trechos/l3-*.md` (personagens) e `a3-*.md` (cenários, itens, armaduras). Os capítulos vêm depois que o autor aprovar as galerias.
 
 Itens do Ato III, decididos na galeria aprovada: flauta verde; a pistola de Joseph é do Mikhail; amuleto verde-amarelado; a Kazerehai preto-esverdeada é arma nova (falta entrar em `gear.js` e `PROPS`, com o ícone de `src/ui/items/kazerehai.js`); o Harry usa um lançador de fio em cada braço. As animações de fio (`src/anim/wireClips.js`) ainda não estão ligadas ao combate.
+
+A Sakura (318) é a mesma pessoa que a Yae: no Ato III aparece como Sakura, com o modelo novo. Armaduras aprovadas com mais detalhes e tiara; Peixes é da Adella; Pedra Primeva e celestes ficam ambas no equipamento.
