@@ -1,11 +1,12 @@
 // The first cast of Act III (301 to 307 and 311): who is a forged fighter, what hangs or burns around each of them, and which are bodies built in code.
 // Nothing here is registered in the game (docs/L3A.md).
 import { loadFighter, Fighter } from '../fighter.js'; import { L3A_POSES } from '../../anim/l3aPoses.js';
-export { L3A_POSES };
+import { Aura } from './aura.js';
+export { L3A_POSES, Aura };
 
 /** id -> pose he stands in and what is put on him beyond his model */
 export const L3A_FIGHTERS = {
-  satan: { pose: 'lord' }, ira: { pose: 'wrath' }, barqueiro: { pose: 'ferry' }, trovao2: { pose: 'thunder' }, jackward: {}, mona: { pose: 'still' }, gadreelaliado: {},
+  satan: { pose: 'lord' }, ira: { pose: 'wrath' }, barqueiro: { pose: 'ferry' }, trovao2: { pose: 'thunder' }, jackward: {}, mona: { pose: 'still', fx: fig => [new Aura(fig.scene).on(fig)] }, gadreelaliado: {},
 };
 export const L3A_CREATURES = {};
 export const poseOf = id => L3A_POSES[L3A_FIGHTERS[id]?.pose || 'ease'];
