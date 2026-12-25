@@ -1,6 +1,6 @@
 // The whole world of the story, in the same metres as the open land (land.js). The continents are the ones of the campaign map (story/geography.js) and every
 // place of the atlas has a spot on them. Only numbers here: the streamed ground (outer.js) and the maps (ui/chart.js) read it; land.js hands over to it past its own edges.
-import { clamp, lerp, smooth } from '../../core/math.js'; import { vn, fbm, ridge } from './noise.js'; import { LANDS } from '../../story/geography.js'; import { LOCAIS, NACOES, ROTAS } from '../../story/atlas.js';
+import { clamp, lerp, smooth } from '../../core/math.js'; import { vn, fbm, ridge } from './noise.js'; import { LANDS } from '../../story/geography.js'; import { LOCAIS, NACOES, ROTAS } from '../../story/atlas.js'; import { GREAT, deckAt, roofAt } from './great.js';
 
 /** metres to a degree of the campaign map, and the point of it that lies at x 0, z 440: the middle of the land that was already there */
 export const DEG = 70, LON0 = -60, LAT0 = -14, MID = 440;
@@ -49,11 +49,12 @@ function ashore([x, z], nation) { const C = CONTINENTS.find(c => c.nation === na
 function place() {
   const L = LOCAIS.map(l => {
     const tied = TIED[l.cod]; if (tied) return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x: tied[0], z: tied[1], old: 1 };
+    const Q = GREAT[l.cod]; if (Q) { const [x, z] = at(...Q.at); return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: Q.kind, x, z, great: Q }; }
     const S = SHEET[l.sub || l.nacao], [lon, lat] = STATE[l.cod] || [lerp(S[0], S[2], clamp(l.x / 100, .03, .97)), lerp(S[1], S[3], clamp(l.y / 100, .03, .97))], [x, z] = ashore(at(lon, lat), l.nacao);
     return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x, z };
   });
   // nobody stands on top of another, nor on the old land
-  for (let k = 0; k < 90; k++) for (const a of L) { if (a.old) continue; for (const b of L) { if (a === b) continue; const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d < GAP) { const q = (GAP - d) * .3 / (d || 1); a.x += (dx || 1) * q; a.z += dz * q; } } if (a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]); if (k % 6 === 5) [a.x, a.z] = ashore([a.x, a.z], a.nacao); }
+  for (let k = 0; k < 90; k++) for (const a of L) { if (a.old || a.great) continue; for (const b of L) { if (a === b) continue; const gap = Math.max(GAP, (b.great?.R || 0) + 130), dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d < gap) { const q = (gap - d) * .3 / (d || 1); a.x += (dx || 1) * q; a.z += dz * q; } } if (a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]); if (k % 6 === 5) [a.x, a.z] = ashore([a.x, a.z], a.nacao); }
   for (const a of L) if (!a.old && a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]);
   return L;
 }
@@ -71,15 +72,22 @@ function wild(x, z) {
 }
 /** the same, levelled where something stands */
 export function height(x, z) {
-  let h = wild(x, z); for (const p of nearby(x, z)) { const d = Math.hypot(x - p.x, z - p.z); if (p.old) continue; if (d < 105) h = lerp(h, p.h, smooth(105, 46, d)); if (p.kind === 'lake') h = lerp(h, SEA - 2.6, smooth(30, 14, Math.hypot(x - p.x - 52, z - p.z + 24) + (vn(x * .1, z * .1) - .5) * 8)); }
+  let h = wild(x, z); for (const p of nearby(x, z)) { const d = Math.hypot(x - p.x, z - p.z); if (p.old) continue; if (p.great) { if (d < p.great.R) h = p.great.shape(x - p.x, z - p.z, h); continue; } if (d < 105) h = lerp(h, p.h, smooth(105, 46, d)); if (p.kind === 'lake') h = lerp(h, SEA - 2.6, smooth(30, 14, Math.hypot(x - p.x - 52, z - p.z + 24) + (vn(x * .1, z * .1) - .5) * 8)); }
   return h;
 }
 // places by cell, so that only the near ones are asked
 const BIG = 256, cells = new Map(), cell = (i, j) => i * 8192 + j;
-for (const p of PLACES) { p.h = clamp(wild(p.x, p.z), SEA + 3, 44); for (let i = Math.floor((p.x - 150) / BIG); i <= Math.floor((p.x + 150) / BIG); i++) for (let j = Math.floor((p.z - 150) / BIG); j <= Math.floor((p.z + 150) / BIG); j++) { const k = cell(i, j); (cells.get(k) || cells.set(k, []).get(k)).push(p); } }
+for (const p of PLACES) { const e = p.great ? p.great.R + 10 : 150; p.h = p.great ? p.great.h : clamp(wild(p.x, p.z), SEA + 3, 44); for (let i = Math.floor((p.x - e) / BIG); i <= Math.floor((p.x + e) / BIG); i++) for (let j = Math.floor((p.z - e) / BIG); j <= Math.floor((p.z + e) / BIG); j++) { const k = cell(i, j); (cells.get(k) || cells.set(k, []).get(k)).push(p); } }
 export const nearby = (x, z) => cells.get(cell(Math.floor(x / BIG), Math.floor(z / BIG))) || [];
 /** the place a point belongs to, if it is at one */
-export const spotAt = (x, z, r = 100) => nearby(x, z).find(p => !p.old && Math.hypot(x - p.x, z - p.z) < r);
+export const spotAt = (x, z, r = 100) => { let best, k = 1; for (const p of nearby(x, z)) { if (p.old) continue; const q = Math.hypot(x - p.x, z - p.z) / (p.great ? p.great.near : r); if (q < k) { k = q; best = p; } } return best; };
+/** the great place whose ground a point is on (great.js) */
+export const greatAt = (x, z) => { let best, k = 1; for (const p of nearby(x, z)) if (p.great) { const q = Math.hypot(x - p.x, z - p.z) / p.great.R; if (q < k) { k = q; best = p; } } return best; };
+/** the built floor over a point, far below where there is none; and the roof over it, 0 in the open */
+export const deck = (x, z) => { let h = -1e6; for (const p of nearby(x, z)) if (p.great?.decks.length) h = Math.max(h, deckAt(p.great, x - p.x, z - p.z)); return h; };
+/** the face of a pyramid there: the camera must not go into it */
+export const steep = (x, z) => { let h = -1e6; for (const p of nearby(x, z)) for (const D of p.great?.decks || []) if (D.k === 'pyr') { const u = Math.max(Math.abs(x - p.x - D.x), Math.abs(z - p.z - D.z)); if (u < D.b) h = Math.max(h, D.h + D.H * (1 - u / D.b)); } return h; };
+export const roof = (x, z) => { for (const p of nearby(x, z)) if (p.great?.rooms.length) { const h = roofAt(p.great, x - p.x, z - p.z); if (h) return h; } return 0; };
 
 // ---- the ports, one for each nation the routes of the atlas reach ----
 const OPEN = NACOES.filter(n => !n.fechada).map(n => n.id);
@@ -92,18 +100,26 @@ export const PORTS = Object.fromEntries(Object.entries(WHARF).map(([id, ll]) => 
 export const GATES = [
   [[-260, 150, 16], [-410, 118, 17], [-560, 96, 18]], [[300, 30, 24], [430, 44, 22], [560, 52, 20]], [[0, -272, 16], [14, -410, 18], [6, -560, 19]], [[66, 1270, 14], [44, 1360, 15], [52, 1440, 16]],
 ];
-export const ROADS = [];
+export const ROADS = PLACES.filter(p => p.great).flatMap(p => p.great.roads.map(l => ({ w: p.cod === 'M-05' ? 2.2 : 3.2, p: l.map(([x, z, h]) => [x + p.x, z + p.z, h]) })));
+/** the roads of a nation go round its great places: no point, and no stretch between two, comes nearer than their core */
+function round(P) {
+  for (const g of PLACES) { const c = g.great?.core; if (!c) continue; const out = ([x, z, h]) => { const dx = x - g.x, dz = z - g.z, d = Math.hypot(dx, dz) || 1; return d < c ? [g.x + dx / d * (c + 14), g.z + dz / d * (c + 14), h] : [x, z, h]; };
+    for (let i = 1; i < P.length - 1; i++) P[i] = out(P[i]);
+    for (let k = 0; k < 5; k++) for (let i = P.length - 1; i > 0; i--) { const [ax, az, ah] = P[i - 1], [bx, bz, bh] = P[i], ex = bx - ax, ez = bz - az, t = clamp(((g.x - ax) * ex + (g.z - az) * ez) / (ex * ex + ez * ez || 1)), q = [ax + ex * t, az + ez * t, lerp(ah, bh, t)]; if (t > .02 && t < .98 && Math.hypot(q[0] - g.x, q[1] - g.z) < c - 4) P.splice(i, 0, out(q)); } }
+  return P;
+}
 function link(a, b) {
   const [ax, az, ah] = a, [bx, bz, bh] = b, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 90)), p = [];
   for (let i = 0; i <= n; i++) { const t = i / n, w = Math.sin(t * Math.PI) * (fbm(ax * .01 + t * l * .004, az * .01) - .5) * Math.min(220, l * .3), end = i === 0 || i === n, [x, z] = end ? [lerp(ax, bx, t), lerp(az, bz, t)] : clearOfOld([lerp(ax, bx, t) - (bz - az) / (l || 1) * w, lerp(az, bz, t) + (bx - ax) / (l || 1) * w], 150); p.push([x, z, i === 0 ? ah : i === n ? bh : clamp(height(x, z), SEA + 1.6, 40)]); }
   // no sudden steps: each point is eased towards its neighbours
   for (let k = 0; k < 4; k++) for (let i = 1; i < n; i++) p[i][2] = lerp(p[i][2], (p[i - 1][2] + p[i + 1][2]) / 2, .6);
-  ROADS.push({ w: 3.2, p });
+  const was = p.length, q = round(p); if (q.length !== was) for (let i = 1; i < q.length - 1; i++) q[i][2] = clamp(height(q[i][0], q[i][1]), SEA + 1.6, 40);
+  ROADS.push({ w: 3.2, p: q });
 }
 /** how much a way between two points is disliked: its length, with the sea and the old land to be gone round */
 function toll(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); let k = 0; for (let i = 1; i < 12; i++) { const x = lerp(a[0], b[0], i / 12), z = lerp(a[1], b[1], i / 12); if (!outside(x, z)) k += 2; else if (inland(x, z) < 30) k += 1; } return l * (1 + k * .5); }
 for (const id of OPEN) {
-  const nodes = [...PLACES.filter(p => p.nacao === id && !p.old).map(p => [p.x, p.z, p.h]), ...(PORTS[id] ? [[PORTS[id].x, PORTS[id].z, PORTS[id].h]] : [])], tree = [], rest = nodes.slice();
+  const nodes = [...PLACES.filter(p => p.nacao === id && !p.old).map(p => p.great ? [p.x + p.great.gate[0], p.z + p.great.gate[1], p.h] : [p.x, p.z, p.h]), ...(PORTS[id] ? [[PORTS[id].x, PORTS[id].z, PORTS[id].h]] : [])], tree = [], rest = nodes.slice();
   if (id === 'natureza') for (const g of GATES) tree.push(g[g.length - 1]); else tree.push(rest.shift());
   while (rest.length) { let best; for (const a of tree) for (const b of rest) { const c = toll(a, b); if (!best || c < best.c) best = { a, b, c }; } link(best.a, best.b); tree.push(rest.splice(rest.indexOf(best.b), 1)[0]); }
 }
@@ -115,13 +131,20 @@ export function road(x, z) {
   return { d, h, w };
 }
 // ---- what grows and falls out here ----
-export const cold = (x, z) => { const n = nationAt(x, z), [, lat] = lonlat(x, z); return n === 'gelo' ? 1 : n === 'fogo' || n === 'terra' || n === 'natureza' ? 0 : smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9); };
+/** the fire in the Mountain of the Forge: no snow lies in its crater, nor on the way into it */
+export const heat = (x, z) => { const g = greatAt(x, z); return g?.great.heat ? g.great.heat(x - g.x, z - g.z) : 0; };
+/** the cleared ground of a great place: no tree or stone comes there by chance */
+export const kept = (x, z) => { const g = greatAt(x, z); return !!g && Math.hypot(x - g.x, z - g.z) < g.great.R * .85; };
+export const cold = (x, z) => { const n = nationAt(x, z), [, lat] = lonlat(x, z); if (n === 'metal' && lat > 58) return smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9) * (1 - heat(x, z)); return n === 'gelo' ? 1 : n === 'fogo' || n === 'terra' || n === 'natureza' ? 0 : smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9); };
 /** how thick the wood of each nation stands, at most */
 const WOODS = { vento: .5, metal: .85, agua: .7, terra: .16, natureza: 1, fogo: .12, gelo: .05 };
 export function wood(x, z) {
-  if (inland(x, z) < 45) return 0; const k = smooth(.50, .66, fbm(x * .006 + 31, z * .006 + 2)) * (WOODS[nationAt(x, z)] ?? .5), p = spotAt(x, z, 200);
-  return p ? p.kind === 'forest' ? Math.max(k, .8) * smooth(40, 70, Math.hypot(x - p.x, z - p.z)) : k * smooth(70, 150, Math.hypot(x - p.x, z - p.z)) : k;
+  if (inland(x, z) < 45) return 0; const g = greatAt(x, z); if (g) { const d = Math.hypot(x - g.x, z - g.z), R = g.great.R, own = g.great.wood(x - g.x, z - g.z); if (d < R * .85) return own; }
+  const k = smooth(.50, .66, fbm(x * .006 + 31, z * .006 + 2)) * (WOODS[nationAt(x, z)] ?? .5), p = spotAt(x, z, 200);
+  return p && !p.great ? p.kind === 'forest' ? Math.max(k, .8) * smooth(40, 70, Math.hypot(x - p.x, z - p.z)) : k * smooth(70, 150, Math.hypot(x - p.x, z - p.z)) : k;
 }
+/** the old wood round Akademia: firs among the broad crowns, and taller than anywhere */
+export const old = (x, z) => { const g = greatAt(x, z); return !!g && (g.cod === 'M-04' || g.cod === 'M-05'); };
 export const NATION = Object.fromEntries(NACOES.map(n => [n.id, n]));
 export const NAMES = { sea: 'O Mar', ...Object.fromEntries(NACOES.map(n => ['g_' + n.id, n.nome])), ...Object.fromEntries(PLACES.map(p => ['g:' + p.cod, p.nome])), ...Object.fromEntries(Object.keys(PORTS).map(k => ['p:' + k, 'Porto da ' + NATION[k].nome])) };
 export function region(x, z) { const p = spotAt(x, z); if (p) return 'g:' + p.cod; for (const k in PORTS) if (Math.hypot(x - PORTS[k].x, z - PORTS[k].z) < 90) return 'p:' + k; return inland(x, z) < -20 ? 'sea' : 'g_' + nationAt(x, z); }
