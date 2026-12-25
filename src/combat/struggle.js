@@ -11,8 +11,8 @@ const MIGHT = {
   1.15: ['cronos', 'omega', 'ritual', 'one', 'mamonfury', 'headmaster', 'fallen', 'heart', 'colazrael', 'sata', 'rhadamanthus'],
 };
 export const might = g => +(Object.keys(MIGHT).find(k => MIGHT[k].includes(g.bossId)) || 1);
-/** presses a second it takes, by difficulty */
-export const rate = (g, base, top) => Math.min(top, base[g.diff.dmg < 1 ? 0 : g.diff.dmg > 1 ? 2 : 1] * might(g));
+/** presses a second it takes, with his strength */
+export const rate = (g, base, top) => Math.min(top, base * might(g));
 
 const S = () => TUNE.struggle;
 /** what the HUD is shown: k held 0..1, left of the time 0..1 (null: none), squeeze while he tightens, n presses so far */

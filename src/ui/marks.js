@@ -23,7 +23,6 @@ const P = {
   duel: '<path d="m6 5 9 1 20 23 4-3 3 3-5 5 6 7-4 4-7-6-5 5-3-3 3-4L7 15zm36 0-9 1-8 9 6 7 10-8zM13 26l9 9 3-2 3 4-3 3-5-5-7 7-4-4 6-7-5-5 3-3z"/>',
   training: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 1-.1 0zm0 6a15 15 0 1 0 .1 0zm0 7a8 8 0 1 1-.1 0z"/>',
   ending: '<path d="m24 3 6 14 15 1-12 10 4 16-13-9-13 9 4-16L3 18l15-1z"/>',
-  difficulty: '<path d="M5 30h9v13H5zm15-12h9v25h-9zM35 5h9v38h-9z"/>',
   shake: '<path d="M15 8h18v32H15zM4 15l5 5-5 5 5 5M44 15l-5 5 5 5-5 5" stroke="currentColor" stroke-width="3" fill="none"/>',
   flash: '<path d="M29 3 9 27h12l-4 18 22-27H26z"/>',
   camera: '<path d="M4 14h9l4-6h14l4 6h9v27H4zm20 5a8 8 0 1 0 .1 0z" fill-rule="evenodd"/>',

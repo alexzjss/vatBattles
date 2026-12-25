@@ -8,6 +8,10 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Mais sério, menos brilhante e menos infantil.
 - **O cenário nunca disputa atenção com os golpes e os poderes.** Cada arena é marcada pela hora e pelo clima que tem (`src/world/moods.js`). O pátio em ruínas é `sombrio`; isso não vale para todas, depende da iluminação de cada uma.
 
+## Dificuldade
+
+- **Uma só, para todos** (pedido do autor: média-difícil, como um soulsborne): não há seletor nem níveis. Os números ficam em `DIFF` (`src/combat/tuning.js`).
+
 ## Golpes
 
 - O traçado sai da arma, ou da mão e do pé que batem, seguindo o movimento real (`Trail` em `src/vfx/vfx.js`).
@@ -28,7 +32,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 ## Interações (botões em cena)
 
 - Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.
-- Agarrões passam por `src/combat/struggle.js` (ritmo por dificuldade e força do inimigo, que também pesa no choque de poderes).
+- Agarrões passam por `src/combat/struggle.js` (ritmo pela força do inimigo, que também pesa no choque de poderes).
 - Anel de cena julgado chama `g.hud.ink.hit(acertou)`.
 - Trava de lâminas e levantar-se (uma vez por luta) ficam em `src/combat/duel.js`; os números, em `TUNE.lock` e `TUNE.rise`.
 
