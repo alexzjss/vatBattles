@@ -13,7 +13,7 @@ export const RITUAL_ATTACKS = {
 };
 const T = () => TUNE.ritual;
 export class Ritual {
-  constructor(g) { this.g = g; this.k = 0; this.since = 0; this.state = 'held'; this.label = 'Ritual'; this.hum = 0; this.book = 3; this.poke = 0; this.out = null; this.et = 0; this.rite = g.arena.rite; this.rite.eye = g.camPos; }
+  constructor(g) { this.g = g; this.k = 0; this.since = 0; this.state = 'held'; this.label = 'Ritual'; this.hum = 0; this.book = 3; this.poke = 0; this.out = null; this.et = 0; this.rite = g.arena.rite; if (this.rite) this.rite.eye = g.camPos; /* no rite where the battle only passes through (a leg that brings its own task) */ }
   get staged() { return this.over_ ?? this.g.over === 'exit'; } set staged(v) { this.over_ = v || undefined; }
   get chanting() { const B = this.g.boss, c = B.st === 'attack' && B.atk?.channel; return !!c && B.at >= c[0] && B.at < c[1]; }
   /** knocked down, staggered or on his knees he cannot conjure at all */
