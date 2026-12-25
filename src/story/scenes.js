@@ -97,6 +97,24 @@ export const CENAS = {
       n('O rastro de Kenny leva o grupo até uma estátua que abre com "abre-te sésamo".', 'shinkai thomas mikhail |'),
     ],
   },
+  // 2.1: a viagem a San Venganza é a cena de depois (decisão do Ato II)
+  serraria: {
+    antes: [
+      n('O rastro de Kenny leva o grupo até uma estátua. Ela se abre com um "abre-te sésamo".', 'shinkai thomas mikhail | akashi kamui'),
+      n('Do outro lado há uma vila abandonada: casas sem telhado, um poço seco e neblina baixa.'),
+      f('shinkai', 'Vila vazia e porta rangendo. Não gostei.'),
+      n('No fim da rua há uma serraria parada. Antes dela, os mortos estão de pé.', 'shinkai thomas mikhail | morto mortoa mortob'),
+      f('mikhail', 'Juntos. Ninguém se afasta.', 'shinkai thomas mikhail | akashi kamui'),
+    ],
+    depois: [
+      n('O Renegado das Sombras se desfaz, e a serraria fica quieta.', 'shinkai thomas mikhail |', 'serraria'),
+      n('Nem todos saem da vila. Akashi Kodama e Kamui morrem aqui.'),
+      f('thomas', 'A gente entrou junto. Era para sair junto.'),
+      n('San Venganza fica a 1.700 quilômetros. Não há o que esperar.', 'shinkai thomas mikhail |', 'vilaFantasma'),
+      n('São dias de estrada e noites em acampamento, com pouca conversa em volta do fogo.'),
+      f('mikhail', 'Um dia de cada vez. A gente chega lá.'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.', 'shinkai thomas mikhail |'),

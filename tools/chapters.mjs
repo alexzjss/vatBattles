@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'fs'; import { createRequire } from 'module';
 const { createCanvas, loadImage } = createRequire(import.meta.url)('@napi-rs/canvas');
 /** who the chapter is really about, where its first opponent is not the one */
-const MAIN = { one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul' };
+const MAIN = { serraria: 'renegado', one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul' };
 /** framings by hand: how much closer than the measure says */
 const NEAR = { beast: .6, snow: .45, cell: .85 }, SIDE = { beast: .42 };
 export default async ({ p }) => {
