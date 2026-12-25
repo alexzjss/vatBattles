@@ -1,0 +1,22 @@
+# Ato III: armaduras (I02 e I03)
+
+Modelos prontos para o autor aprovar; **nada registrado no jogo** (o registro é do trecho do capítulo).
+
+| Chave (item e `wear`) | Nome proposto | Arquivo | Quem (proposta) |
+|---|---|---|---|
+| `primeva` | Armadura de Pedra Primeva | `fighters/<id>/gear/primeva.glb` | os três, um desenho para cada |
+| `umbra` | Armadura Celeste de Umbra | `.../mikhail/gear/umbra.glb` | Mikhail |
+| `aguia` | Armadura Celeste da Águia | `.../shinkai/gear/aguia.glb` | Shinkai |
+| `yeti` | Armadura Celeste do Yeti | `.../thomas/gear/yeti.glb` | Thomas |
+| `peixes` | Armadura Celeste de Peixes | `.../shinkai/gear/peixes.glb` (amostra) | a decidir |
+
+Receitas em `forge/gear/a3/` (as celestes servem em qualquer um dos três). `node forge/gear/a3/build.mjs` refaz a proposta;
+`ALL=1 node forge/gear/a3/build.mjs` gera todas para os três; `ONLY=peixes node forge/gear/a3/build.mjs thomas` gera uma.
+
+Ver no jogo: `lab.html?items=mikhail:idle:0:15:rubra:umbra&down=0`. Folhas de frente, lado e costas: `node tools/a3-trajes.mjs <pasta>`;
+fotos da tela de equipamento: `node tools/a3-trajes.mjs art`; ícones: `node tools/a3-icones.mjs folha.png`.
+
+## Para registrar (no trecho do capítulo)
+- `src/combat/gear.js`: um item `kind: 'outfit'`, `wear` igual à chave; pôr o id só na lista de quem veste.
+- `src/ui/icons.js`: somar `src/ui/items/armaduras.js` ao `ART` e dar `icon: '<chave>'` ao item.
+- `docs/EQUIPMENT.md`: a linha de cada traje.
