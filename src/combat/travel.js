@@ -56,8 +56,8 @@ export const Travel = {
   },
   waterCheck() {
     const d = this.depth = waterAt(this.g.arena, this.pos.x, this.pos.z); this.wade = 1 - .4 * clamp((d - .25) / .9);
-    if (this.st === 'swim') { if (d < SWIM.to) { this.alt = this.valt = 0; this.fig.steel(); this.toMove(); } }
-    else if (d > SWIM.from && ['move', 'hop', 'drop', 'dodge', 'glide', 'plunge'].includes(this.st) && this.alt <= d - .9 && !(this.valt > 0)) this.swimIn();
+    if (this.st === 'swim') { if (d < SWIM.to || this.iron) { /* iron boots go to the bottom */ this.alt = this.valt = 0; this.fig.steel(); this.toMove(); } }
+    else if (d > SWIM.from && !this.iron && ['move', 'hop', 'drop', 'dodge', 'glide', 'plunge'].includes(this.st) && this.alt <= d - .9 && !(this.valt > 0)) this.swimIn();
   },
 
   // ---- the horse ----

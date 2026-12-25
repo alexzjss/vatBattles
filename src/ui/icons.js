@@ -13,6 +13,7 @@ const P = {
   pick: '<path d="m24 18-19 23 4 3 19-23z"/><path d="M6 10c12-9 28-5 38 14l-8-5-6 6-10-9 5-6c-6-2-13-2-19 0z"/>',
   cloudblade: '<path d="M44 4C32 8 20 20 12 32l5 5C28 27 39 16 44 4z"/><path d="m7 33 9 9M11 38l-6 7" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><path d="M22 14c-4-5-12-2-9 3 2 3 6 1 4-1M36 28c6 1 7 9 1 9-4 0-4-5-1-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
   saber: '<path d="M44 3 41 14 21 34l-3-3-2-6 5 1L34 9z"/><path d="m10 28 11 11-3 3-3-3-6 6-5-5 6-6-3-3z"/><path d="M45 20l-6 6M30 4l-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  boots: '<path d="M14 4h16l-1 22 11 6c3 2 4 4 4 7H12l1-14zM10 41h34v4H10z"/>',
   buckler: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 0 .1 0zm0 6a15 15 0 1 1-.1 0z"/><circle cx="24" cy="24" r="7"/>',
   shotgun: '<path d="M45 8 25 25l-4 1-5 4-11 9 4 5 11-9 5-6 2-3L47 12z"/><path d="m27 29 9-7 3 4-9 7z"/>',
   pistol: '<path d="M6 14h36v10H25l-2 3-3 13H9l4-16H6z"/><path d="M25 26h6q0 6-7 6v-3q3 0 3-3z"/>',

@@ -93,6 +93,8 @@ export class Panel {
     const list = [['level', 'Subir nível', 'Gaste almas para fortalecer um herói.'], ['tree', 'Habilidades', 'Gaste pontos em artes novas.'], ['gear', 'Equipamento', 'Armas, skills e ferramentas.'], ...(S.camp === 'start' ? [['forge', 'Forja', 'Faça as armas baterem mais forte.']] : []), ['travel', 'Viajar', 'Vá até qualquer acampamento já aceso.'], ['map', 'Mapa', 'O que já foi visto.'], ['pack', 'Mochila', 'Materiais, relíquias e anotações.'], ['time', 'Passar o tempo', NIGHT]];
     return { title: C.name, under: this.tally(), items: list.map(([k, n, text], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${text}</p>`, go: () => this.sub(k) })) };
   }
+  /** a bench in a place under the land: what is carried can be changed there */
+  p_bench() { return { title: 'Uma bancada', under: this.tally(), items: [{ cls: 'row', style: at(0, 0), html: '<b>Equipamento</b>', info: '<p>Armas, skills e ferramentas.</p>', go: () => this.sub('gear') }] }; }
   /** the hours that can be waited for */
   p_time() {
     return { title: 'Passar o tempo', under: this.tally(), items: HOURS.map(([k, n, title, to], i) => ({ cls: 'row', style: at(0, i), html: `<b>${n}</b>`, info: `<p>${title}. ${NIGHT}</p>`, go: () => { this.T.wait(to); this.g.audio.bell(); this.back(); } })) };
