@@ -56,7 +56,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0;font-s
 #stroke.go{animation:sk 1.5s linear}#stroke.go svg{animation:sw .22s cubic-bezier(.3,.7,.2,1) both}#stroke.go b{animation:sb .3s .1s cubic-bezier(.1,1.2,.3,1) both}@keyframes sk{0%,82%{opacity:1}100%{opacity:0}}@keyframes sw{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}@keyframes sb{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:none}}
 #cut.sm{top:46%;height:15%;right:58%;animation-duration:.8s}#cut.sm b{font-size:34px;right:12%}#cut.sm img{width:240px}
 @media(max-width:700px){#combo{top:20%}#combo b{font-size:52px}#combo em{font-size:30px}}
-@media(prefers-reduced-motion:reduce){#stroke.go svg,#stroke.go b{animation-duration:.01s}#cut.go,#combo.hit b,#me.awake #por{animation-duration:.01s}#cut.go{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stroke.go svg,#stroke.go b{animation-duration:.01s}#cut.go,#combo.hit b,#me.awake #wpn{animation-duration:.01s}#cut.go{opacity:0}}
 
 
 /* touch: phones and tablets */

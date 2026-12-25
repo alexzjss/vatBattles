@@ -34,6 +34,8 @@
 /* the boss comes in */
 #intro,#fate{position:absolute;inset:0;overflow:hidden;visibility:hidden}
 #intro:before,#intro:after{content:'';position:absolute;left:0;right:0;height:10vh;background:#000}#intro:before{top:0}#intro:after{bottom:0}
+/* the hero's corner is drawn over the dark bands, whole */
+#ui:has(#intro.go) #hud.on{z-index:1}
 #intro b,#intro span{position:absolute;left:8vw;font-family:'EB Garamond',Georgia,serif;font-weight:500;color:#ece4d6;text-shadow:0 2px 4px #000,0 0 18px #000}
 #intro b{bottom:21vh;font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:.06em}#intro span{bottom:15.5vh;font-size:clamp(18px,2vw,28px);letter-spacing:.22em;text-transform:uppercase;color:#bfae86}
 #intro.go{visibility:visible;animation:intro 4.3s forwards}@keyframes intro{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}

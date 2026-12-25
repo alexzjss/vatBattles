@@ -16,10 +16,12 @@ export class Land extends Field {
   get targets() { return this.pack.live; } get foes() { return this.pack.live; }
   get fighting() { return !!this.battle; }
   get F_() { return this.S.flags; }
+  /** skills and tools answer on a walk as in a fight, so they stay on screen (ui/hud.js) */
+  get kit() { return true; }
   /** walking: other keys on the screen */
   get keys() {
     const P = this.g.player; if (P.st === 'swim') return [['move', 'Nadar'], ['sprint', 'Braçada forte, segure'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']]; if (P.st === 'ride') return [['move', 'Guiar'], ['sprint', 'Galopar, segure'], ['jump', 'Pular'], ['light', 'Desmontar'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']]; if (P.st === 'glide') return [['move', 'Guiar, para a frente mergulha'], ['jump', 'Soltar']];
-    const tool = P.gun ? [['aim', 'Mirar: ' + ITEMS[P.gun].name]] : [];
+    const tool = [...(P.kit ? [['slots', 'Skills']] : []), ...(P.gun ? [['aim', 'Mirar: ' + ITEMS[P.gun].name]] : []), ...(P.tools.length > 1 ? [['cycle', 'Trocar ferramenta']] : [])];
     return this.battle ? null : [['move', 'Andar'], ['light', 'Atacar, usar'], ['jump', 'Pular'], ['sprint', 'Correr, segure'], ['dodge', 'Esquiva'], ...tool, ['assist0', 'Trocar de herói'], ['flask', 'Beber'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']];
   }
   /** lock on: there is somebody to lock on to */
