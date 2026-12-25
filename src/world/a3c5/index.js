@@ -6,6 +6,7 @@ import { Restaurante } from './restaurante.js';
 import { RuaRestaurante } from './rua.js';
 import { EspacoBranco } from './branco.js';
 import { PrisaoMental } from './prisao.js';
+import { DesertoCaixao } from './deserto.js';
 export const A3C5_ARENAS = {
   salaoTronos: [SalaoTronos, 'O salão dos três tronos'],
   torreOlho: [TorreOlho, 'A torre do olho'],
@@ -13,4 +14,5 @@ export const A3C5_ARENAS = {
   ruaRestaurante: [RuaRestaurante, 'A rua do restaurante'],
   espacoBranco: [EspacoBranco, 'O espaço branco'],
   prisaoMental: [PrisaoMental, 'A prisão mental'],
+  desertoCaixao: [DesertoCaixao, 'O deserto do caixão'],
 };

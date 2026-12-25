@@ -175,3 +175,8 @@ Object.assign(MOODS, {
   prisaoDaMente: { ...P, sat: .62, expo: 1.3, tint: [.99, 1.02, .95], bloom: .40, gloss: .5, line: 1.2, dust: '#6a7058' },
 });
 Object.assign(OF, { prisaoMental: 'prisaoDaMente' });
+Object.assign(MOODS, {
+  /** fim de tarde no deserto, sem estourar a areia */
+  tardeDoCaixao: { ...P, sat: .64, expo: .88, tint: [1.02, .99, .96], bloom: .40, gloss: .45, line: 1.1, dust: '#c8a070' },
+});
+Object.assign(OF, { desertoCaixao: 'tardeDoCaixao' });
