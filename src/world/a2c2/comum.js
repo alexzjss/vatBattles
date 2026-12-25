@@ -5,7 +5,7 @@ import { celTree } from '../../render/cel.js';
 export { celTree };
 
 // Letras de traço reto, numa grade 4 x 6: cada segmento é um sulco. Só as que os túmulos e a estátua pedem.
-const F = { A: '0006 0646 4640 0343', C: '4606 0600 0040', D: '0006 0636 3645 4541 4130 3000', E: '4606 0600 0040 0333', F: '4606 0600 0333', H: '0006 4046 0343', I: '2026', L: '0600 0040', M: '0006 0623 2346 4640', N: '0006 0640 4046', O: '0006 0646 4640 4000', R: '0006 0646 4643 4303 1340', S: '4606 0603 0343 4340 4000', T: '0646 2620', U: '0600 0040 4046', Z: '0646 4600 0040', '.': '1011', ' ': '' };
+const F = { A: '0006 0646 4640 0343', C: '4606 0600 0040', D: '0006 0636 3645 4541 4130 3000', E: '4606 0600 0040 0333', F: '4606 0600 0333', G: '4606 0600 0040 4043 4323', H: '0006 4046 0343', I: '2026', L: '0600 0040', M: '0006 0623 2346 4640', N: '0006 0640 4046', O: '0006 0646 4640 4000', R: '0006 0646 4643 4303 1340', S: '4606 0603 0343 4340 4000', T: '0646 2620', U: '0600 0040 4046', Z: '0646 4600 0040', '.': '1011', ' ': '' };
 /** as letras de um texto, centradas em (x, y, z), viradas para +z. h: altura; c: cor do sulco */
 export function letras(texto, x, y, z, h, c, m = 2) {
   const u = h / 6, passo = u * 5.6, w = texto.length * passo - u * 1.6, g = [];
@@ -14,9 +14,10 @@ export function letras(texto, x, y, z, h, c, m = 2) {
 }
 
 /** árvores de galhos e folhas recortados (world/wild/trees.js), repetidas numa só malha. list: [x, z, escala, giro, y] */
-export function bosque(scene, geo, list, { shadow = true, see = false } = {}) {
-  const mat = celTree(see); mat.uniforms.uRimCol = { value: new THREE.Color(0, 0, 0) }; /* sem contraluz: nas folhas ela vira neve */
-  const m = new THREE.InstancedMesh(geo, mat, list.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = V(0, 1, 0);
+export function bosque(scene, geo, list, { shadow = true, see = false, tinta = [.30, .34, .28] } = {}) {
+  // o fundo da folha recortada é claro e, de longe, vaza nas folhas como neve: a tinta escura segura (só as folhas, não o tronco)
+  geo = geo.clone(); const c = geo.attributes.aColor, mt = geo.attributes.aMat; for (let i = 0; i < c.count; i++) if (mt.getX(i) === 23) c.setXYZ(i, c.getX(i) * tinta[0], c.getY(i) * tinta[1], c.getZ(i) * tinta[2]);
+  const m = new THREE.InstancedMesh(geo, celTree(see), list.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = V(0, 1, 0);
   list.forEach(([x, z, s = 1, a = 0, y = 0], i) => m.setMatrixAt(i, M.compose(V(x, y, z), Q.setFromAxisAngle(U, a), V(s, s, s))));
   m.frustumCulled = false; if (shadow) m.layers.enable(1); scene.add(m); return m;
 }

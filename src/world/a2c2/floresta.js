@@ -16,12 +16,12 @@ function tumulo([x, z], linhas) {
 }
 
 export class FlorestaGunnyrld extends Stage {
-  get looks() { return [LOOK([.66, .72, .86], [.20, .24, .36], [.09, .11, .19], [1.0, 1.2, 1.5], [.075, .095, .13])]; }
+  get looks() { return [LOOK([.82, .90, 1.05], [.30, .35, .50], [.16, .19, .30], [1.0, 1.2, 1.5], [.075, .095, .13])]; }
   get dust() { return '#5c6258'; }
   build(scene) {
     this.begin(scene, 12); const add = this.add, R = rng(311), g = [], longe = [];
-    add(new THREE.Mesh(prep(floor(130, 0, 0, -.01), '#2e2e24', 9), this.mat), false);
-    { const c = []; for (let i = 0; i < 90; i++) { const a = R() * TAU, d = R() * 13, r = .3 + R() * 1.2; c.push(bit(new THREE.CircleGeometry(r, 7).rotateX(-Math.PI / 2), R() < .5 ? '#343a26' : '#3a3226', 9, Math.sin(a) * d, .002 + R() * .006, Math.cos(a) * d)); }
+    add(new THREE.Mesh(prep(floor(130, 0, 0, -.01), '#48483a', 9), this.mat), false);
+    { const c = []; for (let i = 0; i < 90; i++) { const a = R() * TAU, d = R() * 13, r = .3 + R() * 1.2; c.push(bit(new THREE.CircleGeometry(r, 17).rotateX(-Math.PI / 2), R() < .5 ? '#4c4e3c' : '#4a4638', 9, Math.sin(a) * d, .002 + R() * .006, Math.cos(a) * d)); }
       for (let i = 0; i < 420; i++) { const x = (R() - .5) * 28, z = (R() - .5) * 28; c.push(box(.1 + R() * .1, .008, .07 + R() * .07, x, .014, z, R() < .5 ? '#4a3c2a' : '#3a3a28', 2, R() * 6)); } add(c, false); }
     add([...tumulo(TUMULOS.flamel, [['NICOLAS', .24], ['FLAMEL', .24]]), ...tumulo(TUMULOS.trent, [['TRENT M.', .21], ['FERNANDEZ', .2]])]);
     this.tumulos = TUMULOS;
@@ -37,11 +37,11 @@ export class FlorestaGunnyrld extends Stage {
       for (let i = 0; i < 70; i++) { const a = i / 70 * TAU + R() * .08, d = 15 + R() * 5; perto[i % 2].push([Math.sin(a) * d, Math.cos(a) * d, 1.25 + R() * .55, R() * TAU]); }
       for (let i = 0; i < 180; i++) { const a = R() * TAU, d = 21 + R() * 12; meio[i % 2].push([Math.sin(a) * d, Math.cos(a) * d, 1.4 + R() * .7, R() * TAU]); }
       for (let i = 0; i < 300; i++) { const a = R() * TAU, d = 33 + R() * 24; fundo[i % 2].push([Math.sin(a) * d, Math.cos(a) * d, 1.6 + R() * .9, R() * TAU]); }
-      perto.forEach((l, i) => bosque(scene, pineS(17 + i * 4, false), l, { see: true })); meio.forEach((l, i) => bosque(scene, pineS(29 + i * 4, true), l, { shadow: false })); fundo.forEach((l, i) => bosque(scene, pineS(41 + i * 4, true), l, { shadow: false }));
+      perto.forEach((l, i) => bosque(scene, pineS(17 + i * 4, false), l, { see: true })); meio.forEach((l, i) => bosque(scene, pineS(29 + i * 4, true), l, { shadow: false, tinta: [.22, .27, .26] })); fundo.forEach((l, i) => bosque(scene, pineS(41 + i * 4, true), l, { shadow: false, tinta: [.16, .2, .22] }));
       bosque(scene, bareS(33, false), [[-6.5, -12.8, 1.1, 1], [7, -12.4, 1.2, 4], [-12.8, 2, 1, 2], [12.6, -3, 1.1, 5]]); }
     // a luz branca e fria sobre os dois túmulos
     for (const [x, z] of Object.values(TUMULOS)) scene.add(beam(V(x * .5, 13, z - 3), V(x, 0, z + .8), .5, 1.5, [.052, .062, .082]));
-    add(pools([[0, -7.6, 4.6, [.07, .085, .12]]], .035), false);
+    add(pools([[-1.55, -7.4, 1.5, [.05, .062, .09]], [1.55, -7.4, 1.5, [.05, .062, .09]]], .035), false);
     sky(scene, { top: [.02, .03, .07], low: [.07, .09, .14], cloud: [.14, .17, .24], shade: [.04, .05, .09], cover: .5, stars: .4 });
     motes(scene, { n: 110, box: [24, 6, 24], color: '#cfe0ff', size: .028, vel: [.08, .05, .02], sway: 1.2, alpha: .4 });
   }

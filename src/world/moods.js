@@ -51,9 +51,9 @@ Object.assign(MOODS, {
   /** noite na mata, luz branca e fria */
   mataFria: { ...P, sat: .58, expo: .86, tint: [.93, .98, 1.07], bloom: .40, gloss: .4, line: 1.15 },
   /** salão quente de lampiões */
-  abrigo: { ...P, sat: .80, expo: .84, tint: [1.04, .98, .91], bloom: .42, gloss: .55 },
+  abrigo: { ...P, sat: .80, expo: 1.02, tint: [1.04, .98, .91], bloom: .42, gloss: .55 },
 });
-Object.assign(OF, { sanVenganza: 'muroSeco', cemiterioVenganza: 'cinzas', temploEnigmas: 'templo', florestaGunnyrld: 'mataFria', refugio: 'abrigo' });
+Object.assign(OF, { sanVenganza: 'muroSeco', cemiterioVenganza: 'cinzas', temploEnigmas: 'templo', florestaGunnyrld: 'mataFria', bunker: 'abrigo' });
 // Ato II, 2.7 (world/a2c5/): a hora e o clima de cada cenário
 Object.assign(MOODS, {
   /** sob a árvore do mundo: penumbra verde, o dourado vem do alto */

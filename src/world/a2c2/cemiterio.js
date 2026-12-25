@@ -3,7 +3,7 @@
 import { THREE, Stage, LOOK, motes, floor, box, bit, bar, cyl, prep, V, rng, TAU, sky, ridge, muroQuebrado, seixo, tufo, bosque } from './comum.js';
 import { bareS } from '../wild/trees.js';
 
-const LAPIDE = ['#77736e', '#66625f', '#858078'], CINZA = ['#b4aea6', '#9c968e', '#c4bdb2'], QUEIMADO = ['#2c2620', '#383028', '#201c1a'], PALHA = ['#6c6044', '#564c38', '#7a6c4c'];
+const LAPIDE = ['#77736e', '#66625f', '#858078'], CINZA = ['#7e786e', '#6e6860', '#8a847a'], QUEIMADO = ['#3a322a', '#443a30', '#322c26'], PALHA = ['#6c6044', '#564c38', '#7a6c4c'];
 /** a ponta i do pentagrama, a d metros do centro (a primeira ao norte) */
 const ponta = (i, d = 21) => { const a = Math.PI + i / 5 * TAU; return V(Math.sin(a) * d, 0, Math.cos(a) * d); };
 export const PONTAS = [0, 1, 2, 3, 4].map(i => ponta(i));
@@ -25,10 +25,10 @@ export class CemiterioVenganza extends Stage {
     // as cinco linhas da estrela, de ponta a ponta: faixa de terra queimada com o rastro de cinza no meio
     const linhas = [0, 1, 2, 3, 4].map(i => [ponta(i), ponta((i + 2) % 5)]);
     linhas.forEach(([a, b], i) => { const d = b.clone().sub(a), l = d.length(), ry = Math.atan2(d.x, d.z), n = Math.ceil(l / .7);
-      for (let q = 0; q < n; q++) { const p = a.clone().lerp(b, (q + .5) / n); chao.push(box(1.1 + R() * .5, .006, l / n * 1.25, p.x + (R() - .5) * .2, .002 + i * .0011, p.z + (R() - .5) * .2, QUEIMADO[R() * 3 | 0], 9, ry + (R() - .5) * .2)); chao.push(box(.20 + R() * .22, .006, l / n * 1.15, p.x + (R() - .5) * .16, .012 + i * .0011, p.z + (R() - .5) * .16, CINZA[R() * 3 | 0], 9, ry + (R() - .5) * .24)); }
+      for (let q = 0; q < n; q++) { const p = a.clone().lerp(b, (q + .5) / n); chao.push(box(1.1 + R() * .5, .006, l / n * 1.25, p.x + (R() - .5) * .2, .002 + i * .0011, p.z + (R() - .5) * .2, QUEIMADO[R() * 3 | 0], 9, ry + (R() - .5) * .2)); if (R() < .84) chao.push(box(.10 + R() * .26, .006, l / n * (.7 + R() * .5), p.x + (R() - .5) * .34, .012 + i * .0011, p.z + (R() - .5) * .34, CINZA[R() * 3 | 0], 9, ry + (R() - .5) * .24)); }
       for (let k = 0; k < l * 7; k++) { const p = a.clone().lerp(b, R()), s = .025 + R() * .07; chao.push(box(s, .014, s * 1.4, p.x + (R() - .5) * 1.1, .016, p.z + (R() - .5) * 1.1, CINZA[R() * 3 | 0], 2, R() * 6)); } });
     // manchas queimadas soltas
-    for (let i = 0; i < 26; i++) { const x = (R() - .5) * 30, z = (R() - .5) * 30, r = .5 + R() * 1.3; for (let k = 0; k < 5; k++) chao.push(bit(new THREE.CircleGeometry(r * (.4 + R() * .5), 7).rotateX(-Math.PI / 2), QUEIMADO[R() * 3 | 0], 9, x + (R() - .5) * r, .004 + R() * .003, z + (R() - .5) * r)); }
+    for (let i = 0; i < 14; i++) { const x = (R() - .5) * 30, z = (R() - .5) * 30, r = .4 + R() * .9; for (let k = 0; k < 4; k++) chao.push(bit(new THREE.CircleGeometry(r * (.3 + R() * .4), 13).rotateX(-Math.PI / 2), QUEIMADO[R() * 3 | 0], 9, x + (R() - .5) * r, .004 + R() * .003, z + (R() - .5) * r)); }
     add(chao, false);
     const longeDaLinha = (x, z) => Math.min(...linhas.map(([a, b]) => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t); }));
     // os muros quebrados seguem as linhas do pentagrama, só fora do ringue

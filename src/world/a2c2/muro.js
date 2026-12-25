@@ -57,7 +57,7 @@ export class SanVenganza extends Stage {
     { const near_ = [[], []], far_ = [[], []];
       for (let i = 0; i < 120; i++) { const a = R() * TAU, d = 19 + R() * 9, x = Math.sin(a) * d, z = Math.cos(a) * d; if (z > MURO.z + 2.5) near_[i % 2].push([x, z, .8 + R() * .5, R() * TAU]); }
       for (let i = 0; i < 330; i++) { const a = R() * TAU, d = 28 + R() * 26, x = Math.sin(a) * d, z = Math.cos(a) * d; if (z > MURO.z + 2.5) far_[i % 2].push([x, z, 1 + R() * .7, R() * TAU]); }
-      near_.forEach((l, i) => bosque(scene, pineS(3 + i * 7, false), l)); far_.forEach((l, i) => bosque(scene, pineS(11 + i * 5, true), l, { shadow: false }));
+      near_.forEach((l, i) => bosque(scene, pineS(3 + i * 7, false), l, { tinta: [.22, .24, .19] })); far_.forEach((l, i) => bosque(scene, pineS(11 + i * 5, true), l, { shadow: false, tinta: [.17, .19, .17] }));
       const secas = [[-16, -9, 1.1, 1], [17, -12, 1.2, 4], [-18.5, 3, .9, 2], [16, 8, 1, 5], [-11, -15.5, .7, 0]]; bosque(scene, bareS(9, false), secas); }
     add([ridge({ r: 90, w: 30, base: -3, h: 15, seed: 23, color: () => '#35323c' })], false);
     sky(scene, { top: [.20, .22, .32], low: [.62, .50, .42], cloud: [.60, .55, .54], shade: [.24, .23, .30], cover: .78, speed: .7 });

@@ -72,7 +72,7 @@ export class TemploEnigmas extends Room {
       for (let i = 0; i < 46; i++) { const x = (R() - .5) * w, y = 4.6 + R() * (H - 4.6), s = .45 + R() * .8; if ((side > 1 && Math.abs(Math.abs(x) - 4) < 1.7) || (side === 0 && Math.abs(x) < 2.6)) continue; const q = rock(3 + (R() * 7 | 0)).applyMatrix4(new THREE.Matrix4().compose(V(x, y, -.45), new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6, R() * 6, R() * 6)), V(s, s * .75, s * .42))); const k = new THREE.Color(ROCHA[R() * 3 | 0]), col = q.attributes.aColor; for (let v = 0; v < col.count; v++) col.setXYZ(v, k.r, k.g, k.b); q.attributes.aMat.array.fill(24); a.push(q); }
       a.push(box(w, .45, .5, 0, .22, .05, ROCHA[1], 1), box(w, .35, .55, 0, 4.35, .05, PEDRA, 1));
       for (let x = -w / 2 + .5; x <= w / 2; x += (w - 1) / 6) { if (side === 1 && Math.abs(x) < 2.6) continue; a.push(box(.8, 4.3, .5, x, 2.15, .1, PEDRA, 1), box(1.05, .3, .65, x, 4.05, .14, '#9c8262', 1), box(1.0, .5, .62, x, .6, .12, '#9c8262', 1)); }
-      for (let i = 0; i < 6; i++) { const x = -w / 2 + .5 + (i + .5) * (w - 1) / 6; if (side === 1 && Math.abs(x) < 3) continue; a.push(box(w / 7.2, 3.9, .14, x, 2.15, -.2, i % 2 ? '#705844' : '#77604a', 1), box(.9, 2.2, .08, x, 1.9, -.1, '#2e221c', 2), box(1.15, .22, .3, x, 3.12, -.02, PEDRA, 1)); }
+      for (let i = 0; i < 6; i++) { const x = -w / 2 + .5 + (i + .5) * (w - 1) / 6; if (side === 1 && Math.abs(x) < 3) continue; a.push(box(w / 7.2, 3.9, .14, x, 2.15, -.2, i % 2 ? '#705844' : '#77604a', 1), box(.9, 2.2, .08, x, 1.9, -.1, '#4a382a', 2), box(1.15, .22, .3, x, 3.12, -.02, PEDRA, 1)); }
       if (side > 1) for (const x of [-4, 4]) { // duas janelas de cada lado: o dia entra por elas
         lit.push(box(1.5, 2.0, .04, x, 6.0, -.12, '#ffe6b0', 7)); a.push(box(2.1, .3, .6, x, 4.85, .05, PEDRA, 1), box(2.1, .34, .6, x, 7.15, .05, PEDRA, 1)); for (const s of [-1, 1]) a.push(box(.3, 2.3, .6, x + s * .9, 6.0, .05, PEDRA, 1)); a.push(box(.08, 2.0, .1, x, 6.0, -.04, ESCURA, 1), box(1.5, .08, .1, x, 6.0, -.04, ESCURA, 1)); }
       if (side === 0) { a.push(box(4.6, 5.8, .3, 0, 2.9, -.25, '#4e3c30', 1)); for (let i = 0; i <= 12; i++) { const t = Math.PI * i / 12; a.push(box(.66, .5, .5, -Math.cos(t) * 2.3, 4.7 + Math.sin(t) * 1.9, .05, i % 2 ? PEDRA : '#9c8262', 1, 0, Math.PI / 2 - t)); } for (const s of [-1, 1]) a.push(cyl(.3, .26, 4.5, s * 2.3, .2, .15, '#9c8262', 1, 12), box(.8, .3, .8, s * 2.3, 4.7, .15, PEDRA, 1)); }
@@ -91,11 +91,11 @@ export class TemploEnigmas extends Room {
     const lit = []; for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = sx * 9.8, z = sz * 9.8; g.push(cyl(.3, .18, .9, x, 0, z, ESCURA, 1, 10), cyl(.22, .5, .35, x, .9, z, '#3a2e2a', 4, 12)); for (let i = 0; i < 6; i++) lit.push(bit(new THREE.ConeGeometry(.09, .3 + R() * .3, 5), i % 2 ? '#e06a20' : '#ffb040', 7, x + (R() - .5) * .45, 1.35, z + (R() - .5) * .45)); }
     for (let i = 0; i < 50; i++) { const s = R() < .5 ? -1 : 1, t = (R() - .5) * 19, u = s * (9.6 + R() * .8); g.push(seixo(R, R() < .5 ? t : u, R() < .5 ? u : t, .06 + R() * .12, ROCHA[R() * 3 | 0])); }
     add(g); add(lit, false);
-    flicker(this, [0, 2.4, -7.4], [.8, .52, .24], 9, 1);
     darkSky(scene, '#120c0a');
     // as quatro janelas convergem na estátua
     for (const s of [-1, 1]) for (const z of [-4, 4]) scene.add(beam(V(s * 10.3, 6.0, z), V(s * .3, 2.8, -9.7), .55, .75, [.055, .042, .022]));
     add(pools([[0, -8.6, 2.6, [.10, .075, .036]]], .03), false);
+    flicker(this, [0, 3.6, -7.2], [.85, .66, .40], 8, 1);
     motes(scene, { n: 220, box: [18, 7, 18], color: '#e8cc96', size: .024, vel: [.02, -.04, .01], sway: .6, alpha: .45 });
   }
 }

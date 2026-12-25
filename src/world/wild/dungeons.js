@@ -21,7 +21,7 @@ export const DUNGEONS = {
   // the hunters' bunker as it stood before Ômega: the vault shut, the cages whole. Three locks open the vault
   d_bunker: {
     name: 'O Bunker dos Caçadores', sub: 'Como era antes', H: 11.8, start: V(0, 0, 35), out: V(0, 0, 38.5), big: 1,
-    look: { wall: '#6b7384', floor: '#7b8496', trim: '#474e5e', flame: 'fire' }, light: pal([.82, .9, 1.08], [.36, .41, .55], [.17, .20, .30], [1.0, 1.2, 1.5], [.045, .055, .085], [.008, .01, .02], [.025, .032, .05]), fog: [14, 90, .95],
+    look: { wall: '#9a8a6c', floor: '#564a3a', trim: '#2c3630', flame: 'fire' }, light: pal([1.08, .90, .68], [.44, .36, .35], [.23, .18, .20], [1.3, .98, .66], [.050, .038, .028], [.012, .009, .007], [.030, .022, .015]), fog: [14, 90, .95],
     rooms: [dodeca, rect(0, 31, 6.3, 9), rect(-30, 0, 8, 6.3), rect(-46, 0, 12, 12), rect(30, 0, 8, 6.3), rect(46, 0, 12, 12), rect(0, -28, 3.9, 7), rect(0, -46, 12, 12)],
     doors: [{ x: 0, z: -23.6, hw: 3.9, needs: ['b_levers', 'b_statues', 'b_bells'], vault: 1 }],
     sites: [['levers', 'b_levers', -46, -2], ['statues', 'b_statues', 46, 1.5], ['bells', 'b_bells', 0, 0, { give: { mats: { amber: 2 }, souls: 200 } }], ['prize', 'b_prize', 0, -48, { give: { seed: 1, pts: 3, mats: { amber: 3, steel: 6 }, souls: 1500 } }]],
