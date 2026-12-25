@@ -82,6 +82,19 @@ export class Fighter {
     if (id && !this.sd) { this.sd = [new THREE.Mesh(prop(id).geo, celChar(this.u)), new THREE.Mesh(prop(id).geo, outlineChar({ ...this.u, uOut: { value: .0045 } }))]; for (const m of this.sd) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.sd[0].layers.enable(2); }
     this.strapped = !!id; if (this.sd) for (const m of this.sd) m.visible = !!id;
   }
+  /** iron boots over whatever he wears, or none: a shaft that follows each shin and a foot that follows each foot */
+  boots(on) {
+    if (on && !this.bt) this.bt = ['L', 'R'].map(s => ['ironshaft', 'ironfoot'].map(id => { const m = [new THREE.Mesh(prop(id).geo, celChar(this.u)), new THREE.Mesh(prop(id).geo, outlineChar({ ...this.u, uOut: { value: .0045 } }))]; for (const q of m) { q.matrixAutoUpdate = false; q.frustumCulled = false; this.group.add(q); } m[0].layers.enable(2); return m; }));
+    this.booted = !!on; if (this.bt) for (const m of this.bt.flat(2)) m.visible = !!on;
+  }
+  shoe() {
+    const fwd = V(Math.sin(this.rig.yaw), 0, Math.cos(this.rig.yaw)), X = V(), Z = V(), M = new THREE.Matrix4();
+    for (const [i, s] of ['L', 'R'].entries()) {
+      const knee = this.rig.world('sh' + s, V()), ankle = this.rig.world('ft' + s, V()), toe = this.rig.world('to' + s, V()), [shaft, foot] = this.bt[i];
+      const up = knee.sub(ankle).normalize(); Z.copy(toe).sub(ankle); Z.addScaledVector(up, -Z.dot(up)); if (Z.lengthSq() < 1e-6) Z.copy(fwd); Z.normalize(); X.crossVectors(up, Z); M.makeBasis(X, up, Z).setPosition(ankle); for (const q of shaft) { q.matrix.copy(M); q.matrixWorldNeedsUpdate = true; }
+      /* the sole stays flat while the foot is down, and tips with it when it is lifted */ const d = toe.sub(ankle), ahead = d.clone().setY(0); if (ahead.lengthSq() < 1e-6) ahead.copy(fwd); const tip = Math.atan2(d.y, ahead.length()) + .5; ahead.normalize(); const f = ahead.clone().multiplyScalar(Math.cos(tip)).setY(Math.sin(tip)), u = V(0, 1, 0).addScaledVector(f, -f.y).normalize(); X.crossVectors(u, f); M.makeBasis(X, u, f).setPosition(ankle); for (const q of foot) { q.matrix.copy(M); q.matrixWorldNeedsUpdate = true; }
+    }
+  }
   /** it lies on the outside of the forearm, turned away from the body and towards the front. Put away while the second set is drawn */
   carry() {
     const show = this.wielding !== 1; for (const m of this.sd) m.visible = show; if (!show) return;
@@ -108,7 +121,7 @@ export class Fighter {
   update(dt, pose) {
     this.rig.dt = dt; const arm = this.kit?.[this.wielding]; if (arm?.gun && !arm.hip && this.rig.tw?.R > 0) this.rig.tw.R = -1.2; /* the trigger hand turns inwards, whatever sword grip it comes from */ if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { const held = this.kit?.[this.wielding]; if (held?.gun) held.hip ? this.sidearm(this.rig.weapon.m) : this.upright(this.rig.weapon.m); this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; if (this.dm?.[0].visible) { this.turn = (this.turn + dt * (this.rev || 0)) % (Math.PI * 2); this.dq.makeRotationY(this.turn); for (const m of this.dm) { m.matrix.multiplyMatrices(this.wm.matrix, this.dq); m.matrixWorldNeedsUpdate = true; } } }
     if (this.sm) for (const m of this.sm) m.matrixWorldNeedsUpdate = true; if (this.bm && this.bm[0].visible) for (const m of this.bm) { m.matrix.multiplyMatrices(this.rig.bones[this.backBone].matrixWorld, this.back); m.matrixWorldNeedsUpdate = true; }
-    if (this.strapped) this.carry();
+    if (this.strapped) this.carry(); if (this.booted) this.shoe();
     this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }

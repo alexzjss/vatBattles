@@ -5,7 +5,7 @@
 //   add(add)            what can be worked by hand, for Land.spots()
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, damp, lerp, TAU, rng } from '../../core/math.js'; import { ground, region, NAMES } from '../../world/wild/land.js'; import { box, cyl, ball, cone, bar, turn, gear, crag, M4, IRON, STONE, PALE, WOOD, DK } from '../../world/wild/parts.js'; import { PAL, lights } from '../../vfx/vfx.js';
-import { SITES } from '../../world/wild/sites.js'; import { fires, SPOTS } from '../../world/wild/regions.js'; import { DUNGEONS, ENTRIES } from '../../world/wild/dungeons.js'; import { PLACE } from '../../world/wild/land.js'; import { save } from './save.js'; import { NOTES } from './data.js';
+import { SITES } from '../../world/wild/sites.js'; import { fires, SPOTS } from '../../world/wild/regions.js'; import { DUNGEONS, ENTRIES, POOL } from '../../world/wild/dungeons.js'; import { PLACE } from '../../world/wild/land.js'; import { save } from './save.js'; import { ITEMS } from '../gear.js'; import { NOTES } from './data.js';
 
 export const PIECES = 4, CROWS = SITES.filter(s => s[0] === 'crow').length;
 const TONES = [392, 440, 523, 587, 659], ICE = '#a8d4ee', RED = '#9a2f2a';
@@ -270,6 +270,29 @@ const KINDS = {
     const rock = s.mesh([crag(s.n + 5, '#7a706c').applyMatrix4(M4(0, -.1, 0, s.n, 0, 0, .9, 1.2, .8)), box(.06, 1, .06, .1, .6, .78, '#181014', 2, 0, .5)]), bar_ = s.solid(s.p, { r: .8, top: 1.1 }); if (s.has()) s.drop(rock, bar_);
     return { open: true, add: add => { if (!s.has()) add(s.off(0, 1.3), 'Examinar', s.look('Uma pedra rachada de fora a fora. Tilinta quando se bate o pé.'), { r: 1.4 }); }, touch: (tool, a, b) => { if (tool !== 'picareta' || s.has() || !s.hit(a, b, s.p, .6, 1.2)) return; const y = s.y(); s.drop(rock, bar_); s.g.fx.chunks(V(s.p.x, y + .6, s.p.z), 22, 7, '#7a706c'); s.g.audio.boom(.5); s.set(); s.S.gain(s.o.give || { mats: { steel: 1 } }); s.T.again(); return true; } };
   },
+  // the deep water beyond the Well's chest: a grate to go under, a plate that wants weight, a cage round a chest, and a bench to change what is carried
+  sluice(s) {
+    const P = POOL, Z = () => s.A.zone, G = P.grate, plate = V(-5, 0, P.z0 - 2.6), q = V(4, 0, P.z0 - 3), bench = V(7.6, 0, P.z1 + 2), slab = V(-7.6, 0, P.z1 + 2);
+    s.still([...Array.from({ length: 29 }, (_, i) => box(.1, 3.5, .1, (i - 14) * .72, .5, 0, IRON, 4)), ...[-1.15, .5, 2.2].map(y => box(P.x * 2, .16, .18, 0, y, 0, IRON, 4)), box(P.x * 2, .7, .7, 0, 2.6, 0, '#38423c', 0)], V(0, 0, G));
+    const grate = s.solid(V(0, 0, G), { hw: P.x, hd: .25, c: 1, s: 0, top: 9 });
+    s.still([box(2.2, .06, 2.2, 0, .01, 0, '#3a3236', 0)], plate); const pad = s.mesh([box(1.8, .2, 1.8, 0, 0, 0, '#565b66', 4), box(1.4, .22, .14, 0, 0, 0, IRON, 4), box(.14, .22, 1.4, 0, 0, 0, IRON, 4)], plate, 0, s.has() ? .03 : .14);
+    s.chest(q, 0, s.o.give); const cage = s.mesh([-.8, -.4, 0, .4, .8].flatMap(x => [box(.08, 1.5, .08, x, .75, .7, IRON, 4), box(.08, 1.5, .08, x, .75, -.7, IRON, 4), box(.08, .08, 1.5, x, 1.5, 0, IRON, 4)]), q), bar_ = s.solid(q, { r: 1.2, top: 1.6 }); if (s.has()) s.drop(cage, bar_);
+    s.still([box(1.8, .14, .8, 0, .9, 0, WOOD, 2), ...[-.75, .75].map(x => box(.14, .9, .7, x, .45, 0, WOOD, 2)), box(.5, .16, .3, -.3, 1.05, 0, IRON, 4)], bench); s.solid(bench, { r: .9, top: 1.2 });
+    s.still(standing(1.3, 4), slab); s.solid(slab, { r: .6, top: 2 });
+    let was = 0;
+    return { keep: true,
+      add: add => {
+        add(bench, 'Mudar o equipamento', () => s.T.panel.open('bench'), { r: 2 }); add(slab, 'Ler', () => s.T.give({ note: 'iron' }), { r: 1.8 });
+        if (!s.has()) add(plate, 'Examinar', s.look('Uma placa de ferro no chão, com folga em volta. Com o seu peso, nem se mexe.'), { r: 1.6 }); else if (!s.has('c')) add(q, 'Abrir o baú', () => s.open(), { r: 2.2 });
+      },
+      step: dt => {
+        const g = s.g, me = g.player, zone = Z(), z = me.pos.z, over = z < P.z1 && z > P.z0, heavy = !!me.iron;
+        zone.sink = over ? damp(zone.sink, heavy ? P.deep : P.float, heavy ? 3.2 : 1.6, dt) : P.float; grate.off = over && zone.sink > P.deep - .5;
+        if (over !== !!was) { was = over; if (over) { g.audio.splash(.7); g.fx.splash(me.pos.clone().setY(.1), 26, 5); } }
+        /* the others wait on the near ledge */ for (const a of s.T.party) if (!a.exile && !a.gone && a.pos.z < P.z1 + .4 && a.pos.z > -200) a.pos.z = P.z1 + .4;
+        if (!s.has() && heavy && Math.hypot(me.pos.x - plate.x, z - plate.z) < 1.1) { pad.position.y = s.floor(plate.x, plate.z) + .03; g.audio.boom(.6); g.shake(.25); s.drop(cage, bar_); s.solve(q); s.T.again(); }
+      } };
+  },
   // what was kept at the end of a place under the land
   prize(s) {
     s.chest(s.p, 0, s.o.give); s.still([box(2.6, .2, 2.0, 0, .02, 0, '#b89040', 4)]);
@@ -338,7 +361,7 @@ export class Secrets {
   /** a place under the land is filled the first time it is gone into; its doors stand as they were left */
   enter(id) {
     const Z = this.A.need(id), D = DUNGEONS[id]; if (!this.zones[id]) this.make(id, D.sites, { group: Z.group, floor: () => 0, fires: Z.fires });
-    this.live = {}; if (id === 'd_cata' && this.has('c_prize') && !this.T.S.items.includes('lampiao')) this.T.give({ item: 'lampiao' }); /* opened before there was one */
+    this.live = {}; if (id === 'd_cata' && this.has('c_prize') && !this.T.S.items.includes('lampiao')) this.T.give({ item: 'lampiao' }); if (id === 'd_well' && this.has('p_prize') && !this.T.S.items.includes('botas')) this.T.give({ item: 'botas' }); /* chests opened before these were in them */
     for (const d of Z.doors) { d.k = d.needs.every(n => this.has(n)) ? 1 : 0; this.door(d, 0); }
   }
   door(d, dt) {
@@ -371,6 +394,7 @@ export class Secrets {
     const T = this.T, F = this.F; this.chime();
     if (o.tool) { F['x_' + o.tool] = 1; T.card(o.name, 'Achado'); T.say('', o.text, 3.4); }
     if (o.piece) { F.x_pieces = (F.x_pieces || 0) + 1; const n = F.x_pieces % PIECES; T.news('Pedaço de semente'); if (n) T.tell(`Pedaço de semente: ${n} de ${PIECES}`); else T.give({ seed: 1 }); }
+    if (o.item && !T.S.items.includes(o.item)) T.card(ITEMS[o.item].name, 'Achado');
     T.give({ mats: o.mats, souls: o.souls, pts: o.pts, seed: o.seed, note: o.note, item: o.item }); save();
   }
   crow(s) {

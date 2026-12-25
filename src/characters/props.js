@@ -256,6 +256,19 @@ export const PROPS = {
       disc(.050, .068, .030, .058, D), [new THREE.ConeGeometry(.036, .125, 6), E, 4, T(0, 0, .132, Math.PI / 2)],
       ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + Math.PI / 8; return [new THREE.ConeGeometry(.012, .030, 5), E, 4, T(Math.cos(a) * .140, Math.sin(a) * .140, .055, Math.PI / 2)]; }),
     ].map(([g, c, m, x]) => [x ? g.applyMatrix4(x) : g, c, m, T(0, 0, 0, 0, 0, 0, [.82, .82, .82])])) }; },
+  // Botas de Ferro, in two pieces. The shaft: origin at the ankle, +y to the knee, +z the shin's front. Riveted plates over leather, straps, and the latch on the outer side
+  ironshaft: () => { const L = '#3a2b24', I = '#565b66', D = '#3b3f49', H = '#8a8f9a';
+    return { w: { y0: 0, y1: .3 }, hold: null, geo: build([
+      [cyl(.078, .068, .30, 10), L, 0, T(0, .15, 0)], [box(.092, .21, .034), I, 4, T(0, .155, .068, -.03)], [box(.062, .16, .03), D, 4, T(0, .14, -.064)], [cyl(.086, .086, .028, 10), I, 4, T(0, .292, 0)], [cyl(.080, .080, .024, 10), D, 4, T(0, .045, 0)],
+      ...[.11, .215].map(y => [cyl(.0815, .0815, .026, 10), '#241a16', 0, T(0, y, 0)]), ...[-1, 1].flatMap(s => [.075, .155, .24].map(y => [new THREE.SphereGeometry(.009, 6, 4), H, 4, T(s * .035, y, .086)])),
+      ...[-1, 1].flatMap(s => [[box(.016, .062, .042), D, 4, T(s * .086, .11, .006)], [box(.014, .09, .016), H, 4, T(s * .097, .135, .012, .35)]]),
+    ]) }; },
+  // the foot: origin at the ankle, +z to the toe
+  ironfoot: () => { const L = '#3a2b24', I = '#565b66', D = '#2b2e36', H = '#8a8f9a';
+    return { w: { y0: -.1, y1: .02 }, hold: null, geo: build([
+      [box(.118, .085, .19), L, 0, T(0, -.035, .048)], [box(.132, .036, .262), D, 4, T(0, -.085, .062)], [box(.122, .07, .082), I, 4, T(0, -.04, .148)], [box(.128, .03, .07), I, 4, T(0, -.012, .07, .28)], [box(.126, .08, .034), I, 4, T(0, -.038, -.052)],
+      ...[-1, 1].flatMap(s => [-.03, .07, .15].map(z => [new THREE.SphereGeometry(.0085, 6, 4), H, 4, T(s * .064, -.06, z)])),
+    ]) }; },
   // Alkor's wand: a black twist of wood, a silver claw, a small skull that holds a light
   wand: () => ({ w: { y0: .10, y1: .50 }, hold: { lo: -.12, hi: .50, r: .014, handle: .016 }, geo: build([
     [cyl(.0165, .012, .24, 8), '#1b1720', 0, T(0, -.02, 0)], ...Array.from({ length: 7 }, (_, i) => [cyl(.0125 - i * .0006, .0135 - i * .0006, .052, 7), i % 2 ? '#3a3144' : '#241f2c', 0, T(Math.sin(i * 1.3) * .005, .125 + i * .046, Math.cos(i * 1.3) * .005, .06 * Math.cos(i), 0, .06 * Math.sin(i))]), ...[-.13, .10].map(y => [new THREE.TorusGeometry(.0175, .005, 5, 12), '#c2cadb', 4, T(0, y, 0, Math.PI / 2)]),
