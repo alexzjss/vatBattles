@@ -146,3 +146,21 @@ Object.assign(MOODS, {
   sinoNaChuva: { ...P, sat: .52, expo: .92, tint: [.95, .98, 1.05], bloom: .38, gloss: .6, rim: .9, line: 1.2, dust: '#6a6c74' },
 });
 Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo', torreSino: 'sinoNaChuva', torreSinoAlto: 'sinoNaChuva' });
+// Ato III, C13 a C16 (world/a3c4/)
+Object.assign(MOODS, {
+  /** tarde fechada de frio extremo: quase sem cor */
+  cabanaFria: { ...MOODS.padrao, sat: .56, expo: .80, tint: [.95, .98, 1.06], bloom: .30, gloss: .45, rim: .85, line: 1.2, dust: '#e4ecf6' },
+  /** dentro da cabana: o fogo quente contra o azul da janela */
+  lareira: { ...MOODS.padrao, sat: .70, expo: 1.08, tint: [1.02, .98, .96], bloom: .48, gloss: .55, line: 1.12, dust: '#8a7860' },
+  /** lua cheia sobre o rio e a neve */
+  luaNoRio: { ...MOODS.padrao, sat: .62, expo: .94, tint: [.96, .98, 1.05], bloom: .42, gloss: .65, line: 1.15, dust: '#dce6f6' },
+  /** entardecer rosado no alto do monte, contido para a neve não estourar */
+  cumeRosado: { ...MOODS.padrao, sat: .68, expo: .78, tint: [1.01, .97, 1.02], bloom: .38, gloss: .55, rim: .9, line: 1.15, dust: '#d0c8dc' },
+  /** antes do amanhecer no lago */
+  lagoCedo: { ...MOODS.padrao, sat: .62, expo: .83, tint: [.99, .98, 1.02], bloom: .40, gloss: .65, line: 1.15, dust: '#c8d0dc' },
+  /** caverna sombria: quase sem cor, só a luz do centro */
+  cavernaSombria: { ...MOODS.padrao, sat: .58, expo: 1.02, tint: [.97, .99, 1.04], bloom: .45, gloss: .5, line: 1.2, dust: '#6a7080' },
+  /** meia-noite de névoa no cemitério: quase sem cor, só as velas quentes */
+  nevoaCova: { ...MOODS.padrao, sat: .52, expo: .98, tint: [.96, .98, 1.05], bloom: .45, gloss: .5, line: 1.15, dust: '#7a808c' },
+});
+Object.assign(OF, { cemiterioVelas: 'nevoaCova', cabanaNeve: 'cabanaFria', cabanaDentro: 'lareira', rioGelado: 'luaNoRio', crateraMeteoro: 'cumeRosado', lagoSentinela: 'lagoCedo', cavernaNucleo: 'cavernaSombria' });
