@@ -67,6 +67,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 1.5: Thomas já luta com a Lança da Criação contra Mikhail possuído (emprestada só nessa luta; entra no equipamento ao vencer).
 
+- 1.2: para parar a regeneração do Ômega, quebrar a guarda apaga as chamas azuis por 20 s; na última fase ele não cai com elas acesas (aprovado).
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos
