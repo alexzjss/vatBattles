@@ -4,6 +4,8 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, moves, camera distance, camera height, head crop in heads of a man]
 const CAST = {
+  yanannin: ['Yanannin', 'ally', 'brawl', 4.3, .7], yananninb: ['Yanannin', 'ally', 'brawl', 4.1, .65],
+  toba: ['Toba', 'ally', 'brawl', 6], tobab: ['Cozinheira do grupo de Toba', 'ally', 'brawl'], tobac: ['Ajudante do grupo de Toba', 'ally', 'brawl', 5.8],
   maximillian: ['D. Maximillian Snape', 'boss', 'brawl', 6.4, 1.05], zack: ['Zack de Alighieri', 'ally', 'brawl', 6], vinganca: ['Cavaleiro da Vingança', 'boss', 'brawl', 6.4, 1.05],
   michael: ['Michael Vance', 'ally', 'brawl', 6], cacadeuses: ['Velho caça-deuses', 'boss', 'brawl', 6],
   parker: ['Parker', 'ally', 'brawl', 4.2, .72],

@@ -28,7 +28,7 @@ export function apron(b, A, { color, inner = color, top = 1.30, bot = .50, w = .
   for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = j * (m + 1) + i, c = a + m + 1; I.push(a, c, a + 1, a + 1, c, c + 1); }
   for (const [flip, col, dz] of [[0, color, 0], [1, inner, -.006]]) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.map((v, i) => i % 3 === 2 ? v + dz : v), 3)); g.setIndex(flip ? I.flatMap((_, i) => i % 3 ? [] : [I[i], I[i + 2], I[i + 1]]) : I); g.computeVertexNormals();
-    b.geo(g.toNonIndexed(), (x, y) => y > 1.0 ? { [boneAt(y)]: 1 } : y > .80 ? { hips: 1 } : { hips: .5, [x > 0 ? 'thL' : 'thR']: .5 }, col, 0);
+    b.geo(g.toNonIndexed(), (x, y) => y > 1.0 ? { [boneAt(y)]: 1 } : y > .62 ? { hips: 1 } : { hips: .5, [x > 0 ? 'thL' : 'thR']: .5 }, col, 0);
   }
   if (top > 1.1) for (const s of [1, -1]) b.strip([[bib * .9, top - .01, surf(A, .08, top) + off], [bib * .8, top + .09, surf(A, .07, top + .09) + off * .8], [.055, A.ny - .004, .075]].map(([x, y, z]) => [[s * x, y, z], [s * (x - .016), y, z]]), 'chest', tie, 0, .004);
 }

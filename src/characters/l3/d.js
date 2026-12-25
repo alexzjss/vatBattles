@@ -12,6 +12,8 @@ export const L3D_FIGHTERS = {
   maximillian: { code: '324', name: 'D. Maximillian Snape', fx: (fig, scene) => [swords(fig, scene)] }, zack: { code: '325', name: 'Zack de Alighieri' },
   vinganca: { code: '327', name: 'Cavaleiro da Vingança', fx: (fig, scene) => [new Flames(scene, SKULL_FIRE.slice(0, 50)).on(fig), chainHand(fig, scene)] },
   michael: { code: '329', name: 'Michael Vance' }, cacadeuses: { code: 'P04', name: 'O velho caça-deuses' },
+  yanannin: { code: 'P02', name: 'Yanannin' }, yananninb: { code: 'P02', name: 'Yanannin' },
+  toba: { code: 'P03', name: 'Toba' }, tobab: { code: 'P03', name: 'Grupo de Toba (cozinheira)' }, tobac: { code: 'P03', name: 'Grupo de Toba (ajudante)' },
   policia: { code: '314', name: 'Policial do regime' }, policiab: { code: '314', name: 'Policial do regime (jovem)', fx: fig => [shield(fig)] }, policiac: { code: '314', name: 'Sargento do regime' },
 };
 export const L3D_CREATURES = {};
