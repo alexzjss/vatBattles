@@ -8,6 +8,7 @@ import { Parade } from './parade.js'; import { MARKSMAN_ATTACKS, Tower } from '.
 import { GADREEL } from './gadreel.js'; import { WILD } from './wild/bosses.js';
 import { PROLOGO_A } from './prologoA.js';
 import { SOL } from './ato1/sol.js';
+import { PECADO } from './ato1/pecado.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -211,6 +212,8 @@ Object.assign(BOSSES, REDGIANT);
 Object.assign(BOSSES, PROLOGO_A);
 /** Ato I, 1.3: combat/ato1/sol.js */
 Object.assign(BOSSES, SOL);
+/** Ato I, 1.5: combat/ato1/pecado.js */
+Object.assign(BOSSES, PECADO);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {

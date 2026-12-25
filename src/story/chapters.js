@@ -16,7 +16,7 @@ export const CAPITULOS = [
   { id: 'norte', ato: 1, cod: '1.2', nome: 'Cidade do Norte', texto: 'Quatro gangues de cores e um bar com uma academia escondida.', local: 'V-N04' },
   { id: 'sol', ato: 1, cod: '1.3', nome: 'Castelo do Sol Primordial', texto: 'No topo do castelo, um mestre de cabelos brancos.', foe: 'sol', art: 'campaign/sol.webp', local: 'N-25' },
   { id: 'vale', ato: 1, cod: '1.4', nome: 'Vale do Amanhecer', texto: 'Um cemitério falso e uma noite para atravessar até a meia-noite.', local: 'N-26' },
-  { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', local: 'V-N03' },
+  { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', foe: 'pecado', heroes: ['thomas', 'shinkai'], local: 'V-N03' },
 
   { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', local: 'V-N02' },
   { id: 'venganza', ato: 2, cod: '2.2', nome: 'San Venganza', texto: 'Uma cidade murada, um templo de enigmas e um contrato de seis milhões de almas.', local: 'V-N01' },
