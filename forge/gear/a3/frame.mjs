@@ -102,8 +102,9 @@ export async function frame(H) {
     const m = sheet(8, n, (u, v) => { const p = C.getPoint(v), t = u * 2 * PI, k = wide * P(v) + 1e-4; return p.addScaledVector(side, cos(t) * k).addScaledVector(th, sin(t) * k * flat).toArray(); }, () => w, q => { const t = clamp(V(...q).sub(a).dot(dir) / a.distanceTo(b)); return C.getPoint(t).toArray(); }, true);
     pc(piece).mesh(m, { color, mat });
   };
-  F.ball = (piece, q, r, color, w, mat = 4, lumpy = 0) => K.ball(piece, q, r, color, w, mat, lumpy);
-  F.stud = (piece, S, u, v, r, color, lift = .004, mat = 4) => { const q = point(S, u, v, lift); K.ball(piece, q, r, color, wOf(S, q), mat); };
+  const named = w => w instanceof Float32Array ? Object.fromEntries(BONES.map((b, i) => [b, w[i]]).filter(e => e[1] > 0)) : w;
+  F.ball = (piece, q, r, color, w, mat = 4, lumpy = 0) => K.ball(piece, q, r, color, named(w), mat, lumpy);
+  F.stud = (piece, S, u, v, r, color, lift = .004, mat = 4) => { const q = point(S, u, v, lift); F.ball(piece, q, r, color, wOf(S, q), mat); };
   F.wOf = wOf;
 
   /* ---- what is worn under the plates ---- */
