@@ -52,6 +52,13 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Carregamento** (pedido do autor: inspirado no de *Zelda: Breath of the Wild*; vale para todos os loadings): claro em cima, preto embaixo, dica com título na divisa, estado do grupo no canto, armas do trio em silhueta no horizonte, a marca sem cor e os pontos girando. Não volta a tela dividida com os dois lutadores. Uma só tela em `src/ui/loading.js` (abertura e batalhas); o registro da abertura só aparece quando algo dá errado.
 - Falta refazer no mesmo estilo: cenários, opções e controles.
 
+## Cenas e diálogos (pedido do autor, com imagem de referência)
+
+- Cena é em 3D: o cenário da missão ao fundo (desfocado), os modelos de quem fala e de quem está junto, heróis à esquerda e os outros à direita; nada de recorte chapado (`src/story/stage.js`).
+- Texto em faixa de tinta sem moldura: nome em Grenze, traço pintado na cor de quem fala, frase em EB Garamond; narração centrada e sem nome. As falas de dentro da luta seguem o mesmo estilo (`src/story/voice.js`).
+- Quem está em cena é escrito junto da fala em `src/story/scenes.js` (`com: 'esquerda | direita'`; `onde` troca de cenário). Toda cena nova nasce com isso.
+- **Ícone do capítulo: o inimigo principal no cenário dele**, tirado do próprio jogo (`campaign/icons/`, `tools/chapters.mjs`). Capítulo novo ou inimigo que muda: refaça o ícone.
+
 ## Mundo aberto (segredos)
 
 - Referências: *Elden Ring* e, mais forte, *Zelda: Ocarina of Time*. Nenhum ponto caminhável a mais de 40 m de algo: `node tools/cover.mjs`.

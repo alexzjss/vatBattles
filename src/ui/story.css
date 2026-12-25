@@ -19,7 +19,7 @@
 #story .node svg{width:calc(24px*var(--k));height:calc(24px*var(--k))}
 #story .node.scene{width:calc(54px*var(--k));height:calc(54px*var(--k));border-radius:50%;background:#100b12;box-shadow:0 0 0 2px #cdbfa8}#story .node.scene.won{box-shadow:0 0 0 3px #e8884a}
 #story .node.fight,#story .node.wild{width:calc(150px*var(--k));height:calc(86px*var(--k))}
-.node u{position:absolute;inset:0;overflow:hidden;background:var(--d);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);text-decoration:none}.node u img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;filter:brightness(.8)}
+.node u{position:absolute;inset:0;overflow:hidden;background:var(--d);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);text-decoration:none}.node u img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:brightness(.95)}
 .node.fight:before,.node.wild:before{content:'';position:absolute;inset:-4px -5px;background:var(--bone);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}.node.won:before{background:#e8884a!important}
 .node.fight svg{position:absolute;left:0;bottom:-6px;z-index:1;background:var(--ink);border-radius:50%;padding:5px;box-sizing:content-box}
 .node em{position:absolute;z-index:1;right:-8px;top:-14px;width:calc(34px*var(--k));height:calc(34px*var(--k));display:grid;place-items:center;border-radius:50%;background:#8c2a1c;box-shadow:0 0 0 2px var(--ink);font:600 calc(23px*var(--k))/1 'Grenze Gotisch',serif;font-style:normal}
