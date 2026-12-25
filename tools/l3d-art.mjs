@@ -4,6 +4,7 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, moves, camera distance, camera height, head crop in heads of a man]
 const CAST = {
+  shinkaipossuido: ['Shinkai', 'boss', 'sword', 6],
   yanannin: ['Yanannin', 'ally', 'brawl', 4.3, .7], yananninb: ['Yanannin', 'ally', 'brawl', 4.1, .65],
   toba: ['Toba', 'ally', 'brawl', 6], tobab: ['Cozinheira do grupo de Toba', 'ally', 'brawl'], tobac: ['Ajudante do grupo de Toba', 'ally', 'brawl', 5.8],
   maximillian: ['D. Maximillian Snape', 'boss', 'brawl', 6.4, 1.05], zack: ['Zack de Alighieri', 'ally', 'brawl', 6], vinganca: ['Cavaleiro da Vingança', 'boss', 'brawl', 6.4, 1.05],
@@ -18,7 +19,7 @@ const shot = async (p, bg) => { await p.evaluate(c => window.paint(c), bg); cons
 for (const id of ids) {
   const [name, role, moves, d = 5.6, y = .98, crop = 1, who = id] = CAST[id];
   const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => { console.log(id, e.message); process.exit(1); });
-  await p.goto(`http://localhost:5199/lab-l3d.html?items=${who}:idle:22&d=${d}&y=${y}&bg=%23000000&fx=0`); await p.waitForFunction('window.ready', null, { timeout: 120000 });
+  await p.goto(`http://localhost:5199/lab-l3d.html?items=${who}:idle:22&d=${d}&y=${y}&bg=%23000000&${id === 'shinkaipossuido' ? 'chains=0' : 'fx=0'}`); await p.waitForFunction('window.ready', null, { timeout: 120000 });
   const A = await shot(p, '#000000'), B = await shot(p, '#808080'), [hx, hy, hh] = await p.evaluate(() => window.where(0)); await p.close();
   // two backgrounds, one instant: what changes between them is what shows through
   const out = new Uint8ClampedArray(W * H * 4); let x0 = W, x1 = 0, y0 = H, y1 = 0;

@@ -3,7 +3,7 @@
 // pose: a key of L2A_POSES, or idle (his own). Creatures: a state (idle walk still dying submerge) or an attack (slam charge sweepL sweepR spout open); t in seconds.
 // &d= distance &y= height &cx= side &sp= spacing &fov= &bg=#hex (no floor) &dark=1 &fx=0 (model only). window.paint(hex) paints again, window.where(i) the head on screen
 import * as THREE from 'three';
-import { L3D_FIGHTERS, L3D_CREATURES, l3dFighter, poseOf, dressL3d } from './characters/l3/d.js';
+import { L3D_FIGHTERS, L3D_CREATURES, l3dFighter, poseOf, dressL3d, L3D_POSES } from './characters/l3/d.js';
 import { G, celEnv, prep, aimKey } from './render/cel.js'; import { Shadows } from './render/shadows.js'; import { Post } from './render/post.js'; import { V } from './core/math.js';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight; const r = new THREE.WebGLRenderer(); r.setSize(W, H); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false; document.body.append(r.domElement);
 const sc = new THREE.Scene(); sc.background = new THREE.Color(q.get('bg') || (q.has('dark') ? '#3a3440' : '#8a7a68')); const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 30), W / H, .1, 200);
@@ -11,10 +11,10 @@ if (!q.get('bg')) { const fl = new THREE.Mesh(prep(new THREE.PlaneGeometry(80, 8
 const items = q.get('items').split(',').map(s => { const [who, cl = 'idle', yaw, t, x, z] = s.split(':'); return { who, cl, yaw: (+yaw || 0) * Math.PI / 180, t: +t || 0, x: x === undefined || x === '' ? undefined : +x, z: +z || 0 }; });
 const sp = +(q.get('sp') || 1.4), DT = 1 / 60;
 const D = +(q.get('d') || 6), y = +(q.get('y') || 1), cx = +(q.get('cx') || 0); cam.position.set(cx, y + .3, D); cam.lookAt(cx, y, 0); cam.updateMatrixWorld();
-let time = 0;
+let time = 0; globalThis.noChains = q.get('chains') === '0';
 for (const [i, it] of items.entries()) {
   const x = it.x ?? (i - (items.length - 1) / 2) * sp;
-  if (L3D_FIGHTERS[it.who]) { const f = it.f = await l3dFighter(it.who); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group); const fx = q.get('fx') === '0' ? null : dressL3d(it.who, f, sc); for (let k = 0; k < 130; k++) { G.uTime.value = time += DT; f.update(DT, poseOf(it.who)); fx?.step(DT, cam); } }
+  if (L3D_FIGHTERS[it.who]) { const f = it.f = await l3dFighter(it.who); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group); const fx = q.get('fx') === '0' ? null : dressL3d(it.who, f, sc); for (let k = 0; k < 130; k++) { G.uTime.value = time += DT; f.update(DT, L3D_POSES[it.cl] || poseOf(it.who)); fx?.step(DT, cam); } }
   else { const f = it.f = L3D_CREATURES[it.who](); f.rig.pos.set(x, 0, it.z); f.rig.yaw = it.yaw; sc.add(f.group); if (it.cl !== 'idle') f.state = it.cl; for (let k = 0; k < Math.round((1.5 + it.t) * 60); k++) { G.uTime.value = time += DT; f.update(DT, cam); } }
 }
 const sh = new Shadows(r); sh.update(sc, V(cx, 0, 0)); aimKey(cam, 9); cam.layers.enableAll(); const post = new Post(r, W, H);

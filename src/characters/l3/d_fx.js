@@ -58,3 +58,62 @@ export function swords(fig, scene, n = 5) {
   const lerpA = k => Math.PI * (.55 + .90 * k);
   return api;
 }
+
+const UP = V(0, 1, 0);
+/** what Lucifer's blood does to him: red eyes, fangs, long black claws on every finger and a violet burn round the body */
+export function possession(fig, scene) {
+  const u = charUniforms(), mat = celChar(u), ink = outlineChar({ ...u, uOut: { value: .0025 } }), group = new THREE.Group(); scene.add(group);
+  const cone = (r, len, color) => { const g = prep(new THREE.ConeGeometry(r, len, 6).translate(0, len / 2, 0).toNonIndexed(), color, 5); return g; };
+  const claw = cone(.0085, .058, '#100a12'), fang = cone(.0042, .018, '#f4efe2'), pair = (g, m = mat) => { const o = new THREE.Group(), a = new THREE.Mesh(g, m), b = new THREE.Mesh(g, ink); a.layers.enable(2); o.add(a, b); group.add(o); return o; };
+  const claws = ['L', 'R'].flatMap(s => [0, 1, 2, 3, 4].map(f => ({ a: `f${f}1${s}`, b: `f${f}2${s}`, o: pair(claw) }))), fangs = [1, -1].map(s => ({ s, o: pair(fang) }));
+  fig.u.uEyeDark.value = .92; fig.u.uFace.value = 1; fig.steel(false);
+  // the eyes go black and two embers of red sit where the irises were
+  const ember = prep(new THREE.SphereGeometry(.0052, 10, 8).scale(1, .8, .4).toNonIndexed(), '#ff1020', 7), eyes = [1, -1].map(s => ({ s, o: pair(ember) }));
+  const a = V(), b = V(), d = V(), q = new THREE.Quaternion(), at = faceSpots(fig);
+  return { step() {
+    group.visible = fig.group.visible; const r = fig.rig, s = r.scale;
+    fig.power('#5a14a8', .80);
+    for (const c of claws) { r.world(c.a, a); r.world(c.b, b); d.copy(b).sub(a).normalize(); c.o.position.copy(b).addScaledVector(d, .008 * s); c.o.quaternion.setFromUnitVectors(UP, d); c.o.scale.setScalar(s); }
+    const qh = q.setFromRotationMatrix(r.bones[BI.head].matrixWorld);
+    for (const e of eyes) { r.carry('head', a.copy(at.eyes[e.s > 0 ? 0 : 1]).add(b.set(0, 0, .002)), e.o.position); e.o.quaternion.copy(qh); e.o.scale.setScalar(s); }
+    for (const f of fangs) { r.carry('head', a.copy(at.mouth).add(b.set(f.s * .012, .006, .003)), f.o.position); f.o.quaternion.copy(qh).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI - .12)); f.o.scale.setScalar(s); }
+  }, dispose() { fig.u.uEyeDark.value = 0; fig.u.uFace.value = 0; ember.dispose(); fig.power('#000000', 0); group.removeFromParent(); claw.dispose(); fang.dispose(); mat.dispose(); ink.dispose(); } };
+}
+/** where the fangs sit, from the head joint of his model at rest */
+export function faceSpots(fig) {
+  const g = fig.face.g, P = g.attributes.position.array, M = g.attributes.aMat, eye = [[0, 0, -9, 0], [0, 0, -9, 0]];
+  for (let i = 0; i < M.count; i++) if (M.getX(i) === 9) { const e = eye[P[i * 3] > 0 ? 0 : 1]; e[0] += P[i * 3]; e[1] += P[i * 3 + 1]; e[2] = Math.max(e[2], P[i * 3 + 2]); e[3]++; }
+  const m = fig.face.Mo.MTH_A, mouth = [0, -9]; let n = 0; for (const i of m.i) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (Math.abs(x) < .012 && z > mouth[1] - .012) { mouth[1] = Math.max(mouth[1], z); mouth[0] += y; n++; } }
+  return { eyes: eye.map(([x, y, z, c]) => V(x / c, y / c, z)), mouth: V(0, mouth[0] / n, mouth[1]) };
+}
+
+/** black lightning that jumps off his body to the ground and the air: a black core inside a violet skin, redrawn many times a second */
+export function blackLightning(fig, scene, n = 5) {
+  const u = charUniforms(), core = celChar(u), rim = celChar(u, THREE.BackSide), group = new THREE.Group(); scene.add(group);
+  const FROM = ['haL', 'haR', 'upL', 'upR', 'chest', 'foL', 'foR', 'head'], bolts = Array.from({ length: n }, () => { const a = new THREE.Mesh(undefined, core), b = new THREE.Mesh(undefined, rim); for (const m of [a, b]) { m.frustumCulled = false; group.add(m); } return [a, b]; });
+  let wait = 0, seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), from = V();
+  const tube = (pts, r, color) => prep(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 28, r, 4), color, 7);
+  return { step(dt) {
+    group.visible = fig.group.visible; if ((wait -= dt) > 0) return; wait = .09;
+    for (const [a, b] of bolts) {
+      fig.rig.world(FROM[Math.floor(R() * FROM.length)], from); const ang = R() * 6.283, len = .35 + R() * .55, end = V(Math.sin(ang) * len, (R() - .65) * .9, Math.cos(ang) * len).add(from); end.y = Math.max(.03, end.y);
+      const pts = Array.from({ length: 7 }, (_, i) => { const t = i / 6, p = from.clone().lerp(end, t); if (i && i < 6) p.add(V(R() - .5, R() - .5, R() - .5).multiplyScalar(.16)); return p; });
+      a.geometry?.dispose(); b.geometry?.dispose(); a.geometry = tube(pts, .011, '#05000a'); b.geometry = tube(pts, .0145, '#3c0c78');
+    }
+  }, dispose() { group.removeFromParent(); for (const [a, b] of bolts) { a.geometry?.dispose(); b.geometry?.dispose(); } core.dispose(); rim.dispose(); } };
+}
+
+/** the blue chains that hold him to the wall behind: two from the wrists, two from the chest. `anchor(list)` moves the rings; k 0 lets them go */
+export function blueChains(fig, scene) {
+  const u = charUniforms(), mat = celChar(u), ink = outlineChar({ ...u, uOut: { value: .004 } }), group = new THREE.Group(); scene.add(group);
+  const link = new THREE.TorusGeometry(.038, .0095, 6, 12).toNonIndexed(); link.scale(.72, 1.25, 1); prep(link, '#4aa8ff', 7);
+  const N = 34, ENDS = [['haL', [1.15, 2.05, -.75]], ['haR', [-1.15, 2.05, -.75]], ['chest', [1.0, .25, -.80]], ['chest', [-1.0, .25, -.80]]];
+  const lines = ENDS.map(([bone, at]) => ({ bone, at: V(...at), links: Array.from({ length: N }, () => { const o = new THREE.Group(), a = new THREE.Mesh(link, mat), b = new THREE.Mesh(link, ink); o.add(a, b); group.add(o); return o; }) }));
+  const a = V(), b = V(), d = V(), tw = new THREE.Quaternion(); let fixed = null;
+  return { k: 1, anchor(list) { fixed = list; }, step() {
+    group.visible = fig.group.visible && this.k > 0;
+    lines.forEach((l, j) => { fig.rig.world(l.bone, a); if (fixed) b.copy(fixed[j]); else b.copy(l.at).applyAxisAngle(UP, fig.rig.yaw).add(fig.rig.pos);
+      d.copy(b).sub(a); const len = d.length(), n = Math.min(N, Math.round(len / .058)); d.normalize();
+      l.links.forEach((o, i) => { o.visible = i < n; if (i >= n) return; o.position.copy(a).addScaledVector(d, (i + .5) * len / n); o.quaternion.setFromUnitVectors(UP, d); if (i % 2) o.quaternion.multiply(tw.setFromAxisAngle(UP, Math.PI / 2)); }); });
+  }, dispose() { group.removeFromParent(); link.dispose(); mat.dispose(); ink.dispose(); } };
+}
