@@ -33,7 +33,7 @@ export const Techniques = {
     // in the saddle or on the wind only these: get down, jump, let go
     if (st === 'ride') return this.rideKeys(I);
     if (st === 'glide') { if (this.fly.t > .3 && (I.buffered('jump') || I.buffered('dodge', .1) && I.device === 'kb')) { I.consume('jump'); I.consume('dodge'); this.glideEnd(false); return true; } return false; }
-    for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); }
+    for (const i of [0, 1]) if (I.buffered('assist' + i)) { I.consume('assist' + i); g.duel.press(i); if (g.player !== this) return true; /* he left and the partner is the one played now: nothing more is his */ }
     const A = this.art, last = A && A.hits.length ? A.hits[A.hits.length - 1].t / this.artRate : .5;
     const spent = (st === 'heavy' && this.fired >= 1 && !this.whiffed) || (st === 'art' && t > last + .02) || (st === 'skill' && t > .6);
     const busy = { attack: t < this.cancelT, heavy: t < this.cancelT, skill: t < .62, riposte: t < .55, dodge: t < T.dodge.cancel, parry: t < T.parry.recover && !this.parryOk, art: t < this.cancelT, cdash: t < .06, cast: 1, passo: t < SKILLS[this.step_]?.next }[st];

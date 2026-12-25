@@ -49,6 +49,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
 - **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
+- **Carregamento** (pedido do autor: inspirado no de *Zelda: Breath of the Wild*; vale para todos os loadings): claro em cima, preto embaixo, dica com título na divisa, estado do grupo no canto, armas do trio em silhueta no horizonte, a marca sem cor e os pontos girando. Não volta a tela dividida com os dois lutadores. Uma só tela em `src/ui/loading.js` (abertura e batalhas); o registro da abertura só aparece quando algo dá errado.
 - Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Mundo aberto (segredos)
