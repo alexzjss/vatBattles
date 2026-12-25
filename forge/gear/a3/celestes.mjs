@@ -3,6 +3,7 @@
 import { frame, V, lerp, clamp, abs, sin, cos, PI, max, min, rnd, smooth, floor, DEG } from './frame.mjs';
 import { THREE, T } from '../../kit/tailor.js';
 import { coat, fall } from './cloth.mjs';
+import { adorn } from './adorno.mjs';
 
 /** the body in armour, one course of plate after another: cuirass, arms, legs. c: { plate, deep, edge, under, mat } */
 function harness(F, c, { torsoTop = a => 1.415 - .0009 * clamp(abs(a) - 40, 0, 80), upper = true } = {}) {
@@ -34,7 +35,7 @@ function harness(F, c, { torsoTop = a => 1.415 - .0009 * clamp(abs(a) - 40, 0, 8
 const thorn = (F, piece, S, u, v, dir, len, wide, color, o = {}) => { const q = S(u, v, -.004), w = F.wOf(S, q); F.blade(piece, q, q.map((x, i) => x + dir[i] * len), wide, color, w, o); };
 
 /* ---------- Umbra: black and violet, everything ends in a point ---------- */
-async function umbra(H) {
+async function umbra(H, z) {
   const F = await frame(H), { sx, ex, wx, ny } = F, C = { plate: '#262133', deep: '#171420', edge: '#7a4fc0', under: '#100e16' };
   const { breast, hips, rim } = harness(F, C, { torsoTop: a => 1.42 - .0009 * clamp(abs(a) - 40, 0, 80) });
   coat(F, 'cloak', '#14111c', '#3b2160', { sleeves: 'none', hem: a => abs(a) < 100 ? 1.0 : .46 + .2 * abs(((a * .045) % 1 + 1) % 1 - .5), front: 112, open: .16, flare: .09 });
@@ -62,11 +63,12 @@ async function umbra(H) {
   for (const s of [-1, 1]) F.blade('gorget', [s * .07, ny - .05, F.J.neck.z - .045], [s * .155, ny + .11, F.J.neck.z - .085], .038, C.plate, { chest: 1 }, { across: [.5, 0, s * .86], flat: .18, bend: [s * .02, -.02, 0] });
   // a ridge of blades down the spine
   for (let i = 0; i < 4; i++) { const y = 1.37 - i * .075, q = F.trunk(172, 188, y - .02, y + .02, .026)(.5, .5); for (const s of [-1, 1]) F.blade('back', [s * .006, q[1], q[2]], [s * (.10 - i * .012), q[1] + .075 - i * .008, q[2] - .045], .02 - i * .002, i % 2 ? C.edge : C.plate, F.torsoW(0, q[1]), { across: [0, 1, 0], flat: .25 }); }
-  await F.write('umbra');
+  if (z) await adorn(F, { ...C, gem: '#a45cf2', star: '#d9c4ff' }, { ...z, crest: 'horns', stars: [[180, 1.36], [166, 1.30], [194, 1.30], [172, 1.21], [188, 1.21], [180, 1.14]], links: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]] });
+  await F.write('umbra' + (z?.suffix || ''));
 }
 
 /* ---------- Águia: indigo and pale gold, feathers in courses and the wings folded on the back ---------- */
-async function aguia(H) {
+async function aguia(H, z) {
   const F = await frame(H), { sx, ex, wx, ny } = F, C = { plate: '#2a3060', deep: '#1b1f3f', edge: '#a8925a', under: '#12142b' };
   const { breast, hips, rim } = harness(F, C);
   const Z = F.J.neck.z, FEATHER = ['#2f3768', '#222750', '#49527e'];
@@ -97,7 +99,8 @@ async function aguia(H) {
       F.blade('wings', [p[0], p[1], p[2] - back - .004 * (i % 2)], [end[0], end[1], end[2] - back], wide, FEATHER[col], w, { across: [1, -s * .0, -s * .2], flat: .08, mat: 5, bend: [s * .05 * far, .03 * far, -.03], profile: v => min(1, .55 + v * 1.4) * (1 - v ** 3) }); }
   }
   F.plate('gorget', F.trunk(-180, 180, 1.40, a => 1.47 - .03 * cos(a * DEG), .014), C.edge, { nu: 60, nv: 3 });
-  await F.write('aguia');
+  if (z) await adorn(F, { ...C, gem: '#3fa0d8', star: '#f1e3b0' }, { ...z, crest: 'eagle', stars: [[180, 1.33], [180, 1.37], [181, 1.27], [164, 1.33], [150, 1.37], [197, 1.29], [212, 1.23], [180, 1.16]], links: [[1, 0], [0, 2], [0, 3], [3, 4], [2, 5], [5, 6], [2, 7]] });
+  await F.write('aguia' + (z?.suffix || ''));
 }
 
 /* ---------- Yeti: white, heavy, fur and ice ---------- */
@@ -178,4 +181,6 @@ async function peixes(H) {
   if (H.id === 'andromeda') crescent(F);
   await F.write('peixes');
 }
-export const CELESTES = { umbra, aguia, yeti, peixes };
+export const CELESTES = { umbra, aguia, yeti, peixes,
+  // the pilots of the finery, to be approved: _z with the diadem, _s without
+  umbra_z: H => umbra(H, { suffix: '_z' }), aguia_z: H => aguia(H, { suffix: '_z' }), umbra_s: H => umbra(H, { suffix: '_s', tiara: false }), aguia_s: H => aguia(H, { suffix: '_s', tiara: false }) };
