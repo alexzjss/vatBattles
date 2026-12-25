@@ -105,8 +105,11 @@ const TOUCH = .92;
 /** [part of the way through the air, place from the back (0) to the front (1), height: share of the kick, pitch of the foot] */
 const SWING = [[0, 0, 0, 40], [.24, .04, 1, 72], [.5, .48, .72, 34], [.78, 1.06, .36, -4], [1, 1, 0, -10]];
 function spline(u, k) { let i = 1; while (i < SWING.length - 1 && u > SWING[i][0]) i++; const a = SWING[i - 1], b = SWING[i], p = SWING[i - 2] || a, n = SWING[i + 1] || b, T = b[0] - a[0], t = (u - a[0]) / T, t2 = t * t, t3 = t2 * t, m0 = (b[k] - p[k]) / (b[0] - p[0]) * T, m1 = (n[k] - a[k]) / (n[0] - a[0]) * T; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }
-function natural(P, S, phase, sp, L, dx, dz, w) {
-  const fast = clamp((sp - 5.5) / 3.5), duty = Math.min(.6, TOUCH / L), front = .34, back = front - TOUCH, kick = lerp(.30, .46, fast), cyc = (((phase / TAU) % 1) + 1) % 1;
+/* what each keeps of himself. lean: degrees more of body thrown forward. knee: height of the kick. free, other: swing of the left arm and of the right. wide: how far out the hands go.
+ * dart (Shinkai, the plain run): the blade arm quiet. sprint (Thomas): upright, knees high, both fists pumping. shinobi (Mikhail): thrown forward, low, the arms held back and quiet */
+const RUNS = { dart: {}, sprint: { lean: -3, knee: 1.12, free: 1.15, other: 1.15, wide: .02 }, shinobi: { lean: 9, knee: .95, free: .6, other: .5, back: -.14, wide: .05 } };
+function natural(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, other = .7, back: trail = 0, wide = 0 } = {}) {
+  const fast = clamp((sp - 5.5) / 3.5), duty = Math.min(.6, TOUCH / L), front = .34, back = front - TOUCH, kick = lerp(.30, .46, fast) * knee, cyc = (((phase / TAU) % 1) + 1) % 1;
   const foot = (side, off) => { const u = (cyc + off) % 1; let z, y = 0, pitch;
     if (u < duty) { const k = u / duty; z = front - TOUCH * k; pitch = k < .18 ? -10 * (1 - k / .18) : k > .6 ? 40 * (k - .6) / .4 : 0; }
     else { const k = (u - duty) / (1 - duty); z = back + TOUCH * spline(k, 1); y = Math.max(0, spline(k, 2)) * kick; pitch = spline(k, 3); }
@@ -114,10 +117,10 @@ function natural(P, S, phase, sp, L, dx, dz, w) {
   const swing = Math.cos(cyc * TAU - .25), turn = Math.sin(cyc * TAU), bounce = -Math.cos((cyc - duty / 2) * TAU * 2); /* lowest as the weight is over the planted foot */
   const to = (key, v) => { P[key] = v.map((q, i) => lerp(P[key][i] || 0, q, w)); };
   to('LF', foot(1, 0)); to('RF', foot(-1, .5));
-  to('h', [0, S.h[1] * .25 + .66 + bounce * lerp(.022, .034, fast), .02]); to('hr', [lerp(5, 10, fast), -turn * 6, 0]); to('s', [lerp(3, 6, fast), turn * 11, 0]); to('hd', [lerp(-4, -9, fast), -turn * 3, 0]);
+  to('h', [0, S.h[1] * .25 + .66 + bounce * lerp(.022, .034, fast), .02]); to('hr', [lerp(5, 10, fast) + lean, -turn * 6, 0]); to('s', [lerp(3, 6, fast), turn * 11, 0]); to('hd', [lerp(-4, -9, fast) - lean, -turn * 3, 0]);
   // the arms against the legs, elbows bent: the free one swings through, the one with the blade less and keeps it low and behind
-  const fwd = a => Math.max(0, a), arm = (side, a, amp) => [side * (.27 - .05 * fwd(a)), 1.03 + .17 * fwd(a) * amp + .02 * fast, -.03 + a * lerp(.24, .34, fast) * amp];
-  to('L', arm(1, -swing, 1)); to('R', arm(-1, swing, .7)); to('Lp', [.35, -.25, -1]); to('Rp', [-.35, -.25, -1]); to('w', [-.18, -.42, -.89]);
+  const fwd = a => Math.max(0, a), arm = (side, a, amp) => [side * (.27 + wide - .05 * fwd(a)), 1.03 + .17 * fwd(a) * amp + .02 * fast, -.03 + trail + a * lerp(.24, .34, fast) * amp];
+  to('L', arm(1, -swing, free)); to('R', arm(-1, swing, other)); to('Lp', [.35, -.25, -1]); to('Rp', [-.35, -.25, -1]); to('w', [-.18, -.42, -.89]);
   if (w > .5) { P.two = 0; P.fL = .6; }
 }
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
@@ -162,7 +165,7 @@ export class Animator {
         else if (st.gait === 'dart') { to('h', [0, S.h[1] - .12 + Math.abs(s) * .05, .12]); to('hr', [32, -16, 0]); to('s', [16, -10 + s * 6, 0]); to('hd', [-32, 16, 0]); to('R', [-.40, .94, -.34]); to('L', [.14, 1.12, .40]); to('w', [-.20, -.14, -1]); }
         if (r > .5) P.two = 0;
       }
-      if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat);
+      if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]);
       { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight
     }
     return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;
