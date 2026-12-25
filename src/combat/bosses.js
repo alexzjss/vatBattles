@@ -1,5 +1,6 @@
 // One entry per boss: how it moves, what it does and what ends the fight. Models, names and portraits live in fighters/<id>/.
 import { AGOURO_ATTACKS, AGOURO, Omen } from './omen.js'; import { agouroClips, AGS } from '../anim/agouroClips.js'; import { ALKOR_ATTACKS, ALKOR, Crypt } from './alkor.js'; import { alkorClips, ALS } from '../anim/alkorClips.js'; import { PIKE_ATTACKS, TURNKEY_ATTACKS, TURNKEY, Ward, Turnkey } from './castle.js'; import { halberdClips, HS } from '../anim/halberdClips.js'; import { clawClips, CS_ } from '../anim/clawClips.js'; import { BRUCE_ATTACKS, BRUCE, Muster, Duelist } from './hall.js'; import { bruceClips, BRS } from '../anim/bruceClips.js'; import { DARK, DARK_ATTACKS, Summons } from './blackring.js'; const darkClips = { ...shadeClips, shroud: shadeClips.sink, beam: shadeClips.cleave, eclipse: shadeClips.night }; import { FURY, FURY_ATTACKS, Wildfire } from './gloam.js'; import { furyClips, FS } from '../anim/furyClips.js';
+import { OUROBOROS } from './ato2/ouroboros.js';
 import { TRICKSTER, TRICKSTER_ATTACKS, tricksterClips, Mischief } from './trickster.js'; import { STANCES as HSTANCES } from '../anim/playerClips.js'; import { CRONOS } from './hour.js'; import { BEAST_ATTACKS, BEAST } from './beast.js'; import { CELL_ATTACKS, CAGED, Cell, cellClips } from './cell.js'; import { cagedFigure } from '../characters/caged.js'; import { ALLIES, TURNED_ATTACKS, turnedClips, turnedFigure, SICK, Turned } from './turned.js'; import { HATCHET } from '../anim/weaponClips.js'; import { HEART, HEART_ATTACKS } from './within.js'; import { heartFigure } from '../characters/heart.js'; import { Harbour } from './suffering.js'; import { beastFigure } from '../characters/beast.js'; import { colossus } from './colossus.js'; import { ATTACKS } from './attacks.js'; import { OMEGA_ATTACKS } from './omega.js'; import { bossClips, BS } from '../anim/bossClips.js'; import { omegaClips, OS } from '../anim/omegaClips.js'; import { TROVAO_ATTACKS } from './trovao.js'; import { Flight, RIDER } from './slash.js'; import { trovaoClips, TS, RIDE, charlieMoves } from '../anim/trovaoClips.js'; import { reactClips } from '../anim/reactClips.js'; import { TUNE } from './tuning.js'; import { RITUAL_ATTACKS, Ritual } from './ritual.js'; import { AZAZEL_ATTACKS, Reaping } from './azazel.js'; import { ONE_ATTACKS, Reign } from './one.js'; import { oneClips, OS1 } from '../anim/oneClips.js'; import { GUARD_ATTACKS, Square } from './square.js'; import { guardClips, GS } from '../anim/guardClips.js'; import { Approach } from './kansas.js'; import { REAPER_ATTACKS, LongTable } from './reaper.js'; import { reaperClips } from '../anim/reaperClips.js'; import { SHADE_ATTACKS, SHADE, Umbra } from './shade.js'; import { shadeClips, SH, SHB } from '../anim/shadeClips.js'; import { azazelClips, AS } from '../anim/azazelClips.js'; import { NEUTRAL, clip } from '../anim/pose.js'; import { K } from '../anim/forms.js'; import { GUARDIAN_ATTACKS, GUARDIAN, Binding } from './guardian.js'; import { guardianClips, GS as GUS } from '../anim/guardianClips.js'; import { CRONO_ATTACKS, Stardust } from './crono.js'; import { cronoClips } from '../anim/cronoClips.js'; import { MAMON_ATTACKS, MAMON, Contempt } from './mamon.js'; import { mamonClips, MS } from '../anim/mamonClips.js'; import { TRENT } from './trent.js'; import { WYRM } from './sky.js'; import { KEEP } from './keep.js'; import { Descend } from './prison.js'; import { X09, X09_ATTACKS, Unbound } from './x09.js'; import { HUNTS } from './hunts/index.js'; import { DEPTHS, DEPTHS_ATTACKS, Brink } from './depths.js'; import { gripClips } from '../anim/gripClips.js'; import { x09Clips, XS } from '../anim/x09Clips.js'; import { FRONTIER } from './frontier.js'; import { COLISEUM } from './coliseum.js';
 import { RIME_ATTACKS, RIME, Pit } from './mine.js'; import { TROOP_ATTACKS, Camp } from './camp.js'; import { HOOD_ATTACKS, HOOD, Rift } from './rift.js'; import { hoodClips, HOS } from '../anim/hoodClips.js'; import { trooperClips, TRS } from '../anim/trooperClips.js'; import { rimeClips, RS } from '../anim/rimeClips.js';
 import { REDGIANT } from './redgiant.js';
@@ -16,6 +17,7 @@ import { WHITECHAPEL } from './ato2/whitechapel.js';
 // Ato II, 2.4
 import { VANAGARD } from './ato2/vanagard.js';
 import { SERRARIA } from './ato2/serraria.js';
+import { INFINITO } from './ato2/infinito.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -231,6 +233,9 @@ Object.assign(BOSSES, WHITECHAPEL);
 Object.assign(BOSSES, VANAGARD);
 // Ato II, 2.1: a Vila Fantasma e a Serraria (ato2/serraria.js)
 Object.assign(BOSSES, SERRARIA);
+
+// Ato II, capítulo 2.6: o Castelo Infinito (ato2/infinito.js)
+Object.assign(BOSSES, INFINITO);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
@@ -246,4 +251,6 @@ Object.assign(BOSSES, {
 });
 // Ato II, 2.7: Yggdrasil e o Templo de Týr (ato2/yggdrasil.js)
 Object.assign(BOSSES, YGGDRASIL);
+// Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
+Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

@@ -23,7 +23,7 @@ export const CAPITULOS = [
   { id: 'ouroboros', ato: 2, cod: '2.3', nome: 'O Ritual de Ouroboros', texto: 'Uma torre à deriva no céu da noite, e o Ômega chama alguma coisa.', foe: 'ritual', art: 'campaign/ouroboros.webp' },
   { id: 'vanagard', ato: 2, cod: '2.4', nome: 'Vanagard', texto: 'Uma pista do livro de Salazar leva a Midgard.', foe: 'garras' },
   { id: 'whitechapel', ato: 2, cod: '2.5', nome: 'Whitechapel', texto: 'Becos, névoa e um assassino chamado Jack.', foe: 'jack', local: ['T-01', 'T-02'] },
-  { id: 'infinito', ato: 2, cod: '2.6', nome: 'Castelo Infinito', texto: 'O reino dos Onis e um sanatório abandonado.', local: ['T-03', 'T-04'] },
+  { id: 'infinito', ato: 2, cod: '2.6', nome: 'Castelo Infinito', texto: 'O reino dos Onis e um sanatório abandonado.', foe: 'infinito', local: ['T-03', 'T-04'] },
   { id: 'yggdrasil', ato: 2, cod: '2.7', nome: 'Yggdrasil e o Templo de Týr', texto: 'As raízes da árvore do mundo como estradas.', foe: 'yggdrasil' },
   { id: 'babel', ato: 2, cod: '2.8', nome: 'Torre de Babel', texto: 'O Trovão Branco espera no alto da Torre de Babel.', foe: 'trovao' },
 
