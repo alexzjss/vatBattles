@@ -2,7 +2,7 @@
 // Mixed into Player. What an item is called and costs is in gear.js; what he is wearing is in this.kit (null for a partner who only drops in).
 import * as THREE from 'three';
 import { TUNE } from './tuning.js'; import { V, clamp, damp, lerp, rand, turnTo, wrap, yawDir } from '../core/math.js';
-import { ITEMS as I_, CAP, loadout } from './gear.js';
+import { ITEMS as I_, CAP, loadout, BOON } from './gear.js';
 import { RULES as R } from './arts.js';
 import { SKILLS } from './skillset.js'; import { near } from '../characters/body.js';
 import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/props.js';
@@ -208,7 +208,7 @@ export const Kit = {
   cast_lampiao() { this.g.task?.lamp?.use(); },
   pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
   cast_sal() {
-    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); g.task?.touch?.('sal', p, p); this.endSalt(); this.saltCool = S.cool;
+    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); g.task?.touch?.('sal', p, p); this.endSalt(); this.saltCool = S.cool * (BOON.relic?.('cravelha') ? .8 : 1);
     const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', transparent: true, opacity: .92, depthWrite: false }), flat = (a, b) => new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2);
     for (const [a, b] of [[S.r - .14, S.r], [S.r * .62, S.r * .62 + .05]]) G.add(new THREE.Mesh(flat(a, b), mat));
     const grain = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055), mat, 150), M = new THREE.Matrix4(); for (let i = 0; i < 150; i++) { const a = rand(6.283), r = i < 110 ? S.r + rand(-.28, .14) : rand(S.r); grain.setMatrixAt(i, M.makeTranslation(Math.sin(a) * r, .03, Math.cos(a) * r)); } G.add(grain);
