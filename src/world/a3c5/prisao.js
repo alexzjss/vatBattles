@@ -51,7 +51,7 @@ export class PrisaoMental extends Stage {
     { const g = []; for (let i = 0; i < 34; i++) { const a = R() * TAU, d = R0 + 6 + R() * 12, t = .4 + R() * 1.4; g.push(boulder(4900 + i, Math.sin(a) * d, -5 + R() * 16, Math.cos(a) * d, t, t * .6, t, '#3a3e34', 24)); } add(g, false); }
     // os cinco marcos de ferro, em estrela
     this.presa = PRESA.clone();
-    const marcos = Array.from({ length: 5 }, (_, i) => { const a = Math.PI + i * TAU / 5; return V(Math.sin(a) * 10.6, i === 0 ? 5.6 : i === 1 || i === 4 ? 4.6 : 3.4, Math.cos(a) * 10.6); });
+    const marcos = Array.from({ length: 5 }, (_, i) => { const a = Math.PI + i * TAU / 5; return V(Math.sin(a) * 14.3, i === 0 ? 6.4 : i === 1 || i === 4 ? 5.2 : 3.6, Math.cos(a) * 14.3); });
     { const g = []; marcos.forEach(p => { const a = Math.atan2(p.x, p.z), o = [cyl(.9, .75, .4, 0, 0, 0, PEDRA, 0, 8), box(.72, p.y + .5, .72, 0, (p.y + .5) / 2, .2, PEDRA, 0), box(1.0, .3, 1.0, 0, p.y + .5, .2, PEDRA, 0), bit(new THREE.ConeGeometry(.42, .9, 4), PEDRA, 2, 0, p.y + 1.05, .2), bit(new THREE.TorusGeometry(.3, .08, 6, 14), FERRO, 4, 0, p.y, -.2), box(.82, .14, .82, 0, p.y - .5, .2, FERRO, 4)]; g.push(...turn(o, p.x, p.z, a)); }); this.ring(g, 10); }
     // as pontas presas no corpo e as duas posições de cada corrente
     const d = [[0, .34, 0], [.72, .46, 0], [.34, -1.05, 0], [-.34, -1.05, 0], [-.72, .46, 0]];

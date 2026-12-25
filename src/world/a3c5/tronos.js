@@ -75,6 +75,9 @@ export class SalaoTronos extends Stage {
     this.chamas.forEach((c, i) => { const v = this.forca[i], k = c.k.value / .9 + Math.sign(v - c.k.value / .9) * Math.min(Math.abs(v - c.k.value / .9), dt * 1.5); c.k.value = k * .9; });
     const L = lights.pool[3], t = this.t, f = (this.forca[0] + this.forca[1] + this.forca[2]) / 3; L.life = L.max = 1; L.r = 15; L.pos.set(0, 3.4, -(R0 - .6)); L.col.setRGB(.85, .34, .08).multiplyScalar(f * (.86 + .09 * Math.sin(t * 11) * Math.sin(t * 6.7) + .05 * Math.sin(t * 23)));
   }
+  /** o raio de sempre, e ninguém sobe no estrado */
+  clampIn(p, m = .7) { const r = Math.hypot(p.x, p.z), L = R0 - m; if (r > L) { p.x *= L / r; p.z *= L / r; } p.z = Math.max(p.z, -13.7); return p; }
+  fit(A) { this.clampIn(A.pos, .5); }
   acender(i, forca = 1) { if (this.forca[i] !== undefined) this.forca[i] = forca; }
   resetTower() { super.resetTower(); this.forca?.fill(1); }
 }

@@ -39,7 +39,7 @@ export class EspacoBranco extends Stage {
     { const g = []; for (let i = 0; i < 150; i++) { const a = R() * TAU, d = R0 + 1.5 + R() * 16; const x = Math.sin(a) * d, z = Math.cos(a) * d; if (Math.abs(x) < 5 && z < 0) continue; g.push(...capim(R, x, z)); } this.ring(g, 16); }
     { const g = []; for (let i = 0; i < 60; i++) { const a = R() * TAU, d = R0 + 2 + R() * 24; g.push(bit(new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2), '#c8cacd', 21, Math.sin(a) * d, -.06, Math.cos(a) * d, R() * 6, 0, 0, .8 + R() * 2.2, .1 + R() * .22, .8 + R() * 1.6)); } add(g, false); }
     // a porta, sozinha: batente escuro e a folha aberta para o lado de cá
-    this.porta = V(0, 0, R0 - 1.6);
+    this.porta = V(0, 0, R0 + .4);
     { const Z = this.porta.z, g = [box(.22, 3.1, .3, -.92, 1.55, Z, '#3a3b3e', 0), box(.22, 3.1, .3, .92, 1.55, Z, '#3a3b3e', 0), box(2.3, .26, .36, 0, 3.2, Z, '#3a3b3e', 0), box(2.2, .08, .5, 0, .04, Z, '#4a4b4e', 0)];
       add(g);
       // do outro lado do batente, visto daqui de dentro, o escuro de onde se veio
@@ -48,7 +48,7 @@ export class EspacoBranco extends Stage {
       this.vao = add([box(1.62, 3.0, .04, 0, 1.5, Z + .2, '#101114', 2)], false); }
     // poucos flocos, quase parados
     motes(scene, { n: 260, box: [30, 10, 30], color: '#8e9094', size: .022, vel: [.06, -.1, .02], sway: .5, add: false, alpha: .5 });
-    this.a_ = 1.15; this.to_ = 1.15;
+    this.a_ = 1.9; this.to_ = 1.9;
     this.movers.push(dt => this.viver(dt));
   }
   viver(dt) {
@@ -57,6 +57,6 @@ export class EspacoBranco extends Stage {
     const d = this.to_ - this.a_; if (d) { this.a_ += Math.sign(d) * Math.min(Math.abs(d), dt * 2.6); this.shadowDirty = true; } this.folha.rotation.y = this.a_; this.vao.visible = this.a_ > .05;
   }
   leave() { G.uFog.value.set(18, 95, .85); }
-  fechar(sim = true, instant) { this.to_ = sim ? 0 : 1.15; if (instant) this.a_ = this.to_; }
+  fechar(sim = true, instant) { this.to_ = sim ? 0 : 1.9; if (instant) this.a_ = this.to_; }
   resetTower() { super.resetTower(); if (this.folha) this.fechar(false, true); }
 }

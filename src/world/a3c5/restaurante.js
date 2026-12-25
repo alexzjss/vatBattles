@@ -25,7 +25,7 @@ export class Restaurante extends Room {
   get looks() { return [LOOK([1.05, .86, .64], [.46, .36, .38], [.26, .19, .22], [1.35, .95, .55], [.12, .085, .07])]; }
   get dust() { return '#9a8268'; }
   get size() { return { x: W, z: D, h: H }; }
-  get blocks() { return [[0, -7.6, 3.6, .65]]; }
+  get blocks() { return [[0, -7.6, 3.6, .65], [-8.1, -1.6, 1.1, 1.2], [-8.1, 3.6, 1.1, 1.2], [8.1, 3.6, 1.1, 1.2], [8.2, -2.2, .65, 1.2], [-7.8, -6.8, 1.2, 1.1], [6.2, 7.6, 1.2, 1.1], [-6.2, 7.6, 1.2, 1.1], [8.7, -7.8, 1.0, 1.0]]; }
   build(scene) {
     const mat = this.begin(scene, 10); this.camR = 11; const add = this.add, R = rng(441);
     darkSky(scene, '#0c0807');

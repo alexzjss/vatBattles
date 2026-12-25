@@ -68,6 +68,9 @@ export class DesertoCaixao extends Stage {
       a.push(...chain(V(x - 1.4, .08, z - .9), V(x + .1, .06, z - 1.15), .07, FERRO), ...chain(V(x + .1, .06, z - 1.15), V(x + 1.5, .06, z - .7), .07, FERRO));
       this.arrombado = this.add(a); this.arrombado.visible = false; }
   }
+  /** o raio de sempre, e o caixote não se atravessa */
+  clampIn(p, m = .7) { const r = Math.hypot(p.x, p.z), L = R0 - m; if (r > L) { p.x *= L / r; p.z *= L / r; } const dx = (p.x - COVA.x) / 1.6, dz = (p.z - COVA.z) / 1.0, q = Math.hypot(dx, dz); if (q < 1) { if (q < 1e-3) p.z = COVA.z - 1.0; else { p.x = COVA.x + dx / q * 1.6; p.z = COVA.z + dz / q * 1.0; } } return p; }
+  fit(A) { this.clampIn(A.pos, .5); }
   entered(n) { this.shadowDirty = true; this.fechado.visible = n < 1; this.arrombado.visible = n >= 1; }
   abrir(instant) { this.setPhase(1, instant); }
   resetTower() { this.setPhase(0, true); }

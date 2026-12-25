@@ -34,6 +34,8 @@ export class RuaRestaurante extends Room {
   get looks() { return [LOOK([.80, .82, .98], [.32, .36, .54], [.17, .19, .34], [1.35, 1.0, .65], [.085, .10, .17]), LOOK([1.18, .88, .66], [.46, .40, .54], [.24, .21, .36], [1.5, 1.05, .7], [.42, .30, .30])]; }
   get dust() { return '#8a8078'; }
   get size() { return { x: W, z: D, h: 30 }; }
+  /** as calçadas com lampiões e caixotes ficam de fora */
+  clampIn(p, m = .7) { super.clampIn(p, m); p.x = clamp(p.x, -6.9, 6.9); return p; }
   build(scene) {
     const mat = this.begin(scene, 12); this.camR = 16; this.far = 34; const add = this.add, R = rng(451);
     // os dois céus, um por cima do outro: o da noite some quando amanhece

@@ -5,13 +5,13 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 const VISTAS = {
   desertoCaixao: [['longe', [2, 3, 8], [-6, 5, -40], 62, [0, 0, 1]], ['cova', [3, 2.6, 4.2], [-.4, .1, 7.8], 52, [-2.2, 0, 7], 1.6]],
   prisaoMental: [['estrela', [1.5, 2.6, 9], [0, 2.5, 0], 62, [0, 0, 0], 0], ['alto', [0, 17, 13], [0, 1, -1], 55, [0, 0, 1], 0], ['lado', [8, 4.5, 6], [-1, 1.6, -2], 62, [0, 0, 0], 0]],
-  espacoBranco: [['chegada', [2.5, 2, 6], [-1, 2.4, -20], 62, [0, 0, 1]], ['porta', [-2.8, 2, 7], [.6, 1.5, 13], 58, [0, 0, 9], 0], ['arvores', [3, 1.8, 0], [-20, 4, -10], 60, [-2, 0, -2], -1.6]],
+  espacoBranco: [['chegada', [2.5, 2, 6], [-1, 2.4, -20], 62, [0, 0, 1]], ['porta', [-2.8, 2, 9], [.6, 1.5, 15], 58, [0, 0, 11], 0], ['arvores', [3, 1.8, 0], [-20, 4, -10], 60, [-2, 0, -2], -1.6]],
   ruaRestaurante: [['rua', [2.5, 2.6, 9], [-1, 3, -12], 68, [0, 0, 4]], ['porta', [-2.5, 2.2, 8], [.5, 2.4, 17], 64, [0, 0, 11], 0]],
   restaurante: [['salao', [6, 3.2, 6.5], [-4, 1, -4], 70, [0, 0, 0]], ['balcao', [-2.5, 2.4, -1], [1, 1.5, -9], 62, [1, 0, -3]], ['mesas', [-3, 2.6, 1], [-9, .8, -1], 60, [-3, 0, 1], -1.6]],
   torreOlho: [['olho', [3, 2, 9], [-1, 17, -30], 68, [1, 0, 2]], ['alto', [-6, 9, 4], [0, 26, -38], 50, [0, 0, 0]]],
 };
 const [out = './', ...names] = process.argv.slice(2); mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1120, height: 630 } });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1120, height: 630 }, deviceScaleFactor: +(process.env.DSF || 1) });
 p.on('console', m => m.type() === 'error' && console.log(m.text().slice(0, 1500))); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 900)));
 await p.goto(process.env.URL || 'http://localhost:5199/play.html?test'); await p.waitForFunction('window.ready', null, { timeout: 90000 });
 const all = await p.evaluate(async () => { const P = await import('/src/world/a3c5/index.js'), A = await import('/src/world/arenas.js'); Object.assign(A.ARENAS, P.A3C5_ARENAS); return Object.keys(P.A3C5_ARENAS); });
