@@ -11,7 +11,7 @@ import { CAPITULOS } from '../../story/chapters.js';
 import { stanceOf } from '../../anim/playerClips.js'; import { PAL, lights } from '../../vfx/vfx.js';
 
 const GREEN = '#4ae06a';
-const YAKSHAS = ['dominik', 'morpheus', 'ayato', 'lilian', 'yaksha'], CAST = ['azrael', 'azazel', ...YAKSHAS];
+const YAKSHAS = ['dominik', 'morpheus', 'ayato', 'lilian', 'kaizer'], CAST = ['azrael', 'azazel', ...YAKSHAS];
 const inChapter = g => g.setup.mode === 'campaign' && CAPITULOS[g.setup.chapter]?.id === 'ouroboros';
 Object.assign(PAL, { salazar: { a: GREEN, b: '#0a3a1c', hot: '#e8ffe8', style: 2 } });
 /** números de Salazar. every: segundos entre as ações dele; chant: barra por segundo enquanto ele entoa; snap: o que o ritual perde quando o cântico dele é quebrado; down: segundos de joelhos; back: vida com que se levanta */
@@ -132,7 +132,7 @@ class Refugio extends Cena {
 const trio = (c_, spots, look) => ['shinkai', 'thomas', 'mikhail'].forEach((id, i) => { if (c_.g.setup.team.includes(id)) c_.actor(id, spots[i], facing(spots[i], look)); });
 const flat = { two: 0, hr: [-74, 0, 0], s: [-6, 0, 0], hd: [-4, 18, 0], h: [0, .2, -.42], y: 0, R: [-.4, .2, -.1], L: [.66, .2, -.5], RF: [-.22, .02, .42, -10, -20], LF: [.24, .1, .46, 10, -10] };
 const knee = { two: 0, hang: 1, h: [0, .5, 0], hr: [8, 0, 0], s: [22, 0, 0], hd: [28, 0, 0], RF: [-.16, 0, -.34, -8, 62], LF: [.18, 0, .18, 8, 0] };
-/** onde cada um dos YAKSHAS para na torre: Dominik à frente, o das Chamas, que é o maior, atrás de todos */
+/** onde cada um dos YAKSHAS para na torre: Dominik à frente */
 const POSTS = [[2.0, 0, 3.0], [3.3, 0, 2.6], [4.3, 0, 3.6], [2.9, 0, 4.5], [5.0, 0, 5.2]];
 const towerBeats = c_ => {
   const g = c_.g, A = g.arena, mid = V(0, 0, 0), azz = V(0, 0, -3.6);
@@ -160,7 +160,7 @@ const refugeBeats = c_ => {
     { t: 3.2, who: 'Azrael', line: 'Shinkai...', cam: [V(z.x + .5, 1.5, z.z + 1.6), V(z.x + .15, .5, z.z), 40] },
     { t: 4.2, who: 'Azrael', line: 'Me prometa que vai alcançar a...', cam: [V(z.x - .6, 1.6, z.z + 1.1), V(z.x + .5, .65, z.z - .1), 36], on: wound },
     { t: 4.0, line: 'Ele morre antes de terminar a frase.', cam: [V(z.x - 1.0, 2.6, z.z + 2.3), V(z.x + .3, .3, z.z - .1), 42, 1.2] },
-    { t: 4.6, who: 'Lilian', line: 'Foi Azazel quem o matou. O Trovão Superior dos Demônios.', cam: [V(z.x + .9, 1.6, z.z - .3), V(z.x + 2.9, 1.4, z.z - .6), 38], on: () => { c_.actor('lilian', at(2.9, -.6), facing(at(2.9, -.6), z)); ['dominik', 'morpheus', 'ayato', 'yaksha'].forEach((id, i) => { const p = at(...[[2.8, 1.1], [3.4, 2.1], [3.8, -2.2], [5.0, .4]][i]); c_.actor(id, p, facing(p, z)); }); } },
+    { t: 4.6, who: 'Lilian', line: 'Foi Azazel quem o matou. O Trovão Superior dos Demônios.', cam: [V(z.x + .9, 1.6, z.z - .3), V(z.x + 2.9, 1.4, z.z - .6), 38], on: () => { c_.actor('lilian', at(2.9, -.6), facing(at(2.9, -.6), z)); ['dominik', 'morpheus', 'ayato', 'kaizer'].forEach((id, i) => { const p = at(...[[2.8, 1.1], [3.4, 2.1], [3.8, -2.2], [5.0, .4]][i]); c_.actor(id, p, facing(p, z)); }); } },
     { t: 4.6, who: 'Dominik', line: 'Então está decidido. Os Yakshas declaram guerra aos demônios.', cam: [V(z.x - 1.2, 2.2, z.z + 3.6), V(z.x + 2.4, 1.3, z.z + .2), 48] },
   ];
 };
