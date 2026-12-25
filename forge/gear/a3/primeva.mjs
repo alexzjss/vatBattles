@@ -3,6 +3,7 @@
 // Thomas heavy, half purple (his left) and half orange (his right).
 import { frame, lerp, abs, sin, cos, PI, max, rnd } from './frame.mjs';
 import { coat, fall } from './cloth.mjs';
+import { adorn } from './adorno.mjs';
 
 const STONE = '#474b5c', DEEP = '#2e3140', EDGE = '#6c7288', BLACK = '#17151c', LINING = '#0d0c11', LEATHER = '#241d22';
 const PURPLE = '#8f4ae0', ORANGE = '#ee761c';
@@ -21,6 +22,10 @@ export async function primeva(H) {
   F.boots(BLACK, '#09080b', .42);
   pcBelt(F, hue);
   ({ mikhail, shinkai, thomas })[H.id](F, slab, hue);
+  // the finery of the cloths, cut in stone: each keeps his own slabs and shoulders
+  const vein = hue(1), C = { plate: STONE, deep: DEEP, edge: EDGE, gem: vein, star: vein };
+  await adorn(F, C, { pecs: false, mantle: false, abs: false, facet: .004, crest: { mikhail: 'wind', shinkai: 'bolt', thomas: 'broad' }[H.id] });
+  if (H.id === 'thomas') F.ball('gems', ((q) => [q[0], q[1], q[2] + .006])(F.trunk(-6, 6, 1.265, 1.305, .060)(.5, .5)), .012, hue(-1), { chest: 1 }, 5);
   await F.write('primeva');
 }
 function pcBelt(F, hue) {

@@ -10,6 +10,10 @@ Distribuição das celestes aprovada pelo autor (Umbra no Mikhail, Águia no Shi
 | `yeti` | Armadura Celeste do Yeti | `.../thomas/gear/yeti.glb` | Thomas |
 | `peixes` | Armadura Celeste de Peixes | `fighters/andromeda/gear/peixes.glb` | Adella (não tem equipamento: no capítulo, `outfit('peixes')` no modelo dela) |
 
+Acabamento no jeito dos Cavaleiros do Zodíaco (ombreiras em camadas, pedras, filetes, constelação, tiara), aprovado pelo autor
+com tiara: `forge/gear/a3/adorno.mjs`. A tiara vai por cima do cabelo, sem mudar o cabelo nem o rosto. Cada traje tem de 150 a 240 mil
+triângulos (o modelo sozinho com o traje; conferir o peso numa luta ao registrar).
+
 Receitas em `forge/gear/a3/` (as celestes servem em qualquer um dos três). `node forge/gear/a3/build.mjs` refaz a proposta;
 `ALL=1 node forge/gear/a3/build.mjs` gera todas para os três; `ONLY=peixes node forge/gear/a3/build.mjs thomas` gera uma;
 `node forge/gear/a3/build.mjs andromeda` refaz a da Adella.

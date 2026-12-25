@@ -35,7 +35,7 @@ function harness(F, c, { torsoTop = a => 1.415 - .0009 * clamp(abs(a) - 40, 0, 8
 const thorn = (F, piece, S, u, v, dir, len, wide, color, o = {}) => { const q = S(u, v, -.004), w = F.wOf(S, q); F.blade(piece, q, q.map((x, i) => x + dir[i] * len), wide, color, w, o); };
 
 /* ---------- Umbra: black and violet, everything ends in a point ---------- */
-async function umbra(H, z) {
+async function umbra(H) {
   const F = await frame(H), { sx, ex, wx, ny } = F, C = { plate: '#262133', deep: '#171420', edge: '#7a4fc0', under: '#100e16' };
   const { breast, hips, rim } = harness(F, C, { torsoTop: a => 1.42 - .0009 * clamp(abs(a) - 40, 0, 80) });
   coat(F, 'cloak', '#14111c', '#3b2160', { sleeves: 'none', hem: a => abs(a) < 100 ? 1.0 : .46 + .2 * abs(((a * .045) % 1 + 1) % 1 - .5), front: 112, open: .16, flare: .09 });
@@ -63,12 +63,12 @@ async function umbra(H, z) {
   for (const s of [-1, 1]) F.blade('gorget', [s * .07, ny - .05, F.J.neck.z - .045], [s * .155, ny + .11, F.J.neck.z - .085], .038, C.plate, { chest: 1 }, { across: [.5, 0, s * .86], flat: .18, bend: [s * .02, -.02, 0] });
   // a ridge of blades down the spine
   for (let i = 0; i < 4; i++) { const y = 1.37 - i * .075, q = F.trunk(172, 188, y - .02, y + .02, .026)(.5, .5); for (const s of [-1, 1]) F.blade('back', [s * .006, q[1], q[2]], [s * (.10 - i * .012), q[1] + .075 - i * .008, q[2] - .045], .02 - i * .002, i % 2 ? C.edge : C.plate, F.torsoW(0, q[1]), { across: [0, 1, 0], flat: .25 }); }
-  if (z) await adorn(F, { ...C, gem: '#a45cf2', star: '#d9c4ff' }, { ...z, crest: 'horns', stars: [[180, 1.36], [166, 1.30], [194, 1.30], [172, 1.21], [188, 1.21], [180, 1.14]], links: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]] });
-  await F.write('umbra' + (z?.suffix || ''));
+  await adorn(F, { ...C, gem: '#a45cf2', star: '#d9c4ff' }, { crest: 'horns', stars: [[180, 1.36], [166, 1.30], [194, 1.30], [172, 1.21], [188, 1.21], [180, 1.14]], links: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]] });
+  await F.write('umbra');
 }
 
 /* ---------- Águia: indigo and pale gold, feathers in courses and the wings folded on the back ---------- */
-async function aguia(H, z) {
+async function aguia(H) {
   const F = await frame(H), { sx, ex, wx, ny } = F, C = { plate: '#2a3060', deep: '#1b1f3f', edge: '#a8925a', under: '#12142b' };
   const { breast, hips, rim } = harness(F, C);
   const Z = F.J.neck.z, FEATHER = ['#2f3768', '#222750', '#49527e'];
@@ -99,8 +99,8 @@ async function aguia(H, z) {
       F.blade('wings', [p[0], p[1], p[2] - back - .004 * (i % 2)], [end[0], end[1], end[2] - back], wide, FEATHER[col], w, { across: [1, -s * .0, -s * .2], flat: .08, mat: 5, bend: [s * .05 * far, .03 * far, -.03], profile: v => min(1, .55 + v * 1.4) * (1 - v ** 3) }); }
   }
   F.plate('gorget', F.trunk(-180, 180, 1.40, a => 1.47 - .03 * cos(a * DEG), .014), C.edge, { nu: 60, nv: 3 });
-  if (z) await adorn(F, { ...C, gem: '#3fa0d8', star: '#f1e3b0' }, { ...z, crest: 'eagle', stars: [[180, 1.33], [180, 1.37], [181, 1.27], [164, 1.33], [150, 1.37], [197, 1.29], [212, 1.23], [180, 1.16]], links: [[1, 0], [0, 2], [0, 3], [3, 4], [2, 5], [5, 6], [2, 7]] });
-  await F.write('aguia' + (z?.suffix || ''));
+  await adorn(F, { ...C, gem: '#3fa0d8', star: '#f1e3b0' }, { crest: 'eagle', stars: [[180, 1.33], [180, 1.37], [181, 1.27], [164, 1.33], [150, 1.37], [197, 1.29], [212, 1.23], [180, 1.16]], links: [[1, 0], [0, 2], [0, 3], [3, 4], [2, 5], [5, 6], [2, 7]] });
+  await F.write('aguia');
 }
 
 /* ---------- Yeti: white, heavy, fur and ice ---------- */
@@ -136,6 +136,8 @@ async function yeti(H) {
   // fur round the belt and a shard of ice on the breast
   for (let i = 0; i < 44; i++) { const u = i / 44, a = u * 360 - 180; if (abs(a) < 12) continue; const p = hips(u, .95, .016); tuft('fur', p, [sin(a * DEG) * .35, -.92, cos(a * DEG) * .35], .065 + .02 * rnd(i), .022, { hips: 1 }, i % 3 ? FUR : FUR2); }
   { const q = F.trunk(-8, 8, 1.19, 1.27, .040)(.5, .5); F.blade('ice', [q[0], q[1] - .075, q[2] - .004], [q[0], q[1] + .06, q[2]], .032, ICE, { chest: 1 }, { across: [1, 0, 0], flat: .45, profile: v => sin(v * PI) + .02 }); }
+  await adorn(F, { ...C, gem: '#5fc3ee', star: '#eaf8ff' }, { crest: 'horns', size: .96, stars: [[180, 1.27], [168, 1.21], [192, 1.21], [160, 1.12], [200, 1.12], [180, 1.16]], links: [[0, 1], [0, 2], [1, 3], [2, 4], [1, 5], [2, 5]],
+    onShoulder: (sh, S) => { for (const [u, v, l, w] of [[.5, .72, .15, .026], [.35, .6, .10, .019], [.65, .6, .11, .019]]) thorn(F, 'ice', sh, u, v, [S.s * .55, .82, (u - .5) * 1.2], l, w, ICE, { flat: .6, mat: 4, profile: t => 1 - t * .92 }); } });
   await F.write('yeti');
 }
 
@@ -179,8 +181,8 @@ async function peixes(H) {
   { const q = F.trunk(-8, 8, 1.33, 1.37, .048)(.5, .5); F.ball('chest', q, .022, '#d9ecf2', { chest: 1 }); }
   // Adella (Andrômeda) keeps the dark crescent she wears in her hair: it is not hair to the game, so it comes with the armour
   if (H.id === 'andromeda') crescent(F);
+  await adorn(F, { ...C, gem: '#7fe6e8', star: '#eafcff' }, { crest: 'fins', pecs: false, back: false, size: H.id === 'andromeda' ? .80 : .94, stars: [[180, 1.36], [172, 1.29], [164, 1.22], [180, 1.18], [196, 1.22], [188, 1.29]], links: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]],
+    onShoulder: (sh, S) => { const roots = [0, 1, 2, 3, 4, 5].map(i => sh(.5, .15 + i * .16, .008)); fin('fins', roots, roots.map((p, i) => [p[0] + S.s * (.035 + .008 * i), p[1] + .12 * sin((i + 1) / 6.6 * PI), p[2] - .03 - .014 * i]), FIN, { ['up' + S.n]: .7, ['clav' + S.n]: .3 }); } });
   await F.write('peixes');
 }
-export const CELESTES = { umbra, aguia, yeti, peixes,
-  // the pilots of the finery, to be approved: _z with the diadem, _s without
-  umbra_z: H => umbra(H, { suffix: '_z' }), aguia_z: H => aguia(H, { suffix: '_z' }), umbra_s: H => umbra(H, { suffix: '_s', tiara: false }), aguia_s: H => aguia(H, { suffix: '_s', tiara: false }) };
+export const CELESTES = { umbra, aguia, yeti, peixes };

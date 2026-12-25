@@ -8,4 +8,4 @@ const WHO = { mikhail: ['primeva', 'umbra'], shinkai: ['primeva', 'aguia'], thom
 /** Adella (Andrômeda) is not one of the three: what the gear forge paints on her head (forge/fighters/andromeda.js) */
 const LOOK = { andromeda: { skin: '#f4d9cc', scalp: '#a9aabc' } };
 const only = process.env.ONLY?.split(','), ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(WHO);
-for (const id of ids) { const H = await hero(id); H.look ||= LOOK[id]; for (const k of only || (process.env.ALL && id !== 'andromeda' ? Object.keys(SETS) : WHO[id])) if (SETS[k]) await SETS[k](H); }
+for (const id of ids) { const H = await hero(id); H.look ||= LOOK[id]; for (const k of id === 'andromeda' ? WHO[id].filter(k => !only || only.includes(k)) : only || (process.env.ALL ? Object.keys(SETS) : WHO[id])) if (SETS[k]) await SETS[k](H); }

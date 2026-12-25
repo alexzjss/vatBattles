@@ -90,11 +90,17 @@ export async function frame(H) {
   };
   /** a round strip along points; w: weights or a surface */
   F.strip = (piece, pts, r, color, w, { mat = 4, n = 40, taper, closed = false } = {}) => K.tube(piece, pts, r, color, typeof w === 'function' && w.w ? (x, y, z) => wOf(w, [x, y, z]) : w, { mat, n, taper, closed });
+  /** a fine strip of five sides: the fillets are many, and a round one costs twice as much */
+  const thread = (piece, pts, r, color, w, { mat, n, taper = () => 1, closed }) => {
+    const C = new THREE.CatmullRomCurve3(pts.map(q => V(...q)), closed), Fr = C.computeFrenetFrames(n, closed), at = i => C.getPointAt(closed ? (i % n) / n : i / n);
+    const m = sheet(5, n, (u, v) => { const i = Math.round(v * n), j = closed ? i % n : i, a = u * 2 * PI, k = r * taper(v); return at(i).addScaledVector(Fr.normals[j], cos(a) * k).addScaledVector(Fr.binormals[j], sin(a) * k).toArray(); }, w, q => { let best = 0, d = 9e9; for (let i = 0; i <= n; i += 2) { const e = at(i).distanceToSquared(V(...q)); if (e < d) { d = e; best = i; } } return at(best).toArray(); }, true);
+    pc(piece).mesh(m, { color, mat });
+  };
   /** a line drawn on a surface through [[u, v], ...]: rims and veins */
   F.line = (piece, S, uv, r, color, { mat = 4, lift = .003, n = 40, taper, jag = 0, seed = 3 } = {}) => {
     const pts = []; for (let k = 0; k < uv.length - 1; k++) { const steps = 6; for (let i = 0; i < steps; i++) { const t = i / steps, j = i && jag ? (rnd(seed + k * 31 + i * 7) - .5) * jag : 0; pts.push([clamp(lerp(uv[k][0], uv[k + 1][0], t) + j), clamp(lerp(uv[k][1], uv[k + 1][1], t) - j)]); } } pts.push(uv.at(-1));
     const q = pts.map(([u, v]) => point(S, u, v, lift)); if (S.closed && uv[0][0] === 0 && uv.at(-1)[0] === 1) q.pop();
-    K.tube(piece, q, r, color, (x, y, z) => wOf(S, [x, y, z]), { mat, n: max(n, q.length * 2), taper, closed: S.closed && uv[0][0] === 0 && uv.at(-1)[0] === 1 });
+    thread(piece, q, r, color, (x, y, z) => wOf(S, [x, y, z]), { mat, n: Math.round(max(n * .6, q.length * 1.25)), taper, closed: S.closed && uv[0][0] === 0 && uv.at(-1)[0] === 1 });
   };
   /** the rolled edge along v = at */
   F.rim = (piece, S, at, r, color, o = {}) => F.line(piece, S, S.closed ? [[0, at], [.25, at], [.5, at], [.75, at], [1, at]] : [[0, at], [.5, at], [1, at]], r, color, { n: 90, ...o });
