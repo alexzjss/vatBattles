@@ -107,7 +107,7 @@ export const Kit = {
   /** the item in place i of the belt is now the chosen one. Aiming, it comes to his hand at once, unless it is still resting */
   pickTool(i) {
     const k = this.kit.acc[i], g = this.g, a = this.st === 'aim' && this.aimAt; if (a && (a.shot || a.volt)) return false;
-    if (!this.tools.includes(k) || a && this.toolWait(k)) { g.hud.lack(k && this.tools.includes(k) ? `[data-s="${k}"]` : `#belt [data-i="${i}"]`); g.audio.ui(2); return false; }
+    if (!this.tools.includes(k) || a && this.toolWait(k)) { g.hud.lack(k && this.tools.includes(k) ? `[data-s="${k}"]` : '#slots'); g.audio.ui(2); return false; }
     if (k === this.gun) return true; this.toolAt = this.tools.indexOf(k); g.audio.ui(0); if (a) { this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; } return true;
   },
   /** one step along the belt (d: 1 or -1). While aiming, what is resting is passed over */

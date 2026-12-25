@@ -63,18 +63,6 @@
 #slots div.live{box-shadow:0 0 0 2px var(--me),0 0 14px var(--me)}#slots div.live:after{background:var(--me);opacity:.28;transform-origin:50% 100%}
 #ui #slots div kbd.g{position:absolute;--gh:14px;right:-5px;bottom:-5px;z-index:1}#slots>kbd{position:absolute;right:calc(var(--d)/2 + 40px);bottom:calc(var(--d)/2 + 94px);height:22px}
 
-/* the three items: a row above the ribbons, the chosen one raised */
-#belt{position:absolute;right:calc(var(--d) + 30px);bottom:96px;display:none;text-align:right}#belt.on{display:block}
-#belt ul{display:flex;justify-content:flex-end;align-items:flex-end;gap:9px;margin:0;padding:0;list-style:none}
-#belt li{position:relative;width:40px;height:40px;background:rgba(16,11,18,.82);border:2px solid var(--br);border-radius:4px;box-shadow:0 0 0 1px var(--ink);color:var(--bone);transition:width .12s,height .12s}
-#belt li>svg{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);opacity:.75}
-#belt li.sel{width:58px;height:58px;border-color:var(--hi);box-shadow:0 0 0 1px var(--ink),inset 0 -4px 0 var(--me)}#belt li.sel>svg{opacity:1}
-#belt li.off>svg{opacity:.3}#belt li.empty{opacity:.4;border-style:dashed}#belt li.passive{border-radius:50%}
-#belt li:after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(18,12,20,.8);transform-origin:50% 0;transform:scaleY(var(--w,0))}
-#belt em{position:absolute;left:3px;top:0;font:600 12px/1.2 'Barlow Condensed',sans-serif;opacity:0}#belt.aiming em{opacity:1}
-#ui #belt kbd.g{position:absolute;--gh:18px;right:-7px;bottom:-7px;z-index:1}
-#belt p{margin:8px 0 0;text-shadow:0 0 3px #000,0 1px 0 #000;white-space:nowrap}#belt p b{display:block;font:600 19px/1 'Grenze Gotisch',serif}#belt p span{font-size:12px;opacity:.7}
-
 /* the others: medallions hooked on the two lower corners of the dial */
 #kit{position:absolute;right:0;bottom:0;width:var(--d);height:var(--d);pointer-events:none;z-index:2}
 #ass span{position:absolute;width:40px;height:40px;border-radius:50%;background:var(--br);box-shadow:0 0 0 2px var(--ink);bottom:-5px}
@@ -95,7 +83,7 @@
 #side #notes{position:static;width:auto;max-height:none;overflow:visible}
 #ui #keys kbd.g{--gh:28px}
 
-@media(max-width:700px),(max-height:500px){#me{--d:100px;right:2vw}#me .bars{width:min(130px,26vw);padding-bottom:28px}#me .scroll{height:21px}#me .scroll b{font-size:16px}#me .hpn{font-size:13px}#me .flow{height:14px}#me .sta{height:10px}#me .flow em{display:none}#slots,#kit,#belt{zoom:.8}#belt{bottom:100px}#belt p span{display:none}#side{display:none}}
+@media(max-width:700px),(max-height:500px){#me{--d:100px;right:2vw}#me .bars{width:min(130px,26vw);padding-bottom:28px}#me .scroll{height:21px}#me .scroll b{font-size:16px}#me .hpn{font-size:13px}#me .flow{height:14px}#me .sta{height:10px}#me .flow em{display:none}#slots,#kit{zoom:.8}#side{display:none}}
 @media(prefers-reduced-motion:reduce){#me .flow i:before,#me .flow i:after,#me .flow u:before,#me .flow u:after,#me.zenith .en,#me.low .hpr,#me.awake #por{animation:none}}
 
 /* touch: the buttons live on the right, so the dial goes to the top left, mirrored */
@@ -104,7 +92,7 @@ body.touch #me .core{flex-direction:row-reverse;align-items:center}
 body.touch #me .bars{width:min(170px,22vw);margin:0 0 0 -4px;padding:0;align-items:flex-start;gap:2px}
 body.touch #me .scroll{height:22px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%);padding:0 14px}body.touch #me .scroll b{font-size:17px}body.touch #me .hpn{font-size:13px}body.touch #me .hpn small{display:none}
 body.touch #me .flow{height:13px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}body.touch #me .flow i,body.touch #me .flow u{right:auto;left:0;transform:scaleX(-1)}body.touch #me .flow em,body.touch #me .pin{display:none}
-body.touch #slots,body.touch #kit,body.touch #belt{display:none}
+body.touch #slots,body.touch #kit{display:none}
 @media(orientation:portrait){body.touch #me .bars{width:30vw}}
 
 /* spoken lines stay above the dial and its ribbons */
