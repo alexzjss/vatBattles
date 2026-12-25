@@ -60,7 +60,7 @@ export function sun(scene) {
   const u = { k: { value: 0 }, t: { value: 0 } };
   const m = board(scene, `varying vec2 v;uniform float k,t;void main(){float r=length(v),a=atan(v.y,v.x);
     float disc=1.-smoothstep(.245,.26,r);float limb=smoothstep(.12,.25,r)*disc;
-    float rays=pow(.5+.5*sin(a*14.+t*.55),7.)*.65+pow(.5+.5*sin(a*9.-t*.8+1.7),12.)*.5;
+    float rays=pow(max(0.,.5+.5*sin(a*14.+t*.55)),7.)*.65+pow(max(0.,.5+.5*sin(a*9.-t*.8+1.7)),12.)*.5;
     float halo=exp(-max(r-.25,0.)*5.5)*.65+exp(-r*2.2)*.25;
     vec3 c=mix(vec3(1.,.95,.78),vec3(1.,.62,.18),limb)*disc*1.15;
     c+=vec3(1.,.55,.12)*halo*(1.-disc*.7);c+=vec3(1.,.66,.22)*rays*smoothstep(.27,.4,r)*(1.-smoothstep(.45,1.,r))*.8;
