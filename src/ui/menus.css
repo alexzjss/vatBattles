@@ -121,28 +121,15 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 .mats{list-style:none;padding:0;margin:0 0 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mats li{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid rgba(140,122,84,.35);font-size:14px;line-height:1.05}.mats .mk{flex:none;font-size:18px;color:#c9a45c}.mats b{font-size:19px;order:1;margin-left:auto}.mats .none{opacity:.45}.mats .short{border-color:#d2746b}.mats .short b{color:#d2746b}.mats .full{border-color:#8fae7a}
 .chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.chips li{display:flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border:1px solid rgba(140,122,84,.35)}.chips svg{width:22px;height:22px;color:#c9a45c}
 
-/* the fire's own pages leave the land in sight: no panel, only the column and a word at the foot */
-#wild:is([data-p=rest],[data-p=time]){background:linear-gradient(90deg,rgba(6,5,7,.9),rgba(6,5,7,.72) 25%,rgba(6,5,7,0) 50%);--top:clamp(10px,9vh,92px);--list:calc(var(--top) + var(--h)*2.2 + 30px)}
-#wild:is([data-p=rest],[data-p=time]) .hd{height:calc(var(--h)*2.2 + 14px);display:flex;flex-direction:column;justify-content:flex-end}
-#wild:is([data-p=rest],[data-p=time]) :is(.pur,.keys){display:none}
-#wild:is([data-p=rest],[data-p=time]) #wm{bottom:0}
-#wild:is([data-p=rest],[data-p=time]) #wm button{font-size:clamp(18px,2.8vh,25px)}
-#wild:is([data-p=rest],[data-p=time]) .info{top:auto;left:var(--px);width:var(--w);bottom:clamp(12px,6vh,56px);padding:0;background:none;border:0;color:#bfb5a4;pointer-events:none;overflow:visible;text-shadow:0 1px 4px var(--ink)}
 #wild .tally{position:absolute;right:clamp(14px,4vw,60px);bottom:clamp(12px,6vh,52px);width:230px;margin:0;gap:4px 24px;padding:10px 18px;background:rgba(8,6,8,.82);border-top:1px solid #8c7a54;font-size:21px}
 #wild .tally dt{font-weight:400;color:#bfb5a4}#wild .tally dd{text-align:right;font-weight:600}
 
-/* the chart: beside its legend, or beside the column of fires */
+/* the chart (laid out by camp.css) */
 #wild canvas.map{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:left top;pointer-events:auto;touch-action:manipulation}
-#wild[data-p=map] .under{left:calc(var(--px) + var(--w) + 28px);top:3vh;bottom:3vh;right:3vw;top:calc(var(--top) + 36px);height:auto;bottom:3vh}
-#wild[data-p=map] .info{top:calc(var(--list) + var(--row)*3 + 40px);left:var(--px);width:var(--w);background:none;border:0;padding:0 16px}
-#wild[data-p=travel] .info{top:calc(var(--top) + 36px);bottom:3vh;max-height:none;width:auto;padding:0;background:none;border:0;overflow:hidden}
-.legend{list-style:none;padding:0;display:grid;gap:10px}.legend li{display:flex;align-items:center;gap:10px}.legend i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}.legend .me{background:#7fc4ff}.legend .camp{background:#f3e9da;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.legend .drop{background:var(--gold)}.legend .treeL{background:radial-gradient(#ffd66e,rgba(255,190,70,.1))}
 #ui:has(#wild.on) :is(#talk,#clue,#walk){opacity:0}#ui:has(#wild.on) #hud{opacity:0}#ui:has(#wild.on) #touch{display:none}
 
-@media(max-height:560px){#wild{--list:calc(var(--top) + var(--h) + 20px)}#wild:is([data-p=rest],[data-p=time]) .info{display:none}#wild .tally{font-size:16px;width:180px;padding:6px 12px;gap:1px 16px}#wild .info{font-size:15px;padding:8px 14px}#wild .pur{font-size:16px}#wild .keys{display:none}#wm .tab small{display:none}.radar{width:min(100%,34vh)}.mats li{font-size:12px;gap:5px;padding:3px 6px}#wild[data-p=tree] .board{top:calc(var(--list) + var(--row) + 16px);bottom:16vh}#wild[data-p=tree] #wm .hero{top:calc(-1*var(--row) - 24px)}#wild[data-p=tree] #wm .node b{font-size:12px}#wild[data-p=tree] #wm .out{bottom:-14vh}}
+@media(max-height:560px){#wild .tally{font-size:16px;width:180px;padding:6px 12px;gap:1px 16px}#wild .info{font-size:15px;padding:8px 14px}#wild .pur{font-size:16px}#wild .keys{display:none}#wm .tab small{display:none}.mats li{font-size:12px;gap:5px;padding:3px 6px}}
 /* upright phones: the panel goes under the column */
-@media(max-width:700px){#wild{--w:calc(100vw - var(--px)*2)}#wild :is(.pur,.keys){display:none}#wm .tab small{display:none}#wm .tab{padding:0 3px;gap:5px;font-size:17px}#wm{bottom:40%}#wild .info{left:var(--px);top:61%;width:var(--w);max-height:36%}
-  #wild:is([data-p=rest],[data-p=time]) #wm{bottom:0}#wild:is([data-p=rest],[data-p=time]) .info{display:none}
-  #wild[data-p=map] .under{left:var(--px);top:calc(var(--list) + 230px);bottom:3vh}#wild[data-p=travel] .info{left:var(--px);top:45%}}
+@media(max-width:700px){#wild{--w:calc(100vw - var(--px)*2)}#wild :is(.pur,.keys){display:none}#wm .tab small{display:none}#wm .tab{padding:0 3px;gap:5px;font-size:17px}#wm{bottom:40%}#wild .info{left:var(--px);top:61%;width:var(--w);max-height:36%}}
 /* item medals carry their own rim: they fill the box; the chosen row turns them inside out */
 #wm button>i:has(svg.ic){border:0}#wm button>i svg.ic{width:100%;height:100%}#wm button.f>i svg.ic{filter:invert(1)}.chips svg.ic{width:26px;height:26px}
