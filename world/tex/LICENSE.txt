@@ -4,3 +4,6 @@ of ambientCG (https://ambientcg.com), released under CC0 1.0 (public domain). Bu
 
 Os personagens (c_*.webp, tools/skins.py): Fabric077, Leather030, Metal009 e Metal038 do ambientCG, CC0 1.0.
 Pele e cabelo (c_skin, c_hair) são desenhados pelo próprio script.
+
+O conjunto pintado do cenário (p/, tools/textures_paint.py): Bricks075A, Planks021 e Bark007 do ambientCG, CC0 1.0,
+mais grama, terra, telha e rocha repintadas a partir das de cima.

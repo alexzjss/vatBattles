@@ -9,12 +9,20 @@ const STONE = '#a08f80', DARK = '#756a70', PALE = '#c4b197';
 export const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
 /** a dressed stone, not a box: every corner knocked off a little and no two alike. It never grows past w, h, d */
 export function hewn(w, h, d, seed = 1) {
-  const R = rng(seed), cut = Math.min(.11, Math.min(w, h, d) * .16), P = [];
+  const R = rng(seed), cut = Math.min(.065, Math.min(w, h, d) * .12), P = [];
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) { const c = cut * (.5 + R() * R() * 2.2), X = x * w / 2, Y = y * h / 2, Z = z * d / 2; P.push(V(X - x * c, Y, Z), V(X, Y - y * c, Z), V(X, Y, Z - z * c)); }
   return new ConvexGeometry(P);
 }
-const stone = (w, h, d, x, y, z) => TUNE.look.scene && Math.min(w, h, d) >= .18 ? hewn(w, h, d, 1 + (Math.abs(x * 131 + y * 57 + z * 17 + w * 7) * 100 | 0) % 99991) : new THREE.BoxGeometry(w, h, d).toNonIndexed();
-export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(stone(w, h, d, x, y, z).applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
+// Only masonry is hewn (mt 0, 1, 26): furniture, cars and planks stay true, and so does anything too thin or as big as a whole floor.
+// Six cuts of each size are kept and copied, so that a wall of thousands costs no more to build than one.
+const HEWN = new Map();
+const stone = (w, h, d, x, y, z, m) => {
+  if (!TUNE.look.scene || !(m < 2 || m === 26) || Math.min(w, h, d) < .18 || Math.max(w, h, d) > 9) return new THREE.BoxGeometry(w, h, d).toNonIndexed();
+  const v = (Math.abs(x * 131 + y * 57 + z * 17) * 10 | 0) % 6, k = `${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)},${v}`;
+  if (!HEWN.has(k)) HEWN.set(k, hewn(w, h, d, v * 977 + 13));
+  return HEWN.get(k).clone();
+};
+export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(stone(w, h, d, x, y, z, m).applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
 /** pointed (equilateral) arch outline as path */
 function archPath(P, w, spring, base = 0, cx = 0) { const h = w / 2; P.moveTo(cx - h, base); P.lineTo(cx - h, spring); P.absarc(cx + h * .55, spring, w * .775, Math.PI, Math.PI - Math.acos(.55 / 1.55), true); P.absarc(cx - h * .55, spring, w * .775, Math.acos(.55 / 1.55), 0, true); P.lineTo(cx + h, base); P.closePath(); return P; }
 const ex = (shape, d, c, m, mat = 0, o = {}) => { let g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10, ...o }); g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m); g.computeVertexNormals(); return prep(g, c, mat); };

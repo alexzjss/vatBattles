@@ -404,15 +404,16 @@ void main(){
       else if(mt==26.||mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
         bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; /* 26: cut stone whatever its colour, for sandstone and limestone that would pass for boards */ vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
         if(mt!=26.&&N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
-        else if(mt!=26.&&vC.r>vC.b*(uScene>.5?2.4:1.22)){ bq*=.55; // painted: a warm pale stone is stone, not boards
+        else if(mt!=26.&&vC.r>vC.b*(uScene>.5&&N.y<.7?2.4:1.22)){ bq*=.55; // painted: a warm pale wall is stone, not boards (floors stay as they were)
           pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
         else { bool big=mt==26.; bq*=big?.15:.36; pic=rel(uTBlocks,bq); bn=bump2(uNBlocks,bq)*(big?.7:1.); k=big?.5:.65; }
+        if(uScene>.5&&N.y>.7){ k*=.35; bn*=.4; } // the floor of the fight stays calm: the painting barely shows on it
         base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(uTRock,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); if(mt==26.)mt=0.;
-        if(uScene>.5){ float pl=dot(pic,vec3(.33)); base*=mix(1.,clamp(pl,.55,1.35),.45); line_=max(line_,(1.-smoothstep(.34,uScene>1.5?.58:.52,pl))*(uScene>1.5?.75:.45)); } } // the painted joints and cracks, inked
+        if(uScene>.5){ float pl=dot(pic,vec3(.33)); base*=mix(1.,clamp(pl,.55,1.35),.45); line_=max(line_,(1.-smoothstep(.34,uScene>1.5?.58:.52,pl))*(uScene>1.5?.75:.45)*step(abs(N.y),.6)); } } // the painted joints and cracks, inked
       else { vec3 st=tri(uTRock,sp*.42,sw)*mix(vec3(1.),tri(uTRock,sp*.09,sw),.6)*mix(vec3(1.),tri(uTRock,sp*.024,sw),.75);
         if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
         else base*=mix(vec3(1.),st,.75);
-        if(uScene>.5){ float pl=dot(rel(uTRock,(abs(N.y)>.6?sp.xz:abs(N.x)>abs(N.z)?sp.zy:sp.xy)*.34),vec3(.33)); line_=max(line_,(1.-smoothstep(.30,uScene>1.5?.50:.44,pl))*(uScene>1.5?.6:.35)); }
+        if(uScene>.5){ float pl=dot(rel(uTRock,(abs(N.y)>.6?sp.xz:abs(N.x)>abs(N.z)?sp.zy:sp.xy)*.34),vec3(.33)); line_=max(line_,(1.-smoothstep(.24,uScene>1.5?.40:.36,pl))*(uScene>1.5?.4:.25)*step(abs(N.y),.6)); }
         Ns=normalize(Ns+triN(uNRock,sp*.42,sw)*(mt==24.?1.2:.6)+triN(uNRock,sp*.024,sw)*.7); }
       if(uWild<.5&&N.y>.8&&mt!=25.&&mt!=21.){ base=mix(base0,base,.45); Ns=normalize(mix(Ns0,Ns,.45)); } // the floor of a fight stays quiet under the blows
       else if(uWild<.5&&mt!=25.){ base=mix(base0,base,.7); Ns=normalize(mix(Ns0,Ns,.75)); } // walls and things of a stage: a step under the open world's
@@ -736,7 +737,7 @@ void main(){
       vec3 low=base*(mix(uDeep,uShade,max(far_,l))*(ink?1.05:1.30)+uFogCol*.14*max(Ns.y,0.)),top=base*uSunCol*(ink?1.18:1.08);
       col=mix(low,top,l);
       col+=(top*.22)*smoothstep(.80-w,.80+w,t)*l*(1.-card)*step(N.y,.8); // the faces and arrises square to the sun, one step brighter
-      col=mix(col,base*uDeep*(ink?.30:.75),line_*(ink?1.:.8));
+      col=mix(col,base*uDeep*(ink?.30:.75),line_*(ink?1.:.8)*(1.-.6*step(.7,N.y))); // the floor's joints stay soft
       #ifdef WILD
         col*=mix(.55,1.,vLay.w);
       #endif
