@@ -58,3 +58,19 @@ Object.assign(MOODS, {
   cinzas: { ...P, sat: .42, expo: .80, tint: [1.02, .99, .98], bloom: .25, gloss: .35, rim: .85, line: 1.2, dust: '#9a9694' },
 });
 Object.assign(OF, { infinito: 'semFim', infinitoMansao: 'temporal', waverly: 'aguaceiro', waverlyPatio: 'chuvaDeLua', waverlyAla: 'ala', arquimedes: 'tundra', casebre: 'cinzas' });
+// Ato II, 2.7 (world/a2c5/): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** sob a árvore do mundo: penumbra verde, o dourado vem do alto */
+  raizes: { ...P, sat: .70, expo: .88, tint: [.99, 1.01, .97], bloom: .38, gloss: .45, dust: '#9a9478' },
+  /** salão dourado, apagado para os golpes e o azul aparecerem */
+  ouroVelho: { ...P, sat: .74, expo: .90, tint: [1.02, .98, .94], bloom: .40, gloss: .7 },
+  /** dia encoberto sobre o abismo */
+  encoberto: { ...P, sat: .62, expo: .82, tint: [.97, .99, 1.03], bloom: .30, gloss: .45, line: 1.15, dust: '#a8a49c' },
+  /** oficina fechada, à luz do fogo azul */
+  fogoAzul: { ...P, sat: .70, expo: .94, tint: [.99, .99, 1.02], bloom: .48, gloss: .6 },
+  /** tempestade sobre o mar */
+  marDeChumbo: { ...P, sat: .60, expo: .84, tint: [.95, .99, 1.04], bloom: .30, gloss: .5, line: 1.15, dust: '#8a948e' },
+  /** visão: tudo lavado, como num sonho */
+  sonho: { ...P, sat: .46, expo: .94, tint: [1.02, .98, 1.0], bloom: .8, gloss: .35, rim: .7, line: .8 },
+});
+Object.assign(OF, { raizesYggdrasil: 'raizes', salaoOmega: 'ouroVelho', temploTyr: 'encoberto', forjaSindri: 'fogoAzul', fugaJormungandr: 'marDeChumbo', visaoSvartalfheim: 'sonho' });
