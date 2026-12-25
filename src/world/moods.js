@@ -165,3 +165,8 @@ Object.assign(MOODS, {
   ruaDoRegime: { ...P, sat: .66, expo: .98, tint: [1.0, .99, 1.01], bloom: .45, gloss: .6, line: 1.15, dust: '#8a8078' },
 });
 Object.assign(OF, { ruaRestaurante: 'ruaDoRegime' });
+Object.assign(MOODS, {
+  /** o nada branco: cenário sem cor nenhuma (os lutadores guardam a deles) e sem clarão */
+  semCor: { ...P, sat: 0, expo: .94, tint: [1, 1, 1], bloom: .12, gloss: .4, rim: .5, line: 1.25, dust: '#c8cacc' },
+});
+Object.assign(OF, { espacoBranco: 'semCor' });

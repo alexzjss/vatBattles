@@ -4,9 +4,11 @@ import { SalaoTronos } from './tronos.js';
 import { TorreOlho } from './olho.js';
 import { Restaurante } from './restaurante.js';
 import { RuaRestaurante } from './rua.js';
+import { EspacoBranco } from './branco.js';
 export const A3C5_ARENAS = {
   salaoTronos: [SalaoTronos, 'O salão dos três tronos'],
   torreOlho: [TorreOlho, 'A torre do olho'],
   restaurante: [Restaurante, 'O restaurante'],
   ruaRestaurante: [RuaRestaurante, 'A rua do restaurante'],
+  espacoBranco: [EspacoBranco, 'O espaço branco'],
 };
