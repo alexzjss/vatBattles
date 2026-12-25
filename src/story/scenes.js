@@ -106,12 +106,9 @@ export const CENAS = {
       n('O demônio Ômega e Salazar chamam por Ouroboros. Não deixem o ritual terminar.'),
     ],
     depois: [
-      n('Azrael tira todos da torre num clarão. No refúgio, o ferimento dele não fecha.', 'shinkai thomas mikhail | azrael'),
-      f('azrael', 'Me prometa que vai alcançar a...'),
-      n('Ele morre antes de terminar a frase.'),
-      n('Lilian revela o nome de quem o matou: Azazel, o Trovão Superior dos Demônios.', 'shinkai thomas mikhail | lilian'),
-      n('Os Yakshas declaram guerra aos demônios.'),
+      n('O esquadrão se despede de Azrael no refúgio. A guerra contra os demônios começou.', 'shinkai thomas mikhail | dominik lilian', 'bunker'),
       n('O livro de Salazar guarda a próxima pista: Midgard.', 'shinkai thomas mikhail |'),
+      f('thomas', 'Então é para lá que a gente vai.'),
     ],
   },
   babel: {
