@@ -198,3 +198,5 @@ Decisão do autor: fica travada até o capítulo 1.5 (`found: 1` em `lancara` e 
 I10: um modelo só, a Kazerehai com a lâmina preto-esverdeada; Kumoze é o nome dos golpes.
 
 Produção: `docs/trechos/l3-*.md` (personagens) e `a3-*.md` (cenários, itens, armaduras). Os capítulos vêm depois que o autor aprovar as galerias.
+
+Itens do Ato III, decididos na galeria aprovada: flauta verde; a pistola de Joseph é do Mikhail; amuleto verde-amarelado; a Kazerehai preto-esverdeada é arma nova (falta entrar em `gear.js` e `PROPS`, com o ícone de `src/ui/items/kazerehai.js`); o Harry usa um lançador de fio em cada braço. As animações de fio (`src/anim/wireClips.js`) ainda não estão ligadas ao combate.
