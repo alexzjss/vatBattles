@@ -39,6 +39,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas só um pouco mais musculoso que o Mikhail, Shinkai o mais esguio. Os três perfis (e o afinamento dos braços do Thomas) ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
+- **Roupa de anime, nanquim forte** (pedido do autor: os trajes pareciam massinha 3D; escolhida a opção B): em todos os lutadores, tecido e couro em dois tons de divisa dura, terceiro tom atrás e dobras desenhadas (`TUNE.look.anime: 3`, `garb()` em `src/render/cel.js`). Nas roupas isso substitui a textura fotografada e a luz contínua; pele, cabelo e metal dos três seguem com as fotos. Traje novo nasce assim.
 - **Superfícies fotografadas nos três heróis** (pedido do autor; escolhida a opção B, textura com luz realista): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). `TUNE.look.photo` (textura) e `photoSoft` (luz contínua); comparar com `lab.html?items=...&photo=0`. Espalhar para outros lutadores só com pedido.
 
 ## Menus

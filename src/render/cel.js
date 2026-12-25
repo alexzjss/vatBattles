@@ -288,7 +288,7 @@ vec2 anatomy(){
 // The folds an animator draws on clothes, in metres on the rest pose: a wedge of shadow, wide at the seam that pulls (A) and dying at B, with a pen line along its upper edge.
 uniform float uAnime;
 // torso 0-5 (from the armpit, to the waist, across the belly); sleeve 6-9 (shoulder, inside of the elbow, forearm); leg 10-16 (hip, knee, ankle). x y = A, z w = B
-const vec4 GARB[17]=vec4[17](vec4(.170,1.345,.058,1.265),vec4(.158,1.292,.085,1.225),vec4(.152,1.135,.030,1.172),vec4(.148,1.078,.052,1.062),vec4(.006,1.318,.052,1.215),vec4(.150,1.215,.092,1.150),
+const vec4 GARB[17]=vec4[17](vec4(.170,1.345,.058,1.265),vec4(.158,1.292,.085,1.225),vec4(.152,1.135,.030,1.172),vec4(.148,1.078,.052,1.062),vec4(.190,1.262,.118,1.215),vec4(.150,1.215,.092,1.150),
   vec4(.012,.105,.135,.150),vec4(.232,.055,.208,.170),vec4(.272,.170,.322,.080),vec4(.405,.075,.350,.150),
   vec4(-.085,.905,.030,.775),vec4(.095,.880,.010,.815),vec4(-.095,.545,.050,.470),vec4(.090,.470,-.015,.425),vec4(-.060,.405,.045,.360),vec4(-.090,.205,.055,.160),vec4(.085,.150,-.020,.118));
 const float GARW[17]=float[17](.040,.026,.034,.022,.022,.020, .040,.036,.030,.024, .050,.030,.046,.032,.022,.034,.024);
@@ -300,7 +300,7 @@ vec2 wedge(vec2 p,vec2 A,vec2 B,float w,float aa){
 vec2 garb(){
   float x=abs(vR.x),y=vR.y,aa; vec2 p,f=vec2(0.); int from,to;
   if(x>uSho+.01&&y>1.2){ p=vec2(x-uSho,abs(atan(vR.z-uElbZ,-(y-1.405)))*.065); from=6; to=10; }
-  else if(y>.95){ if(y>1.5)return f; p=vec2(x,y); from=0; to=6; }
+  else if(y>.95){ if(y>1.5)return f; p=vec2(x+(vR.x<0.?.012:0.),y+(vR.x<0.?.028:-.004)); from=vR.z<0.?2:0; to=6; } // nor do the two sides: mirrored, they read as a stamp
   else { float t=clamp((.92-y)/.805,0.,1.); float a=atan(x-mix(.094,.055,t),vR.z-mix(.006,-.032,t)); p=vec2(a*.062+(vR.x<0.?.012:-.008),y+(vR.x<0.?.014:0.)); from=10; to=17; } // the two legs never crease alike
   aa=max(fwidth(vR.x)+fwidth(vR.z),fwidth(y))*.6+2e-4;
   for(int i=from;i<to;i++)f=max(f,wedge(p,GARB[i].xy,GARB[i].zw,GARW[i],aa));
