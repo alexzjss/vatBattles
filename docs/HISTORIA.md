@@ -73,6 +73,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 2.6: o amuleto de Atlas é dado a Andrômeda (como na bíblia, não como no chat).
 
+- Cenários do 2.7 (C16 a C19): aprovados.
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos

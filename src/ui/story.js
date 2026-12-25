@@ -10,6 +10,8 @@ const $ = s => document.querySelector(s);
 const WIDE = { scene: 58, fight: 150, wild: 150, soon: 96 }, IN = 26, OUT = 62, HIGH = .36, LOW = .60, LANES = [.2, .66];
 /** chapters that are taken in any order run side by side: the six cases of the hunts, in two routes */
 const route = c => c.from?.hunt;
+/** the chapter's icon: its main opponent on its own ground (tools/chapters.mjs) */
+const icon = c => playable(c) ? `campaign/icons/${c.id}.webp` : '';
 const state = c => !playable(c) ? 'soon' : cleared().includes(c.id) ? 'won' : 'open';
 
 /** the pieces of one chapter, in the order they are lived */
@@ -79,8 +81,8 @@ export class Story {
     this.pins.style.width = this.path.style.width = W + 'px'; this.pins.style.setProperty('--k', k.toFixed(3));
     this.pins.innerHTML = nodes.map((p, i) => {
       const c = p.c, s = state(c), cls = `node ${p.kind} ${s}${p.locked ? ' locked' : ''}${p.when ? ' ' + p.when : ''}${c === next && p.kind === 'fight' ? ' next' : ''}`, at = `style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--d:${c.foe ? BOSSES[this.rivalOf(c)].vs : c.abre ? '#1d3a26' : '#2a2030'}"`;
-      const img = p.kind === 'fight' || p.kind === 'wild' ? this.picture(c) : '', r = ranked[c.id];
-      const face = p.kind === 'scene' ? (p.locked ? LOCK : FILM) : p.kind === 'soon' ? '<b>···</b>' : `<u>${img ? `<img src="${img}" alt="" loading="lazy"${c.pos ? ` style="object-position:${c.pos}"` : ''}>` : ''}</u>${p.kind === 'wild' ? '' : SWORDS}${s === 'won' ? `<em>${r === undefined ? '✓' : RANKS[r][0]}</em>` : ''}`;
+      const img = p.kind === 'fight' || p.kind === 'wild' ? icon(c) : '', r = ranked[c.id];
+      const face = p.kind === 'scene' ? (p.locked ? LOCK : FILM) : p.kind === 'soon' ? '<b>···</b>' : `<u>${img ? `<img src="${img}" alt="" loading="lazy">` : ''}</u>${p.kind === 'wild' ? '' : SWORDS}${s === 'won' ? `<em>${r === undefined ? '✓' : RANKS[r][0]}</em>` : ''}`;
       return `<button data-node="${i}" data-id="${c.id}:${p.when || p.kind}" class="${cls}" ${at} aria-label="${c.nome}: ${label(p)}">${face}</button>`;
     }).join('') + labels.map(l => `<p class="lb ${state(l.c)}" style="left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px"><s>${l.c.cod}</s>${l.c.nome}</p>`).join('');
     this.nodes = nodes.map((p, i) => ({ ...p, el: this.pins.children[i] }));
@@ -105,7 +107,7 @@ export class Story {
     const bg = $('#sbg'); if (img && bg.getAttribute('src') !== img) bg.src = img; bg.classList.toggle('on', !!img);
     const what = q.kind === 'soon' ? 'Em produção' : q.locked ? 'Vença a batalha para rever' : label(q);
     P.className = `${s} ${q.kind}`; P.style.setProperty('--d', c.foe ? BOSSES[this.rivalOf(c)].vs : '#2a2030');
-    P.innerHTML = `<figure>${img ? `<img src="${img}" alt="">` : ''}</figure><div class="tx"><p class="cap">Capítulo ${c.cod}<span>${what}</span></p><h3>${c.nome}</h3><p class="desc">${c.texto}</p></div>`
+    P.innerHTML = `<figure>${icon(c) ? `<img src="${icon(c)}" alt="">` : ''}</figure><div class="tx"><p class="cap">Capítulo ${c.cod}<span>${what}</span></p><h3>${c.nome}</h3><p class="desc">${c.texto}</p></div>`
       + (this.ask ? `<div class="ask"><button data-ask="all">Capítulo inteiro<small>com a cena</small></button><button data-ask="only">${c.abre ? 'Só explorar' : 'Só a batalha'}<small>direto</small></button></div>`
         : fight && s === 'won' ? `<div class="rank"><b>${r === undefined ? '✓' : RANKS[r][0]}</b><span>${r === undefined ? 'Vencido' : RANKS[r][1]}</span></div>`
           : fight ? `<div class="rank none"><b>${BOSSES[this.rivalOf(c)] ? `<img src="${art(this.rivalOf(c))}" alt="" onerror="this.remove()">` : ''}</b><span>${BOSSES[this.rivalOf(c)]?.name || ''}</span></div>` : '');
@@ -116,7 +118,7 @@ export class Story {
     const q = this.nodes[i]; if (!q) return; const { c, kind } = q, F = this.front;
     if (kind === 'soon') return F.say(`${c.nome}: em produção`);
     if (q.locked) return F.say('Vença a batalha deste capítulo para ver o que vem depois');
-    if (kind === 'scene') return void tell(F.g, scene(c.id, q.when), this.picture(c));
+    if (kind === 'scene') return void tell(F.g, scene(c.id, q.when), c);
     if (!scene(c.id, 'antes')) return F.play(c.id);
     /* with a scene before it, the battle asks how much of the chapter is wanted */
     this.ask = q; this.info(q); F.focus($('#page [data-ask="all"]'), 1);

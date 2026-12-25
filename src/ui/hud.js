@@ -6,6 +6,7 @@ import { foes } from './foes.js';
 import { LABELS } from '../core/input.js'; import { BINDS } from '../core/binds.js'; import { BOSSES } from '../combat/bosses.js'; import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { RULES } from '../combat/arts.js';
 import { kbd, paintKbd } from './glyph.js';
 import { Ink } from './ink.js';
+import { underline } from '../story/voice.js';
 import { face, portrait, splash } from '../characters/roster.js'; import { ILL, SKILLS } from '../combat/skills.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js'; import { seals } from './seals.js'; import { mark } from './marks.js'; const $ = s => document.querySelector(s);
 const clamp01 = v => Math.max(0, Math.min(1, v));
 /** a bar's energy, 0 to 1 */
@@ -46,7 +47,7 @@ export class Hud {
   /** fade to black between places */
   dark(on) { $('#dark').classList.toggle('on', on); if (!on) { this.cine(false); this.talk(); } }
   /** a line spoken in a scene; empty to clear it */
-  talk(who, line) { const e = $('#talk'); e.classList.toggle('on', !!line); if (line) { e.children[0].textContent = who; e.children[1].textContent = line; } }
+  talk(who, line) { const e = $('#talk'); e.classList.toggle('on', !!line); if (line) { const b = e.children[0]; b.textContent = who; b.style.backgroundImage = who ? underline(who) : ''; e.classList.toggle('told', !who); e.children[1].textContent = line; } }
   /** a thing examined on a walk: its name, what the hero thinks of it, and what it says about the opponent. left: the card goes to the left of the screen, out of the way of a thing on the right. Empty to put it away */
   clue(c) { const e = $('#clue'); e.classList.toggle('on', !!c); if (c) { e.classList.toggle('l', !!c.left); e.children[0].textContent = c.name; e.children[1].textContent = c.text; e.children[2].textContent = c.hint; } }
   /** the line at the foot of a walk: things found, and how to skip it. of = 0 puts it away */
