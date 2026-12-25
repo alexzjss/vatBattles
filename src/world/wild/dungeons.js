@@ -14,6 +14,9 @@ const short = (riddles, prize, ids = riddles.map(r => r[1])) => { const R = run(
 export const POOL = { x: 10, z0: -157, z1: -142, grate: -149.5, deep: 3.2, float: 1.15, ramp: 1.6 };
 const flooded = D => ({ ...D, pool: POOL, rooms: [...D.rooms, rect(0, -134, 3, 4), rect(0, -150, 10, 12)], doors: [...D.doors, { x: 0, z: -130, hw: 3, needs: ['p_prizec'] }], sites: [...D.sites, ['sluice', 'p_sluice', 0, -150, { give: { mats: { steel: 4, frost: 2 }, souls: 400 } }]] });
 
+/* past the Engine House's chest, where the spool lay: a hall cut in two by a wall that does not reach the far side */
+const wired = D => ({ ...D, rooms: [...D.rooms, rect(0, -134, 3, 4), rect(0, -150, 10, 12)], doors: [...D.doors, { x: 0, z: -130, hw: 3, needs: ['m_prizec'] }], sites: [...D.sites, ['relay', 'm_relay', 0, -150, { give: { mats: { amber: 1, steel: 4 }, souls: 400 } }]] });
+
 export const DUNGEONS = {
   // the hunters' bunker as it stood before Ômega: the vault shut, the cages whole. Three locks open the vault
   d_bunker: {
@@ -39,7 +42,7 @@ export const DUNGEONS = {
   // the engine house under Castle Salazar
   d_engine: {
     name: 'A Casa das Máquinas', sub: 'Dois andares abaixo do que construíram', H: 7, look: { wall: '#5a4e46', floor: '#43403e', trim: '#8a6a3a', flame: 'fire', gears: 1 }, light: pal([1.2, .92, .62], [.43, .39, .42], [.23, .21, .25], [1.4, .9, .4], [.040, .028, .022], [.01, .007, .006], [.028, .018, .012]), fog: [10, 60, .96],
-    ...short([['conductor', 'm_cond'], ['levers', 'm_levers'], ['tombs', 'm_tombs']], { id: 'm_prize', give: { piece: 1, pts: 2, mats: { amber: 3 }, souls: 700 } }),
+    ...wired(short([['conductor', 'm_cond'], ['levers', 'm_levers'], ['tombs', 'm_tombs']], { id: 'm_prize', give: { item: 'carretel', piece: 1, pts: 2, mats: { amber: 3 }, souls: 700 } })),
     foes: [[0, -36, ['w_hollow', 'w_hollow']], [0, -100, ['w_hollow', 'w_hollow', 'w_wraith']]],
   },
   // the cave in the ice of the White Slopes
