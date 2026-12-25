@@ -9,7 +9,7 @@ import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/prop
 export const SHADE = { a: '#8f5cff', b: '#1c0a38', hot: '#eadcff', style: 1 };
 const N = { n: V(), d: 0, s: 0, t: 0 }, UP = V(0, 1, 0), AIM = { time: .16, after: .44, pitch: [-.55, .95], turn: 2.3, near: .5 };
 export const Kit = {
-  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.reloads = {}; this.hookCool = 0; this.saltCool = 0; this.endSalt(); this.toolAt = 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
+  resetKit() { this.wind = 0; this.seeds = 0; this.ray = null; this.reloads = {}; this.hookCool = 0; this.saltCool = 0; this.endSalt(); this.toolAt = this.g.toolSel?.[this.id] || 0; this.aimAt = null; this.endTools(); this.houndHit = 0; this.endOrb(); this.kit = loadout(this.id); this.restyle(); if (this.kit) { this.fig.wield(0); this.fig.group.visible = true; } },
   /** the open land of the open world: nothing here is round the middle of the map, and the ground goes up and down */
   get open() { return !!(this.g.arena.wild && this.g.arena.track); },
   /** what a sight, a bullet or a rope can find */
@@ -27,9 +27,9 @@ export const Kit = {
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
   /** the latch of the iron boots is shut: heavy. Kept in the save of the open world, the only place they exist */
   get iron() { return !!(this.g.task?.F_?.iron && this.kit?.acc.includes('botas')); },
-  latch() { const g = this.g, F = g.task?.F_; if (!F) return; F.iron = F.iron ? 0 : 1; this.toolAt = 0; this.toMove(); this.an.land(F.iron ? .5 : .2); g.audio.noise(.12, .4, 900, 200, { Q: 4 }); g.audio.tone(F.iron ? 140 : 260, 60, .25, .25, 'square'); if (F.iron) g.fx.dustRing(this.pos, 1.2); g.task.tell(F.iron ? 'Trava fechada' : 'Trava solta', '#cfd6e4'); g.task.again(); },
+  latch() { const g = this.g, F = g.task?.F_; if (!F) return; F.iron = F.iron ? 0 : 1; this.toMove(); this.an.land(F.iron ? .5 : .2); g.audio.noise(.12, .4, 900, 200, { Q: 4 }); g.audio.tone(F.iron ? 140 : 260, 60, .25, .25, 'square'); if (F.iron) g.fx.dustRing(this.pos, 1.2); g.task.tell(F.iron ? 'Trava fechada' : 'Trava solta', '#cfd6e4'); g.task.again(); },
   /** the copper spool: a stake where he stands, or the stakes taken back when he stands on one (combat/wild/secrets.js keeps them) */
-  stake() { this.toolAt = 0; this.toMove(); this.an.land(.35); this.g.task?.secrets?.stake(this.pos); },
+  stake() { this.toMove(); this.an.land(.35); this.g.task?.secrets?.stake(this.pos); },
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
   toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.reloads[k] || 0) / (I_[k].cool * (k === 'sal' ? 1 : this.H.attr.reload)) || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
@@ -44,7 +44,7 @@ export const Kit = {
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.lack(`[data-s="${id}"]`); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; if (this.toolWait(this.gun)) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -108,7 +108,9 @@ export const Kit = {
   /** Disparo Elétrico: the rifle comes to the shoulder and stays there until Light, a dodge, or the aim button */
   startVolt(id) { const k = this.stored; this.stored = 0; this.toolAt = this.tools.indexOf(SKILLS[id].gun); this.startAim(); Object.assign(this.aimAt, { stay: 1, volt: id, kept: k }); this.g.hud.call(SKILLS[id].name, this.pal.a); this.g.audio.zap(1); },
   /** heavy, while aiming: the next tool that is ready */
-  swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(I_[k].name, this.pal.a, 1); g.audio.ui(0); return true; } return false; },
+  /** the tool in hand is chosen at any moment (B, the wheel), and each hero keeps his choice */
+  cycleTool(d) { const T = this.tools, a = this.st === 'aim' && this.aimAt; if (T.length < 2 || a && (a.shot || a.volt)) return false; this.toolAt = (this.toolAt % T.length + d + T.length) % T.length; (this.g.toolSel ||= {})[this.id] = this.toolAt; if (a) { this.fig.tool(I_[this.gun].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; } this.g.audio.ui(0); return true; },
+  swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; (g.toolSel ||= {})[this.id] = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(I_[k].name, this.pal.a, 1); g.audio.ui(0); return true; } return false; },
   aimKeys(I) {
     if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
