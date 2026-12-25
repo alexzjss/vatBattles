@@ -13,9 +13,12 @@ export function clockwork(R0 = 23) {
   for (let i = 0; i < 26; i++) { const a = TAU * .86 + R() * 1.25, d = R0 * (.8 + R() * .55), s = .6 + R() * 2.6; g.push(bit(new THREE.BoxGeometry(s, s * (.5 + R()), s * .7), R() < .4 ? L : F, 2, Math.cos(a) * d, Math.sin(a) * d - R() * 6, R() * 6, R() * 6, R() * 6, R() * 6)); } return g;
 }
 /** mountains in a ring, with ridges and gullies and snow on their heads. a0, a1: the part of the ring, 0 is ahead */
+// the corners of the noise grid are asked for over and over: each is worked out once (this was most of a second of the loading)
+const AT = new Float64Array(1 << 16).fill(NaN), VAL = new Float64Array(1 << 16);
+const lattice = (x, y, z) => { const n = x * 127.1 + y * 311.7 + z * 74.7, q = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & 65535; if (AT[q] !== n) { const v = Math.sin(n) * 43758.5453; AT[q] = n; VAL[q] = v - Math.floor(v); } return VAL[q]; };
 export function peaks(seed, { n = 16, d = 100, h = 46, c = '#2c3650', snow = '#93a6c8', a0 = -Math.PI, a1 = Math.PI, y = -4 } = {}) {
   const R = rng(seed), out = [], S = new THREE.Color(snow), C0 = new THREE.Color(c), tmp = new THREE.Color();
-  const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); }, noise = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = t => t * t * (3 - 2 * t), a = s(x - i), b = s(y - j), e = s(z - k), L = (w) => lerp(lerp(hash(i, j, k + w), hash(i + 1, j, k + w), a), lerp(hash(i, j + 1, k + w), hash(i + 1, j + 1, k + w), a), b); return lerp(L(0), L(1), e); };
+  const hash = lattice, noise = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = t => t * t * (3 - 2 * t), a = s(x - i), b = s(y - j), e = s(z - k), L = (w) => lerp(lerp(hash(i, j, k + w), hash(i + 1, j, k + w), a), lerp(hash(i, j + 1, k + w), hash(i + 1, j + 1, k + w), a), b); return lerp(L(0), L(1), e); };
   const heads = []; for (let i = 0; i < n; i++) { const a = lerp(a0, a1, (i + .5) / n) + (R() - .5) * .16, D = d * (.86 + R() * .34), H = h * (.55 + R() * .75), w = H * (.62 + R() * .35); heads.push([a, D, H, w]); for (const s of [-1, 1]) if (R() < .75) heads.push([a + s * w * (.45 + R() * .3) / D, D * (.94 + R() * .06), H * (.42 + R() * .35), w * (.5 + R() * .25)]); } // every head with its shoulders
   for (const [a, D, H, w] of heads) { const o = R() * 60, lean = [(R() - .5) * w * .7, (R() - .5) * w * .4];
     const geo = new THREE.CylinderGeometry(w * .015, w, H, 56, 24, true), p = geo.attributes.position;

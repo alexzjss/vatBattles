@@ -7,3 +7,6 @@ forge/art
 dist-sound
 .venv-forja
 oficina/saida
+desktop/node_modules
+desktop/dist
+desktop/package-lock.json

@@ -33,6 +33,16 @@ export function land(scene) {
 const HEIGHT = `uniform highp sampler2D H;uniform sampler2D D;uniform vec2 O,M;
   float hh(vec2 p){vec2 u=clamp((p-O)/${STEP}.,vec2(0.),M-.001);ivec2 i=ivec2(floor(u));vec2 f=fract(u);float a=texelFetch(H,i,0).r,b=texelFetch(H,i+ivec2(1,0),0).r,c=texelFetch(H,i+ivec2(0,1),0).r,d=texelFetch(H,i+ivec2(1,1),0).r;return f.x+f.y<=1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}`;
 /** tufts of grass on a square that slides with the camera. field: { H, D } of the land, or nothing for a plain (h: its height function is flat) */
+/** whether anything can sprout in the square round the hero: the shader grows a plant only where the field allows it (D, red), so
+ *  where it allows none for the whole square (caves, halls, bare rock) the thousands of instances need not be sent at all */
+export function sprouts(mesh) {
+  const u = mesh.material.uniforms, T = u.D.value?.image; if (!T?.data) return true;
+  const half = mesh.userData.S / 2, at = u.at.value, O = u.O.value, W = u.M.value.x + 1, H = u.M.value.y + 1, cell = v => Math.round(v / STEP);
+  const i0 = Math.max(0, cell(at.x - half - O.x) - 1), i1 = Math.min(W - 1, cell(at.x + half - O.x) + 1), j0 = Math.max(0, cell(at.y - half - O.y) - 1), j1 = Math.min(H - 1, cell(at.y + half - O.y) + 1);
+  if (i1 < i0 || j1 < j0) return true; // off the field: the texture repeats its edge there
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (T.data[(j * W + i) * 4]) return true;
+  return false;
+}
 export function grass(field, { n = 9000, S = 64, tall = 1, flat } = {}) {
   const R = rng(4), g = new THREE.InstancedBufferGeometry(), P = [], Y = [], O = [];
   for (let b = 0; b < 9; b++) { const a = b * 2.39996, r = .05 + Math.sqrt(b / 9) * .24, x = Math.sin(a) * r, z = Math.cos(a) * r, w = .017 + (b % 3) * .004, h = .46 + (b * 7 % 9) * .075, l = h * (.22 + (b * 5 % 7) * .075), t = a + (b % 4 - 1.5) * .5, lx = Math.sin(t) * l, lz = Math.cos(t) * l, px = Math.cos(t) * w, pz = -Math.sin(t) * w;
@@ -51,7 +61,7 @@ export function grass(field, { n = 9000, S = 64, tall = 1, flat } = {}) {
     float dc=length(c-at); k*=smoothstep(S*.5,S*.36,dc); float on=step(r.z*.92,k); float s=(.55+.75*r.w)*${tall.toFixed(2)}*on*(.5+.5*k); float a=r.w*40.; vec3 p=position; p.xz+=w*clamp(length((modelMatrix*vec4(c.x,h,c.y,1.)).xyz-cameraPosition)/9.,1.,3.6); p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; p*=s; float gust=vn(c*.10+vec2(uTime*.9,0.))-.35; vG=smoothstep(.55,.85,vn(c*.055+vec2(uTime*.55,uTime*.21))); p.xz+=vec2(.55,.22)*gust*y*s*wind; vec2 e=c-me.xy; float l=length(e); p.xz+=e/max(l,.05)*smoothstep(1.1,.2,l)*y*.5*s; p.y*=1.-.5*smoothstep(1.,.2,l);
     vec4 o=modelMatrix*vec4(c.x+p.x,h+p.y,c.y+p.z,1.); vY=y; vR=r.w; vD=length(o.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*o; }`, fragmentShader: `uniform vec3 uSunCol,uShade,uFogCol,uFog;varying float vY,vD,vR,vG;varying vec3 vC;
   void main(){ vec3 b=mix(vC,vC*vec3(1.45,1.2,.6),step(.83,vR)*vY)*(.85+.45*vR); // here and there a dry blade
-    vec3 c=b*(uShade*(.45+.55*vY)+uSunCol*(.15+1.05*smoothstep(0.,.95,vY)))+uSunCol*b*(vG*vY*.35+smoothstep(.75,1.,vY)*.25); gl_FragColor=vec4(mix(c,uFogCol,smoothstep(uFog.x,uFog.y,vD)*uFog.z),1.);}` })); m.frustumCulled = false; return m;
+    vec3 c=b*(uShade*(.45+.55*vY)+uSunCol*(.15+1.05*smoothstep(0.,.95,vY)))+uSunCol*b*(vG*vY*.35+smoothstep(.75,1.,vY)*.25); gl_FragColor=vec4(mix(c,uFogCol,smoothstep(uFog.x,uFog.y,vD)*uFog.z),1.);}` })); m.frustumCulled = false; m.userData.S = S; return m;
 }
 /** a broad tree of yellow leaves: a bent trunk and many small heaps of crown, dark under and bright on top */
 function gilded(seed, far) {
@@ -79,7 +89,7 @@ export function flowers(field, { n = 2600, S = 44 } = {}) {
   ${HEIGHT}
   void main(){ float S=${S.toFixed(1)}; vec2 c=mod(r.xy*S-at,S)-S*.5+at; vec4 q=texture2D(D,(c-O+${STEP / 2}.)/((M+1.)*${STEP}.)); float patch_=vn(c*.11+3.); float on=step(.56,patch_)*step(r.z*.8,q.r)*smoothstep(S*.5,S*.34,length(c-at)); float hue=vn(c*.035+19.)+ (r.w-.5)*.08;
     vec3 col=hue<.38?vec3(1.15,1.1,.95):hue<.5?vec3(1.3,.92,.16):hue<.62?vec3(.42,.55,1.25):vec3(1.2,.30,.34); float a=r.w*40.; vec3 p=position; p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; p*=on*(.75+.7*r.w); float w=vn(c*.10+vec2(uTime*.9,0.))-.35; p.xz+=vec2(.55,.22)*w*p.y;
-    vC=col; vY=y; vec4 o=modelMatrix*vec4(c.x+p.x,hh(c)+p.y,c.y+p.z,1.); vD=length(o.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*o; }`, fragmentShader: `uniform vec3 uSunCol,uFogCol,uFog;varying vec3 vC;varying float vY,vD;void main(){vec3 c=vY>1.5?vec3(.10,.17,.05)*uSunCol:vC*uSunCol*(vY>.5?.55:.85);gl_FragColor=vec4(mix(c,uFogCol,smoothstep(uFog.x,uFog.y,vD)*uFog.z),1.);}` })); m.frustumCulled = false; return m;
+    vC=col; vY=y; vec4 o=modelMatrix*vec4(c.x+p.x,hh(c)+p.y,c.y+p.z,1.); vD=length(o.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*o; }`, fragmentShader: `uniform vec3 uSunCol,uFogCol,uFog;varying vec3 vC;varying float vY,vD;void main(){vec3 c=vY>1.5?vec3(.10,.17,.05)*uSunCol:vC*uSunCol*(vY>.5?.55:.85);gl_FragColor=vec4(mix(c,uFogCol,smoothstep(uFog.x,uFog.y,vD)*uFog.z),1.);}` })); m.frustumCulled = false; m.userData.S = S; return m;
 }
 /** the woods. near: drawn whole and casting shadows; the others are a few triangles each. rebuilt as the hero walks */
 export class Woods {
