@@ -18,13 +18,13 @@ export const CAPITULOS = [
   { id: 'vale', ato: 1, cod: '1.4', nome: 'Vale do Amanhecer', texto: 'Um cemitério falso e uma noite para atravessar até a meia-noite.', foe: 'vale', art: 'campaign/vale.webp', local: 'N-26' },
   { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', foe: 'pecado', heroes: ['thomas', 'shinkai'], local: 'V-N03' },
 
-  { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', local: 'V-N02' },
+  { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', foe: 'serraria', art: 'fighters/renegado/splash.webp', local: 'V-N02' },
   { id: 'venganza', ato: 2, cod: '2.2', nome: 'San Venganza', texto: 'Uma cidade murada, um templo de enigmas e um contrato de seis milhões de almas.', local: 'V-N01' },
   { id: 'ouroboros', ato: 2, cod: '2.3', nome: 'O Ritual de Ouroboros', texto: 'Uma torre à deriva no céu da noite, e o Ômega chama alguma coisa.', foe: 'ritual', art: 'campaign/ouroboros.webp' },
-  { id: 'vanagard', ato: 2, cod: '2.4', nome: 'Vanagard', texto: 'Uma pista do livro de Salazar leva a Midgard.' },
-  { id: 'whitechapel', ato: 2, cod: '2.5', nome: 'Whitechapel', texto: 'Becos, névoa e um assassino chamado Jack.', local: ['T-01', 'T-02'] },
-  { id: 'infinito', ato: 2, cod: '2.6', nome: 'Castelo Infinito', texto: 'O reino dos Onis e um sanatório abandonado.', local: ['T-03', 'T-04'] },
-  { id: 'yggdrasil', ato: 2, cod: '2.7', nome: 'Yggdrasil e o Templo de Týr', texto: 'As raízes da árvore do mundo como estradas.' },
+  { id: 'vanagard', ato: 2, cod: '2.4', nome: 'Vanagard', texto: 'Uma pista do livro de Salazar leva a Midgard.', foe: 'garras' },
+  { id: 'whitechapel', ato: 2, cod: '2.5', nome: 'Whitechapel', texto: 'Becos, névoa e um assassino chamado Jack.', foe: 'jack', local: ['T-01', 'T-02'] },
+  { id: 'infinito', ato: 2, cod: '2.6', nome: 'Castelo Infinito', texto: 'O reino dos Onis e um sanatório abandonado.', foe: 'infinito', local: ['T-03', 'T-04'] },
+  { id: 'yggdrasil', ato: 2, cod: '2.7', nome: 'Yggdrasil e o Templo de Týr', texto: 'As raízes da árvore do mundo como estradas.', foe: 'yggdrasil' },
   { id: 'babel', ato: 2, cod: '2.8', nome: 'Torre de Babel', texto: 'O Trovão Branco espera no alto da Torre de Babel.', foe: 'trovao' },
 
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'guardian', art: 'campaign/mamon.webp' },

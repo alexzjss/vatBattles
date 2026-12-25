@@ -2,7 +2,7 @@
 // Mixed into Player. What an item is called and costs is in gear.js; what he is wearing is in this.kit (null for a partner who only drops in).
 import * as THREE from 'three';
 import { TUNE } from './tuning.js'; import { V, clamp, damp, lerp, rand, turnTo, wrap, yawDir } from '../core/math.js';
-import { ITEMS as I_, CAP, loadout, BOON } from './gear.js';
+import { ITEMS as I_, CAP, loadout, BOON, forged } from './gear.js';
 import { RULES as R } from './arts.js';
 import { SKILLS } from './skillset.js'; import { near } from '../characters/body.js';
 import { lights } from '../vfx/vfx.js'; import { prop } from '../characters/props.js';
@@ -21,7 +21,7 @@ export const Kit = {
   /** how far from a, along d, the land or a wall stands in the way; null when nothing does */
   landHit(a, d, far, from = .6) { if (!this.open) return null; const A = this.g.arena, T = A.tr; for (let s = from; s <= far; s += .4) { const x = a.x + d.x * s, y = a.y + d.y * s, z = a.z + d.z * s; if (y < A.y(x, z) || T.inside(x, z, y + T.h, .1)) return s; } return null; },
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
-  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && I_[this.kit.weapon].trail || this.pal; },
+  get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && (forged(this.kit.weapon)?.trail || I_[this.kit.weapon].trail) || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
   get tools() { const own = this.kit?.acc.filter(k => k && I_[k].prop) || [], made = this.g.player === this && this.g.task?.brew?.held; return made?.length ? [...own, ...made] : own; },
   /** the name of a thing in hand; what is used up says how many are left */
@@ -269,7 +269,7 @@ export const Kit = {
     const o = { ...P, w: tip(P.w), e: P.e ? tip(P.e) : P.e, R: arm(P.R), L: arm(P.L), Rp: P.Rp ? tip(P.Rp) : P.Rp, Lp: P.Lp ? tip(P.Lp) : P.Lp, s: [P.s[0] - q * 46, P.s[1], P.s[2]], hd: [P.hd[0] - q * 12, P.hd[1], P.hd[2]] }; if (Math.hypot(lx, lz) > .4) { const L = this.an.loco(dt, lx, lz, 4.2); o.LF = L.LF; o.RF = L.RF; } return o; },
   kitRender(dt) {
     if (!this.kit) return; const f = this.g.fx, W = this.fig.uW; const Z = this.zip; if (Z?.web && dt > 0) f.bolt(this.rig.world('haR'), Z.anchor, Math.random() < .4 ? '#ffffff' : this.pal.a, .03, .08, .25); if (Z) { const h = this.rig.world('haR'), u = clamp(this.t / Z.fly), p = h.clone().lerp(Z.anchor, u), d = p.clone().sub(h), L = d.length() || .001; Z.rope.position.copy(h); Z.rope.scale.set(1, L, 1); Z.rope.quaternion.setFromUnitVectors(UP, d.divideScalar(L)); Z.head.position.copy(p); Z.head.quaternion.copy(Z.rope.quaternion); this.fig.wm.visible = this.fig.wh.visible = false; } this.trail.tint(this.edge); if (this.orb && this.st === 'wakaze') { const p = this.palmL(), s = this.wk.s; this.orb.set(p.addScaledVector(yawDir(this.yaw), s * .35).add(V(0, s * .5, 0)), s * (1 + .06 * Math.sin(this.g.time * 47)), 1); if (dt > 0 && Math.random() < .6) lights.flash(p, this.pal.a, 4, .1, .8); }
-    const on = this.wind > 0 ? Math.min(1, this.wind) : 0, own = this.fig.wielding !== 1 && I_[this.kit.weapon].aura; W.uAura.value.set(on || !own ? this.pal.a : own).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13)) || (own ? .5 + .2 * Math.sin(this.g.time * 6) : 0));
+    const on = this.wind > 0 ? Math.min(1, this.wind) : 0, own = this.fig.wielding !== 1 && (forged(this.kit.weapon)?.aura || I_[this.kit.weapon].aura); W.uAura.value.set(on || !own ? this.pal.a : own).multiplyScalar(on * (.75 + .2 * Math.sin(this.g.time * 13)) || (own ? .5 + .2 * Math.sin(this.g.time * 6) : 0));
     /* a weapon with a light of its own gives off wisps of it */ if (own && dt > 0 && this.fig.group.visible && this.st !== 'aim' && Math.random() < .4) { const p = V(rand(-.03, .03), rand(this.fig.w.y0, this.fig.w.y1), rand(-.1, .1)).applyMatrix4(this.rig.weapon.m); f.add.emit({ p, v: V(rand(-.2, .2), rand(.4, 1.1), rand(-.2, .2)), life: rand(.35, .7), s: .06, s1: .01, c: own, pow: 1.6 }); } if (on && dt > 0 && this.fig.group.visible && this.st !== 'aim') { const y = rand(this.fig.w.y0, this.fig.w.y1), p = this.fig.bare ? this.rig.world(Math.random() < .5 ? 'haL' : 'haR', V()) : V(0, y, 0).applyMatrix4(this.rig.weapon.m); if (Math.random() < .28) this.seed(p); if (Math.random() < .12) f.ring(this.pal.a, p, .06, .34, .26, { up: true, face: this.fig.bare ? yawDir(this.yaw) : this.rig.weapon.dir.clone().transformDirection(this.rig.root), w: .22 }); }
   },
 };

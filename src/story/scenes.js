@@ -8,7 +8,7 @@ export const CENAS = {
   'pro-shinkai': {
     depois: [
       n('O vulto de manto vermelho some tão depressa quanto veio. Ficam Musashi Museigen, sem memória, e uma katana igual à de Shinkai.', 'shinkai | redcloak musashi'),
-      n('O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.', 'shinkai | yaksha'),
+      n('O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.', 'shinkai | kaizer'),
       n('Lilian, a Yaksha das Borboletas, aparece com chá e portais. Depois, os corvos passam a guiar e a marcar os garotos.', 'shinkai | lilian'),
       n('Na cozinha de Caim há gás, luta e uma explosão. Então o filhote de dragão acorda, rompe a cúpula e voa para o sudeste.', 'shinkai | caim ekklai'),
       f('shinkai', 'O Ekklai não volta. Mas a gente vai atrás desse dragão.', 'shinkai |'),
@@ -97,6 +97,39 @@ export const CENAS = {
       n('O rastro de Kenny leva o grupo até uma estátua que abre com "abre-te sésamo".', 'shinkai thomas mikhail |'),
     ],
   },
+  // 2.1: a viagem a San Venganza é a cena de depois (decisão do Ato II)
+  serraria: {
+    antes: [
+      n('O rastro de Kenny leva o grupo até uma estátua. Ela se abre com um "abre-te sésamo".', 'shinkai thomas mikhail | akashi kamui'),
+      n('Do outro lado há uma vila abandonada: casas sem telhado, um poço seco e neblina baixa.'),
+      f('shinkai', 'Vila vazia e porta rangendo. Não gostei.'),
+      n('No fim da rua há uma serraria parada. Antes dela, os mortos estão de pé.', 'shinkai thomas mikhail | morto mortoa mortob'),
+      f('mikhail', 'Juntos. Ninguém se afasta.', 'shinkai thomas mikhail | akashi kamui'),
+    ],
+    depois: [
+      n('O Renegado das Sombras se desfaz, e a serraria fica quieta.', 'shinkai thomas mikhail |', 'serraria'),
+      n('Lá fora, Akashi Kodama e Kamui ainda seguram a rua.', 'akashi kamui |', 'vilaFantasma'),
+      n('Um homem de chapéu branco os espera na neblina.', 'akashi kamui | azazel'),
+      n('Quando o grupo chega, é tarde: ele matou os dois.', 'shinkai thomas mikhail | azazel'),
+      f('thomas', 'A gente entrou junto. Era para sair junto.'),
+      n('San Venganza fica a 1.700 quilômetros. Não há o que esperar.', 'shinkai thomas mikhail |'),
+      n('São dias de estrada e noites em acampamento, com pouca conversa em volta do fogo.'),
+      f('mikhail', 'Um dia de cada vez. A gente chega lá.'),
+    ],
+  },
+  // Ato II, 2.6: o que se passa no meio (o catalisador, o Castelo, o sanatório, Brok) é em cena, na própria luta (combat/ato2/infinito.js)
+  infinito: {
+    antes: [
+      n('Em Whitechapel, depois da caçada a Jack, Harry leva o grupo até a casa dele.', 'shinkai thomas mikhail | harry andromeda'),
+      n('Dali, há um caminho para o Castelo Infinito, o reino dos Onis.'),
+      f('shinkai', 'Um reino inteiro de Onis. Então vamos.', 'shinkai thomas mikhail | harry andromeda'),
+    ],
+    depois: [
+      n('Brok tombou no Domínio de Arquimedes.', 'shinkai thomas mikhail | harry andromeda dean', 'casebre'),
+      n('O casebre fica para trás, coberto de cinzas.'),
+      n('O caminho agora leva às raízes da árvore do mundo, a Yggdrasil.'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.', 'shinkai thomas mikhail |'),
@@ -109,6 +142,48 @@ export const CENAS = {
       n('O esquadrão se despede de Azrael no refúgio. A guerra contra os demônios começou.', 'shinkai thomas mikhail | dominik lilian', 'bunker'),
       n('O livro de Salazar guarda a próxima pista: Midgard.', 'shinkai thomas mikhail |'),
       f('thomas', 'Então é para lá que a gente vai.'),
+    ],
+  },
+  // Ato II, 2.7
+  yggdrasil: {
+    antes: [
+      n('Do Castelo Infinito ao sanatório e ao gigante de gelo, o caminho acaba sobre o vazio.', 'shinkai thomas mikhail |'),
+      n('O que parecia galho é raiz: a árvore do mundo, larga como uma estrada.'),
+      f('shinkai', 'Se isso é a raiz, não quero nem ver o tronco.'),
+      f('mikhail', 'Anda. Alguma coisa aqui embaixo está se mexendo.'),
+    ],
+    depois: [
+      n('A serpente fica para trás, e a visão de Svartalfheim se apaga.', 'shinkai thomas mikhail |', 'temploTyr'),
+      f('thomas', 'A lança está diferente. Dá pra sentir o calor daqui.'),
+      n('Numa igreja em ruínas, um corredor dourado se abre.'),
+      f('shinkai', 'E pra onde isso leva?'),
+      n('Para uma torre que alcançou o céu: Babel.'),
+    ],
+  },
+  // 2.5 Whitechapel. O resto do capítulo é dito dentro da batalha (combat/ato2/whitechapel.js)
+  whitechapel: {
+    antes: [
+      n('O navio ficou na tempestade. O grupo acorda agarrado em tábuas, numa praia de lua rosada, com um cheiro que ninguém conhece.', 'shinkai thomas mikhail | kenny', 'praiaNaufragio'),
+      n('Adiante há uma cidade de becos, névoa e lampiões: Whitechapel.', 'shinkai thomas mikhail | kenny', 'whitechapel'),
+      f('harry', 'Sou Harry, caçador daqui. De dia se investiga, à noite se caça.', 'shinkai thomas mikhail | harry kenny', 'casaHarry'),
+      f('asmodeus', 'Há um assassino solto nestes becos. Chamam de Jack.', 'shinkai thomas mikhail | asmodeus harry'),
+      f('mikhail', 'Essa voz... parece a do Dominik.'),
+      f('kenny', 'Então a caçada é nossa. Vou junto.', 'shinkai thomas mikhail | kenny asmodeus harry'),
+      f('harry', 'Vão. O sino bate à meia-noite.'),
+    ],
+  },
+  // Ato II, 2.4
+  vanagard: {
+    antes: [
+      n('A pista do livro de Salazar leva o grupo a Midgard, uma ilha.', 'shinkai thomas mikhail |'),
+      n('No alto do porto fica Vanagard, uma academia gigante.'),
+      n('Aqui o esquadrão ganha um aliado: Garikl.', 'shinkai thomas mikhail | garikl'),
+      n('No cais, um samurai de armadura, com garras nas mãos, barra o caminho.', 'shinkai thomas mikhail | garras'),
+      f('mikhail', 'Ele não vai sair da frente. Então a gente passa por ele.'),
+    ],
+    depois: [
+      n('O samurai ficou no cais de Vanagard.', 'shinkai thomas mikhail |'),
+      n('Os vinte mil quilômetros de mar acabaram em naufrágio.'),
     ],
   },
   babel: {

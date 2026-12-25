@@ -73,6 +73,17 @@ export const ITEMS = {
   // Shinkai's: one hand, back at once
   pistola: { kind: 'acc', name: 'Pistola', text: 'Nas duas mãos. Tiro leve que volta a ficar pronto quase na hora, para não deixar o inimigo em paz.', prop: 'pistola', cool: 1.6, dmg: 14, head: 25, post: [4, 8], kick: 3, drag: 11, climb: .03, after: .34, shake: .24, stop: [.045, .08], push: 3.5, walk: 3.6, aim: 'aimPistol', fire: 'pistolShot' },
 };
+// Ato II, 2.7: a forja do Sindri. Melhora de verdade e fica salva. dmg, post: o que cresce nos golpes; aura, trail, fire: o que se vê na arma
+export const SINDRI = {
+  lancara: { dmg: 1.18, post: 1.1, aura: '#d81830', fire: '#d81830', trail: { a: '#ff2a3c', b: '#6a040c', hot: '#ffd4c8', style: 2 } },
+  lancaserp: { dmg: 1.18, post: 1.1, aura: '#d81830', fire: '#d81830', trail: { a: '#ff2a3c', b: '#6a040c', hot: '#ffd4c8', style: 2 } },
+  katana: { dmg: 1.18, post: 1.1, aura: '#2f7cff', trail: { a: '#4a9cff', b: '#0a2c8a', hot: '#e8f4ff', style: 2 } },
+};
+const SINDRI_KEY = 'vat-sindri';
+let forjado = null;
+export const forjar = () => { forjado = true; try { localStorage.setItem(SINDRI_KEY, '1'); } catch { } };
+/** what the forge of Sindri has made of this weapon, or null */
+export const forged = k => { if (forjado === null) { try { forjado = !!localStorage.getItem(SINDRI_KEY); } catch { forjado = false; } } return forjado && SINDRI[k] || null; };
 // every item is drawn under its own key; outfits keep the flat mark they name
 for (const [k, I] of Object.entries(ITEMS)) if (I.kind !== 'outfit') I.icon = k;
 /** The open world (combat/wild) lays its own things over this: attr(id, attr) returns the hero's attributes with what he has learned there, has(item) says whether a found or forged weapon is his, gear is its own set of loadouts, kept by save() instead of in 'vat-gear', forge(item) is what the forge has added to a weapon and open(id) how many skill places the hero has opened. Outside that mode all of it is empty. */
@@ -87,7 +98,7 @@ export const GEAR = {
 };
 /** the skill his form puts in slot i while it lasts */
 export const lent = (id, i) => FORMS[HEROES[id].form]?.slots?.[i] || null;
-export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind && (!ITEMS[k].found || BOON.has?.(k) || ITEMS[k].chapter && cleared().includes(ITEMS[k].chapter)));
+export const choices = (id, kind) => GEAR[id].items.filter(k => ITEMS[k].kind === kind && (!ITEMS[k].found || BOON.has?.(k) || ITEMS[k].chapter && (cleared().includes(ITEMS[k].chapter) || forged(k))));
 const KEY = 'vat-gear', memo = {}; let saved = null;
 const stored = () => { if (BOON.gear) return BOON.gear; if (!saved) { saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { } } return saved; };
 /** the hero's current choice, or null when he has no menu. Anything unknown or repeated in storage is dropped. */
@@ -103,4 +114,4 @@ export function equip(id, kind, i, item) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
 /** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js). lend: a weapon the story puts in his hand for one fight (ato1/pecado.js) */
-export function fightingAs(id, empty, lend) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : lend || loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }
+export function fightingAs(id, empty, lend) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : lend || loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, U = forged(trait); if (U) { F.light = F.light.map(v => Math.round(v * U.dmg)); F.heavy = [Math.round(F.heavy[0] * U.dmg), F.heavy[1], F.heavy[2]]; F.post = (F.post || 1) * U.post; } const A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }

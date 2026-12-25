@@ -12,6 +12,12 @@ import { SOL } from './ato1/sol.js';
 import { PECADO } from './ato1/pecado.js';
 import { VALE } from './ato1/vale.js';
 import { NORTE } from './ato1/norte.js';
+import { YGGDRASIL } from './ato2/yggdrasil.js';
+import { WHITECHAPEL } from './ato2/whitechapel.js';
+// Ato II, 2.4
+import { VANAGARD } from './ato2/vanagard.js';
+import { SERRARIA } from './ato2/serraria.js';
+import { INFINITO } from './ato2/infinito.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -221,6 +227,15 @@ Object.assign(BOSSES, PECADO);
 Object.assign(BOSSES, VALE);
 // Ato I, 1.2: a Cidade do Norte (ato1/norte.js)
 Object.assign(BOSSES, NORTE);
+// Ato II, 2.5: Whitechapel, o capítulo inteiro (ato2/whitechapel.js)
+Object.assign(BOSSES, WHITECHAPEL);
+// Ato II, 2.4
+Object.assign(BOSSES, VANAGARD);
+// Ato II, 2.1: a Vila Fantasma e a Serraria (ato2/serraria.js)
+Object.assign(BOSSES, SERRARIA);
+
+// Ato II, capítulo 2.6: o Castelo Infinito (ato2/infinito.js)
+Object.assign(BOSSES, INFINITO);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
@@ -234,6 +249,8 @@ Object.assign(BOSSES, {
     title: 'Appel-Kai', vs: '#3a1a5a', phases: [['Sob o relógio', 'O Atirador'], ['Outra coisa olha pelos olhos dele', 'A Outra Mão']], win: ['', ''], lose: ['O relógio segue', ['Apare um tiro dourado e ele volta para o atirador. Um golpe pesado enquanto ele mira estraga o tiro.', 'Não pare quando as sombras se juntarem sob os seus pés, e fique fora das linhas quando o ar se encher de tiros.']],
   },
 });
+// Ato II, 2.7: Yggdrasil e o Templo de Týr (ato2/yggdrasil.js)
+Object.assign(BOSSES, YGGDRASIL);
 // Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }
