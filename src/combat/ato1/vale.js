@@ -10,7 +10,7 @@ import { playerClips, STANCES, STYLE as WALKS } from '../../anim/playerClips.js'
 import { nightClips, NS } from '../../anim/pupilClips.js'; import { HOODED_ATTACKS } from '../pupils.js';
 import { creature, stills, BODY, arc, h, fin } from '../hunts/kit.js'; import { Squad } from '../squad.js';
 import { ATO1_BODIES, WOLF_CLIPS } from '../../characters/ato1/index.js'; import { HexShield } from '../../vfx/ato1Fx.js'; import { Smoke } from '../../vfx/prologueFx.js';
-import { PAL } from '../../vfx/vfx.js'; import { dress } from '../../characters/roster.js'; import { LABELS } from '../../core/input.js'; import { prop } from '../../characters/props.js'; import { celEnv } from '../../render/cel.js';
+import { PAL } from '../../vfx/vfx.js'; import { dress } from '../../characters/roster.js'; import { LABELS } from '../../core/input.js';
 
 const CRYSTAL = '#7fd4ff', FRIENDS = ['suna', 'akashi', 'kenny'], CHOSEN = ['akira', 'kenjiro', 'akemi', 'kamui', 'kei'];
 Object.assign(PAL, {
@@ -162,17 +162,10 @@ export class Valley {
 
 // ================================================================================================================ o pentagrama
 const NIGHT = () => ({ boss: 'valeOni', arena: 'cemiterioFalso', task: Night, retry: 'Tentar de novo a partir do cemitério' });
-/** ajoelhada, a cabeça caída */
-const KNEEL = { ...AT_EASE, h: [0, .52, 0], s: [24, 0, 0], hd: [30, 0, 0], RF: [-.14, 0, -.30, 0, 80], LF: [.14, 0, .28, 0, 0] };
-/** a adaga contra o próprio peito */
-const RAISED = { ...AT_EASE, hang: 0, two: 0, R: [-.06, 1.34, .46], Rp: [-.9, -.3, -.2], w: [.0, -.15, -1], L: [.26, .86, .02], Lp: [.5, -.2, -1], hd: [-10, 0, 0], s: [-6, 0, 0] };
-const STRUCK = { ...RAISED, R: [-.02, 1.28, .15], s: [20, 0, 0], hd: [20, 0, 0], h: [0, .86, 0] };
 export class Rite extends Staged {
   build() {
     const g = this.g, A = g.arena, tips = this.tips = A.tips;
     this.andro = this.actor('andromeda', 0, 0, 0); this.andro.fig.steel(false);
-    // a adaga é a do jogo (props.js), posta na mão dela só para este instante
-    const d = this.dagger = new THREE.Mesh(prop('adaga').geo, celEnv()); d.layers.enable(2); d.visible = false; d.frustumCulled = false; g.scene.add(d);
     this.trio = [this.actor('shinkai', -1.5, 4.2, Math.PI), this.actor('mikhail', 0, 4.8, Math.PI), this.actor('thomas', 1.5, 4.2, Math.PI)];
     this.chosen = CHOSEN.map((id, i) => { const t = tips[[0, 1, 4, 2, 3][i]]; const a = this.actor(id, t.x * .8, t.z * .8, Math.atan2(-t.x, -t.z)); a.gone = true; return a; });
     this.smoke = new Smoke(g.scene, 46); this.smoke.rate = 0; this.smokeAt = V(0, 2.6, 0); this.view = 0;
@@ -180,30 +173,23 @@ export class Rite extends Staged {
     this.beats = [
       [4.2, '', 'No fundo do vale, um pentagrama riscado no chão.', show(0)],
       [3.2, 'Shinkai', 'Andrômeda? Sai daí.', show(1)],
-      [4.6, '', 'Uma fumaça sem corpo desce sobre ela. O demônio Ômega possui Andrômeda.', () => { this.view = 2; this.smoke.rate = 1; this.smokeAt.y = .1; g.audio.tone(90, 45, 3.5, .25, 'sawtooth', { a: .4, wet: .8 }); this.andro.keep(RAISED, .9); this.dagger.visible = true; }],
+      [4.6, '', 'Uma fumaça sem corpo desce sobre ela. O demônio Ômega possui Andrômeda.', () => { this.view = 2; this.smoke.rate = 1; this.smokeAt.y = .1; g.audio.tone(90, 45, 3.5, .25, 'sawtooth', { a: .4, wet: .8 }); }],
       [3.6, 'Ômega', 'Só precisamos do melhor.', () => { this.view = 3; }],
-      [3.4, '', 'E crava uma adaga no peito.', () => { this.view = 3; this.stab = .9; }],
-      [4.6, '', 'Do outro lado do risco, cinco jovens marcados pelo demônio: os Preferidos do Diabo.', () => { this.view = 4; this.smoke.rate = 0; this.andro.keep(KNEEL, .8); this.dagger.visible = false; for (const a of this.chosen) { a.gone = false; g.fx.puff(a.pos.clone().setY(.8), '#14101a', 12, 1.2, 1.6, .6); } g.audio.vanish(); }],
+      [4.6, '', 'Do outro lado do risco, cinco jovens marcados pelo demônio: os Preferidos do Diabo.', () => { this.view = 4; this.smoke.rate = 0; for (const a of this.chosen) { a.gone = false; g.fx.puff(a.pos.clone().setY(.8), '#14101a', 12, 1.2, 1.6, .6); } g.audio.vanish(); }],
       [4.4, 'Akira Museigen', 'Kenjiro, Akemi, Kamui, Kei e eu. Ele marcou todos nós.', show(5)],
       [4.6, '', 'Só um sairia vivo. Faltam vinte e três horas para a meia-noite.', show(4)],
       [3.6, 'Mikhail', 'Então ninguém fica aqui esperando.', show(1)],
       [5.4, '', 'É a noite dos Cento e Um Mistérios: mais de quinhentos Onis. O plano é segurar a linha e buscar os outros na ferraria.', show(0)],
     ];
-    this.stab = 0;
   }
-  tick(dt) {
-    const g = this.g, a = this.andro; if (this.stab > 0) { this.stab -= dt; if (this.stab <= .5 && !this.struck) { this.struck = 1; a.keep(STRUCK, .12); g.hud.dark(true); g.audio.noise(.14, .5, 2600, 300, { Q: 1 }); g.shake(.5); } if (this.stab <= 0) { g.hud.dark(false); g.hud.cine(true); g.hud.talk(this.beats[this.i][1], this.beats[this.i][2]); } }
-    for (const t of this.trio) t.face(a.pos, dt, 4);
-  }
+  tick(dt) { for (const t of this.trio) t.face(this.andro.pos, dt, 4); }
   shot() {
     const t = this.i < 0 ? 0 : this.spent || 0, v = this.view;
     return [{ pos: V(.0, 7.6, 14 - t * .25), look: V(0, 0, -.5), fov: 48 }, { pos: V(3.4, 1.9, 6.8), look: V(-.4, 1.2, 1.6) }, { pos: V(1.9 - t * .1, 1.5, 3.5 - t * .1), look: V(0, 1.25, 0) }, { pos: V(.95, 1.5, 2.2), look: V(-.05, 1.3, 0), fov: 40 }, { pos: V(5.2 - t * .2, 3.0, 8.6), look: V(0, .9, -3), fov: 54 }, { pos: V(.6, 1.6, -3.4), look: V(this.chosen[0].pos.x, 1.45, this.chosen[0].pos.z), fov: 34 }][v];
   }
-  paint(dt) {
-    this.smoke.step(dt, this.smokeAt); const d = this.dagger; if (!d.visible) return; const R = this.andro.fig.rig, hand = R.world('haR'), to = R.world('chest').sub(hand).normalize(); d.position.copy(hand); d.quaternion.setFromUnitVectors(V(0, 1, 0), to);
-  }
+  paint(dt) { this.smoke.step(dt, this.smokeAt); }
   next() { return { ...NIGHT(), walked: 1 }; }
-  dispose() { this.smoke?.dispose(); this.dagger?.removeFromParent(); super.dispose(); }
+  dispose() { this.smoke?.dispose(); super.dispose(); }
 }
 
 // ================================================================================================================ a noite
@@ -294,10 +280,11 @@ const WIND = '#dfeaf2', PALWIND = { a: WIND, b: '#5a6a78', hot: '#ffffff', style
 export class Lesson extends Staged {
   build() {
     const g = this.g; this.kenji = this.actor('kenjiro', -1.4, -1.2, Math.PI / 2); this.mika = this.actor('mikhail', 1.4, -1.2, -Math.PI / 2); this.others = [this.actor('shinkai', -2.6, 2.6, Math.PI - .5), this.actor('thomas', 2.6, 2.6, Math.PI + .5)];
-    this.kenji.guard(); this.mika.guard(); this.fx_ = null; this.view = 0; const show = k => () => { this.view = k; };
+    this.found_ = FRIENDS.map((id, i) => this.actor(id, -1.5 + i * 1.5, -3.6, 0)); this.kenji.guard(); this.mika.guard(); this.fx_ = null; this.view = 0; const show = k => () => { this.view = k; };
     const form = (a, k, cam) => () => { this.view = cam; this.fx_ = { a, k, t: 0, n: 0 }; if (k === 'cloud') a.play('charge'); else if (k === 'spin') a.play('cyclone'); else a.play('l1'); };
     this.beats = [
       [4.0, '', 'Meia-noite. Na ferraria, com a forja acesa.', show(0)],
+      [4.4, '', 'Suna, Akashi e Kenny estão ali, a salvo.', show(4)],
       [3.6, 'Kenjiro', 'Fūhaku é vento. Sozinho ele é fraco: só fica forte unido.', show(1)],
       [3.6, 'Kenjiro', 'Primeiro, a nuvem.', form(this.kenji, 'cloud', 2)],
       [3.6, 'Kenjiro', 'Depois, o giro.', form(this.kenji, 'spin', 2)],
@@ -305,7 +292,7 @@ export class Lesson extends Staged {
       [3.0, 'Mikhail', 'Nuvem.', form(this.mika, 'cloud', 3)],
       [3.0, 'Mikhail', 'Giro.', form(this.mika, 'spin', 3)],
       [3.4, 'Mikhail', 'Cortes.', form(this.mika, 'cuts', 3)],
-      [3.8, '', 'Mikhail aprende o Fūhaku.', show(0)],
+      [3.8, '', 'Mikhail aprende o Fūhaku, o elemento do vento.', show(0)],
     ];
   }
   tick(dt) {
@@ -316,10 +303,10 @@ export class Lesson extends Staged {
     if (F.k === 'cuts') { const at = [.15, .55, .95][F.n]; if (at !== undefined && t > at) { const i = F.n++; a.play('l' + (i + 1)); g.fx.arc(PALWIND, c.clone().setY(1.2), a.yaw, [-.5, .5, 0][i], 2.4, .28, i % 2 ? -1 : 1); g.audio.swing(1); } }
   }
   shot() {
-    const t = this.spent || 0, v = this.view; return [{ pos: V(.0, 2.1, 5.8 - t * .2), look: V(0, 1.1, -1.5), fov: 50 }, { pos: V(1.2, 1.6, 1.2), look: V(-1.4, 1.35, -1.2), fov: 40 }, { pos: V(1.0 - t * .1, 1.5, 2.9), look: V(-1.1, 1.15, -1.2), fov: 46 }, { pos: V(-1.0 + t * .1, 1.5, 2.9), look: V(1.1, 1.15, -1.2), fov: 46 }][v];
+    const t = this.spent || 0, v = this.view; return [{ pos: V(.0, 2.1, 5.8 - t * .2), look: V(0, 1.1, -1.5), fov: 50 }, { pos: V(1.2, 1.6, 1.2), look: V(-1.4, 1.35, -1.2), fov: 40 }, { pos: V(1.0 - t * .1, 1.5, 2.9), look: V(-1.1, 1.15, -1.2), fov: 46 }, { pos: V(-1.0 + t * .1, 1.5, 2.9), look: V(1.1, 1.15, -1.2), fov: 46 }, { pos: V(.6, 1.7, .6), look: V(0, 1.1, -3.6), fov: 48 }][v];
   }
   next() { return null; }
-  card() { return { title: 'Meia-noite', line: 'Mikhail aprende o Fūhaku. Akira leva o grupo ao Distrito do Pecado.', rank: 1 }; }
+  card() { return { title: 'Meia-noite', line: 'Mikhail aprende o elemento do vento, o Fūhaku. Akira leva o grupo ao Distrito do Pecado.', rank: 1 }; }
 }
 
 // ================================================================================================================ as entradas
