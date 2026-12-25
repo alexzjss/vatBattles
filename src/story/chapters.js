@@ -4,7 +4,7 @@
 export const ATOS = [
   { id: 0, nome: 'Prólogos' }, { id: 1, nome: 'O Esquadrão de Caçadores' }, { id: 2, nome: 'Os Marcados e os Selos' }, { id: 3, nome: 'A Estrela Cadente e o Regime' },
   { id: 4, nome: 'Vento, Purgatório e Dragões' }, { id: 5, nome: 'Kansas e Oz' }, { id: 6, nome: 'A Besta e o Castelo Maquiavel' }, { id: 7, nome: 'A Akademia' },
-  { id: 8, nome: 'Caçadas na América' }, { id: 9, nome: 'Torneio e Natureza' }, { id: 10, nome: 'O Final' },
+  { id: 8, nome: 'Caçadas na América' }, { id: 9, nome: 'Torneio e Natureza' },
 ];
 const hunt = (cod, id, key, nome, texto, local) => ({ id, ato: 8, cod, nome, texto, foe: 'hunts', from: { hunt: key }, art: 'campaign/hunts.webp', local });
 export const CAPITULOS = [
@@ -82,8 +82,4 @@ export const CAPITULOS = [
   { id: 'doenca', ato: 9, cod: '9.8', nome: 'A Doença e a proposta de Azazel', texto: 'Thomas carrega a Doença, e Azazel tem uma oferta.', local: 'V-E09' },
   { id: 'natureza', ato: 9, cod: '9.9', nome: 'Costa da Natureza', texto: 'A terra natal de Thomas, do litoral até a Forja.', abre: 'wild', local: Array.from({ length: 20 }, (_, i) => 'N-' + String(i + 1).padStart(2, '0')) },
 
-  { id: 'selo', ato: 10, cod: '10.1', nome: 'O Selo da Natureza', texto: 'O último selo, no cemitério dos Flamel.', local: 'N-21' },
-  { id: 'apocalipse', ato: 10, cod: '10.2', nome: 'O Apocalipse: três anos', texto: 'Cada um dos três segue o próprio caminho.' },
-  { id: 'inferno', ato: 10, cod: '10.3', nome: 'Cruzada ao Inferno', texto: 'Do Tártaro à prisão de Lúcifer.' },
-  { id: 'escolha', ato: 10, cod: '10.4', nome: 'A escolha final', texto: 'O que cada um se recusa a perder.' },
 ];

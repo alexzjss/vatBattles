@@ -36,7 +36,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Parado, o personagem fica em pé, com os braços soltos e esticados**, nunca com o cotovelo dobrado (`hang` na pose).
 - Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
-- Falta refazer no mesmo estilo: campanha, cenários, equipamento, opções e controles.
+- **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
+- Falta refazer no mesmo estilo: cenários, equipamento, opções e controles.
 
 ## Mundo aberto (segredos)
 
