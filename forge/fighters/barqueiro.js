@@ -1,6 +1,7 @@
 import { THREE, Builder, V, T, lerp, DEG, smooth, both, avatar, ADULT, min, max, abs, waist, skull, pieceGeo, WEAPONS, hairFit } from '../kit/tailor.js';
 import { skirt, wideSleeves, cord } from '../kit/ato1.js';
 import { hood, capelet, strips } from '../kit/l1.js';
+import { noFace } from '../kit/prologo.js';
 // 303, the ferryman of the Styx: nothing of him is seen but two thin hands. A black mantle to the ground in layers, the hem rotted into strips, a deep hood
 // with the dark inside it, a rope round the waist with a ring of old coins, and a long crooked staff with a cage of iron at its head where a cold light burns.
 WEAPONS.bastao = () => {
@@ -12,7 +13,8 @@ WEAPONS.bastao = () => {
 export default () => {
   const A = avatar({ ...ADULT, build: .15, muscle: null, headK: .92, neckK: .95, wide: .026, armL: 1.20, hand: 1.12 }), { J, body, sx, ex, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
   const skin = '#8d93a0', black = '#17161c', black2 = '#09080c', ash = '#22212a', rope = '#5a4c3c', coin = '#8a7a4a';
-  skull(b, A, '#08070a', '#0b0a0e'); b.mesh(body.clip((x, y) => min(y - 1.15, abs(x) - wx + .11)).push(() => .001), { color: skin, mat: 1 });
+  noFace(A);
+  skull(b, A, '#050406', '#050406'); b.mesh(body.clip((x, y) => min(y - 1.15, abs(x) - wx + .11)).push(() => .001), { color: skin, mat: 1 });
   b.mesh(body.clip((x, y) => min(y - .93, ny + .03 - y, wx - .10 - abs(x)))._relax(10).push(() => .022), { color: black, inner: black2, th: .006 });
   wideSleeves(b, A, { from: .03, to: -.055, r0: .082, r1: .125, drop: .22, color: black, inner: black2, trim: ash, band: .82 });
   skirt(b, { y0: 1.04, y1: .05, r0: .165, r1: .315, color: black, inner: black2, follow: .58, wave: .022, rows: 22 });
@@ -23,6 +25,7 @@ export default () => {
   for (let i = 0; i < 5; i++) b.geo(new THREE.CylinderGeometry(.022, .022, .005, 14), 'hips', coin, 4, T(-.165 + i * .016, .895 - (i % 2) * .018, .205 + i * .004, Math.PI / 2, 0, .25 * (i - 2)));
   capelet(b, A, { color: black, inner: black2, drop: .34, rag: .085, out: .12 });
   hood(b, A, { color: black, inner: '#030204', r: .182, reach: .235, cy: 1.685 });
-  { const P = A.fm.P; for (let i = 0; i < A.fm.n; i++) P[i * 3 + 2] -= .012; }
+  // no face: a shape of dark in the hood, and two faint cold points where eyes would be
+  hairFit(b, A.fm.k, () => { b.geo(new THREE.SphereGeometry(1, 28, 20).scale(.100, .128, .100), 'head', '#030204', 0, T(0, 1.650, .008)); for (const x of [.034, -.034]) b.geo(new THREE.SphereGeometry(.0058, 8, 6), 'head', '#6fb8d0', 7, T(x, 1.662, .106)); });
   return { id: 'barqueiro', A, b, scale: 1.075, lift: .05, sho: sx + .012, legScale: 1.2, weapon: 'bastao', face: { skin: '#07070a', blush: '#07070a', lash: '#030204', brow: '#07070a', eye: { col: '#14222a', dark: '#07070a', light: '#3c6272' }, iris: .42, sheet: 1 }, cloth: [] };
 };
