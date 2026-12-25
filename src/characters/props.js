@@ -256,6 +256,13 @@ export const PROPS = {
       disc(.050, .068, .030, .058, D), [new THREE.ConeGeometry(.036, .125, 6), E, 4, T(0, 0, .132, Math.PI / 2)],
       ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + Math.PI / 8; return [new THREE.ConeGeometry(.012, .030, 5), E, 4, T(Math.cos(a) * .140, Math.sin(a) * .140, .055, Math.PI / 2)]; }),
     ].map(([g, c, m, x]) => [x ? g.applyMatrix4(x) : g, c, m, T(0, 0, 0, 0, 0, 0, [.82, .82, .82])])) }; },
+  // Carretel de Cobre: origin at its middle, +x away from the hip. Wooden cheeks, iron hoops, copper wound dark, a crank; behind it the strap with three iron pins, a copper ring on each
+  spool: () => { const W = '#5a3c28', I = '#4a4f5a', C = '#9a5a30', D = '#6e3d22', L = '#3a2620', X = (x, y = 0, z = 0) => T(x, y, z, 0, 0, Math.PI / 2);
+    return { w: { y0: -.1, y1: .1 }, hold: null, geo: build([
+      ...[-.038, .038].flatMap(x => [...[0, 1, 2].map(k => [box(.012, .15, .018), W, 2, T(x, 0, 0, k * Math.PI / 3)]), [cyl(.022, .022, .018, 10), I, 4, X(x)], [new THREE.TorusGeometry(.074, .008, 5, 16), W, 2, T(x, 0, 0, 0, Math.PI / 2)], [new THREE.TorusGeometry(.082, .004, 4, 16), I, 4, T(x, 0, 0, 0, Math.PI / 2)]]), [cyl(.058, .058, .062, 16), C, 4, X(0)], ...[-.02, 0, .02].map(x => [new THREE.TorusGeometry(.0585, .004, 4, 16), D, 4, T(x, 0, 0, 0, Math.PI / 2)]),
+      ...[.022, .034, .046].map(r => [new THREE.TorusGeometry(r, .0045, 4, 16), D, 4, T(.032, 0, 0, 0, Math.PI / 2)]), [cyl(.011, .011, .03, 8), I, 4, X(.058)], [box(.012, .052, .012), I, 4, T(.072, -.022, 0)], [cyl(.008, .008, .034, 8), W, 2, X(.09, -.046)], [box(.022, .12, .03), L, 0, T(-.02, .09, 0)],
+      [box(.034, .028, .15), L, 0, T(-.006, -.096, 0)], ...[-.045, 0, .045].flatMap(z => [[cyl(.009, .002, .13, 6), I, 4, T(.006, -.135, z)], [new THREE.TorusGeometry(.016, .0045, 5, 12), C, 4, T(.006, -.056, z, 0, Math.PI / 2)]]),
+    ]) }; },
   // Botas de Ferro, in two pieces. The shaft: origin at the ankle, +y to the knee, +z the shin's front. Riveted plates over leather, straps, and the latch on the outer side
   ironshaft: () => { const L = '#3a2b24', I = '#565b66', D = '#3b3f49', H = '#8a8f9a';
     return { w: { y0: 0, y1: .3 }, hold: null, geo: build([

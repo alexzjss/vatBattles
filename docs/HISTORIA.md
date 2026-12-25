@@ -59,6 +59,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - Ato I (1.2 a 1.5): Rei Yamanaka é mulher, sem máscara (Rainha Yamanaka); Kamui é o de casaco azul e branco e Kei o de capuz; a filha da Yae é outra pessoa que não a Alice Maquiavel e se chama Ayame; o chefe do 1.5 é o Mikhail possuído, sem matar.
 - Modelos de 1.2 e 1.3 (aprovação): Dankiban sem chifres; Barone mais velho e grisalho; o mestre do castelo é o mesmo estranho do Prólogo C (reusar `fighters/alfa`) e se chama Mestre da Lua; os capangas mantêm as ombreiras; a Rainha segue com a katana, sem bainha.
 
+- 1.5: a luta contra o Mikhail possuído acontece na forja da Yae.
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos

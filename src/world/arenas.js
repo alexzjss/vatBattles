@@ -6,6 +6,8 @@ import { Mine as IceMine } from './mine.js'; import { Camp as WarCamp } from './
 import { Bloodwood } from './bloodwood.js'; import { Coliseum } from './coliseum.js';
 import { Wild } from './wild/wild.js';
 import { PROLOGO_ARENAS } from './prologo/index.js';
+import { NORTE_SOL_ARENAS } from './norte-sol/index.js';
+import { ATO1B_ARENAS } from './ato1b/index.js';
 export const ARENAS = {
   wild: [Wild, 'O mundo aberto', 1],
   bloodwood: [Bloodwood, 'Floresta dos tentáculos de sangue'],
@@ -20,3 +22,4 @@ export const ARENAS = {
 };
 /** Prólogo A */
 Object.assign(ARENAS, PROLOGO_ARENAS);
+Object.assign(ARENAS, NORTE_SOL_ARENAS, ATO1B_ARENAS);

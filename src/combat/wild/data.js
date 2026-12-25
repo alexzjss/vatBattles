@@ -2,6 +2,7 @@
 import { V } from '../../core/math.js'; import { PLACE } from '../../world/wild/land.js'; import { CRYPT, HOLLOW_AT } from '../../world/wild/zones.js'; import { INFINITY } from '../../world/wild/infinity.js';
 const at = (n, x, z) => V(PLACE[n].x + x, 0, PLACE[n].z + z), raw = (x, z) => V(x, 0, z);
 export const NOTES = {
+  wire: { name: 'Riscado numa chapa de latão', text: '"A bobina de cá ainda pega. O mecanismo de lá nunca foi ligado a ela. Cobre não atravessa pedra, e ninguém derrubou a parede."' },
   iron: { name: 'Riscado na pedra da margem', text: '"A grade desce até onde quem boia alcança. O fundo ninguém gradeou."' },
   start: { name: 'Pregado na bancada', text: 'Quem acendeu esta forja pretendia voltar. "A árvore estava aqui antes das covas. Enterramos os mortos em volta para ela ter companhia."' },
   farm1: { name: 'Uma página do almanaque Snape', text: '"Terceira semana. As vacas não chegam perto do celeiro. O pai diz que porta é porta. Olhei pela fresta e lá dentro já era noite."' },

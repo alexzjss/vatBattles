@@ -7,7 +7,7 @@ O que já está no jogo está marcado com **feito**; o resto está aprovado e po
 | Acessório | Herói | Achado em | Faz | Aparência |
 |---|---|---|---|---|
 | Lampião Azul (**feito**) | Thomas | As Catacumbas | dentro da luz o lugar aparece como era; pode ser deixado no chão | seis lados, ferro enegrecido, vidro azul grosso, chama fria, no cinto |
-| Carretel de Cobre | Shinkai | A Casa das Máquinas | crava três estacas e leva a descarga por um fio | carretel de ferro e madeira de um palmo, com manivela, no quadril esquerdo; estacas curtas com argola de cobre numa tira de couro |
+| Carretel de Cobre (**feito**) | Shinkai | A Casa das Máquinas | crava três estacas e leva a descarga por um fio | carretel de ferro e madeira de um palmo, com manivela, no quadril esquerdo; estacas curtas com argola de cobre numa tira de couro |
 | Botas de Ferro (**feito**) | Mikhail | O Fundo do Poço | pesado: anda no fundo da água, resiste a rajadas, afunda placas, quebra piso podre | até a canela, placas rebitadas, sola grossa, correias, trava lateral; por cima de qualquer traje |
 
 Cada masmorra dessas ganha, depois do baú, uma sala que ensina o uso sem texto.
