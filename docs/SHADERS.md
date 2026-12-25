@@ -94,7 +94,7 @@ Roupa solta se mexe no jogo: `soft.js` simula uma malha grossa de pontos, e o ve
 
 ## Roupa de anime (nanquim forte, aprovado)
 
-`TUNE.look.anime` (está em 3): 0 desligado, 1 limpo, 2 com o grão das fotos, 3 nanquim forte. Vale só para os materiais de roupa (tecido, faixas e couro) de todos os lutadores; rosto, pele, cabelo, metal e a forma dos modelos não mudam. Luz e sombra em dois tons com divisa dura, um terceiro tom no lado de trás, e dobras desenhadas na pose de repouso (`garb()` em `cel.js`), só no corpo com esqueleto (os panos soltos e a arma não têm). Comparar com `lab.html?items=...&anime=1`.
+`TUNE.look.anime` (está em 3): 0 desligado, 1 limpo, 2 com o grão das fotos, 3 nanquim forte. Vale para os materiais de roupa (tecido, faixas e couro) de todos os lutadores. `TUNE.look.animeHead: 1` leva o mesmo traço ao rosto, à pele e ao cabelo (`lab.html?...&head=0` compara). Metal, olhos e a forma dos modelos não mudam. Luz e sombra em dois tons com divisa dura, um terceiro tom no lado de trás, e dobras desenhadas na pose de repouso (`garb()` em `cel.js`), só no corpo com esqueleto (os panos soltos e a arma não têm). Comparar com `lab.html?items=...&anime=1`.
 
 ## Animação
 
