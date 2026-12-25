@@ -1,6 +1,7 @@
 // I03, the celestial armours of the Estrela Cadente: Umbra, Peixes, Águia and Yeti. Full armour with a silhouette of its own
 // each; any of the recipes fits any of the three heroes. No helmets: face and hair stay.
-import { frame, V, lerp, clamp, abs, sin, cos, PI, max, min, rnd, smooth, DEG } from './frame.mjs';
+import { frame, V, lerp, clamp, abs, sin, cos, PI, max, min, rnd, smooth, floor, DEG } from './frame.mjs';
+import { THREE, T } from '../../kit/tailor.js';
 import { coat, fall } from './cloth.mjs';
 
 /** the body in armour, one course of plate after another: cuirass, arms, legs. c: { plate, deep, edge, under, mat } */
@@ -135,6 +136,15 @@ async function yeti(H) {
   await F.write('yeti');
 }
 
+/** the same piece as in forge/fighters/andromeda.js */
+function crescent(F) {
+  const R = .046, pts = []; for (let i = 0; i <= 24; i++) { const a = (150 + i / 24 * 240) * DEG; pts.push(V(Math.cos(a) * R, Math.sin(a) * R, 0)); }
+  const C = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(C, 48, .0115, 8), P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) { const k = floor(i / 9) / 48, q = C.getPointAt(min(1, k)), c = V(P.getX(i), P.getY(i), P.getZ(i)).sub(q).multiplyScalar(.12 + .88 * sin(PI * min(.96, max(.04, k)))).add(q); P.setXYZ(i, c.x, c.y, c.z); }
+  g.computeVertexNormals();
+  F.K.pc('crescent').geo(g, 'head', '#3d3b46', 4, T(.078, 1.782, .098, -.28, .46, .35));
+}
+
 /* ---------- Peixes: silver blue, scales and fins ---------- */
 async function peixes(H) {
   const F = await frame(H), { sx, ex, wx, ny } = F, C = { plate: '#7f9bb6', deep: '#40597a', edge: '#57c2c4', under: '#142a3a' };
@@ -164,6 +174,8 @@ async function peixes(H) {
     const roots = [0, 1, 2, 3].map(i => [s * (.05 + i * .022), ny - .03 - i * .008, Z - .075 + i * .006]); fin('fins', roots, roots.map((p, i) => [p[0] + s * (.03 + i * .02), p[1] + .13 - i * .022, p[2] - .07]), FIN, { chest: 1 });
   }
   { const q = F.trunk(-8, 8, 1.33, 1.37, .048)(.5, .5); F.ball('chest', q, .022, '#d9ecf2', { chest: 1 }); }
+  // Adella (Andrômeda) keeps the dark crescent she wears in her hair: it is not hair to the game, so it comes with the armour
+  if (H.id === 'andromeda') crescent(F);
   await F.write('peixes');
 }
 export const CELESTES = { umbra, aguia, yeti, peixes };

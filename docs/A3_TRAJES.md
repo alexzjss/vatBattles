@@ -1,6 +1,6 @@
 # Ato III: armaduras (I02 e I03)
 
-Distribuição das celestes aprovada pelo autor (Umbra no Mikhail, Águia no Shinkai, Yeti no Thomas; Peixes ainda sem dono). **Nada registrado no jogo** (o registro é do trecho do capítulo).
+Distribuição das celestes aprovada pelo autor (Umbra no Mikhail, Águia no Shinkai, Yeti no Thomas, Peixes na Adella (Andrômeda). A Pedra Primeva e as celestes ficam ambas no equipamento. **Nada registrado no jogo** (o registro é do trecho do capítulo).
 
 | Chave (item e `wear`) | Nome proposto | Arquivo | Quem |
 |---|---|---|---|
@@ -8,10 +8,11 @@ Distribuição das celestes aprovada pelo autor (Umbra no Mikhail, Águia no Shi
 | `umbra` | Armadura Celeste de Umbra | `.../mikhail/gear/umbra.glb` | Mikhail |
 | `aguia` | Armadura Celeste da Águia | `.../shinkai/gear/aguia.glb` | Shinkai |
 | `yeti` | Armadura Celeste do Yeti | `.../thomas/gear/yeti.glb` | Thomas |
-| `peixes` | Armadura Celeste de Peixes | `.../shinkai/gear/peixes.glb` (amostra) | a decidir |
+| `peixes` | Armadura Celeste de Peixes | `fighters/andromeda/gear/peixes.glb` | Adella (não tem equipamento: no capítulo, `outfit('peixes')` no modelo dela) |
 
 Receitas em `forge/gear/a3/` (as celestes servem em qualquer um dos três). `node forge/gear/a3/build.mjs` refaz a proposta;
-`ALL=1 node forge/gear/a3/build.mjs` gera todas para os três; `ONLY=peixes node forge/gear/a3/build.mjs thomas` gera uma.
+`ALL=1 node forge/gear/a3/build.mjs` gera todas para os três; `ONLY=peixes node forge/gear/a3/build.mjs thomas` gera uma;
+`node forge/gear/a3/build.mjs andromeda` refaz a da Adella.
 
 Ver no jogo: `lab.html?items=mikhail:idle:0:15:rubra:umbra&down=0`. Folhas de frente, lado e costas: `node tools/a3-trajes.mjs <pasta>`;
 fotos da tela de equipamento: `node tools/a3-trajes.mjs art`; ícones: `node tools/a3-icones.mjs folha.png`.

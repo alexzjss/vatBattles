@@ -3,6 +3,7 @@
 import { weights, clear, write, THREE, M } from '../lib.mjs';
 import { kit } from '../xmas.mjs';
 import { feet } from '../base.mjs';
+import { mould } from '../../kit/hunter.js';
 import { BONES } from '../../../src/characters/rig.js';
 
 export const { PI, sin, cos, min, max, abs, exp, floor, hypot, atan2, sign } = Math;
@@ -14,7 +15,9 @@ export const rnd = n => { const v = sin(n * 127.1 + 311.7) * 43758.5453; return 
 export const curve = P => x => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P.at(-1)[1]; };
 
 export async function frame(H) {
-  const K = await kit(H), { A, J, B, find, neck, pc, sheet, ring } = K, sx = A.sx, ex = A.ex, wx = A.wx, ny = A.ny;
+  const K = await kit(H);
+  if (H.id === 'andromeda') K.ring = mould({ chest: .84, waist: .76, hip: .86, deep: .88 }); // slight: her own form, not the coat mould of a hero
+  const { A, J, B, find, neck, pc, sheet, ring } = K, sx = A.sx, ex = A.ex, wx = A.wx, ny = A.ny;
   const F = { K, H, A, J, B, find, pc, sx, ex, wx, ny, mc: null };
   const half_ = [1, -1].map(s => B.filter(a => s * B.P[a * 3] > 0));
 
