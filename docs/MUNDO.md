@@ -44,7 +44,7 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
 - Todo local do atlas tem um ponto no mundo, um marco para examinar e construções provisórias pelo tipo. Barreira, Fazenda isolada, Torre do Feiticeiro e Battoran são os lugares que já existiam.
 - Entre nações vai-se de navio, do porto. Fogo e Gelo têm terra, mas não têm porto. Mar aberto não se nada.
 - Saídas a pé da terra antiga: quatro estradas (`GATES`).
-- Todos os mapas são pintados do próprio terreno (`src/ui/chart.js`): estilo `relevo` (escolha do autor), realista, visto de cima. Os pontos ficam minúsculos e só abrem (marca e nome) sob o mouse ou o toque.
+- O mapa é um só (`src/ui/tacmap/`): o mundo inteiro em relevo 3D, lido do próprio terreno. `worker.js` faz cada quadrado (alturas e foto de satélite), `terrain.js` monta a árvore de quadrados (mais finos perto da câmera), `tacmap.js` é a tela (marcas, nomes, névoa do que não foi andado, câmera). Arrastar move, botão direito ou Shift gira e inclina, roda aproxima; no controle, direcional escolhe a marca, analógico direito move e os gatilhos aproximam.
 - **Grandes lugares** (feitos; `src/world/wild/great.js` guarda as medidas, e o terreno, o que se pisa, as paredes e o mapa saem delas):
   - **Akademia** (M-04, `academy.js`): colina murada, salão das mesas, biblioteca, claustro, salas de alquimia, duelos, dormitórios e enfermaria, torre do diretor, torre das estrelas com escada por fora, estádio, casa de barcos e duas pontes. Sem inimigos.
   - **Floresta proibida** (M-05, `thicket` em `academy.js`): a mata em volta do castelo e a clareira da cabana.

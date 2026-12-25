@@ -63,6 +63,12 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Quem está em cena é escrito junto da fala em `src/story/scenes.js` (`com: 'esquerda | direita'`; `onde` troca de cenário). Toda cena nova nasce com isso.
 - **Ícone do capítulo: o inimigo principal no cenário dele**, tirado do próprio jogo (`campaign/icons/`, `tools/chapters.mjs`). Capítulo novo ou inimigo que muda: refaça o ícone.
 
+## Mapa (pedido do autor, com imagem de referência: o mapa tático de *Ghost Recon Breakpoint*)
+
+- **Um só mapa** para o jogo todo (`src/ui/tacmap/`): o mundo inteiro contínuo, com **relevo 3D real** tirado do mesmo chão que se anda. História (`ui/atlas.js`) e mundo aberto (`ui/wild.js`, mapa e viagem) só dizem que marcas e textos vão por cima; nada de folha separada por nação ou região.
+- Visual da referência: terreno de satélite apagado, mar liso com curvas de profundidade, placas escuras com nomes em maiúsculas condensadas, marcas em alfinete e anel, seta azul do jogador, missão à esquerda, região no canto de baixo, bússola, abas em cima e zoom embaixo, nuvens nos cantos. Copie o método, nunca a arte deles.
+- Lugar, região ou nação novos entram nesse mapa. O que for construído grande aparece em volume (`built()` em `tacmap.js`).
+
 ## Mundo aberto (segredos)
 
 - Referências: *Elden Ring* e, mais forte, *Zelda: Ocarina of Time*. Nenhum ponto caminhável a mais de 40 m de algo: `node tools/cover.mjs`.
@@ -75,7 +81,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
-- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`. Já construídos: Akademia, Floresta proibida, Montanha da Forja e Pirâmides do Egito (`src/world/wild/great.js`).
+- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Detalhes em `docs/MUNDO.md`. Já construídos: Akademia, Floresta proibida, Montanha da Forja e Pirâmides do Egito (`src/world/wild/great.js`).
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto.
 - **Andar e correr** (pedido do autor: "obrigatoriamente humanamente possíveis e realistas"): uma só marcha para heróis e inimigos, em luta e fora dela (`stride` em `src/anim/pose.js`). O pé no chão não escorrega; de lado o quadril vira para onde vai e o peito fica no inimigo; para trás ele recua na ponta dos pés; devagar em luta mantém a guarda, rápido leva a arma. O jeito de cada herói fica em `RUNS`. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - **Punho** (pedido do autor: nada de mão torcida): o punho fechado não aponta a lâmina de volta pelo próprio antebraço nem gira além de um giro confortável (`JOINT.gripBack`, `gripTurn` em `src/characters/rig.js`). Pose nova não pede empunhadura invertida. Confira com `node tools/joints.mjs` (a parte "andar e correr").

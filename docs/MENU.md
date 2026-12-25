@@ -48,7 +48,7 @@ A tela (`#story`, `src/ui/story.js` e `story.css`) segue o modo história do *St
 
 Escolher uma cena a revê. Escolher uma batalha com cena de abertura pergunta: "Capítulo inteiro" ou "Só a batalha" (`front.play(id, true)`). Cada batalha vencida guarda a melhor nota (C, B, A, S: `RANKS` em `campaign.js`, chave `vat-ranks`); vitórias de antes disso aparecem com ✓.
 
-Esquerda e direita andam pelo caminho (e passam de ato nas pontas), cima e baixo trocam de rota ou sobem para os atos, Q ou RB passa de ato. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js`) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
+Esquerda e direita andam pelo caminho (e passam de ato nas pontas), cima e baixo trocam de rota ou sobem para os atos, Q ou RB passa de ato. Os botões Mapa-múndi (`front.go('atlas')`, seção `#atlas`, `ui/atlas.js` sobre o mapa tático de `ui/tacmap/`, o mesmo do mundo aberto) e Explorar a Natureza (`setOut`) ficam ao lado. `front.play(id)` vai direto a um capítulo; "Próximo capítulo" leva ao próximo jogável.
 
 `from` começa a batalha numa parte posterior (`Game.opening`): `{ boss, arena }` é um trecho para `shift()`, e `{ hunt }` é um caso das Caçadas, que ao ser vencido vai à tela final em vez de voltar ao acampamento. `abre: 'wild'` abre o terreno aberto.
 

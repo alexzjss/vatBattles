@@ -1,5 +1,5 @@
 // The great places of the rest of the world: those with a ground of their own, walked from end to end. Only numbers here, given round the middle of each place (x east, z south, y the
-// height over the sea): globe.js puts them on the world and carves their ground, wild.js walks on their decks, ui/chart.js draws their plan. What is seen of them is built in academy.js, forgemount.js and giza.js.
+// height over the sea): globe.js puts them on the world and carves their ground, wild.js walks on their decks, ui/tacmap stands their roofs, walls and pyramids on the map. What is seen of them is built in academy.js, forgemount.js and giza.js.
 //   at      longitude and latitude; they never move, the others make room         R, core   how far the ground is theirs, and how near the roads of the nation may come
 //   shape   the ground at a point, h being what it would have been               skin       [grass 0..1, colour] of the earth, or nothing     wood   how thick the trees stand
 //   decks   floors over the ground: they are stood on, climbed and seen as built  rooms      under a roof: [x0, z0, x1, z1, height]
