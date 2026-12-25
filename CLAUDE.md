@@ -45,7 +45,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 ## Menus
 
-- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo. Menu principal: mostrador de relógio à esquerda. Os dois sobre o cume de `src/ui/palco.js`, trocando os três em contraluz. Desenho próprio, inspirado na composição do *Storm 4*.
+- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo, sobre o cume de `src/ui/palco.js`, trocando os três em contraluz.
+- **Menu principal** (pedido do autor: copiar o estilo do menu de *Zelda: Breath of the Wild*): fundo ocre com arabescos que cai no escuro à direita, pinceladas brancas, a splash art dos três juntos (`fighters/menu.webp`), a marca no canto de cima e as opções em itálico à direita, com uma seta na escolhida (`src/ui/keyart.js`, `menus.css`). O mostrador de relógio saiu.
 - **Parado, o personagem fica em pé, com os braços soltos e esticados**, nunca com o cotovelo dobrado (`hang` na pose).
 - Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.

@@ -14,7 +14,9 @@ As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, 
 
 A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark`): título e menu (no carregamento ela vai sem cor, no canto). No título ela é deslocada 2,4% para a esquerda, para o peso dela (e não o recorte) cair no centro.
 
-`src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, do menu principal, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; no menu, no terço direito. O menu é o mostrador de um relógio (`dialled` em `front.js`, estilo em `menus.css`), e o ponteiro aponta a opção em foco. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
+`src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; nas opções e nos controles, no terço direito. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
+
+O menu principal segue o menu de *Breath of the Wild*: `src/ui/keyart.js` pinta o fundo ocre com arabescos e as pinceladas brancas e põe por cima a splash art dos três (`fighters/menu.webp`); a marca fica no canto de cima à direita, as opções em itálico à direita, com uma seta na escolhida (`menus.css`). Enquanto ele está na tela, nada em 3D é desenhado.
 
 ## Seleção de personagens
 

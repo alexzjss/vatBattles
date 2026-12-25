@@ -33,19 +33,23 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #title .wordmark{position:relative;width:min(70vw,66vh);translate:-2.4% 0}
 #title .go{position:relative;margin-top:8vh;justify-content:center;text-shadow:0 2px 8px #0b1026,0 0 3px #0b1026}
 #padmsg,#slow{position:fixed;left:3vw;margin:0;text-align:left;text-shadow:0 1px 4px #0b1026}#padmsg{bottom:3vh}#slow{bottom:8vh}
-/* the main menu: the face of a clock over the stage (ui/palco.js) */
-#menu{background:linear-gradient(90deg,rgba(9,10,18,.86) 0,rgba(9,10,18,.55) 30%,transparent 54%)}
-#menu .wordmark{position:relative;width:min(70vw,37vh);align-self:flex-start;flex:none;margin:-2vh 0 0 -1vh}
-.dialm{position:absolute;left:0;top:0;width:100vh;height:100vh;overflow:visible;pointer-events:none;fill:none;stroke:#d9a55c}
-.dialm .r{stroke-width:.3;stroke-opacity:.6}.dialm .k{stroke-width:1.5;stroke-opacity:.35;stroke-dasharray:.3 4.5}
-.dialm .hand{transform-origin:-29px 60px;transform:rotate(var(--a,-29deg));transition:transform .45s cubic-bezier(.2,1.25,.4,1);stroke-width:.45}.dialm .hand path+path{fill:#d9a55c}
-#mm button{position:absolute;left:calc(var(--x)*1vh);top:calc(var(--y)*1vh);translate:0 -50%;min-height:0;padding:.1em .3em;background:none;color:#cfc6b8;text-align:left;font:700 clamp(21px,4.7vh,64px)/1 'Grenze Gotisch',serif;text-shadow:0 2px 8px #05060c,0 0 2px #05060c;transition:font-size .2s,color .2s}
-#mm button>span{display:flex;flex-direction:column;white-space:nowrap}
-#mm small{font:600 clamp(13px,2.3vh,28px)/1.2 'Barlow Condensed',sans-serif;color:#d9c7a6;max-height:0;opacity:0;overflow:hidden;transition:opacity .25s}
-#menu #mm button.f{background:none;color:#fff;font-size:clamp(27px,6.2vh,84px)}#mm button.f small{max-height:1.4em;opacity:1}
-/* upright screens have no room for the face: a plain column at the foot */
-@media(max-aspect-ratio:11/10){.dialm{display:none}#mm{margin-top:auto;margin-bottom:9vh;display:flex;flex-direction:column;gap:10px;align-items:flex-start}#mm button{position:static;translate:none}}
-@media(prefers-reduced-motion:reduce){.dialm .hand{transition:none}}
+/* the main menu: the title menu of Breath of the Wild, with our own art (ui/keyart.js) */
+.ka{position:absolute;inset:0;overflow:hidden;pointer-events:none}.ka .ground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the three left of the middle, standing on the foot of the screen; the box keeps the shape of the splash art */
+.ka .hero{position:absolute;bottom:0;height:min(100vh,66vw);aspect-ratio:840/760;left:36vw;translate:-50% 0}
+.ka .paint{position:absolute;left:50%;top:50%;height:128%;aspect-ratio:1;translate:-50% -52%}
+.ka img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 2.6vh rgba(255,246,214,.75))}
+#menu .wordmark{position:absolute;right:3.5vw;top:5vh;width:min(30vw,44vh);filter:drop-shadow(0 .5vh 1.2vh rgba(24,14,20,.6))}
+#mm{position:absolute;right:5vw;bottom:max(84px,21vh);display:flex;flex-direction:column;align-items:flex-end;gap:1vh}
+#menu #mm button{position:relative;min-height:0;padding:.16em 0 .16em 1.6em;background:none;color:rgba(236,229,216,.66);text-align:right;justify-content:flex-end;font:italic 400 clamp(20px,4.1vh,56px)/1.15 'Barlow Condensed',sans-serif;letter-spacing:.02em;text-shadow:0 1px 4px rgba(24,14,20,.7);transition:color .15s;outline:none;box-shadow:none}
+/* the little arrow head beside the one in focus */
+#mm button::before{content:'';position:absolute;left:0;top:50%;width:1.05em;height:.55em;translate:0 -50%;background:#fff;clip-path:polygon(0 50%,58% 0,46% 30%,100% 38%,82% 50%,100% 62%,46% 70%,58% 100%);filter:drop-shadow(0 1px 2px rgba(24,14,20,.6));opacity:0;transform:translateX(-.35em);transition:opacity .15s,transform .2s}
+#menu #mm button.f{color:#fff}#mm button.f::before{opacity:1;transform:none}
+#menu .ver{position:absolute;right:5vw;bottom:max(62px,10vh);margin:0;font:italic 400 clamp(12px,2vh,26px)/1 'Barlow Condensed',sans-serif;color:rgba(236,229,216,.6)}
+/* upright screens: the hero in the middle, the mark over him and the options at the foot */
+/* upright screens: the mark on top, the three under it and the options at the foot */
+@media(max-aspect-ratio:11/10){.ka .hero{left:50%;height:auto;width:104vw;bottom:auto;top:max(15vh,30vw)}
+  #menu .wordmark{right:auto;left:50%;translate:-52% 0;width:min(70vw,28vh);top:2vh}#mm{bottom:max(96px,11vh);gap:0}#menu #mm button{min-height:36px}#menu .ver{bottom:max(68px,8vh)}}
 
 /* ---- campaign, fighters, stage, equipment, controls ---- */
 #an{margin:0;font:600 clamp(20px,3.6vh,32px)/1 'Grenze Gotisch',serif;color:var(--gold)}
