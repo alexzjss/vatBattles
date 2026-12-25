@@ -146,3 +146,9 @@ Object.assign(MOODS, {
   sinoNaChuva: { ...P, sat: .52, expo: .92, tint: [.95, .98, 1.05], bloom: .38, gloss: .6, rim: .9, line: 1.2, dust: '#6a6c74' },
 });
 Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo', torreSino: 'sinoNaChuva', torreSinoAlto: 'sinoNaChuva' });
+// Ato III, C17 a C20 (world/a3c5/): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** gruta sem dia: pedra azulada contra o fogo dos tronos */
+  tronosEmChamas: { ...P, sat: .68, expo: .96, tint: [1.0, .98, 1.02], bloom: .45, gloss: .55, line: 1.15, dust: '#8a8c98' },
+});
+Object.assign(OF, { salaoTronos: 'tronosEmChamas' });
