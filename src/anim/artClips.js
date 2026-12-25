@@ -90,6 +90,8 @@ const OWN = {
       range: c([K(0, { R: [-.27, 1.02, .0], Rg: [-1, .2, 0], fR: 1, L: [.06, 1.36, .54], fL: 0, hr: [4, -46, 0], s: [6, -18, 0], h: [0, .72, -.06], LF: [.15, 0, .30, 4, 0], RF: [-.18, 0, -.36, -50, 0] }), K(.28, { h: [0, .67, -.10] }), K(.36, { R: [-.02, 1.34, .94], Rg: [1, .15, 0], L: [.28, 1.06, .02], Lg: [1, .2, 0], fL: 1, hr: [8, 24, 0], s: [8, 20, 0], h: [0, .70, .24], LF: [.15, 0, .58, 4, 0], RF: [-.17, 0, -.34, -40, 38] }, 'snap'), K(.72, {}), K(1.0, { ...S })], { trail: [.26, .42], limb: 'haR', thrust: 1 }) });
     return own;
   },
+  /** the grace of the sun is taken up as a blade is charged: the flat stroked from guard to point */
+  kaizerluz(S, P, rest, mv) { return { conjure: OWN.shinkai(S, P, rest, mv).conjure }; },
   mikhail(S, P, rest, mv) {
     const c = (k, o) => clip(S, k, o), left = z => ({ LF: [.13, 0, z, 6, 0], RF: [-.17, 0, z - .58, -46, 30] }), own = {
       // hound's step: he drops under the blow, is gone, and comes up low on the other side

@@ -1,4 +1,5 @@
 {
-  "bosses": ["cronos", "omega", "trovao", "dummy", "dankiban", "gangred", "gangblue", "ganggreen", "gangyellow", "cavazul", "garras", "mortoa", "mortob", "renegado", "brok"],
-  "heroes": ["shinkai", "thomas", "mikhail"]
+  "bosses": ["cronos", "omega", "trovao", "dummy", "dankiban", "gangred", "gangblue", "ganggreen", "gangyellow", "cavazul", "garras", "mortoa", "mortob", "renegado", "brok", "orion"],
+  "heroes": ["shinkai", "thomas", "mikhail"],
+  "guests": ["kaizerluz"]
 }

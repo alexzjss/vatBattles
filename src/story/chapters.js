@@ -8,6 +8,8 @@ export const ATOS = [
 ];
 const hunt = (cod, id, key, nome, texto, local) => ({ id, ato: 8, cod, nome, texto, foe: 'hunts', from: { hunt: key }, art: 'campaign/hunts.webp', local });
 export const CAPITULOS = [
+  // before the Prologues: the tutorial. `tutorial` keeps it out of what the end of the story asks for
+  { id: 'tutorial', ato: 0, cod: '0', nome: 'Treino ao luar', texto: 'Antes de tudo: num campo de flores brancas, Kaizer e Orion cruzam as lâminas.', foe: 'orion', heroes: ['kaizerluz'], tutorial: 1 },
   { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', heroes: ['shinkai'], art: 'campaign/prologo.webp', local: 'A-01' },
   { id: 'pro-mikhail', ato: 0, cod: 'B', nome: 'A cidade sem cor', texto: 'O sino leva Mikhail de Saint Mundus para a floresta.', local: 'N-23' },
   { id: 'pro-thomas', ato: 0, cod: 'C', nome: 'O descendente', texto: 'Na cidade subterrânea de Battoran, o elevador despenca com o sino.', local: 'N-24' },

@@ -13,7 +13,7 @@ Tudo fica em `src/combat/tuning.js`. Tempos em segundos, distâncias em metros.
 | `parry.riposteWindow` | 1,0 | Tempo para a riposta |
 | `boss.tell` | 0,44 | Antecedência do brilho dourado |
 
-A dificuldade multiplica a janela: Easy 1,45, Medium 1, Hard 0,72 (no código: Acolyte, Duelist, Executioner). Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
+Há uma só dificuldade para todos, entre média e difícil (`DIFF` em `tuning.js`): a janela é multiplicada por 0,86, o dano recebido por 1,25, a proteção da esquiva por 0,94 e a astúcia dos chefes por 1,15. Para facilitar, mexa primeiro em `late` e `boss.tell`; aumentar `perfect` demais tira a tensão.
 
 Os tempos de cada golpe estão em `attacks.js` e precisam bater com os clipes em `src/anim/bossClips.js`.
 
@@ -278,7 +278,7 @@ Em `TUNE.within`; a lógica está em `src/combat/within.js`.
 
 Em `TUNE.redgiant`. Vida e fases usam os mesmos campos de Ômega; `winAt` é a parte da barra que o aço não tira. O dano, o alcance e os anéis de cada golpe estão em `src/combat/redgiant.js`, e a janela da lança (9 s) em `Stand.step`.
 
-A mira está em `Stand.take` e `Stand.aiming`: `near` é o raio do acerto em metros (1,15, 0,9 e 0,7 por dificuldade), `sway` o quanto ela balança, e `AIM_END` (9,4 s, em `redgiantClips.js`) quando a espada desce.
+A mira está em `Stand.take` e `Stand.aiming`: `near` é o raio do acerto em metros (0,9), `sway` o quanto ela balança, e `AIM_END` (9,4 s, em `redgiantClips.js`) quando a espada desce.
 
 ## White Thunder
 

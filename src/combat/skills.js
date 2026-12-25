@@ -151,7 +151,7 @@ export const Skills = {
   arcing(n, w) { const a = this.rig.world(n[Math.random() * n.length | 0], V()), b = this.rig.world(n[Math.random() * n.length | 0], V()), o = V(rand(-.3, .3), rand(-.1, .3), rand(-.3, .3)); this.g.fx.bolt(a.add(o), b.addScaledVector(o, -1), this.pal.a, w, .14, .3); },
   /** what the running skills look like, once per drawn frame */
   skillRender(dt) {
-    this.signatureRender(dt);
+    this.signatureRender(dt); if (dt > 0 && this.fig.group.visible) this.solarRender();
     const bare = this.st === 'art' && this.art?.bare || this.st === 'beam' && this.ray?.R.bare, f = this.g.fx, live = dt > 0 && this.fig.group.visible, art = this.st === 'art' && this.art, angel = art && this.artId === 'azrael', B = this.indraBlade(), G = this.goldBlade(angel);
     if (B) B.show(this.st === 'aim' || angel || bare ? 0 : clamp(B.k + (this.storm ? 6 : -7) * dt, 0, 1), this.g.time); if (G) G.show(angel ? clamp(G.k + 9 * dt, 0, 1) : 0);
     if (B || G || bare || this.stowed) { this.stowed = !!bare; this.fig.steel(!this.stowed && !(B?.k >= .05) && !(G?.k >= .05)); }

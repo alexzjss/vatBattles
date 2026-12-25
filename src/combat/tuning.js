@@ -2,19 +2,19 @@
 export const TUNE = {
   // blows announced before they land (closing ring, gold glint, warning sound, red ring round him). Off: they are learnt by watching him
   tells: false,
-  // The difficulty of the base game (all three levels), the author's choice. gap: share of an enemy's pauses that is left. rate: how much faster his attacks run. team: share more life a boss has for each partner on the field.
+  // The difficulty of the base game on top of DIFF, the author's choice. gap: share of an enemy's pauses that is left. rate: how much faster his attacks run. team: share more life a boss has for each partner on the field.
   // flask: doses, share of health one gives back (to the drinker alone), seconds to drink it, when it takes effect, pace walking while drinking. ally: what a partner's blow is worth, on the life bar and on the guard bar;
   // hurt: share of a blow he takes; far: metres he waits at while the other one is in; rest: seconds between two goes. low: share of health under which a boss goes for him. swap: chance of changing mark between two blows.
   hard: { gap: .65, rate: 1.1, team: .3, flask: { n: 1, heal: .35, time: 1.4, at: 1.05, pace: 2 }, ally: { dmg: .2, bond: .28, post: .2, hurt: 1, hurtBond: .67, far: 6.5, rest: [.8, 1.8] }, low: .35, finish: .75, swap: .45 },
-  // grabs (struggle.js). rate: presses a second it takes on easy, medium and hard before the enemy's strength, never above top. slip: what is lost per second, against each grab's own.
+  // grabs (struggle.js). rate: presses a second it takes before the enemy's strength, never above top. slip: what is lost per second, against each grab's own.
   // tire: the last presses are worth less than the first. squeeze: now and then he tightens: how often, for how long, how much faster it slips and how little a press is worth then.
-  struggle: { rate: [4, 5.6, 6.6], top: 7.5, slip: 1.25, tire: .3, squeeze: { every: [.8, 1.5], for: .34, slip: 2.4, press: .55 } },
+  struggle: { rate: 6.1, top: 7.5, slip: 1.25, tire: .3, squeeze: { every: [.8, 1.5], for: .34, slip: 2.4, press: .55 } },
   // blade lock (duel.js): a heavy blow that meets one of his. A pulse closes every `pulse` seconds; a press inside from..to (1 = on the mark) pushes, outside it gives ground. drift: what he takes a second.
   lock: { cool: 14, meet: .22, pulse: .72, from: .76, to: 1.18, push: .18, miss: .08, drift: .06, time: 6, dmg: 80, posture: 45, lose: 16 },
   // getting up (duel.js): once a fight, on falling. time: seconds to do it, slip: lost per second, hp: share of health he stands up with, safe: seconds untouchable.
   rise: { wait: .9, time: 5, slip: .2, hp: .3, safe: 2.2 },
-  // clash of powers (duel.js). rate: presses a second that hold him, by difficulty, before his strength; stage: more per phase of his; creep: more for each second it lasts; surge: he lunges now and then.
-  clash: { rate: [3.8, 5.2, 6.2], top: 7, stage: .25, creep: .012, surge: { every: [1.0, 1.7], for: .34, push: 1.9 } },
+  // clash of powers (duel.js). rate: presses a second that hold him, before his strength; stage: more per phase of his; creep: more for each second it lasts; surge: he lunges now and then.
+  clash: { rate: 5.7, top: 7, stage: .25, creep: .012, surge: { every: [1.0, 1.7], for: .34, push: 1.9 } },
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },
   parry: {
     perfect: .11,        // press this long (or less) before impact = Perfect Parry
@@ -242,8 +242,9 @@ export const TUNE = {
     // storm: hp of the black bird; half: share of the bar at which the golden one comes; hide, eye: what a blow keeps with the eye shut and open. sky: speed and room of the flight, seconds between bolts, len: seconds of a dive, window: share of it from which a press counts, zap: the golden bird's own shot
     storm: { hp: 7000, half: .5, hide: .7, eye: 1.8, sky: { speed: 7.5, box: [6, 2.6], every: 2.4, bolt: 13, len: 1.5, window: .74, dive: 20, zap: 34 } } },
 };
-/** Difficulty multiplies damage taken and the perfect-parry window. wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). slip: how long a dodge protects. */
-export const DIFF = { Acolyte: { name: 'Fácil', dmg: .6, win: 1.45, slip: 1.3, wit: .6, desc: 'Mais tempo para aparar, golpes mais leves' }, Duelist: { name: 'Médio', dmg: 1, win: 1, slip: 1, wit: 1, desc: 'O duelo como foi pensado' }, Executioner: { name: 'Difícil', dmg: 1.5, win: .72, slip: .88, wit: 1.3, desc: 'Janelas curtas, dano brutal' } };
+/** One difficulty for everyone, between medium and hard. dmg: damage taken. win: perfect-parry window. slip: how long a dodge protects.
+ *  wit: how often and how fast bosses answer what you do, hold back and feint (mind.js). */
+export const DIFF = { dmg: 1.25, win: .86, slip: .94, wit: 1.15 };
 /** when each blow lands and when the next may follow, in clip seconds. Every style is drawn to the same instants (anim/strikes.js); rate is what makes one faster than another. */
 const TIME = { hits: [.15, .14, .152, .195], cancel: [.26, .25, .28, .42] }, heavy = (dmg, out = .58) => [dmg, .4, out];
 /** Fighting styles. The weapon he carries picks one (moves, in gear.js); a fighter may override any number under "tune" in fighters/<id>/fighter.json.

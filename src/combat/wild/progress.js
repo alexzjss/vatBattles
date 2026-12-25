@@ -7,7 +7,8 @@ export const ATTR = {
   agility: { name: 'Agilidade', text: 'Golpes e passos mais rápidos, e esquivas que gastam menos fôlego.' },
   spirit: { name: 'Espírito', text: '6% mais aura a cada golpe, e tiros mais fortes.' },
 };
-export const level = id => 1 + Object.values(load().at[id]).reduce((a, b) => a + b, 0);
+/* a guest (the tutorial's Kaizer) has no record in the open world: he reads as level 1 with nothing learned */
+export const level = id => 1 + Object.values(load().at[id] || {}).reduce((a, b) => a + b, 0);
 export const cost = id => Math.round(60 * 1.17 ** (level(id) - 1) / 5) * 5;
 export function raise(id, k) { const S = load(), c = cost(id); if (S.souls < c) return false; S.souls -= c; S.at[id][k]++; save(); return true; }
 /** the tree. need: nodes that come first. who: only his */
@@ -24,7 +25,7 @@ export const TREE = {
   rot: { name: 'O Que Fica Para Trás', text: 'Quem ele derruba deixa uma poça de ácido.', cost: 2, who: 'thomas', need: ['might'] },
   tail: { name: 'Vento a Favor', text: 'Quem ele derruba devolve aura e um pouco de vida.', cost: 2, who: 'mikhail', need: ['might'] },
 };
-export const knows = (id, k) => load().skills[id].includes(k);
+export const knows = (id, k) => !!load().skills[id]?.includes(k);
 export const tree = id => Object.keys(TREE).filter(k => !TREE[k].who || TREE[k].who === id);
 /** '' when he can learn it, or why not */
 export function closed(id, k) { const N = TREE[k], m = (N.need || []).find(q => !knows(id, q)); return knows(id, k) ? 'Aprendido' : m ? 'Depois de ' + TREE[m].name : load().pts < N.cost ? 'Pontos insuficientes' : ''; }

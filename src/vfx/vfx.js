@@ -128,6 +128,7 @@ export class VFX {
 }
 Object.assign(VFX.prototype, Power, Formas, Real); Object.defineProperties(VFX.prototype, Object.getOwnPropertyDescriptors(Tinta));
 PAL.ritual = PAL.omega; // the same man
+PAL.orion = { a: '#9a6cff', b: '#1c0848', hot: '#e8dcff', style: 2 };
 PAL.heart = { a: '#ff2a1e', b: '#4a0508', hot: '#ffb8a0', style: 1 }; // the same red as the Beast
 PAL.kansas = { a: '#9fb6e0', b: '#1c2a44', hot: '#eef2ff', style: 3 };
 PAL.azazel = { a: '#ff2438', b: '#4a0012', hot: '#ffc2a8', style: 3, blood: 1 }; PAL.trent = PAL.fallen = { a: '#ff2c3a', b: '#5a0412', hot: '#ffd2c6', style: 0, storm: 1 }; /* the thunder of White Thunder, gone red */ PAL.wyrm = { a: '#ff3a24', b: '#6a0a12', hot: '#ffd9a8', style: 1 }; PAL.reaper = PAL.azazel; PAL.shade = { a: '#ff2436', b: '#1c0509', hot: '#ffd2c8', style: 3 };

@@ -13,7 +13,7 @@ import { slotCard, optionCard, detail } from './gearcards.js'; import { icon } f
 
 const TABS = [['attr', 'Atributos'], ['weapon', 'Arma'], ['skills', 'Técnicas'], ['acc', 'Acessórios'], ['outfit', 'Trajes'], ['tree', 'Habilidades'], ['profile', 'Perfil']];
 const SLOTS = { weapon: [['weapon', 0, 'Arma']], outfit: [['outfit', 0, 'Traje']], skills: [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Técnica ' + (i + 1)]), ['ult', 0, 'Supremo']], acc: Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Acessório ' + (i + 1)]) };
-const ELEMENT = { Lightning: 'Raio', Corrosion: 'Corrosão', Wind: 'Vento' };
+const ELEMENT = { Lightning: 'Raio', Corrosion: 'Corrosão', Wind: 'Vento', Light: 'Luz' };
 /** the mark of each branch of the tree */
 const SIGN = { art2: 'gear', art3: 'gear', might: 'power', breaker: 'duel', grit: 'vigor', stand: 'ending', bond: 'heroes', entrance: 'play', thunder: 'flash', rot: 'souls', tail: 'agility' };
 
@@ -109,7 +109,7 @@ function tell(R, k) {
 function attributes() {
   const { id, o } = S, H = HEROES[id], P = load(), c = cost(id), poor = P.souls < c;
   const shape = Object.entries(ATTRS).map(([k, n]) => `<div><span>${n}</span><i style="--v:${H.points[k] * 20}%"></i><b>${H.points[k]}</b></div>`).join('');
-  const grown = Object.keys(ATTR).map(k => o.camp ? `<button class="fup${poor ? ' dim' : ''}" data-up="${k}">${mark(k)}<b>${ATTR[k].name}<small>${ATTR[k].text}</small></b><em>${P.at[id][k]} → ${P.at[id][k] + 1}</em></button>` : `<div class="fup">${mark(k)}<b>${ATTR[k].name}</b><em>${P.at[id][k]}</em></div>`).join('');
+  const grown = Object.keys(ATTR).map(k => o.camp ? `<button class="fup${poor ? ' dim' : ''}" data-up="${k}">${mark(k)}<b>${ATTR[k].name}<small>${ATTR[k].text}</small></b><em>${P.at[id][k]} → ${P.at[id][k] + 1}</em></button>` : `<div class="fup">${mark(k)}<b>${ATTR[k].name}</b><em>${P.at[id]?.[k] || 0}</em></div>`).join('');
   return `<h3>${H.name}</h3><div class="fst">${shape}</div><h4>Mundo aberto <span>Nível ${level(id)}</span></h4>${grown}<p class="fnote${o.camp && poor ? ' short' : ''}">${o.camp ? `${c} almas para o nível ${level(id) + 1}${poor ? `, faltam ${c - P.souls}` : ''}` : 'Sobe com almas, nas fogueiras.'}</p><p class="fline">${H.line}</p>`;
 }
 /** the tree as a list, each branch under the one it grows from */
