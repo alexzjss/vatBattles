@@ -74,6 +74,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 - 2.6: o amuleto de Atlas é dado a Andrômeda (como na bíblia, não como no chat).
 
 - O refúgio do 2.3 (C08) é o bunker dos caçadores (decisão do autor): o salão novo de `src/world/a2c2/bunker.js` toma o lugar do antigo na luta com o Ômega, no fim do ritual e nos duelos; o corredor de chegada e a masmorra do mundo aberto passam a usar o mesmo azulejo.
+- Galerias do Ato II entregues até aqui (cenários do 2.1, 2.4 a 2.7 e itens I01 a I08): aprovadas; as dúvidas abertas nelas ficam como foram feitas.
 
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 

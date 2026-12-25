@@ -119,11 +119,11 @@ export class Front {
   /** straight to a chapter: from the story screen, the map or the end of the one before */
   play(id, skip) {
     const i = CAPITULOS.findIndex(c => c.id === id), c = CAPITULOS[i], g = this.g; if (!c) return; if (!playable(c)) return this.say(`${c.nome}: em produção`);
-    /* skip: the battle alone, without the words before it */ this.told = skip ? id : null; g.setup.chapter = i; if (!c.abre) return g.toSelect('campaign'); g.immerse(); tell(g, skip ? null : scene(c.id, 'antes'), picture(c)).then(() => setOut(g));
+    /* skip: the battle alone, without the words before it */ this.told = skip ? id : null; g.setup.chapter = i; if (!c.abre) return g.toSelect('campaign'); g.immerse(); tell(g, skip ? null : scene(c.id, 'antes'), c).then(() => setOut(g));
   }
   /** the words before a chapter are said once: not again on the way back from the equipment */
   async fight() {
-    const g = this.g, c = g.setup.mode === 'campaign' && CAPITULOS[g.setup.chapter]; if (c && this.told !== c.id) { this.told = c.id; await tell(g, scene(c.id, 'antes'), picture(c)); if (g.state !== 'select') return; } g.begin();
+    const g = this.g, c = g.setup.mode === 'campaign' && CAPITULOS[g.setup.chapter]; if (c && this.told !== c.id) { this.told = c.id; await tell(g, scene(c.id, 'antes'), c); if (g.state !== 'select') return; } g.begin();
   }
 
   // ---- the world map ----

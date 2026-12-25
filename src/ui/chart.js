@@ -102,6 +102,8 @@ export function emblem(x, kind, a, b, s) {
   else if (kind === 'forest') for (const [k, t] of [[-.6, .15], [.6, .2], [0, -.35]]) { x.beginPath(); x.arc(a + k * s, b + t * s, s * .48, 0, 7); fill(x, S.tree); line(x, ink, w); }
   else if (kind === 'arena') { x.beginPath(); x.ellipse(a, b, s * 1.05, s * .72, 0, 0, 7); fill(x, wall); line(x, ink, w); x.beginPath(); x.ellipse(a, b, s * .55, s * .34, 0, 0, 7); fill(x, S.peakD); line(x, ink, w); }
   else if (kind === 'port') { x.beginPath(); x.arc(a, b - s * .75, s * .24, 0, 7); line(x, ink, w * 1.5); path(x, [[a, b - s * .5], [a, b + s * .65]]); line(x, ink, w * 1.6); x.beginPath(); x.arc(a, b + s * .05, s * .65, .25, Math.PI - .25); line(x, ink, w * 1.6); path(x, [[a - s * .4, b - s * .25], [a + s * .4, b - s * .25]]); line(x, ink, w * 1.3); }
+  else if (kind === 'pyramid') { tri([[-.35, .65], [.62, -.2], [1.25, .65]], '#b48e5a'); tri([[-1.15, .65], [-.2, -1], [.7, .65]], '#e2c48c'); tri([[-.2, -1], [.1, .65], [.7, .65]], '#a98450'); }
+  else if (kind === 'forge') { tri([[-1.2, .65], [-.45, -.85], [.45, -.85], [1.2, .65]], S.peakD); tri([[-.42, -.85], [0, .1], [.42, -.85]], '#e8672a'); box(-.55, .18, .5, .4, wall); box(-.2, .4, .2, .65, wall); }
   else { for (const [k, h] of [[-.6, .9], [0, 1.3], [.6, .6]]) box(k - .16, .65 - h, k + .16, .65, wall); box(-.85, .55, .85, .75, wall); }
   x.restore();
 }
@@ -129,6 +131,7 @@ export function chart(key, W, H, b, o = {}) {
     // roads: a worn track with its own shadow
     if (o.roads !== false) for (const R of [...OLD_ROADS, ...G.ROADS]) { path(x, R.p.map(([a, c2]) => at(a, c2))); line(x, 'rgba(20,16,12,.45)', Math.max(2.6, 4.6 / px)); line(x, S.road, Math.max(1.1, 2.6 / px)); }
     if (BARRIER) { path(x, BARRIER.map(([a, c2]) => at(a, c2))); line(x, 'rgba(150,90,220,.85)', Math.max(3, 8 / px)); line(x, '#e8d8ff', Math.max(1, 2 / px)); }
+    if (px < 6) for (const p of G.PLACES) if (p.great) plan(x, p, at, px);
     if (o.marks !== false) for (const p of points()) { const [u, v] = at(p.x, p.z); if (u > 0 && v > 0 && u < W && v < H) dot(x, u, v); }
   }
   if (o.frame !== false && !o.bare) {
@@ -136,6 +139,19 @@ export function chart(key, W, H, b, o = {}) {
     x.strokeStyle = S.ink; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); x.lineWidth = 1.5; x.strokeStyle = '#d8b878'; x.strokeRect(8, 8, W - 16, H - 16);
   }
   if (cache.size > 16) cache.delete(cache.keys().next().value); cache.set(key, c); return c;
+}
+/** what is built at a great place (world/wild/great.js), as seen from above */
+function plan(x, p, at, px) {
+  const g = p.great, to = (a, b) => at(p.x + a, p.z + b), area = (pts, c, w = 1) => { path(x, pts.map(q => to(...q)), 1); fill(x, c); line(x, S.ink, w); };
+  for (const D of g.decks) {
+    if (D.k === 'pyr') { const { x: a, z: b, b: r } = D, C = [[a - r, b - r], [a + r, b - r], [a + r, b + r], [a - r, b + r]]; ['#e6cc98', '#a98450', '#8a6a40', '#cdae76'].forEach((c, i) => area([C[i], C[(i + 1) % 4], [a, b]], c, .8)); }
+    else if (D.part === 'bridge' || D.part === 'planks' || D.part === 'pier') { const [u, v] = D.k === 'arc' && !D.side || D.k === 'box' ? [D.hw, D.hd] : [D.hd, D.hw]; area([[D.x - u, D.z - v], [D.x + u, D.z - v], [D.x + u, D.z + v], [D.x - u, D.z + v]], '#cdbd9c', .8); }
+    else if (D.k === 'bowl') { const [u, v] = to(D.x, D.z); x.beginPath(); x.ellipse(u, v, (D.rx + D.wide) / px, (D.rz + D.wide) / px, 0, 0, 7); fill(x, '#b8ad98'); line(x, S.ink, 1); x.beginPath(); x.ellipse(u, v, D.rx / px, D.rz / px, 0, 0, 7); fill(x, '#5f8246'); }
+    else if (D.k === 'disc') { const [u, v] = to(D.x, D.z); x.beginPath(); x.arc(u, v, D.r / px, 0, 7); fill(x, '#5a6274'); line(x, S.ink, 1); }
+  }
+  for (const run of g.walls || []) { path(x, run.map(q => to(...q))); line(x, S.ink, Math.max(2, 5 / px)); line(x, '#cfc5b2', Math.max(1, 3 / px)); }
+  for (const [a, b, c, d] of g.rooms) { area([[a, b], [c, b], [c, d], [a, d]], '#4a5468'); path(x, c - a > d - b ? [to(a, (b + d) / 2), to(c, (b + d) / 2)] : [to((a + c) / 2, b), to((a + c) / 2, d)]); line(x, '#8c96a8', 1); }
+  for (const [a, b, rx, rz] of g.pools || []) { const [u, v] = to(a, b); x.beginPath(); x.ellipse(u, v, rx / px, rz / px, 0, 0, 7); fill(x, '#e8672a'); line(x, S.ink, 1); }
 }
 /** a rose of the winds */
 export function rose(x, a, b, s) {
