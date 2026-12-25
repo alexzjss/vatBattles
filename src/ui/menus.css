@@ -87,7 +87,6 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #chars .side{opacity:1;text-align:left;margin-top:clamp(2px,1.4vh,14px)}#chars[data-side="0"] .side.r,#chars[data-side="1"] .side:not(.r){display:none}
 #chars .side h2{font-size:clamp(34px,6.4vh,76px)}#chars .st{margin-top:8px}#chars .st div{grid-template-columns:92px minmax(60px,190px)}
 #chars .wst{margin:0;min-width:0;max-width:340px}#chars .wst>div,#chars .wst small{display:none}
-#chars .df{flex:none}
 @media(max-width:760px){#chars{flex-direction:column-reverse;justify-content:space-between;align-items:stretch;padding:3vh 4vw 8vh;background:linear-gradient(rgba(5,6,12,.7),transparent 22%,transparent 52%,rgba(5,6,12,.93) 74%)}#chars .col{width:100%;gap:6px}#chars #cards{flex-direction:row;flex-wrap:wrap}#chars #cards .card{gap:8px;padding-right:6px}#chars #cards b,#chars #cards .f b{font-size:20px}#chars #cards.many{gap:6px;max-height:19vh}#chars #cards.many img,#chars #cards.many .secret i{width:42px;height:42px}#chars .side h2{font-size:32px}#chars .st,#chars .wst,#chars header p{display:none}}
 @media(max-height:560px){#chars .st,#chars .wst{display:none}}
 

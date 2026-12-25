@@ -1,6 +1,6 @@
 // The ink a voice is underlined with, shared by the scenes (scene.js) and by the lines said in the middle of a fight (ui/hud.js).
 import { brush } from '../ui/ink.js'; import { HEROES } from '../combat/tuning.js';
-const TINT = { shinkai: '#d98b3a', thomas: '#7fa85c', mikhail: '#6f9fd0', azazel: '#a8362c', mamon: '#a8362c', azrael: '#d9d2c2', alfa: '#d9d2c2', trovao: '#d8c27a', duque: '#b9a4cf' };
+const TINT = { shinkai: '#d98b3a', thomas: '#7fa85c', mikhail: '#6f9fd0', azazel: '#a8362c', mamon: '#a8362c', azrael: '#d9d2c2', alfa: '#d9d2c2', trovao: '#d8c27a', duque: '#b9a4cf', kaizerluz: '#e2a83c', orion: '#9a6cff' };
 /** by id or by the name shown */
 export const tintOf = q => TINT[q] || TINT[Object.keys(HEROES).find(k => HEROES[k].name === q)] || TINT[{ 'Azazel': 'azazel', 'Mamon': 'mamon', 'Azrael': 'azrael', 'Duque': 'duque' }[q]] || '#cdbfa8';
 /** a dry brush across the canvas, the game's own stroke */

@@ -1,15 +1,15 @@
 // Things a hero can equip, built in code in the weapon's own space: the palm is the origin, +y runs to the tip (or muzzle), +z is the edge (or the underside of a gun).
 import * as THREE from 'three'; import { prep } from '../render/cel.js'; import { emblem } from './emblem.js';
-const T = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s));
-const cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+export const T = (x, y, z, rx = 0, ry = 0, rz = 0, s = [1, 1, 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s));
+export const cyl = (r0, r1, h, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 /** faceted blade: rows of [height, edge, back, half thickness, how far this row leans to the edge]; every face is flat, like cut stone */
-function gem(rows) {
+export function gem(rows) {
   const P = [], at = i => { const [y, e, b, h, c = 0] = rows[i], m = c + (e - b) * .22; return [[0, y, e + c], [h, y, m], [0, y, c - b], [-h, y, m]]; };
   for (let i = 0; i < rows.length - 1; i++) { const a = at(i), b = at(i + 1); for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; P.push(...a[q], ...b[r], ...a[r], ...a[q], ...b[q], ...b[r]); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
 /** the surface of a gem() blade, to lay flat paint on both of its faces: temper lines, rust, channels, ground edges */
-function blade(rows) {
+export function blade(rows) {
   const at = y => { let i = 0; while (i < rows.length - 2 && y > rows[i + 1][0]) i++; const a = rows[i], b = rows[i + 1], u = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))), m = k => (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * u; const e = m(1), bk = m(2), c = m(4); return { e: c + e, b: c - bk, h: m(3), m: c + (e - bk) * .22 }; };
   const depth = (y, z) => { const p = at(y), u = z > p.m ? (p.e - z) / (p.e - p.m || 1) : (z - p.b) / (p.m - p.b || 1); return p.h * Math.min(1, Math.max(0, u)); };
   return { depth, edge: y => at(y).e, back: y => at(y).b, ridge: y => at(y).m, width: y => (at(y).e - at(y).b) / 2,
@@ -21,7 +21,7 @@ function blade(rows) {
     } };
 }
 /** one mesh out of [geometry, colour, material, matrix], with the attributes the cel shader and its ink hull read */
-function build(list, turn = 0) {
+export function build(list, turn = 0) {
   const N = { position: 3, normal: 3, aColor: 3, aMat: 1 }, D = Object.fromEntries(Object.keys(N).map(k => [k, []]));
   for (const [g0, col, mat, m] of list) { let g = g0.index ? g0.toNonIndexed() : g0; if (m) g.applyMatrix4(m); if (turn) g.rotateY(turn); prep(g, col, mat); for (const k in N) D[k].push(...g.attributes[k].array); }
   const g = new THREE.BufferGeometry(); for (const k in N) g.setAttribute(k, new THREE.Float32BufferAttribute(D[k], N[k])); const n = D.aMat.length;
@@ -30,10 +30,10 @@ function build(list, turn = 0) {
   g.setAttribute('aSN', new THREE.BufferAttribute(S, 3)); g.setAttribute('aFold', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('aArm', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return g;
 }
 /** flat plate cut along an outline of [z, y] points, thinner at the rim */
-const plate = (pts, h, rim = .006) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: h * 2, bevelEnabled: true, bevelThickness: h * .9, bevelSize: rim, bevelOffset: -rim, bevelSegments: 1, curveSegments: 1 }); g.translate(0, 0, -h); g.deleteAttribute('uv'); return g.rotateY(-Math.PI / 2); };
+export const plate = (pts, h, rim = .006) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: h * 2, bevelEnabled: true, bevelThickness: h * .9, bevelSize: rim, bevelOffset: -rim, bevelSegments: 1, curveSegments: 1 }); g.translate(0, 0, -h); g.deleteAttribute('uv'); return g.rotateY(-Math.PI / 2); };
 /** round bar through a few points */
-const bar = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 5);
-const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
+export const bar = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 5);
+export const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
 /** w: glowing part for trails. hold: the solid the arms must respect (null: nothing in the hand; arm: worn on the forearm, which then points it). spin: the part that turns. bare: nothing to draw. */
 export const PROPS = {
   // riot shield of the city guards: a curved blue plate with a slit to look through. Outer face +z, up +y
@@ -53,6 +53,8 @@ export const PROPS = {
   ]) }; },
   // what is made at the fire: a stoppered flask of frost, a squat jar of grave oil with a rag, a bound horn
   frostflask: () => ({ w: { y0: -.07, y1: .11 }, hold: { lo: -.07, hi: .11, r: .03, handle: .03 }, geo: build([[cyl(.042, .048, .10, 8), '#7fb0cc', 4, T(0, -.01, 0)], [new THREE.OctahedronGeometry(.026), '#e4f7ff', 7, T(0, -.01, .03, 0, 0, 0, [.8, 1.4, .6])], [cyl(.020, .038, .035, 8), '#7fb0cc', 4, T(0, .057, 0)], [cyl(.018, .018, .03, 8), '#7a5a3a', 0, T(0, .09, 0)], [new THREE.TorusGeometry(.046, .006, 4, 12), '#4a4f5a', 4, T(0, -.03, 0, Math.PI / 2)]]) }),
+  // the healing flask: the same glass, gold inside
+  healflask: () => ({ w: { y0: -.07, y1: .11 }, hold: { lo: -.07, hi: .11, r: .03, handle: .03 }, geo: build([[cyl(.042, .048, .10, 8), '#d9a44a', 4, T(0, -.01, 0)], [new THREE.OctahedronGeometry(.026), '#fff0c4', 7, T(0, -.01, .03, 0, 0, 0, [.8, 1.4, .6])], [cyl(.020, .038, .035, 8), '#d9a44a', 4, T(0, .057, 0)], [cyl(.018, .018, .03, 8), '#7a5a3a', 0, T(0, .09, 0)], [new THREE.TorusGeometry(.046, .006, 4, 12), '#4a4f5a', 4, T(0, -.03, 0, Math.PI / 2)]]) }),
   oilflask: () => ({ w: { y0: -.07, y1: .12 }, hold: { lo: -.07, hi: .12, r: .03, handle: .03 }, geo: build([[cyl(.052, .044, .085, 9), '#3a2a24', 0, T(0, -.02, 0)], [cyl(.022, .052, .030, 9), '#3a2a24', 0, T(0, .038, 0)], [cyl(.022, .020, .026, 8), '#cdbd94', 0, T(0, .064, 0)], [new THREE.ConeGeometry(.017, .06, 5), '#9a7a58', 0, T(.006, .10, 0, 0, 0, -.35)], [new THREE.TorusGeometry(.051, .006, 4, 12), '#8a6a48', 0, T(0, -.015, 0, Math.PI / 2)]]) }),
   hornlure: () => ({ w: { y0: -.08, y1: .14 }, hold: { lo: -.08, hi: .14, r: .026, handle: .026 }, geo: build([[new THREE.ConeGeometry(.045, .12, 7), '#3b2b2c', 4, T(0, -.02, 0, Math.PI)], [new THREE.ConeGeometry(.026, .12, 6), '#e6dabb', 4, T(.028, .085, 0, 0, 0, -.55)], [cyl(.047, .047, .022, 7), '#cdbd94', 0, T(0, .038, 0)], [new THREE.TorusGeometry(.046, .006, 4, 10), '#7a3a2a', 0, T(0, .015, 0, Math.PI / 2)]]) }),
   // a spine for a blade: vertebrae that taper to a tooth, a jaw for a guard

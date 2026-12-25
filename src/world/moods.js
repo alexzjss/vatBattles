@@ -39,7 +39,7 @@ Object.assign(MOODS, {
   nevada: { ...P, sat: .62, expo: .80, tint: [.95, .98, 1.05], bloom: .30, gloss: .4, dust: '#b4bccc' },
   alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
 });
-Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
+Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura', campo: 'luar' });
 // Ato II, 2.2 e 2.3 (world/a2c2/): hora e clima de cada cenário
 Object.assign(MOODS, {
   /** fim de tarde encoberto diante do muro */
@@ -114,3 +114,35 @@ Object.assign(MOODS, {
   velasHarry: { ...MOODS.padrao, sat: .74, expo: 1.02, tint: [1.03, .99, .94], bloom: .5, gloss: .55, line: 1.05, dust: '#8a745c' },
 });
 Object.assign(OF, { vanagardPorto: 'manhaPorto', navioTempestade: 'tempestadeMar', praiaNaufragio: 'luaRosada', whitechapel: 'nevoaGas', casaHarry: 'velasHarry', poraoHarry: 'velasHarry' });
+// Ato III, C01 a C04 (world/a3c1/): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** noite sem fim de cinza sob a lua vermelha */
+  luaDeCinza: { ...MOODS.padrao, sat: .64, expo: .96, tint: [1.03, .97, .98], bloom: .40, gloss: .4, line: 1.15, dust: '#8d8580' },
+  /** entardecer acima das nuvens */
+  acimaDasNuvens: { ...MOODS.padrao, sat: .76, expo: .96, tint: [1.02, .98, .97], bloom: .45, gloss: .55 },
+});
+Object.assign(MOODS, {
+  /** fundo de caverna: azul frio, a cor vem dos cristais */
+  cavernaFria: { ...MOODS.padrao, sat: .72, expo: 1.0, tint: [.96, .98, 1.05], bloom: .42, gloss: .5, line: 1.15, dust: '#66708a' },
+  /** crepúsculo num salão aberto no alto do mundo */
+  crepusculoAlto: { ...MOODS.padrao, sat: .72, expo: .90, tint: [1.02, .98, .96], bloom: .42, gloss: .5, line: 1.1, dust: '#948c80' },
+});
+Object.assign(OF, { cinzeiroArautos: 'luaDeCinza', navioVoador: 'acimaDasNuvens', cavernaMemorias: 'cavernaFria', temploDeuses: 'crepusculoAlto' });
+// Ato III, C05 a C08 (world/a3c2/)
+Object.assign(MOODS, {
+  /** salão fechado do templo, à luz dos braseiros */
+  roletaTemplo: { ...P, sat: .78, expo: .94, tint: [1.02, .98, .95], bloom: .45, gloss: .55, line: 1.1, dust: '#8a8276' },
+});
+Object.assign(MOODS, {
+  /** sete andares abaixo: úmido, quase sem cor, uma lâmpada quente */
+  subsolo: { ...P, sat: .60, expo: .98, tint: [.98, .99, 1.01], bloom: .45, gloss: .65, line: 1.15, dust: '#6e6c66' },
+});
+Object.assign(MOODS, {
+  /** caverna de gelo: azul frio, contida para o branco não estourar */
+  geloFundo: { ...P, sat: .60, expo: .76, tint: [.95, .99, 1.05], bloom: .35, gloss: .8, rim: .85, line: 1.15, dust: '#b8c8d8' },
+});
+Object.assign(MOODS, {
+  /** noite de chuva sobre a cidade do regime: quase sem cor */
+  sinoNaChuva: { ...P, sat: .52, expo: .92, tint: [.95, .98, 1.05], bloom: .38, gloss: .6, rim: .9, line: 1.2, dust: '#6a6c74' },
+});
+Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo', torreSino: 'sinoNaChuva', torreSinoAlto: 'sinoNaChuva' });

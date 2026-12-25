@@ -54,7 +54,7 @@ export const MINDS = {
   // the Shadow: reach and ambush
   shade: { keep: [2.8, 4.8], pace: 2.4, riposte: ['cleave', 'combo'], slips: .35, charge: ['lunge', 'sink', 'crescents'], whiff: ['combo', 'lunge', 'sink'], cast: ['lunge', 'sink'], far: ['crescents', 'sink', 'lunge'], wind: ['cleave', 'sink'], corner: ['sink', 'lunge', 'crescents'], wary: ['sink', 'crescents'], kill: ['flurry', 'sink', 'combo'], follow: { crescents: ['sink', 'lunge'], sink: ['cleave', 'combo'], cleave: ['flurry', 'combo'], lunge: ['cleave'] }, link: .45 },
 };
-const ODDS = { charge: .95, whiff: .6, cast: .55, far: .9, wind: .7, flee: .85 }, red = A => A.hits.some(h => h.kind === 'r') || !A.hits.length;
+const ODDS = { drink: 1.5, charge: .95, whiff: .6, cast: .55, far: .9, wind: .7, flee: .85 }, red = A => A.hits.some(h => h.kind === 'r') || !A.hits.length;
 export const Mind = {
   /** null while nobody should answer: guards follow their squad (squad.js), a wait this long means he was told to stand still, and so does training without a fight */
   get mind() { return this.sq || this.aloft || this.wait > 60 || this.g.setup.mode === 'training' && !this.g.opt.drill ? null : MINDS[this.id] || null; },
@@ -64,15 +64,15 @@ export const Mind = {
   answer(list) { const c = (list || []).filter(k => this.usable(k)), f = c.filter(k => k !== this.last[0]); if (!c.length) return false; this.want = pick(f.length ? f : c); this.wait = Math.min(this.wait, this.t); return true; },
   /** what the hero is doing that asks for an answer */
   threat(P) {
-    const s = P.st; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast' || s === 'beam') return 'cast';
+    const s = P.st; if (s === 'drink') return 'drink'; if (s === 'dodge' && P.tired > 0) return 'flee'; if (s === 'charge') return 'charge'; if (s === 'heavy' && P.fired < 1 && P.ch > .22) return 'wind'; if (s === 'aim' || s === 'cast' || s === 'beam') return 'cast';
     if ((s === 'heavy' && P.fired >= 1 || s === 'art' && P.fired > 0 && P.art.hits.length || s === 'attack' && P.fired) && P.time - P.landT > P.t) return 'whiff';
     return this.dist() > Math.max(6.5, this.mind.keep[1] + 1.5) ? 'far' : null;
   },
   /** while he waits: see it, take a moment, decide once */
   think(dt) {
     const M = this.mind, g = this.g, P = g.player, W = TUNE.mind; if (!M || g.over || g.cine || this.mounted && this.beast.mnt < 1) return; const s = this.threat(P), wit = g.diff.wit; this.thinkT = Math.max(0, this.thinkT - dt);
-    if (s !== this.see) { this.see = s; this.seeT = 0; this.go = !!s && Math.random() < ODDS[s] * wit; } if (!s) return; this.seeT += dt; if (!this.go || this.thinkT > 0 || this.seeT < (s === 'far' ? W.patience : s === 'flee' ? .1 : W.react / wit)) return;
-    this.go = false; this.thinkT = W.rest / wit; if (s === 'wind' && !this.huge && this.dist() < 4.5 && Math.random() < M.slips) return this.slip(); if (s === 'flee') return this.answer(M.flee) || this.answer(M.far) || this.answer(M.whiff); this.answer(M[s]);
+    if (s !== this.see) { this.see = s; this.seeT = 0; this.go = !!s && Math.random() < ODDS[s] * wit; } if (!s) return; this.seeT += dt; if (!this.go || this.thinkT > 0 && s !== 'drink' || this.seeT < (s === 'far' ? W.patience : s === 'flee' ? .1 : W.react / wit)) return;
+    this.go = false; this.thinkT = W.rest / wit; if (s === 'drink') { if (!this.answer(M.drink) && !this.answer(M.cast) && !this.answer(M.far) && !this.answer(M.whiff)) this.wait = Math.min(this.wait, this.t); return; } if (s === 'wind' && !this.huge && this.dist() < 4.5 && Math.random() < M.slips) return this.slip(); if (s === 'flee') return this.answer(M.flee) || this.answer(M.far) || this.answer(M.whiff); this.answer(M[s]);
   },
   /** where he would like to stand. Added to his circling */
   drift(d) { const M = this.mind; if (!M) return d > 5 ? 2.6 : this.brace > 0 ? 0 : d < 2 ? -1.8 : .4; const [a, b] = M.keep; return d > b ? M.pace * (d > b + 2 ? 1.25 : 1) : this.brace > 0 || this.cornered ? 0 : d < a ? -1.9 : .2; },

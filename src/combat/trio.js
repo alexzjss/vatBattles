@@ -1,15 +1,25 @@
 // The open world's company and flask in every other battle. The two who are not played stand on the field (combat/wild/allies.js), fight on their own,
-// are caught by the blows that reach where they are, fall and are helped up; the assist buttons make the player one of them. The open world keeps its own (wild/field.js).
-// Their health lives in Game.bench and the fallen in Game.down, so both carry over from one opponent to the next. Nothing gives health back by itself: only the flask.
-import { V, wrap, yawDir, pick } from '../core/math.js'; import { HEROES } from './tuning.js'; import { Ally } from './wild/allies.js'; import { paintVial } from '../ui/wild.js';
+// are caught by the blows that reach where they are, and fall; nobody is helped up until the fight is over. The assist buttons make the player one of them. The open world keeps its own (wild/field.js).
+// Their health lives in Game.bench and the fallen in Game.down, so both carry over from one opponent to the next. Nothing gives health back by itself: only the flask, and only to who drinks it.
+// How hard it all is: TUNE.hard.
+import { V, wrap, yawDir, pick } from '../core/math.js'; import { HEROES, TUNE } from './tuning.js'; import { Ally } from './wild/allies.js'; import { paintVial } from '../ui/wild.js';
 export const TEAM = ['shinkai', 'thomas', 'mikhail'];
-const FLASKS = 4, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a';
+const FLASKS = TUNE.hard.flask.n, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a';
 /** no changing places in the middle of these */
-const DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'downed', 'awaken', 'zip', 'riposte', 'air']);
+const DEEP = new Set(['drink', 'exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'downed', 'awaken', 'zip', 'riposte', 'air']);
 /** a blow a partner can be the mark of: one with no scripted part (cues) and no hold, which are written for the one played */
 const plain = A => !!A && !A.cues && A.hits.every(h => h.s && !h.grab); /* big bosses that swing by their own rules have no shape here */
+/** whom a boss goes for with the trio before him. About to move he picks whoever he likes, and above all whoever is nearly done; between two blows of a string he may turn on another;
+ *  a hero with the flask to his mouth has all of his attention. B.prey: the partner he is after, null = the one played */
+export function choose(B, P, standing) {
+  const H = TUNE.hard, close = standing.filter(a => near(a.pos, B.pos) < 14), all = [P, ...close];
+  if (P.st === 'drink' && B.st === 'idle') { B.prey = null; return; }
+  if (B.st === 'idle' && B.was_ !== 'idle') { const low = all.filter(a => a.hp < a.maxHp * H.low).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]; B.prey = low && Math.random() < H.finish ? low === P ? null : low : close.length && Math.random() < .42 ? pick(close) : null; return; }
+  if (B.st !== 'attack' || !plain(B.atk)) { B.hitsAt = 0; return; }
+  const done = B.atk.hits.filter((h, i) => B.fired.has('h' + i)).length; if (done > B.hitsAt && done < B.atk.hits.length && Math.random() < H.swap) { const L = all.filter(a => a !== (B.prey || P) && near(a.pos, B.pos) < 7); if (L.length) { const n = pick(L); B.prey = n === P ? null : n; } } B.hitsAt = done;
+}
 export class Trio {
-  constructor(g) { this.g = g; this.plain = true; /* nothing learned in the open world reaches here */ this.mates = {}; this.flask = FLASKS; this.cool = 0; this.drinkT = 0; this.fallT = 0; this.prompt = null; this.fell = new Set(); /* who fell here: anybody else in Game.down was taken away by the story, and is not on the field */ }
+  constructor(g) { this.g = g; this.plain = true; /* nothing learned in the open world reaches here */ this.mates = {}; this.flask = FLASKS; this.cool = 0; this.fallT = 0; this.fell = new Set(); /* who fell here: anybody else in Game.down was taken away by the story, and is not on the field */ }
   get wild() { return this.g.setup.mode === 'wild' || this.g.task?.mates !== undefined; }
   /** whether the others can stand here: not on a walk, a chase or a flight (task.alone), not where the hero has no weapon or flies (task.keys), not in a fight that is one against one */
   get on() { const g = this.g, T = g.task; return !this.wild && !!g.arena && !g.boss.C.solo && !T?.unarmed && !T?.alone && !T?.keys && g.setup.team.length > 1; }
@@ -18,7 +28,7 @@ export class Trio {
   get targets() { return (this.g.task?.foes || [this.g.boss]).filter(B => !B.gone && !B.dead && B.fig.group.visible); }
   get ids() { return this.g.setup.team.filter(id => id !== this.g.player.id); }
   get pace() { return this.g.task?.pace || 1; }
-  dismiss() { for (const a of this.party) a.id === this.g.player.id ? a.leave() : a.dispose(); this.mates = {}; this.prompt = null; }
+  dismiss() { for (const a of this.party) a.id === this.g.player.id ? a.leave() : a.dispose(); this.mates = {}; }
   dispose() { this.dismiss(); document.body.classList.remove('trio'); }
   /** who should be on the field, and is: the company is asked again at every step, since the battles change hands by themselves */
   muster() {
@@ -29,18 +39,20 @@ export class Trio {
   /** what each one has is written where the game keeps it */
   keep() { const g = this.g; for (const a of this.party) { g.bench[a.id] = { ...g.bench[a.id], hp: a.hp, max: a.maxHp, energy: a.energy }; const i = g.down.indexOf(a.id); if (!a.up && i < 0) g.down.push(a.id); else if (a.up && i >= 0) g.down.splice(i, 1); } }
   step(dt) {
-    const g = this.g; this.cool -= dt; this.drinkT = Math.max(0, this.drinkT - dt); this.muster(); this.prompt = null;
+    const g = this.g; this.cool -= dt; this.muster();
     if (this.fallT > 0 && (this.fallT -= dt) <= 0) { const a = this.standing.sort((x, y) => y.hp - x.hp)[0]; if (a) this.swap(a.id, 1); }
-    for (const a of this.party) a.step(dt); this.blows(); this.keep(); if (g.cine) return;
-    const P = g.player, d = this.party.find(a => !a.up && near(a.pos, P.pos) < 2.1); if (d && P.st === 'move') { this.near = d; this.prompt = 'heavy|Levantar ' + HEROES[d.id].name; } else this.near = null;
+    for (const a of this.party) a.step(dt); this.blows(); this.keep();
   }
+  /** nobody is helped up in the middle of a fight. When the next opponent of the row comes in, whoever fell is back on his feet, barely */
+  next() { const g = this.g; for (const id of this.fell) { const i = g.down.indexOf(id); if (i >= 0) g.down.splice(i, 1); const b = g.bench[id]; if (b) b.hp = Math.max(1, Math.round((b.max || TUNE.player.hp) * TUNE.rise.hp)); } this.fell.clear(); }
   /** the boss's step. As in the open world's great fights, when about to move he picks whoever he likes; while his mark is a partner, the partner is
    *  Game.player to him. Squads (soldiers, students) and winged bosses keep to the one played */
   boss(dt) {
     const g = this.g, B = g.boss, P = g.player; B.aimed = null; if (!this.on) return B.step(dt);
-    if (B.st === 'idle' && B.was_ !== 'idle') { const L = this.standing.filter(a => near(a.pos, B.pos) < 14); B.prey = L.length && Math.random() < .42 ? pick(L) : null; } B.was_ = B.st;
-    const X = B.prey, T = g.task; if (!X || !X.up || this.mates[X.id] !== X || g.cine || g.over || B.beams || B.sq0 || B.wings || T?.sq || T?.foes || !(B.st === 'idle' || B.st === 'attack' && plain(B.atk))) return B.step(dt);
-    B.aimed = X; g.player = X; try { B.step(dt); } finally { g.player = P; }
+    const T = g.task, mine = X => X && X !== P && X.up && this.mates[X.id] === X, free = !(g.cine || g.over || B.beams || B.sq0 || B.wings || T?.sq || T?.foes);
+    if (free) choose(B, P, this.standing);
+    B.was_ = B.st; const X = B.prey; if (!free || !mine(X) || !(B.st === 'idle' || B.st === 'attack' && plain(B.atk))) return B.step(dt);
+    B.aimed = X; g.player = X; this.real = P; try { B.step(dt); } finally { g.player = P; this.real = null; }
   }
   /** a foe's blow, or what it left on the floor, reaches whoever else is standing there: the one played too, when the swing was meant for a partner */
   blows() {
@@ -67,13 +79,11 @@ export class Trio {
     if (!g.down.includes(g.player.id)) g.down.push(g.player.id); this.fell.add(g.player.id); g.slow(.35, .7); g.audio.bell(); this.fallT = 1.1; return true;
   }
   down(a) { this.fell.add(a.id); this.g.hud.call(`${HEROES[a.id].name} caiu`, '#ff9a9a', 1); this.g.audio.bell(); }
-  /** a heavy blow beside a fallen partner helps him up */
-  use(I) { const a = this.near; if (!a || !I.buffered('heavy', .15)) return false; I.consume('heavy'); this.near = this.prompt = null; a.rise(.4); this.g.audio.ui(1); this.g.hud.call(`${HEROES[a.id].name} está de pé`, a.pal.a, 1); this.keep(); return true; }
   key(a) { if (a === 'flask' && !this.wild && !this.g.cine) this.drink(); }
   drink() {
-    const g = this.g, P = g.player; if (P.st === 'dead' || P.st === 'downed' || g.over || this.drinkT > 0) return;
-    if (!this.flask) { g.hud.call('O frasco está vazio', '#d9cfc4', 1); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return g.hud.call('Ninguém está ferido', '#d9cfc4', 1);
-    this.flask--; this.drinkT = 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3); this.keep(); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
+    const g = this.g, P = g.player; if (P.st === 'dead' || P.st === 'downed' || P.st === 'drink' || g.over) return;
+    if (!this.flask) { g.hud.call('O frasco está vazio', '#d9cfc4', 1); return g.audio.ui(2); } if (P.hp >= P.maxHp) return g.hud.call('Ninguém está ferido', '#d9cfc4', 1);
+    if (!P.startDrink(TUNE.hard.flask.heal)) return g.audio.ui(2); this.flask--;
   }
   /** training: nobody falls */
   drill() { for (const a of this.party) if (a.hp < 45) { a.hp = a.maxHp; if (a.st === 'down') a.idle(); } }

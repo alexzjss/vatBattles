@@ -3,7 +3,7 @@
 //   swap(id)    the player becomes him, there and then: assist buttons, or by itself when the one played falls (fallen)
 //   shot()      a camera of its own for a moment, with the fight held
 import { V, clamp, damp, wrap, yawDir } from '../../core/math.js'; import { HEROES, TUNE } from '../tuning.js'; import { dress } from '../../characters/roster.js'; import { ITEMS } from '../gear.js'; import { Ally } from './allies.js'; import { KINDS } from './foes.js'; import { load, save, TEAM } from './save.js'; import { knows, lend, take, MATS, carries } from './progress.js'; import { Panel } from '../../ui/wild.js';
-const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
+const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), GOLD = '#ffd27a', PALE = '#eef2ff', DEEP = new Set(['drink', 'exec', 'ult', 'chase', 'toss', 'suplex', 'wakaze', 'clash', 'rush', 'awaken', 'zip', 'riposte', 'air']);
 export class Field {
   constructor(g, leg) {
     this.g = g; this.leg = leg || {}; this.A = g.arena; this.S = load(); this.k = 1; this.state = 'run'; this.label = ''; this.text = ''; this.idle = true; this.t = 0; this.done = {}; this.later_ = []; this.lines_ = []; this.mates = {}; this.coolS = 0; this.camYaw = Math.PI; this.orb = [0, .1]; this.weak = 0; this.dim = 0; lend(); g.down = []; g.setup.team = [g.player.id, ...TEAM.filter(id => id !== g.player.id)]; g.mark = null; this.suit(); this.panel = new Panel(this); this.seenP = 0; this.pace = 1;
@@ -53,14 +53,14 @@ export class Field {
   // ---- keys ----
   key(a) { if (this.g.cine) { if (['light', 'confirm', 'dodge', 'jump'].includes(a) && this.skippable && this.t - this.shot0 > .4) this.shotT = Math.min(this.shotT, .01); return; } if (a === 'flask') this.drink(); }
   drink() {
-    const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || g.over || this.drinkT > 0) return; if (!S.flask) { this.tell('O frasco está vazio. Descanse num acampamento', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp && this.standing.every(a => a.hp >= a.maxHp)) return this.tell('Ninguém está ferido', '#d9cfc4');
-    S.flask--; this.drinkT = carries('agua') ? .4 : 1; const sip = carries('farpa') ? 1.3 : 1; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .5 * sip); for (const a of this.standing) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .3 * sip); g.fx.ring(GOLD, P.pos, .3, 2.2, .6); for (let i = 0; i < 22; i++) { const q = i * .7; g.fx.add.emit({ p: P.pos.clone().add(V(Math.sin(q) * .6, i * .06, Math.cos(q) * .6)), v: V(0, 1.6, 0), life: .8, s: .08, c: GOLD, pow: 2 }); } g.audio.tone(520, 780, .3, .16, 'sine', { wet: .5 }); g.audio.tone(780, 1040, .4, .12, 'sine', { at: .14, wet: .6 });
+    const g = this.g, P = g.player, S = this.S; if (P.st === 'dead' || P.st === 'drink' || g.over) return; if (!S.flask) { this.tell('O frasco está vazio. Descanse num acampamento', '#d9cfc4'); return g.audio.ui(2); } if (P.hp >= P.maxHp) return this.tell('Ninguém está ferido', '#d9cfc4');
+    if (!P.startDrink(TUNE.hard.flask.heal * (carries('farpa') ? 1.3 : 1), carries('agua') ? .7 : 1)) return g.audio.ui(2); S.flask--;
   }
   extras() { return [...carries('corda') && !this.battle ? [{ label: 'Viajar', icon: 'map', go: () => this.panel.open('travel') }] : [], { label: 'Mapa', icon: 'map', go: () => this.panel.open('map') }, { label: 'Mochila e anotações', icon: 'pack', go: () => this.panel.open('pack') }, { label: 'Recomeçar', icon: 'restart', go: () => this.panel.open('again') }]; }
   // ---- the loop ----
   get staged() { return this.shotT > 0 || !!this.holdCam || !this.g.lock && !this.g.over && this.g.player.st !== 'aim' && this.g.player.st !== 'beam' && !this.g.duel.u; }
   tick(dt) {
-    const g = this.g, P = g.player; this.t += dt; this.S.played += dt; this.coolS -= dt; this.drinkT = Math.max(0, (this.drinkT || 0) - dt); for (const e of this.later_.slice()) if (this.t >= e[0]) { this.later_.splice(this.later_.indexOf(e), 1); e[1](); if (g.task !== this) return false; }
+    const g = this.g, P = g.player; this.t += dt; this.S.played += dt; this.coolS -= dt; for (const e of this.later_.slice()) if (this.t >= e[0]) { this.later_.splice(this.later_.indexOf(e), 1); e[1](); if (g.task !== this) return false; }
     if (this.mute > 0 && (this.mute -= dt) <= 0) g.hud.talk(); if (!(this.mute > 0) && this.lines_.length) { const [who, line, s = 3] = this.lines_.shift(); this.say(who, line, s); }
     if (this.shotT > 0 && (this.shotT -= dt) <= 0) { this.shotT = 0; g.cine = false; g.hud.cine(false); g.input.flush(); const e = this.shotE; this.shotE = null; e?.(); if (g.task !== this) return false; }
     if (this.want) { const r = g.cine ? null : this.swap(this.want[0]); if (r !== null || (this.want[1] -= dt) <= 0) this.want = null; }

@@ -39,8 +39,11 @@ export class Shadows {
   lend(f) { f.self.map.value = NOSELF.map; f.self.m.value.copy(NOSELF.m); }
   /** hold: keep last frame's moving shadow (its matrix goes with it, so it still sits right) */
   update(scene, focus, at, hold) {
+    for (const f of FIGURES) f.detail?.(2); // a shadow is told apart by its outline: a quarter of the body is enough
     if (this.dirty) { this.draw(this.S, scene, 1, at || new THREE.Vector3(0, 0, -6)); this.dirty = false; this.y = G.uShift.value; this.m = this.S.uM.value.clone(); }
     else if (G.uWild.value && this.m) this.S.uM.value.copy(this.m).multiply(new THREE.Matrix4().makeTranslation(0, this.y - G.uShift.value, 0)); // the land moved under the hero since it was drawn
-    this.selves(scene, focus); if (hold) return; const f = focus.clone(); f.x = Math.round(f.x * 8) / 8; f.z = Math.round(f.z * 8) / 8; f.y = .8; this.draw(this.D, scene, 2, f);
+    this.selves(scene, focus); if (hold) return this.whole(); const f = focus.clone(); f.x = Math.round(f.x * 8) / 8; f.z = Math.round(f.z * 8) / 8; f.y = .8; this.draw(this.D, scene, 2, f); this.whole();
   }
+  /** back to the whole bodies, after the maps are drawn */
+  whole() { for (const f of FIGURES) f.detail?.(0); }
 }

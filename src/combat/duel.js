@@ -71,7 +71,7 @@ export class Duel {
     const p = m.clone().setY(1.35); g.hud.call('Trava de lâminas', '#ffffff'); g.impact(.8, '#ffffff', p); g.hitstop(.14); g.audio.parry(1); g.audio.glass(.5); g.fx.star(p, '#ffffff', 2.8, .2, 3); g.fx.sparks(p, '#ffd9a0', 36, 13); g.shake(.45); g.input.flush(); return true;
   }
   shove() {
-    const b = this.b, g = this.g, X = TUNE.lock; if (!b || b.t < .3) return; const ok = !b.used && b.u >= X.from && b.u <= X.to + (g.diff.dmg < 1 ? .1 : 0); b.used = true; b.n++; b.good = ok; b.k += ok ? X.push : -X.miss;
+    const b = this.b, g = this.g, X = TUNE.lock; if (!b || b.t < .3) return; const ok = !b.used && b.u >= X.from && b.u <= X.to; b.used = true; b.n++; b.good = ok; b.k += ok ? X.push : -X.miss;
     const P = g.player, B = g.boss, p = b.m.clone().setY(1.35), f = g.fx; (ok ? B : P).an.impulse(-90, rand(-40, 40), 0);
     if (ok) { f.sparks(p, '#ffd9a0', 30, 14); f.sparks(p, P.pal.a, 14, 10); f.ring('#ffffff', p, .2, 2.2, .24, { up: true, face: b.d, w: .12 }); lights.flash(p, P.pal.a, 14, .25, 1.4); g.audio.parry(0); g.audio.tone(200 + 320 * b.k, 150 + 260 * b.k, .1, .12, 'triangle'); g.shake(.3); g.hitstop(.05); g.input.rumble(.7, .5, 110); b.m.addScaledVector(b.d, .12); }
     else { g.audio.guard(); g.audio.tone(120, 80, .14, .12, 'sawtooth'); g.shake(.12); g.input.rumble(.2, .6, 90); b.m.addScaledVector(b.d, -.08); }
@@ -80,7 +80,7 @@ export class Duel {
   lockStep(dt) {
     const g = this.g, P = g.player, B = g.boss, b = this.b, X = TUNE.lock; if (P.st !== 'clash' || B.st !== 'clash') return this.endLock(0, 1);
     b.t += dt; b.u += dt / b.period; if (b.u > X.to) { b.u -= X.to; b.used = false; }
-    b.k -= X.drift * b.might * (g.diff.dmg > 1 ? 1.3 : g.diff.dmg < 1 ? .6 : 1) * dt;
+    b.k -= X.drift * b.might * 1.15 * dt;
     P.pos.x = damp(P.pos.x, b.m.x - b.d.x * .9, 12, dt); P.pos.z = damp(P.pos.z, b.m.z - b.d.z * .9, 12, dt); B.pos.x = damp(B.pos.x, b.m.x + b.d.x * .9, 12, dt); B.pos.z = damp(B.pos.z, b.m.z + b.d.z * .9, 12, dt); P.yaw = Math.atan2(b.d.x, b.d.z); B.yaw = P.yaw + Math.PI; P.vel.set(0, 0, 0); B.vel.set(0, 0, 0); P.an.rate = 0; B.an.rate = 0;
     if (Math.random() < dt * 26) g.fx.sparks(P.tip().lerp(b.m.clone().setY(1.35), .6), '#ffd9a0', 2, 7, { life: .25, s: .035 }); g.shake(dt * .8); g.fov(-6);
     if (b.k >= 1 || b.k <= 0 || b.t > X.time) this.endLock(b.k > .5);

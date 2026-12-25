@@ -24,7 +24,7 @@ export class Flight {
   bite(n) { Escape.prototype.bite.call(this, n); }
   /** the floor goes, and never far behind */
   chase(dt) {
-    const g = this.g, P = g.player, F = T(), gap = this.s - this.c; const v = F.chase * (g.diff.dmg > 1 ? 1.07 : g.diff.dmg < 1 ? .9 : 1) + Math.max(0, gap - F.lead) * 1.4; if (this.t > 1.7) this.c += v * dt; this.state = gap < 5 ? 'close' : 'run'; let f; while ((f = g.arena.crumble(this.c))) { const q = V(rand(-2, 2), 0, -f.mid); g.fx.chunks(q, 12, 7, STONE); g.fx.puff(q, '#8f879f', 5, 2, 3, .8, .9); g.audio.boom(clamp(1 - gap / 22, .15, .8)); g.shake(.12); }
+    const g = this.g, P = g.player, F = T(), gap = this.s - this.c; const v = F.chase * 1.035 + Math.max(0, gap - F.lead) * 1.4; if (this.t > 1.7) this.c += v * dt; this.state = gap < 5 ? 'close' : 'run'; let f; while ((f = g.arena.crumble(this.c))) { const q = V(rand(-2, 2), 0, -f.mid); g.fx.chunks(q, 12, 7, STONE); g.fx.puff(q, '#8f879f', 5, 2, 3, .8, .9); g.audio.boom(clamp(1 - gap / 22, .15, .8)); g.shake(.12); }
     if (Math.random() < dt * 14) { const q = V(rand(-4, 4), rand(4, 7), -this.c - rand(-1, 5)); g.fx.puff(q, '#6f6880', 1, 1.8, 1, .1, 1); g.fx.chunks(q, 2, 4, STONE); } g.shake(dt * clamp(1.6 - gap / 12, .4, 1.4));
     if (gap < .9 && P.inv <= 0) { P.inv = .9; P.stats.hits++; this.c -= F.back; P.vel.set(0, 0, -9); g.fx.puff(P.pos, '#aab0c4', 10, 1.4, 4); this.bite(F.lash); }
   }

@@ -8,7 +8,7 @@ const DEF = {
   },
   pad: { jump: [10], sprint: [], light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], cycle: [], cycleBack: [], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
 };
-/** menus always answer to these, whatever the fight uses. tab: difficulty, next hero */
+/** menus always answer to these, whatever the fight uses. tab: next act, next hero */
 export const MENU_KEY = { Enter: ['confirm'], Space: ['confirm'], Escape: ['back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], KeyQ: ['tab'], Delete: ['clear'] };
 export const MENU_PAD = { 0: 'confirm', 1: 'back', 2: 'clear', 5: 'tab', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 /** Escape always pauses; F5, F11, F12 and the system keys belong to the browser */

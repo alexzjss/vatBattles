@@ -2,11 +2,26 @@
 
 Responda em português. Estas são decisões do autor do jogo; siga-as a menos que ele peça outra coisa.
 
+## Oficina das IAs (pedido do autor: ambiente de testes completo e fácil para as IAs, com mais detalhe nos modelos)
+
+- Para criar ou olhar arma, skill, cenário ou personagem, use `npm run ia` (guia em `docs/IA.md`). Rascunhos não mexem no jogo; só entram depois de aprovados.
+- Mais detalhe nos modelos: miudezas de `forge/kit/detail.js` e, se valer o custo, `detail: 2`. Em lutador que já existe, só com aprovação (antes e depois: `npm run ia -- ver <id> --comparar`).
+
 ## Direção visual
 
 - Referências: *Demon Slayer: The Hinokami Chronicles* e *Naruto Shippuden: Ultimate Ninja Storm 4*. Copie o método (luz, shader, cor, desenho dos efeitos), nunca arte, personagens ou interface.
 - Mais sério, menos brilhante e menos infantil.
 - **O cenário nunca disputa atenção com os golpes e os poderes.** Cada arena é marcada pela hora e pelo clima que tem (`src/world/moods.js`). O pátio em ruínas é `sombrio`; isso não vale para todas, depende da iluminação de cada uma.
+
+## Dificuldade
+
+- **Uma só, para todos** (pedido do autor: média-difícil, como um soulsborne): não há seletor nem níveis. Os números ficam em `DIFF` (`src/combat/tuning.js`).
+- **Nível soulslike** (pedido do autor), somado ao `DIFF`:
+  - Ninguém é levantado no meio da luta (o "Levante-se" individual, uma vez, continua). Entre adversários de uma sequência, quem caiu volta com 30%; no mundo aberto, só fora de combate.
+  - Frasco: 1 dose de base (as melhorias somam), cura 35% só de quem bebe, com animação lenta que um golpe interrompe e perde a dose; o chefe ataca quem bebe. Não enche entre adversários.
+  - Aliados: 20% do dano, quase sem barra de guarda, dano cheio recebido, um ataca por vez e o outro espera longe.
+  - Chefe: +60% de vida contra três, mira quem está quase caindo, troca de alvo no combo, explode após 4 golpes; pausas 35% menores, ataques 10% mais rápidos, mais atrasos e fintas. Aparo perfeito de 0,11 s reais (`parry.perfect` .128 × `DIFF.win` .86).
+  - Números em `TUNE.hard` (`src/combat/tuning.js`). Adiado pelo autor: golpes em área e giros contra o cerco.
 
 ## Golpes
 
@@ -28,7 +43,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 ## Interações (botões em cena)
 
 - Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.
-- Agarrões passam por `src/combat/struggle.js` (ritmo por dificuldade e força do inimigo, que também pesa no choque de poderes).
+- Agarrões passam por `src/combat/struggle.js` (ritmo pela força do inimigo, que também pesa no choque de poderes).
 - Anel de cena julgado chama `g.hud.ink.hit(acertou)`.
 - Trava de lâminas e levantar-se (uma vez por luta) ficam em `src/combat/duel.js`; os números, em `TUNE.lock` e `TUNE.rise`.
 
@@ -117,6 +132,7 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 - Testes: `npm run test:duel` (`FOE=cronos|ritual|kansas`). O robô usa sorte, então uma derrota isolada não prova regressão. `lab.html?items=<id>:idle:0:<giro>&d=&y=` com `tools/shot.mjs` fotografa um lutador (precisa do `vite` na porta 5199).
 - O alfa do quadro diz o que é cada pixel (0 energia, 1 cenário, 2 lutador): material aditivo usa `LIT_ADD`.
 - Efeito novo entra em `warm()` (`src/vfx/power.js`).
+- **Versões leves dos lutadores** (aprovado): além de `TUNE.lod.far` metros da câmera o corpo é desenhado com metade dos triângulos, e as sombras com um quarto (`src/characters/lod.js`, feitas num worker a cada modelo ou traje). Menus, cenas e o lutador de perto usam o modelo inteiro. Comparar: `lab.html?items=...&lod=1`.
 - As arenas reescrevem as cores da luz a cada quadro; ajuste de clima vai em `moods.js` ou no pós-processamento.
 - Modelos: `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>`. O passo das dobras precisa das fichas de arte, que não estão no repositório: se falhar, copie `fighters/<id>/folds.webp` para `forge/.work/<id>/` e rode `node forge/pack.mjs <id>`.
 

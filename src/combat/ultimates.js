@@ -1,7 +1,7 @@
 // The ultimates, staged act by act. Each is (duel, game, hero, boss, direction to the boss, Partner) -> { ev, dur, tick, cam, tap, end, actors }:
 // ev: [[second, fn]] in order; tap: the window in which the button struck on the glint makes the last blow heavier. The shares given to ultHit and ultFinal add up to what each ultimate is worth.
 // The poses are in anim/ultClips.js; the effects are those of every other power (vfx/), over an arena left in the dark (duel.ultStep). The giant has its own (colossus.js).
-import { V, clamp, damp, lerp, rand, pick, smooth, yawDir } from '../core/math.js'; import { lights } from '../vfx/vfx.js'; import { FAISCA } from '../vfx/real.js'; import { mundoDe, MUNDO } from '../vfx/tinta.js'; import { ITEMS } from './gear.js';
+import { V, clamp, damp, lerp, rand, pick, smooth, yawDir } from '../core/math.js'; import { lights } from '../vfx/vfx.js'; import { FAISCA } from '../vfx/real.js'; import { mundoDe, MUNDO } from '../vfx/tinta.js'; import { ITEMS } from './gear.js'; import { LUZ, sun, blade } from './solar.js';
 
 export const rows = (n, t0, gap, fn) => Array.from({ length: n }, (_, i) => [t0 + i * gap, () => fn(i)]);
 const inOrder = ev => ev.sort((a, b) => a[0] - b[0]);
@@ -30,6 +30,56 @@ const stage = (g, P, B, d) => {
 };
 
 export const SCENES = {
+  // Cruz do Sol Nascente: the lens on him, the sun comes up at his back, and two cuts close a cross on the foe
+  solcruz(D, g, P, B, d) {
+    const f = g.fx, { C, s, at, put, heart, pose, jolt } = stage(g, P, B, d), start = P.pos.clone(), h0 = V(C.x, 1.3, C.z);
+    const star = sun(g.scene), up = blade(g.scene, Math.PI / 2), across = blade(g.scene, 0);
+    // the lens of the first act stands before him, low: the sun comes up behind his back
+    const eye = start.clone().addScaledVector(d, 2.6).addScaledVector(s, -.55).setY(.55), back = start.clone().addScaledVector(d, -9).addScaledVector(s, .9);
+    let T = 0, cuts = [-1, -1], burst = -1;
+    const flare = (n, t) => { for (let i = 0; i < n; i++) f.embers(P.pos.clone().setY(t), LUZ, 1, 1.4); };
+    const ev = [
+      [0, () => { P.an.play(P.clips.ultIai); P.yaw = Math.atan2(d.x, d.z); f.dustRing(P.pos, 2.4); g.audio.noise(1.8, .28, 90, 1100, { Q: 1, a: 1.3 }); g.audio.tone(110, 330, 1.9, .18, 'triangle', { a: 1.4, wet: .7 }); }],
+      ...rows(10, .2, .14, i => flare(3 + i, .1 + i * .12)),
+      [1.05, () => { g.audio.bell(); P.fig.flash(LUZ.hot, .2, 3); f.chao(start, '#ff9a30', 9, 1.4, 1.3); }],
+      [1.55, () => { P.an.play(P.clips.ultRaise, { blend: .08 }); P.alt = 0; g.audio.aura(); g.audio.tone(300, 900, .8, .16, 'sine', { wet: .8 }); }],
+      ...rows(5, 1.75, .12, i => { const tip = P.tip(); f.brilho(tip, LUZ.a, .9 + i * .4, .2, 1.2); lights.flash(tip, LUZ.a, 5 + i * 3, .25, 6); }),
+      // the first stroke: from the sky to the floor
+      [2.55, () => { const from = P.chest(); put(at(-1.3, 0, 0)); P.an.play(P.clips.l4, { t: .1, blend: .01 }); f.relampago(from, P.chest(), .06, .3, { amp: .02, branch: 0, halo: '#ff9a20', core: '#fff6d0' }); f.speedLines(heart(), d, LUZ.a, 24); P.fig.ghost(LUZ.a, .4); g.audio.swing(1); g.audio.dodge(1); }],
+      [2.68, () => { const h = heart(); cuts[0] = T; f.arc(LUZ, h, Math.atan2(d.x, d.z), 1.55, 3.8, .42); f.sparks(h, LUZ.a, 40, 14); f.scar('cut', C, 2.8, LUZ, Math.atan2(d.x, d.z)); g.audio.hit(1); g.audio.elem('Fire', 'heavy'); g.hitstop(.1); g.shake(.5); jolt(200); pose('recoil', { blend: .04 }); D.ultHit(.14, .1); g.impact(.7, LUZ.hot, h); lights.flash(h, LUZ.a, 26, .5, 10); }],
+      // the second: from one side to the other
+      [3.2, () => { put(at(.2, -1.7, 0), h0); P.an.play(P.clips.l2, { t: .08, blend: .01 }); P.fig.ghost(LUZ.a, .4); g.audio.swing(1); }],
+      [3.32, () => { const h = heart(); cuts[1] = T; put(at(.2, 1.8, 0), h0); f.arc(LUZ, h, Math.atan2(s.x, s.z), .05, 3.8, .42, -1); f.sparks(h, LUZ.a, 40, 14); g.audio.hit(1); g.audio.elem('Fire', 'heavy'); g.hitstop(.12); g.shake(.55); jolt(220); D.ultHit(.14, .12); g.impact(.8, LUZ.hot, h); lights.flash(h, LUZ.a, 30, .6, 10); }],
+      [3.55, () => { put(at(3.1, .2, 0), at(8, .2, 0)); P.an.play(P.clips.ultNoto, { blend: .12 }); g.audio.tone(1200, 1900, .7, .18, 'sine', { wet: .9 }); }],
+      ...rows(6, 3.6, .09, i => { const h = V(C.x, .2 + rand(2.2), C.z); f.sparks(h, LUZ.a, 6, 5, { life: .5 }); }),
+      // and the cross bursts
+      [4.55, () => { burst = T; const h = heart(); f.pillar(C.clone().setY(0), LUZ, 1.4, 12, .7); f.chao(C, '#ffb040', 12, 1, 2); f.brilho(h, LUZ.hot, 6.5, .5, 1.8); f.crack(C, 5, 7, LUZ.a); f.chunks(C, 30, 9); f.ring('#ffffff', C, .4, 7, .5, { w: .2 }); f.ring(LUZ.a, C, .4, 10, .7, { w: .12 }); f.dustRing(C, 5); f.burst(h, LUZ, 1.8); f.embers(h, LUZ, 60, 1.8); g.audio.boom(1.6); g.audio.thunder(.4); g.shake(.9); g.fov(7); g.slow(.3, .5); D.ultFinal(.72); }],
+      [4.9, () => { smoke(f, C, 8, '#5c4632', 2.6, 2.2); f.embers(C.clone().setY(1), LUZ, 24, 2.4); }],
+    ];
+    return { ev: inOrder(ev), dur: 6.2, tap: [4.1, 4.45],
+      tick: (t, dt) => {
+        T = t; P.vel.set(0, 0, 0);
+        const rise = smooth(.15, 1.7, t), fade = 1 - smooth(2.35, 2.75, t) + smooth(3.55, 3.8, t) * (1 - smooth(4.55, 5.1, t));
+        const at_ = back.clone().setY(lerp(-.6, 3.0, rise));
+        if (t > 3.55) at_.copy(C).addScaledVector(s, 0).addScaledVector(d, -10).setY(3.4);
+        star.set(at_, 5.2 + .5 * Math.sin(t * 2), rise * clamp(fade), g.cam, g.time);
+        const c = V(C.x, 1.45, C.z), gone = burst < 0 ? 1 : 1 - clamp((t - burst) / .3), grow = k => k < 0 ? 0 : clamp((t - k) / .09), thick = burst < 0 ? 1 + .12 * Math.sin(t * 30) : 1 + (t - burst) * 6;
+        up.set(c, 3.3, .42 * thick, grow(cuts[0]), gone, g.cam); across.set(c, 3.3, .42 * thick, grow(cuts[1]), gone, g.cam);
+        if (t > .2 && t < 2.4 && Math.random() < dt * 30) f.add.emit({ p: start.clone().add(V(rand(-1.2, 1.2), rand(0, .3), rand(-1.2, 1.2))), v: V(0, rand(.6, 1.6), 0), life: rand(.6, 1.2), s: rand(.03, .06), s1: .005, c: Math.random() < .5 ? LUZ.hot : LUZ.a, pow: 2, d: .2 });
+      },
+      cam: shots([
+        // I. on him: low and close, the light growing behind
+        [0, u => ({ pos: eye.clone().addScaledVector(d, -u * .7).add(V(0, u * .35, 0)), look: start.clone().setY(1.18 + u * .12), fov: 40 })],
+        [1.55, u => ({ pos: start.clone().addScaledVector(d, 3.0 - u * .3).addScaledVector(s, -.25).setY(.3), look: start.clone().setY(1.75), fov: 50 })],
+        // II. the cuts, from the side where both lines of the cross are seen
+        [2.5, u => ({ pos: at(-4.6 + u * .3, 2.1, 1.15), look: at(.2, 0, 1.35), fov: 50 })],
+        [3.55, u => ({ pos: at(-5.2 + u * .5, -.6, .7), look: at(.6, 0, 1.45), fov: 50 })],
+        [4.5, u => ({ pos: at(-6.6 - u * .6, 1.4, 1.5), look: at(0, 0, 1.3), fov: 54 })],
+        [5.2, u => ({ pos: at(-3.2, -4.4 + u * .5, 1.1), look: at(1.6, 0, 1.0), fov: 46 })],
+      ], 6.2),
+      end: () => { star.end(); up.end(); across.end(); },
+    };
+  },
   // Mil Trovões: the draw, one step through him, the storm of cuts that carries him off the floor, the thunder called down on the blade, the fall, and the sheath. The click of it is what cuts
   thousand(D, g, P, B, d) {
     const f = g.fx, { C, s, small, at, put, heart, pose, jolt } = stage(g, P, B, d), a = P.pal.a, hot = P.pal.hot, start = P.pos.clone();

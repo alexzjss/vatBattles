@@ -1,0 +1,11 @@
+{
+  "name": "Kaizer",
+  "moves": "katana",
+  "weapon": "Aurora",
+  "element": "Light",
+  "line": "Passos leves, cortes largos e a luz do sol no fio. Faz de tudo um pouco, e tudo bem feito.",
+  "passive": "A Graça do Sol acende a lâmina",
+  "attr": { "strength": 4, "vigor": 3, "agility": 5, "range": 4, "control": 4 },
+  "palette": { "a": "#ffc64a", "b": "#c4461a", "hot": "#fff7dc", "style": 1 },
+  "focus": [0.63, 0.11]
+}

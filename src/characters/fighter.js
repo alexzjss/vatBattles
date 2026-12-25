@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
 import { loadSkins } from '../render/tex.js'; import { loadOutfit } from './outfit.js'; import { shapeTrunk, shapeNet } from './trunk.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar, realLook } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
-import { Sway, weigh } from './sway.js';
+import { Sway, weigh } from './sway.js'; import { light } from './lod.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -19,8 +19,8 @@ function unpack(o) {
 const cache = new Map();
 /** Fetch and unpack once per fighter; the returned data can back any number of instances. */
 export function loadFighter(id, url = `fighters/${id}/model.glb`) {
-  if (!cache.has(id)) cache.set(id, loader.loadAsync(url).then(async gltf => { const root = gltf.scene, x = root.userData, parts = {}, J = {}, cloth = []; root.updateMatrixWorld(true); const M = [], turn = slicer(); root.traverse(o => { if (o.isBone && o.name in BI) J[o.name] = V().setFromMatrixPosition(o.matrixWorld); if (o.isMesh) M.push(o); }); for (const o of M) { await turn(); const p = unpack(o); if (o.name !== 'weapon' && o.name !== 'sheath' && o.name !== 'face') shapeTrunk(id, p.geo, x.lift || 0); if (/^cloth_/.test(o.name)) cloth.push(p); else parts[o.name] = p; } await turn(); const folds = x.folds ? await tex.loadAsync(url.replace(/[^/]*$/, 'folds.webp')) : null; if (folds) { folds.flipY = false; folds.wrapS = THREE.RepeatWrapping; folds.generateMipmaps = true; folds.minFilter = THREE.LinearMipmapLinearFilter; folds.anisotropy = 4; folds.colorSpace = THREE.NoColorSpace; } if (x.soft) x.soft = shapeNet(id, x.soft, x.lift || 0); const D = { id, x, J, parts, cloth, folds }; await turn(); D.body = solid(D); await turn(); return D; }).catch(e => { cache.delete(id); throw e; }));
-  return cache.get(id);
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then(async gltf => { const root = gltf.scene, x = root.userData, parts = {}, J = {}, cloth = []; root.updateMatrixWorld(true); const M = [], turn = slicer(); root.traverse(o => { if (o.isBone && o.name in BI) J[o.name] = V().setFromMatrixPosition(o.matrixWorld); if (o.isMesh) M.push(o); }); for (const o of M) { await turn(); const p = unpack(o); if (o.name !== 'weapon' && o.name !== 'sheath' && o.name !== 'face') shapeTrunk(id, p.geo, x.lift || 0); if (/^cloth_/.test(o.name)) cloth.push(p); else parts[o.name] = p; } await turn(); const folds = x.folds ? await tex.loadAsync(url.replace(/[^/]*$/, 'folds.webp')) : null; if (folds) { folds.flipY = false; folds.wrapS = THREE.RepeatWrapping; folds.generateMipmaps = true; folds.minFilter = THREE.LinearMipmapLinearFilter; folds.anisotropy = 4; folds.colorSpace = THREE.NoColorSpace; } if (x.soft) x.soft = shapeNet(id, x.soft, x.lift || 0); const D = { id, x, J, parts, cloth, folds }; await turn(); D.body = solid(D); await turn(); return D; }).catch(e => { cache.delete(id); throw e; }));
+  return cache.get(url);
 }
 /** arms and hands stretch along their motion: how much each bone takes part */
 const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test(b) ? .55 : 0; return b.endsWith('L') ? [k, 0] : b.endsWith('R') ? [0, k] : [0, 0]; });
@@ -66,6 +66,10 @@ export class Fighter {
     this.geo = geo; [this.mesh, this.hull, this.glows[0].m].forEach((m, i) => { m.geometry = geo; m.material = mats[i]; }); for (const g of this.ghosts) g.s.geometry = geo;
     this.rags.visible = !o; this.cloths = o ? [] : own.cloths; this.soft = o ? null : own.soft; this.soft?.reset(); for (const c of this.cloths) { c.ready = false; c.last = undefined; }
   }
+  /** draws the body with fewer triangles (lod.js): 0 the whole of it, 1 half, 2 a quarter */
+  detail(level) { const g = light(this.geo, level); if (g !== this.mesh.geometry) this.mesh.geometry = this.hull.geometry = this.glows[0].m.geometry = g; }
+  /** by how far the camera is: half for whoever is small in the picture, with a margin so that it does not flicker between the two */
+  byDistance(cam) { const d = cam.position.distanceTo(this.rig.pos) * Math.tan(cam.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180), L = TUNE.lod; this.far = d > (this.far ? L.near : L.far); this.detail(this.far ? 1 : 0); }
   /** k 0..1: how much energy runs over him. It draws the outline and paints his body with its colour */
   power(col, k) { const u = this.u, e = G.uFine.value ? Math.max(0, (k - .56) / .44) * TUNE.look.edge : 0; u.uEdge.value.set(col); u.uEn.value.set(col); u.uEnK.value = Math.min(1, k) * TUNE.look.light; u.uEdgeK.value = e; for (const { m, h } of this.glows) m.visible = e > .02 && h.visible; }
   ghost(col, life = .3) { if (TRIO[this.id]) { if (this.ghosts.some(g => g.life > 0 && g.max - g.life < .09)) return; life *= .6; } /* one after-image at a time */ const g = this.ghosts[this.gi++ % 4]; g.sk.boneMatrices.set(this.rig.skeleton.boneMatrices); g.sk.boneTexture.needsUpdate = true; g.gu.uFlashCol.value.set(col); g.life = g.max = life; g.s.visible = true; }
