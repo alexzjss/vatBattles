@@ -67,6 +67,9 @@ Os prólogos e os capítulos até o 2.3 acontecem na Nação da Natureza, com o 
 - **Domino City:** `seacity.js`, uma zona: túnel de vidro de 520 m, a cidade sob a cúpula, moradores, pousada e o poço em que o Prólogo A começa. O chão fica acima de y = 4 de propósito: abaixo disso a névoa do abismo (`cel.js`) apaga os heróis.
 - **Interiores:** `rooms.js`: o próprio estágio do capítulo, vazio, como zona. Bar (e a academia, atrás da estante), biblioteca da mansão e templo de San Venganza. Interior novo é uma linha em `ROOMS`.
 - **Segredos nas estradas:** o fim de `sites.js`, posto por script sobre o chão pronto: por quilômetro, um enigma, um corvo e três coisas pequenas, e mais em volta de cada marco. São 155 corvos ao todo. Quem mudar estrada ou relevo confere com `tools/secrets.mjs`.
+- **Barreira roxa** (pedido do autor): no mar, ao longo de toda a costa leste (`BARRIER` em `land.js`); o atracadouro N-01 fica na praia diante dela. No canto sudoeste da terra antiga, onde ela ficava, há uma serra de rocha (`SCAR`).
+- **Contorno da terra antiga:** as serras da borda sobem e descem (`jag`) e soltam contrafortes para fora (`beyondEdge`), para não aparecer um retângulo no mapa.
+- **Vídeo do alto:** `npm run voo` (ao vivo no navegador, com placa de vídeo; grava um `.webm`) ou `tools/flight.mjs` (quadro a quadro, sem placa); `VIEW` (`outer.js`) só é aumentado para filmar.
 - **Quem viaja:** só os heróis do próximo capítulo, quando ele tem `heroes` (Prólogo A: Shinkai; 1.5: Thomas e Shinkai); `absent()` em `jump.js`. Vale para jornadas começadas do zero (`F.road`); quem já tinha um jogo salvo continua com os três.
 
 ### Ambiente vivo (pedido do autor: "ambientação, shaders e estética mudando dependendo da hora do dia e da região")

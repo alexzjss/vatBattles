@@ -64,7 +64,8 @@ export default async function ({ p, step, shot, S }) {
     await step(3);
     const state = await ev(([id, kind]) => { calm(); const s = __game.task.secrets.by[id]; if (kind === 'pit') return ''; if (kind === 'race') { if (!act('Abrir o ba', V(s.p.x, 0, s.p.z - 20))) return 'cage stayed shut'; return ''; } if (kind === 'prize') return s.has('c') ? '' : 'chest not opened'; if (!s.has() && kind !== 'web') return 'not solved'; if (s.box && !s.has('c')) { if (kind === 'web') s.open(); else if (!act('Abrir o ba', s.box.p)) return 'chest not offered'; } return ''; }, [id, kind]);
     await step(130); if (why || state) bad.push([id, kind, why || state]);
-  } catch (e) { bad.push([id, kind, e.message.split('\n').slice(0, 4).join(' | ')]); await ev(() => calm()); }
+    if (why || state) console.log('FAIL', id, kind, why || state); if (n % 30 < parts) console.log(`... ${n + 1}/${sites.length}`);
+  } catch (e) { console.log('FAIL', id, kind, e.message.split('\n')[0]); bad.push([id, kind, e.message.split('\n').slice(0, 4).join(' | ')]); await ev(() => calm()); }
   for (const id of await ev(() => window.early || [])) bad.push([id, 'zone', 'the last room is reached with the doors shut']);
   /* with everything solved the doors are open, all of it can be walked, and every way down leads down and back */
   if (!only && !part) for (const id of await ev(() => Object.keys(D))) { const why = await ev(id => { calm(); const t = __game.task, sec = t.secrets; t.place(id, D[id].start.clone(), Math.PI); /* the floor that is gone holds only in the lantern's light: here it is all lit */ const lit = t.lamp.lit; t.lamp.lit = () => true; for (const s of sec.zones[id].list) if (s.kind === 'pit') s.k.step(.02); t.lamp.lit = lit; return sec.zones[id].list.filter(s => s.kind !== 'pit' && !way(id, D[id].start, s.p)).map(s => s.id).concat(way(id, D[id].start, D[id].out) ? [] : ['the way out']).join(' '); }, id); if (why) bad.push([id, 'zone', 'no way to ' + why]); }

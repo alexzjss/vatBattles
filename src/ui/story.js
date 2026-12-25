@@ -1,6 +1,7 @@
 // The story screen, built the way Ultimate Ninja Storm 4 lays its story out: one board per act, a painted path on which every
 // chapter is a run of pieces (the scene before, the battle, the scene after), routes that part and meet again, a rank on every
 // battle won, and the page of the piece in focus underneath. The drawing is our own, in the game's ink.
+import { onFoot } from '../campaign.js'; import { setOut } from '../combat/wild/jump.js';
 import { CAPITULOS, ATOS } from '../story/chapters.js'; import { cleared, playable, ranks, RANKS } from '../campaign.js';
 import { scene, tell } from '../story/scene.js'; import { BOSSES } from '../combat/bosses.js'; import { art } from '../characters/roster.js';
 import { brush } from './ink.js'; import './story.css';
@@ -105,7 +106,7 @@ export class Story {
     if (!q) return; const c = q.c, s = state(c), img = this.picture(c), P = $('#page'), r = ranks()[c.id], fight = q.kind === 'fight';
     this.now = q; if (!this.ask) for (const n of this.nodes) n.el.classList.toggle('cur', n === q);
     const bg = $('#sbg'); if (img && bg.getAttribute('src') !== img) bg.src = img; bg.classList.toggle('on', !!img);
-    const what = q.kind === 'soon' ? 'Em produção' : q.locked ? 'Vença a batalha para rever' : label(q);
+    const what = fight && onFoot(c) ? 'A pé, pelo mundo aberto' : q.kind === 'soon' ? 'Em produção' : q.locked ? 'Vença a batalha para rever' : label(q);
     P.className = `${s} ${q.kind}`; P.style.setProperty('--d', c.foe ? BOSSES[this.rivalOf(c)].vs : '#2a2030');
     P.innerHTML = `<figure>${icon(c) ? `<img src="${icon(c)}" alt="">` : ''}</figure><div class="tx"><p class="cap">Capítulo ${c.cod}<span>${what}</span></p><h3>${c.nome}</h3><p class="desc">${c.texto}</p></div>`
       + (this.ask ? `<div class="ask"><button data-ask="all">Capítulo inteiro<small>com a cena</small></button><button data-ask="only">${c.abre ? 'Só explorar' : 'Só a batalha'}<small>direto</small></button></div>`
@@ -119,6 +120,7 @@ export class Story {
     if (kind === 'soon') return F.say(`${c.nome}: em produção`);
     if (q.locked) return F.say('Vença a batalha deste capítulo para ver o que vem depois');
     if (kind === 'scene') return void tell(F.g, scene(c.id, q.when), c);
+    if (onFoot(c)) { F.g.immerse(); return void setOut(F.g); }
     if (!scene(c.id, 'antes')) return F.play(c.id);
     /* with a scene before it, the battle asks how much of the chapter is wanted */
     this.ask = q; this.info(q); F.focus($('#page [data-ask="all"]'), 1);

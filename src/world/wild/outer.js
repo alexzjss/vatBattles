@@ -5,7 +5,9 @@ import { STEP, HALF, ZMAX, CHUNK, WATER, ground, piece, road, cold } from './lan
 import { pineS, broadS, bareS, bambooS, rockS } from './trees.js'; import { Site, M4, box, bit, turn, cart, cyl, ball, cone, arch, home, tower, column, grave, hearth, tent, well, PALE, STONE, WOOD, DK } from './parts.js';
 import { Work } from './works.js'; import { academy, thicket } from './academy.js'; import { forgemount } from './forgemount.js'; import { giza } from './giza.js'; import { relive, STAGES } from './relive.js'; import { waymarks, signs } from './wayside.js'; import { TERRAS } from './lands.js'; import { THINGS, TREES, REMADE, leaves, made } from './nature.js'; import { sight, bridge } from './sights.js'; import { enrich } from '../../render/skyfx.js';
 
-const SPAN = CHUNK * STEP, NEAR = 300, FAR = 1050, C = h => new THREE.Color(h);
+/** how far the land past the edges is made (m): the finer part, all of it, and the places on it. Only raised to film the land from above (tools/flight.mjs) */
+export const VIEW = { near: 300, far: 1050, place: 600 };
+const SPAN = CHUNK * STEP, C = h => new THREE.Color(h);
 /** what the earth of each nation looks like: [ground, the other ground, density of grass, what grows] */
 const SKIN = { vento: ['#8a8346', '#a8925c', .8, 'pine'], metal: ['#5c6c42', '#7a7a50', .9, 'broad'], agua: ['#4c6a46', '#62784e', 1, 'pine'], terra: ['#a2804c', '#8a6440', .3, 'bare'], natureza: ['#63753f', '#7d8a3a', 1, 'broad'], fogo: ['#54382e', '#6e4434', .1, 'bare'], gelo: ['#aeb8c4', '#c8d0da', 0, 'pine'] };
 const SKINC = Object.fromEntries(Object.entries(SKIN).map(([k, [a, b, d, t]]) => [k, [C(a), C(b), d, t]])), TINT = Object.fromEntries(Object.values(TERRAS).flatMap(T => [T.skin[0], T.skin[1]]).map(c => [c, C(c)])), BED = C('#4a5a50'), SAND = C('#b4a476'), PAVED = C('#746a5e');
@@ -188,10 +190,10 @@ export class Outer {
     this.raise(x, z, all); this.revive(x, z, all); const away = GLOBE.outside(x, z); for (const G of this.grasses) { const u = G.m.material.uniforms, F = away ? this.field : G.home; u.H.value = F.H; u.D.value = F.D; u.O.value = F.O; u.M.value = F.M; }
     if (away && (all || !this.gAt || Math.hypot(x - this.gAt[0], z - this.gAt[1]) > 64)) this.window(x, z);
     if (all || Math.hypot(x - this.wx, z - (this.wz || 0)) > 24 || this.pending) {
-      this.wx = x; this.wz = z; const ci = Math.floor((x + HALF) / SPAN), cj = Math.floor((z + HALF) / SPAN), reach = Math.ceil(FAR / SPAN), want = [];
+      this.wx = x; this.wz = z; const ci = Math.floor((x + HALF) / SPAN), cj = Math.floor((z + HALF) / SPAN), reach = Math.ceil(VIEW.far / SPAN), want = [];
       for (let a = ci - reach; a <= ci + reach; a++) for (let b = cj - reach; b <= cj + reach; b++) {
         const x0 = a * SPAN - HALF, z0 = b * SPAN - HALF; if (x0 >= -HALF && x0 + SPAN <= HALF && z0 >= -HALF && z0 + SPAN <= ZMAX) continue; // all of it is old land
-        const d = Math.hypot(clamp(x, x0, x0 + SPAN) - x, clamp(z, z0, z0 + SPAN) - z); if (d > FAR) continue; want.push({ a, b, k: a + ',' + b, d, lod: d < 40 ? 0 : d < NEAR ? 1 : 2 });
+        const d = Math.hypot(clamp(x, x0, x0 + SPAN) - x, clamp(z, z0, z0 + SPAN) - z); if (d > VIEW.far) continue; want.push({ a, b, k: a + ',' + b, d, lod: d < 40 ? 0 : d < VIEW.near ? 1 : 2 });
       }
       for (const [k, o] of this.live) if (!want.some(w => w.k === k)) { this.drop(o); this.live.delete(k); }
       want.sort((p, q) => p.d - q.d); this.pending = false; let budget = all ? 40 : 1;
@@ -206,8 +208,8 @@ export class Outer {
       // the places
       for (const p of [...GLOBE.PLACES.filter(p => !p.old && !p.great), ...Object.values(GLOBE.PORTS), ...waymarks(), ...signs(), ...GLOBE.MARKS, ...SPANS]) {
         const key = p.cod || (p.id ? 'port:' + p.id : p.key), d = Math.hypot(p.x - x, p.z - z), here = this.stuff.get(key);
-        if (d < (p.sight ? 1000 : 600) && !here) { const S = new Site(this.built.has(key) ? { solid() { } } : this.track, { x: p.x, z: p.z, h: p.span ? p.h : ground(p.x, p.z) }); let more; if (p.sight) { more = sight(S, p); if (p.sight.camp) stop(S, ...p.sight.camp); } else if (p.span) bridge(S, p); else if (p.cod) build(S, p); else if (p.id && p.W) inn(S, p); else if (p.key) post_(S, p); else wharf(S, p); this.built.add(key); const m = new THREE.Mesh(S.geo(), this.mat); m.layers.enable(1); if (more?.spin) for (const q of more.spin) { const w = new THREE.Mesh(mergeGeometries(q.list), this.mat); w.position.set(q.x, q.y, q.z); w.rotation.set(0, q.ry, 0, 'YXZ'); w.userData.spin = q.v; w.onBeforeRender = () => { w.rotation.z = G.uTime.value * q.v; }; w.layers.enable(1); m.add(w); } if (S.smokes) m.add(plume(S.smokes)); if (more?.crown) m.add(this.crown(p, ...more.crown)); this.L.add(m); this.stuff.set(key, m); }
-        else if (d > (p.sight ? 1160 : 760) && here) { this.L.remove(here); here.geometry.dispose(); this.stuff.delete(key); }
+        if (d < (p.sight ? Math.max(1000, VIEW.place) : VIEW.place) && !here) { const S = new Site(this.built.has(key) ? { solid() { } } : this.track, { x: p.x, z: p.z, h: p.span ? p.h : ground(p.x, p.z) }); let more; if (p.sight) { more = sight(S, p); if (p.sight.camp) stop(S, ...p.sight.camp); } else if (p.span) bridge(S, p); else if (p.cod) build(S, p); else if (p.id && p.W) inn(S, p); else if (p.key) post_(S, p); else wharf(S, p); this.built.add(key); const m = new THREE.Mesh(S.geo(), this.mat); m.layers.enable(1); if (more?.spin) for (const q of more.spin) { const w = new THREE.Mesh(mergeGeometries(q.list), this.mat); w.position.set(q.x, q.y, q.z); w.rotation.set(0, q.ry, 0, 'YXZ'); w.userData.spin = q.v; w.onBeforeRender = () => { w.rotation.z = G.uTime.value * q.v; }; w.layers.enable(1); m.add(w); } if (S.smokes) m.add(plume(S.smokes)); if (more?.crown) m.add(this.crown(p, ...more.crown)); this.L.add(m); this.stuff.set(key, m); }
+        else if (d > (p.sight ? Math.max(1000, VIEW.place) : VIEW.place) + 160 && here) { this.L.remove(here); here.geometry.dispose(); this.stuff.delete(key); }
       }
     }
     return away;

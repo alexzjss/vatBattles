@@ -8,6 +8,15 @@
 //   chapter id of story/chapters.js begun there; start: where, round the middle    camp: the fire, round the middle, and which way one looks
 import { smooth, lerp } from '../../core/math.js'; const SEA = 12.6; // as in globe.js
 const { hypot, abs, max } = Math;
+/** what is read at the stone of a place once its chapter is over */
+export const AFTER = {
+  'N-28': 'As quatro cores dividem a mesma praça. Alguém pendurou um pano de cada lado da rua, e ninguém arrancou nenhum.',
+  'N-25': 'A neve já cobriu as marcas do terraço. No último degrau, uma xícara de chá virada para baixo.',
+  'N-26': 'Amanheceu. Metade das cruzes caiu, e debaixo delas não há cova nenhuma.',
+  'N-29': 'As portas estão abertas e não há ninguém. Na neve, só as pegadas de vocês.',
+  'N-30': 'A serra parou no meio de uma tábua. Os corvos voltaram para os telhados.',
+  'N-32': 'O portão ficou aberto. Do contrato, sobrou um canto queimado preso na grade.',
+};
 export const STORY = {
   // under the sea: only the way in is on land. The tunnel and the dome come later
   'N-27': { at: [1830, -2120], flat: 34, edge: 100, doors: [[0, 34]], stages: [], camp: [-12, 24, Math.PI], skin: [0, '#6c665f', 30], chapter: 'pro-shinkai', start: [0, 6] },

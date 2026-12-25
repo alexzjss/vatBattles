@@ -40,7 +40,9 @@ const SHEET = { kansas: [-114, 50, -88, 33], york: [-86, 54, -68, 40], norte: [-
 /** the states are real ones */
 const STATE = { 'V-E01': [-75, 42], 'V-E02': [-77.5, 40.6], 'V-E03': [-84.3, 39.3], 'V-E04': [-89.5, 39.5], 'V-E05': [-92, 45], 'V-E06': [-100, 47.5], 'V-E07': [-119, 37], 'V-E08': [-79.5, 35.6], 'V-E09': [-81.6, 28], 'V-E10': [-90.5, 32.5], 'V-E11': [-110, 47] };
 /** places of the atlas that the open land already holds */
-const TIED = { 'N-01': [-286, 1066], 'N-04': [-260, 190], 'N-14': [-165, 715], 'N-24': [-330, -190], 'N-35': [80, 700] };
+/** places that stand exactly here: the barrier's landing, on the east shore */
+const FIXED = { 'N-01': [3760, 1450] };
+const TIED = { 'N-04': [-260, 190], 'N-14': [-165, 715], 'N-24': [-330, -190], 'N-35': [80, 700] };
 export const kindOf = nome => [['castle', /Castelo|Akademia|Domino/], ['tower', /Torre|Farol/], ['church', /Igreja|Capela|Basílica|Templo|Sanatório/], ['graves', /Cemitério|Funerária/], ['cave', /Caverna|Cavernas|Mina|Prisão|Bunker|Abrigo|Cripta/], ['lake', /Lago|Rio |Riacho|Poço|Água|Pântano/], ['forest', /Floresta|Carvalho/], ['peak', /Monte|Montanha|Penhasco|Atrocytus|Aurora/],
   ['arena', /Coliseu|Estádio|Arena/], ['port', /Porto|Praia|Barreira/], ['town', /Cidade|Vila|Distrito|Venganza|Rivervalley|Narkária|Hollow|Appel|York|Ohio|Carolina|Flórida|Illinois|Montana|Dakota|Wisconsin|Pensilvânia|Califórnia|Mississippi|Acampamentos/], ['house', /Casa|Cabana|Fazenda|Dojo|Rua|Hospital|Restaurant|Orfanato|Biblioteca|Fábrica|Pavilhão|Expresso|Base/]].find(([, r]) => r.test(nome))?.[0] || 'ruins';
 const GAP = 430, clearOfOld = ([x, z], m = 330) => { if (x > RECT.x0 - m && x < RECT.x1 + m && z > RECT.z0 - m && z < RECT.z1 + m) { const d = [x - (RECT.x0 - m), RECT.x1 + m - x, z - (RECT.z0 - m), RECT.z1 + m - z], k = d.indexOf(Math.min(...d)); return k === 0 ? [RECT.x0 - m, z] : k === 1 ? [RECT.x1 + m, z] : k === 2 ? [x, RECT.z0 - m] : [x, RECT.z1 + m]; } return [x, z]; };
@@ -49,14 +51,15 @@ function ashore([x, z], nation) { const C = CONTINENTS.find(c => c.nation === na
 function place() {
   const L = LOCAIS.map(l => {
     const tied = TIED[l.cod]; if (tied) return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x: tied[0], z: tied[1], old: 1 };
+    const F = FIXED[l.cod]; if (F) return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x: F[0], z: F[1], fixed: 1 };
     const T = STORY[l.cod]; if (T) return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x: T.at[0], z: T.at[1], story: T };
     const Q = GREAT[l.cod]; if (Q) { const [x, z] = at(...Q.at); return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: Q.kind, x, z, great: Q }; }
     const S = SHEET[l.sub || l.nacao], [lon, lat] = STATE[l.cod] || [lerp(S[0], S[2], clamp(l.x / 100, .03, .97)), lerp(S[1], S[3], clamp(l.y / 100, .03, .97))], [x, z] = ashore(at(lon, lat), l.nacao);
     return { cod: l.cod, nome: l.nome, nacao: l.nacao, sub: l.sub, frase: l.frase, kind: kindOf(l.nome), x, z };
   });
   // nobody stands on top of another, nor on the old land
-  for (let k = 0; k < 90; k++) for (const a of L) { if (a.old || a.great || a.story) continue; for (const b of L) { if (a === b) continue; const gap = Math.max(GAP, (b.great?.R || b.story?.edge || 0) + 130), dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d < gap) { const q = (gap - d) * .3 / (d || 1); a.x += (dx || 1) * q; a.z += dz * q; } } if (a.nacao === 'natureza') for (const { at: [u, v] } of Object.values(SIGHTS)) { const dx = a.x - u, dz = a.z - v, d = Math.hypot(dx, dz); if (d < 330) { a.x += (dx || 1) / (d || 1) * (330 - d) * .5; a.z += dz / (d || 1) * (330 - d) * .5; } } if (a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]); if (k % 6 === 5) [a.x, a.z] = ashore([a.x, a.z], a.nacao); }
-  for (const a of L) if (!a.old && !a.story && a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]);
+  for (let k = 0; k < 90; k++) for (const a of L) { if (a.old || a.great || a.story || a.fixed) continue; for (const b of L) { if (a === b) continue; const gap = Math.max(GAP, (b.great?.R || b.story?.edge || 0) + 130), dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz); if (d < gap) { const q = (gap - d) * .3 / (d || 1); a.x += (dx || 1) * q; a.z += dz * q; } } if (a.nacao === 'natureza') for (const { at: [u, v] } of Object.values(SIGHTS)) { const dx = a.x - u, dz = a.z - v, d = Math.hypot(dx, dz); if (d < 330) { a.x += (dx || 1) / (d || 1) * (330 - d) * .5; a.z += dz / (d || 1) * (330 - d) * .5; } } if (a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]); if (k % 6 === 5) [a.x, a.z] = ashore([a.x, a.z], a.nacao); }
+  for (const a of L) if (!a.old && !a.story && !a.fixed && a.nacao === 'natureza') [a.x, a.z] = clearOfOld([a.x, a.z]);
   return L;
 }
 export const PLACES = place();
@@ -167,7 +170,7 @@ export const heat = (x, z) => { const g = greatAt(x, z); return g?.great.heat ? 
 /** the cleared ground of a great place: no tree or stone comes there by chance */
 export const kept = (x, z) => { const g = greatAt(x, z); return !!g && Math.hypot(x - g.x, z - g.z) < g.great.R * .85; };
 const SNOWY = PLACES.filter(p => p.story?.cold);
-export const cold = (x, z) => { const n = nationAt(x, z), [, lat] = lonlat(x, z); if (n === 'metal' && lat > 58) return smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9) * (1 - heat(x, z)); if (n === 'natureza') { let k = chill(x, z); for (const p of SNOWY) k = Math.max(k, smooth(p.story.cold, p.story.cold * .5, Math.hypot(x - p.x, z - p.z) + (fbm(x * .008, z * .008) - .5) * 260)); return k; } return n === 'gelo' ? 1 : n === 'fogo' || n === 'terra' ? 0 : smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9); };
+export const cold = (x, z) => { const n = nationAt(x, z), [, lat] = lonlat(x, z); if (n === 'metal' && lat > 58) return smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9) * (1 - heat(x, z)); if (n === 'natureza') { let k = chill(x, z); for (const p of SNOWY) k = Math.max(k, smooth(p.story.cold * 1.5, p.story.cold * .25, Math.hypot(x - p.x, z - p.z) + (fbm(x * .0035, z * .0035) - .5) * 640 + (fbm(x * .016 + 3, z * .016) - .5) * 170)); return k; } return n === 'gelo' ? 1 : n === 'fogo' || n === 'terra' ? 0 : smooth(52, 60, lat + (fbm(x * .004, z * .004) - .5) * 9); };
 /** how thick the wood of each nation stands, at most */
 const WOODS = { vento: .5, metal: .85, agua: .7, terra: .16, natureza: 1, fogo: .12, gelo: .05 };
 export function wood(x, z) {
