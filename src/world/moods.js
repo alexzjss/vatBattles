@@ -160,3 +160,8 @@ Object.assign(MOODS, {
   velasDoSalao: { ...P, sat: .74, expo: 1.14, tint: [1.03, .99, .94], bloom: .48, gloss: .55, line: 1.1, dust: '#9a8268' },
 });
 Object.assign(OF, { salaoTronos: 'tronosEmChamas', torreOlho: 'noiteDoOlho', restaurante: 'velasDoSalao' });
+Object.assign(MOODS, {
+  /** a rua do regime, da noite ao amanhecer */
+  ruaDoRegime: { ...P, sat: .66, expo: .98, tint: [1.0, .99, 1.01], bloom: .45, gloss: .6, line: 1.15, dust: '#8a8078' },
+});
+Object.assign(OF, { ruaRestaurante: 'ruaDoRegime' });
