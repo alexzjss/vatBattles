@@ -1,5 +1,5 @@
 // 307, Gadreel the ally: a version of the Gadreel already forged (the same boy, the same clothes). What changes: the long sword on his back, hilt over the
-// right shoulder, and the broad strap that carries it. No halo: he fights on their side.
+// right shoulder, and the broad strap that carries it.
 import gadreel from './gadreel.js'; import { dress } from '../kit/dress.js'; import { backSword } from '../kit/l3a.js';
 export default () => {
   const F = gadreel(), { A, b } = F, D = dress(b, A);
