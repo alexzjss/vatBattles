@@ -2,6 +2,11 @@
 
 Responda em português. Estas são decisões do autor do jogo; siga-as a menos que ele peça outra coisa.
 
+## Oficina das IAs (pedido do autor: ambiente de testes completo e fácil para as IAs, com mais detalhe nos modelos)
+
+- Para criar ou olhar arma, skill, cenário ou personagem, use `npm run ia` (guia em `docs/IA.md`). Rascunhos não mexem no jogo; só entram depois de aprovados.
+- Mais detalhe nos modelos: miudezas de `forge/kit/detail.js` e, se valer o custo, `detail: 2`. Em lutador que já existe, só com aprovação (antes e depois: `npm run ia -- ver <id> --comparar`).
+
 ## Direção visual
 
 - Referências: *Demon Slayer: The Hinokami Chronicles* e *Naruto Shippuden: Ultimate Ninja Storm 4*. Copie o método (luz, shader, cor, desenho dos efeitos), nunca arte, personagens ou interface.
@@ -129,6 +134,7 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 - Testes: `npm run test:duel` (`FOE=cronos|ritual|kansas`). O robô usa sorte, então uma derrota isolada não prova regressão. `lab.html?items=<id>:idle:0:<giro>&d=&y=` com `tools/shot.mjs` fotografa um lutador (precisa do `vite` na porta 5199).
 - O alfa do quadro diz o que é cada pixel (0 energia, 1 cenário, 2 lutador): material aditivo usa `LIT_ADD`.
 - Efeito novo entra em `warm()` (`src/vfx/power.js`).
+- **Versões leves dos lutadores** (aprovado): além de `TUNE.lod.far` metros da câmera o corpo é desenhado com metade dos triângulos, e as sombras com um quarto (`src/characters/lod.js`, feitas num worker a cada modelo ou traje). Menus, cenas e o lutador de perto usam o modelo inteiro. Comparar: `lab.html?items=...&lod=1`.
 - As arenas reescrevem as cores da luz a cada quadro; ajuste de clima vai em `moods.js` ou no pós-processamento.
 - Modelos: `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>`. O passo das dobras precisa das fichas de arte, que não estão no repositório: se falhar, copie `fighters/<id>/folds.webp` para `forge/.work/<id>/` e rode `node forge/pack.mjs <id>`.
 

@@ -1,5 +1,7 @@
 // Every number that shapes game feel lives here. See docs/TUNING.md. Times are seconds, distances metres.
 export const TUNE = {
+  /** light versions of the bodies (characters/lod.js): beyond `far` metres from the camera half the triangles, back to all under `near` */
+  lod: { far: 7.5, near: 6.5 },
   // blows announced before they land (closing ring, gold glint, warning sound, red ring round him). Off: they are learnt by watching him
   tells: false,
   // The difficulty of the base game on top of DIFF, the author's choice. gap: share of an enemy's pauses that is left. rate: how much faster his attacks run. team: share more life a boss has for each partner on the field.

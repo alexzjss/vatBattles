@@ -6,6 +6,8 @@ import { BONES } from '../../src/characters/rig.js';
 import { V, lerp, clamp } from '../../src/core/math.js';
 const SMEAR = BONES.map(b => { const k = /^(ha|f\d)/.test(b) ? 1 : /^f[ow]/.test(b) ? .55 : 0; return b.endsWith('L') ? [k, 0] : b.endsWith('R') ? [0, k] : [0, 0]; });
 export class Builder {
+  /** set by avatar(): the detail of the recipe being cut */
+  static fine = 1;
   /** cloth pieces that the sewing step simulates before they join the rest */
   sew = [];
   constructor() { this.a = { pos: [], nor: [], sn: [], col: [], mat: [], si: [], sw: [], arm: [], fo: [], idx: [] }; }
@@ -15,11 +17,11 @@ export class Builder {
     for (let i = 0; i < 4; i++) { const x = e[i]; a.si.push(x ? BI[x[0]] : 0); a.sw.push(x ? x[1] / s : 0); if (x) { const W = x[1] / s; if (/^(ha|f\d..?)/.test(x[0]) && x[0].endsWith('L')) l += W; if (/^f[ow]L/.test(x[0])) l += W * .55; if (/^(ha|f\d..?)/.test(x[0]) && x[0].endsWith('R')) r += W; if (/^f[ow]R/.test(x[0])) r += W * .55; } }
     a.arm.push(l, r); a.fo.push(0, 0, 0, 0); return a.mat.length - 1;
   }
-  part(p) { const m = sculpt(p), c = new THREE.Color(p.color), o = this.a.mat.length; const cf = p.colorFn; for (let i = 0; i < m.W.length; i++) { const q = m.pos.slice(i * 3, i * 3 + 3), n = m.nor.slice(i * 3, i * 3 + 3); this.vert(q, n, n, cf ? cf(...q, c) : c, p.mat || 0, m.W[i]); } for (const i of m.idx) this.a.idx.push(i + o); return this; }
+  part(p) { const m = sculpt(Builder.fine > 1 && p.res ? { ...p, res: p.res / Math.sqrt(Builder.fine) } : p), c = new THREE.Color(p.color), o = this.a.mat.length; const cf = p.colorFn; for (let i = 0; i < m.W.length; i++) { const q = m.pos.slice(i * 3, i * 3 + 3), n = m.nor.slice(i * 3, i * 3 + 3); this.vert(q, n, n, cf ? cf(...q, c) : c, p.mat || 0, m.W[i]); } for (const i of m.idx) this.a.idx.push(i + o); return this; }
   /** dense-weighted mesh from meshkit. th>0 gives the sheet real thickness and an inner lining. */
   mesh(m, { color, mat = 0, th = 0, inner, colorFn, N, sim }) {
     if (sim) { this.sew.push({ m, color, inner: inner || color, th, colorFn, sim }); return this; }
-    const a = this.a, o = a.mat.length, c = new THREE.Color(color), ci = new THREE.Color(inner || color); N = N || m.snormals(mat === 0 || mat > 16 ? 14 : mat === 1 || mat === 2 ? 4 : 2); const n = m.n, t = c.clone();
+    const a = this.a, o = a.mat.length, c = new THREE.Color(color), ci = new THREE.Color(inner || color); N = N || m.snormals((mat === 0 || mat > 16 ? 14 : mat === 1 || mat === 2 ? 4 : 2) * (Builder.fine > 1 ? 3 : 1)); const n = m.n, t = c.clone();
     const put = (i, sg, col) => { const k = i * 3, w = m.W[i]; a.pos.push(m.P[k] - (sg < 0 ? N[k] * th : 0), m.P[k + 1] - (sg < 0 ? N[k + 1] * th : 0), m.P[k + 2] - (sg < 0 ? N[k + 2] * th : 0)); a.nor.push(N[k] * sg, N[k + 1] * sg, N[k + 2] * sg); a.sn.push(N[k] * sg, N[k + 1] * sg, N[k + 2] * sg); if (colorFn && sg > 0) col = colorFn(m.P[k], m.P[k + 1], m.P[k + 2], t.copy(c)); a.col.push(col.r, col.g, col.b); a.mat.push(mat); const b = [0, 0, 0, 0], v = [0, 0, 0, 0]; for (let q = 0; q < w.length; q++) { const x = w[q]; if (x > v[3]) { let j = 3; while (j && x > v[j - 1]) { v[j] = v[j - 1]; b[j] = b[j - 1]; j--; } v[j] = x; b[j] = q; } } const s = v[0] + v[1] + v[2] + v[3] || 1; a.si.push(...b); a.sw.push(...v.map(x => x / s)); let L = 0, R = 0; for (let j = 0; j < 4; j++) { const [l, r] = SMEAR[b[j]]; L += l * v[j]; R += r * v[j]; } a.arm.push(L, R); a.fo.push(0, 0, 0, sg > 0 && m.K ? m.K[i] : 0); };
     for (let i = 0; i < n; i++) put(i, 1, c); for (const i of m.I) a.idx.push(i + o);
     if (th) { for (let i = 0; i < n; i++) put(i, -1, ci); for (let q = 0; q < m.I.length; q += 3) a.idx.push(o + n + m.I[q], o + n + m.I[q + 2], o + n + m.I[q + 1]); for (const [x, y] of m.bedges()) a.idx.push(o + y, o + x, o + n + x, o + y, o + n + x, o + n + y); } return this;
