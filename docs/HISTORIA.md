@@ -69,6 +69,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 1.2: para parar a regeneração do Ômega, quebrar a guarda apaga as chamas azuis por 20 s; na última fase ele não cai com elas acesas (aprovado).
 
+- Ato II (2.1 a 2.7): neblina e serras girando; o Renegado some nas sombras e a luz expõe a nuca; a viagem a San Venganza é cena de texto; o Guardião luta sobre as pedras, emergindo; o Cavaleiro das Chamas só se move como peça de xadrez; Fubuki só aparece junto (sem nova adoção); o 2.3 ganha o Salazar, com barra de ritual; a volta de Azrael fica sem explicação; o Samurai alterna espada e garras, com aparo; Jack tem investigação e perseguição na névoa; as salas do Castelo Infinito giram entre as etapas; Brok em duas fases (chão e capacete); a fuga pela Jörmungandr é jogável; as armas forjadas por Sindri melhoram DE VERDADE no equipamento; Mephisto só em narração; o livro de Thomas e o de Salazar são o mesmo objeto. Referências: ato inteiro recebido, encomendas em docs/trechos/a2-*.md.
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos
