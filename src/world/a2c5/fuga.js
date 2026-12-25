@@ -57,8 +57,10 @@ export class FugaJormungandr extends walk(Fundo) {
   }
   /** rise é medido no mundo; o resto desce e sobe junto */
   live(dt) {
-    const s = this.serpente, z = this.track?.was ?? START;
-    s.rig.pos.set(this.track.mid(z) - 24, MAR + 4, z - 24); s.rig.yaw = .85; s.update(dt); s.group.position.y = s.rig.pos.y;
+    const s = this.serpente, z = this.track?.was ?? START, b = this.bote;
+    // bote: a batalha leva a cabeça até onde ela ataca ({ x, y, z, yaw }); sem ele, ela acompanha de lado
+    const x = b ? b.x : this.track.mid(z) - 24, y = b ? b.y : MAR + 4, w = b ? b.z : z - 24, yaw = b ? b.yaw : .85, k = this.placed ? 1 - Math.exp(-(b ? 9 : 3) * dt) : 1; this.placed = 1;
+    const p = s.rig.pos; p.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k, p.z + (w - p.z) * k); s.rig.yaw += Math.atan2(Math.sin(yaw - s.rig.yaw), Math.cos(yaw - s.rig.yaw)) * k; s.update(dt); s.group.position.y = p.y;
   }
-  fresh() { if (this.serpente) this.serpente.state = 'idle'; }
+  fresh() { if (this.serpente) this.serpente.state = 'idle'; this.bote = null; this.placed = 0; }
 }

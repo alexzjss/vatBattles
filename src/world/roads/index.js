@@ -22,3 +22,6 @@ export const ROADS = {
   procession: { arena: 'festival', place: 'Appel-Kai, de manhã cedo', title: 'Antes do Desfile' },
   rhadamanthus: { arena: 'pilgrim', place: 'Onde as montanhas julgam', title: 'O Caminho dos Peregrinos' },
 };
+// Ato II, 2.7: a fuga pelo corpo da Jörmungandr
+import { FugaJormungandr } from '../a2c5/index.js';
+WAYS.fugaJormungandr = FugaJormungandr;
