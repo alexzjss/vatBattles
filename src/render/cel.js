@@ -160,7 +160,7 @@ precision highp float;
 #define WHO 1.
 #endif
 uniform float uPaint,uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
-uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
+uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uEyeDark,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
 #ifdef CARD
 varying vec2 vUv; uniform sampler2D uCards;
@@ -576,6 +576,9 @@ void main(){
       col+=uPLc[i]*q*(base*.85+.05)*(mt==21.?.5:1.); // snow is bright already
     #endif
   }
+  #ifdef FACE
+    if(uEyeDark>.01&&(mt==8.||mt==9.)) col=mix(col,vec3(.004,.003,.007),uEyeDark); // taken over: the whole eye goes black, white and all; after every light, or a fire in the room paints it back
+  #endif
   col=mix(col,emc,clamp(emi,0.,1.)); col=mix(col,uFlashCol*(.35+col*.8+smoothstep(.45,.6,fr)*.9),min(uFlash*.4,.24));
   gl_FragColor=vec4(fogIt(col),WHO);
   #endif
@@ -585,7 +588,7 @@ const GHOST_F = /* glsl */`uniform vec3 uFlashCol; uniform float uGhost,uTime; v
 void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); float st=fract(sin(floor(vR.y*46.)*12.9898)*43758.5); float on=step(st*.8,uGhost); gl_FragColor=vec4(uFlashCol*(.20+.75*step(.55,f))*on*min(1.,uGhost*1.6),1.); }`;
 
 export function charUniforms(face) {
-  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
+  return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeDark: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
