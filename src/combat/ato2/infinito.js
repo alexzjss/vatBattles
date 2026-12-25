@@ -1,19 +1,21 @@
 // Ato II, capítulo 2.6, "Castelo Infinito": o capítulo inteiro. As entradas de BOSSES (bosses.js pega INFINITO) e as tarefas que as ligam:
 //   Passagem  as cenas puláveis em cena: o catalisador do Harry, a mansão voadora, o sanatório, o amuleto, o portão de crânio e o casebre
 //   Castelo   o reino dos Onis: três etapas, e entre elas as salas giram (arena.reconfigurar)
-//   Chao      Brok no chão: pisão, soco que congela (deixa gelo que atrasa), varrida e os dois punhos
+//   Matilha   os lobos espectrais no pátio do sanatório: só sob o luar têm corpo
+//   Chao      Brok no chão (no Domínio de Arquimedes a Aura é anulada, aqui e na escalada)
+//             pisão, soco que congela (deixa gelo que atrasa), varrida e os dois punhos
 //   Escalada  o paredão desaba em degraus: subir até o capacete e quebrar as três pedras
 // Cada trecho é um Game.shift(): perder recomeça da etapa ou da fase em que se perdeu.
 import * as THREE from 'three'; import { V, clamp, rand, pick, smooth, turnTo, yawDir } from '../../core/math.js';
 import { clip, NEUTRAL } from '../../anim/pose.js'; import { K } from '../../anim/forms.js'; import { L2B_POSES } from '../../anim/l2bPoses.js'; import { AT_EASE } from '../../anim/l1Poses.js';
 import { bossClips } from '../../anim/bossClips.js'; import { Squad } from '../squad.js'; import { Beat } from '../cataclysm.js'; import { Cena } from '../ato1/pecado.js'; import { VALE } from '../ato1/vale.js';
-import { dressUp } from '../../characters/l2b/index.js'; import { amuleto, catalisador } from '../../characters/ato2/index.js';
+import { SpectralWolf } from '../../characters/ato2/lobos.js'; import { creature, stills, BODY, h } from '../hunts/kit.js'; import { SKILLS } from '../skills.js'; import { dressUp } from '../../characters/l2b/index.js'; import { amuleto, catalisador } from '../../characters/ato2/index.js';
 import { PAL, lights } from '../../vfx/vfx.js'; import { LIT_ADD } from '../../render/cel.js';
 
 const ICE = '#a8e4ff';
 Object.assign(PAL, {
   infinito: { a: '#e8a860', b: '#3a1c10', hot: '#fff0d8', style: 2 }, infinitoOni: { a: '#c8442e', b: '#2a0806', hot: '#ffd8c0', style: 2, blood: 1 },
-  infinitoOniFogo: { a: '#ff7a22', b: '#4a1404', hot: '#fff0c0', style: 2 }, brok: { a: '#8fd8ff', b: '#1c3c5c', hot: '#f0fbff', style: 4 },
+  infinitoLobo: { a: '#46ff9a', b: '#043a1c', hot: '#e0ffee', style: 3 }, infinitoOniFogo: { a: '#ff7a22', b: '#4a1404', hot: '#fff0c0', style: 2 }, brok: { a: '#8fd8ff', b: '#1c3c5c', hot: '#f0fbff', style: 4 },
 });
 const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z), shot = (x, y, z, lx, ly, lz, fov = 46) => ({ pos: V(x, y, z), look: V(lx, ly, lz), fov });
 const say = (who, line, cam, o = {}) => ({ who, line, cam, ...o }), told = (line, cam, o = {}) => say('', line, cam, o);
@@ -25,6 +27,7 @@ export class Passagem extends Cena {
   card() { return this.leg.card; }
 }
 const TRIO = ['shinkai', 'thomas', 'mikhail'];
+// o Kenny está junto (resposta do autor)
 /** o trio e quem vai junto, em fila, voltados para (tx, tz) */
 function party(c, spots, tx, tz) {
   const out = {}; for (const [id, x, z] of spots) out[id] = c.put(id, x, z, face(x, z, tx, tz), { calm: TRIO.includes(id) ? 1 : 0 }); return out;
@@ -35,7 +38,7 @@ const prop_ = (c, o) => { c.g.scene.add(o.group); c.add({ update: dt => o.update
 function casaDoHarry(c) {
   const g = c.g, f = g.fx;
   party(c, [['shinkai', -1.2, 2.2], ['thomas', 0, 2.8], ['mikhail', 1.2, 2.2]], 1.6, -2);
-  const h = c.put('harry', 1.9, -.4, face(1.9, -.4, 0, 2.5)); c.put('andromeda', -2.2, .8, face(-2.2, .8, 1.9, -.4));
+  const h = c.put('harry', 1.9, -.4, face(1.9, -.4, 0, 2.5)); c.put('andromeda', -2.2, .8, face(-2.2, .8, 1.9, -.4)); c.put('kenny', -1.2, 3.8, face(-1.2, 3.8, 1.9, -.4));
   const cat = prop_(c, catalisador()); cat.group.position.set(5.9, 1.4, -6.1); cat.group.visible = false; cat.group.scale.setScalar(1.6);
   const hatch = V(5.9, 0, -6.1); let fly = 0;
   return [
@@ -54,7 +57,7 @@ function casaDoHarry(c) {
 }
 function mansao(c) {
   const g = c.g; g.hud.dark(false); g.hud.cine(true); /* clarear também desliga o modo de cena */
-  party(c, [['shinkai', -1.3, 4.5], ['thomas', 0, 5.2], ['mikhail', 1.3, 4.5]], 0, -30); c.put('harry', -2.5, 3.2, face(-2.5, 3.2, 0, -30)); c.put('andromeda', 2.5, 3.2, face(2.5, 3.2, 0, -30));
+  party(c, [['shinkai', -1.3, 4.5], ['thomas', 0, 5.2], ['mikhail', 1.3, 4.5]], 0, -30); c.put('harry', -2.5, 3.2, face(-2.5, 3.2, 0, -30)); c.put('andromeda', 2.5, 3.2, face(2.5, 3.2, 0, -30)); c.put('kenny', -3.4, 5.0, face(-3.4, 5.0, 0, -30));
   return [
     told('O Castelo Infinito, o reino dos Onis. Lá longe, uma grande mansão voa.', shot(4.0, 2.2, 11, -1, 8, -46, 54)),
     told('Basta desviar o olhar: quando voltam a ver, ela está diante deles.', shot(-3.2, 1.6, 8.5, 0, 6.5, -40, 40)),
@@ -63,7 +66,7 @@ function mansao(c) {
   ];
 }
 function sanatorio(c) {
-  party(c, [['shinkai', -1.4, 8.5], ['thomas', 0, 9.2], ['mikhail', 1.4, 8.5]], 0, -20); c.put('harry', 0, 6.2, Math.PI); c.put('andromeda', 2.6, 7.6, face(2.6, 7.6, 0, -20));
+  party(c, [['shinkai', -1.4, 8.5], ['thomas', 0, 9.2], ['mikhail', 1.4, 8.5]], 0, -20); c.put('harry', 0, 6.2, Math.PI); c.put('andromeda', 2.6, 7.6, face(2.6, 7.6, 0, -20)); c.put('kenny', -2.8, 7.8, face(-2.8, 7.8, 0, -20));
   return [
     told('Fora do Castelo, sob uma chuva forte, Harry sobe o morro até o Sanatório Waverly Hills.', shot(3.6, 2.4, 15, -1, 6, -24, 52)),
     say('Harry', 'Minha família ergueu este lugar contra a Síndrome de Closter.', shot(-1.4, 1.8, 3.4, 0, 1.55, 6.2, 40)),
@@ -73,7 +76,7 @@ function sanatorio(c) {
 function ala(c) {
   const g = c.g;
   const T = party(c, [['shinkai', -1.5, 4.0], ['thomas', 1.6, 4.4], ['mikhail', .2, 4.9]], 0, -2);
-  c.put('harry', -2.0, 2.0, face(-2.0, 2.0, 0, -1.5)); const and = c.put('andromeda', 1.0, 1.4, Math.PI + .5); c.put('dean', -.2, -1.6, 0);
+  c.put('harry', -2.0, 2.0, face(-2.0, 2.0, 0, -1.5)); const and = c.put('andromeda', 1.0, 1.4, Math.PI + .5); c.put('dean', -.2, -1.6, 0); c.put('kenny', -2.6, 3.4, face(-2.6, 3.4, 0, -1.5));
   const am = prop_(c, amuleto()); am.group.visible = false; am.group.scale.setScalar(1.8);
   return [
     told('Numa ala do sanatório, o grupo encontra Dean.', shot(2.4, 1.9, 7.0, -.4, 1.3, -1, 50)),
@@ -87,17 +90,18 @@ function ala(c) {
 }
 function portao(c) {
   const g = c.g, f = g.fx;
-  party(c, [['shinkai', -1.5, 15.5], ['thomas', 0, 16.5], ['mikhail', 1.5, 15.5]], 0, -4); c.put('harry', -2.8, 14.4, face(-2.8, 14.4, 0, -4)); c.put('andromeda', 2.8, 14.4, face(2.8, 14.4, 0, -4)); c.put('dean', 4.2, 15.4, face(4.2, 15.4, 0, -4));
+  party(c, [['shinkai', -1.5, 15.5], ['thomas', 0, 16.5], ['mikhail', 1.5, 15.5]], 0, -4); c.put('harry', -2.8, 14.4, face(-2.8, 14.4, 0, -4)); c.put('andromeda', 2.8, 14.4, face(2.8, 14.4, 0, -4)); c.put('dean', 4.2, 15.4, face(4.2, 15.4, 0, -4)); c.put('kenny', -4.2, 15.6, face(-4.2, 15.6, 0, -4));
   const br = c.put('brok', 0, -6, 0, { calm: 0 }); if (!br.fig.stones) dressUp(br.fig); br.pose = L2B_POSES.broad; br.fig.stones.reset(); br.hidden = true;
   return [
     told('A Tundra de Arquimedes. Entra-se pela boca de um crânio gigante.', shot(5, 3.4, 6, 0, 6, 30, 58)),
     told('Do outro lado, alguma coisa muito grande se levanta.', shot(1.2, 1.7, 19.5, 0, 6, -6, 56), { on: () => { br.hidden = false; f.puff(V(0, .5, -6), '#cfe8ff', 30, 4, 8, .7, 1.6); f.dustRing(V(0, 0, -6), 8); g.audio.roar(); g.audio.boom(1.6); g.shake(.8); } }),
     told('Brok, o renegado dos gigantes de gelo. No capacete, três pedras.', shot(2.0, 12.5, 5.5, 0, 13.8, -5, 34)),
+    told('Neste domínio, a Aura é anulada.', shot(-3.6, 2.2, 21, 0, 3.0, 10, 52)),
     say('Mikhail', 'Setenta toneladas. Pelas pernas primeiro, e depois a gente vê aquele capacete.', shot(1.6, 1.8, 13.4, 1.4, 1.5, 15.6, 40)),
   ];
 }
 function casebre(c) {
-  party(c, [['shinkai', -1.4, -8], ['thomas', 0, -7.2], ['mikhail', 1.4, -8]], .5, -18); c.put('harry', -2.8, -8.8, face(-2.8, -8.8, .5, -18)); c.put('andromeda', 2.8, -8.8, face(2.8, -8.8, .5, -18)); c.put('dean', 4.2, -7.8, face(4.2, -7.8, .5, -18));
+  party(c, [['shinkai', -1.4, -8], ['thomas', 0, -7.2], ['mikhail', 1.4, -8]], .5, -18); c.put('harry', -2.8, -8.8, face(-2.8, -8.8, .5, -18)); c.put('andromeda', 2.8, -8.8, face(2.8, -8.8, .5, -18)); c.put('dean', 4.2, -7.8, face(4.2, -7.8, .5, -18)); c.put('kenny', -4.2, -7.6, face(-4.2, -7.6, .5, -18));
   return [
     told('O gigante tomba, e com ele as três pedras do capacete.', shot(4.5, 3.0, -1.5, 0, 2.0, -16, 52)),
     told('Adiante, num descampado sem cor, um casebre de madeira branca, coberto de cinzas até a janela.', shot(-3.4, 1.9, -5.5, .8, 1.8, -18, 44), { dur: 5.6 }),
@@ -106,7 +110,8 @@ function casebre(c) {
 }
 const leg = (arena, script, to, extra) => ({ boss: 'infinito', arena, task: Passagem, script, to, last: 1, ...extra });
 export const CASA = () => leg('casaHarry', casaDoHarry, leg('infinitoMansao', mansao, CASTELO(0)));
-export const SANATORIO = () => leg('waverly', sanatorio, leg('waverlyAla', ala, leg('arquimedes', portao, CHAO())));
+export const SANATORIO = () => leg('waverly', sanatorio, LOBOS());
+const ALA = () => leg('waverlyAla', ala, leg('arquimedes', portao, CHAO()));
 export const CASEBRE = () => leg('casebre', casebre, null, { card: { title: 'Brok tomba', line: 'As três pedras se partiram. Adiante, só o casebre branco e as cinzas.', rank: 1 } });
 
 // ================================================================================================================ o castelo
@@ -174,6 +179,87 @@ export class Castelo {
   dispose() { this.g.hud.talk(); if (!this.built) return; this.sq.dispose(); this.built = false; this.g.hud.cine(false); this.g.hud.dark(false); }
 }
 
+// ================================================================================================================ os lobos espectrais
+export const LOBOS = () => ({ boss: 'infinitoLobo', arena: 'waverlyPatio', task: Matilha, retry: 'Tentar de novo a partir do pátio' });
+/** quantos vêm em cada leva */
+export const LEVAS = [3, 4];
+const MOON = '#cfe0ff', GHOST = '#46ff9a';
+const WOLF_MOVES = [{ id: 'bite', from: 2.3, w: 3 }, { id: 'pounce', from: 5.0, w: 1 }];
+const LOBO_ATTACKS = {
+  bite: { hits: [h(.62, 9, { fin: 1, heavy: 1, s: { type: 'arc', r: 2.6, a: 70 } })], moves: [[.30, .62, 1.6, 9]], range: [0, 9], w: [3] },
+  pounce: { hits: [{ t: 1.05, kind: 'r', dmg: 12, s: { type: 'circle', r: 2.1 }, heavy: 1 }], leap: [.60, 1.05], range: [2.5, 14], w: [1.4] },
+};
+/** o luar sobre um ponto do pátio */
+const lit = (A, p) => !!A.luar?.some(l => Math.hypot(p.x - l.x, p.z - l.z) < l.r + .6);
+/** sem luar não há corpo: nada o acerta, empurra ou agarra */
+function spectral(B) {
+  const damage = B.damage, react = B.react;
+  Object.defineProperties(B, {
+    moonlit: { get() { return lit(this.g.arena, this.pos); }, configurable: true },
+    hittable: { get() { return !this.dead && !this.inv && this.fig.group.visible && this.moonlit; }, configurable: true },
+    solid: { get() { return !this.dead && this.airY < 1 && this.fig.group.visible && this.moonlit; }, configurable: true },
+    damage: { value(d, post, o) { if (this.moonlit) return damage.call(this, d, post, o); const P = this.g.player.pos; if ((this.missed || 0) < this.g.time - .25 && Math.hypot(P.x - this.pos.x, P.z - this.pos.z) < 4) { this.missed = this.g.time; this.g.fx.puff(this.pos.clone().setY(.9), '#1c6a44', 4, .8, 1.4, .5); this.g.audio.vanish(); } }, configurable: true },
+    react: { value(k, d, o) { return this.moonlit ? react.call(this, k, d, o) : false; }, configurable: true },
+    handPos: { value(hh, o = V()) { return this.rig.world('head', o); }, configurable: true },
+    swingFx: { value() { const g = this.g, d = yawDir(this.yaw); g.fx.sparks(this.rig.world('head').addScaledVector(d, .3), GHOST, 10, 6, { dir: d }); g.audio.swing(0); }, configurable: true },
+  });
+}
+/** o facho de luar sobre cada mancha do chão: é por ele que se vê onde os lobos têm corpo */
+function beam(r) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .62, r, 11, 40, 1, true).translate(0, 5.5, 0), new THREE.ShaderMaterial({ ...LIT_ADD, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec3 n,e;varying float y;void main(){y=position.y/11.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-m.xyz;gl_Position=projectionMatrix*m;}',
+    fragmentShader: 'varying vec3 n,e;varying float y;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(.42,.54,.82)*pow(f,2.)*.16*pow(1.-y,1.4),1.);}' }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * .88, r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ ...LIT_ADD, color: '#5a78b0', transparent: true, opacity: .4, depthWrite: false }));
+  ring.position.y = .03; m.add(ring); m.frustumCulled = false; return m;
+}
+export class Matilha {
+  constructor(g, leg) { this.g = g; this.wave = leg?.wave || 0; this.built = false; this.et = 0; this.done = {}; this.beams = []; this.t = 0; }
+  get idle() { return true; } get staged() { return this.g.over === 'exit'; } get hush() { return this.g.over === 'exit'; }
+  get foes() { return this.sq?.live.length ? this.sq.live : [this.g.boss]; }
+  once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
+  build() {
+    const g = this.g; this.built = true; const lead = g.boss, Boss = Object.getPrototypeOf(lead).constructor;
+    lead.pool ||= [lead]; while (lead.pool.length < 3) lead.pool.push(new Boss(g, new SpectralWolf(), 'infinitoLobo'));
+    this.sq = new Squad(g, 3, { down: B => { g.fx.puff(B.pos.clone().setY(.8), '#1c6a44', 14, 1.4, 2.4, .7); this.tell(); } });
+    for (const B of this.sq.all) { if (!B.spectral_) { B.spectral_ = 1; spectral(B); } B.fig.boss = B; }
+    this.beams = g.arena.luar.map(l => { const m = beam(l.r); g.scene.add(m); return { m, l }; });
+    g.cine = false; g.hud.cine(false); g.hud.dark(false); this.open();
+  }
+  open() { const g = this.g; this.left = LEVAS[this.wave]; this.gap = this.wave ? 1.4 : .6; this.tell(); g.hud.phaseCard(this.wave ? 'Eles voltam' : 'O pátio do sanatório', this.wave ? 'Segunda leva' : 'Lobos espectrais'); g.audio.bell(); }
+  tell() { const n = this.left + (this.sq?.live.length || 0), e = document.querySelector('#bn'); if (e) e.textContent = n > 1 ? `Lobos espectrais, faltam ${n}` : 'Lobo espectral, o último'; }
+  send() {
+    const g = this.g, B = this.sq.free; if (!B) return; const P = g.player.pos;
+    const spots = [0, 1, 2, 3].map(i => V(Math.sin(i * 1.571 + .785) * 11.5, 0, Math.cos(i * 1.571 + .785) * 11.5)).sort((a, b) => b.distanceTo(P) - a.distanceTo(P)), from = spots[Math.random() * 2 | 0];
+    B.enlist(this.sq, from, face(from.x, from.z, P.x, P.z)); B.fig.u.uDissolve.value = 0; B.fig.boss = B; B.goal = from.clone().multiplyScalar(.6); B.st = 'enter'; B.t = 0; this.left--; this.tell();
+    g.fx.puff(from.clone().setY(.6), '#1c6a44', 12, 1.2, 1.8, .7); g.audio.tone(300, 520, 1.1, .08, 'sine', { a: .4, wet: .9 });
+  }
+  step(dt) {
+    if (!this.built) this.build(); const g = this.g, S = this.sq; this.t += dt; S.step(dt); if (g.over) return;
+    this.once('h', .8, () => g.hud.talk('Harry', 'Lobos espectrais. As lâminas passam por eles: só sob o luar têm corpo.'));
+    this.once('q', 6.0, () => g.hud.talk());
+    S.drill(dt, WOLF_MOVES);
+    if (this.left > 0 && S.live.length < 3 && (this.gap -= dt) < 0) { this.gap = 1.3; this.send(); }
+    for (const B of S.live) if (Math.random() < dt * 10) g.fx.sparks(B.rig.world('chest').add(V(rand(-.4, .4), rand(-.3, .4), rand(-.4, .4))), GHOST, 1, .5, { life: .7, g: -1 });
+    if (!this.left && !S.live.length && S.all.every(B => B.dead || B.out)) {
+      if ((this.rest = (this.rest || 0) + dt) < 1.4) return; this.rest = 0;
+      if (this.wave === LEVAS.length - 1) return this.clear();
+      this.wave++; const P = g.player; P.hp = P.hpGhost = Math.min(P.maxHp, P.hp + P.maxHp * .25); g.mark = { ...LOBOS(), wave: this.wave, bout: g.bout, retry: 'Tentar de novo a partir da segunda leva' }; this.open();
+    }
+  }
+  clear() { const g = this.g; if (g.over) return; g.over = 'exit'; g.endT = 0; g.cine = true; g.bestCombo = Math.max(g.bestCombo, g.combo.best); g.clearHazards(); g.audio.music(-1); g.audio.sting('win'); g.hud.cine(true); g.hud.talk(); }
+  frame(dt) { const g = this.g; this.et += dt; this.once('say', .6, () => g.hud.talk('', 'Os lobos se desfazem na chuva.'), this.et); this.once('dark', 2.8, () => g.hud.dark(true), this.et); return this.et > 3.7; }
+  cam() { const P = this.g.player, d = yawDir(P.yaw); return { pos: P.pos.clone().addScaledVector(d, 3.6).setY(1.9), look: P.pos.clone().setY(1.2), fov: 48, kp: 2 }; }
+  next() { return ALA(); }
+  hit() { } won() { }
+  sweep(P, dmg, post, heavy, range) { this.sq?.sweep(P, dmg, post, heavy, range); }
+  render(dt) {
+    const s = this.g.state; if (s !== 'intro' && s !== 'fight' && s !== 'end') return; if (!this.built) this.build();
+    for (const { m, l } of this.beams) m.position.set(l.x, 0, l.z);
+    for (const B of this.sq.all) B.fig.moon = B.moonlit ? 1 : .0; this.sq.render(dt);
+  }
+  dispose() { for (const { m } of this.beams) { m.removeFromParent(); m.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); } this.beams = []; this.g.hud.talk(); if (!this.built) return; this.sq.dispose(); this.built = false; this.g.hud.cine(false); this.g.hud.dark(false); }
+}
+
 // ================================================================================================================ Brok
 /** o gigante parado: em pé, pés afastados, os braços soltos e compridos */
 const BROK = { ...L2B_POSES.broad };
@@ -229,6 +315,15 @@ const BROK_BODY = {
   lastHold() { this.hp = 1; this.g.task?.fell?.(); return true; },
   hitPoint(from) { const d = V(from.x - this.pos.x, 0, from.z - this.pos.z), l = d.length() || 1; d.divideScalar(l); return this.pos.clone().addScaledVector(d, Math.min(l * .7, this.girth)).setY(rand(.9, 1.8)); },
 };
+/** o Domínio de Arquimedes anula a Aura: não há carga, habilidade, supremo nem forma, e a lâmina fica nua */
+function void_(g) {
+  for (const who of [g.player, ...(g.trio?.party || [])]) { who.energy = 0; }
+  const P = g.player; P.awake = P.awake > 0 ? .01 : 0; P.wind = P.wind > 0 ? .01 : 0; if (P.buff) for (const k in P.buff) if (P.buff[k] > 0) P.buff[k] = .01; P.stored = 0;
+}
+const NO_AURA = {
+  seal(id) { return !this.g.over && (id === 'ult' || id === 'awaken' || SKILLS[id] && !SKILLS[id].gun) ? 'Aqui a Aura é anulada' : ''; },
+  fizzle() { const g = this.g, P = g.player; if ((this.said || 0) > g.time - .7) return; this.said = g.time; g.fx.puff(P.chest(), '#8a8f9c', 7, .7, 1.2, .4); g.audio.tone(220, 90, .35, .14, 'sine', { wet: .5 }); g.hud.call('Aqui a Aura é anulada', '#c4cbd8', 1); },
+};
 /** o Brok com o capacete: as pedras são peças à parte */
 const dressed = g => { const F = g.boss.fig; if (!F.stones) dressUp(F); return F; };
 const CHAO = () => ({ boss: 'brok', arena: 'arquimedes', task: Chao, retry: 'Tentar de novo a partir de Brok' });
@@ -244,7 +339,7 @@ export class Chao {
   ice(at) { this.patches.push(new Ice(this.g, at)); }
   hit() { } won() { }
   step(dt) {
-    const g = this.g, B = g.boss, P = g.player; dressed(g).stones.reset(); if (g.over) return; this.t += dt;
+    const g = this.g, B = g.boss, P = g.player; dressed(g).stones.reset(); void_(g); if (g.over) return; this.t += dt;
     if (this.entering_) {
       this.once('set', 0, () => { g.arena.setPhase(0, true); P.pos.set(0, 0, 13); P.yaw = Math.PI; B.seize('scene', 'intro'); B.pos.set(0, 0, -6); B.yaw = 0; B.inv = true; B.gone = false; g.cine = true; g.hud.cine(true); g.hud.dark(false); g.audio.music(-1); const c = this.cam(); g.camPos.copy(c.pos); g.camLook.copy(c.look); });
       this.once('roar', 1.6, () => { g.audio.roar(); g.shake(.6); });
@@ -314,7 +409,7 @@ export class Escalada {
   /** o braço dele desce sobre o degrau */
   swipe() { const g = this.g; g.boss.an.play(brokClips.swatUp); g.audio.noise(.9, .3, 100, 420, { Q: .8, a: .5 }); this.sub = 'swipe'; this.wait = .28; this.asked = false; }
   step(dt) {
-    const g = this.g, B = g.boss, P = g.player; if (!this.built) this.build(); this.t += dt; B.inv = true; B.gone = false; B.vel.set(0, 0, 0); if (B.st !== 'scene') B.seize('scene', 'lean');
+    const g = this.g, B = g.boss, P = g.player; if (!this.built) this.build(); void_(g); this.t += dt; B.inv = true; B.gone = false; B.vel.set(0, 0, 0); if (B.st !== 'scene') B.seize('scene', 'lean');
     if (g.over) return;
     this.once('say', .2, () => g.hud.talk('', 'Lá em cima, o capacete. Pelos degraus, até a altura dele.'));
     this.once('go', 1.6, () => { g.cine = false; g.hud.cine(false); g.input.flush(); g.audio.music(3); g.hud.phaseCard('Três pedras no capacete', 'A escalada'); });
@@ -382,19 +477,29 @@ export class Escalada {
   dispose() { const g = this.g, B = g.bossObj?.brok; if (B) delete B.bulk; this.beat = null; this.jump = null; g.player.alt = 0; if (this.locked) { this.locked = false; g.cine = false; } g.hud.talk(); g.hud.dark(false); g.hud.cine(false); }
 }
 
+Object.defineProperties(Chao.prototype, Object.getOwnPropertyDescriptors(NO_AURA)); Object.defineProperties(Escalada.prototype, Object.getOwnPropertyDescriptors(NO_AURA));
+
 // ================================================================================================================ as entradas
 const ONI_LOSE = ['O Castelo não solta', ['As garras vêm uma ou duas vezes: apare a segunda para abrir o Oni. O bote não se apara, saia debaixo.', 'Não deixe os Onis cercarem você: golpes pesados acertam quem está ao lado.']];
 const oni = (base, o) => ({ ...base, ...o, title: 'Castelo Infinito', vs: '#4a2410', phases: [['O reino dos Onis', 'Castelo Infinito']], lose: ONI_LOSE, task: Castelo, arena: 'infinito' });
 /** quem aparece nas cenas e as figuras da horda */
-const EXTRAS = ['infinitoOni', 'infinitoOniFogo', 'brok', 'oni', 'onifogo', 'harry', 'andromeda', 'dean', ...TRIO];
+const EXTRAS = ['infinitoOni', 'infinitoOniFogo', 'brok', 'oni', 'onifogo', 'harry', 'andromeda', 'dean', 'kenny', 'infinitoLobo', ...TRIO];
 export const INFINITO = {
   /** o começo do capítulo, e quem segura o lugar do chefe nas passagens: não aparece */
   infinito: {
     battle: 1, part: 1, cold: 1, name: 'Castelo Infinito', fig: 'oni', art: 'brok', focus: [.45, .16], attacks: {}, clips: bossClips, stance: NEUTRAL, style: { freq: 1, stride: .3, lean: 2 }, tune: { phaseHp: [100], gap: [[1, 1]], rate: [1] }, opener: [[]], aura: [0, 0, 0], warm: '#ffd8b0', eye: 1.7, arena: 'casaHarry',
-    then: EXTRAS, legs: ['casaHarry', 'infinitoMansao', 'infinito', 'waverly', 'waverlyAla', 'arquimedes', 'casebre'], task: Passagem, title: 'Castelo Infinito', vs: '#2a1420', phases: [['', '']], win: ['', ''], lose: ['', ['']],
+    then: EXTRAS, legs: ['casaHarry', 'infinitoMansao', 'infinito', 'waverly', 'waverlyPatio', 'waverlyAla', 'arquimedes', 'casebre'], task: Passagem, title: 'Castelo Infinito', vs: '#2a1420', phases: [['', '']], win: ['', ''], lose: ['', ['']],
   },
   infinitoOni: oni(VALE.valeOni, { name: 'Oni', fig: 'oni' }),
   infinitoOniFogo: oni(VALE.valeOniFogo, { name: 'Oni da espada de fogo', fig: 'onifogo' }),
+  infinitoLobo: {
+    ...creature({
+      name: 'Lobo espectral', figure: () => new SpectralWolf(), own: BODY, clips: stills({ bite: 1.3, pounce: 1.9 }), attacks: LOBO_ATTACKS, fallback: 'bite', special: 'pounce', rush: 'pounce', arena: 'waverlyPatio', task: Matilha, title: 'Sanatório Waverly Hills', phases: [['Só o luar os alcança', 'Lobos espectrais']],
+      art: 'brok', focus: [.45, .16], eye: 1.2, wide: 1.4, vs: '#0c3a26', warm: '#c8ffe0', aura: [0, .5, .25],
+      lose: ['A matilha fica no pátio', ['Fora do luar a lâmina passa por eles: espere dentro da mancha clara, ou leve o lobo até ela.', 'A mordida se apara. O bote não: saia debaixo.']],
+    }, { hp: 240, block: .12, beside: .7, parried: 0, postureDecay: 9, gap: [[.5, 1.0]], brokenFor: 1 }),
+    spared: 1,
+  },
   brok: {
     battle: 1, part: 1, name: 'Brok', fig: 'brok', focus: [.45, .16], own: BROK_BODY, big: 5, back: 9, high: 4.6, girth: 3.1, spared: 1, attacks: BROK_ATTACKS, clips: brokClips, stance: BROK, style: { freq: .5, stride: .46, lean: 4 },
     tune: { phaseHp: [4600], postureDecay: 1.6, strikePosture: .4, rate: [1], gap: [[1.0, 1.7]], brokenFor: 4.6, tell: .6 }, opener: [['stomp']], special: 'slam', fallback: 'swat', aura: [.2, .5, .8], warm: '#d8f0ff', eye: 14, arena: 'arquimedes', task: Chao,
