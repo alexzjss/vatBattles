@@ -3,7 +3,7 @@ const KEY = 'vat-wild'; export const TEAM = ['shinkai', 'thomas', 'mikhail'];
 const each = fn => Object.fromEntries(TEAM.map(id => [id, fn(id)]));
 export const blank = () => ({
   v: 1, begun: 0, lead: '', camp: 'start', camps: ['start'], time: .40, played: 0, souls: 0, drop: null, pts: 2, flask: 4, flasks: 4,
-  at: each(() => ({ power: 0, vigor: 0, agility: 0, spirit: 0 })), skills: each(() => []), gear: {}, mats: { steel: 2, bone: 0, frost: 0, horn: 0, amber: 0 }, items: [], plus: {}, relics: [], notes: [], taken: [], flags: {}, seen: {}, kills: 0,
+  at: each(() => ({ power: 0, vigor: 0, agility: 0, spirit: 0 })), skills: each(() => []), gear: {}, mats: { steel: 2, bone: 0, frost: 0, horn: 0, amber: 0 }, items: [], recipes: [], use: {}, bornal: 0, plus: {}, relics: [], notes: [], taken: [], flags: {}, seen: {}, kills: 0,
 });
 let S = null;
 // relics are saved by the name shown in the pack: saves from before the translation hold the English one

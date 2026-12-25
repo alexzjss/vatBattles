@@ -4,6 +4,7 @@ export const NEUTRAL = {
   h: [0, .9, 0], hr: [0, 0, 0], s: [6, 0, 0], hd: [0, 0, 0], y: 0, sp: 0, flip: 0, point: 0, tilt: [0, 0],
   R: [-.25, 1.05, .25], L: [.25, 1.05, .25], Rp: [-.7, -.7, -.35], Lp: [.7, -.7, -.35], Rg: [.25, 1, .1], Lg: [-.25, 1, .1],
   RF: [-.17, 0, -.12, -25, 0], LF: [.17, 0, .14, 8, 0], w: [0, 1, .2], e: [0, -.2, 1], two: 0, arm: 0, grip: -.13, fR: 1, fL: 1, sheath: 0, hang: 0, pole: 0,
+  kn: 0, am: 0, sw: [0, 8, 0, 8], // kn: knees straight ahead. am: arms placed by angle (sw: left swing and elbow bend, right swing and bend, in degrees)
 };
 const KEYS = Object.keys(NEUTRAL), SH = { R: [-.19, 1.4, 0], L: [.19, 1.4, 0] }, DIR = new Set(['w', 'e', 'Rg', 'Lg', 'Rp', 'Lp']);
 export const clone = p => { const o = {}; for (const k of KEYS) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; };
@@ -68,8 +69,8 @@ function carryOn(P, c, t, hits, heft) {
 function alive(P, t, ph, k, pull, side) {
   const LN = TUNE.anim.lean;
   const rest = clamp(1 - k * 4), go = clamp(k * 2), a = Math.sin(t * .37), b = Math.sin(t * .23 + 1.7), br = Math.sin(t), late = Math.sin(t - .7), sn = Math.sin(ph);
-  const h = [P.h[0] + rest * a * .026 - go * sn * .028, P.h[1] - rest * (a * a * .012 + br * .004) - Math.abs(pull) * .045, P.h[2] + rest * b * .012 - pull * .03];
-  const hr = [P.hr[0] + pull * LN.pull, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 - side * LN.side];
+  const h = [P.h[0] + rest * a * .026 - go * sn * .028 * (1 - (P.kn || 0)), P.h[1] - rest * (a * a * .012 + br * .004) - Math.abs(pull) * .045, P.h[2] + rest * b * .012 - pull * .03];
+  const hr = [P.hr[0] + pull * LN.pull, P.hr[1] + rest * b * 2.2, P.hr[2] + rest * a * 2.4 + go * sn * 3.5 * (1 - (P.kn || 0)) - side * LN.side];
   const s = [P.s[0] + rest * br * 1.6 + pull * 5, P.s[1] - rest * b * 1.6, P.s[2] - rest * a * 2.2 - go * sn * 2.5 - side * 3];
   const hd = [P.hd[0] - rest * late * 1.2 - pull * 7, P.hd[1] + rest * Math.sin(t * .19) * 5, P.hd[2] + side * 4];
   const move = (v, x, y, z) => [v[0] + x, v[1] + y, v[2] + z], dx = h[0] - P.h[0];
@@ -123,6 +124,33 @@ function natural(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, 
   to('L', arm(1, -swing, free)); to('R', arm(-1, swing, other)); to('Lp', [.35, -.25, -1]); to('Rp', [-.35, -.25, -1]); to('w', [-.18, -.42, -.89]);
   if (w > .5) { P.two = 0; P.fL = .6; }
 }
+/* The loose gait (TUNE.gait), after how people really walk and run: the feet travel close to the middle line with the knees ahead; walking, the arms
+ * hang long and swing from the shoulder, the elbow barely giving; running, the elbow folds beside the ribs. */
+const WALK = { duty: .6, track: .08, lift: .1 }, RUN_AT = [3, 4.6] /* m/s where the walk becomes a run */;
+const runShare = sp => clamp((sp - RUN_AT[0]) / (RUN_AT[1] - RUN_AT[0])), walkL = sp => clamp(.85 + .32 * sp, 1, 1.75);
+function loose(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, other = .7 } = {}) {
+  const r = runShare(sp), fast = clamp((sp - 5.5) / 3.5), cyc = (((phase / TAU) % 1) + 1) % 1;
+  const walk = (side, off) => { const u = (cyc + off) % 1, D = WALK.duty, span = Math.min(.9, D * L); let z, y = 0, pitch;
+    if (u < D) { const k = u / D; z = span * (.5 - k); pitch = k < .18 ? -14 * (1 - k / .18) : k > .65 ? 36 * (k - .65) / .35 : 0; }
+    else { const k = (u - D) / (1 - D), e = k * k * (3 - 2 * k); z = span * (e - .5); y = Math.sin(Math.PI * k ** .8) * WALK.lift; pitch = lerp(36, -14, e); }
+    return [side * WALK.track + dx * z, y, dz * z, side * 3, pitch]; };
+  const run = (side, off) => { const u = (cyc + off) % 1, duty = Math.min(.6, TOUCH / L), front = .34, back = front - TOUCH; let z, y = 0, pitch;
+    if (u < duty) { const k = u / duty; z = front - TOUCH * k; pitch = k < .18 ? -10 * (1 - k / .18) : k > .6 ? 40 * (k - .6) / .4 : 0; }
+    else { const k = (u - duty) / (1 - duty); z = back + TOUCH * spline(k, 1); y = Math.max(0, spline(k, 2)) * lerp(.28, .44, fast) * knee; pitch = spline(k, 3); }
+    return [side * .07 + dx * z, y, dz * z, side * 2, pitch]; };
+  const both = (a, b) => a.map((v, i) => lerp(v, b[i], r)), foot = (side, off) => r <= 0 ? walk(side, off) : r >= 1 ? run(side, off) : both(walk(side, off), run(side, off));
+  const swing = Math.cos(cyc * TAU - .25), turn = Math.sin(cyc * TAU), fwd = a => Math.max(0, a);
+  const bounce = -Math.cos((cyc - Math.min(.6, TOUCH / L) / 2) * TAU * 2), over = Math.cos((cyc - WALK.duty / 2) * TAU * 2); // running he is lowest over the planted foot, walking he is highest
+  const to = (key, v) => { P[key] = v.map((q, i) => lerp(P[key][i] || 0, q, w)); };
+  to('LF', foot(1, 0)); to('RF', foot(-1, .5));
+  to('h', [0, lerp(.9 + over * .016, .875 + bounce * lerp(.022, .032, fast), r), .02]);
+  to('hr', [lerp(2, lerp(5, 9, fast) + lean, r), -turn * lerp(4, 6, r), 0]); to('s', [lerp(2, lerp(3, 6, fast), r), turn * lerp(6, 10, r), 0]); to('hd', [lerp(0, lerp(-4, -8, fast) - lean, r), -turn * 2, 0]);
+  // each arm goes against the leg of its side; the one with the blade swings less
+  const arm = (a, amp, blade) => { const wa = [a * 24 * amp, 12 + 14 * fwd(a)]; const ru = blade ? [-10 + a * 20 * amp, 48 + 8 * fwd(a)] /* the hand with the blade stays low by the hip, or the steel would cross his own body */ : [-6 + a * lerp(32, 42, fast) * amp, 68 + 18 * fwd(a)]; return [lerp(wa[0], ru[0], r), lerp(wa[1], ru[1], r)]; };
+  to('sw', [...arm(-swing, free), ...arm(swing, other, true)]);
+  to('w', [lerp(-.16, -.42, r), lerp(-.75, -.55, r), lerp(-.66, -.72, r)]); // running, the point goes out past the hip and the coat
+  P.am = w; P.kn = w; if (w > .5) { P.two = 0; P.fL = .45; }
+}
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
 /** Standing still, out of any action, a fighter straightens up and lets both arms hang long (hang: rig.js). Whoever is sat, knelt or bent low by his stance keeps it. */
 function atEase(P, k) {
@@ -148,7 +176,7 @@ export class Animator {
     const S = this.stance, sp = Math.hypot(vx, vz), k = clamp(sp / maxV), st = this.style; this.breath += dt * 2.1; const br = Math.sin(this.breath), P = { ...S };
     P.h = [S.h[0], S.h[1] + br * .006 - k * .03, S.h[2]]; P.s = [S.s[0] + br * 1.2, S.s[1], S.s[2]]; P.R = [S.R[0], S.R[1] + br * .010, S.R[2]]; P.L = [S.L[0], S.L[1] + br * .012, S.L[2]];
     if (k > .02) {
-      const gait = TUNE.anim.gait, nat = this.natural ? clamp((sp - 1.2) / 1.6) : 0, stride_ = lerp(1.6, 3.6, clamp((sp - 1.5) / 4)) + 1.4 * clamp((sp - 5.5) / 3.5) /* metres of one cycle of a real runner */, cycles = nat ? sp / stride_ : clamp(sp / lerp(gait.walk, gait.run, k), .9, 2.5) * (st.freq || 1.75) / 1.75; /* the legs go by the ground covered, so the feet slide less and the stride is long and heavy */ this.phase += dt * cycles * TAU; const beat = Math.floor(this.phase / Math.PI); if (beat !== this.beat) { this.beat = beat; if (k > .15) this.steps++; } const dx = vx / sp, dz = vz / sp, stride = (st.stride || .36) * Math.min(1, .35 + k * 1.1); const foot = (ph, side) => { const c = Math.cos(ph), s = Math.sin(ph); const lift = Math.max(0, s) * .2 * k; const f = -c * stride * (s > 0 ? 1 : 1); return [side * (.115 - .03 * k) + dx * f, lift, dz * f, lerp(side > 0 ? S.LF[3] : S.RF[3], clamp(Math.atan2(dx, Math.abs(dz) + .4) * 57 * Math.sign(dz || 1), -50, 50), k), Math.max(0, s) * 32 * k * Math.sign(dz + .2) + (s < 0 && c < 0 ? 14 * k : 0)]; };
+      const gait = TUNE.anim.gait, nat = !this.natural ? 0 : this.loose ? clamp((sp - .2) / .7) : clamp((sp - 1.2) / 1.6), runL = lerp(1.6, 3.6, clamp((sp - 1.5) / 4)) + 1.4 * clamp((sp - 5.5) / 3.5) /* metres of one cycle of a real runner */, stride_ = this.loose ? lerp(walkL(sp), runL, runShare(sp)) : runL, cycles = nat ? sp / stride_ : clamp(sp / lerp(gait.walk, gait.run, k), .9, 2.5) * (st.freq || 1.75) / 1.75; /* the legs go by the ground covered, so the feet slide less and the stride is long and heavy */ this.phase += dt * cycles * TAU; const beat = Math.floor(this.phase / Math.PI); if (beat !== this.beat) { this.beat = beat; if (k > .15) this.steps++; } const dx = vx / sp, dz = vz / sp, stride = (st.stride || .36) * Math.min(1, .35 + k * 1.1); const foot = (ph, side) => { const c = Math.cos(ph), s = Math.sin(ph); const lift = Math.max(0, s) * .2 * k; const f = -c * stride * (s > 0 ? 1 : 1); return [side * (.115 - .03 * k) + dx * f, lift, dz * f, lerp(side > 0 ? S.LF[3] : S.RF[3], clamp(Math.atan2(dx, Math.abs(dz) + .4) * 57 * Math.sign(dz || 1), -50, 50), k), Math.max(0, s) * 32 * k * Math.sign(dz + .2) + (s < 0 && c < 0 ? 14 * k : 0)]; };
       const a = foot(this.phase, 1), b = foot(this.phase + Math.PI, -1), m = Math.min(1, k * 3), L = (x, y) => x.map((q, i) => lerp(q, y[i] || 0, m)); P.LF = L([...S.LF, 0].slice(0, 5), a); P.RF = L([...S.RF, 0].slice(0, 5), b);
       const bob = Math.abs(Math.sin(this.phase)); P.h = [P.h[0] + dx * .04, P.h[1] - .02 + bob * .05 * k, dz * .07 * k]; P.hr = [S.hr[0] + dz * (st.lean || 14) * k, lerp(S.hr[1], Math.sin(this.phase) * 8, k * .8), -dx * 9 * k]; P.s = [P.s[0] + dz * 6 * k, lerp(S.s[1], -Math.sin(this.phase) * 12, k * .7), S.s[2]]; const sw = Math.sin(this.phase) * .06 * k; P.R = [P.R[0], P.R[1] + bob * .02, P.R[2] + sw]; P.L = [P.L[0], P.L[1] + bob * .02, P.L[2] - sw];
       // st.run: at full speed he runs instead of hurrying: long legs, heels up, the body thrown forward, arms swinging free and the blade trailing
@@ -165,7 +193,7 @@ export class Animator {
         else if (st.gait === 'dart') { to('h', [0, S.h[1] - .12 + Math.abs(s) * .05, .12]); to('hr', [32, -16, 0]); to('s', [16, -10 + s * 6, 0]); to('hd', [-32, 16, 0]); to('R', [-.40, .94, -.34]); to('L', [.14, 1.12, .40]); to('w', [-.20, -.14, -1]); }
         if (r > .5) P.two = 0;
       }
-      if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]);
+      if (nat && this.loose) loose(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]); else if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]);
       { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight
     }
     return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;

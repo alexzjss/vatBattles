@@ -109,13 +109,11 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #wm .tab{flex:0 0 auto;border-left:0;border-bottom:2px solid transparent;margin-bottom:10px;padding:0 12px;gap:8px;color:#8f877a}
 #wm .tab.on{color:#fff;border-bottom-color:#e3c688}#wm .tab.f{background:linear-gradient(transparent,rgba(201,164,92,.28))}
 #wm .tab b{flex:none}#wm .tab small{display:block;font-size:13px;opacity:.7}
-#wm .hero{height:calc(var(--row) + 10px);padding:0 6px;gap:7px}#wm .hero img{width:calc(var(--row) - 8px);height:calc(var(--row) - 8px)}#wm .hero:not(.on) img{filter:brightness(.55)}
 /* the panel */
 #wild .info{position:absolute;left:calc(var(--px) + var(--w) + 28px);top:var(--list);width:min(480px,calc(100vw - var(--px) - var(--w) - 44px));max-height:calc(100% - var(--list) - clamp(30px,6vh,60px));overflow:auto;padding:18px 24px;background:rgba(9,7,10,.9);border-block:1px solid #8c7a54;font-size:19px;line-height:1.3;scrollbar-width:thin}
 #wild .info:empty{display:none}
 #wild .info h2{font:400 clamp(23px,3.8vh,31px)/1.05 'Grenze Gotisch',serif;margin:0 0 10px}#wild .info h3{font:400 22px/1 'Grenze Gotisch',serif;margin:14px 0 6px}#wild .info p{margin:0 0 10px}#wild .nt{font-size:22px}
 .sum{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;margin:4px 0 14px;padding:8px 0;border-block:1px solid rgba(140,122,84,.4);font-size:21px}.sum dt{font-weight:400;color:#bfb5a4}.sum dd{font-weight:600}.sum .short{color:#d2746b}
-.radar{display:block;width:min(100%,30vh);margin:0 auto 10px;color:var(--bone)}.radar .web{fill:none;stroke:rgba(243,233,218,.18)}.radar .now{fill:color-mix(in srgb,var(--c) 40%,transparent);stroke:var(--c);stroke-width:2.5}.radar .next{fill:rgba(227,198,136,.18);stroke:#e3c688;stroke-width:2;stroke-dasharray:4 3}.radar g{fill:currentColor}.radar g.grow{fill:#e3c688}
 .cost{display:flex;align-items:center;gap:8px}.cost .mk{color:#c9a45c;font-size:24px}.cost b{color:#e3c688}.cost.short,.cost.short b,.cost.short .mk{color:#d2746b}
 .mats{list-style:none;padding:0;margin:0 0 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mats li{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid rgba(140,122,84,.35);font-size:14px;line-height:1.05}.mats .mk{flex:none;font-size:18px;color:#c9a45c}.mats b{font-size:19px;order:1;margin-left:auto}.mats .none{opacity:.45}.mats .short{border-color:#d2746b}.mats .short b{color:#d2746b}.mats .full{border-color:#8fae7a}
 .chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.chips li{display:flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border:1px solid rgba(140,122,84,.35)}.chips svg{width:22px;height:22px;color:#c9a45c}
@@ -130,22 +128,6 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #wild .tally{position:absolute;right:clamp(14px,4vw,60px);bottom:clamp(12px,6vh,52px);width:230px;margin:0;gap:4px 24px;padding:10px 18px;background:rgba(8,6,8,.82);border-top:1px solid #8c7a54;font-size:21px}
 #wild .tally dt{font-weight:400;color:#bfb5a4}#wild .tally dd{text-align:right;font-weight:600}
 
-/* the skill tree: the heroes above it, the graph in the middle, the panel at the right */
-#wild[data-p=tree]{--w:calc(100vw - var(--px)*2 - min(340px,30vw) - 30px)}
-#wild[data-p=tree] .board{left:var(--px);top:calc(var(--list) + var(--row) + 40px);bottom:12vh;right:auto;width:var(--w)}
-#wild[data-p=tree] .under svg{position:absolute}
-#wild[data-p=tree] .info{left:auto;right:var(--px);width:min(340px,30vw)}
-#wild[data-p=tree] #wm{inset:0;width:auto;display:block;overflow:visible}
-#wild[data-p=tree] #wm .hero{position:absolute;top:calc(-1*var(--row) - 46px);left:calc(var(--y)*140px)}
-#wild[data-p=tree] #wm .out{position:absolute;left:0;bottom:-9vh;width:200px}
-.links{position:absolute;inset:0;width:100%;height:100%;fill:none}.links path{stroke:rgba(243,233,218,.2);stroke-width:2;vector-effect:non-scaling-stroke}.links .can{stroke:#8c7a54}.links .got{stroke:#e3c688}
-#wild[data-p=tree] #wm .node{position:absolute;left:calc(var(--x)*1% - 9%);top:calc(var(--y)*1% - 5vh);width:18%;height:auto;flex-direction:column;justify-content:flex-start;gap:12px;padding:0;border:0;background:none}
-#wild[data-p=tree] #wm .node i{width:min(8vh,58px);height:min(8vh,58px);transform:rotate(45deg);border:1px solid #6d5f42;background:rgba(9,7,10,.92)}#wm .node i svg{transform:rotate(-45deg)}
-#wild[data-p=tree] #wm .node b{flex:none;font-size:17px;text-align:center}
-#wm .node em{position:absolute;left:calc(50% + 3.4vh);top:-8px;justify-content:center;min-width:22px;font-size:15px;color:#e3c688}
-#wm .node.can i{border-color:#e9e0d0!important}#wm .node.got i{border-color:#e3c688!important;background:#4a3a1c!important;color:#f0d898}#wm .node.shut i{opacity:.5}
-#wild[data-p=tree] #wm .node.f i{border:2px solid #e3c688!important;box-shadow:0 0 0 4px rgba(201,164,92,.3);color:#fff}
-
 /* the chart: beside its legend, or beside the column of fires */
 #wild canvas.map{position:static;display:block;width:auto;height:100%;max-width:100%;aspect-ratio:14/25;border:1px solid #8c7a54}
 #wild[data-p=map] .under{left:calc(var(--px) + var(--w) + 28px);top:3vh;bottom:3vh;right:auto;top:calc(var(--top) + 36px);height:auto;bottom:3vh}
@@ -156,7 +138,8 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 
 @media(max-height:560px){#wild{--list:calc(var(--top) + var(--h) + 20px)}#wild:is([data-p=rest],[data-p=time]) .info{display:none}#wild .tally{font-size:16px;width:180px;padding:6px 12px;gap:1px 16px}#wild .info{font-size:15px;padding:8px 14px}#wild .pur{font-size:16px}#wild .keys{display:none}#wm .tab small{display:none}.radar{width:min(100%,34vh)}.mats li{font-size:12px;gap:5px;padding:3px 6px}#wild[data-p=tree] .board{top:calc(var(--list) + var(--row) + 16px);bottom:16vh}#wild[data-p=tree] #wm .hero{top:calc(-1*var(--row) - 24px)}#wild[data-p=tree] #wm .node b{font-size:12px}#wild[data-p=tree] #wm .out{bottom:-14vh}}
 /* upright phones: the panel goes under the column */
-@media(max-width:700px){#wild{--w:calc(100vw - var(--px)*2)}#wild :is(.pur,.keys){display:none}#wm .tab small{display:none}#wm .tab{padding:0 3px;gap:5px;font-size:17px}#wm .hero img{width:30px;height:30px}.radar{width:min(100%,20vh)}#wm{bottom:40%}#wild .info{left:var(--px);top:61%;width:var(--w);max-height:36%}
+@media(max-width:700px){#wild{--w:calc(100vw - var(--px)*2)}#wild :is(.pur,.keys){display:none}#wm .tab small{display:none}#wm .tab{padding:0 3px;gap:5px;font-size:17px}#wm{bottom:40%}#wild .info{left:var(--px);top:61%;width:var(--w);max-height:36%}
   #wild:is([data-p=rest],[data-p=time]) #wm{bottom:0}#wild:is([data-p=rest],[data-p=time]) .info{display:none}
-  #wild[data-p=tree]{--w:calc(100vw - var(--px)*2)}#wild[data-p=tree] .board{bottom:48%}#wild[data-p=tree] #wm .node i{width:44px;height:44px}#wild[data-p=tree] #wm .out{bottom:-7vh}#wild[data-p=tree] .info{left:var(--px);right:auto;width:var(--w)}#wild[data-p=tree] #wm .hero{left:calc(var(--y)*33%)}#wild[data-p=tree] #wm .node b{font-size:12px}
   #wild[data-p=map] .under{left:var(--px);top:calc(var(--list) + 230px);bottom:3vh}#wild[data-p=travel] .info{left:var(--px);top:45%}}
+/* item medals carry their own rim: they fill the box; the chosen row turns them inside out */
+#wm button>i:has(svg.ic){border:0}#wm button>i svg.ic{width:100%;height:100%}#wm button.f>i svg.ic{filter:invert(1)}.chips svg.ic{width:26px;height:26px}

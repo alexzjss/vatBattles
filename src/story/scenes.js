@@ -28,6 +28,19 @@ export const CENAS = {
       n('Montados nos dragões de fogo e de gelo, os caçadores partem para uma cidade a nordeste.'),
     ],
   },
+  norte: {
+    antes: [
+      n('Com o bunker para trás, o esquadrão monta nos dragões e voa para uma cidade a nordeste.'),
+      n('Lá embaixo, quatro gangues de cores brigam pelas ruas.'),
+      n('O abrigo fica atrás de uma porta preta de ferro, que só se abre com a senha: sete batidas, depois duas.'),
+      f('mikhail', 'Sem matar ninguém. Eles são gente.'),
+    ],
+    depois: [
+      n('No Templo do Ar, os caçadores ficam diante da Rainha Yamanaka e de Seraphine.'),
+      n('Lá fora, a guerra entre duas nações tem hora marcada: 76 horas.'),
+      n('O próximo caminho leva ao Castelo do Sol Primordial.'),
+    ],
+  },
   // 1.3 Castelo do Sol Primordial. `aula` é dita dentro da Câmara de Jade (combat/ato1/sol.js): plano é a câmera, faz é o que acontece em cena
   sol: {
     antes: [
