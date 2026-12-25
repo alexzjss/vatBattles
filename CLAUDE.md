@@ -52,6 +52,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
+- **Andar e correr soltos** (aprovado, os três; `loose` em `src/anim/pose.js`, quem usa em `TUNE.gait`): pés perto da linha do meio e joelhos à frente; andando, braços quase esticados; correndo, cotovelos dobrados junto às costelas. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
 
 - **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. Falta levar às arenas de luta e às masmorras (aprovação dele primeiro).

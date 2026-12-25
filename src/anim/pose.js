@@ -125,10 +125,10 @@ function natural(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, 
   if (w > .5) { P.two = 0; P.fL = .6; }
 }
 /* The loose gait (TUNE.gait), after how people really walk and run: the feet travel close to the middle line with the knees ahead; walking, the arms
- * hang long and swing from the shoulder, the elbow barely giving; running, the elbow folds beside the ribs (arms 'a') or both arms stream behind (arms 'b'). */
+ * hang long and swing from the shoulder, the elbow barely giving; running, the elbow folds beside the ribs. */
 const WALK = { duty: .6, track: .08, lift: .1 }, RUN_AT = [3, 4.6] /* m/s where the walk becomes a run */;
 const runShare = sp => clamp((sp - RUN_AT[0]) / (RUN_AT[1] - RUN_AT[0])), walkL = sp => clamp(.85 + .32 * sp, 1, 1.75);
-function loose(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, other = .7 } = {}, arms = 'a') {
+function loose(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, other = .7 } = {}) {
   const r = runShare(sp), fast = clamp((sp - 5.5) / 3.5), cyc = (((phase / TAU) % 1) + 1) % 1;
   const walk = (side, off) => { const u = (cyc + off) % 1, D = WALK.duty, span = Math.min(.9, D * L); let z, y = 0, pitch;
     if (u < D) { const k = u / D; z = span * (.5 - k); pitch = k < .18 ? -14 * (1 - k / .18) : k > .65 ? 36 * (k - .65) / .35 : 0; }
@@ -146,9 +146,9 @@ function loose(P, S, phase, sp, L, dx, dz, w, { lean = 0, knee = 1, free = 1, ot
   to('h', [0, lerp(.9 + over * .016, .875 + bounce * lerp(.022, .032, fast), r), .02]);
   to('hr', [lerp(2, lerp(5, 9, fast) + lean, r), -turn * lerp(4, 6, r), 0]); to('s', [lerp(2, lerp(3, 6, fast), r), turn * lerp(6, 10, r), 0]); to('hd', [lerp(0, lerp(-4, -8, fast) - lean, r), -turn * 2, 0]);
   // each arm goes against the leg of its side; the one with the blade swings less
-  const arm = (a, amp) => { const wa = [a * 24 * amp, 12 + 14 * fwd(a)]; const ru = arms === 'b' ? [-46 - 6 * fast + a * 7 * amp, 14] : [-6 + a * lerp(32, 42, fast) * amp, 68 + 18 * fwd(a)]; return [lerp(wa[0], ru[0], r), lerp(wa[1], ru[1], r)]; };
-  to('sw', [...arm(-swing, free), ...arm(swing, other)]);
-  to('w', arms === 'b' ? [-.16, lerp(-.75, -.3, r), lerp(-.66, -.94, r)] : [-.16, lerp(-.75, -.5, r), lerp(-.66, -.85, r)]);
+  const arm = (a, amp, blade) => { const wa = [a * 24 * amp, 12 + 14 * fwd(a)]; const ru = blade ? [-10 + a * 20 * amp, 48 + 8 * fwd(a)] /* the hand with the blade stays low by the hip, or the steel would cross his own body */ : [-6 + a * lerp(32, 42, fast) * amp, 68 + 18 * fwd(a)]; return [lerp(wa[0], ru[0], r), lerp(wa[1], ru[1], r)]; };
+  to('sw', [...arm(-swing, free), ...arm(swing, other, true)]);
+  to('w', [lerp(-.16, -.42, r), lerp(-.75, -.55, r), lerp(-.66, -.72, r)]); // running, the point goes out past the hip and the coat
   P.am = w; P.kn = w; if (w > .5) { P.two = 0; P.fL = .45; }
 }
 /** Layered animator: locomotion base + one full-body action with cross-fade from whatever was on screen. */
@@ -193,7 +193,7 @@ export class Animator {
         else if (st.gait === 'dart') { to('h', [0, S.h[1] - .12 + Math.abs(s) * .05, .12]); to('hr', [32, -16, 0]); to('s', [16, -10 + s * 6, 0]); to('hd', [-32, 16, 0]); to('R', [-.40, .94, -.34]); to('L', [.14, 1.12, .40]); to('w', [-.20, -.14, -1]); }
         if (r > .5) P.two = 0;
       }
-      if (nat && this.loose) loose(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait], this.loose); else if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]);
+      if (nat && this.loose) loose(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]); else if (nat) natural(P, S, this.phase, sp, stride_, dx, dz, nat, RUNS[st.gait]);
       { const u = (this.phase / Math.PI) % 1, take = u < .45 ? Math.sin(u / .45 * Math.PI) : 0; P.h = [P.h[0], P.h[1] - gait.sink * k * take * this.mass, P.h[2]]; } // the hips give as the foot takes the weight
     }
     return this.weight ? alive(P, this.breath, this.phase, k, pull, side) : P;
