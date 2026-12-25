@@ -47,7 +47,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Ao resolver: um toque curto e a câmera mostra o que abriu. Coleção espalhada: corvos de ferro.
 - Onde fica cada coisa: `src/world/wild/sites.js` (dados). O que cada tipo faz: `KINDS` em `src/combat/wild/secrets.js`. Teste de todos: `node tools/play.mjs tools/secrets.mjs`.
 - Masmorras (feitas): cinco, em `src/world/wild/dungeons.js` (salas, portas, enigmas e inimigos como dados). Entradas: o corte da Velha Árvore leva ao bunker antigo inteiro, o jazigo do cemitério às catacumbas, o poço, o elevador do castelo (uma descarga) à casa das máquinas, o gelo das Encostas à gruta. O teste dos segredos também percorre todas. Falta o templo submerso (pede referência).
-- Falta (pede referência dele): sineta, lampião azul, cargas, botas de ferro, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
+- Decisões aprovadas (acessórios, fabricáveis, relíquias, interações, puzzles grandes): `docs/MUNDO.md`. O Lampião Azul (`src/combat/wild/lamp.js`) e as Botas de Ferro já estão no jogo.
+- Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.

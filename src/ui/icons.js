@@ -42,6 +42,7 @@ const P = {
   volt: '<path d="M4 20h22v8H4zM30 6 40 6 34 20h10L28 44l5-18h-8z"/>',
   twin: '<path d="M6 6 16 7l24 26-7 7L7 16zM42 6 32 7 8 33l7 7 26-24z"/>',
   web: '<path d="M23 2h2v44h-2zM2 23h44v2H2zM8 9l1.500-1.500L40 38.500 38.500 40zM38.500 8 40 9.500 9.500 40 8 38.500z"/><path d="M24 10l10 4 4 10-4 10-10 4-10-4-4-10 4-10zm0 4-7 3-3 7 3 7 7 3 7-3 3-7-3-7z"/>',
+  lantern: '<path d="M19 5h10v3h-2v3l9 7v3h-2v16h2v3l-6 4H18l-6-4v-3h2V21h-2v-3l9-7V8h-2zm-1 16v16h4V21zm8 0v16h4V21z"/>',
   salt: '<path d="M16 8h16l6 10-6 14H16l-6-14zm2 4-3 6 4 10h10l4-10-3-6z"/><circle cx="10" cy="40" r="3"/><circle cx="20" cy="42" r="3"/><circle cx="30" cy="42" r="3"/><circle cx="39" cy="39" r="3"/>',
   greatsword: '<path d="M44 4 46 14 22 36 12 26 34 2zM8 27l13 13-3 3-4-3-7 7-4-4 7-7-4-4z"/>',
   trio: '<path d="M24 3 31 17H17zM10 27l7 14H3zM38 27l7 14H31z"/><circle cx="24" cy="27" r="5"/>',
