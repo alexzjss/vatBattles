@@ -1,7 +1,7 @@
 // The powers of the items of Act III, semirealistic (CLAUDE.md): translucent energy with a bright core, light and embers, no ink line, nothing that bends the picture.
 // All light is additive (LIT_ADD). aquecer() builds one of each for VFX.warm (vfx/power.js).
 import * as THREE from 'three'; import { LIT_ADD, G, lights } from '../../render/cel.js'; import { V, clamp, rand, damp, TAU } from '../../core/math.js';
-import { Fios, Esfera } from '../ato2/efeitos.js';
+import { Fios, Esfera } from '../ato2/efeitos.js'; import { Fio } from './fio.js';
 export { Fios, Esfera };
 
 const ADD = { ...LIT_ADD, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true };
@@ -94,6 +94,6 @@ export class Gelo {
 
 /** one of each, for VFX.warm. Kept, hidden, so the programs stay */
 export function aquecer(scene) {
-  const far = V(0, -40, 0), ch = new Chamas(scene, [[0, -40, 0]]), j = new Jorro(scene), po = new Poeira(scene, { n: 1 }), h = new Halo(scene), ge = new Gelo(scene, far, { n: 1 });
-  return { show(on) { ch.u.k.value = on ? 1 : 0; ch.m.visible = on; j.update(0, far, 0); for (const m of [j.inner, j.outer, j.pool]) m.visible = on; po.update(0, far, 0); po.m.visible = on; h.set(far, 1, 0); h.m.visible = on; ge.g.visible = on; } };
+  const far = V(0, -40, 0), ch = new Chamas(scene, [[0, -40, 0]]), j = new Jorro(scene), po = new Poeira(scene, { n: 1 }), h = new Halo(scene), ge = new Gelo(scene, far, { n: 1 }), w = [new Fio(scene, 'metal'), new Fio(scene, 'aura')];
+  return { show(on) { ch.u.k.value = on ? 1 : 0; ch.m.visible = on; j.update(0, far, 0); for (const m of [j.inner, j.outer, j.pool]) m.visible = on; po.update(0, far, 0); po.m.visible = on; h.set(far, 1, 0); h.m.visible = on; ge.g.visible = on; for (const x of w) { x.u.a.value.copy(far); x.u.b.value.copy(far); for (const m of x.m) m.visible = on; } } };
 }

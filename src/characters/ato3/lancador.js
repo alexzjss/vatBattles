@@ -1,9 +1,8 @@
 // I05, Harry's wire throwers, fed by blood: a leather bracer of about 1912 with brass fittings, the spool of dark wire open on top,
 // a nozzle by the wrist, a little glass vial of blood that feeds it, and the key under the palm. Worn space: wrist at the origin, +y to the fingers, +z the back of the hand.
-import * as THREE from 'three'; import { build, Vestido, T, cyl, box, ball, torus, bar, solid } from './kit.js'; import { V, clamp } from '../../core/math.js';
+import * as THREE from 'three'; import { build, Vestido, T, cyl, box, ball, torus, bar } from './kit.js'; import { Fio } from './fio.js'; import { V } from '../../core/math.js';
 
 const L = '#5a3a24', L2 = '#3b2517', B = '#b38f4c', B2 = '#dcbc74', S = '#9aa0aa', W = '#3c424e', R = '#b0121c', K = '#1b1a1f';
-let wireGeo; const wire = () => wireGeo ||= build([[new THREE.CylinderGeometry(.0022, .0022, 1, 5, 1, true), W, 4, T(0, .5, 0)]]);
 export function lancador() {
   const list = [
     [new THREE.CylinderGeometry(.047, .058, .150, 14, 1, true), L, 0, T(0, -.095, 0)], ...[-.168, -.022].map((y, i) => [torus(i ? .048 : .058, .0058, 5, 22), L2, 0, T(0, y, 0, Math.PI / 2)]),
@@ -21,14 +20,19 @@ export function lancador() {
     [bar([[0, -.022, -.047], [0, .016, -.046], [0, .045, -.034]], .0032, 10, 4), B, 4], [box(.022, .016, .005), B2, 4, T(0, .048, -.032, .5)],
     ...[-1, 1].flatMap(s => [-.150, -.110, -.045].map(y => [ball(.0040, 6, 4), B2, 4, T(s * .0535, y, .010)])),
   ];
-  const p = new Vestido(build(list), { alvo: null, k: 0, fio: null });
-  /** throw the wire at a point of the world (give the scene the first time); recolher() takes it back */
-  p.disparar = (scene, alvo) => { p.alvo = (alvo?.isVector3 ? alvo : V(2.2, 2.6, .8)).clone(); p.on = 1; if (scene && !p.fio) { p.fio = solid(wire()); scene.add(p.fio); } return p; };
+  const p = new Vestido(build(list), { alvo: null, on: 0, taut: 0, fio: null });
+  /** throw the wire at a point of the world (give the scene the first time); puxar() once it bears weight; recolher() takes it back */
+  p.disparar = (scene, alvo) => { p.alvo = (alvo?.isVector3 ? alvo : V(2.2, 2.6, .8)).clone(); p.on = 1; p.taut = 0; if (scene && !p.fio) p.fio = new Fio(scene, 'metal'); return p; };
+  p.puxar = () => { p.taut = 1; return p; };
   p.recolher = () => { p.on = 0; return p; };
-  p.tick = dt => {
-    if (!p.fio) return; p.k = clamp(p.k + dt * (p.on ? 6 : -4)); p.fio.visible = p.k > 0; if (!p.k) return;
-    p.group.updateMatrixWorld(); const a = p.body.localToWorld(V(0, .030, .060)), d = p.alvo.clone().sub(a); p.fio.position.copy(a); p.fio.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); p.fio.scale.set(1, d.length() * p.k, 1);
-  };
-  const end = p.dispose.bind(p); p.dispose = () => { p.fio?.removeFromParent(); end(); };
+  /** where the wire leaves it, in the world */
+  p.boca = (out = V()) => { p.group.updateMatrixWorld(); return p.body.localToWorld(out.set(0, .030, .060)); };
+  p.tick = dt => { if (p.fio) p.fio.update(dt, p.boca(), p.alvo, p.on, p.taut); };
+  const end = p.dispose.bind(p); p.dispose = () => { p.fio?.dispose(); end(); };
   return p;
+}
+/** Harry wears one on each arm: { R, L } with the same calls, the side first */
+export function lancadores() {
+  const R = lancador(), L = lancador(), both = { R, L };
+  return { R, L, vestir(fig) { fig.steel?.(false); R.vestir(fig, 'R'); L.vestir(fig, 'L'); return this; }, disparar(scene, lado, alvo) { both[lado].disparar(scene, alvo); return this; }, puxar(lado) { both[lado].puxar(); return this; }, recolher(lado) { for (const k of lado ? [lado] : ['R', 'L']) both[k].recolher(); return this; }, addTo(scene) { scene.add(R.group, L.group); return this; }, update(dt) { R.update(dt); L.update(dt); }, dispose() { R.dispose(); L.dispose(); } };
 }
