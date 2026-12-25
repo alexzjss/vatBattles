@@ -19,4 +19,4 @@ export function backSword(b, A, { side = -1, z = null, len = .92, w = .048, stee
   put(new THREE.OctahedronGeometry(.030), along(-.228), metal, 4);
 }
 /** a curved blade of armour swept from p through q to r */
-export function fin(b, bone, p, q, r, w, color, tip = color, th = .35) { b.lock({ path: [V(...p), V(...q), V(...r)], w, th, color, tip, c: [0, 1.6, 0], bone, mat: 4, seg: 14, belly: .3, root: .9, sharp: 1.1, puff: 0, ridge: 0 }); }
+export function fin(b, bone, p, q, r, w, color, tip = color, th = .35, mat = 4) { b.lock({ path: [V(...p), V(...q), V(...r)], w, th, color, tip, c: [0, 1.6, 0], bone, mat, seg: 14, belly: .3, root: .9, sharp: 1.1, puff: 0, ridge: 0 }); }
