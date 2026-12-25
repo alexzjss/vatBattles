@@ -87,7 +87,8 @@ attribute vec2 aArm;
 #ifdef PHOTO
 attribute vec3 aRest; varying vec3 vP; // on a hanging panel: metres on the cloth, and z = 1
 #endif
-uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm; uniform vec3 uElbK; uniform highp vec4 uElb; uniform highp float uElbZ;
+uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm; attribute float aSway; uniform vec3 uSway,uSwayC; uniform float uSwayA; // loose hair (characters/sway.js)
+ uniform vec3 uElbK; uniform highp vec4 uElb; uniform highp float uElbZ;
 #endif
 uniform float uTime,uOut,uLineK,uEdgeK; uniform vec3 uSunDir,uKey;
 varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst;
@@ -137,6 +138,9 @@ void main(){
   #ifdef CHAR
     vec3 sl_=uSmearL*aArm.x+uSmearR*aArm.y,sm=uSmear+sl_; float sl=length(sm); vSm=vec2(length(sl_),length(uSmear));
     if(sl>.002){ float f=max(0.,dot(wsn,-sm/sl)); float st=fract(sin(floor(dot(position,vec3(31.,47.,29.)))*12.9)*4375.5); w.xyz-=sm*f*(.3+.7*st); }
+  #endif
+  #ifdef CHAR
+    if(aSway>0.){ float ph=position.x*17.+position.z*23.+position.y*11.; vec3 off=uSway+vec3(sin(uTime*2.3+ph),.35*sin(uTime*3.4+ph*1.3),cos(uTime*1.9+ph))*uSwayA; vec3 r=normalize(w.xyz-uSwayC); off-=r*min(dot(off,r),0.)*.8; w.xyz+=off*aSway; } // never into the head
   #endif
   #ifdef OUTLINE
     float d=length(cameraPosition-w.xyz); float lw=1.;
@@ -651,7 +655,7 @@ void main(){ float f=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))); fl
 
 export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeDark: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
-    uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
+    uSway: { value: new THREE.Vector3() }, uSwayC: { value: new THREE.Vector3() }, uSwayA: { value: 0 }, uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
 export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), ...(u.uPhoto && { PHOTO: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
 export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }

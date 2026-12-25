@@ -213,6 +213,9 @@ export const TUNE = {
   look: { photo: 1, photoSoft: 1, /* photographed surfaces on the three heroes (tools/skins.py): strength, and how far their light turns from flat tones to a smooth fall (approved) */ gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1.7, paint: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   // Walking the open world, outside a fight. pace: share of the fighting speed (Shinkai: about 5.5 m/s jogging, 9 running). farBlur: how much of the soft distance stays there.
   roam: { pace: .65, farBlur: .4 },
+  // Loose hair (characters/sway.js), on trial. amount: 0 turns it off. reach: metres a point may leave its place. stiff, damp: the spring. lag: how much a jolt of the head throws it;
+  // drag: metres it trails per m/s; hang: how far it falls when the head tips; breeze: metres it stirs at rest.
+  hair: { who: ['mikhail', 'shinkai'], amount: 1, reach: .05, stiff: 110, damp: 8, lag: .45, jolt: 60, drag: .0055, hang: .028, breeze: .0035 },
   // the loose gait of the open world (pose.js): who walks and runs this way
   gait: { who: ['shinkai', 'mikhail', 'thomas'] },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },

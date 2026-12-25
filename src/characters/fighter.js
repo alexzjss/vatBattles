@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Rig, BONES, BI } from './rig.js'; import { measure } from './body.js'; import { Cloth } from './cloth.js'; import { Face } from './face.js'; import { Soft } from './soft.js';
 import { loadSkins } from '../render/tex.js'; import { loadOutfit } from './outfit.js'; import { shapeTrunk, shapeNet } from './trunk.js'; import { slicer } from '../core/pace.js'; import { G, charUniforms, celChar, outlineChar, glowChar, ghostChar, realLook } from '../render/cel.js'; import { V } from '../core/math.js'; import { TUNE } from '../combat/tuning.js'; import { prop } from './props.js';
+import { Sway, weigh } from './sway.js';
 const tex = new THREE.TextureLoader(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const NAMES = { _hull: 'aSN', color: 'aColor', _mat: 'aMat', _fold: 'aFold', _softi: 'aSoftI', _softw: 'aSoftW', normal: 'normal', uv: 'uv' };
 /** glTF primitive -> plain geometry in rest space with the attributes the cel shader reads */
@@ -38,6 +39,7 @@ export class Fighter {
     realLook(u, this);
     if (TRIO[this.id] && TUNE.look.photo > 0) { u.uPhoto = { value: TUNE.look.photo }; u.uPSoft = { value: TUNE.look.photoSoft }; loadSkins(); }
    this.geo = geo; this.group = new THREE.Group(); if (map) u.uMap.value = map; if (D.folds) u.uFolds.value = D.folds;
+    if (TUNE.hair.who.includes(this.id) && TUNE.hair.amount > 0) { weigh(geo); this.sway = new Sway(this.rig, u); }
     const mk = m => { const s = new THREE.SkinnedMesh(geo, m); s.bind(this.rig.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.matrixAutoUpdate = false; return s; };
     if (x.soft && geo.attributes.aSoftI) { this.soft = new Soft(this.rig, x.soft); u.uSoft.value = this.soft.tex; } const live = !!this.soft;
     this.mesh = mk(celChar(u, x.twoSided ? THREE.DoubleSide : THREE.FrontSide, !!map, live)); this.mesh.layers.enable(2); this.hull = mk(outlineChar(u, !!map, live)); this.group.add(this.mesh, this.hull); if (parts.face) { this.face = new Face(this.rig, u, parts.face); this.group.add(this.face.mesh, this.face.hull); }
@@ -60,6 +62,7 @@ export class Fighter {
   don(o) {
     const own = this.first ||= { geo: this.geo, soft: this.soft, cloths: this.cloths, mats: [this.mesh.material, this.hull.material, this.glows[0].m.material] }, geo = o ? o.geo : own.geo; if (geo === this.geo) return;
     const side = this.D.x.twoSided ? THREE.DoubleSide : THREE.FrontSide, mats = o ? this.plain ||= [celChar(this.u, side), outlineChar(this.u), glowChar(this.u)] : own.mats;
+    if (this.sway) weigh(geo);
     this.geo = geo; [this.mesh, this.hull, this.glows[0].m].forEach((m, i) => { m.geometry = geo; m.material = mats[i]; }); for (const g of this.ghosts) g.s.geometry = geo;
     this.rags.visible = !o; this.cloths = o ? [] : own.cloths; this.soft = o ? null : own.soft; this.soft?.reset(); for (const c of this.cloths) { c.ready = false; c.last = undefined; }
   }
@@ -136,6 +139,7 @@ export class Fighter {
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }
     if (this.soft && pose) this.soft.update(dt);
+    this.sway?.update(dt);
     if (this.cloths.length) { for (const c of this.caps) { if (c.sh) { c.a.copy(c.sh.a).applyMatrix4(this.rig.root); c.b.copy(c.sh.b).applyMatrix4(this.rig.root); } else { this.rig.world(c.an, c.a); this.rig.world(c.bn, c.b); } c.l2 = c.a.distanceToSquared(c.b) || 1e-6; } for (const c of this.cloths) c.update(dt, this.caps); }
   }
 }
