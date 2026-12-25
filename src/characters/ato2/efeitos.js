@@ -13,7 +13,7 @@ const drop = m => { m.removeFromParent(); m.geometry.dispose(); m.material.dispo
 export class Fios {
   constructor(scene, { n = 20, halo = '#2f7bff', core = '#cfe6ff', reach = 1.4, turns = 1 } = {}) {
     const S = 28, pos = new Float32Array(n * (S + 1) * 3), A = new Float32Array(n * (S + 1) * 4), idx = [];
-    for (let i = 0; i < n; i++) { const a = rand(TAU), y = rand(-.75, .95), r = reach * rand(.55, 1), ph = rand(1), w = rand(.012, .030), tw = turns * rand(.7, 1.3); for (let j = 0; j <= S; j++) { const k = (i * (S + 1) + j); A.set([j / S, ph, w, tw], k * 4); pos.set([a, y, r], k * 3); } }
+    for (let i = 0; i < n; i++) { const a = rand(TAU), y = rand(-.75, .95), r = reach * rand(.55, 1), ph = rand(1), w = rand(.008, .022), tw = turns * rand(.7, 1.3); for (let j = 0; j <= S; j++) { const k = (i * (S + 1) + j); A.set([j / S, ph, w, tw], k * 4); pos.set([a, y, r], k * 3); } }
     const g = new THREE.BufferGeometry(), P = new Float32Array(n * (S + 1) * 2 * 3), B = new Float32Array(n * (S + 1) * 2 * 4), Q = new Float32Array(n * (S + 1) * 2 * 2);
     for (let i = 0; i < n * (S + 1); i++) for (let s = 0; s < 2; s++) { P.set(pos.subarray(i * 3, i * 3 + 3), (i * 2 + s) * 3); B.set(A.subarray(i * 4, i * 4 + 4), (i * 2 + s) * 4); Q.set([s * 2 - 1, 0], (i * 2 + s) * 2); }
     for (let i = 0; i < n; i++) for (let j = 0; j < S; j++) { const k = (i * (S + 1) + j) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }

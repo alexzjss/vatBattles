@@ -2,7 +2,7 @@
 // "H. 13" inside. It floats, opens by itself and draws red energy in (efeitos.js). Origin at its centre, cover +z, spine -x, head +y.
 import * as THREE from 'three'; import { build, Peca, T, cyl, box, ball, torus, bar, loft, solid } from './kit.js'; import { Fios } from './efeitos.js'; import { V, clamp, damp } from '../../core/math.js';
 
-const L = '#1d6347', L2 = '#0f3a2b', PG = '#e4d6b0', EDGE = '#b59f72', SV = '#c3c9d4', SV2 = '#8b93a2', INK = '#3a2a20', RED = '#ff3a2a';
+const L = '#1d6347', L2 = '#0f3a2b', PG = '#e4d6b0', EDGE = '#b59f72', SV = '#8d939c', SV2 = '#666d78', INK = '#3a2a20', RED = '#ff3a2a';
 const W = .200, H = .280, D = .024, C = .006; // D: half the block of pages, C: a cover
 /** lines of writing on a page: words as short dark strokes. z: the face, x0..x1: the margins */
 const writing = (z, x0, x1, seed) => { const out = []; let k = seed; const r = () => (k = (k * 16807) % 2147483647) / 2147483647; for (let y = H / 2 - .040; y > -H / 2 + .030; y -= .0155) { let x = x0; while (x < x1 - .012) { const l = .006 + r() * .020; out.push([box(Math.min(l, x1 - x), .0038, .0006), INK, 0, T(x + Math.min(l, x1 - x) / 2, y, z)]); x += l + .006; } } return out; };
@@ -10,8 +10,8 @@ const writing = (z, x0, x1, seed) => { const out = []; let k = seed; const r = (
 /** the serpent of the cover: an S of silver, thick in the middle, head up and turned, red eyes */
 function serpent(z) {
   const path = new THREE.CatmullRomCurve3([[-.010, -.098], [.038, -.086], [.050, -.052], [.012, -.030], [-.040, -.012], [-.046, .022], [-.012, .040], [.036, .048], [.044, .078], [.016, .098], [-.012, .094]].map(([x, y]) => V(x, y, z)));
-  const out = [], n = 64; for (let i = 0; i < n; i++) { const a = path.getPointAt(i / n), b = path.getPointAt((i + 1.25) / (n + .25)), u = i / n, r = .0022 + .0078 * Math.sin(Math.PI * Math.min(1, u * .9 + .02)) ** .7, d = b.clone().sub(a), g = new THREE.CylinderGeometry(r, r, d.length() * 1.15, 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate(...a.lerp(b, .5).toArray()); g.scale(1, 1, 1); out.push([g, i % 4 < 2 ? SV : SV2, 4]); }
-  out.push([ball(.012, 10, 8), SV, 4, T(-.020, .092, z, 0, 0, .25, [1.35, .85, .75])], ...[-1, 1].map(s => [ball(.0024, 6, 5), RED, 7, T(-.024, .092 + s * .0055, z + .0078)]), [bar([[-.034, .090, z], [-.046, .088, z]], .0012, 4), RED, 5], ...[-1, 1].map(s => [bar([[-.046, .088, z], [-.054, .088 + s * .006, z]], .0009, 4), RED, 5]));
+  const out = [], n = 64; for (let i = 0; i < n; i++) { const a = path.getPointAt(i / n), b = path.getPointAt((i + 1.25) / (n + .25)), u = i / n, r = .0022 + .0078 * Math.sin(Math.PI * Math.min(1, u * .9 + .02)) ** .7, d = b.clone().sub(a), g = new THREE.CylinderGeometry(r, r, d.length() * 1.15, 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate(...a.lerp(b, .5).toArray()); g.scale(1, 1, 1); out.push([g, i % 4 < 2 ? SV : SV2, 0]); if (i % 3 === 0 && i > 4 && i < n - 6) { const t = new THREE.TorusGeometry(r * .98, .0011, 4, 10); t.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d)); t.translate(...path.getPointAt(u).toArray()); out.push([t, '#343b46', 4]); } } // scales
+  out.push([ball(.012, 10, 8), SV, 0, T(-.020, .092, z, 0, 0, .25, [1.35, .85, .75])], ...[-1, 1].map(s => [ball(.0024, 6, 5), RED, 7, T(-.024, .092 + s * .0055, z + .0078)]), [bar([[-.034, .090, z], [-.046, .088, z]], .0012, 4), RED, 5], ...[-1, 1].map(s => [bar([[-.046, .088, z], [-.054, .088 + s * .006, z]], .0009, 4), RED, 5]));
   return out;
 }
 /** a cover as seen closed at height z (its outer face at z + C/2*out) */

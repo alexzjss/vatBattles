@@ -31,18 +31,18 @@ export class MaoDoDestino {
   }
   /** seconds: grows to 1.2, swallows to 4.2, collapses to 5.0 */
   update(dt) {
-    const t = this.t += dt, grow = smooth(clamp(t / 1.2)), close = smooth(clamp((t - 4.2) / .8)), R = this.size * grow * (1 - close) * (1 + .03 * Math.sin(t * 17));
+    const t = this.t += dt, grow = smooth(0, 1, t / 1.2), close = smooth(0, 1, (t - 4.2) / .8), R = this.size * grow * (1 - close) * (1 + .03 * Math.sin(t * 17));
     this.orb.set(this.at, Math.max(.001, R), t < 5 ? 1 : 0); this.fios.update(dt, this.at, t > .3 && t < 4.4 ? clamp((t - .3) * 2) : 0, 1 - close * .9);
     for (const j of this.junk) {
       const u = clamp((t - .5 - j.wait) / 1.5), g = j.p.group; if (u >= 1 || t > 5) { g.visible = false; continue; } g.visible = true;
-      const e = u * u * u, r = j.r * (1 - e), a = j.a + e * 5.5 + Math.min(u * 2, 1) * .15, lift = smooth(clamp(u * 3));
+      const e = u * u * u, r = j.r * (1 - e), a = j.a + e * 5.5 + Math.min(u * 2, 1) * .15, lift = smooth(0, 1, u * 3);
       g.position.set(this.at.x + Math.sin(a) * r, Math.max(.05, this.at.y + (j.y + lift * .35) * (1 - e)), this.at.z + Math.cos(a) * r);
       g.rotation.set(j.rot.x + j.spin.x * e, j.rot.y + j.spin.y * e, j.rot.z + j.spin.z * e); const near = clamp(r / (R + .15)); g.scale.setScalar(Math.max(.001, j.k * near)); // swallowed: it shrinks to nothing at the skin
     }
-    const g = this.gema; if (t > 4.7) { const k = smooth(clamp((t - 4.7) / .5)); g.group.visible = true; if (!g.hand) { g.group.position.copy(this.at); g.group.position.y += .025 * Math.sin(t * 2.2); g.group.rotation.set(.22, t * 1.4, 0); g.group.scale.setScalar(k * (1 + (1 - k) * 2)); } g.update(dt); }
+    const g = this.gema; if (t > 4.7) { const k = smooth(0, 1, (t - 4.7) / .5); g.group.visible = true; if (!g.hand) { g.group.position.copy(this.at); g.group.position.y += .025 * Math.sin(t * 2.2); g.group.rotation.set(.22, t * 1.4, 0); g.group.scale.setScalar(k * (1 + (1 - k) * 2)); } g.update(dt); }
     if (t < 5 && (this.glow = (this.glow || 0) - dt) < 0 && grow > .2) { this.glow = .1; lights.flash(this.at, '#2a7cff', 7 * grow * (1 - close) + 1, .25, 3.5); }
     if (!this.flashed && t > 4.95) { this.flashed = 1; lights.flash(this.at, '#9fd8ff', 9, .5, 3); }
     if (t > 5.3) this.done = true;
   }
-  dispose() { this.orb.dispose(); this.fios.dispose(); this.gema.dispose(); for (const j of this.junk) j.p.dispose(); }
+  dispose() { this.orb.dispose(); this.fios.dispose(); if (!this.gema.hand) this.gema.dispose(); /* taken, it is his */ for (const j of this.junk) j.p.dispose(); }
 }

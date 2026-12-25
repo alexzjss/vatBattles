@@ -2,7 +2,7 @@
 // Sword and scabbard share one space, so a sheathed blade is the two at the same matrix (as characters/sheath.js does).
 import * as THREE from 'three'; import { build, Peca, T, cyl, box, ball, torus, bar, plate, loft } from './kit.js'; import { V } from '../../core/math.js';
 
-const W = '#eeeae0', W2 = '#cfc9ba', G = '#c9a041', G2 = '#f0d382', D = '#6c5422', S = '#c6ccd8', H = '#f6f8ff';
+const W = '#eeeae0', W2 = '#cfc9ba', G = '#c9a041', G2 = '#f0d382', D = '#6c5422', S = '#b9c1cf', H = '#f6f8ff';
 const sori = y => -.085 * Math.max(0, (y - .08) / .9) ** 1.8, span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 /** a zigzag laid on a face at x = s*off(y), following the curve */
 const zig = (s, y0, y1, n, amp, off, r = .0022) => bar(span(y0, y1, n).map((y, i) => [s * off, y, sori(y) + (i % 2 ? amp : -amp)]), r, n * 3, 4);
@@ -11,7 +11,7 @@ function blade() {
   // lozenge section: edge, ridge, back
   const rows = [...span(.075, .90, 12).map(y => [y, .0150 - (y - .075) * .0030, .0042 - (y - .075) * .0012]), [.945, .0100, .0030], [.985, .0010, .0006]];
   const P = [], at = ([y, e, h]) => { const c = sori(y) - (y > .93 ? (y - .93) * .22 : 0); return [[0, y, c + e], [h, y, c - e * .3], [0, y, c - e], [-h, y, c - e * .3]]; };
-  for (let i = 0; i < rows.length - 1; i++) { const a = at(rows[i]), b = at(rows[i + 1]); for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; P.push(...a[q], ...b[r], ...a[r], ...a[q], ...b[q], ...b[r]); } }
+  for (let i = 0; i < rows.length - 1; i++) { const a = at(rows[i]), b = at(rows[i + 1]); for (let q = 0; q < 4; q++) { const r = (q + 1) % 4; P.push(...a[q], ...a[r], ...b[r], ...a[q], ...b[r], ...b[q]); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
 
@@ -19,7 +19,7 @@ export function katana() {
   // the guard: four blunt points, notched like a bolt, seen from the tip
   const guard = new THREE.ExtrudeGeometry(new THREE.Shape(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, k = [1, .78, .66, .60, .72, .66][i % 6]; return new THREE.Vector2(Math.sin(a) * .046 * k, Math.cos(a) * .054 * k); })), { depth: .007, bevelEnabled: false }); guard.deleteAttribute('uv'); guard.rotateX(Math.PI / 2).translate(0, .060, 0);
   const sword = build([
-    [blade(), S, 4], [bar(span(.085, .90, 24).map(y => [0, y, sori(y) + .0128 - (y - .075) * .0028]), .0016, 48, 4), H, 4], // the bright edge
+    [blade(), S, 5], [bar(span(.085, .90, 24).map(y => [0, y, sori(y) + .0128 - (y - .075) * .0028]), .0016, 48, 4), H, 5], // the bright edge
     [box(.014, .030, .036), G, 4, T(0, .078, .000)], [guard, G, 4], [torus(.030, .0022, 5, 24), G2, 4, T(0, .0605, 0, Math.PI / 2, 0, 0, [.9, 1.05, 1])],
     [cyl(.0185, .0185, .016, 12), G, 4, T(0, .044, 0, 0, 0, 0, [.8, 1, 1.15])],
     // grip: white cord crossed, gold lozenges under it, gold cap
@@ -47,6 +47,7 @@ export function katana() {
     const g = scab.group; g.matrixAutoUpdate = false; g.matrix.makeBasis(x, d, e).scale(V(s, s, s)).setPosition(at.addScaledVector(d, -.16 * s)); g.matrixWorldNeedsUpdate = true;
   };
   k.bainha = scab;
+  const take = k.segurar.bind(k); k.segurar = fig => { k.embainhar(false); return take(fig); }; // drawn
   /** the blade goes into the scabbard, wherever the scabbard is (in a scene or at the hip) */
   k.embainhar = (on = true) => { if (on) { k.soltar(); scab.body.add(k.body); k.in = true; } else if (k.in) { k.group.add(k.body); k.in = false; } return k; };
   return k;

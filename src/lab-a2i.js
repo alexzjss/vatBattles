@@ -8,15 +8,19 @@ const sc = new THREE.Scene(); sc.background = new THREE.Color(q.get('bg') || '#6
 const item = q.get('item'), who = q.get('who'), state = q.get('state') || '', T = num('t', 1.5), DT = 1 / 60;
 if (!q.get('bg')) { const fl = new THREE.Mesh(prep(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), '#8d8078', 8), celEnv()); fl.layers.enable(1); sc.add(fl); }
 let f, pose;
-if (who) { f = new Fighter(await loadFighter(who)); f.rig.yaw = num('yaw') * Math.PI / 180; sc.add(f.group); pose = stanceOf(who, 'katana'); if (q.has('hang')) pose = { ...NEUTRAL, hang: 1, arm: 1, h: [0, .94, 0], RF: [-.14, 0, 0, -8, 0], LF: [.14, 0, 0, 8, 0] }; }
+if (who) { f = new Fighter(await loadFighter(who)); f.rig.yaw = num('yaw') * Math.PI / 180; sc.add(f.group); pose = stanceOf(who, 'katana'); // pose=show: a hand held out in front with something on it (mao= which)
+if (q.get('pose') === 'show') { const h = q.get('mao') || 'L', o = h === 'L' ? 'R' : 'L', k = h === 'L' ? 1 : -1; pose = { ...NEUTRAL, two: 0, arm: 0, h: [0, .94, 0], RF: [-.16, 0, 0, -10, 0], LF: [.16, 0, 0, 10, 0], [h]: [k * .17, 1.12, .34], [h + 'g']: [-k, .1, .15], [o]: [-k * .27, .85, .05] }; }
+// pose=aim: the right arm out, for what is gripped
+if (q.get('pose') === 'aim') pose = { ...NEUTRAL, two: 0, arm: 1, h: [0, .94, 0], RF: [-.16, 0, -.1, -10, 0], LF: [.14, 0, .14, 10, 0], R: [-.18, 1.30, .48], Rg: [0, .05, 1], L: [.27, .85, .02] };
+if (q.has('hang')) pose = { ...NEUTRAL, hang: 1, arm: 1, h: [0, .94, 0], RF: [-.14, 0, 0, -8, 0], LF: [.14, 0, 0, 8, 0] }; }
 let p, ev; const all = [];
 if (item === 'mao') { ev = new A2.MaoDoDestino(sc, { at: V(0, num('h', 1.4), 0) }); all.push(ev); }
 else {
   p = A2[item](); sc.add(p.group); all.push(p);
   if (f) {
     if (item === 'colt' || item === 'katana' || item === 'caneta') p.segurar(f);
-    else p.naPalma(f, q.get('mao') || 'L', { x: num('px'), y: num('py', item === 'livro' ? .06 : item === 'contrato' ? .02 : item === 'gema' ? .05 : item === 'amuleto' ? -.14 : .03), z: num('pz', item === 'livro' ? .14 : item === 'contrato' ? .10 : .03), rx: item === 'livro' ? -.5 : 0 });
-    if (item === 'katana') { sc.add(p.bainha.group); p.bainha.cintura(f); all.push(p.bainha); if (state === 'sheathed') p.embainhar(); }
+    else { f.steel(false); p.naPalma(f, q.get('mao') || 'L', { x: num('px'), y: num('py', item === 'livro' ? .06 : item === 'contrato' ? .02 : item === 'gema' ? .05 : item === 'amuleto' ? -.14 : .03), z: num('pz', item === 'livro' ? .14 : item === 'contrato' ? .10 : .03), rx: item === 'livro' ? -.5 : 0 }); }
+    if (item === 'katana') { sc.add(p.bainha.group); p.bainha.cintura(f); all.push(p.bainha); if (state === 'sheathed') { p.embainhar(); f.steel(false); } }
   } else {
     p.group.position.set(0, num('h', 1), 0); p.group.rotation.set(num('pitch') * Math.PI / 180, num('turn') * Math.PI / 180, num('roll') * Math.PI / 180);
     if (item === 'katana') { sc.add(p.bainha.group); all.push(p.bainha); p.bainha.group.position.set(.14, num('h', 1), 0); p.bainha.group.rotation.copy(p.group.rotation); if (state === 'sheathed') { p.embainhar(); p.bainha.group.position.x = 0; } }

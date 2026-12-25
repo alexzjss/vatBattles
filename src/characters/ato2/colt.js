@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { build, Peca, T, cyl, box, ball, torus, bar, plate } from './kit.js';
 
 export function colt() {
-  const S = '#8d939e', K = '#3a3d47', D = '#1c1d22', B = '#b08d46', B2 = '#d8b86a', W = '#6a3b22', W2 = '#4a2716';
+  const S = '#737985', K = '#3a3d47', D = '#1c1d22', B = '#b08d46', B2 = '#d8b86a', W = '#6a3b22', W2 = '#4a2716';
   const BORE = -.074, CZ = -.060, along = (r0, r1, h, y, z, c, m = 4, n = 8) => [cyl(r0, r1, h, n), c, m, T(0, y, z, 0, Math.PI / n)];
   const list = [
     // the grip: one curved piece of walnut with a brass strap round it
