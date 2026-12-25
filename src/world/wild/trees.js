@@ -42,6 +42,14 @@ export function broadS(seed, far) {
       M.card(p, x, y, out(p, c, .4).lerp(out(p, crown, .4), .5).normalize(), C('#ffffff').multiplyScalar(tone), CARD.gold); } }
   return M.done();
 }
+/** a clump of bamboo: jointed canes that bow at the top, and small leaves in sprays along their upper half */
+export function bambooS(seed, far) {
+  const R = rng(seed), M = mesher(), n = far ? 5 : 11;
+  for (let i = 0; i < n; i++) { const a = i * 2.39996, d = Math.sqrt(i / n) * 1.9, H = 9 + R() * 4.5, b = R() * TAU, bow = 1 + R() * 1.6, c = C(i % 3 ? '#7c9448' : '#97a352').multiplyScalar(.8 + R() * .4), at = t => V(Math.sin(a) * d + Math.sin(b) * bow * t ** 3, H * t - .3, Math.cos(a) * d + Math.cos(b) * bow * t ** 3), S = far ? 3 : 7;
+    for (let k = 0; k < S; k++) { const p = at(k / S), q = at((k + 1) / S), r = .10 * (1 - k / S * .7); M.tube(p, q, r, r * .93, far ? 3 : 6, c); if (!far && k) M.tube(p.clone().add(V(0, -.04, 0)), p.clone().add(V(0, .04, 0)), r * 1.28, r * 1.28, 6, C('#c0bd84')); }
+    for (let k = 0, m = far ? 6 : 17; k < m; k++) { const t = .42 + .58 * k / m, p = at(t), e = R() * TAU, l = (.5 + R() * .7) * (far ? 1.7 : 1), o = V(Math.sin(e), -.25 - R() * .4, Math.cos(e)); p.addScaledVector(o, l * .7); const x = o.clone().multiplyScalar(l * .95), y = V(-Math.cos(e), .25, Math.sin(e)).multiplyScalar(l * .5); M.card(p, x, y, out(p, at(t), .8), C('#c6e27c').multiplyScalar(.55 + t * .55), CARD.green); } }
+  return M.done();
+}
 /** a low bush; tint and region of the sheet say which kind */
 export function bushS(seed, tint, region) {
   const R = rng(seed), M = mesher(), mid = V(0, .15, 0);

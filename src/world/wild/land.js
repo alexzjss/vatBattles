@@ -133,7 +133,7 @@ export function beyondEdge(x, z) {
     const bend = smooth(0, 90, d) * 190, u = clamp(x + (fbm(x * .009 + 5, z * .009) - .47) * bend, -HALF, HALF), v = clamp(z + (fbm(x * .009, z * .009 + 23) - .47) * bend, -HALF, ZMAX), reach = 70 + 700 * clamp(fbm(x * .006 + 61, z * .006) - .2, 0, .5);
     let e = g[Math.round((v + HALF) / STEP) * n + Math.round((u + HALF) / STEP)]; e = lerp(e, Math.max(e, WATER + 4), smooth(0, 70, d)); h = lerp(e, h, smooth(0, reach, d));
   }
-  const R = GLOBE.road(x, z); if (R.d < 26) h = lerp(h, R.h, smooth(R.w + 20, R.w + 1.5, R.d) * smooth(0, 30, d));
+  const R = GLOBE.road(x, z); if (R.d < 26 && !R.over) h = lerp(h, R.h, smooth(R.w + 20, R.w + 1.5, R.d) * smooth(0, 30, d));
   return h;
 }
 /** the cells of the land past the edges, in square pieces of CHUNK by CHUNK, made when first asked for and forgotten when there are too many */

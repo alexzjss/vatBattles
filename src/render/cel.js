@@ -40,6 +40,7 @@ export const G = {
   uDialPos: { value: new THREE.Vector2() },
   uInk: { value: new THREE.Color(.035, .025, .05) },
   uFlat: { value: 0 },       // 1 when the processor is doing the drawing: no cast shadows
+  uMist: { value: 0 }, uCloudS: { value: 0 }, uWet: { value: 0 }, uLamp: { value: 1 }, // the open world by the hour and the land (world/wild/ambience.js): mist in the low ground, shadows of the clouds that go over, rain on the ground, how bright windows and lamps burn
   uWild: { value: 0 },       // 1 in the open world: thinner haze near the ground, and mist down in the abyss
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
@@ -187,7 +188,7 @@ varying vec4 vFo; varying float vBody; varying vec2 vSm; uniform highp vec4 uElb
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
 #endif
-varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild,uReal;
+varying vec3 vW,vN,vC,vR,vRN; varying float vMat,vInst; uniform float uFine,uWild,uReal,uMist,uCloudS,uWet,uLamp;
 #ifdef WILD
 varying vec4 vLay;
 #endif
@@ -200,15 +201,30 @@ float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   vec3 c=(m*vec4(p,1.)).xyz*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
   // four looks, each already a blend of four compares: a continuous ramp, which the caller sharpens into a clean cel edge
   float z=c.z-bias,o=.7/px; return .25*(texture(t,vec3(c.xy+vec2(-o,-o),z))+texture(t,vec3(c.xy+vec2(o,-o),z))+texture(t,vec3(c.xy+vec2(-o,o),z))+texture(t,vec3(c.xy+vec2(o,o),z))); }
-vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z*(1.-.5*uPaint)); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
+vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); if(uMist>.01){ float q=vn(vW.xz*.021+vec2(uTime*.045,uTime*.02))*.62+vn(vW.xz*.067-vec2(uTime*.07,0.))*.38; f=max(f,uMist*smoothstep(9.,70.,d)*smoothstep(7.5,-2.,vW.y+(.5-q)*13.)*(.45+.65*q)); } /* mist lies where the ground is lower than he stands, and drifts */ vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z*(1.-.5*uPaint)); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
 #ifndef CHAR
 // Photographed surfaces (render/tex.js). rel(): a picture divided by its own mean, so that the place keeps its colour and takes the detail
-uniform float uTexOn; uniform sampler2D uTGrass,uNGrass,uTDirt,uNDirt,uTRock,uNRock,uTBark,uNBark,uTWood,uNWood,uTBlocks,uNBlocks,uTTiles,uNTiles;
-vec3 rel(sampler2D t,vec2 q){ return texture(t,q).rgb/max(textureLod(t,q,12.).rgb,vec3(.01)); }
-vec2 bump2(sampler2D t,vec2 q){ return texture(t,q).xy*2.-1.; }
+uniform float uTexOn; uniform highp sampler2DArray uTA,uNA;
+#define P_GRASS 0.
+#define P_DIRT 1.
+#define P_ROCK 2.
+#define P_BARK 3.
+#define P_WOOD 4.
+#define P_BLOCKS 5.
+#define P_TILES 6.
+#define P_PLASTER 7.
+#define P_BRICK 8.
+#define P_COBBLE 9.
+#define P_THATCH 10.
+#define P_STRATA 11.
+#define P_SAND 12.
+#define P_SHINGLE 13.
+#define P_MOSS 14.
+vec3 rel(float t,vec2 q){ return texture(uTA,vec3(q,t)).rgb/max(textureLod(uTA,vec3(q,t),12.).rgb,vec3(.01)); }
+vec2 bump2(float t,vec2 q){ return texture(uNA,vec3(q,t)).xy*2.-1.; }
 // on all three axes, for anything that is not flat ground: colour detail, and how the relief leans the surface
-vec3 tri(sampler2D t,vec3 p,vec3 w){ return rel(t,p.zy)*w.x+rel(t,p.xz)*w.y+rel(t,p.xy)*w.z; }
-vec3 triN(sampler2D t,vec3 p,vec3 w){ vec2 a=bump2(t,p.zy),b=bump2(t,p.xz),c=bump2(t,p.xy); return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z; }
+vec3 tri(float t,vec3 p,vec3 w){ return rel(t,p.zy)*w.x+rel(t,p.xz)*w.y+rel(t,p.xy)*w.z; }
+vec3 triN(float t,vec3 p,vec3 w){ vec2 a=bump2(t,p.zy),b=bump2(t,p.xz),c=bump2(t,p.xy); return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z; }
 vec3 blendW(vec3 n){ vec3 w=pow(abs(n),vec3(4.)); return w/(w.x+w.y+w.z); }
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
@@ -385,45 +401,51 @@ void main(){
     { vec2 q=vW.xz; float n=fbm(q*.09),m=vn(q*1.3),k=vn(q*.45+7.),up=N.y+(m-.5)*.07; float rock=1.-smoothstep(.71,.75,up),sn=step(.5,vLay.y+(n-.5)*.55+(m-.5)*.10-rock*.45),rd=1.-smoothstep(-.35,.35,vLay.x+(k-.5)*2.6+(m-.5)*.7);
       // grass, trodden earth, rock and snow, each from its photograph; they meet along the grain of the pictures
       vec3 pw=vec3(vW.x,vW.y-uShift,vW.z),bw=blendW(N); vec2 ug=q*.34,ug2=mat2(.8,.6,-.6,.8)*q*.071;
-      float far_=smoothstep(50.,230.,length(vW-cameraPosition))*.85; vec3 gr=mix(rel(uTGrass,ug),vec3(1.),far_),gr2=rel(uTGrass,ug2),dt=rel(uTDirt,q*.29),rk=tri(uTRock,pw*.16,bw)*mix(vec3(1.),tri(uTRock,pw*.033,bw),.75);
+      float far_=smoothstep(50.,230.,length(vW-cameraPosition))*.85; vec3 gr=mix(rel(P_GRASS,ug),vec3(1.),far_),gr2=rel(P_GRASS,ug2),dt=rel(P_DIRT,q*.29),rk=tri(P_ROCK,pw*.16,bw)*mix(vec3(1.),tri(P_ROCK,pw*.033,bw),.75);
       float gl=dot(gr,vec3(.33)),dl=dot(dt,vec3(.33)),rl=dot(rk,vec3(.33));
       rock=1.-smoothstep(.66,.80,up+(rl-1.)*.10); rd=1.-smoothstep(-.8,.8,vLay.x+(k-.5)*2.6+(m-.5)*.7+(gl-dl)*1.1);
       float bare=max(rd,smoothstep(.58,.74,vn(q*.11+31.)+(dl-gl)*.25)*.75); // the road, and patches where the grass gave up
       vec3 green=base*mix(vec3(gl),gr,.75)*mix(vec3(1.),gr2,.55)*(.80+.40*n);
       vec3 soil=mix(vec3(.175,.130,.092),base*.8,.25)*dt*mix(vec3(1.),gr2,.35);
-      float sd=clamp(vLay.z-1.,0.,1.); green=mix(green,base*mix(vec3(dl),dt,.45)*(.86+.28*n),sd); soil=mix(soil,base*.74*dt,sd); bare=mix(bare,rd,sd); // sand and ash: no grass in it
+      float sd=clamp(vLay.z-1.,0.,1.),cb=smoothstep(.25,.6,clamp(vLay.z-2.,0.,1.)+(k-.5)*.5),st_=clamp(vLay.w-1.,0.,1.); green=mix(green,base*rel(P_SAND,q*.21)*mix(vec3(1.),rel(P_SAND,q*.043),.5)*(.86+.28*n),sd); soil=mix(soil,base*.74*dt,sd); bare=mix(bare,rd,sd); // sand and ash: no grass in it
       vec3 stone=mix(vec3(.175,.165,.170),base*.8,sd*.7)*rk*(.82+.36*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.55+n*3.)));
-      stone=mix(stone,green*.8,smoothstep(.55,.80,up+(gl-1.)*.3)*rock*.8); // moss creeps up the gentler faces
-      base=mix(mix(green,soil,bare),stone,rock); mt=30.;
-      vec2 ng=mix(bump2(uNGrass,ug),bump2(uNDirt,q*.29),bare); Ns=normalize(N+mix(vec3(ng.x,0.,ng.y)*.9,triN(uNRock,pw*.16,bw)*1.3+triN(uNRock,pw*.033,bw),rock));
+      if(st_>.01){ bool sx=abs(N.x)>abs(N.z); vec2 bq=vec2(sx?pw.z:pw.x,pw.y+(n-.5)*5.); stone=mix(stone,mix(stone,base,.72)*rel(P_STRATA,bq*.066)*mix(vec3(1.),rel(P_STRATA,bq*.017+.3),.8),st_*step(abs(N.y),.8)); } // beds of rock, one on the other
+      stone=mix(stone,green*.8*mix(vec3(1.),rel(P_MOSS,q*.31),.7),smoothstep(.55,.80,up+(gl-1.)*.3)*rock*.8); // moss creeps up the gentler faces
+      base=mix(mix(green,soil,bare),stone,rock); if(cb>.01){ base=mix(base,mix(vec3(.30,.285,.27),base,.25)*rel(P_COBBLE,q*.23)*mix(vec3(1.),gr2,.3)*(.8+.4*n),cb*(1.-rock)); } mt=30.;
+      vec2 ng=mix(bump2(P_GRASS,ug),bump2(P_DIRT,q*.29),bare); ng=mix(ng,bump2(P_SAND,q*.21),sd*(1.-bare)); if(cb>.01)ng=mix(ng,bump2(P_COBBLE,q*.23)*1.2,cb); Ns=normalize(N+mix(vec3(ng.x,0.,ng.y)*.9,triN(P_ROCK,pw*.16,bw)*1.3+triN(P_ROCK,pw*.033,bw),rock));
       if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55)*mix(vec3(1.),gr,.12); } }
     #endif
     #ifndef WILD
     if(uReal>.5&&uTexOn>.5&&mt!=7.&&mt!=23.){ // wood and stone that are not the ground
       vec3 op=vR; vec3 sp=vec3(vW.x,vW.y-uShift,vW.z),sw=blendW(N); vec3 base0=base,Ns0=Ns;
-      if(mt==22.){ vec2 bq=vec2((op.x+op.z)*.9,op.y*.38); vec3 bk=rel(uTBark,bq); base*=mix(vec3(dot(bk,vec3(.33))),bk,.6); vec2 bn=bump2(uNBark,bq); Ns=normalize(Ns+vec3(bn.x,bn.y*.4,-bn.x)*.9); }
-      else if(mt==21.){ base*=mix(1.,dot(tri(uTDirt,sp*.22,sw),vec3(.33)),.14); Ns=normalize(Ns+triN(uNDirt,sp*.22,sw)*.3); } // snow: its own grain, faintly
-      else if(mt==25.){ vec3 st=tri(uTRock,sp*.055,sw)*mix(vec3(1.),tri(uTRock,sp*.013,sw),.8); base*=mix(vec3(1.),vec3(dot(st,vec3(.33))),.8); Ns=normalize(Ns+triN(uNRock,sp*.055,sw)*.9+triN(uNRock,sp*.013,sw)*1.1); } // the mountains far off
-      else if(mt==9.){ base*=mix(vec3(1.),tri(uTDirt,sp*.3,sw),.75); Ns=normalize(Ns+triN(uNDirt,sp*.3,sw)*.8); } // bare earth
+      if(mt==22.){ vec2 bq=vec2((op.x+op.z)*.9,op.y*.38); vec3 bk=rel(P_BARK,bq); base*=mix(vec3(dot(bk,vec3(.33))),bk,.6); vec2 bn=bump2(P_BARK,bq); Ns=normalize(Ns+vec3(bn.x,bn.y*.4,-bn.x)*.9); }
+      else if(mt==21.){ base*=mix(1.,dot(tri(P_DIRT,sp*.22,sw),vec3(.33)),.14); Ns=normalize(Ns+triN(P_DIRT,sp*.22,sw)*.3); } // snow: its own grain, faintly
+      else if(mt==25.){ vec3 st=tri(P_ROCK,sp*.055,sw)*mix(vec3(1.),tri(P_ROCK,sp*.013,sw),.8); base*=mix(vec3(1.),vec3(dot(st,vec3(.33))),.8); Ns=normalize(Ns+triN(P_ROCK,sp*.055,sw)*.9+triN(P_ROCK,sp*.013,sw)*1.1); } // the mountains far off
+      else if(mt==9.){ base*=mix(vec3(1.),tri(P_DIRT,sp*.3,sw),.75); Ns=normalize(Ns+triN(P_DIRT,sp*.3,sw)*.8); } // bare earth
+      else if(mt>26.5&&mt<36.){ // what is built or laid, each of its own stuff: 27 plaster, 28 brick, 29 cobbles, 31 thatch, 32 shingles, 33 mossy stone, 34 bedded rock, 35 sand
+        bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec2 bq=flat_?sp.xz:vec2(side?sp.z:sp.x,sp.y/max(sqrt(1.-N.y*N.y),.3)); // up a slope the courses keep their height
+        float L=mt==27.?P_PLASTER:mt==28.?P_BRICK:mt==29.?P_COBBLE:mt==31.?P_THATCH:mt==32.?P_SHINGLE:mt==33.?P_MOSS:mt==34.?P_STRATA:P_SAND; bq*=mt==27.?.155:mt==28.?.42:mt==29.?.24:mt==31.?.40:mt==32.?.30:mt==33.?.36:mt==34.?.12:.20;
+        if(flat_&&(mt==31.||mt==32.||mt==34.))L=P_ROCK; vec3 pic=rel(L,bq); vec2 bn=bump2(L,bq); float pl=dot(pic,vec3(.33)),k=uScene>.5&&N.y>.7&&uWild<.5?.45:1.;
+        base*=mix(vec3(1.),mix(vec3(pl),pic,mt==33.||mt==29.||mt==27.?.85:.5),k*.95); base*=mix(1.,dot(rel(P_ROCK,sp.xz*.05+sp.y*.04),vec3(.33)),.28); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*k); mt=0.; }
       else if(mt==26.||mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
         bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; /* 26: cut stone whatever its colour, for sandstone and limestone that would pass for boards */ vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
-        if(mt!=26.&&N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
+        if(mt!=26.&&N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(P_TILES,bq); bn=bump2(P_TILES,bq); }
         else if(mt!=26.&&vC.r>vC.b*(uScene>.5&&N.y<.7?2.4:1.22)){ bq*=.55; // painted: a warm pale wall is stone, not boards (floors stay as they were)
-          pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
-        else { bool big=mt==26.; bq*=big?.15:.36; pic=rel(uTBlocks,bq); bn=bump2(uNBlocks,bq)*(big?.7:1.); k=big?.5:.65; }
+          pic=rel(P_WOOD,bq); bn=bump2(P_WOOD,bq); }
+        else { bool big=mt==26.; bq*=big?.15:.36; pic=rel(P_BLOCKS,bq); bn=bump2(P_BLOCKS,bq)*(big?.7:1.); k=big?.5:.65; }
         if(uScene>.5&&N.y>.7){ k*=.35; bn*=.4; } // the floor of the fight stays calm: the painting barely shows on it
-        base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(uTRock,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); if(mt==26.)mt=0.;
+        base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(P_ROCK,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); if(mt==26.)mt=0.;
         if(uScene>.5){ float pl=dot(pic,vec3(.33)); base*=mix(1.,clamp(pl,.55,1.35),.45); line_=max(line_,(1.-smoothstep(.34,uScene>1.5?.58:.52,pl))*(uScene>1.5?.75:.45)*step(abs(N.y),.6)); } } // the painted joints and cracks, inked
-      else { vec3 st=tri(uTRock,sp*.42,sw)*mix(vec3(1.),tri(uTRock,sp*.09,sw),.6)*mix(vec3(1.),tri(uTRock,sp*.024,sw),.75);
-        if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
+      else { vec3 st=tri(P_ROCK,sp*.42,sw)*mix(vec3(1.),tri(P_ROCK,sp*.09,sw),.6)*mix(vec3(1.),tri(P_ROCK,sp*.024,sw),.75);
+        if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(P_GRASS,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
         else base*=mix(vec3(1.),st,.75);
-        if(uScene>.5){ float pl=dot(rel(uTRock,(abs(N.y)>.6?sp.xz:abs(N.x)>abs(N.z)?sp.zy:sp.xy)*.34),vec3(.33)); line_=max(line_,(1.-smoothstep(.24,uScene>1.5?.40:.36,pl))*(uScene>1.5?.4:.25)*step(abs(N.y),.6)); }
-        Ns=normalize(Ns+triN(uNRock,sp*.42,sw)*(mt==24.?1.2:.6)+triN(uNRock,sp*.024,sw)*.7); }
+        if(uScene>.5){ float pl=dot(rel(P_ROCK,(abs(N.y)>.6?sp.xz:abs(N.x)>abs(N.z)?sp.zy:sp.xy)*.34),vec3(.33)); line_=max(line_,(1.-smoothstep(.24,uScene>1.5?.40:.36,pl))*(uScene>1.5?.4:.25)*step(abs(N.y),.6)); }
+        Ns=normalize(Ns+triN(P_ROCK,sp*.42,sw)*(mt==24.?1.2:.6)+triN(P_ROCK,sp*.024,sw)*.7); }
       if(uWild<.5&&N.y>.8&&mt!=25.&&mt!=21.){ base=mix(base0,base,.45); Ns=normalize(mix(Ns0,Ns,.45)); } // the floor of a fight stays quiet under the blows
       else if(uWild<.5&&mt!=25.){ base=mix(base0,base,.7); Ns=normalize(mix(Ns0,Ns,.75)); } // walls and things of a stage: a step under the open world's
     }
     #endif
-    if((mt==0.||mt==1.)&&(uReal<.5||uTexOn<.5||(uWild<.5&&N.y>.8))){ // (the floor of a fight keeps its drawn joints) // masonry: triplanar brick with chips + grime
+    if((mt==0.||mt==1.)&&vMat<26.5&&(uReal<.5||uTexOn<.5||(uWild<.5&&N.y>.8))){ // (the floor of a fight keeps its drawn joints) // masonry: triplanar brick with chips + grime
       vec3 an=abs(N),pW=vec3(vW.x,vW.y-uShift,vW.z); vec2 q=an.y>.6?pW.xz:(an.x>an.z?pW.zy:pW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
       vec2 b=q*vec2(.85,1.75); float row=floor(b.y); b.x+=.5*mod(row,2.)+.13*h11(row); vec2 id=floor(b); vec2 f=fract(b); float r=h21(id);
       float g=min(min(f.x,1.-f.x)/.85,min(f.y,1.-f.y)/1.75); float n=fbm(q*1.6);
@@ -466,7 +488,7 @@ void main(){
       vec2 q=vW.xz; float n=fbm(q*.5),n2=fbm(q*2.1+7.),far_=1.-smoothstep(10.,34.,length(vW-cameraPosition)); base*=.66+.24*smoothstep(.44,.46,n)+.22*smoothstep(.50,.52,n2*.6+n*.4); ndlBias=(n2-.5)*.5;
       vec2 c=q*2.3,i=floor(c),d=fract(c)-.5-(h22(i)-.5)*.5; float a=h21(i)*6.28,k=h21(i+9.); d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; base=mix(base,base*vec3(1.75,1.45,1.15),step(length(d*vec2(1.,2.4)),.11+.10*k)*step(.45,k)*far_);
       if(uFine>.5&&far_>.02){ vec2 cv=carve(q*.7)*far_; Ns=normalize(N+vec3(cv.x,0.,cv.y)*.6); float gr=grain(q*.6+5.); base*=1.+(step(.61,gr)*.16-step(gr,.36)*.18)*far_; vec2 pc=q*3.7,pi_=floor(pc),pf=fract(pc)-.5-(h22(pi_+5.)-.5)*.6; float ps=.05+.13*h21(pi_+2.),pd=length(pf),on=step(.62,h21(pi_+8.))*far_; base=mix(base,base*(pf.y+pf.x*.5>0.?1.45:.62),step(pd,ps)*on); base*=1.-.35*step(pd,ps+.05)*step(ps,pd)*on; }
-    } else if(mt==7.){ emi=1.; emc=base*3.; }
+    } else if(mt==7.){ emi=1.; emc=base*3.*(uWild>.5?uLamp:1.); }
     base*=1.-.72*smoothstep(-1.6,-7.,vW.y)*step(.001,uShift); // the turns of the stair below sink into the dark
   #endif
   // a painted backdrop: each surface keeps its own colour in two or three broad patches, and the small texture goes
@@ -540,6 +562,9 @@ void main(){
   #ifdef WILD
     sh=min(sh,smoothstep(.30,.70,vLay.z)); // the shadow of the hills themselves, far past what the shadow maps reach
   #endif
+  #ifndef CHAR
+    if(uCloudS>.01)sh*=1.-uCloudS*smoothstep(.50,.66,vn(vW.xz*.0052+vec2(uTime*.011,uTime*.004))*.7+vn(vW.xz*.017+vec2(uTime*.016,0.))*.3); // the shadow of a cloud crosses the land
+  #endif
   float aa=fwidth(nd)*.8+.006;
   #ifdef CHAR
     aa+=.03;
@@ -551,7 +576,7 @@ void main(){
   #endif
   float lit=smoothstep(EDGE-aa,EDGE+aa,nd)*sh; if(mt==15.)lit=1.; // painted by hand, keeps its own shadows
   float deep=smoothstep(-.42-aa,-.42+aa,nd); lit*=1.-drawn;
-  vec3 sun=uSunCol,shd=base*mix(uDeep,uShade,deep);
+  vec3 sun=uSunCol,shd=base*mix(uDeep,uShade,deep); float wetK=0.;
   #ifdef CHAR
     #ifdef FACE
       float hs=vR.y-uHairY-.012*abs(fract(vR.x*26.+.25)-.5)*2.; float s2=smoothstep(-.02,.02,dot(Ns*vec3(1.,.3,1.),uKey)+.10); lit=s2*(1.-smoothstep(-.0008,.0008,hs)); cut_=lit; deep=1.;
@@ -570,6 +595,7 @@ void main(){
     shd=base*tint*mix(mix(vec3(1.),skinCore?vec3(.80,.62,.60):vec3(.66,.64,.74),uDeepK),vec3(1.),deep)*(1.-.25*drawn)*mix(vec3(1.),uShade/max(max(uShade.r,uShade.g),uShade.b),.35); shd=mix(base,shd,uShadowK);
   #endif
   #ifndef CHAR
+    if(uWet>.01&&mt!=7.&&mt!=21.&&mt!=23.){ float up=smoothstep(.55,.95,N.y); base*=1.-uWet*(.16+.24*up); shd*=1.-uWet*(.14+.22*up); wetK=uWet*(.18+.82*smoothstep(.965,.995,N.y)*smoothstep(.52,.62,vn(vW.xz*.34)*.6+vn(vW.xz*1.3)*.4)); } // rain darkens what it falls on, and stands in the hollows
     if(uWild>.5)shd+=base*uFogCol*.20*max(Ns.y,0.); // open air: what the sun misses, the sky still reaches
   #endif
   #ifdef REAL
@@ -598,8 +624,9 @@ void main(){
   }
   #endif
   vec3 col=mix(shd,base*sun,lit);
+  if(wetK>0.){ vec3 V_=normalize(cameraPosition-vW); float fr=pow(1.-max(dot(vec3(0.,1.,0.),V_),0.),3.); col=mix(col,uFogCol*1.05,wetK*(.12+.62*fr)*max(N.y,0.)); }
   #ifdef WILD
-    col*=mix(.60,1.,vLay.w); // hollows and the floor of the woods hold less of the sky
+    col*=mix(.60,1.,min(vLay.w,1.)); // hollows and the floor of the woods hold less of the sky
   #endif
   #ifdef CHAR
     bool skin=mt==1.||mt==2.||mt==8.; vec3 H=normalize(uKey+Vd); float nh=dot(Ns,H),gw=fwidth(nh)+.004;
@@ -724,7 +751,7 @@ void main(){
       #endif
       col=base*(sky+uSunCol*dif*soft*1.25); col=mix(col,col*mix(uShade,vec3(1.),.12)*.62,line_); // the joints between stones stay
       #ifdef WILD
-        col*=mix(.55,1.,vLay.w);
+        col*=mix(.55,1.,min(vLay.w,1.));
       #endif
       col+=spec*uSunCol*soft*.6;
     }
@@ -743,7 +770,7 @@ void main(){
       col+=(top*.22)*smoothstep(.80-w,.80+w,t)*l*(1.-card)*step(N.y,.8); // the faces and arrises square to the sun, one step brighter
       col=mix(col,base*uDeep*(ink?.30:.75),line_*(ink?1.:.8)*(1.-.6*step(.7,N.y))); // the floor's joints stay soft
       #ifdef WILD
-        col*=mix(.55,1.,vLay.w);
+        col*=mix(.55,1.,min(vLay.w,1.));
       #endif
     }
   #endif

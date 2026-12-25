@@ -24,8 +24,8 @@ export const PRAIRIE = L_([.40, .46, .66], [.155, .170, .300], [.070, .078, .160
 export const TUNNEL = L_([.16, .145, .19], [.125, .115, .165], [.055, .050, .085], [1.3, .8, .45], [.016, .014, .026], [.004, .004, .010], [.01, .01, .02], [.004, .004, .01], [.01, .01, .02]);
 
 export function dome() {
-  const U = { uTime: G.uTime, uCloudT: TEX.uCloudT, uStarsT: TEX.uStarsT, uMoonT: TEX.uMoonT, uTexOn: TEX.uTexOn, uSun: { value: new THREE.Vector3(-.6, .4, .6).normalize() }, uSunK: { value: 1 }, uFlashS: { value: 0 }, uStars: { value: 0 }, uCover: { value: .5 }, uGold: { value: new THREE.Vector4(0, .3, -1, 1) }, uOdd: { value: 0 }, uMoon: { value: new THREE.Vector3(.5, .55, -.66).normalize() } }; for (const n of ['top', 'hor', 'ca', 'cb']) U['c_' + n] = { value: new THREE.Color() };
-  const m = new THREE.Mesh(new THREE.SphereGeometry(50, 40, 26), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: FAR_V, fragmentShader: `varying vec3 d;uniform float uTime,uFlashS,uStars,uCover,uOdd;uniform vec3 c_top,c_hor,c_ca,c_cb,uMoon;uniform vec4 uGold;uniform vec3 uSun;uniform float uSunK;${NOISE}${SKY}
+  const U = { uTime: G.uTime, uCloudT: TEX.uCloudT, uStarsT: TEX.uStarsT, uMoonT: TEX.uMoonT, uTexOn: TEX.uTexOn, uSun: { value: new THREE.Vector3(-.6, .4, .6).normalize() }, uSunK: { value: 1 }, uFlashS: { value: 0 }, uStars: { value: 0 }, uCover: { value: .5 }, uGold: { value: new THREE.Vector4(0, .3, -1, 1) }, uOdd: { value: 0 }, uAur: { value: 0 }, uMoon: { value: new THREE.Vector3(.5, .55, -.66).normalize() } }; for (const n of ['top', 'hor', 'ca', 'cb']) U['c_' + n] = { value: new THREE.Color() };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(50, 40, 26), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: FAR_V, fragmentShader: `varying vec3 d;uniform float uTime,uFlashS,uStars,uCover,uOdd,uAur;uniform vec3 c_top,c_hor,c_ca,c_cb,uMoon;uniform vec4 uGold;uniform vec3 uSun;uniform float uSunK;${NOISE}${SKY}
   void main(){ vec3 n=normalize(d); float y=n.y; vec2 q=n.xz/(max(y,0.)+.24); float t=uTime*.010; vec3 gd=normalize(uGold.xyz);
     vec3 sky=mix(c_hor,c_top,smoothstep(-.02,.52,y)); vec3 sd=normalize(uSun); float sg=max(dot(n,sd),0.),warm=1.-smoothstep(.0,.35,sd.y);
     vec4 cv=cloudAt(n,uTime*.0012); float over=smoothstep(.6,1.05,uCover), k=smoothstep(max(.95-uCover,0.),1.22,cv.r)*cv.a;
@@ -34,6 +34,9 @@ export function dome() {
       vec3 mr=normalize(cross(uMoon,vec3(0.,1.,0.))),mu=cross(mr,uMoon); vec2 muv=vec2(dot(n,mr),dot(n,mu))/.072; float r=acos(clamp(dot(n,uMoon),-1.,1.));
       if(dot(n,uMoon)>0.&&max(abs(muv.x),abs(muv.y))<1.){ vec4 mt=textureLod(uMoonT,muv*.5+.5,0.); sky=mix(sky,mt.rgb*vec3(1.5,1.56,1.75),mt.a*st*(1.-uOdd)); }
       sky+=(exp(-r*14.)*vec3(.16,.20,.34)+exp(-r*3.5)*vec3(.035,.05,.10))*uStars*(1.-uOdd); }
+    if(uAur>.01&&y>.02){ // curtains of cold light over the north: folds that wander, brightest at their foot
+      vec2 p=n.xz/(y+.35); vec3 au=vec3(0.); for(int i=0;i<3;i++){ float fi=float(i),w=p.y*1.3+fi*1.1+vn(vec2(p.x*1.1+uTime*.02*(1.+fi),fi*9.))*2.2-1.1; float r=abs(fract(w*.33+fi*.21)-.5)*2.; float fold=exp(-r*r*26.)*(.35+.65*vn(vec2(p.x*7.+w*3.,uTime*.22+fi*5.))); au+=mix(vec3(.10,.85,.55),vec3(.42,.30,.85),smoothstep(.15,.75,y))*fold; }
+      sky+=au*uAur*1.5*smoothstep(.04,.22,y)*smoothstep(1.,.5,y); }
     float sun=uSunK*(1.-uOdd)*(1.-over); vec3 sc=mix(vec3(1.25,1.16,.98),vec3(1.5,.72,.30),warm);
     sky+=sc*sun*(smoothstep(.99955,.99975,dot(n,sd))*3.+pow(sg,900.)*.9+pow(sg,60.)*.22+pow(sg,6.)*.10*(1.+warm*1.6)); // the disc, its glare and the wide glow
     sky+=sc*sun*warm*pow(sg,3.)*(1.-smoothstep(0.,.3,y))*.28; // the horizon burns where the sun is low

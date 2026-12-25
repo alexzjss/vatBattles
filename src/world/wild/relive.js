@@ -4,7 +4,7 @@
 import * as THREE from 'three'; import { G, lights } from '../../render/cel.js'; import { V, clamp } from '../../core/math.js';
 const LOW = .5, HIGH = 1.7, CELL = .5, KEEP = ['position', 'normal', 'aColor', 'aMat', 'aSN'];
 /** the light belongs to whoever is on stage: a stage built aside must leave it as it was */
-function aside(f) {
+export function aside(f) {
   const was = Object.entries(G).filter(([k]) => k !== 'uTime').map(([k, u]) => [u, u.value?.isColor || u.value?.isVector2 || u.value?.isVector3 || u.value?.isVector4 || u.value?.isMatrix4 ? u.value.clone() : Array.isArray(u.value) ? u.value.map(v => v.clone?.() ?? v) : u.value]), pool = lights.pool.map(p => ({ ...p, col: p.col.clone(), pos: p.pos.clone() }));
   try { return f(); } finally { for (const [u, v] of was) if (v?.clone && u.value?.copy) u.value.copy(v); else if (Array.isArray(v) && v[0]?.clone) v.forEach((q, i) => u.value[i].copy(q)); else u.value = v; pool.forEach((p, i) => Object.assign(lights.pool[i], p)); }
 }
