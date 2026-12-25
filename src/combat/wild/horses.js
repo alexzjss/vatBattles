@@ -1,5 +1,5 @@
 // The horses lost over the land of the open world. They graze and wander where they were left; any hero may walk up to one and ride it (combat/travel.js). They live in the land's own group, so they are gone with it in the other places.
-import { V, clamp, rand, turnTo, yawDir, TAU } from '../../core/math.js'; import { ground } from '../../world/wild/land.js'; import { Horse3D } from '../../world/wild/horse.js'; import { RIDE } from '../travel.js';
+import { V, clamp, rand, turnTo, yawDir, TAU } from '../../core/math.js'; import { floor as ground } from '../../world/wild/land.js'; import { Horse3D } from '../../world/wild/horse.js'; import { RIDE } from '../travel.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** where they were lost: beside the roads, one in sight of the first camp */
 export const LOST = [[34, 350], [-20, 322], [6, 228], [-96, 202], [-226, 206], [112, 160], [228, 132], [-12, 74], [-282, 56], [-176, -82], [252, -72], [180, -104], [-86, -240], [92, -236], [10, 618], [-92, 712], [150, 724], [-12, 940]];

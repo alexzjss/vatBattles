@@ -6,6 +6,7 @@ const NAT = Object.fromEntries(NACOES.map(n => [n.id, n])), LOC = Object.fromEnt
 const chaptersAt = cod => CAPITULOS.filter(c => [].concat(c.local || []).includes(cod));
 /** on foot: the Nature always, the others once their port has been reached by ship */
 const walkable = id => id === 'natureza' || !!NAT[id] && load().camps.includes('port_' + id);
+const fires = id => PLACES.filter(p => p.nacao === id && p.great?.camp).map(p => p.cod);
 const playable = c => !!(c.foe || c.from || c.abre);
 const state = c => !playable(c) ? ['soon', 'Em produção'] : cleared().includes(c.id) ? ['won', 'Vencido'] : ['ready', 'Jogável'];
 /** what a mark on the map says: something to play, everything won, something announced, nothing */
@@ -54,9 +55,11 @@ export class Atlas {
   // ---- focus and choice ----
   get spot() { return this.view === 'vento' ? 'vento/' + this.page : this.view; }
   get key() { return this.sel[this.spot]; }
+  /** the place in view that has a fire of its own (world/wild/great.js): one may set out straight from it */
+  get camp() { const k = this.chosen, p = LOC[k] && placeOf(k); return p?.great?.camp && this.view === p.nacao ? k : walkable(this.view) ? null : fires(this.view)[0] || null; }
   get places() { return LOCAIS.filter(l => l.nacao === this.view && (!PAGINAS[this.view] || l.sub === this.page)); }
   sound(k) { this.front.g?.audio?.ui(k); }
-  focus(k) { if (k === this.key || !k) return; this.sel[this.spot] = k; if (this.ch) this.ch = null; this.mark(); this.info(); this.labels(); }
+  focus(k) { if (k === this.key || !k) return; this.sel[this.spot] = k; if (LOC[k]) this.chosen = k; if (this.ch) this.ch = null; this.mark(); this.info(); this.labels(); }
   mark() { this.el.querySelectorAll('button[data-key]').forEach(b => b.classList.toggle('sel', b.dataset.key === this.key)); this.el.querySelectorAll('.route').forEach(r => r.classList.toggle('lit', r.dataset.n.split(' ').includes(this.key))); }
   /** the direction is followed on the screen, as in the camp's pages; where nothing lies that way, the list goes on */
   move(a) {
@@ -68,6 +71,7 @@ export class Atlas {
   press(k) {
     if (!k) return;
     if (k === 'back') return this.view === 'world' ? this.front.back?.() : this.leave();
+    if (k === 'walk' && this.camp) { this.sound(1); load().camp = this.camp; return void setOut(this.front.g); }
     if (k === 'walk') { this.sound(1); if (this.view !== 'natureza') load().camp = 'port_' + this.view; else if (load().camp.startsWith('port_')) load().camp = 'start'; return void setOut(this.front.g); }
     if (k.startsWith('p:')) { this.page = k.slice(2); this.sound(0); this.draw(); return; }
     if (k.startsWith('c:')) { const c = CAPITULOS.find(c => c.id === k.slice(2)); if (!c || !playable(c)) return this.no(); this.ch = null; this.sound(1); return void this.front.play(c.id); }
@@ -92,7 +96,7 @@ export class Atlas {
     const sheet = this.paint[key] ||= w ? paintWorld() : paintNation(key); this.q('.sheet').replaceChildren(sheet, ...(w ? [routes()] : []));
     const pins = w ? NACOES.map(n => { const L = inNation(n.id), m = mood(L), count = L.filter(playable).length; return `<button data-key="${n.id}" class="nat ${m}${n.fechada ? ' shut' : ''}" style="left:${n.pos[0]}%;top:${n.pos[1]}%;--c:${n.cor}" aria-label="${n.nome}"><i>${n.fechada ? LOCK : glyph(n.id)}</i><b>${n.curto}</b>${count ? `<em>${count}</em>` : ''}</button>`; })
       : this.places.map(l => { const m = mood(chaptersAt(l.cod)), [px, py] = percent(placeOf(l.cod), bounds(key)); return `<button data-key="${l.cod}" class="pin ${m}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${l.nome}"><i><canvas width="64" height="64" data-kind="${placeOf(l.cod).kind}"></canvas></i><b>${l.nome}</b></button>`; });
-    this.q('.pins').innerHTML = pins.join('') + (walkable(this.view) ? '<button data-key="walk" class="walk">Explorar a pé</button>' : '') + `<button data-key="back" class="bk">${w ? 'Voltar' : 'Mapa-múndi'}</button>`;
+    this.q('.pins').innerHTML = pins.join('') + (walkable(this.view) || fires(this.view).length ? '<button data-key="walk" class="walk">Explorar a pé</button>' : '') + `<button data-key="back" class="bk">${w ? 'Voltar' : 'Mapa-múndi'}</button>`;
     for (const c of this.q('.pins').querySelectorAll('canvas[data-kind]')) emblem(c.getContext('2d'), c.dataset.kind, 32, 35, 21);
     const has = k => this.q(`[data-key="${k}"]`); if (!this.key || !has(this.key)) { const L = w ? NACOES.map(n => n.id) : this.places.map(l => l.cod), of = k => w ? inNation(k) : chaptersAt(k); this.sel[this.spot] = L.find(k => mood(of(k)) === 'ready') || L.find(k => of(k).length) || L[0]; }
     const B = this.q('.board'); B.classList.remove('in', 'out'); if (zoom) { B.style.transformOrigin = origin || '50% 50%'; void B.offsetWidth; B.classList.add(zoom); }
@@ -101,7 +105,7 @@ export class Atlas {
   info() {
     const I = this.q('.info'), k = this.key, n = NAT[k], l = LOC[k];
     if (k?.startsWith('p:')) { const [id, t] = PAGINAS.vento.find(p => p[0] === k.slice(2)), L = LOCAIS.filter(l => l.sub === id); I.innerHTML = `<h2>${t}</h2><p>${L.length === 1 ? '1 local' : L.length + ' locais'} nesta página.</p>`; return; }
-    if (k === 'walk') { I.innerHTML = `<h2>Explorar a pé</h2><p>Caminhar pela ${NAT[this.view].nome}.</p>`; return; }
+    if (k === 'walk') { I.innerHTML = `<h2>Explorar a pé</h2><p>${this.camp ? `Começar em ${LOC[this.camp].nome}` : `Caminhar pela ${NAT[this.view].nome}`}.</p>`; return; }
     if (k === 'back') { I.innerHTML = `<h2>${this.view === 'world' ? 'Voltar' : 'Mapa-múndi'}</h2><p>${this.view === 'world' ? 'Sair do mapa.' : 'Voltar a ver o mundo inteiro.'}</p>`; return; }
     if (n) {
       const L = inNation(k), ready = L.filter(playable), won = ready.filter(c => state(c)[0] === 'won').length, places = LOCAIS.filter(l => l.nacao === k).length, R = ROTAS.filter(r => r.de === k || r.para === k);

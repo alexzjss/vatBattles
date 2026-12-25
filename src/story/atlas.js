@@ -126,6 +126,7 @@ export const LOCAIS = [
     ['M-14', 'Grande Biblioteca', 'Oren já falou dela.', 0, 31, 37, 1],
     ['M-15', 'Montanha rachada', 'Íngreme e fendida, a nordeste.', 2, 85, 15],
     ['M-16', 'Appel-Kai', 'Telhados em volta da prefeitura, em 28 de junho de 1914.', 3, 55, 81, 1],
+    ['M-17', 'Montanha da Forja', 'Uma montanha de fogo ao norte da Akademia. A fenda leva à cratera, e na cratera está a forja.', 3, 48, 8, 1],
   ]),
   ...L('terra', '', [
     ['T-01', 'Whyteyard', 'A costa onde os náufragos vão parar, sob uma lua rosada.', 2, 12, 60, 1],
@@ -134,6 +135,7 @@ export const LOCAIS = [
     ['T-04', 'Castelo Infinito', 'A entrada é uma mansão fora de Whitechapel que distorce o espaço.', 4, 62, 55, 1],
     ['T-05', 'Base da Ordem dos Assassinos', 'Só se conhece pelo nome.', 0, 79, 30, 1],
     ['T-06', 'Sítio do meteoro', 'A rocha do espaço que reforça itens.', 3, 70, 76, 1],
+    ['T-07', 'Pirâmides do Egito', 'Três pirâmides, uma esfinge e um deserto inteiro em volta. A maior tem uma entrada na face norte.', 3, 75, 11, 1],
   ]),
   ...L('natureza', '', [
     ['N-01', 'Barreira da costa leste', 'Atracar é difícil, e só Thomas atravessa a barreira.', 0, 90, 47],

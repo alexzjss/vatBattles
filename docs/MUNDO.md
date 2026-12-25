@@ -45,4 +45,13 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
 - Entre nações vai-se de navio, do porto. Fogo e Gelo têm terra, mas não têm porto. Mar aberto não se nada.
 - Saídas a pé da terra antiga: quatro estradas (`GATES`).
 - Todos os mapas são pintados do próprio terreno (`src/ui/chart.js`): estilo `relevo` (escolha do autor), realista, visto de cima. Os pontos ficam minúsculos e só abrem (marca e nome) sob o mouse ou o toque.
-- Falta: inimigos, segredos e enfeites fora da terra antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.
+- **Grandes lugares** (feitos; `src/world/wild/great.js` guarda as medidas, e o terreno, o que se pisa, as paredes e o mapa saem delas):
+  - **Akademia** (M-04, `academy.js`): colina murada, salão das mesas, biblioteca, claustro, salas de alquimia, duelos, dormitórios e enfermaria, torre do diretor, torre das estrelas com escada por fora, estádio, casa de barcos e duas pontes. Sem inimigos.
+  - **Floresta proibida** (M-05, `thicket` em `academy.js`): a mata em volta do castelo e a clareira da cabana.
+  - **Montanha da Forja** (M-17, `forgemount.js`): fenda, cratera com lava, a grande bigorna e a porta para o Coração da Forja. A forja de armas funciona lá.
+  - **Pirâmides do Egito** (T-07, `giza.js`): três pirâmides que se escalam, as das rainhas, a Esfinge, templos, mastabas, oásis e a porta da Grande Pirâmide.
+  - Os dois interiores (`giza` e `forja`) estão em `deep.js`; entrada e saída em `task.js` (`descend`).
+  - Chega-se pelo atlas (Metal ou Terra, "Explorar a pé"), pelas estradas ou, com a fogueira acesa, pela viagem rápida.
+  - São montados aos poucos quando o herói chega a 1150 m: gerador novo deve ter `yield` entre as partes pesadas.
+  - Material 26: pedra lavrada de qualquer cor (a pedra comum vira tábua quando a cor é quente). Areia: quarto valor de `skin(x, z)`.
+- Falta: segredos nos grandes lugares; inimigos, segredos e enfeites no resto das terras fora da antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.

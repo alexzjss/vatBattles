@@ -64,7 +64,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
-- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`.
+- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`. Já construídos: Akademia, Floresta proibida, Montanha da Forja e Pirâmides do Egito (`src/world/wild/great.js`).
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
 - **Andar e correr soltos** (aprovado, os três; `loose` em `src/anim/pose.js`, quem usa em `TUNE.gait`): pés perto da linha do meio e joelhos à frente; andando, braços quase esticados; correndo, cotovelos dobrados junto às costelas. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
@@ -76,7 +76,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só pintado.
 
-- Sólidos: use `celEnv()` (ou `celSee`, `celTree`, `celWild`) e `prep(geo, cor, mt)`. O material dá a textura pelo `mt`: 0 e 1 pedra lavrada (telha no telhado, tábua se a cor for de madeira), 2 pedra, 9 terra, 21 neve, 22 casca, 24 rocha, 25 serra distante.
+- Sólidos: use `celEnv()` (ou `celSee`, `celTree`, `celWild`) e `prep(geo, cor, mt)`. O material dá a textura pelo `mt`: 0 e 1 pedra lavrada (telha no telhado, tábua se a cor for de madeira), 2 pedra, 9 terra, 21 neve, 22 casca, 24 rocha, 25 serra distante, 26 pedra lavrada de cor quente (arenito).
 - Superfície com shader próprio (água, lava, mar de nuvem) e céu: termine em `gl_FragColor=vec4(cor,1.);` com `varying vec3 w` (superfície) ou `varying vec3 d` (céu); `enrich()` (`src/render/skyfx.js`) põe a foto. Cena montada fora de `game.build` chama `enrich(cena)`.
 - Domo que não é céu (interior): `userData.interior = 1`. Luz, fogo ou pintura que não é superfície: `userData.effect = 1`.
 - Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
