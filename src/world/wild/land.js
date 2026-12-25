@@ -1,6 +1,8 @@
 // The lie of the open world: how high the ground is, where the roads run, what each region is called. Only numbers here, no geometry: the arena (wild.js), the map (ui/wild.js) and the task read it.
 // x grows to the east, z to the south. The heroes start on a mountain that looks north over everything; down its other side lies the south.
-import { clamp, lerp, smooth } from '../../core/math.js';
+import { clamp, lerp, smooth } from '../../core/math.js'; import { vn, fbm, ridge } from './noise.js'; import * as GLOBE from './globe.js';
+const { outside } = GLOBE;
+export { vn, fbm };
 /** the ground is N cells wide (x) by NZ long (z), STEP metres each. It starts at -HALF both ways: the old land lies round 0, 0, the south goes on to ZMAX */
 export const N = 280, NZ = 500, STEP = 4, HALF = N * STEP / 2, ZMAX = NZ * STEP - HALF;
 /** where the land beyond the mountain begins */
@@ -36,7 +38,7 @@ export function along(P, x, z) { let d = 1e9, w = 0, px = 0, pz = 0; for (let i 
 /** how deep into a crack a point is, 0 to 1. The bridge of rock is left whole */
 export function ravine(x, z) { if (z < SOUTH || x < 80) return 0; let k = 0; const n = (vn(x * .09, z * .09) - .5) * 7; for (const P of RAVINES) { const R = along(P, x, z); k = Math.max(k, smooth(R.w + 5, R.w - 2, R.d + n)); } return k && k * smooth(5.5, 9, along(BRIDGE, x, z).d); }
 /** how near the water: more than 0 is wet */
-export function wet(x, z) { if (z < SOUTH + 300) return 0; let k = smooth(9, 0, along(RIVER, x, z).d - along(RIVER, x, z).w); for (const [a, b, r] of LAKES) k = Math.max(k, smooth(9, 0, Math.hypot(x - a, z - b) - r + (vn(x * .1, z * .1) - .5) * 8)); return k; }
+export function wet(x, z) { if (outside(x, z)) return GLOBE.height(x, z) < WATER ? 1 : 0; if (z < SOUTH + 300) return 0; let k = smooth(9, 0, along(RIVER, x, z).d - along(RIVER, x, z).w); for (const [a, b, r] of LAKES) k = Math.max(k, smooth(9, 0, Math.hypot(x - a, z - b) - r + (vn(x * .1, z * .1) - .5) * 8)); return k; }
 /** how far past the barrier, seen from the land: more than 0 is the other side */
 export function beyond(x, z) { if (z < 840 || x > 90) return -1e3; for (let i = 1; i < BARRIER.length; i++) { const [ax, az] = BARRIER[i - 1], [bx, bz] = BARRIER[i]; if (z >= az && z <= bz) return lerp(ax, bx, (z - az) / (bz - az)) - x; } return z < BARRIER[0][1] ? BARRIER[0][0] - x - (BARRIER[0][1] - z) * 1.5 : -1e3; }
 /** roads: [x, z, height] and how wide */
@@ -57,22 +59,21 @@ export const ROADS = [
   { w: 3.2, p: [[-30, 1018, 15], [-18, 1096, 14], [38, 1176, 14], [66, 1270, 14]] },
   { w: 3.0, p: [[-30, 1018, 15], [-130, 1070, 14], [-190, 1100, 14], [-240, 1104, 15]] },
   { w: 3.2, p: [[-104, -130, 14], [-112, -190, 14], [-70, -252, 15], [0, -272, 16], [80, -246, 16], [114, -190, 15], [104, -140, 14], [70, -58, 14], [0, -20, 14], [-72, -58, 14], [-104, -130, 14]] },
+  // and the ways out, to the rest of the world (globe.js takes them up at the edge)
+  ...GLOBE.GATES.map(g => ({ w: 3.4, p: g })),
 ];
-// ---- noise that needs no table ----
-const h2 = (x, y) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295; };
-export const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(h2(i, j), h2(i + 1, j), u), lerp(h2(i, j + 1), h2(i + 1, j + 1), u), v); };
-export const fbm = (x, y, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= .5; } return s; };
-const ridge = (x, y) => { let s = 0, a = .5; for (let i = 0; i < 4; i++) { s += a * (1 - Math.abs(vn(x, y) * 2 - 1)); x = x * 2.1 + 5.3; y = y * 2.1 + 3.7; a *= .5; } return s; };
 /** the nearest point of the roads: how far, how high it lies there, how wide */
 export function road(x, z) {
+  if (outside(x, z)) return GLOBE.road(x, z);
   let d = 1e9, h = 0, w = 0; for (const R of ROADS) for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], ax = a[0], az = a[1], ah = a[2], bx = b[0], bz = b[1], bh = b[2]; if (x < Math.min(ax, bx) - d || x > Math.max(ax, bx) + d || z < Math.min(az, bz) - d || z > Math.max(az, bz) + d) continue; /* no nearer than what is already found */ const ex = bx - ax, ez = bz - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)), q = Math.hypot(x - ax - ex * t, z - az - ez * t); if (q < d) { d = q; h = lerp(ah, bh, t); w = R.w; } } return { d, h, w };
 }
 /** where the southern cliffs begin at x: past it there is only mist */
 export const cliff = x => 322 + 20 * Math.sin(x * .013 + 1) + 16 * (vn(x * .02, 3) - .5) * 2;
 /** how cold it is, 0 to 1: the whole east, and the peaks */
-export const cold = (x, z) => clamp(smooth(150, 235, x + (z - 60) * .18 + (fbm(x * .02, z * .02) - .5) * 60) * smooth(-150, -60, z + (fbm(x * .03 + 9, z * .03) - .5) * 50) * smooth(330, 250, z));
+export const cold = (x, z) => outside(x, z) ? GLOBE.cold(x, z) : clamp(smooth(150, 235, x + (z - 60) * .18 + (fbm(x * .02, z * .02) - .5) * 60) * smooth(-150, -60, z + (fbm(x * .03 + 9, z * .03) - .5) * 50) * smooth(330, 250, z));
 /** how thick the wood stands, 0 to 1 */
 export function wood(x, z) {
+  if (outside(x, z)) return GLOBE.wood(x, z);
   if (z > SOUTH) return woodSouth(x, z);
   let k = smooth(.36, .56, fbm(x * .011 + 4, z * .011 + 8)) * .75; k = Math.max(k, smooth(190, 90, Math.hypot(x + 60, (z - 110) * 1.15)), smooth(110, 50, Math.hypot(x + 170, z - 40)), smooth(90, 40, Math.hypot(x - 130, z - 40)) * .8);
   for (const n in PLACE) { const P = PLACE[n], d = Math.hypot(x - P.x, z - P.z); k *= smooth(P.r + (n === 'tree' ? 34 : 2), P.r + (n === 'tree' ? 96 : 24), d); } return k * smooth(-300, -240, z + 60);
@@ -124,16 +125,39 @@ export function covered(x, z) { return inPass(x, z, 4) && roofed(Math.floor((x +
 let grid = null;
 /** heights at the corners of every cell, made once */
 export function heights() { if (grid) return grid; const n = N + 1; grid = new Float32Array(n * (NZ + 1)); for (let j = 0; j <= NZ; j++) for (let i = 0; i < n; i++) grid[j * n + i] = raw(i * STEP - HALF, j * STEP - HALF); return grid; }
+/** past the edges: the world's own height, eased out from what stands at the edge, and its roads cut into it */
+export function beyondEdge(x, z) {
+  const g = heights(), n = N + 1, d = Math.hypot(x - clamp(x, -HALF, HALF), z - clamp(z, -HALF, ZMAX)); let h = GLOBE.height(x, z);
+  if (d < 420) {
+    // what stands at the edge runs out unevenly: bent sideways and longer here than there, so that no straight wall is left where the old land ends
+    const bend = smooth(0, 90, d) * 190, u = clamp(x + (fbm(x * .009 + 5, z * .009) - .47) * bend, -HALF, HALF), v = clamp(z + (fbm(x * .009, z * .009 + 23) - .47) * bend, -HALF, ZMAX), reach = 70 + 700 * clamp(fbm(x * .006 + 61, z * .006) - .2, 0, .5);
+    let e = g[Math.round((v + HALF) / STEP) * n + Math.round((u + HALF) / STEP)]; e = lerp(e, Math.max(e, WATER + 4), smooth(0, 70, d)); h = lerp(e, h, smooth(0, reach, d));
+  }
+  const R = GLOBE.road(x, z); if (R.d < 26) h = lerp(h, R.h, smooth(R.w + 20, R.w + 1.5, R.d) * smooth(0, 30, d));
+  return h;
+}
+/** the cells of the land past the edges, in square pieces of CHUNK by CHUNK, made when first asked for and forgotten when there are too many */
+export const CHUNK = 64;
+const pieces = new Map();
+export function piece(a, b) {
+  const k = a * 8192 + b; let H = pieces.get(k); if (H) return H; const w = CHUNK + 1; H = new Float32Array(w * w);
+  for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const x = (a * CHUNK + i) * STEP - HALF, z = (b * CHUNK + j) * STEP - HALF; H[j * w + i] = outside(x, z) || Math.abs(x) === HALF || z === -HALF || z === ZMAX ? beyondEdge(x, z) : heights()[Math.round((z + HALF) / STEP) * (N + 1) + Math.round((x + HALF) / STEP)]; }
+  if (pieces.size > 90) pieces.delete(pieces.keys().next().value); pieces.set(k, H); return H;
+}
 /** how high the ground is, exactly as it is drawn: every cell is two triangles, cut from (0, 1) to (1, 0) */
 export function ground(x, z) {
-  const g = heights(), n = N + 1, u = clamp((x + HALF) / STEP, 0, N - 1e-4), v = clamp((z + HALF) / STEP, 0, NZ - 1e-4), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i, q = g[k + 1], r = g[k + n];
-  return a + b <= 1 ? g[k] + (q - g[k]) * a + (r - g[k]) * b : g[k + n + 1] + (r - g[k + n + 1]) * (1 - a) + (q - g[k + n + 1]) * (1 - b);
+  let g, w, u, v;
+  if (outside(x, z)) { const p = (x + HALF) / STEP, q = (z + HALF) / STEP, a = Math.floor(p / CHUNK), b = Math.floor(q / CHUNK); g = piece(a, b); w = CHUNK + 1; u = clamp(p - a * CHUNK, 0, CHUNK - 1e-4); v = clamp(q - b * CHUNK, 0, CHUNK - 1e-4); }
+  else { g = heights(); w = N + 1; u = clamp((x + HALF) / STEP, 0, N - 1e-4); v = clamp((z + HALF) / STEP, 0, NZ - 1e-4); }
+  const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * w + i, q = g[k + 1], r = g[k + w];
+  return a + b <= 1 ? g[k] + (q - g[k]) * a + (r - g[k]) * b : g[k + w + 1] + (r - g[k + w + 1]) * (1 - a) + (q - g[k + w + 1]) * (1 - b);
 }
 export function normal(x, z, o, e = 3) { return o.set(ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)).normalize(); }
 /** the region a point belongs to, for the name on the screen, the light and the music */
 export function region(x, z) {
+  if (outside(x, z)) return GLOBE.region(x, z);
   for (const n of ['start', 'farm', 'castle', 'snow', 'city', 'tower', 'oak', 'shrine']) { const P = PLACE[n]; if (Math.hypot(x - P.x, z - P.z) < P.r + 14) return n; }
   if (z > SOUTH) { if (beyond(x, z) > -45) return 'rift'; if (x > 100 && z < 950 && RAVINES.some(P => along(P, x, z).d < 55)) return 'ravines'; return wood(x, z) > .3 || Math.hypot((x + 20) / 250, (z - 700) / 165) < 1 ? 'hunt' : 'meadow'; }
   const d = Math.hypot(x, z + 140); if (d < 178) return 'ruins'; if (cold(x, z) > .5) return 'white'; if (z > 250 && Math.abs(x) < 110) return 'start'; if (wood(x, z) > .3) return 'wood'; return 'heath';
 }
-export const NAMES = { start: 'O Mirante', farm: 'Fazenda Snape', castle: 'Castelo Salazar', snow: 'A Cidade Soterrada', city: 'A Cidade Murada', ruins: 'O Anel Partido', white: 'As Encostas Brancas', wood: 'A Mata Fechada', heath: 'A Charneca Cinzenta', tower: PLACE.tower.name, oak: PLACE.oak.name, shrine: PLACE.shrine.name, hunt: 'A Mata dos Caçadores', ravines: 'Os Desfiladeiros', rift: 'A Barreira Violeta', meadow: 'As Planícies Verdes' };
+export const NAMES = { start: 'O Mirante', farm: 'Fazenda Snape', castle: 'Castelo Salazar', snow: 'A Cidade Soterrada', city: 'A Cidade Murada', ruins: 'O Anel Partido', white: 'As Encostas Brancas', wood: 'A Mata Fechada', heath: 'A Charneca Cinzenta', tower: PLACE.tower.name, oak: PLACE.oak.name, shrine: PLACE.shrine.name, hunt: 'A Mata dos Caçadores', ravines: 'Os Desfiladeiros', rift: 'A Barreira Violeta', meadow: 'As Planícies Verdes', ...GLOBE.NAMES };

@@ -51,6 +51,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
+- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`.
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
 

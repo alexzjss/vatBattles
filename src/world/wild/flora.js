@@ -30,8 +30,8 @@ export function land(scene) {
   const H = new THREE.DataTexture(g, n, M_, THREE.RedFormat, THREE.FloatType); H.needsUpdate = true; const D = new THREE.DataTexture(tex, n, M_, THREE.RGBAFormat); D.minFilter = D.magFilter = THREE.LinearFilter; D.needsUpdate = true; return { list: out, H, D };
 }
 /** GLSL: the height of the land at a point */
-const HEIGHT = `uniform highp sampler2D H;uniform sampler2D D;
-  float hh(vec2 p){vec2 u=clamp((p+${HALF}.)/${STEP}.,vec2(0.),vec2(${N}.-.001,${NZ}.-.001));ivec2 i=ivec2(floor(u));vec2 f=fract(u);float a=texelFetch(H,i,0).r,b=texelFetch(H,i+ivec2(1,0),0).r,c=texelFetch(H,i+ivec2(0,1),0).r,d=texelFetch(H,i+ivec2(1,1),0).r;return f.x+f.y<=1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}`;
+const HEIGHT = `uniform highp sampler2D H;uniform sampler2D D;uniform vec2 O,M;
+  float hh(vec2 p){vec2 u=clamp((p-O)/${STEP}.,vec2(0.),M-.001);ivec2 i=ivec2(floor(u));vec2 f=fract(u);float a=texelFetch(H,i,0).r,b=texelFetch(H,i+ivec2(1,0),0).r,c=texelFetch(H,i+ivec2(0,1),0).r,d=texelFetch(H,i+ivec2(1,1),0).r;return f.x+f.y<=1.?a+(b-a)*f.x+(c-a)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}`;
 /** tufts of grass on a square that slides with the camera. field: { H, D } of the land, or nothing for a plain (h: its height function is flat) */
 export function grass(field, { n = 9000, S = 64, tall = 1, flat } = {}) {
   const R = rng(4), g = new THREE.InstancedBufferGeometry(), P = [], Y = [], O = [];
@@ -40,13 +40,13 @@ export function grass(field, { n = 9000, S = 64, tall = 1, flat } = {}) {
     const q = [[x, 0, z, -px, -pz, 0], [x, 0, z, px, pz, 0], [x + lx * .35, h * .66, z + lz * .35, -px * .72, -pz * .72, .62], [x + lx * .35, h * .66, z + lz * .35, px * .72, pz * .72, .62], [x + lx, h * .93 - l * .12, z + lz, 0, 0, 1]];
     for (const k of [0, 1, 2, 1, 3, 2, 2, 3, 4]) { const [vx, vy, vz, ox, oz, y] = q[k]; P.push(vx, vy, vz); O.push(ox, oz); Y.push(y); } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('y', new THREE.Float32BufferAttribute(Y, 1)); g.setAttribute('w', new THREE.Float32BufferAttribute(O, 2)); g.setAttribute('r', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: n * 4 }, R)), 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: G.uTime, uSunCol: G.uSunCol, uShade: G.uShade, uFogCol: G.uFogCol, uFog: G.uFog, H: { value: field?.H || null }, D: { value: field?.D || null }, at: { value: new THREE.Vector2() }, me: { value: new THREE.Vector3() }, base: { value: new THREE.Color(...(flat || [.2, .2, .15])) }, wind: { value: 1 } }, defines: field ? { LAND: 1 } : {}, vertexShader: `attribute float y;attribute vec4 r;attribute vec2 w;uniform vec2 at;uniform vec3 me,base;uniform float uTime,wind;varying float vY,vD,vR,vG;varying vec3 vC;${NOISE}
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: G.uTime, uSunCol: G.uSunCol, uShade: G.uShade, uFogCol: G.uFogCol, uFog: G.uFog, H: { value: field?.H || null }, D: { value: field?.D || null }, O: { value: new THREE.Vector2(-HALF, -HALF) }, M: { value: new THREE.Vector2(N, NZ) }, at: { value: new THREE.Vector2() }, me: { value: new THREE.Vector3() }, base: { value: new THREE.Color(...(flat || [.2, .2, .15])) }, wind: { value: 1 } }, defines: field ? { LAND: 1 } : {}, vertexShader: `attribute float y;attribute vec4 r;attribute vec2 w;uniform vec2 at;uniform vec3 me,base;uniform float uTime,wind;varying float vY,vD,vR,vG;varying vec3 vC;${NOISE}
   #ifdef LAND
   ${HEIGHT}
   #endif
   void main(){ float S=${S.toFixed(1)}; vec2 c=mod(r.xy*S-at,S)-S*.5+at; float h=0.,k=1.; vC=base;
   #ifdef LAND
-    vec4 q=texture2D(D,(c+${HALF}.+${STEP / 2}.)/vec2(${(N + 1) * STEP}.,${(NZ + 1) * STEP}.)); k=q.r; vC=q.gba; h=hh(c);
+    vec4 q=texture2D(D,(c-O+${STEP / 2}.)/((M+1.)*${STEP}.)); k=q.r; vC=q.gba; h=hh(c);
   #endif
     float dc=length(c-at); k*=smoothstep(S*.5,S*.36,dc); float on=step(r.z*.92,k); float s=(.55+.75*r.w)*${tall.toFixed(2)}*on*(.5+.5*k); float a=r.w*40.; vec3 p=position; p.xz+=w*clamp(length((modelMatrix*vec4(c.x,h,c.y,1.)).xyz-cameraPosition)/9.,1.,3.6); p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; p*=s; float gust=vn(c*.10+vec2(uTime*.9,0.))-.35; vG=smoothstep(.55,.85,vn(c*.055+vec2(uTime*.55,uTime*.21))); p.xz+=vec2(.55,.22)*gust*y*s*wind; vec2 e=c-me.xy; float l=length(e); p.xz+=e/max(l,.05)*smoothstep(1.1,.2,l)*y*.5*s; p.y*=1.-.5*smoothstep(1.,.2,l);
     vec4 o=modelMatrix*vec4(c.x+p.x,h+p.y,c.y+p.z,1.); vY=y; vR=r.w; vD=length(o.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*o; }`, fragmentShader: `uniform vec3 uSunCol,uShade,uFogCol,uFog;varying float vY,vD,vR,vG;varying vec3 vC;
@@ -75,9 +75,9 @@ export function bushes(scene, mat) {
 export function flowers(field, { n = 2600, S = 44 } = {}) {
   const Q = rng(23), g = new THREE.InstancedBufferGeometry(), P = [], Y = []; for (let b = 0; b < 3; b++) { const x = (b - 1) * .17 + .03, z = (b % 2) * .19 - .08, h = .24 + b * .07, r = .038; for (const [ax, az, bx, bz] of [[r, 0, 0, r], [0, r, -r, 0], [-r, 0, 0, -r], [0, -r, r, 0]]) { P.push(x, h + .012, z, x + ax, h, z + az, x + bx, h, z + bz); Y.push(1, 0, 0); } P.push(x - .008, 0, z, x + .008, 0, z, x, h, z); Y.push(2, 2, 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('y', new THREE.Float32BufferAttribute(Y, 1)); g.setAttribute('r', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: n * 4 }, Q)), 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: G.uTime, uSunCol: G.uSunCol, uFogCol: G.uFogCol, uFog: G.uFog, H: { value: field.H }, D: { value: field.D }, at: { value: new THREE.Vector2() } }, vertexShader: `attribute float y;attribute vec4 r;uniform vec2 at;uniform float uTime;varying vec3 vC;varying float vY,vD;${NOISE}
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: G.uTime, uSunCol: G.uSunCol, uFogCol: G.uFogCol, uFog: G.uFog, H: { value: field.H }, D: { value: field.D }, O: { value: new THREE.Vector2(-HALF, -HALF) }, M: { value: new THREE.Vector2(N, NZ) }, at: { value: new THREE.Vector2() } }, vertexShader: `attribute float y;attribute vec4 r;uniform vec2 at;uniform float uTime;varying vec3 vC;varying float vY,vD;${NOISE}
   ${HEIGHT}
-  void main(){ float S=${S.toFixed(1)}; vec2 c=mod(r.xy*S-at,S)-S*.5+at; vec4 q=texture2D(D,(c+${HALF}.+${STEP / 2}.)/vec2(${(N + 1) * STEP}.,${(NZ + 1) * STEP}.)); float patch_=vn(c*.11+3.); float on=step(.56,patch_)*step(r.z*.8,q.r)*smoothstep(S*.5,S*.34,length(c-at)); float hue=vn(c*.035+19.)+ (r.w-.5)*.08;
+  void main(){ float S=${S.toFixed(1)}; vec2 c=mod(r.xy*S-at,S)-S*.5+at; vec4 q=texture2D(D,(c-O+${STEP / 2}.)/((M+1.)*${STEP}.)); float patch_=vn(c*.11+3.); float on=step(.56,patch_)*step(r.z*.8,q.r)*smoothstep(S*.5,S*.34,length(c-at)); float hue=vn(c*.035+19.)+ (r.w-.5)*.08;
     vec3 col=hue<.38?vec3(1.15,1.1,.95):hue<.5?vec3(1.3,.92,.16):hue<.62?vec3(.42,.55,1.25):vec3(1.2,.30,.34); float a=r.w*40.; vec3 p=position; p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; p*=on*(.75+.7*r.w); float w=vn(c*.10+vec2(uTime*.9,0.))-.35; p.xz+=vec2(.55,.22)*w*p.y;
     vC=col; vY=y; vec4 o=modelMatrix*vec4(c.x+p.x,hh(c)+p.y,c.y+p.z,1.); vD=length(o.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*o; }`, fragmentShader: `uniform vec3 uSunCol,uFogCol,uFog;varying vec3 vC;varying float vY,vD;void main(){vec3 c=vY>1.5?vec3(.10,.17,.05)*uSunCol:vC*uSunCol*(vY>.5?.55:.85);gl_FragColor=vec4(mix(c,uFogCol,smoothstep(uFog.x,uFog.y,vD)*uFog.z),1.);}` })); m.frustumCulled = false; return m;
 }
