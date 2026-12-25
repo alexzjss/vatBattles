@@ -92,6 +92,10 @@ O contorno é um pouco mais grosso na sombra. A cor é a versão mais escura do 
 
 Roupa solta se mexe no jogo: `soft.js` simula uma malha grossa de pontos, e o vertex shader (`SOFT`) soma o deslocamento de 4 pontos a cada vértice (`_SOFTI`, `_SOFTW`). Um ponto pode se afastar do corpo, mas nunca entrar nele. O ajuste fica em `TUNE.cloth`: `weight` é o peso, `hold` puxa de volta ao corte da peça, `drag` segura o balanço, `reach` é o alcance em metros e `wind` é o vento. O material 16 é roupa colada, com os músculos desenhados.
 
+## Roupa de anime (em teste, desligada)
+
+`TUNE.look.anime`: 0 desligado, 1 limpo, 2 com o grão das fotos, 3 nanquim forte. Vale só para os materiais de roupa (tecido, faixas e couro) de todos os lutadores; rosto, pele, cabelo, metal e a forma dos modelos não mudam. Luz e sombra em dois tons com divisa dura, um terceiro tom no lado de trás, e dobras desenhadas na pose de repouso (`garb()` em `cel.js`), só no corpo com esqueleto (os panos soltos e a arma não têm). Comparar com `lab.html?items=...&anime=1`.
+
 ## Animação
 
 - `TUNE.anim.hold` segura cada pose de golpe como um quadro desenhado (0, o padrão, deixa tudo fluido). `snap` demora um pouco mais na preparação e no contato do golpe, sem mudar o instante do acerto.

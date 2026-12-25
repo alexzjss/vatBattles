@@ -44,6 +44,7 @@ export const G = {
   uFine: { value: 1 },       // small detail of stone and earth; 0 on Low quality
   // the look of the fighters, from TUNE.look
   uGloss: { value: TUNE.look.gloss }, uRimK: { value: TUNE.look.rim }, uShadowK: { value: TUNE.look.shadow }, uLineK: { value: TUNE.look.line }, uDeepK: { value: TUNE.look.deep }, uRim2K: { value: TUNE.look.rim2 }, uEnergyK: { value: TUNE.look.energy }, uInkK: { value: 1 }, // share of the painted leather lines
+  uAnime: { value: TUNE.look.anime }, // the clothes of the fighters drawn as in an anime: 0 off, 1 clean, 2 with the photographed grain, 3 heavy ink
   uPaint: { value: TUNE.look.paint }, // 0..1: the scenery as a painted backdrop: broad flat colour, little texture, thin haze
 };
 
@@ -74,7 +75,7 @@ attribute vec4 aLay; varying vec4 vLay; // metres to the edge of the road, how m
 attribute vec4 aSoftI,aSoftW; uniform highp sampler2D uSoft;
 #endif
 #ifdef CHAR
-attribute vec4 aFold; varying vec4 vFo; uniform float uLift;
+attribute vec4 aFold; varying vec4 vFo; uniform float uLift; varying float vBody; // 1 on the skinned body; 0 on what hangs or is held, which has no seams to crease from
 #endif
 #if defined(FACE)||defined(MAP)||defined(CARD)
 varying vec2 vUv;
@@ -101,7 +102,10 @@ void main(){
     vLay=aLay;
   #endif
   #ifdef CHAR
-    vFo=vec4(aFold.x*16.,aFold.yzw);
+    vFo=vec4(aFold.x*16.,aFold.yzw); vBody=0.;
+    #ifdef USE_SKINNING
+      vBody=1.;
+    #endif
     #ifdef PHOTO
       vP=aRest;
     #endif
@@ -172,7 +176,7 @@ uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm
 varying vec2 vUv; uniform sampler2D uCards;
 #endif
 #ifdef CHAR
-varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK,uInkK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
+varying vec4 vFo; varying float vBody; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK,uInkK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
 varying vec2 vUv; uniform sampler2D uFaceTex,uMap;
 #endif
@@ -280,6 +284,26 @@ vec2 anatomy(){
     if(vR.z>uElbZ)to=8; else { to=6; skip=6; } } // the back of the arm: the shoulder cap, then jump over the front strokes
   else if(vR.y>1.44&&vR.y<1.57&&vR.z>.0){ p=vec2(x,vR.y); aa=max(fwidth(p.x),fwidth(p.y))*.9+1e-4; from=12; to=13; }
   for(int i=from;i<to;i++){ int k=skip>0&&i>1?i+skip:i; f=max(f,stk(p,ANA[k].xy,ANA[k].zw,ANW[k].x,ANW[k].y,aa)); }
+  return f; }
+// The folds an animator draws on clothes, in metres on the rest pose: a wedge of shadow, wide at the seam that pulls (A) and dying at B, with a pen line along its upper edge.
+uniform float uAnime;
+// torso 0-5 (from the armpit, to the waist, across the belly); sleeve 6-9 (shoulder, inside of the elbow, forearm); leg 10-16 (hip, knee, ankle). x y = A, z w = B
+const vec4 GARB[17]=vec4[17](vec4(.170,1.345,.058,1.265),vec4(.158,1.292,.085,1.225),vec4(.152,1.135,.030,1.172),vec4(.148,1.078,.052,1.062),vec4(.006,1.318,.052,1.215),vec4(.150,1.215,.092,1.150),
+  vec4(.012,.105,.135,.150),vec4(.232,.055,.208,.170),vec4(.272,.170,.322,.080),vec4(.405,.075,.350,.150),
+  vec4(-.085,.905,.030,.775),vec4(.095,.880,.010,.815),vec4(-.095,.545,.050,.470),vec4(.090,.470,-.015,.425),vec4(-.060,.405,.045,.360),vec4(-.090,.205,.055,.160),vec4(.085,.150,-.020,.118));
+const float GARW[17]=float[17](.040,.026,.034,.022,.022,.020, .040,.036,.030,.024, .050,.030,.046,.032,.022,.034,.024);
+vec2 wedge(vec2 p,vec2 A,vec2 B,float w,float aa){
+  vec2 d=B-A; float L=length(d); d/=L; vec2 q=p-A; float t=dot(q,d)/L; if(t<0.||t>1.)return vec2(0.);
+  float n=(d.x*q.y-d.y*q.x)*(d.x>=0.?1.:-1.); float k=1.-t,up=w*.10*k,dn=w*.90*k; // n grows upwards
+  float sh=(1.-smoothstep(up-aa,up+aa,n))*smoothstep(-dn-aa,-dn+aa,n)*smoothstep(0.,.08,t);
+  float th=.0034*smoothstep(0.,.15,t)*(1.-.8*t); return vec2(sh,(1.-smoothstep(th*.5,th*.5+aa,abs(n-up)))*smoothstep(0.,.10,t)); }
+vec2 garb(){
+  float x=abs(vR.x),y=vR.y,aa; vec2 p,f=vec2(0.); int from,to;
+  if(x>uSho+.01&&y>1.2){ p=vec2(x-uSho,abs(atan(vR.z-uElbZ,-(y-1.405)))*.065); from=6; to=10; }
+  else if(y>.95){ if(y>1.5)return f; p=vec2(x,y); from=0; to=6; }
+  else { float t=clamp((.92-y)/.805,0.,1.); float a=atan(x-mix(.094,.055,t),vR.z-mix(.006,-.032,t)); p=vec2(a*.062+(vR.x<0.?.012:-.008),y+(vR.x<0.?.014:0.)); from=10; to=17; } // the two legs never crease alike
+  aa=max(fwidth(vR.x)+fwidth(vR.z),fwidth(y))*.6+2e-4;
+  for(int i=from;i<to;i++)f=max(f,wedge(p,GARB[i].xy,GARB[i].zw,GARW[i],aa));
   return f; }
 #endif
 void main(){
@@ -440,6 +464,13 @@ void main(){
     if(uPaint>0.&&mt!=7.&&(uReal<.5||(uWild<.5&&N.y>.8))){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
       vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
   #endif
+  #ifdef CHAR
+    bool garbed=false; float own_=1.;
+    #ifndef FACE
+      garbed=uAnime>.5&&(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||(mt>15.5&&mt<20.5));
+    #endif
+    vec3 flatBase=base;
+  #endif
   #if defined(REAL)&&!defined(FACE)
     // painted stuff, fixed to the body: skin is mottled, leather creased and scuffed, cloth grained and dirtied from the ground up
     if(mt!=3.&&mt!=8.&&mt!=9.){ vec3 q=vR; float big=vn(q.xy*9.+q.z*7.+3.)-.5,mid=vn(q.zy*34.+q.x*23.)-.5,fine=(vn(q.xy*170.+q.z*130.)-.5)*clamp(1.6-fwidth(q.x+q.y)*200.,0.,1.);
@@ -451,6 +482,7 @@ void main(){
       }
       else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
         float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
+    if(garbed&&abs(uAnime-2.)>.5)base=flatBase; // a drawn garment is one colour: no grain, no dirt
   #endif
   #ifdef PHOTO
     int pk=-1; // 0 cloth, 1 leather, 2 metal, 3 skin, 4 hair
@@ -459,6 +491,9 @@ void main(){
       if(mt==1.||mt==2.)pk=3; else if(mt==3.)pk=4; else if(mt==4.)pk=2; else if(mt>16.5&&mt<20.5)pk=1;
       else if(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||mt==16.){ pk=0; if(uPWeap>.5||(vC.r>vC.b*1.7&&vC.r>vC.g*1.2&&vC.r<.45))pk=1; } // what is brown is strapwork and belts
     }
+    #ifdef CHAR
+      if(garbed&&abs(uAnime-2.)>.5&&pk>=0&&pk<2)pk=-1;
+    #endif
     if(pk>=0){
       vec3 pp=vP.z>.5?vec3(vP.xy,0.):vR,pw=pow(abs(vP.z>.5?vec3(0.,0.,1.):vRN),vec3(6.)); pw/=max(pw.x+pw.y+pw.z,1e-4);
       vec3 lean=vec3(0.); float g=0.,worn=0.;
@@ -473,6 +508,9 @@ void main(){
         #endif
       }
       else { float a=atan(vR.x,vR.z+.004); vec2 q=vec2(a*.48,vR.y*1.4); g=flat_(uPHair,q,Ns,1.,lean); hairG=g; float pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15))); base*=1.+g*mix(4.,1.4,pale)*uPhoto; base+=vec3(.022,.028,.045)*max(g,0.)*(1.-pale)*uPhoto; Ns=normalize(Ns+lean*1.8*uPhoto); } // round the head and down: the strands of the finish, from the map
+      #ifdef CHAR
+        if(garbed&&pk<2)base=mix(flatBase,base,.55);
+      #endif
       drawn*=1.-.7*uPSoft; line_*=1.-(pk==3?0.:.4)*uPSoft; hd_.z*=1.-.75*uPSoft; hd_.x*=1.-.5*uPSoft; // the drawing steps back where the material speaks
     }
   #endif
@@ -526,6 +564,9 @@ void main(){
   #ifdef REAL
   { // a soft turn from light to shade, what the body throws on itself, and the colour of the place on both sides of it
     float own=smoothstep(.25,.75,shade1(uSelf,uSelfM,vW+N*.010+uKey*.012,.0022,460.));
+    #ifdef CHAR
+      own_=own;
+    #endif
     #ifdef FACE
       own=mix(1.,own,.55); // a face keeps most of its light: the hair's shadow is a tint over it, not a stain
     #endif
@@ -570,7 +611,25 @@ void main(){
       col=mix(col,col+(base*1.1+vec3(.085,.10,.15))*(1.-.75*pale),ring*(.20+.65*lit)*(1.-line_));
       col*=mix(.74,1.,smoothstep(1.52,1.76,vR.y)); }
   #endif
+  #ifdef CHAR
+    if(garbed){ // cel: one lit colour, one cut shadow, folds drawn by hand
+      bool heavy=uAnime>2.5,grainy=abs(uAnime-2.)<.5; vec2 gf=vBody>.5?garb():vec2(0.); float tone_=dot(base,vec3(.3,.55,.15)),dark=1.-smoothstep(.015,.10,tone_);
+      vec3 paint=base+vec3(.011,.012,.018)*dark; // black cloth is painted a shade lifted and cool, so that it has a shadow to show and still reads black
+      float t=dot(Ns,uKey)+(mt<9.5?vFo.z*.22:0.),w=fwidth(t)*.8+(grainy?.05:.006);
+      float l=smoothstep(.22-w,.22+w,t)*smoothstep(.42,.58,own_)*(1.-drawn)*(1.-gf.x);
+      vec3 key=uSunCol/max(max(uSunCol.r,uSunCol.g),max(uSunCol.b,.001)),amb=uShade/max(max(uShade.r,uShade.g),max(uShade.b,.001));
+      vec3 top=paint*mix(vec3(1.),key,.55)*(heavy?1.14:1.06),low=paint*mix(heavy?vec3(.36,.33,.52):vec3(.50,.47,.66),heavy?vec3(.30):vec3(.42),dark)*mix(vec3(1.),amb,.4);
+      col=mix(low,top,l);
+      float e=smoothstep(-.38-w,-.38+w,t); col*=mix(heavy?.45:.78,1.,max(e,l)); // the far side, one step deeper
+      float hi=smoothstep(.86-w,.86+w,t)*l; float gloss_=mt>16.5&&mt<20.5?1.:.4; col+=(paint*.30+vec3(.016,.020,.032)*dark)*hi*gloss_*(heavy?1.6:1.);
+      if(mt>16.5&&mt<20.5)col=mix(col,paint*1.8+vec3(.05,.058,.085),smoothstep(.45,.60,hd_.z)*(.25+.55*l)); // the worn edges of leather, as strokes
+      float ink=max(line_,gf.y*(heavy?1.:.85)); col=mix(col,paint*(heavy?.06:.14),ink);
+    }
+  #endif
   #ifdef PHOTO
+    #ifdef CHAR
+      if(garbed&&pk<2&&abs(uAnime-2.)>.5)pk=-1;
+    #endif
     if(pk>=0&&uPSoft>0.){ // each stuff answers the light in its own way: cloth not at all, leather and skin with a soft gleam, steel sharply
       vec3 H2=normalize(uKey+Vd); float h=max(dot(Ns,H2),0.); vec3 R=reflect(-Vd,Ns);
       if(pk==1)col+=pow(h,40.)*(vP.z>.5?.025:.11)*(.3+.7*lit)*uSunCol*uPSoft; /* a hanging panel is flat: any more and the whole of it shines like satin */
