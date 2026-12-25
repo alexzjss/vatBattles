@@ -1,0 +1,16 @@
+// The cast of Act III, trecho l3-d: the city and the graveyard. Who is a forged fighter, what is put on each of them at run time,
+// and which are bodies built in code. Nothing here is registered in the game (docs/L3D.md).
+import { loadFighter, Fighter } from '../fighter.js'; import { AT_EASE } from '../../anim/l2bPoses.js';
+
+/** id -> code, name, pose he stands in (default: at ease), what is put on him (fx: fig => [{ step(dt, camera), dispose() }]), the model if it is not his own */
+export const L3D_FIGHTERS = {
+  parker: { code: '312', name: 'Parker (criança)' },
+};
+export const L3D_CREATURES = {};
+export const poseOf = id => L3D_FIGHTERS[id]?.pose || AT_EASE;
+export async function l3dFighter(id) { const f = new Fighter(await loadFighter(L3D_FIGHTERS[id]?.model || id)); if (L3D_FIGHTERS[id]?.bare) f.steel(false); return f; }
+/** puts on him what is not in the model. Returns { list, step(dt, camera), dispose() }; step after fig.update() */
+export function dressL3d(id, fig, scene) {
+  fig.scene = scene; const list = L3D_FIGHTERS[id]?.fx?.(fig, scene) || [];
+  return { list, step: (dt, camera) => list.forEach(f => f.step(dt, camera)), dispose: () => list.forEach(f => f.dispose()) };
+}
