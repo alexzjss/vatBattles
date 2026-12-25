@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, camera distance, camera height, yaw, face crop, haze starts at, camera over the height]
 const CAST = {
   lobojoseph: ['Lobo de Joseph', 'ally', 4.6, .7, 32, 1.7, 0, .3], lobomonte: ['Lobisomem do Monte', 'boss', 7.2, 1.1, 32, 1.6, 0, .3],
-  cadaver: ['A coisa do cadáver', 'boss', 9, 1.35, 22, 1.8, 0, .3], cerbero: ['Cérbero', 'boss', 24, 2.5, 30, 3.6, 40, .5],
+  cadaver: ['Lobisomem do Monte', 'boss', 9, 1.35, 22, 1.8, 0, .3], cerbero: ['Cérbero', 'boss', 24, 2.5, 30, 3.6, 40, .5],
   bestaflauta: ['Besta da Flauta', 'boss', 76, 12, 38, 3.4, 90, -3], monstrooceano: ['Monstro do Oceano', 'boss', 175, 3, 52, 50, 240, 36],
   ventarok: ['Ventarok', 'boss', 52, 8, 0, 14, 90, -2], elementaltrevas: ['Elemental das Trevas', 'boss', 52, 8, 0, 14, 90, -2], elementaltempestade: ['Elemental da Tempestade', 'boss', 52, 8, 0, 14, 90, -2],
 };
