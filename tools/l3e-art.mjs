@@ -2,7 +2,7 @@
 // usage: npx vite --port 5199 &  then  node tools/l3e-art.mjs [id ...]
 import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from 'fs'; import { createCanvas, loadImage, ImageData } from '@napi-rs/canvas';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const CAST = { joseph: ['Joseph Michael', 'ally', 'brawl'], miguel: ['Templário Miguel', 'ally', 'katana'], gabriel: ['Gabriel, o Assassino', 'ally', 'katana'], cacador: ['Caçador de Armadura', 'ally', 'brawl'], kenjiropb: ['Kenjiro', 'boss', 'katana'], marik: ['Marik', 'ally', 'brawl'], assassino: ['Assassino da Ordem', 'ally', 'brawl'], espadachim: ['Espadachim da Espada Vermelha', 'ally', 'katana'] };
+const CAST = { joseph: ['Joseph Michael', 'ally', 'brawl'], miguel: ['Templário Miguel', 'ally', 'katana'], gabriel: ['Gabriel, o Assassino', 'ally', 'katana'], kenjiropb: ['Kenjiro', 'boss', 'katana'], marik: ['Marik', 'ally', 'brawl'], assassino: ['Assassino da Ordem', 'ally', 'brawl'], espadachim: ['Espadachim da Espada Vermelha', 'ally', 'katana'] };
 const W = 900, H = 1350, ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CAST);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const shot = async (p, bg) => { await p.evaluate(c => window.paint(c), bg); const img = await loadImage(await p.screenshot()), cv = createCanvas(W, H), g = cv.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, W, H).data; };

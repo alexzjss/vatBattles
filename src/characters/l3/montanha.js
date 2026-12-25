@@ -6,7 +6,7 @@ import { espectro } from './espectro.js';
 /** id -> code, pose he stands in, the model he wears (itself unless said) */
 export const L3E_FIGHTERS = {
   joseph: { code: '330', name: 'Joseph Michael', pose: 'broad' }, miguel: { code: '331', name: 'Templário Miguel' }, gabriel: { code: '332', name: 'Gabriel, o assassino' },
-  cacador: { code: '335', name: 'Caçador de armadura', pose: 'broad' }, kenjiropb: { code: '336', name: 'Kenjiro em preto e branco', model: 'kenjiro' },
+  cacador: { code: '335', name: 'Caçador de armadura', pose: 'broad', model: 'hunter' } /* (V) the Hunter the game already has */, kenjiropb: { code: '336', name: 'Kenjiro em preto e branco', model: 'kenjiro' },
   marik: { code: '337', name: 'Marik' }, assassino: { code: 'P06', name: 'Assassino da Ordem' }, espadachim: { code: 'P08', name: 'Espadachim da espada vermelha' },
 };
 export const poseOf = id => L2B_POSES[L3E_FIGHTERS[id]?.pose || 'ease'];
