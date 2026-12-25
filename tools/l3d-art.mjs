@@ -4,6 +4,9 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, moves, camera distance, camera height, head crop in heads of a man]
 const CAST = {
+  // [.., head crop in heads of a man]
+  corvo_monoculo: ['Corvo do monóculo', 'ally', 'brawl', 1.25, .2, .8], corvo_sino: ['Corvo do sino', 'ally', 'brawl', 1.25, .2, .8], corvo_pena: ['Corvo da pena branca', 'ally', 'brawl', 1.25, .2, .8], corvo_bico: ['Corvo do bico lascado', 'ally', 'brawl', 1.25, .2, .8],
+  fantasma: ['Fantasma da funerária', 'ally', 'brawl', 3.5, 1.15, 1.5],
   shinkaipossuido: ['Shinkai', 'boss', 'sword', 6],
   yanannin: ['Yanannin', 'ally', 'brawl', 4.3, .7], yananninb: ['Yanannin', 'ally', 'brawl', 4.1, .65],
   toba: ['Toba', 'ally', 'brawl', 6], tobab: ['Cozinheira do grupo de Toba', 'ally', 'brawl'], tobac: ['Ajudante do grupo de Toba', 'ally', 'brawl', 5.8],

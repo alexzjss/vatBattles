@@ -1,6 +1,6 @@
 // Dev-only viewer of the cast of trecho l3-d (not registered in the game).
-// lab-l3d.html?items=who:pose:yaw:t:x:z,...   who: an id of L2A_FIGHTERS or of L2A_CREATURES
-// pose: a key of L2A_POSES, or idle (his own). Creatures: a state (idle walk still dying submerge) or an attack (slam charge sweepL sweepR spout open); t in seconds.
+// lab-l3d.html?items=who:pose:yaw:t:x:z,...   who: an id of L3D_FIGHTERS or of L3D_CREATURES
+// pose: a key of L3D_POSES, or idle (his own). Creatures: idle or a state (dying); t in seconds. &chains=0 lets the possessed one loose.
 // &d= distance &y= height &cx= side &sp= spacing &fov= &bg=#hex (no floor) &dark=1 &fx=0 (model only). window.paint(hex) paints again, window.where(i) the head on screen
 import * as THREE from 'three';
 import { L3D_FIGHTERS, L3D_CREATURES, l3dFighter, poseOf, dressL3d, L3D_POSES } from './characters/l3/d.js';
@@ -19,5 +19,5 @@ for (const [i, it] of items.entries()) {
 }
 const sh = new Shadows(r); sh.update(sc, V(cx, 0, 0)); aimKey(cam, 9); cam.layers.enableAll(); const post = new Post(r, W, H);
 window.paint = bg => { if (bg) sc.background.set(bg); post.render(sc, cam); }; window.paint();
-window.where = (i = 0) => { const p = items[i].f.rig.world('head', V()); p.y += .06; const a = p.clone().project(cam), b = p.clone().add(V(0, .17, 0)).project(cam); return [(a.x + 1) / 2 * W, (1 - a.y) / 2 * H, Math.abs(b.y - a.y) / 2 * H]; };
+window.where = (i = 0) => { const p = items[i].f.rig.world('head', V()); if (items[i].f.D) p.y += .06; const a = p.clone().project(cam), b = p.clone().add(V(0, .17, 0)).project(cam); return [(a.x + 1) / 2 * W, (1 - a.y) / 2 * H, Math.abs(b.y - a.y) / 2 * H]; };
 window.info = 'ok'; window.ready = 1;

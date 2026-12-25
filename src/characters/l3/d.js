@@ -2,6 +2,7 @@
 // and which are bodies built in code. Nothing here is registered in the game (docs/L3D.md).
 import { loadFighter, Fighter } from '../fighter.js'; import { AT_EASE } from '../../anim/l2bPoses.js';
 import { ghost, books, shield, swords, possession, blackLightning, blueChains } from './d_fx.js';
+import { ParlorCrow, ParlorGhost } from './d_funeral.js';
 import { Flames, SKULL_FIRE } from '../l2a/fire.js'; import { HandChain } from '../l2a/chain.js';
 const chainHand = (fig, scene) => { const c = new HandChain(scene).on(fig); return { step: dt => c.step(dt), dispose: () => c.dispose(), chain: c }; };
 
@@ -17,7 +18,11 @@ export const L3D_FIGHTERS = {
   shinkaipossuido: { code: '328', name: 'Shinkai possuído', pose: { ...AT_EASE, h: [0, .90, 0], s: [11, 0, 0], hd: [2, 0, 0], RF: [-.15, 0, -.01, -12, 0], LF: [.15, 0, .03, 12, 0], fL: .3, fR: .3 }, model: 'shinkai', bare: true, fx: (fig, scene) => [possession(fig, scene), blackLightning(fig, scene), ...(globalThis.noChains ? [] : [blueChains(fig, scene)])] },
   policia: { code: '314', name: 'Policial do regime' }, policiab: { code: '314', name: 'Policial do regime (jovem)', fx: fig => [shield(fig)] }, policiac: { code: '314', name: 'Sargento do regime' },
 };
-export const L3D_CREATURES = {};
+export const L3D_CREATURES = {
+  corvo_monoculo: () => new ParlorCrow('monoculo'), corvo_sino: () => new ParlorCrow('sino'), corvo_pena: () => new ParlorCrow('pena'), corvo_bico: () => new ParlorCrow('bico'),
+  fantasma: () => new ParlorGhost(),
+};
+export { ParlorCrow, ParlorGhost };
 /** standing poses of this trecho. bound: held open by the chains; loose: the possessed one stooped, claws open */
 export const L3D_POSES = {
   bound: { ...AT_EASE, hang: 0, h: [0, .92, -.02], s: [-6, 0, 0], hd: [14, 0, 0], L: [.62, 1.42, -.04], Lp: [.3, -1, -.3], R: [-.62, 1.42, -.04], Rp: [-.3, -1, -.3], fL: .25, fR: .25 },
