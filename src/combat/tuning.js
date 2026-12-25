@@ -17,7 +17,7 @@ export const TUNE = {
   clash: { rate: 5.7, top: 7, stage: .25, creep: .012, surge: { every: [1.0, 1.7], for: .34, push: 1.9 } },
   input: { buffer: .20, stickDeadzone: .18, stickOuter: .95, triggerThreshold: .35 },
   parry: {
-    perfect: .11,        // press this long (or less) before impact = Perfect Parry
+    perfect: .128,       // press this long (or less) before impact = Perfect Parry
     guard: .32,          // up to here = partial block (chip damage)
     late: .045,          // grace AFTER impact in which a parry still counts
     recover: .34,        // whiffed parry lock-out
