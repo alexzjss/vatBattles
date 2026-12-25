@@ -109,7 +109,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |
 | 2.3 | `ouroboros` | `ritual` |
-| 2.4 a 2.6 | `vanagard`, `whitechapel`, `infinito` | em produção |
+| 2.4, 2.6 | `vanagard`, `infinito` | em produção |
+| 2.5 | `whitechapel` | `jack` (o capítulo inteiro: `combat/ato2/whitechapel.js`) |
 | 2.7 | `yggdrasil` | `yggdrasil` (o capítulo inteiro: `combat/ato2/yggdrasil.js`) |
 | 2.8 | `babel` | `trovao` |
 | 3.1 | `hades` | `guardian` |

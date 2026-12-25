@@ -130,6 +130,18 @@ export const CENAS = {
       n('Para uma torre que alcançou o céu: Babel.'),
     ],
   },
+  // 2.5 Whitechapel. O resto do capítulo é dito dentro da batalha (combat/ato2/whitechapel.js)
+  whitechapel: {
+    antes: [
+      n('O navio ficou na tempestade. O grupo acorda agarrado em tábuas, numa praia de lua rosada, com um cheiro que ninguém conhece.', 'shinkai thomas mikhail | kenny', 'praiaNaufragio'),
+      n('Adiante há uma cidade de becos, névoa e lampiões: Whitechapel.', 'shinkai thomas mikhail | kenny', 'whitechapel'),
+      f('harry', 'Sou Harry, caçador daqui. De dia se investiga, à noite se caça.', 'shinkai thomas mikhail | harry kenny', 'casaHarry'),
+      f('asmodeus', 'Há um assassino solto nestes becos. Chamam de Jack.', 'shinkai thomas mikhail | asmodeus harry'),
+      f('mikhail', 'Essa voz... parece a do Dominik.'),
+      f('kenny', 'Então a caçada é nossa. Vou junto.', 'shinkai thomas mikhail | kenny asmodeus harry'),
+      f('harry', 'Vão. O sino bate à meia-noite.'),
+    ],
+  },
   babel: {
     antes: [
       n('Desde a guerra declarada, o grupo foi a Midgard, naufragou na travessia e caçou um assassino em Whitechapel.', 'shinkai thomas mikhail |'),
