@@ -53,6 +53,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
 
+- **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. Falta levar às arenas de luta e às masmorras (aprovação dele primeiro).
+
 ## Como propor mudanças visuais
 
 - Mostre antes e depois em imagem, tiradas do jogo.

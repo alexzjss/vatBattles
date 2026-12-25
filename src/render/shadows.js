@@ -5,6 +5,8 @@ const N = 4, SELVES = ((1 << N) - 1) << 3; // how many fighters can shade themse
 export class Shadows {
   constructor(renderer) {
     this.r = renderer; this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+    // leaves are cards with holes: they are drawn into the still map on their own (layer 9), so that their shadows have holes too
+    this.leaf = new THREE.ShaderMaterial({ colorWrite: false, side: THREE.DoubleSide, uniforms: { uCards: G.uCards }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\n p=instanceMatrix*p;\n#endif\n gl_Position=projectionMatrix*viewMatrix*modelMatrix*p; }', fragmentShader: 'uniform sampler2D uCards; varying vec2 vUv; void main(){ if(vUv.x>=0.&&texture2D(uCards,vUv).a<.3)discard; gl_FragColor=vec4(0.); }' });
     this.self = Array.from({ length: N }, () => this.make(1024, 1.3, 8, { value: null }, { value: new THREE.Matrix4() })); this.at = new THREE.Vector3(); NOSELF.map = this.make(4, 1, 2, { value: null }, { value: new THREE.Matrix4() }).rt.depthTexture; for (const f of FIGURES) this.lend(f); this.S = this.make(2048, 42, 160, G.uShS, G.uShSm); this.D = this.make(1536, 8.5, 60, G.uShD, G.uShDm); this.dirty = true;
   }
   make(size, half, far, uT, uM) {
@@ -20,7 +22,7 @@ export class Shadows {
     const v = new THREE.Vector3().copy(target).applyMatrix4(c.matrixWorldInverse.copy(c.matrixWorld).invert()); v.x = 0;
     c.updateMatrixWorld(); o.uM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
     c.layers.set(layer); const bg = scene.background, om = scene.overrideMaterial; scene.background = null; scene.overrideMaterial = this.mat;
-    const save = [G.uShS.value, G.uShD.value]; this.r.setRenderTarget(o.rt); this.r.clear(); this.r.render(scene, c); scene.overrideMaterial = om; scene.background = bg; [G.uShS.value, G.uShD.value] = save;
+    const save = [G.uShS.value, G.uShD.value]; this.r.setRenderTarget(o.rt); this.r.clear(); this.r.render(scene, c); if (layer === 1) { c.layers.set(9); scene.overrideMaterial = this.leaf; const ac = this.r.autoClear; this.r.autoClear = false; this.r.render(scene, c); this.r.autoClear = ac; } scene.overrideMaterial = om; scene.background = bg; [G.uShS.value, G.uShD.value] = save;
   }
   /** each fighter's own shadow on himself, from their key light: the maps go to the ones nearest the middle of the fight */
   selves(scene, focus) {
