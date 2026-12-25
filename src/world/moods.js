@@ -164,3 +164,21 @@ Object.assign(MOODS, {
   nevoaCova: { ...MOODS.padrao, sat: .52, expo: .98, tint: [.96, .98, 1.05], bloom: .45, gloss: .5, line: 1.15, dust: '#7a808c' },
 });
 Object.assign(OF, { cemiterioVelas: 'nevoaCova', cabanaNeve: 'cabanaFria', cabanaDentro: 'lareira', rioGelado: 'luaNoRio', crateraMeteoro: 'cumeRosado', lagoSentinela: 'lagoCedo', cavernaNucleo: 'cavernaSombria' });
+// Ato III, C09 a C12 (world/a3c3/)
+Object.assign(MOODS, {
+  /** tempestade verde-escura sobre o mar aberto */
+  marDoMonstro: { ...P, sat: .66, expo: .94, tint: [.93, 1.02, .99], bloom: .38, gloss: .7, rim: .9, line: 1.15, dust: '#6a8288' },
+  /** manhã branca de névoa e primeira neve */
+  neveNoPoco: { ...P, sat: .42, expo: .80, tint: [.96, .99, 1.04], bloom: .30, gloss: .4, rim: .8, line: 1.2, dust: '#c6ced6' },
+  /** noite assombrada, a lua vermelha; o vermelho fica contido para o fogo dos golpes aparecer */
+  luaDeSangue: { ...P, sat: .74, expo: .88, tint: [1.03, .96, .96], bloom: .35, gloss: .4, line: 1.2, dust: '#4a2a2c' },
+  /** véspera de Natal: salão de madeira à luz de lanternas, a noite azul lá fora */
+  tatameNatal: { ...P, sat: .76, expo: 1.0, tint: [1.02, .99, .96], bloom: .45, gloss: .5, line: 1.1, dust: '#8a7a62' },
+  /** anoitecer na neve, janelas quentes */
+  natalNoPatio: { ...P, sat: .66, expo: .72, tint: [.96, .98, 1.05], bloom: .42, gloss: .6, rim: .9, line: 1.15, dust: '#c6d0e0' },
+  /** casa velha à noite: velas e o luar frio das janelas */
+  casaFuneraria: { ...P, sat: .68, expo: 1.14, tint: [1.02, .98, .97], bloom: .48, gloss: .5, line: 1.12, dust: '#6e625a' },
+  /** o andar aceso */
+  andarDasVelas: { ...P, sat: .74, expo: 1.02, tint: [1.04, .99, .93], bloom: .50, gloss: .55, line: 1.08, dust: '#8a745c' },
+});
+Object.assign(OF, { marMonstro: 'marDoMonstro', pocoAssombrado: 'neveNoPoco', florestaObscura: 'luaDeSangue', dojoTatame: 'tatameNatal', dojoPatio: 'natalNoPatio', funerariaSalao: 'casaFuneraria', funerariaAndar: 'andarDasVelas' });
