@@ -48,6 +48,15 @@
 #slots .rest i:before{content:'';position:absolute;inset:14%;rotate:45deg;background:rgba(8,10,13,.42);border:1px solid var(--line)}#slots .rest svg{position:relative;width:52%;height:52%}
 #ui #slots .rest kbd.g{--gh:calc(18 * var(--u))}
 
+/* the game's own medals (ui/icons.js) fill what holds them. In a ring the medal is the face; in a diamond only its paper and drawing
+   stay (the round rings would be cut by the corners), with a band of the hero's colour around */
+#wpn svg.ic{position:absolute;inset:0}#wpn i:has(svg.ic){inset:calc(7 * var(--u))}
+#slots .ring svg.ic{left:calc(5 * var(--u));top:calc(5 * var(--u));width:calc(100% - 10 * var(--u));height:calc(100% - 10 * var(--u));filter:none}
+#slots .dm:has(svg.ic):after{inset:calc(5.5 * var(--u));background:#c6c9c3}
+#slots .dm>svg.ic{left:4%;top:4%;width:92%;height:92%;z-index:1;filter:none}#slots .dm>svg.ic>:not(g){display:none}
+#slots .dm>s{z-index:2}
+#slots .rest svg.ic{position:absolute;inset:6%;width:88%;height:88%}#slots .rest i:has(svg.ic):before{display:none}
+
 /* the company: a diamond each, one over the other, left of the gold disc; the edge is the ally's life, the dark sweep the wait */
 #ass{position:absolute;right:calc(186 * var(--u));bottom:calc(23 * var(--u));display:flex;flex-direction:column;gap:calc(22 * var(--u))}
 #ass:not(:empty):after{content:'';position:absolute;right:calc(-7 * var(--u));top:50%;width:calc(10 * var(--u));height:calc(10 * var(--u));translate:0 -50%;rotate:45deg;border:1px solid var(--w)}
