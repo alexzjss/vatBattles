@@ -1,6 +1,6 @@
 # Ato III, trecho l3-d: personagens da cidade e do cemitério
 
-Modelos prontos para aprovação. **Nada está registrado no jogo** (`bosses.js`, `roster.json`, `chapters.js`, `scenes.js`, `gear.js`): isso é das batalhas e capítulos.
+Modelos **aprovados pelo autor** pela galeria; as dúvidas abertas nela ficam como foram feitas, salvo resposta em contrário. **Nada está registrado no jogo** (`bosses.js`, `roster.json`, `chapters.js`, `scenes.js`, `gear.js`): isso é das batalhas e capítulos.
 
 Ver sem registrar: `npx vite --port 5199` e `lab-l3d.html?items=parker:idle:0,vinganca:idle:30` (parâmetros no começo de `src/lab-l3d.js`; `&chains=0` solta o Shinkai, `&fx=0` mostra só o modelo).
 Refazer modelos: `PY=<python com bpy, pymeshlab, scipy, pillow> npm run forge -- <id>` (nenhum tem folha de dobras).
