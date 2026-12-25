@@ -123,7 +123,6 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 9.7 | `shadow` | `mamonfury` |
 | 9.8 | `doenca` | em produção |
 | 9.9 | `natureza` | `abre: 'wild'` |
-| 10.1 a 10.4 | `selo`, `apocalipse`, `inferno`, `escolha` | em produção |
 
 ## Cena
 
