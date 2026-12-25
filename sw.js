@@ -28,7 +28,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') { list = null; e.waitUntil(fingerprints()); return; } // a new visit: look for changes
   const path = e.request.method === 'GET' && name(e.request.url);
-  if (path && /^(fighters|campaign|sounds)\//.test(path)) e.respondWith(fingerprints().then(L => L[path] ? give(e.request, path, L[path]) : fetch(e.request)));
+  if (path && /^(fighters|campaign|sounds|world)\//.test(path)) e.respondWith(fingerprints().then(L => L[path] ? give(e.request, path, L[path]) : fetch(e.request)));
 });
 // what the page fetched before this worker was in charge (the whole first visit): kept too, from the browser's own cache
 self.addEventListener('message', e => e.waitUntil(fingerprints().then(async L => { for (const url of e.data?.keep || []) { const path = name(url); if (L[path]) await give(url, path, L[path]).catch(() => { }); } })));

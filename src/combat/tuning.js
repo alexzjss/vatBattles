@@ -211,6 +211,8 @@ export const TUNE = {
   // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
   look: { gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1.7, paint: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
+  // Walking the open world, outside a fight. pace: share of the fighting speed (Shinkai: about 5.5 m/s jogging, 9 running). farBlur: how much of the soft distance stays there.
+  roam: { pace: .65, farBlur: .4 },
   camera: { fov: 50, dist: 3.55, distPerMetre: .13, height: 1.95, shoulder: -.7, angle: -.5, lookBias: .46, lookHeight: 1.18, yawStiff: 5.2, posStiff: 11, orbitX: .9, orbitY: .55, orbitReturn: 2.4, maxRadius: 18.6 },
   // The Frontier, first part: Rhadamanthus in the mountain. far: share of the damage that arrives when nothing of him is within reach. open: seconds each part stays on the stone. echo: a spirit's blow (lead = seconds to see it coming). fall: health lost going over the edge.
   judge: { hp: 8200, winAt: .02, steps: [.66, .34], postureDecay: 1.4, strikePosture: .42, rate: [1, 1.07, 1.14], gap: [[.7, 1.1], [.5, .85], [.35, .65]], brokenFor: 6, brokenDmg: 1.35, tell: .5, far: .5, headDmg: 1.25, open: { hand: 2.6, parry: 3 }, slam: { r: 2.5, dmg: 18 }, claw: { r: 3.6 }, sentence: { r: 1.5, delay: .95, dmg: 13 }, quake: { back: 5 }, echo: { lead: 1.25, reach: 3.4, hit: 16, self: 18, bolt: 13, dmg: 260, posture: 22 }, bird: { lead: 1.5, w: 2.4, dmg: 17, dmgBack: 420 }, fall: 14, cam: { dist: 6.4, near: 5.0, height: 3.3, look: 3.7, fov: 60 } },

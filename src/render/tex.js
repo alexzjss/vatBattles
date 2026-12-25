@@ -1,0 +1,14 @@
+// The photographed surfaces of the scenery (world/tex, made by tools/textures.py). Until they arrive uTexOn is 0.
+import * as THREE from 'three';
+export const TEX = { uTexOn: { value: 0 } };
+const FILES = { uTGrass: 'grass', uNGrass: 'grass_n', uTDirt: 'dirt', uNDirt: 'dirt_n', uTRock: 'rock', uNRock: 'rock_n', uTBark: 'bark', uNBark: 'bark_n', uTWood: 'wood', uNWood: 'wood_n', uTBlocks: 'blocks', uNBlocks: 'blocks_n', uTTiles: 'tiles', uNTiles: 'tiles_n', uCards: 'cards' };
+let left = Object.keys(FILES).length;
+for (const [u, f] of Object.entries(FILES)) {
+  const t = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(`world/tex/${f}.webp`, () => { if (!--left) TEX.uTexOn.value = 1; });
+  if (!f.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace;
+  if (f !== 'cards') t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8; TEX[u] = { value: t };
+}
+/** a region of the card sheet, in texture coordinates: [u0, v0, u1, v1] */
+const at = (x, y, w, h) => [x / 1024, 1 - (y + h) / 1536, (x + w) / 1024, 1 - y / 1536];
+export const CARD = { pine: at(0, 0, 1024, 512), tuft: at(0, 512, 512, 512), gold: at(512, 512, 512, 512), green: at(0, 1024, 512, 512) };

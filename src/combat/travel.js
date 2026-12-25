@@ -1,10 +1,23 @@
 // Ways of getting about the open world that are states of the hero: riding a horse (combat/wild/horses.js owns the animal) and Mikhail's glide on the wind when he falls from high. Mixed into Player.
-import { V, clamp, damp, rand, turnTo, wrap, yawDir } from '../core/math.js';
+import { V, clamp, damp, lerp, rand, turnTo, wrap, yawDir } from '../core/math.js'; import { WATER, wet } from '../world/wild/land.js';
 
 /** fall: how far down the ground has to be for the wind to take him. speed, sink: metres a second, level / diving / braking */
 export const GLIDE = { fall: 4.5, ahead: 14, speed: [11, 16, 6.5], sink: [2.3, 6, 1.4], turn: 1.9 };
 export const RIDE = { walk: 9.5, gallop: 15.5, turn: 2.7, jump: 9, seat: 1.38 };
 const HIP = .9;
+/** water. from, to: depth at which he starts to swim and finds his feet again. speed, fast: metres a second */
+export const SWIM = { from: 1.15, to: 1.0, speed: 2.4, fast: 3.6 };
+/** metres of water over the ground at a point of the open land */
+export function waterAt(arena, x, z) { return arena.track && arena.zone?.id === 'land' && wet(x, z) > 0 ? Math.max(0, WATER - arena.tr.height(x, z)) : 0; }
+/** the body on the water: upright and sculling when still, stretched out in a crawl when under way. surface: height of the water over the floor of who is drawn (rig.pos.y - its alt) */
+export function swimPose(who, P, dt, surface, speed, yaw) {
+  const k = who.swimK = damp(who.swimK || 0, clamp((speed - .3) / 1.6), 5, dt), ph = who.stroke = (who.stroke || 0) + dt * lerp(3.2, 3.4 + speed * .8, k), a = lerp(6, 74, k), s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180), f = yawDir(yaw), R = who.rig.pos;
+  R.y = surface - lerp(.52, .10, k) - HIP + Math.sin(ph * .7) * .03; R.addScaledVector(f, -HIP * s); R.y += HIP * (1 - c); who.rig.adrift = true;
+  const mix = (x, y) => x.map((v, i) => lerp(v, y[i], k));
+  const hand = (side, p) => mix([side * (.44 + .08 * Math.sin(p * 1.3)), 1.16, .24 + .10 * Math.cos(p * 1.3)], [side * (.24 + .14 * Math.max(0, -Math.sin(p))), 1.38 + .56 * Math.cos(p), .40 * Math.sin(p)]);
+  const foot = (side, p) => mix([side * .18, .14 + .13 * Math.max(0, Math.sin(p)), .12 * Math.cos(p), side * 18, 22], [side * .11, .06, .17 * Math.sin(p * 3), 0, 62]);
+  return { ...P, two: 0, hang: 0, y: 0, sp: 0, flip: 0, tilt: [a, 0], h: [0, .9, 0], hr: [0, Math.sin(ph) * 9 * k, 0], s: [lerp(4, -4, k), Math.sin(ph) * 14 * k, 0], hd: [lerp(0, -46, k), -Math.sin(ph) * 16 * k, 0], R: hand(-1, ph + Math.PI), L: hand(1, ph), Rp: [-.8, .1, -.6], Lp: [.8, .1, -.6], RF: foot(-1, ph + Math.PI), LF: foot(1, ph) };
+}
 
 export const Travel = {
   // ---- the glide ----
@@ -30,6 +43,23 @@ export const Travel = {
     this.noGlide = 1; this.set('hop', 'jumpFall'); this.falling = true; g.audio.noise(.15, .2, 1600, 500, { Q: 1 });
   },
 
+  // ---- the water ----
+  swimIn() {
+    const g = this.g, hard = this.valt < -6 || this.st === 'glide'; if (this.horse) return; this.set('swim', 'jumpFall'); this.an.stop(.2); this.fly = null; this.valt = 0; this.pending = null; this.riposteT = 0; this.swimK = 0; this.vel.multiplyScalar(.45);
+    const p = this.pos.clone().setY(waterAt(g.arena, this.pos.x, this.pos.z)); g.fx.ring('#cfe8f4', p, .3, hard ? 3.6 : 2, .5, { w: .12 }); g.fx.puff(p, '#d5ecf5', hard ? 14 : 6, hard ? 1.2 : .7, hard ? 3.4 : 2, .5, .5); g.audio.noise(hard ? .5 : .25, hard ? .45 : .25, 1400, 260, { Q: .8 });
+  },
+  swimStep(dt) {
+    const g = this.g, I = g.input, w = this.wish, on = w.lengthSq() > .06, fast = on && (I.held('sprint') || I.device !== 'kb' && I.held('dodge')), top = fast ? SWIM.fast : SWIM.speed;
+    this.vel.lerp(w.clone().multiplyScalar(top), 1 - Math.exp(-2.4 * dt)); if (on) this.yaw = turnTo(this.yaw, Math.atan2(w.x, w.z), 4 * dt);
+    const d = waterAt(g.arena, this.pos.x, this.pos.z), T = g.arena.tr; this.alt = Math.max(0, d - 1.35); this.valt = 0; T.peak = T.h; this.inv = Math.max(this.inv, .2); /* nothing reaches him in the water */
+    const v = Math.hypot(this.vel.x, this.vel.z); if ((this.wakeT = (this.wakeT || 0) - dt) < 0) { this.wakeT = v > 1 ? .28 : 1.1; const p = this.pos.clone().setY(d + .02); g.fx.ring('#bfe0ee', p, .3, v > 1 ? 1.5 : 1.1, v > 1 ? .7 : 1.2, { w: .05 }); if (v > 1) { g.fx.puff(p, '#d5ecf5', 2, .35, 1, .35, .35); g.audio.noise(.22, .08, 900, 300, { Q: .7, a: .06 }); } }
+  },
+  waterCheck() {
+    const d = this.depth = waterAt(this.g.arena, this.pos.x, this.pos.z); this.wade = 1 - .4 * clamp((d - .25) / .9);
+    if (this.st === 'swim') { if (d < SWIM.to || this.iron) { /* iron boots go to the bottom */ this.alt = this.valt = 0; this.fig.steel(); this.toMove(); } }
+    else if (d > SWIM.from && !this.iron && ['move', 'hop', 'drop', 'dodge', 'glide', 'plunge'].includes(this.st) && this.alt <= d - .9 && !(this.valt > 0)) this.swimIn();
+  },
+
   // ---- the horse ----
   mount(horse) {
     const g = this.g; this.horse = horse; horse.rider = this; this.set('ride', 'ride'); this.pace_ = 0; this.gait_ = 0; this.pos.copy(horse.pos); this.vel.set(0, 0, 0); this.alt = this.valt = 0; this.pending = null; this.riposteT = 0; for (const c of this.fig.cloths) c.ready = false;
@@ -51,6 +81,7 @@ export const Travel = {
     if (on) { const want = Math.atan2(w.x, w.z), off = wrap(want - this.yaw); this.yaw = turnTo(this.yaw, want, RIDE.turn * (this.pace_ > 11 ? .7 : 1) * dt); if (Math.abs(off) > 2.2) this.pace_ = damp(this.pace_, 1.5, 5, dt); }
     const top = on ? (fast ? RIDE.gallop : RIDE.walk * clamp(w.length())) : 0; this.pace_ = damp(this.pace_, top, top > this.pace_ ? 1.5 : 2.8, dt); if (this.pace_ < .05) this.pace_ = 0;
     this.vel.copy(yawDir(this.yaw)).multiplyScalar(this.pace_); const T = g.arena.tr; if (g.arena.track && T.push(this.pos, .95, T.h + this.alt)) { this.pace_ = damp(this.pace_, 2, 4, dt); }
+    { const f = yawDir(this.yaw); if (this.alt <= .05 && waterAt(g.arena, this.pos.x + f.x * 1.6, this.pos.z + f.z * 1.6) > .95) { this.pace_ = 0; this.vel.set(0, 0, 0); } /* a horse will not go out of its depth */ }
   },
 
   // ---- drawing ----
@@ -62,6 +93,7 @@ export const Travel = {
       R.addScaledVector(f, -HIP * s); R.y += HIP * (1 - c) + Math.sin(G.t * 2.6) * .08; R.x += Math.cos(this.yaw) * HIP * side; R.z -= Math.sin(this.yaw) * HIP * side;
       this.fig.wm.visible = this.fig.wh.visible = false; return { ...P, tilt: [a, b] };
     }
+    if (this.st === 'swim') { this.an.phase = this.an.beat = 0; /* no footsteps on water */ this.fig.wm.visible = this.fig.wh.visible = false; return swimPose(this, P, dt, this.depth || 0, Math.hypot(this.vel.x, this.vel.z), this.yaw); }
     if (this.st === 'ride' && this.horse) {
       const H = this.horse; H.ride(this, dt); this.rig.pos.y = this.alt + H.seat - .86 * this.rig.scale; this.rig.pos.addScaledVector(yawDir(this.yaw), -.08);
       const g = this.pace_ > 11.5 ? 2 : this.pace_ > 4 ? 1 : 0; if (g !== this.gait_) { this.gait_ = g; this.an.play(this.clips[['ride', 'rideTrot', 'rideGallop'][g]], { blend: .3 }); }
@@ -70,6 +102,7 @@ export const Travel = {
     return P;
   },
   travelCheck() {
+    this.waterCheck();
     if (this.horse && this.st !== 'ride') this.dismount(true); if (this.fly && this.st !== 'glide') { this.fly = null; this.fig.steel(); }
     if (this.noGlide && this.alt <= 0) this.noGlide = 0;
   },

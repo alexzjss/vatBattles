@@ -1,6 +1,6 @@
 // Cel shader shared by every opaque surface in the game. See docs/SHADERS.md.
 import * as THREE from 'three';
-import { TUNE } from '../combat/tuning.js';
+import { TUNE } from '../combat/tuning.js'; import { TEX } from './tex.js';
 
 /** every cell of a 256x256 lattice and its three neighbours, hashed as h21() does, one texel each */
 function noiseTexture() {
@@ -14,6 +14,7 @@ function noiseTexture() {
 /** additive light that leaves the alpha alone: post.js reads there what each pixel is */
 export const LIT_ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export const G = {
+  ...TEX,
   uTime: { value: 0 },
   uFour: { value: 4 }, // a loop bound the shader compiler cannot see through
   uNoise: { value: noiseTexture() }, // the noise lattice of the painted surfaces (see CEL_NOISE)
@@ -74,7 +75,7 @@ attribute vec4 aSoftI,aSoftW; uniform highp sampler2D uSoft;
 #ifdef CHAR
 attribute vec4 aFold; varying vec4 vFo; uniform float uLift;
 #endif
-#if defined(FACE)||defined(MAP)
+#if defined(FACE)||defined(MAP)||defined(CARD)
 varying vec2 vUv;
 #endif
 #ifdef FACE
@@ -98,7 +99,7 @@ void main(){
   #ifdef CHAR
     vFo=vec4(aFold.x*16.,aFold.yzw);
   #endif
-  #ifdef MAP
+  #if defined(MAP)||defined(CARD)
     vUv=uv;
   #endif
   #ifdef FACE
@@ -160,6 +161,9 @@ precision highp float;
 uniform float uPaint,uShift,uTime,uPhase,uCrack,uDial,uDialRot,uFlash,uDissolve,uGhost,uFace,uRimAmt; uniform vec2 uDialPos;
 uniform vec3 uSunDir,uKey,uSunCol,uShade,uDeep,uRimCol,uFogCol,uFog,uFlashCol,uInk,uAura,uCrackA,uCrackB,uAwakeCol,uEyeCol; uniform float uAwake,uEye,uVein; uniform vec4 uPLp[4]; uniform vec3 uPLc[4];
 uniform float uFlat; uniform highp sampler2DShadow uShS,uShD; uniform mat4 uShSm,uShDm; 
+#ifdef CARD
+varying vec2 vUv; uniform sampler2D uCards;
+#endif
 #ifdef CHAR
 varying vec4 vFo; varying vec2 vSm; uniform highp vec4 uElb; uniform vec4 uTint; uniform highp float uElbZ; uniform float uSho,uInkBody,uHairY,uGloss,uRimK,uShadowK,uGeki,uDeepK,uRim2K,uEnergyK,uEdgeK,uEnK,uInkK; uniform int uFour; uniform vec3 uEdge,uEn; uniform vec3 uGekiDir; uniform sampler2D uFolds;
 #if defined(FACE)||defined(MAP)
@@ -181,6 +185,14 @@ float shade1(highp sampler2DShadow t,mat4 m,vec3 p,float bias,float px){
   float z=c.z-bias,o=.7/px; return .25*(texture(t,vec3(c.xy+vec2(-o,-o),z))+texture(t,vec3(c.xy+vec2(o,-o),z))+texture(t,vec3(c.xy+vec2(-o,o),z))+texture(t,vec3(c.xy+vec2(o,o),z))); }
 vec3 fogIt(vec3 c){ float d=length(vW-cameraPosition); float f=smoothstep(uFog.x,uFog.y,d); f=max(f,smoothstep(8.,40.,d)*mix(.45,.10,uWild)*exp(-max(vW.y,0.)*.22)); if(uWild>.5)f=max(f,smoothstep(4.,-46.,vW.y-uShift)); vec3 air=uFogCol*(1.+.25*exp(-max(vW.y,0.)*.1)); if(uWild>.5){ float s=max(dot(normalize(vW-cameraPosition),uSunDir),0.); air+=uSunCol*s*s*s*s*.10*dot(uFogCol,vec3(.6,1.,.4)); } /* the haze takes the sun's colour towards it */ c=mix(c,air,f*uFog.z*(1.-.5*uPaint)); if(uWild>.5){ float high=smoothstep(24.,58.,cameraPosition.y-uShift); if(high>0.){ float n=vn(vW.xz*.011+vec2(uTime*.018,0.))*.65+vn(vW.xz*.034-vec2(uTime*.03,0.))*.35; float sea=smoothstep(150.,380.,d)*smoothstep(34.,8.,vW.y-uShift+(n-.5)*40.)*high*smoothstep(.36,.62,n); c=mix(c,air*1.18+uSunCol*.06,sea*.85); } } /* seen from high up, the low land lies under a sea of cloud */ return c; }
 #ifndef CHAR
+// Photographed surfaces (render/tex.js). rel(): a picture divided by its own mean, so that the place keeps its colour and takes the detail
+uniform float uTexOn; uniform sampler2D uTGrass,uNGrass,uTDirt,uNDirt,uTRock,uNRock,uTBark,uNBark,uTWood,uNWood,uTBlocks,uNBlocks,uTTiles,uNTiles;
+vec3 rel(sampler2D t,vec2 q){ return texture(t,q).rgb/max(textureLod(t,q,12.).rgb,vec3(.01)); }
+vec2 bump2(sampler2D t,vec2 q){ return texture(t,q).xy*2.-1.; }
+// on all three axes, for anything that is not flat ground: colour detail, and how the relief leans the surface
+vec3 tri(sampler2D t,vec3 p,vec3 w){ return rel(t,p.zy)*w.x+rel(t,p.xz)*w.y+rel(t,p.xy)*w.z; }
+vec3 triN(sampler2D t,vec3 p,vec3 w){ vec2 a=bump2(t,p.zy),b=bump2(t,p.xz),c=bump2(t,p.xy); return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z; }
+vec3 blendW(vec3 n){ vec3 w=pow(abs(n),vec3(4.)); return w/(w.x+w.y+w.z); }
 // Painted stone. grain(): the small relief; carve(): how that relief leans the surface; vein(): cracks that come and go
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
 vec2 carve(vec2 q){ float h=grain(q); return vec2(h-grain(q+vec2(.035,0.)),h-grain(q+vec2(0.,.035)))*3.4; }
@@ -279,6 +291,9 @@ void main(){
     oc=mix(oc,uFlashCol*2.,uFlash*.8); if(emi>0.)oc=emc; gl_FragColor=vec4(fogIt(oc),WHO); return;
   #else
   float mt=floor(vMat+.5),drawn=0.; vec3 hd_=vec3(0.); float ndlBias=0.; vec3 Ns=N;
+  #ifdef CARD
+    if(vUv.x>=0.){ vec4 ph=texture(uCards,vUv); vec2 tp=fwidth(vUv)*vec2(1024.,1536.); float lod=max(0.,log2(max(tp.x,tp.y))); if(ph.a*(1.+lod*.22)<.45||uTexOn<.5)discard; base=ph.rgb*vC; } // thin leaves do not vanish far off
+  #endif
   #ifdef CHAR
     if(!gl_FrontFacing)Ns=-N;
     #ifdef FACE
@@ -321,11 +336,37 @@ void main(){
     float wet=0.;
     #ifdef WILD
     { vec2 q=vW.xz; float n=fbm(q*.09),m=vn(q*1.3),k=vn(q*.45+7.),up=N.y+(m-.5)*.07; float rock=1.-smoothstep(.71,.75,up),sn=step(.5,vLay.y+(n-.5)*.55+(m-.5)*.10-rock*.45),rd=1.-smoothstep(-.35,.35,vLay.x+(k-.5)*2.6+(m-.5)*.7);
-      base*=.86+.30*smoothstep(.42,.46,n)-.14*step(.58,k); float rut=step(abs(abs(vLay.x+1.9)-.55),.20)*rd*step(.35,m); base=mix(base,vec3(.205,.165,.135)*(.86+.28*k),rd*(1.-rock)); base*=1.-.22*rut;
-      vec3 st=vec3(.150,.148,.185)*(.72+.5*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.62+n*3.)))*(1.+.30*step(.62,vn(vec2(dot(q,vec2(.5,.4)),(vW.y-uShift)*1.9)))); base=mix(base,st,rock); mt=rock>.5?2.:9.; ndlBias=(m-.5)*.35*rock;
-      if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55); } }
+      // grass, trodden earth, rock and snow, each from its photograph; they meet along the grain of the pictures
+      vec3 pw=vec3(vW.x,vW.y-uShift,vW.z),bw=blendW(N); vec2 ug=q*.34,ug2=mat2(.8,.6,-.6,.8)*q*.071;
+      vec3 gr=rel(uTGrass,ug),gr2=rel(uTGrass,ug2),dt=rel(uTDirt,q*.29),rk=tri(uTRock,pw*.16,bw)*mix(vec3(1.),tri(uTRock,pw*.033,bw),.75);
+      float gl=dot(gr,vec3(.33)),dl=dot(dt,vec3(.33)),rl=dot(rk,vec3(.33));
+      rock=1.-smoothstep(.66,.80,up+(rl-1.)*.10); rd=1.-smoothstep(-.8,.8,vLay.x+(k-.5)*2.6+(m-.5)*.7+(gl-dl)*1.1);
+      float bare=max(rd,smoothstep(.58,.74,vn(q*.11+31.)+(dl-gl)*.25)*.75); // the road, and patches where the grass gave up
+      vec3 green=base*mix(vec3(gl),gr,.75)*mix(vec3(1.),gr2,.55)*(.80+.40*n);
+      vec3 soil=mix(vec3(.175,.130,.092),base*.8,.25)*dt*mix(vec3(1.),gr2,.35);
+      vec3 stone=vec3(.175,.165,.170)*rk*(.82+.36*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.55+n*3.)));
+      stone=mix(stone,green*.8,smoothstep(.55,.80,up+(gl-1.)*.3)*rock*.8); // moss creeps up the gentler faces
+      base=mix(mix(green,soil,bare),stone,rock); mt=30.;
+      vec2 ng=mix(bump2(uNGrass,ug),bump2(uNDirt,q*.29),bare); Ns=normalize(N+mix(vec3(ng.x,0.,ng.y)*.9,triN(uNRock,pw*.16,bw)*1.3+triN(uNRock,pw*.033,bw),rock));
+      if(sn>.5){ mt=21.; base=mix(vec3(.72,.80,.92),vec3(.47,.50,.60),rd*.55)*mix(vec3(1.),gr,.12); } }
     #endif
-    if(mt==0.||mt==1.){ // masonry: triplanar brick with chips + grime
+    #ifndef WILD
+    if(uWild>.5&&uTexOn>.5&&mt!=7.&&mt!=21.&&mt!=23.){ // wood and stone that are not the ground
+      vec3 op=vR; vec3 sp=vec3(vW.x,vW.y-uShift,vW.z),sw=blendW(N);
+      if(mt==22.){ vec2 bq=vec2((op.x+op.z)*.9,op.y*.38); vec3 bk=rel(uTBark,bq); base*=mix(vec3(dot(bk,vec3(.33))),bk,.6); vec2 bn=bump2(uNBark,bq); Ns=normalize(Ns+vec3(bn.x,bn.y*.4,-bn.x)*.9); }
+      else if(mt<2.5&&(mt<1.5||N.y<.93)&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
+        bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
+        if(N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
+        else if(vC.r>vC.b*1.22){ bq*=.55; pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
+        else { bq*=.36; pic=rel(uTBlocks,bq); bn=bump2(uNBlocks,bq); k=.65; }
+        base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(uTRock,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); }
+      else { vec3 st=tri(uTRock,sp*.42,sw)*mix(vec3(1.),tri(uTRock,sp*.09,sw),.6)*mix(vec3(1.),tri(uTRock,sp*.024,sw),.75);
+        if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
+        else base*=mix(vec3(1.),st,.75);
+        Ns=normalize(Ns+triN(uNRock,sp*.42,sw)*(mt==24.?1.2:.6)+triN(uNRock,sp*.024,sw)*.7); }
+    }
+    #endif
+    if((mt==0.||mt==1.)&&(uWild<.5||uTexOn<.5)){ // masonry: triplanar brick with chips + grime
       vec3 an=abs(N),pW=vec3(vW.x,vW.y-uShift,vW.z); vec2 q=an.y>.6?pW.xz:(an.x>an.z?pW.zy:pW.xy); if(mt==1.)q=vR.xy*3.1+vInst*37.;
       vec2 b=q*vec2(.85,1.75); float row=floor(b.y); b.x+=.5*mod(row,2.)+.13*h11(row); vec2 id=floor(b); vec2 f=fract(b); float r=h21(id);
       float g=min(min(f.x,1.-f.x)/.85,min(f.y,1.-f.y)/1.75); float n=fbm(q*1.6);
@@ -373,7 +414,7 @@ void main(){
   #endif
   // a painted backdrop: each surface keeps its own colour in two or three broad patches, and the small texture goes
   #if !defined(CHAR)&&!defined(WILD)
-    if(uPaint>0.&&mt!=7.){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
+    if(uPaint>0.&&mt!=7.&&uWild<.5){ float k=uPaint*.78; vec3 pq=vec3(vW.x,vW.y-uShift,vW.z); float big=vn(pq.xz*.19+pq.y*.23)*.7+vn(pq.xz*.47-pq.y*.31+7.)*.3,pw=fwidth(big)+.012;
       vec3 flat_=vC*(.86+.16*smoothstep(.46-pw,.46+pw,big)+.10*smoothstep(.62-pw,.62+pw,big)); base=mix(base,flat_,k); line_*=1.-.7*k; spec*=1.-k; Ns=normalize(mix(Ns,N,k)); ndlBias*=1.-k; }
   #endif
   #if defined(REAL)&&!defined(FACE)
@@ -503,7 +544,24 @@ void main(){
       float e1=smoothstep(.22-ew,.22+ew,ne),e2=smoothstep(.62-ew,.62+ew,ne); vec3 pc=uEn*(.30+base*1.15); col=mix(col,pc,(e1*.38+e2*.34)*uEnK*(1.-line_*.7)); }
     float am=smoothstep(.5,.62,fr); col+=am*uAura;
   #else
-    col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.);
+    col+=smoothstep(.72,.8,fr)*uRimCol*base*.22*sh*step(.4,mt+1.)*(mt==8.?0.:1.)*(1.-uWild);
+  #endif
+  #ifndef CHAR
+    if(uWild>.5&&mt!=7.&&mt!=15.){ // out of doors, lit as things are: the sun falls off smoothly, the sky fills from above, the ground bounces from below
+      float soft=min(shade1(uShS,uShSm,vW+N*.06,.0012,900.),shade1(uShD,uShDm,vW+N*.025,.0011,800.));
+      #ifdef WILD
+        soft=min(soft,smoothstep(.15,.85,vLay.z));
+      #endif
+      float ndl=dot(Ns,uSunDir),dif=clamp(ndl,0.,1.); vec3 sky=mix(uDeep,uShade,clamp(Ns.y*.5+.5,0.,1.))*1.25+uFogCol*.22*max(Ns.y,0.)+vec3(.05,.035,.02)*max(-Ns.y,0.);
+      #ifdef CARD
+        if(vUv.x>=0.){ dif=clamp(ndl*.55+.45,0.,1.); dif+=pow(clamp(dot(-Vd,uSunDir),0.,1.),3.)*.6; sky*=1.15; soft=mix(.25,1.,soft); } // light comes through leaves
+      #endif
+      col=base*(sky+uSunCol*dif*soft*1.25);
+      #ifdef WILD
+        col*=mix(.55,1.,vLay.w);
+      #endif
+      col+=spec*uSunCol*soft*.6;
+    }
   #endif
   for(int i=0;i<4;i++){ vec3 L=uPLp[i].xyz-vW; float d=length(L); float at=max(0.,1.-d/uPLp[i].w); float q=at*at*(.45+.55*smoothstep(-.05,.05,dot(Ns,L/max(d,.01)))); q=q*.6+.4*floor(q*4.+.5)/4.; 
     #ifdef CHAR
@@ -535,6 +593,8 @@ export function celEnv() { const u = charUniforms(); return new THREE.ShaderMate
 /** the ground of the open world: earth, road, rock and snow chosen pixel by pixel from the attribute aLay */
 /** what may stand in the camera's way: it thins out there */
 export function celSee() { const m = celEnv(); m.defines = { SEE: 1 }; return m; }
+/** trees and bushes: wood and cards of leaves in one */
+export function celTree(see = true) { const m = celEnv(); m.defines = see ? { SEE: 1, CARD: 1 } : { CARD: 1 }; m.side = THREE.DoubleSide; return m; }
 export function celWild() { const m = celEnv(); m.defines = { WILD: 1 }; return m; }
 
 /** Give any BufferGeometry the attributes the cel shader expects. */

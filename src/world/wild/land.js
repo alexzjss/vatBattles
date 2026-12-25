@@ -106,7 +106,7 @@ function raw(x, z, solid) {
   // between the old land and the south there is a gulf of mist; only the mountain joins them
   { const c = cliff(x), over = smooth(c, c + 26, z), keep = smooth(125, 75, Math.abs(x) + (fbm(z * .03, 5) - .5) * 30), far = smooth(SOUTH - 6, SOUTH + 30, z + (fbm(x * .02, 9) - .5) * 44); h = lerp(h, -90, over * (1 - keep) * (1 - far)); if (far > 0) h = lerp(h, south(x, z), Math.max(far * (1 - keep), smooth(SOUTH + 10, SOUTH + 90, z))); }
   for (const n in PLACE) { const P = PLACE[n], d = Math.hypot(x - P.x, z - P.z), out = n === 'start' ? 34 : P.r + (n === 'castle' ? 26 : 46); if (d < out) h = lerp(h, P.h, smooth(out, P.r, d)); }
-  { const k = wet(x, z); if (k) h = lerp(h, WATER - 1.3, k); }
+  { const k = wet(x, z); if (k) h = lerp(h, WATER - 2.6, k); }
   const R = road(x, z); if (R.d < 26) h = lerp(h, R.h, smooth(R.w + 20, R.w + 1.5, R.d));
   { const k = ravine(x, z); if (k) h = lerp(h, -30 + 6 * vn(x * .08, z * .08), k); }
   if (!solid && inPass(x, z)) h = Math.min(h, FLOOR);
