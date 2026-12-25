@@ -121,4 +121,10 @@ Object.assign(MOODS, {
   /** entardecer acima das nuvens */
   acimaDasNuvens: { ...MOODS.padrao, sat: .76, expo: .96, tint: [1.02, .98, .97], bloom: .45, gloss: .55 },
 });
-Object.assign(OF, { cinzeiroArautos: 'luaDeCinza', navioVoador: 'acimaDasNuvens' });
+Object.assign(MOODS, {
+  /** fundo de caverna: azul frio, a cor vem dos cristais */
+  cavernaFria: { ...MOODS.padrao, sat: .72, expo: 1.0, tint: [.96, .98, 1.05], bloom: .42, gloss: .5, line: 1.15, dust: '#66708a' },
+  /** crepúsculo num salão aberto no alto do mundo */
+  crepusculoAlto: { ...MOODS.padrao, sat: .72, expo: .90, tint: [1.02, .98, .96], bloom: .42, gloss: .5, line: 1.1, dust: '#948c80' },
+});
+Object.assign(OF, { cinzeiroArautos: 'luaDeCinza', navioVoador: 'acimaDasNuvens', cavernaMemorias: 'cavernaFria', temploDeuses: 'crepusculoAlto' });
