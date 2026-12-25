@@ -142,6 +142,20 @@ export const CENAS = {
       f('harry', 'Vão. O sino bate à meia-noite.'),
     ],
   },
+  // Ato II, 2.4
+  vanagard: {
+    antes: [
+      n('A pista do livro de Salazar leva o grupo a Midgard, uma ilha.', 'shinkai thomas mikhail |'),
+      n('No alto do porto fica Vanagard, uma academia gigante.'),
+      n('Aqui o esquadrão ganha um aliado: Garikl.', 'shinkai thomas mikhail | garikl'),
+      n('No cais, um samurai de armadura, com garras nas mãos, barra o caminho.', 'shinkai thomas mikhail | garras'),
+      f('mikhail', 'Ele não vai sair da frente. Então a gente passa por ele.'),
+    ],
+    depois: [
+      n('O samurai ficou no cais de Vanagard.', 'shinkai thomas mikhail |'),
+      n('Os vinte mil quilômetros de mar acabaram em naufrágio.'),
+    ],
+  },
   babel: {
     antes: [
       n('Desde a guerra declarada, o grupo foi a Midgard, naufragou na travessia e caçou um assassino em Whitechapel.', 'shinkai thomas mikhail |'),
