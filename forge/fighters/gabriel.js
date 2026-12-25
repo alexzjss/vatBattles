@@ -7,7 +7,7 @@ import { cord } from '../kit/ato1.js';
 // a bronze ring on the breast, a violet cord round the waist, and two long straight swords standing over the shoulders in a V (never crossed).
 export default () => {
   const A = avatar({ ...ADULT, build: .92, headK: .95, slant: .10, browS: .26, eye: [1.04, .88], lid: .62, wide: .040 }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
-  const skin = '#3a2e30', coat = '#34343a', coat2 = '#1b1b20', leather = '#26232a', leather2 = '#141318', cloth = '#202126', violet = '#54406e', violet2 = '#2e2240', bronze = '#8a6a40', steel = '#b8c0cc';
+  const skin = '#262025', coat = '#34343a', coat2 = '#1b1b20', leather = '#26232a', leather2 = '#141318', cloth = '#202126', violet = '#54406e', violet2 = '#2e2240', bronze = '#8a6a40', steel = '#b8c0cc';
   skull(b, A, '#0c0a0e', skin);
   b.mesh(body.clip((x, y) => min(y - .93, ny + .012 - y, wx + .070 - abs(x))).push(() => .006), { color: cloth, mat: 0 });
   b.mesh(body.clip((x, y) => min(y - .98, ny - .006 - y, wx - .09 - abs(x)))._relax(8).push((x, y) => .024), { color: coat, inner: coat2, th: .008, mat: 0 });
@@ -39,5 +39,5 @@ export default () => {
   D.pauldron(leather, bronze, { side: 'R', r: .082, plates: 2 });
   D.bracer(leather2, bronze, { from: .28, to: .97, off: .012, at: [.12, .5, .9] });
   both((s, n) => { b.mesh(body.clip((x, y) => min(x * s - (wx - .020), wx + .056 - x * s, y - 1)).push(() => .005), { color: leather2, mat: 5 }); D.shin(null, bronze, { side: n, y0: .15, y1: .34, off: .030, at: [.2, .8] }); });
-  return { id: 'gabriel', A, b, scale: 1.02, lift: .05, sho: sx + .01, weapon: null, legScale: 1.3, face: { skin, blush: '#2e2226', lash: '#08060a', brow: '#14101a', eye: { col: '#ff4a58', dark: '#8a0c18', light: '#ffd0c8' }, iris: .66, sheet: 1 }, cloth: [] };
+  return { id: 'gabriel', A, b, scale: 1.02, lift: .05, sho: sx + .01, weapon: null, legScale: 1.3, face: { skin, blush: '#221c20', lash: '#08060a', brow: '#14101a', eye: { col: '#ff4a58', dark: '#8a0c18', light: '#ffd0c8' }, iris: .66, sheet: 1 }, cloth: [] };
 };
