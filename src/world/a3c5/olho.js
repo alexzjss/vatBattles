@@ -36,7 +36,7 @@ export class TorreOlho extends Stage {
   get dust() { return '#8a94a4'; }
   build(scene) {
     const mat = this.begin(scene, R0); this.camR = 16; this.far = 30; const add = this.add, R = rng(431);
-    sky(scene, { top: [.055, .072, .115], low: [.075, .11, .165], cloud: [.095, .125, .18], shade: [.022, .030, .052], cover: .7, speed: 2.4, stars: 0 });
+    sky(scene, { top: [.072, .092, .140], low: [.075, .11, .165], cloud: [.095, .125, .18], shade: [.022, .030, .052], cover: .7, speed: 2.4, stars: 0 });
     // o chão da ilha: rocha rachada, escura
     add(new THREE.Mesh(ground(R0 + 4, PISO, 2, -.01, 64), mat), false);
     { const g = [];

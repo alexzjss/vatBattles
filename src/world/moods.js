@@ -153,6 +153,10 @@ Object.assign(MOODS, {
 });
 Object.assign(MOODS, {
   /** noite fechada sobre o lago: quase sem cor, só o azul do olho */
-  noiteDoOlho: { ...P, sat: .70, expo: .98, tint: [.96, .99, 1.04], bloom: .50, gloss: .6, rim: .95, line: 1.2, dust: '#8a94a4' },
+  noiteDoOlho: { ...P, sat: .70, expo: .88, tint: [.96, .99, 1.04], bloom: .50, gloss: .6, rim: .95, line: 1.2, dust: '#8a94a4' },
 });
-Object.assign(OF, { salaoTronos: 'tronosEmChamas', torreOlho: 'noiteDoOlho' });
+Object.assign(MOODS, {
+  /** salão baixo à luz de velas */
+  velasDoSalao: { ...P, sat: .74, expo: 1.14, tint: [1.03, .99, .94], bloom: .48, gloss: .55, line: 1.1, dust: '#9a8268' },
+});
+Object.assign(OF, { salaoTronos: 'tronosEmChamas', torreOlho: 'noiteDoOlho', restaurante: 'velasDoSalao' });

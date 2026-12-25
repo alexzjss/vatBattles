@@ -2,7 +2,9 @@
 // Fotos: npx vite --port 5199 && node tools/a3c5.mjs saida/ [nome ...]
 import { SalaoTronos } from './tronos.js';
 import { TorreOlho } from './olho.js';
+import { Restaurante } from './restaurante.js';
 export const A3C5_ARENAS = {
   salaoTronos: [SalaoTronos, 'O salão dos três tronos'],
   torreOlho: [TorreOlho, 'A torre do olho'],
+  restaurante: [Restaurante, 'O restaurante'],
 };
