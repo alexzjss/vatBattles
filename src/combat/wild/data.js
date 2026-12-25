@@ -24,6 +24,8 @@ export const NOTES = {
 };
 /** give: mats, souls, pts (points for the tree), relic, seed (one more drink of the flask), note, item */
 export const LOOT = [
+  // the recipes of what can be made at a fire, and the satchel
+  ['k1', 'land', at('farm', 24, 20), { recipe: 'oleo' }], ['k2', 'land', at('snow', -20, 30), { recipe: 'frasco' }], ['k3', 'land', raw(-70, 140), { recipe: 'isca' }], ['k4', 'land', at('castle', -20, 26), { bornal: 1 }],
   ['s1', 'land', at('start', -9, 2), { note: 'start' }], ['s2', 'land', at('start', 7, -13), { mats: { steel: 2 } }], ['s3', 'land', raw(26, 330), { souls: 60 }], ['s4', 'land', raw(-34, 300), { mats: { steel: 1, bone: 1 } }],
   ['f1', 'land', at('farm', -18, 30), { note: 'farm1' }], ['f2', 'land', at('farm', 34, -34), { note: 'farm2' }], ['f3', 'land', at('farm', 58, 14), { mats: { steel: 2 } }], ['f4', 'land', at('farm', -20, -56), { relic: 'Aliança dos Snape', souls: 80 }], ['f5', 'land', at('farm', -62, 22), { mats: { steel: 2, bone: 1 } }], ['f6', 'land', at('farm', 14, -60), { souls: 120 }], ['f7', 'land', at('farm', -44, 52), { seed: 1 }],
   ['c1', 'land', at('castle', 12, 30), { note: 'castle' }], ['c2', 'land', at('castle', -34, -8), { mats: { steel: 3 } }], ['c3', 'land', at('castle', 30, -24), { relic: 'Pálpebra de latão' }], ['c4', 'land', at('castle', 12, -30), { note: 'castle2' }], ['c5', 'land', at('castle', -12, 48), { mats: { bone: 2, steel: 1 } }],

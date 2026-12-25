@@ -23,7 +23,9 @@ export const Kit = {
   /** colours of the weapon: ruby, or wind while Dente-de-Leão lasts */
   get edge() { return this.kit && !(this.wind > 0) && !this.form && !this.art?.pal && !this.on('raijin') && !this.on('veneno') && I_[this.kit.weapon].trail || this.pal; },
   /** the tools he carries, and the one in hand (named gun: the HUD and the pad bind to it) */
-  get tools() { return this.kit?.acc.filter(k => k && I_[k].prop) || []; },
+  get tools() { const own = this.kit?.acc.filter(k => k && I_[k].prop) || [], made = this.g.player === this && this.g.task?.brew?.held; return made?.length ? [...own, ...made] : own; },
+  /** the name of a thing in hand; what is used up says how many are left */
+  toolName(k) { return I_[k].brew ? `${I_[k].name} (${this.g.task.brew.count(k)})` : I_[k].name; },
   get gun() { const T = this.tools; return T.length ? T[this.toolAt % T.length] : null; },
   /** the latch of the iron boots is shut: heavy. Kept in the save of the open world, the only place they exist */
   get iron() { return !!(this.g.task?.F_?.iron && this.kit?.acc.includes('botas')); },
@@ -33,7 +35,7 @@ export const Kit = {
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
   toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.reloads[k] || 0) / (I_[k].cool * (k === 'sal' ? 1 : this.H.attr.reload)) || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
-  sealed(k) { const t = this.g.task; if (k === 'carretel' || k === 'lampiao' || k === 'botas' || k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
+  sealed(k) { const t = this.g.task; if (I_[k].brew || k === 'carretel' || k === 'lampiao' || k === 'botas' || k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
 
   // ---- slots ----
   kitKeys(I, S) {
@@ -44,7 +46,7 @@ export const Kit = {
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.lack(`[data-s="${id}"]`); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); if (I_[this.gun].brew) g.hud.call(this.toolName(this.gun), this.pal.a, 1); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -108,11 +110,11 @@ export const Kit = {
   /** Disparo Elétrico: the rifle comes to the shoulder and stays there until Light, a dodge, or the aim button */
   startVolt(id) { const k = this.stored; this.stored = 0; this.toolAt = this.tools.indexOf(SKILLS[id].gun); this.startAim(); Object.assign(this.aimAt, { stay: 1, volt: id, kept: k }); this.g.hud.call(SKILLS[id].name, this.pal.a); this.g.audio.zap(1); },
   /** heavy, while aiming: the next tool that is ready */
-  swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(I_[k].name, this.pal.a, 1); g.audio.ui(0); return true; } return false; },
+  swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(this.toolName(k), this.pal.a, 1); g.audio.ui(0); return true; } return false; },
   aimKeys(I) {
     if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
-    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'botas') this.latch(); else if (this.gun === 'carretel') this.stake(); else if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'lampiao') this.setLamp(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
+    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (I_[this.gun].brew) this.throwBrew(); else if (this.gun === 'botas') this.latch(); else if (this.gun === 'carretel') this.stake(); else if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'lampiao') this.setLamp(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk, G_ = a.shot && I_[this.gun]; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-(G_?.drag || 14) * dt)); /* while the recoil carries him his feet do not answer */ if (a.shot && t > (G_?.after || AIM.after)) this.toMove(); },
   /** once per frame: the stick or mouse turns the sight, which drags a little when it crosses him */
@@ -206,6 +208,8 @@ export const Kit = {
   // ---- Pedra de Sal ----
   setLamp() { this.set('cast', 'plant'); this.casting = 'lampiao'; this.trail.clear(); },
   cast_lampiao() { this.g.task?.lamp?.use(); },
+  throwBrew() { this.set('cast', 'plant'); this.casting = this.gun; this.trail.clear(); },
+  cast_frasco() { this.g.task?.brew?.use('frasco'); }, cast_oleo() { this.g.task?.brew?.use('oleo'); }, cast_isca() { this.g.task?.brew?.use('isca'); },
   pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
   cast_sal() {
     const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); g.task?.touch?.('sal', p, p); this.endSalt(); this.saltCool = S.cool * (BOON.relic?.('cravelha') ? .8 : 1);

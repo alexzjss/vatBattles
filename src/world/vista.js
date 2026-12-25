@@ -1,7 +1,7 @@
 // What stands on the horizon of each battlefield: one colossal thing per place, seen again and closer on the way in (roads/).
 // Every function gives back painted geometry, or a mesh when it moves. Distances are from the middle of the arena, -z is ahead.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bit, box, cyl, ball, cone, bar, tube, turn, arch, dial, M4 } from './kit.js'; import { prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, TAU } from '../core/math.js';
+import { bit, box, cyl, ball, cone, bar, tube, turn, arch, dial, M4 } from './kit.js'; import { prep, G, NOISE } from '../render/cel.js'; import { V, rng, lerp, clamp, TAU } from '../core/math.js';
 
 /** Cronos: the great clock of Akademia, broken and still hanging over the city */
 export function clockwork(R0 = 23) {
@@ -12,11 +12,19 @@ export function clockwork(R0 = 23) {
   const gear = (r, x, y, z, n) => { g.push(dial(r * .62, r * .88, 1.4, 0, TAU, K, 2, x, y, z), dial(0, r * .2, 1.6, 0, TAU, F, 2, x, y, z)); for (let i = 0; i < n; i++) { const a = i / n * TAU; g.push(bit(new THREE.BoxGeometry(r * TAU / n * .5, r * .26, 1.4), K, 2, x + Math.cos(a) * r * .97, y + Math.sin(a) * r * .97, z + .7, 0, 0, a - P / 2)); if (i % 4 === 0) g.push(bar(V(x, y, z + .7), V(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7, z + .7), .3, .3, F, 2, 5)); } }; gear(9, 14, -13, -4, 18); gear(6, 24, -4, -5, 14); gear(7.5, -17, 11, -5, 16);
   for (let i = 0; i < 26; i++) { const a = TAU * .86 + R() * 1.25, d = R0 * (.8 + R() * .55), s = .6 + R() * 2.6; g.push(bit(new THREE.BoxGeometry(s, s * (.5 + R()), s * .7), R() < .4 ? L : F, 2, Math.cos(a) * d, Math.sin(a) * d - R() * 6, R() * 6, R() * 6, R() * 6, R() * 6)); } return g;
 }
-/** jagged mountains in a ring, with snow on their heads. a0, a1: the part of the ring, 0 is ahead */
+/** mountains in a ring, with ridges and gullies and snow on their heads. a0, a1: the part of the ring, 0 is ahead */
 export function peaks(seed, { n = 16, d = 100, h = 46, c = '#2c3650', snow = '#93a6c8', a0 = -Math.PI, a1 = Math.PI, y = -4 } = {}) {
-  const R = rng(seed), out = []; for (let i = 0; i < n; i++) { const a = lerp(a0, a1, (i + .5) / n) + (R() - .5) * .16, D = d * (.86 + R() * .34), H = h * (.55 + R() * .75), w = H * (.62 + R() * .35), geo = new THREE.ConeGeometry(w, H, 9, 6).toNonIndexed(), p = geo.attributes.position, m = {};
-    for (let q = 0; q < p.count; q++) { const k = [p.getX(q), p.getY(q), p.getZ(q)].map(v => v.toFixed(2)).join(), t = .5 - p.getY(q) / H; m[k] ||= [(R() - .5) * w * .34 * t, (R() - .5) * H * .09 * (t > .02 && t < .98 ? 1 : 0), (R() - .5) * w * .34 * t]; p.setXYZ(q, p.getX(q) + m[k][0], p.getY(q) + m[k][1], p.getZ(q) + m[k][2]); }
-    geo.translate(Math.sin(a) * D, y + H / 2, -Math.cos(a) * D); geo.computeVertexNormals(); prep(geo, c, 2); const C = geo.attributes.aColor, S = new THREE.Color(snow), line = y + H * .56; for (let q = 0; q < p.count; q += 3) { const Y = (p.getY(q) + p.getY(q + 1) + p.getY(q + 2)) / 3; if (Y > line + (R() - .5) * H * .22) for (let e = 0; e < 3; e++) C.setXYZ(q + e, S.r, S.g, S.b); } out.push(geo); } return out;
+  const R = rng(seed), out = [], S = new THREE.Color(snow), C0 = new THREE.Color(c), tmp = new THREE.Color();
+  const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); }, noise = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = t => t * t * (3 - 2 * t), a = s(x - i), b = s(y - j), e = s(z - k), L = (w) => lerp(lerp(hash(i, j, k + w), hash(i + 1, j, k + w), a), lerp(hash(i, j + 1, k + w), hash(i + 1, j + 1, k + w), a), b); return lerp(L(0), L(1), e); };
+  const heads = []; for (let i = 0; i < n; i++) { const a = lerp(a0, a1, (i + .5) / n) + (R() - .5) * .16, D = d * (.86 + R() * .34), H = h * (.55 + R() * .75), w = H * (.62 + R() * .35); heads.push([a, D, H, w]); for (const s of [-1, 1]) if (R() < .75) heads.push([a + s * w * (.45 + R() * .3) / D, D * (.94 + R() * .06), H * (.42 + R() * .35), w * (.5 + R() * .25)]); } // every head with its shoulders
+  for (const [a, D, H, w] of heads) { const o = R() * 60, lean = [(R() - .5) * w * .7, (R() - .5) * w * .4];
+    const geo = new THREE.CylinderGeometry(w * .015, w, H, 56, 24, true), p = geo.attributes.position;
+    for (let q = 0; q < p.count; q++) { const x = p.getX(q), z = p.getZ(q), t = p.getY(q) / H + .5, an = Math.atan2(x, z), cx = Math.cos(an), sz = Math.sin(an), ridge = (f, s) => 1 - Math.abs(noise(cx * f + o, sz * f + s, t * f * .8) * 2 - 1);
+      const k = (.30 + .85 * Math.pow(ridge(2.4, 0), 3) + .34 * ridge(5.5, 7) + .14 * ridge(13, 3)) * Math.pow(Math.max(1 - t, .03), .22); p.setXYZ(q, x * k + lean[0] * t * t, p.getY(q) + (ridge(7, 11) - .5) * H * .07 * Math.sin(clamp(t, 0, 1) * Math.PI) + (noise(cx * 2.6 + o, sz * 2.6, 5) - .65) * H * .42 * t * t, z * k + lean[1] * t * t); }
+    geo.computeVertexNormals(); const f = geo.toNonIndexed(); f.deleteAttribute('uv'); f.translate(Math.sin(a) * D, y + H / 2, -Math.cos(a) * D); prep(f, c, 25);
+    const col = f.attributes.aColor, q_ = f.attributes.position, nr = f.attributes.normal; for (let q = 0; q < q_.count; q++) { const X = q_.getX(q), Y = q_.getY(q), Z = q_.getZ(q), t = (Y - y) / H, e = noise(X * .22, Y * .22, Z * .22), bed = noise(X * .03, Y * .5, Z * .03), sn = clamp((t - .56 + (e - .5) * .45) * 7, 0, 1) * clamp((nr.getY(q) - .12 + (e - .5) * .5) * 4, 0, 1); tmp.copy(C0).multiplyScalar(.78 + .44 * bed).lerp(S, sn); col.setXYZ(q, tmp.r, tmp.g, tmp.b); }
+    out.push(f); }
+  return out;
 }
 /** Omega: the watch mast of the hunters on the ridge, its dish torn */
 export function mast() {

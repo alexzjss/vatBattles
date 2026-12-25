@@ -8,7 +8,7 @@ import { Squad } from '../squad.js'; import { TUNE, HEROES } from '../tuning.js'
 import { trovaoClips, TS, RIDE } from '../../anim/trovaoClips.js'; import { clawClips, CS_ } from '../../anim/clawClips.js'; import { clip } from '../../anim/pose.js'; import { K } from '../../anim/forms.js'; import { AT_EASE } from '../../anim/l1Poses.js';
 import { loadFighter, Fighter } from '../../characters/fighter.js'; import { dress } from '../../characters/roster.js'; import { ATO1_BODIES } from '../../characters/ato1/index.js'; import { Blaze } from '../../characters/john.js'; import { prop } from '../../characters/props.js';
 import { HorseFire, LanceAura } from '../../vfx/ato1Fx.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { celEnv } from '../../render/cel.js'; import { kbd } from '../../ui/glyph.js'; import { LABELS } from '../../core/input.js';
-import { clear } from '../../campaign.js'; import { RUA } from '../../world/ato1b/distrito.js';
+import { clear } from '../../campaign.js'; import { ITEMS } from '../gear.js'; import { RUA } from '../../world/ato1b/distrito.js';
 
 const PALE = '#c8f4ff', FIRE = { a: '#ffb42a', b: '#8a3a04', hot: '#fff2c4', style: 1 };
 Object.assign(PAL, { pecado: { a: '#ff4a3a', b: '#4a0a10', hot: '#ffd8c8', style: 2 }, possuido: { a: PALE, b: '#1c5a7a', hot: '#ffffff', style: 2 } });
@@ -154,7 +154,8 @@ function forja(c) {
   /* a sombra do Trovão Branco, atrás dele */
   let ghost = null;
   const rise = (dt, t) => { if (!ghost) return; ghost.fig.u.uDissolve.value = clamp(1 - t * .6, .35, 1); if (Math.random() < dt * 9) f.bolt(ghost.pos.clone().setY(3.4), mik.pos.clone().setY(1.4), PALE, .06, .16, .9); };
-  const enter = (dt, t) => { if (!ghost) return; const k = smooth(.2, 1.8, t); ghost.pos.lerpVectors(ghost.from, mik.pos, k); ghost.fig.u.uDissolve.value = lerp(.35, 1, smooth(1.0, 2.0, t)); if (t > 2 && !ghost.hidden) { ghost.hidden = true; const p = chest(mik); g.impact(.7, PALE, p); g.shake(.6); g.audio.zap(1.4); g.audio.boom(1); for (let i = 0; i < 3; i++) f.bolt(p.clone().add(V(rand(-2, 2), 4, rand(-2, 2))), p, i ? PALE : '#ffffff', .1, .35, 1); mik.fig.u.uEye.value = 1; mik.fig.u.uEyeCol.value.set('#e8fbff'); } };
+  const enter = (dt, t) => { if (!ghost) return; const k = smooth(.2, 1.8, t); ghost.pos.lerpVectors(ghost.from, mik.pos, k); ghost.fig.u.uDissolve.value = lerp(.35, 1, smooth(1.0, 2.0, t)); if (t > 2 && !ghost.hidden) { ghost.hidden = true; mik.fig.u.uEyeDark.value = 1; const p = chest(mik); g.impact(.7, PALE, p); g.shake(.6); g.audio.zap(1.4); g.audio.boom(1); for (let i = 0; i < 3; i++) f.bolt(p.clone().add(V(rand(-2, 2), 4, rand(-2, 2))), p, i ? PALE : '#ffffff', .1, .35, 1); mik.fig.u.uEye.value = 1; mik.fig.u.uEyeCol.value.set('#e8fbff'); } };
+  c.add({ dispose: () => { mik.fig.u.uEyeDark.value = 0; } });
   return [
     told('Na forja, três amuletos começam a ressoar.', wide, { on: () => g.audio.tone(220, 330, 2, .12, 'sine', { a: .4, wet: .8 }) }),
     told('O Tornado Cinético, de Mikhail.', who(mik), { tick: hum(mik, '#9effe6'), on: () => g.audio.noise(.8, .3, 300, 1400, { Q: 2 }) }),
@@ -218,8 +219,11 @@ export class Possuido {
   get idle() { return true; } get entering() { return this.entering_; } get staged() { return this.entering_ || this.g.over === 'exit'; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   resume() { this.entering_ = false; }
+  /** a Lança acabou de escolher Thomas: é com ela que ele luta aqui, mesmo antes de ela entrar no equipamento */
+  lend(P) { if (P.id !== 'thomas' || P.lend) return; const own = P.H.trait; P.lend = ITEMS[own]?.moves === 'lance' ? own : 'lancara'; this.lent = P; P.fig.arm(ITEMS[P.lend].prop, P.gun && ITEMS[P.gun].prop); P.fig.steel(true); P.trail.clear(); P.restyle(); }
+  unlend() { const P = this.lent; if (!P) return; this.lent = null; P.lend = null; dress(P.fig, P.id); P.trail.clear(); if (P === this.g.player) P.restyle(); }
   step(dt) {
-    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt;
+    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt; this.lend(P);
     if (this.entering_) {
       this.once('set', 0, () => { P.pos.set(0, 0, 3.6); P.yaw = Math.PI; B.seize('scene', 'intro'); B.pos.set(0, 0, -2.4); B.yaw = 0; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.audio.roar(); });
       this.once('go', 1.6, () => { this.entering_ = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .7; B.inv = false; g.lock = true; g.input.flush(); g.audio.music(1); g.hud.phaseCard(...B.C.phases[B.phase]); }); return;
@@ -235,12 +239,12 @@ export class Possuido {
     const g = this.g, B = g.boss, P = g.player, t = this.et += dt, f = g.fx, once = (k, at, fn) => this.once('e' + k, at, fn, t), me = HEROES[P.id].name; B.vel.set(0, 0, 0); P.vel.set(0, 0, 0);
     once('calm', .1, () => P.toMove()); P.yaw = turnTo(P.yaw, face(P.pos.x, P.pos.z, B.pos.x, B.pos.z), 4 * dt);
     if (t > 1.6 && t < 4.2 && Math.random() < dt * 40) f.add.emit({ p: B.rig.world('chest'), v: V(rand(-1, 1), rand(1.5, 4), rand(-1, 1)), life: rand(.5, 1.2), s: rand(.04, .09), c: PALE, pow: 2, g: -1, d: .5 });
-    once('leaves', 2.0, () => { const p = B.rig.world('chest'); for (let i = 0; i < 4; i++) f.bolt(p, p.clone().add(V(rand(-2, 2), 6, rand(-2, 2))), i % 2 ? PALE : '#ffffff', .1, .5, 1); g.audio.zap(1.3); g.audio.vanish(); g.shake(.4); B.fig.u.uEye.value = 0; B.fig.u.uFace.value = 0; });
+    once('leaves', 2.0, () => { const p = B.rig.world('chest'); for (let i = 0; i < 4; i++) f.bolt(p, p.clone().add(V(rand(-2, 2), 6, rand(-2, 2))), i % 2 ? PALE : '#ffffff', .1, .5, 1); g.audio.zap(1.3); g.audio.vanish(); g.shake(.4); B.fig.u.uEyeDark.value = 0; B.fig.u.uFace.value = 0; });
     once('hail', 3.6, () => g.hud.talk(me, 'Acabou. Solta, Mikhail.')); once('wake', 5.8, () => g.hud.talk('Mikhail', 'Vocês... estão inteiros?')); once('dark', 8.2, () => { g.hud.talk(); g.hud.dark(true); }); return t > 9.2;
   }
   next() { return leg('mansaoYae', partida, null); }
-  render() { const B = this.g.boss; if (this.g.over !== 'exit' || this.et < 2) { B.fig.u.uEye.value = 1; B.fig.u.uEyeCol.value.set('#e8fbff'); } }
-  dispose() { const B = this.g.bossObj.possuido; if (B) B.fig.u.uEye.value = 0; this.g.hud.talk(); }
+  render() { const B = this.g.boss; if (this.g.over !== 'exit' || this.et < 2) B.fig.u.uEyeDark.value = 1; }
+  dispose() { this.unlend(); const B = this.g.bossObj.possuido; if (B) B.fig.u.uEyeDark.value = 0; this.g.hud.talk(); }
   cam() {
     const g = this.g, B = g.boss, d = yawDir(B.yaw), s = V(d.z, 0, -d.x);
     if (g.over === 'exit') { const t = this.et; return { pos: B.pos.clone().addScaledVector(d, lerp(3.2, 2.2, smooth(0, 8, t))).addScaledVector(s, 1.1).setY(1.4), look: B.pos.clone().setY(1.0), fov: 46, kp: 3 }; }

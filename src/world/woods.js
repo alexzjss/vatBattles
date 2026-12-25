@@ -15,8 +15,8 @@ const put = (geo, c, m, ...at) => prep((geo.index ? geo.toNonIndexed() : geo).ap
 function limb(a, b, r0, r1, c, m = 2, n = 6) { const d = b.clone().sub(a), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); return prep(new THREE.CylinderGeometry(r1, r0, l, n).toNonIndexed().applyMatrix4(new THREE.Matrix4().compose(a.clone().lerp(b, .5), q, V(1, 1, 1))), c, m); }
 /** a trunk without a single branch, only the knots where they were */
 function trunk(seed) {
-  const R = rng(seed), g = [], H = 17, n = 7, c = BARK[seed % 3]; let p = V(0, -.2, 0), r = .30; for (let i = 0; i < n; i++) { const q = V(p.x + (R() - .5) * .36, (i + 1) / n * H, p.z + (R() - .5) * .36), r1 = r * .90; g.push(limb(p, q, r, r1, c, 2, 7)); if (R() < .7) { const a = R() * TAU, y = lerp(p.y, q.y, R()), s = V(lerp(p.x, q.x, .5), y, lerp(p.z, q.z, .5)); g.push(limb(s, s.clone().add(V(Math.sin(a) * (.38 + R() * .22), .10, Math.cos(a) * (.38 + R() * .22))), .11, .07, BARK[(seed + 1) % 3], 2, 5)); } p = q; r = r1; }
-  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + R(); g.push(limb(V(0, .55, 0), V(Math.sin(a) * .75, -.08, Math.cos(a) * .75), .17, .05, c, 2, 5)); } return mergeGeometries(g);
+  const R = rng(seed), g = [], H = 17, n = 7, c = BARK[seed % 3]; let p = V(0, -.2, 0), r = .30; for (let i = 0; i < n; i++) { const q = V(p.x + (R() - .5) * .36, (i + 1) / n * H, p.z + (R() - .5) * .36), r1 = r * .90; g.push(limb(p, q, r, r1, c, 22, 7)); if (R() < .7) { const a = R() * TAU, y = lerp(p.y, q.y, R()), s = V(lerp(p.x, q.x, .5), y, lerp(p.z, q.z, .5)); g.push(limb(s, s.clone().add(V(Math.sin(a) * (.38 + R() * .22), .10, Math.cos(a) * (.38 + R() * .22))), .11, .07, BARK[(seed + 1) % 3], 2, 5)); } p = q; r = r1; }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + R(); g.push(limb(V(0, .55, 0), V(Math.sin(a) * .75, -.08, Math.cos(a) * .75), .17, .05, c, 22, 5)); } return mergeGeometries(g);
 }
 /** the only tree that kept its branches, and it is dead */
 export function deadTree() {

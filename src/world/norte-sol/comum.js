@@ -1,19 +1,19 @@
 // O que os cenários do Ato I (1.2 e 1.3) têm em comum: o céu pintado, as chamas pequenas, telhados e geometrias vistas por dentro.
 import * as THREE from 'three';
-import { bit, cyl } from '../kit.js'; import { prep, G, NOISE, LIT_ADD } from '../../render/cel.js';
+import { bit, cyl } from '../kit.js'; import { prep, G, NOISE, LIT_ADD } from '../../render/cel.js'; import { SKY } from '../../render/skyfx.js'; import { TEX } from '../../render/tex.js';
 
 /** céu pintado em faixas: alto, horizonte, nuvens (cover 0..1) e, se moon.k > 0, uma lua. Devolve os uniforms, que podem ser mudados em cena */
 export function sky(scene, { top, low, cloud, cover = .5, moon = [.6, .5, .9], moonK = 0, moonDir = [-.35, .42, -.85], speed = .008 }) {
   const C = a => ({ value: new THREE.Color(...a) });
-  const u = { uTime: G.uTime, top: C(top), low: C(low), cloud: C(cloud), moon: C(moon), cover: { value: cover }, moonK: { value: moonK }, md: { value: new THREE.Vector3(...moonDir).normalize() }, speed: { value: speed } };
+  const u = { uTime: G.uTime, uCloudT: TEX.uCloudT, uStarsT: TEX.uStarsT, uMoonT: TEX.uMoonT, uTexOn: TEX.uTexOn, top: C(top), low: C(low), cloud: C(cloud), moon: C(moon), cover: { value: cover }, moonK: { value: moonK }, md: { value: new THREE.Vector3(...moonDir).normalize() }, speed: { value: speed } };
   const m = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u,
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}',
-    fragmentShader: `varying vec3 d;uniform float uTime,cover,moonK,speed;uniform vec3 top,low,cloud,moon,md;${NOISE}
+    fragmentShader: `varying vec3 d;uniform float uTime,cover,moonK,speed;uniform vec3 top,low,cloud,moon,md;${NOISE}${SKY}
     void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 col=mix(low,top,smoothstep(0.,.6,y));
       vec2 q=n.xz/(y+.30);float a=fbm(q*1.3+vec2(uTime*speed,0.)),b=fbm(q*3.1-vec2(uTime*speed*1.7,0.)+a*2.),m=a*.68+b*.32;
       float t=.74-cover*.42;col=mix(col,cloud,smoothstep(t,t+.035,m)*.55+smoothstep(t+.10,t+.135,m)*.4);
-      if(moonK>0.){float r=acos(clamp(dot(n,md),-1.,1.));col=mix(col,moon,smoothstep(.062,.058,r)*moonK*(.85+.15*vn(n.xy*60.)));col+=moon*exp(-max(r-.06,0.)*11.)*.30*moonK;}
-      col=mix(low,col,smoothstep(-.02,.09,n.y));gl_FragColor=vec4(col,1.);}` }));
+      if(moonK>0.){float r=acos(clamp(dot(n,md),-1.,1.));col=mix(col,moon,smoothstep(.062,.058,r)*moonK*moonFace(n,md,.062));col+=moon*exp(-max(r-.06,0.)*11.)*.30*moonK;}
+      col=mix(low,col,smoothstep(-.02,.09,n.y));gl_FragColor=vec4(skyDetail(col,n,uTime),1.);}` }));
   m.frustumCulled = false; m.renderOrder = -10; scene.add(m); return u;
 }
 

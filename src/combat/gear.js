@@ -46,6 +46,10 @@ export const ITEMS = {
   // Pedra de Sal: a circle poured at his feet. While the foe stands in it: rate, his speed; weak, what his blows are worth; hurt and post, what he takes
   sal: { kind: 'acc', name: 'Pedra de Sal', icon: 'salt', text: 'Ajoelhe e faça um círculo de sal onde está. Por 14 s o inimigo dentro dele fica mais lento, bate 30% mais fraco, leva 20% mais dano e quebra antes. Atraia-o.', prop: 'bare', cool: 20, walk: 3.4, r: 4, time: 14, at: .4, end: .66, rate: .8, weak: .7, hurt: 1.2, post: 1.5 },
   // Lampião Azul (open world): see combat/wild/lamp.js
+  // made at any fire and used once (combat/wild/brew.js): taken in hand like the tools, never equipped
+  frasco: { kind: 'use', brew: 1, name: 'Frasco de Geada', icon: 'frostflask', prop: 'frostflask', aim: 'aimThrow', cool: 0, walk: 3.4, at: .4, end: .66 },
+  oleo: { kind: 'use', brew: 1, name: 'Óleo de Cova', icon: 'oilflask', prop: 'oilflask', aim: 'aimThrow', cool: 0, walk: 3.4, at: .4, end: .66 },
+  isca: { kind: 'use', brew: 1, name: 'Isca de Chifre', icon: 'hornlure', prop: 'hornlure', aim: 'aimThrow', cool: 0, walk: 3.4, at: .4, end: .66 },
   lampiao: { kind: 'acc', found: 1, name: 'Lampião Azul', icon: 'lantern', text: 'Aceso no cinto de Thomas. Dentro da luz, o lugar aparece como era antes. Use para pousar no chão; de perto, para recolher.', prop: 'lantern', cool: 0, walk: 3.4, at: .4, end: .66 },
   trio: { kind: 'ult', name: 'Ataque de Trio', cost: 100, icon: 'trio', with: ['shinkai', 'thomas', 'mikhail'], text: 'Os três caem sobre um alvo por três lados e terminam juntos. Exige a equipe inteira de pé.' },
   // what he wears: wear names a file of fighters/<id>/gear (characters/outfit.js), none for the clothes of his model
@@ -96,5 +100,5 @@ export function equip(id, kind, i, item) {
   if (BOON.gear) { BOON.gear[id] = L; BOON.save?.(); return L; }
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
-/** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js) */
-export function fightingAs(id, empty) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }
+/** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js). lend: a weapon the story puts in his hand for one fight (ato1/pecado.js) */
+export function fightingAs(id, empty, lend) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : lend || loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }

@@ -23,8 +23,11 @@ const Feral = {
   /** who it is after: the one played, or a partner */
   get mark() { const X = this.prey, P = this.g.player; return X && X !== P && X.hp > 0 && X.st !== 'down' && !X.gone ? X : P; },
   parried(h, who) { this.sq0.parried.call(this, h); if (who?.ally && this.g.boss === this) this.sq.dwell = 1; },
+  /** what the hero put on his blade stays on whoever it touches */
+  damage(d, post, o) { if (this.dead) return; this.sq.task.brew?.mark(this); this.sq0.damage.call(this, d, post, o); },
   handPos(h, o = V()) { return this.fig.w && h.hand !== 'L' && !h.foot ? this.sq0.handPos.call(this, h, o) : this.rig.world(h.foot ? 'ftR' : h.hand === 'L' ? 'haL' : 'haR', o); },
   step(dt) {
+    if (this.burnT > 0 && !this.dead) { this.burnT -= dt; this.hp = Math.max(1, this.hp - this.maxHp * .025 * dt); if (Math.random() < dt * 24) this.g.fx.add.emit({ p: V(this.pos.x + rand(-.3, .3), this.lift + this.alt + rand(.2, 1.5), this.pos.z + rand(-.3, .3)), v: V(0, rand(.8, 1.8), 0), life: .4, s: .1, s1: .01, c: '#ff8a2a', pow: 1.8 }); }
     if (this.stepped) return; const g = this.g, P = g.player, X = this.mark, p = this.pos, x = p.x, z = p.z; g.player = X; try { this.sq0.step.call(this, dt); } finally { g.player = P; } if (!this.out) this.ground(dt, x, z);
     if (!this.dead && !this.out && this.K.mist && Math.random() < dt * (this.K.great ? 22 : 7)) g.fx.add.emit({ p: V(p.x + rand(-.35, .35), this.lift + this.alt + rand(.3, 1.7), p.z + rand(-.35, .35)), v: V(rand(-.2, .2), rand(.3, .9), rand(-.2, .2)), life: rand(.5, 1.1), s: rand(.05, .12), s1: .01, c: this.K.mist, pow: 1.6 });
   },
@@ -35,7 +38,9 @@ const Feral = {
     this.gh = h; this.lift = h - T.h; if (h < -12 || this.lift + this.alt < -46) { this.hp = 0; this.doomed = true; this.perish(); }
   },
   roam(dt) {
-    const g = this.g, S = this.sq, P = g.player.pos, go = (x, z, v, k = 6) => { const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz) || 1; this.vel.lerp(V(dx / d * v, 0, dz / d * v), 1 - Math.exp(-k * dt)); return d; };
+    const g = this.g, S = this.sq, P = g.player.pos, go = (x, z, v, k = 6) => { const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz) || 1; if (this.chillT > 0) v *= .45; this.vel.lerp(V(dx / d * v, 0, dz / d * v), 1 - Math.exp(-k * dt)); return d; };
+    /* the frost slows it; the horn calls it away */ if (this.chillT > 0) { if (this.st !== 'attack') this.chillT -= dt; }
+    if (this.lureT > 0 && !g.cine) { this.lureT -= dt; S.yieldToken(this); const d = go(this.lureP.x, this.lureP.z, 4.5); if (d < 1.2) this.vel.set(0, 0, 0); if (this.vel.lengthSq() > .1) this.yaw = turnTo(this.yaw, Math.atan2(this.vel.x, this.vel.z), 8 * dt); return; }
     if (this.st === 'hunt') return this.lurk(dt, go); if (g.over || g.cine || S.quiet) { this.vel.multiplyScalar(Math.exp(-6 * dt)); this.yaw = turnTo(this.yaw, this.toPlayer(), 4 * dt); return; }
     this.yaw = turnTo(this.yaw, this.toPlayer(), 7 * dt); const d = near(this.pos, P), mine = this.lic, R = mine ? this.next?.from ?? 2.6 : this.ring, a = Math.atan2(this.pos.x - P.x, this.pos.z - P.z) + this.side * (mine ? .10 : .30), far = d > 9 ? 6.4 : mine ? 4.4 : clamp(Math.abs(d - R) * 1.6, 1.0, 3.8); go(P.x + Math.sin(a) * R, P.z + Math.cos(a) * R, far, 7); if (Math.random() < dt * .25) this.side *= -1;
     if (mine && this.next && this.t > .25 && d < this.next.from + .9 && d > this.next.from - 2.2) { const k = this.next.id; this.next = null; this.start(k); } else if (mine && this.next && this.t > 3) { const r = this.K.rush; this.next = { id: r, from: 6 }; if (d < 9) { this.next = null; this.start(r); } else if (this.t > 6) S.yieldToken(this); }
@@ -54,8 +59,8 @@ export class Pack extends Squad {
   /** one enemy of this kind on the ground, at a place of the zone */
   put(kind, at, o = {}) {
     const g = this.g, L = this.wild[kind] ||= [], K = KINDS[kind]; let B = L.find(b => b.out && !this.all.includes(b)) || this.all.find(b => b.id === kind && b.out && !b.busy);
-    if (!B) { const src = g.figs[K.body], Boss = Object.getPrototypeOf(this.lead).constructor, f = new src.constructor(src.D); B = recruit(new Boss(g, f, kind)); B.sq0 = { step: B.step, parried: B.parried, handPos: B.handPos }; Object.defineProperties(B, Object.getOwnPropertyDescriptors(Feral)); B.K = K; if (K.tint) f.u.uTint.value.set(...K.tint); L.push(B); }
-    const k = o.mul || 1; B.T.phaseHp = [Math.round(B.C.tune.phaseHp[0] * k)]; B.enlist(this, at, o.yaw ?? rand(6.28)); B.gone = false; B.home = at.clone(); B.prey = null; B.lic = 0; B.gh = null; B.group = o.group || null; B.busy = 1; B.idleT = null; B.spot = null; B.lift = g.arena.y(at.x, at.z); B.st = o.awake ? 'idle' : 'hunt'; B.t = 0; if (!this.all.includes(B)) this.all.push(B);
+    if (!B) { const src = g.figs[K.body], Boss = Object.getPrototypeOf(this.lead).constructor, f = new src.constructor(src.D); B = recruit(new Boss(g, f, kind)); B.sq0 = { step: B.step, parried: B.parried, handPos: B.handPos, damage: B.damage }; Object.defineProperties(B, Object.getOwnPropertyDescriptors(Feral)); B.K = K; if (K.tint) f.u.uTint.value.set(...K.tint); L.push(B); }
+    const k = o.mul || 1; B.T.phaseHp = [Math.round(B.C.tune.phaseHp[0] * k)]; B.enlist(this, at, o.yaw ?? rand(6.28)); B.gone = false; B.home = at.clone(); B.prey = null; B.lic = 0; B.gh = null; B.chillT = B.burnT = B.lureT = 0; B.group = o.group || null; B.busy = 1; B.idleT = null; B.spot = null; B.lift = g.arena.y(at.x, at.z); B.st = o.awake ? 'idle' : 'hunt'; B.t = 0; if (!this.all.includes(B)) this.all.push(B);
     if (o.awake) this.rise(B); return B;
   }
   /** it comes out of the ground, or out of the dark */
