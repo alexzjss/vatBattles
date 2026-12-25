@@ -210,7 +210,7 @@ export const TUNE = {
   // deep: the second, darker tone at the core of a shadow (0 = one shadow only). rim2: the cooler light on the side of the key. energy: how strongly blows and auras light the body.
   // glow: light that energy spills around itself, in its own colour. contrast: of the whole picture. dim: how dark the scenery gets behind a transformation or an ultimate (0 = never).
   // edge: width of the burning outline round a powered fighter. light: how much his energy paints his own body.
-  look: { photo: 0, photoSoft: 0, /* photographed surfaces on the three heroes (tools/skins.py): strength, and how far their light turns from flat tones to a smooth fall. 0 = off, waiting for approval */ gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1.7, paint: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
+  look: { photo: 1, photoSoft: 1, /* photographed surfaces on the three heroes (tools/skins.py): strength, and how far their light turns from flat tones to a smooth fall (approved) */ gloss: 1, rim: 1.7, rim2: 1, shadow: 1, deep: .5, energy: 1, line: 1.7, paint: 1, saturation: 1.26, glow: 1.15, contrast: 1.12, dim: .62, edge: 1, light: 1 },
   // Walking the open world, outside a fight. pace: share of the fighting speed (Shinkai: about 5.5 m/s jogging, 9 running). farBlur: how much of the soft distance stays there.
   roam: { pace: .65, farBlur: .4 },
   // the loose gait of the open world (pose.js): who walks and runs this way

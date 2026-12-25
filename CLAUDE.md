@@ -30,7 +30,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
-- **Superfícies fotografadas nos três heróis** (pedido do autor, em teste, aguardando escolha): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). Desligado por padrão: `TUNE.look.photo` (textura) e `photoSoft` (luz contínua). Ver com `lab.html?items=...&photo=1&photoSoft=1`.
+- **Superfícies fotografadas nos três heróis** (pedido do autor; escolhida a opção B, textura com luz realista): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). `TUNE.look.photo` (textura) e `photoSoft` (luz contínua); comparar com `lab.html?items=...&photo=0`. Espalhar para outros lutadores só com pedido.
 
 ## Menus
 
@@ -71,7 +71,7 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 - Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
 - O piso da luta fica calmo (`src/render/cel.js`).
 - Confira antes de publicar: `npm run test:texturas`.
-- Personagens não usam essas texturas (os três heróis têm mapas próprios, em teste; ver Personagens).
+- Personagens não usam essas texturas (os três heróis têm mapas próprios; ver Personagens).
 
 ## Como propor mudanças visuais
 
@@ -93,5 +93,5 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 
 - Conferir se o figurino novo atravessa corpo ou arma nos golpes (`node tools/joints.mjs -v`); o Mikhail tem contatos de arma e braço.
 - Textos de caçadas, Fronteira e outros que ainda falam em brilho dourado.
-- Manchas tipo camuflagem na pintura do couro dos casacos escuros.
+- Manchas tipo camuflagem no couro preto dos outros lutadores (o arranhado somado em `src/render/cel.js`; nos três heróis já saiu).
 - Figurino das criaturas sem receita (`beast`, `horseman`, `wendigo` etc.) e clima das outras arenas.

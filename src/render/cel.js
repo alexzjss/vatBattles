@@ -443,12 +443,17 @@ void main(){
     // painted stuff, fixed to the body: skin is mottled, leather creased and scuffed, cloth grained and dirtied from the ground up
     if(mt!=3.&&mt!=8.&&mt!=9.){ vec3 q=vR; float big=vn(q.xy*9.+q.z*7.+3.)-.5,mid=vn(q.zy*34.+q.x*23.)-.5,fine=(vn(q.xy*170.+q.z*130.)-.5)*clamp(1.6-fwidth(q.x+q.y)*200.,0.,1.);
       if(mt==1.||mt==2.){ base*=1.+big*.12+mid*.07+fine*.05; base*=mix(vec3(1.),vec3(1.05,.93,.90),smoothstep(.05,.35,vn(q.xy*21.+q.z*17.)-.45)); }
-      else if(mt>16.5&&mt<20.5){ base*=1.+big*.05+mid*.06+fine*.10; base+=vec3(.014,.012,.010)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); }
+      else if(mt>16.5&&mt<20.5){ base*=1.+big*.05+mid*.06+fine*.10;
+        #ifndef PHOTO
+        base+=vec3(.014,.012,.010)*smoothstep(.20,.36,vn(vec2(q.x*16.+q.y*47.,q.y*19.-q.x*40.+q.z*30.))-.5+big*.3); // the scuffs: on a black coat they read as camouflage, so the photographed leather has none
+        #endif
+      }
       else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
         float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
   #endif
   #ifdef PHOTO
     int pk=-1; // 0 cloth, 1 leather, 2 metal, 3 skin, 4 hair
+    float hairG=0.;
     if(uPOn>.5){
       if(mt==1.||mt==2.)pk=3; else if(mt==3.)pk=4; else if(mt==4.)pk=2; else if(mt>16.5&&mt<20.5)pk=1;
       else if(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||mt==16.){ pk=0; if(uPWeap>.5||(vC.r>vC.b*1.7&&vC.r>vC.g*1.2&&vC.r<.45))pk=1; } // what is brown is strapwork and belts
@@ -456,8 +461,8 @@ void main(){
     if(pk>=0){
       vec3 pp=vP.z>.5?vec3(vP.xy,0.):vR,pw=pow(abs(vP.z>.5?vec3(0.,0.,1.):vRN),vec3(6.)); pw/=max(pw.x+pw.y+pw.z,1e-4);
       vec3 lean=vec3(0.); float g=0.,worn=0.;
-      if(pk==0){ g=wrap_(uPCloth,pp,pw,5.,Ns,lean); worn=texture(uPLeather,(pp.xy+pp.z*.7)*1.1).z-.5; base*=1.+(g*1.7+worn*.8)*uPhoto; base+=vec3(.022,.021,.022)*(g*1.6+worn*.6)*uPhoto; Ns=normalize(Ns+lean*1.5*uPhoto); } // the added part is what shows on black
-      else if(pk==1){ g=wrap_(uPLeather,pp,pw,3.,Ns,lean); worn=texture(uPMetal,(pp.xy+pp.z*.6)*1.3).z-.5; base*=1.+(g*1.6+worn*1.2)*uPhoto; base+=vec3(.036,.028,.022)*max(worn+g*.8,0.)*uPhoto; Ns=normalize(Ns+lean*1.4*uPhoto); }
+      if(pk==0){ g=wrap_(uPCloth,pp,pw,5.,Ns,lean); worn=texture(uPLeather,(pp.xy+pp.z*.7)*1.1).z-.5; base*=1.+(g*1.7+worn*.35)*uPhoto; base+=vec3(.022,.021,.022)*g*1.6*uPhoto; Ns=normalize(Ns+lean*1.5*uPhoto); } // the added part is what shows on black
+      else if(pk==1){ g=wrap_(uPLeather,pp,pw,3.,Ns,lean); worn=texture(uPMetal,(pp.xy+pp.z*.6)*1.3).z-.5; base*=1.+(g*1.6+worn*.45)*uPhoto; base+=vec3(.026,.023,.022)*max(g,0.)*uPhoto; Ns=normalize(Ns+lean*1.4*uPhoto); }
       else if(pk==2){ g=wrap_(uPMetal,pp,pw,3.5,Ns,lean); base*=1.+g*1.9*uPhoto; Ns=normalize(Ns+lean*.7*uPhoto); }
       else if(pk==3){
         #ifdef FACE
@@ -466,7 +471,7 @@ void main(){
           g=wrap_(uPSkin,pp,pw,4.,Ns,lean); base*=1.+g*.75*uPhoto; base*=mix(vec3(1.),vec3(1.04,.94,.91),clamp(-g*4.,0.,1.)*uPhoto); Ns=normalize(Ns+lean*.55*uPhoto);
         #endif
       }
-      else { float a=atan(vR.x,vR.z+.004); vec2 q=vec2(a*.48,vR.y*1.4); g=flat_(uPHair,q,Ns,1.,lean); float pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15))); base*=1.+g*mix(3.2,1.1,pale)*uPhoto; base+=vec3(.022,.028,.045)*max(g,0.)*(1.-pale)*uPhoto; Ns=normalize(Ns+lean*1.8*uPhoto); } // round the head and down: the strands of the finish, from the map
+      else { float a=atan(vR.x,vR.z+.004); vec2 q=vec2(a*.48,vR.y*1.4); g=flat_(uPHair,q,Ns,1.,lean); hairG=g; float pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15))); base*=1.+g*mix(4.,1.4,pale)*uPhoto; base+=vec3(.022,.028,.045)*max(g,0.)*(1.-pale)*uPhoto; Ns=normalize(Ns+lean*1.8*uPhoto); } // round the head and down: the strands of the finish, from the map
       drawn*=1.-.7*uPSoft; line_*=1.-(pk==3?0.:.4)*uPSoft; hd_.z*=1.-.75*uPSoft; hd_.x*=1.-.5*uPSoft; // the drawing steps back where the material speaks
     }
   #endif
@@ -567,7 +572,8 @@ void main(){
   #ifdef PHOTO
     if(pk>=0&&uPSoft>0.){ // each stuff answers the light in its own way: cloth not at all, leather and skin with a soft gleam, steel sharply
       vec3 H2=normalize(uKey+Vd); float h=max(dot(Ns,H2),0.); vec3 R=reflect(-Vd,Ns);
-      if(pk==1)col+=(pow(h,32.)*.14+pow(h,6.)*.012)*(.3+.7*lit)*uSunCol*uPSoft;
+      if(pk==1)col+=pow(h,40.)*(vP.z>.5?.025:.11)*(.3+.7*lit)*uSunCol*uPSoft; /* a hanging panel is flat: any more and the whole of it shines like satin */
+      else if(pk==4){ vec3 T=normalize(vec3(0.,1.,0.)-Ns*Ns.y+1e-4); float th=dot(T,H2)+hairG*1.5,ring=exp(-pow((th-.08)/.10,2.)),pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15))); col+=ring*(base*.9+vec3(.055,.07,.115))*(1.-.8*pale)*(.25+.75*lit)*(1.-line_)*clamp(.6+hairG*5.,0.,1.)*uPSoft; } // the gleam of hair, broken strand by strand
       else if(pk==3)col+=pow(h,22.)*.09*lit*uSunCol*uPSoft;
       else if(pk==2){ vec3 env=mix(vec3(.10,.085,.07),vec3(.62,.70,.85),smoothstep(-.35,.55,R.y)); col=mix(col,base*env*1.5+base*col*.4,.6*uPSoft)+pow(h,70.)*.9*uSunCol*uPSoft; }
       else if(pk==0)col+=pow(1.-max(dot(Ns,Vd),0.),3.)*(base*.35+.012)*uPSoft; // the nap of cloth at the edge
