@@ -28,6 +28,18 @@ export const CENAS = {
       n('Montados nos dragões de fogo e de gelo, os caçadores partem para uma cidade a nordeste.'),
     ],
   },
+  // 1.4: o que se passa no meio (o lobo, o pentagrama, a ferraria) é em cena, na própria luta (combat/ato1/vale.js)
+  vale: {
+    antes: [
+      n('Um sinal falso atrai o grupo ao Vale do Amanhecer.'),
+      n('Foi ali que o Yaksha do Sol cresceu, e ali os demônios não entram.'),
+      f('shinkai', 'Se não entra demônio, quem foi que mandou o sinal?'),
+    ],
+    depois: [
+      n('O grupo atravessa a noite dos Cento e Um Mistérios.'),
+      n('Akira leva todos ao Distrito do Pecado.'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.'),

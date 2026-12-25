@@ -15,7 +15,7 @@ export const CAPITULOS = [
   { id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'A porta do bunker ficou aberta. Segurem o bunker.', foe: 'omega', local: 'V-N05' },
   { id: 'norte', ato: 1, cod: '1.2', nome: 'Cidade do Norte', texto: 'Quatro gangues de cores e um bar com uma academia escondida.', local: 'V-N04' },
   { id: 'sol', ato: 1, cod: '1.3', nome: 'Castelo do Sol Primordial', texto: 'No topo do castelo, um mestre de cabelos brancos.', local: 'N-25' },
-  { id: 'vale', ato: 1, cod: '1.4', nome: 'Vale do Amanhecer', texto: 'Um cemitério falso e uma noite para atravessar até a meia-noite.', local: 'N-26' },
+  { id: 'vale', ato: 1, cod: '1.4', nome: 'Vale do Amanhecer', texto: 'Um cemitério falso e uma noite para atravessar até a meia-noite.', foe: 'vale', art: 'campaign/vale.webp', local: 'N-26' },
   { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', local: 'V-N03' },
 
   { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', local: 'V-N02' },
