@@ -45,8 +45,9 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **O jogador entende o enigma só pelo cenário e pelos bilhetes**: texto de "Examinar" descreve, nunca diz a solução.
 - Ao resolver: um toque curto e a câmera mostra o que abriu. Coleção espalhada: corvos de ferro.
 - Onde fica cada coisa: `src/world/wild/sites.js` (dados). O que cada tipo faz: `KINDS` em `src/combat/wild/secrets.js`. Teste de todos: `node tools/play.mjs tools/secrets.mjs`.
+- Masmorras (feitas): cinco, em `src/world/wild/dungeons.js` (salas, portas, enigmas e inimigos como dados). Entradas: o corte da Velha Árvore leva ao bunker antigo inteiro, o jazigo do cemitério às catacumbas, o poço, o elevador do castelo (uma descarga) à casa das máquinas, o gelo das Encostas à gruta. O teste dos segredos também percorre todas. Falta o templo submerso (pede referência).
 - Falta (pede referência dele): sineta, lampião azul, cargas, botas de ferro, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
-- Falta (já escolhido): masmorras (a Velha Árvore leva ao bunker antigo refeito, poço, casa das máquinas, gruta de gelo, catacumbas), correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
+- Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
 ## Como propor mudanças visuais
 

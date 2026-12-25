@@ -5,7 +5,7 @@
 //   add(add)            what can be worked by hand, for Land.spots()
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, clamp, damp, lerp, TAU, rng } from '../../core/math.js'; import { ground, region, NAMES } from '../../world/wild/land.js'; import { box, cyl, ball, cone, bar, turn, gear, crag, M4, IRON, STONE, PALE, WOOD, DK } from '../../world/wild/parts.js'; import { PAL, lights } from '../../vfx/vfx.js';
-import { SITES } from '../../world/wild/sites.js'; import { fires } from '../../world/wild/regions.js'; import { save } from './save.js'; import { NOTES } from './data.js';
+import { SITES } from '../../world/wild/sites.js'; import { fires, SPOTS } from '../../world/wild/regions.js'; import { DUNGEONS, ENTRIES } from '../../world/wild/dungeons.js'; import { PLACE } from '../../world/wild/land.js'; import { save } from './save.js'; import { NOTES } from './data.js';
 
 export const PIECES = 4, CROWS = SITES.filter(s => s[0] === 'crow').length;
 const TONES = [392, 440, 523, 587, 659], ICE = '#a8d4ee', RED = '#9a2f2a';
@@ -32,25 +32,26 @@ const scarecrow = () => [box(.12, 1.9, .12, 0, .95, 0, WOOD, 2), box(.55, .8, .3
 
 /** one place: its meshes (drawn only from near), what is solid there, its chest */
 class Spot {
-  constructor(S, [kind, id, x, z, o], n) { this.S = S; this.kind = kind; this.id = id; this.o = o || {}; this.n = n; this.p = V(x, 0, z); this.R = rng(Math.abs(Math.round(x * 31 + z * 17)) + 1); this.group = new THREE.Group(); S.A.landG.add(this.group); this.lists = []; this.walls = []; this.flames = []; }
+  constructor(S, [kind, id, x, z, o], n, Z) { this.Z = Z; this.S = S; this.kind = kind; this.id = id; this.o = o || {}; this.n = n; this.p = V(x, 0, z); this.R = rng(Math.abs(Math.round(x * 31 + z * 17)) + 1); this.group = new THREE.Group(); Z.group.add(this.group); this.lists = []; this.walls = []; this.flames = []; }
   get T() { return this.S.T; } get g() { return this.S.g; } get A() { return this.S.A; }
   has(k = '') { return this.S.has(this.id + k); }
   set(k = '') { this.S.set(this.id + k); }
   y(p = this.p) { return this.A.y(p.x, p.z); }
+  floor(x, z) { return this.Z.floor(x, z); }
   off(x, z, p = this.p) { return V(p.x + x, 0, p.z + z); }
   /** a piece that moves or goes away: a mesh of its own */
-  mesh(list, p = this.p, ry = 0, y = 0) { const m = new THREE.Mesh(mergeGeometries(list), this.A.mat); m.position.set(p.x, ground(p.x, p.z) + y, p.z); m.rotation.y = ry; m.layers.enable(1); this.group.add(m); return m; }
+  mesh(list, p = this.p, ry = 0, y = 0) { const m = new THREE.Mesh(mergeGeometries(list), this.A.mat); m.position.set(p.x, this.floor(p.x, p.z) + y, p.z); m.rotation.y = ry; m.layers.enable(1); this.group.add(m); return m; }
   /** a piece that stays put: joined with the rest of the place */
-  still(list, p = this.p, ry = 0, y = 0) { this.lists.push(...turn(list, p.x, p.z, ry, ground(p.x, p.z) + y)); }
-  solid(p, o) { const s = this.A.tr.solid('land', { x: p.x, z: p.z, ...o, top: ground(p.x, p.z) + o.top }); this.walls.push(s); return s; }
-  flame(q) { const f = { x: q.x, z: q.z, y: ground(q.x, q.z) + 1.3, s: .55, c: 'fire' }; fires.push(f); this.flames.push(f); }
+  still(list, p = this.p, ry = 0, y = 0) { this.lists.push(...turn(list, p.x, p.z, ry, this.floor(p.x, p.z) + y)); }
+  solid(p, o) { const s = this.A.tr.solid(this.Z.id, { x: p.x, z: p.z, ...o, top: this.floor(p.x, p.z) + o.top }); this.walls.push(s); return s; }
+  flame(q) { const f = { x: q.x, z: q.z, y: this.floor(q.x, q.z) + 1.3, s: .55, c: 'fire' }; this.Z.fires.push(f); this.flames.push(f); }
   drop(m, bar) { m.visible = false; if (bar) bar.off = true; }
   /** the chest of the place: opened once, when nothing keeps it shut */
   chest(p, ry = 0, give) { this.still(chestBody(), p, ry); const lid = this.mesh(chestLid(), p, ry, .6); lid.position.x -= Math.sin(ry) * .36; lid.position.z -= Math.cos(ry) * .36; lid.rotation.order = 'YXZ'; lid.rotation.x = this.has('c') ? -1.9 : 0; const bar = this.solid(p, { r: .72, top: .9 }); return this.box = { p, ry, lid, bar, give }; }
   done() { this.group.updateMatrixWorld(); if (this.lists.length) { const m = new THREE.Mesh(mergeGeometries(this.lists), this.A.mat); m.layers.enable(1); this.group.add(m); this.lists = []; } }
   open() {
     const C = this.box, g = this.g; this.set('c'); C.opening = 1; g.audio.noise(.5, .5, 300, 1500, { Q: 2 }); g.audio.boom(.25); const y = () => this.y(C.p), f = V(Math.sin(C.ry), 0, Math.cos(C.ry));
-    this.T.again(); this.T.shot(1.9, t => ({ pos: V(C.p.x, y() + 2.1 - t * .2, C.p.z).addScaledVector(f, 3.4 - t * .35), look: V(C.p.x, y() + .7, C.p.z), fov: 46, kp: t < .1 ? 300 : 8 }), () => { this.S.gain(C.give); this.T.again(); });
+    this.T.again(); this.T.shot(1.9, t => ({ pos: this.S.keep(V(C.p.x, y() + 2.1 - t * .2, C.p.z).addScaledVector(f, 3.4 - t * .35)), look: V(C.p.x, y() + .7, C.p.z), fov: 46, kp: t < .1 ? 300 : 8 }), () => { this.S.gain(C.give); this.T.again(); });
   }
   /** it gives way */
   solve(at = this.box?.p || this.p) { this.set(); this.S.solve(at); }
@@ -87,7 +88,7 @@ const KINDS = {
     s.still(brazier()); s.solid(s.p, { r: .72, top: 1.4 }); s.flame(s.p);
     const Q = [[-9, -4], [8, -7], [2, 10]].map(([x, z]) => { const q = s.off(x, z); s.still(brazier(), q); s.solid(q, { r: .72, top: 1.4 }); return q; }), lit = [];
     if (s.has()) Q.forEach(q => s.flame(q)); s.chest(s.off(-3, 3.2), 2.4, s.o.give);
-    const douse = () => { lit.length = 0; for (const f of s.flames.splice(1)) fires.splice(fires.indexOf(f), 1); };
+    const douse = () => { lit.length = 0; for (const f of s.flames.splice(1)) s.Z.fires.splice(s.Z.fires.indexOf(f), 1); };
     const kindle = () => { douse(); s.S.torch = 16; s.S.torchOf = () => { douse(); s.T.tell('O fogo apagou', '#d9cfc4'); }; s.g.audio.noise(.6, .4, 300, 1400, { Q: .8 }); s.T.tell('O archote está aceso', '#ffb27a'); s.T.again(); };
     const light = i => { if (lit.includes(i)) return; lit.push(i); s.flame(Q[i]); s.g.audio.noise(.6, .4, 300, 1400, { Q: .8 }); lights.flash(V(Q[i].x, s.y(Q[i]) + 1.6, Q[i].z), '#ffa04a', 9, .6, 1.5); if (lit.length === Q.length) { s.S.torch = 0; s.solve(); } };
     return { add: add => { if (s.has()) return; const has = s.S.F.x_archote; add(s.p, has ? 'Acender o archote' : 'Examinar', () => has ? kindle() : s.look('Um braseiro que não apaga. Os três em volta estão frios.')(), { r: 2.2 }); Q.forEach((q, i) => add(q, s.S.torch > 0 ? 'Acender' : 'Examinar', () => s.S.torch > 0 ? light(i) : s.look('Cinza velha. Já teve fogo.')(), { r: 2.2 })); } };
@@ -128,7 +129,7 @@ const KINDS = {
   },
   // a ring of dead grass, and the tracks that only salt shows
   salt(s) {
-    const h = ground(s.p.x, s.p.z), at = (x, z) => ground(s.p.x + x, s.p.z + z) - h; s.still(Array.from({ length: 26 }, (_, i) => { const a = i / 26 * TAU, x = Math.sin(a) * 3, z = Math.cos(a) * 3; return box(.5, .06, .24, x, at(x, z) + .05, z, '#2e2628', 2, a); }));
+    const h = s.floor(s.p.x, s.p.z), at = (x, z) => s.floor(s.p.x + x, s.p.z + z) - h; s.still(Array.from({ length: 26 }, (_, i) => { const a = i / 26 * TAU, x = Math.sin(a) * 3, z = Math.cos(a) * 3; return box(.5, .06, .24, x, at(x, z) + .05, z, '#2e2628', 2, a); }));
     const dead = s.off(9, 12), steps = []; for (let i = 1; i < 14; i++) { const k = i / 14, x = lerp(0, 9, k) + (i % 2 ? .3 : -.3), z = lerp(0, 12, k); steps.push(box(.22, .05, .42, x, at(x, z) + .07, z, '#dff6ff', 7, .64)); }
     const tracks = s.mesh(steps); tracks.visible = s.has(); const heap = s.mesh(mound(), dead); heap.visible = s.has() && !s.has('2');
     return { open: true, add: add => { if (!s.has()) add(s.p, 'Examinar', s.look('Um círculo onde nada cresce. O ar aqui dentro é mais frio, como se alguém tivesse acabado de passar.'), { r: 2.6 }); else if (!s.has('2')) s.digSpot(add, dead, 'Os passos acabam num monte de terra fofa.', () => s.dig(dead, s.o.give || { piece: 1 }, '2', heap)); }, touch: (tool, a) => { if (tool !== 'sal' || s.has() || Math.hypot(a.x - s.p.x, a.z - s.p.z) >= 4) return; tracks.visible = true; heap.visible = true; s.solve(s.off(4.5, 6)); } };
@@ -170,7 +171,7 @@ const KINDS = {
     /* the solid moves with it: taken out of the ground's hash and put back */
     let solid = bar_; const settle = () => { solid.off = true; solid = s.solid(to, { hw: .8, hd: .8, c: 1, s: 0, top: 1.4 }); };
     const move = dir => { if (s.has()) return; const P = s.g.player.pos; let dx = (to.x - P.x) * dir, dz = (to.z - P.z) * dir; if (Math.abs(dx) > Math.abs(dz)) dz = 0; else dx = 0; to = V(to.x + Math.sign(dx) * 2, 0, to.z + Math.sign(dz) * 2); if (Math.abs(to.x - s.p.x) > 7 || Math.abs(to.z - s.p.z) > 7) to = home.clone(); settle(); s.g.audio.noise(.6, .5, 130, 70, { Q: 2 }); if (Math.hypot(to.x - plate.x, to.z - plate.z) < .5) { s.drop(gate, gateBar); s.g.audio.boom(.6); s.solve(); } else s.T.again(); };
-    return { add: add => { if (!s.has()) add(to, 'Empurrar', () => move(1), { r: 2.2 }); }, touch: (tool, a, b) => { if (tool === 'teia' && s.hit(a, b, to, .7, 1.4)) move(-1); }, step: dt => { m.position.x = damp(m.position.x, to.x, 8, dt); m.position.z = damp(m.position.z, to.z, 8, dt); m.position.y = ground(m.position.x, m.position.z); }, move, block: () => to, plate, home };
+    return { add: add => { if (!s.has()) add(to, 'Empurrar', () => move(1), { r: 2.2 }); }, touch: (tool, a, b) => { if (tool === 'teia' && s.hit(a, b, to, .7, 1.4)) move(-1); }, step: dt => { m.position.x = damp(m.position.x, to.x, 8, dt); m.position.z = damp(m.position.z, to.z, 8, dt); m.position.y = s.floor(m.position.x, m.position.z); }, move, block: () => to, plate, home };
   },
   // five graves, struck from the lowest to the tallest
   tombs(s) {
@@ -186,7 +187,7 @@ const KINDS = {
     const wisp = s.mesh([ball(.2, 0, 0, 0, '#9fe8ff', 7, 10)], to, 0, 1.3); wisp.visible = !s.has(); s.chest(path[4], 0, s.o.give); const lid = s.box.lid; const show = v => { lid.visible = v; s.box.bar.off = !v; };
     s.still([cyl(.5, .4, .3, 0, 0, 0, '#57505a', 0, 9)], path[0]);
     if (!s.has()) show(false);
-    return { add: () => { }, step: dt => { if (s.has()) return; const P = s.g.player.pos; wisp.position.x = damp(wisp.position.x, to.x, 3, dt); wisp.position.z = damp(wisp.position.z, to.z, 3, dt); wisp.position.y = ground(wisp.position.x, wisp.position.z) + 1.3 + Math.sin(s.S.t * 3) * .2; if (Math.hypot(P.x - to.x, P.z - to.z) < 3 && Math.hypot(wisp.position.x - to.x, wisp.position.z - to.z) < 1) { s.clink(700 + k * 90, .5); if (++k >= path.length) { wisp.visible = false; show(true); s.solve(); } else to = path[k].clone(); } }, hidden: () => !s.has(), path };
+    return { add: () => { }, step: dt => { if (s.has()) return; const P = s.g.player.pos; wisp.position.x = damp(wisp.position.x, to.x, 3, dt); wisp.position.z = damp(wisp.position.z, to.z, 3, dt); wisp.position.y = s.floor(wisp.position.x, wisp.position.z) + 1.3 + Math.sin(s.S.t * 3) * .2; if (Math.hypot(P.x - to.x, P.z - to.z) < 3 && Math.hypot(wisp.position.x - to.x, wisp.position.z - to.z) < 1) { s.clink(700 + k * 90, .5); if (++k >= path.length) { wisp.visible = false; show(true); s.solve(); } else to = path[k].clone(); } }, hidden: () => !s.has(), path };
   },
   // bells on posts: all rung before the first one falls silent
   bells(s) {
@@ -207,8 +208,8 @@ const KINDS = {
   hang(s) {
     s.still([cyl(.22, .16, 6.4, -1.6, 0, 0, WOOD, 2, 7), box(2.4, .2, .2, -.5, 6.3, 0, WOOD, 2), bar(V(-1.6, 4.8, 0), V(-.4, 6.2, 0), .08, .08, WOOD, 2)]); s.solid(s.off(-1.6, 0), { r: .5, top: 6.4 });
     const rope = s.mesh([cyl(.03, .03, 2.2, 0, 0, 0, '#c0a070', 2, 5)], s.off(.5, 0), 0, 4.1), q = s.off(.5, 0), C = s.chest(q, 0, s.o.give);
-    /* the chest hangs: its body is drawn with the lid, so both can come down */ const up = () => s.has() ? 0 : 3.4; const body = s.mesh(chestBody(), q, 0, up()); s.lists.length -= chestBody().length; C.lid.position.y = ground(q.x, q.z) + .6 + up(); C.bar.off = !s.has(); rope.visible = !s.has(); let fall = up(), v = 0;
-    return { add: add => { if (!s.has()) add(s.off(.5, 1.6), 'Examinar', s.look('Um baú pendurado, alto demais.'), { r: 1.8 }); }, touch: (tool, a, b) => { if (tool === 'rifle' && !s.has() && (s.hit(a, b, q, 5.2, .7) || s.hit(a, b, q, 3.7, .8))) { rope.visible = false; C.bar.off = false; s.g.audio.parry?.(); s.solve(q); } }, step: dt => { if (!s.has() || fall <= 0) return; v += 24 * dt; fall = Math.max(0, fall - v * dt); body.position.y = ground(q.x, q.z) + fall; C.lid.position.y = body.position.y + .6; if (!fall) { s.g.audio.boom(.4); s.g.fx.dustRing(V(q.x, s.y(q), q.z), 1.6); } } };
+    /* the chest hangs: its body is drawn with the lid, so both can come down */ const up = () => s.has() ? 0 : 3.4; const body = s.mesh(chestBody(), q, 0, up()); s.lists.length -= chestBody().length; C.lid.position.y = s.floor(q.x, q.z) + .6 + up(); C.bar.off = !s.has(); rope.visible = !s.has(); let fall = up(), v = 0;
+    return { add: add => { if (!s.has()) add(s.off(.5, 1.6), 'Examinar', s.look('Um baú pendurado, alto demais.'), { r: 1.8 }); }, touch: (tool, a, b) => { if (tool === 'rifle' && !s.has() && (s.hit(a, b, q, 5.2, .7) || s.hit(a, b, q, 3.7, .8))) { rope.visible = false; C.bar.off = false; s.g.audio.parry?.(); s.solve(q); } }, step: dt => { if (!s.has() || fall <= 0) return; v += 24 * dt; fall = Math.max(0, fall - v * dt); body.position.y = s.floor(q.x, q.z) + fall; C.lid.position.y = body.position.y + .6; if (!fall) { s.g.audio.boom(.4); s.g.fx.dustRing(V(q.x, s.y(q), q.z), 1.6); } } };
   },
   // what is there only by night
   night(s) {
@@ -220,7 +221,7 @@ const KINDS = {
   rain(s) {
     s.still(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU; return box(1.0, .7, .4, Math.sin(a) * 2, .35, Math.cos(a) * 2, '#77706c', 0, a); })); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; s.solid(s.off(Math.sin(a) * 2, Math.cos(a) * 2), { r: .45, top: .7 }); }
     s.chest(s.p, 0, s.o.give); const C = s.box, body = s.mesh(chestBody()); s.lists.length -= chestBody().length; const water = s.mesh([cyl(1.9, 1.9, .06, 0, 0, 0, '#2a5a72', 7, 20)]); let h = s.has() ? .7 : -1;
-    const set = () => { body.visible = C.lid.visible = h > 0; water.visible = h > .02; water.position.y = ground(s.p.x, s.p.z) + Math.max(0, h); body.position.y = ground(s.p.x, s.p.z) + Math.max(0, h) - .25; C.lid.position.y = body.position.y + .6; C.bar.off = true; }; set();
+    const set = () => { body.visible = C.lid.visible = h > 0; water.visible = h > .02; water.position.y = s.floor(s.p.x, s.p.z) + Math.max(0, h); body.position.y = s.floor(s.p.x, s.p.z) + Math.max(0, h) - .25; C.lid.position.y = body.position.y + .6; C.bar.off = true; }; set();
     return { keep: true, add: add => { if (!s.has()) add(s.off(0, 2.6), 'Examinar', s.look('Uma cisterna seca. No fundo, marcas de ferro.'), { r: 1.6 }); else if (!s.has('c')) add(s.off(0, 2.6), 'Abrir o baú', () => s.open(), { r: 1.8 }); }, step: dt => { if (s.has() || s.A.rainK < .35) return; h = Math.min(.7, Math.max(0, h) + dt * .2); set(); if (h >= .7) s.solve(); } };
   },
   // a slab that the evening sun finds
@@ -233,7 +234,7 @@ const KINDS = {
   race(s) {
     s.still([box(.8, 1.0, .8, 0, .5, 0, STONE, 0), box(1.0, .16, 1.0, 0, 1.05, 0, IRON, 4)]); s.solid(s.p, { r: .72, top: 1.4 }); const rod = s.mesh([bar(V(0, 0, 0), V(0, 1, 0), .06, .06, IRON, 4), ball(.18, 0, 1.05, 0, '#e8b84a', 7, 8)], s.p, 0, 1.1); rod.rotation.x = -.7;
     const q = s.off(0, -20); s.chest(q, 0, s.o.give); const cage = s.mesh([-1, -.6, -.2, .2, .6, 1].flatMap(x => [box(.08, 1.9, .08, x, .95, .9, IRON, 4), box(.08, 1.9, .08, x, .95, -.9, IRON, 4), box(.08, .08, 1.9, x, 1.9, 0, IRON, 4)]), q), bar_ = s.solid(q, { r: 1.35, top: 2 }); s.box.bar.off = true; let t = 0; if (s.has('c')) s.drop(cage, bar_);
-    return { keep: true, add: add => { if (s.has('c')) return; add(s.p, 'Puxar a alavanca', () => { t = 4.2; s.g.audio.noise(.3, .5, 200, 90, { Q: 2 }); s.T.again(); }, { r: 2 }); if (t > 0) add(s.off(0, 1.9, q), 'Abrir o baú', () => { t = 0; s.set(); s.open(); }, { r: 2.4 }); }, step: dt => { rod.rotation.x = damp(rod.rotation.x, t > 0 ? .7 : -.7, 9, dt); const open = t > 0 || s.has('c'); cage.position.y = damp(cage.position.y, ground(q.x, q.z) + (open ? 2.6 : 0), 8, dt); bar_.off = open; if (t > 0) { if (Math.floor((t - dt) * 2) !== Math.floor(t * 2)) s.g.audio.tone(900, 900, .05, .08, 'square'); if ((t -= dt) <= 0) { s.g.audio.boom(.3); s.T.again(); } } }, start: () => { t = 4.2; } };
+    return { keep: true, add: add => { if (s.has('c')) return; add(s.p, 'Puxar a alavanca', () => { t = 4.2; s.g.audio.noise(.3, .5, 200, 90, { Q: 2 }); s.T.again(); }, { r: 2 }); if (t > 0) add(s.off(0, 1.9, q), 'Abrir o baú', () => { t = 0; s.set(); s.open(); }, { r: 2.4 }); }, step: dt => { rod.rotation.x = damp(rod.rotation.x, t > 0 ? .7 : -.7, 9, dt); const open = t > 0 || s.has('c'); cage.position.y = damp(cage.position.y, s.floor(q.x, q.z) + (open ? 2.6 : 0), 8, dt); bar_.off = open; if (t > 0) { if (Math.floor((t - dt) * 2) !== Math.floor(t * 2)) s.g.audio.tone(900, 900, .05, .08, 'square'); if ((t -= dt) <= 0) { s.g.audio.boom(.3); s.T.again(); } } }, start: () => { t = 4.2; } };
   },
   // fresh earth with a cross over it
   dig(s) {
@@ -269,6 +270,29 @@ const KINDS = {
     const rock = s.mesh([crag(s.n + 5, '#7a706c').applyMatrix4(M4(0, -.1, 0, s.n, 0, 0, .9, 1.2, .8)), box(.06, 1, .06, .1, .6, .78, '#181014', 2, 0, .5)]), bar_ = s.solid(s.p, { r: .8, top: 1.1 }); if (s.has()) s.drop(rock, bar_);
     return { open: true, add: add => { if (!s.has()) add(s.off(0, 1.3), 'Examinar', s.look('Uma pedra rachada de fora a fora. Tilinta quando se bate o pé.'), { r: 1.4 }); }, touch: (tool, a, b) => { if (tool !== 'picareta' || s.has() || !s.hit(a, b, s.p, .6, 1.2)) return; const y = s.y(); s.drop(rock, bar_); s.g.fx.chunks(V(s.p.x, y + .6, s.p.z), 22, 7, '#7a706c'); s.g.audio.boom(.5); s.set(); s.S.gain(s.o.give || { mats: { steel: 1 } }); s.T.again(); return true; } };
   },
+  // what was kept at the end of a place under the land
+  prize(s) {
+    s.chest(s.p, 0, s.o.give); s.still([box(2.6, .2, 2.0, 0, .02, 0, '#b89040', 4)]);
+    return { keep: true, add: add => { if (!s.has('c')) add(s.p, 'Abrir o baú', () => { s.set(); s.open(); }, { r: 2.2 }); } };
+  },
+  // a wall of ice with the dark behind it: the way into the cave
+  mouth(s) {
+    for (const x of [-2.4, 2.4]) { s.still(standing(4.2, x > 0 ? 3 : 5, '#8fb4d0'), s.off(x, 0)); s.solid(s.off(x, 0), { r: .9, top: 4 }); }
+    s.still([box(5.6, 1.0, 1.4, 0, 3.9, 0, '#a8cce6', 0), box(3.6, 3.4, .2, 0, 1.7, -.7, '#05070c', 2)]); s.solid(s.off(0, -.9), { hw: 2.2, hd: .3, c: 1, s: 0, top: 4 });
+    const ice = s.mesh([box(3.6, 3.4, .5, 0, 1.7, 0, '#bfe0f6', 4), box(.07, 2.6, .1, .4, 1.6, .27, '#2a4a66', 2, 0, .5), box(.06, 1.4, .1, -.5, 2, .27, '#2a4a66', 2, 0, -.7)]), bar_ = s.solid(s.p, { hw: 1.8, hd: .3, c: 1, s: 0, top: 3.4 }); if (s.has()) s.drop(ice, bar_);
+    return { add: add => { if (!s.has()) add(s.off(0, 2), 'Examinar', s.look('Uma parede de gelo rachada. Atrás dela está escuro, e sopra um vento.'), { r: 2 }); else add(s.off(0, .6), 'Entrar na gruta', () => s.T.enter('d_ice'), { r: 2.2 }); }, touch: (tool, a, b) => { if (tool !== 'picareta' || s.has() || !s.hit(a, b, s.p, 1.6, 2.4)) return; const y = s.y(); s.drop(ice, bar_); s.g.fx.chunks(V(s.p.x, y + 1.6, s.p.z), 40, 9, '#bfe0f6'); s.g.audio.boom(1); s.g.shake(.4); s.solve(); return true; } };
+  },
+  // a family tomb with a lid too heavy to lift by hand
+  tomb(s) {
+    s.still([box(4.2, .3, 4.6, 0, .15, 0, '#6e6458', 0), ...[-1.8, 1.8].flatMap(x => [-2, 2].map(z => cyl(.28, .32, 2.8, x, .3, z, PALE, 0, 8))), box(4.6, .4, 5, 0, 3.3, 0, '#57505a', 0), cone(3.2, 1.4, 0, 3.5, 0, '#3a333c', 2, 4)]); for (const x of [-1.8, 1.8]) for (const z of [-2, 2]) s.solid(s.off(x, z), { r: .45, top: 3 });
+    s.still([box(1.7, .05, 2.3, 0, .34, 0, '#05060a', 2)]); const lid = s.mesh([box(2, .32, 2.6, 0, 0, 0, '#8a8290', 0), box(.16, .06, 1.6, 0, .2, 0, '#b89040', 4), box(.9, .06, .16, 0, .2, -.35, '#b89040', 4)], s.p, 0, .5); const aside = () => { lid.position.x = s.p.x + 1.7; lid.rotation.y = .35; }; if (s.has()) aside();
+    const go = () => { if (s.has()) return; aside(); s.g.audio.noise(1.2, .6, 130, 60, { Q: 2 }); s.g.shake(.3); s.solve(); };
+    return { add: add => { if (!s.has()) s.by(add, 'thomas', s.p, 'Arrancar a tampa', 'Um jazigo. A tampa no chão é pesada demais para as mãos.', go, 2.2); else add(s.p, 'Descer', () => s.T.enter('d_cata'), { r: 2.2 }); }, touch: (tool, a, b) => { if (tool === 'teia' && s.hit(a, b, s.p, .5, 1.8)) go(); } };
+  },
+  // the dead lift of the castle: a charge takes it down as far as the engine house
+  liftpower(s) {
+    return { touch: (tool, a, b) => { if (tool !== 'raio' || s.has() || !s.hit(a, b, s.p, 3.6, 6)) return; const y = s.y(); s.g.fx.bolt(V(s.p.x, y + 7, s.p.z), V(s.p.x, y + .4, s.p.z), PAL.shinkai.a); s.g.audio.boom(.8); s.g.shake(.35); s.solve(); return true; } };
+  },
   // an iron crow on its post
   crow(s) {
     s.still(post(s.o.h)); const m = s.mesh(crow(), s.p, s.n * 2.3, s.o.h + .04); m.visible = !s.has() && !s.o.night; const take = () => { m.visible = false; s.set(); s.S.crow(s); };
@@ -278,23 +302,43 @@ const KINDS = {
 
 export class Secrets {
   constructor(task) {
-    this.T = task; this.g = task.g; this.A = task.A; this.t = 0; this.torch = 0; let n = 0;
-    this.list = SITES.map((d, i) => { const s = new Spot(this, d, i); s.o = { give: ['cache', 'crow', 'salt', 'dig', 'cairn', 'jar', 'pebble'].includes(s.kind) ? undefined : LOOT[n++ % LOOT.length], ...s.o }; s.k = KINDS[s.kind](s); s.done(); s.group.visible = false; return s; });
-    this.by = Object.fromEntries(this.list.map(s => [s.id, s]));
+    this.T = task; this.g = task.g; this.A = task.A; this.t = 0; this.torch = 0; this.n = 0; this.zones = {}; this.by = {};
+    this.make('land', [...SITES, ...ENTRIES], { group: this.A.landG, floor: ground, fires });
   }
+  make(id, sites, Z) {
+    const zone = { id, ...Z, list: null }; zone.list = sites.map((d, i) => { const s = new Spot(this, d, i, zone); s.o = { give: ['cache', 'crow', 'salt', 'dig', 'cairn', 'jar', 'pebble', 'mouth', 'tomb', 'prize'].includes(s.kind) ? undefined : LOOT[this.n++ % LOOT.length], ...s.o }; s.k = KINDS[s.kind](s); s.done(); s.group.visible = false; this.by[s.id] = s; return s; });
+    return this.zones[id] = zone;
+  }
+  /** a place under the land is filled the first time it is gone into; its doors stand as they were left */
+  enter(id) {
+    const Z = this.A.need(id), D = DUNGEONS[id]; if (!this.zones[id]) this.make(id, D.sites, { group: Z.group, floor: () => 0, fires: Z.fires });
+    for (const d of Z.doors) { d.k = d.needs.every(n => this.has(n)) ? 1 : 0; this.door(d, 0); }
+  }
+  door(d, dt) {
+    const open = d.needs.every(n => this.has(n)); d.lamps.forEach((l, i) => { l.visible = this.has(d.needs[i]); }); d.bar.off = open; d.k = dt ? damp(d.k, open ? 1 : 0, open ? 2.2 : 9, dt) : open ? 1 : 0;
+    if (d.vault) { d.m.position.x = 3.7 + d.k * 8.6; d.m.rotation.z = -d.k * 2.2; } else d.m.position.y = -d.k * (this.A.zone.roofH + .1);
+  }
+  get here() { return this.zones[this.A.zone.id]; }
+  get list() { return this.zones.land.list; }
   get F() { return this.T.S.flags; }
   has(k) { return !!this.F['x_' + k]; }
   set(k) { this.F['x_' + k] = 1; save(); }
-  dispose() { for (const s of this.list) { this.A.landG.remove(s.group); s.group.traverse(o => o.geometry?.dispose()); for (const w of s.walls) w.off = true; for (const f of s.flames) fires.splice(fires.indexOf(f), 1); } this.list = []; }
+  dispose() { for (const Z of Object.values(this.zones)) for (const s of Z.list) { Z.group.remove(s.group); s.group.traverse(o => o.geometry?.dispose()); for (const w of s.walls) w.off = true; for (const f of s.flames) Z.fires.splice(Z.fires.indexOf(f), 1); } this.zones = {}; }
+  /** the camera of a scene is not let through the walls of a place under the land */
+  keep(p) { this.A.zone.keep?.(p); return p; }
 
   add(add) {
-    for (const s of this.list) { s.k.add?.(add); if (s.box && !s.k.keep && !s.k.night && s.has() && !s.has('c')) add(s.box.p, 'Abrir o baú', () => s.open(), { r: 2 }); }
+    for (const s of this.here?.list || []) { s.k.add?.(add); if (s.box && !s.k.keep && !s.k.night && s.has() && !s.has('c')) add(s.box.p, 'Abrir o baú', () => s.open(), { r: 2 }); }
+    if (this.A.zone.id !== 'land') return;
+    /* the two ways down that need nothing built: the well of the farm, the lift of the castle is in task.js */
+    const P = PLACE.farm, q = V(P.x + 9, 0, P.z - 1.4), rope = () => ['mikhail', 'thomas'].includes(this.g.player.id);
+    add(q, () => rope() ? 'Descer pela corda' : 'Examinar', () => rope() ? this.T.enter('d_well') : this.T.say('', 'O poço está seco e é fundo. Sem corda não se desce.', 3.6), { r: 2.2 });
   }
   chime() { const A = this.g.audio; [[523, 0], [659, .12], [784, .24], [1046, .42]].forEach(([f, at]) => A.tone(f, f, .5, .12, 'triangle', { at, wet: .7 })); }
   /** what opened: the chime, and the camera on it for a moment */
   solve(p) {
     const T = this.T, g = this.g; this.chime(); T.again(); const P = g.player.pos, d = V(P.x - p.x, 0, P.z - p.z); if (d.lengthSq() < 1) d.set(0, 0, 1); d.normalize(); const side = V(-d.z, 0, d.x);
-    if (T.battle || g.cine) return; T.shot(2.2, t => { const y = this.A.y(p.x, p.z); return { pos: V(p.x, y + 3.6, p.z).addScaledVector(d, 8.5 - t * .8).addScaledVector(side, 1.8), look: V(p.x, y + 1.2, p.z), fov: 50, kp: t < .1 ? 300 : 7 }; });
+    if (T.battle || g.cine) return; T.shot(2.2, t => { const y = this.A.y(p.x, p.z); return { pos: this.keep(V(p.x, y + 3.6, p.z).addScaledVector(d, 8.5 - t * .8).addScaledVector(side, 1.8)), look: V(p.x, y + 1.2, p.z), fov: 50, kp: t < .1 ? 300 : 7 }; });
   }
   gain(o = {}) {
     const T = this.T, F = this.F; this.chime();
@@ -307,16 +351,20 @@ export class Secrets {
   }
   /** a tool went by, from a to b */
   touch(tool, a, b) {
-    if (this.A.zone.id !== 'land') return; let stop = false; for (const s of this.list) if (s.group.visible && s.k.touch && Math.hypot(s.p.x - a.x, s.p.z - a.z) < 60) stop = s.k.touch(tool, a, b) || stop; return stop;
+    let stop = false; for (const s of this.here?.list || []) if (s.group.visible && s.k.touch && Math.hypot(s.p.x - a.x, s.p.z - a.z) < 60) stop = s.k.touch(tool, a, b) || stop; return stop;
   }
   step(dt) {
-    const g = this.g, A = this.A; if (A.zone.id !== 'land') return; this.t += dt; const p = g.player.pos;
-    for (const s of this.list) {
-      const d = Math.hypot(s.p.x - p.x, s.p.z - p.z), near = d < 130; if (near !== s.group.visible) { s.group.visible = near; A.shadowDirty = true; } if (!near) continue;
+    const g = this.g, A = this.A, Z = this.here; if (!Z) return; this.t += dt; const p = g.player.pos, land = Z.id === 'land';
+    for (const s of Z.list) {
+      const near = !land || Math.hypot(s.p.x - p.x, s.p.z - p.z) < 130; if (near !== s.group.visible) { s.group.visible = near; A.shadowDirty = true; } if (!near) continue;
       s.k.step?.(dt); const C = s.box; if (C?.opening) { C.lid.rotation.x = damp(C.lid.rotation.x, -1.9, 7, dt); if (C.lid.rotation.x < -1.88) C.opening = 0; }
     }
-    if (this.torch > 0) { this.torch -= dt; if (A.rainK > .35) this.torch = 0; const h = g.player.rig.world('haL'); if (Math.random() < .5) g.fx.sparks(h, '#ff9a3a', 2, 1.5, { life: .3 }); if (this.torch <= 0) { this.torchOf?.(); this.T.again(); } }
+    if (!land) for (const d of A.zone.doors) {
+      if (!d.bar.off && d.needs.every(n => this.has(n))) { g.audio.noise(2, .6, 110, 60, { Q: 2, wet: .5 }); g.audio.boom(.5); g.shake(.35); const q = V(d.x, 0, d.z); this.T.later(2.4, () => { if (this.A.zone.id === Z.id) this.solve(q); }); }
+      this.door(d, dt);
+    }
+    if (this.torch > 0) { this.torch -= dt; if (land && A.rainK > .35) this.torch = 0; const h = g.player.rig.world('haL'); if (Math.random() < .5) g.fx.sparks(h, '#ff9a3a', 2, 1.5, { life: .3 }); if (this.torch <= 0) { this.torchOf?.(); this.T.again(); } }
   }
 }
 /** what the pack shows of all this */
-export const found = F => [`Corvos de ferro ${F.x_crows || 0}/${CROWS}`, `Pedaços de semente ${(F.x_pieces || 0) % PIECES}/${PIECES}`, `Segredos abertos ${SITES.filter(s => s[0] !== 'crow' && F['x_' + s[1]]).length}/${SITES.filter(s => s[0] !== 'crow').length}`, ...(F.x_pa ? ['Pá de coveiro'] : []), ...(F.x_archote ? ['Archote'] : [])];
+export const found = F => [`Corvos de ferro ${F.x_crows || 0}/${CROWS}`, `Pedaços de semente ${(F.x_pieces || 0) % PIECES}/${PIECES}`, `Segredos abertos ${SITES.filter(s => s[0] !== 'crow' && F['x_' + s[1]]).length}/${SITES.filter(s => s[0] !== 'crow').length}`, `Masmorras vencidas ${Object.values(DUNGEONS).filter(D => F['x_' + D.sites.find(s => s[0] === 'prize')[1] + 'c']).length}/${Object.keys(DUNGEONS).length}`, ...(F.x_pa ? ['Pá de coveiro'] : []), ...(F.x_archote ? ['Archote'] : [])];

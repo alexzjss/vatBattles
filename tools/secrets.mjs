@@ -1,4 +1,4 @@
-// Walks to every secret of the open world and works it the way it is meant to be worked. Lists those that did not give way or could not be opened.
+// Walks to every secret of the open world, and into every place under the land, and works it the way it is meant to be worked. Lists those that did not give way or could not be opened.
 //   OUT=dir/ node tools/play.mjs tools/secrets.mjs      (with OUT set, one picture of each kind)
 export default async function ({ p, step, shot, S }) {
   await p.evaluate(async () => { const J = await import('/src/combat/wild/jump.js'); await J.jump(__game, 'farm', 'shinkai', true); window.V = (await import('/src/core/math.js')).V; });
@@ -6,20 +6,22 @@ export default async function ({ p, step, shot, S }) {
   await p.evaluate(() => {
     const g = __game, t = g.task;
     window.calm = () => { t.shotT = 0; t.lines_ = []; t.later_ = []; g.cine = false; g.hud.cine(false); g.hud.talk(); g.hud.clue(); t.done_ = new Set(); t.pack.clear(); t.guard = () => {}; t.dusk = () => {}; t.battle = 0; };
-    window.go = (s, t_ = .42, sky = 'fair') => { calm(); const off = s.kind === 'web' ? 2 : 4; t.place('land', V(s.p.x, 0, s.p.z + off), Math.PI); t.A.time = t.S.time = t_; t.A.sky_ = t.sky = sky; t.skyT = 999; };
+    window.go = (s, t_ = .42, sky = 'fair') => { calm(); const off = s.kind === 'web' ? 2 : 4; t.place(s.Z.id, V(s.p.x, 0, s.p.z + off), Math.PI); t.A.time = t.S.time = t_; t.A.sky_ = t.sky = sky; t.skyT = 999; };
     window.act = (re, at) => { const l = s => typeof s.label === 'function' ? s.label() : s.label; t.spots_ = null; const P = at || g.player.pos; const L = t.spots().filter(s => new RegExp(re).test(l(s))).sort((a, b) => Math.hypot(a.at.x - P.x, a.at.z - P.z) - Math.hypot(b.at.x - P.x, b.at.z - P.z)); if (!L[0] || Math.hypot(L[0].at.x - P.x, L[0].at.z - P.z) > 24) return false; L[0].go(); return true; };
     window.thru = (tool, s, q, h) => { const y = g.arena.y(q.x, q.z) + h; t.touch(tool, V(q.x - 2, y, q.z), V(q.x + 2, y, q.z)); };
     window.as = id => { calm(); if (g.player.id !== id) { t.coolS = 0; t.swap(id, 1); } };
     t.S.flags.x_pa = t.S.flags.x_archote = 0;
+    /* is there a way on foot from where one comes in to q? */
+    window.way = (zone, a, q) => { const A = g.arena, S = .5, seen = new Set(), todo = [[Math.round(a.x / S), Math.round(a.z / S)]]; if (A.zone.id !== zone) return false; while (todo.length) { const [i, j] = todo.pop(); if (Math.hypot(i * S - q.x, j * S - q.z) < 2.4) return true; for (const [x, z] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = x + ',' + z; if (seen.has(k) || Math.abs(x) > 200 || Math.abs(z) > 300) continue; seen.add(k); const p = V(x * S, 0, z * S); A.tr.push(p, .4, 0); if (Math.hypot(p.x - x * S, p.z - z * S) < .05) todo.push([x, z]); } } return false; };
   });
-  const sites = await p.evaluate(() => __game.task.secrets.list.map(s => [s.id, s.kind]));
+  const sites = await p.evaluate(async () => { const { DUNGEONS } = await import('/src/world/wild/dungeons.js'), t = __game.task, out = t.secrets.list.map(s => [s.id, s.kind]); window.D = DUNGEONS; for (const id in DUNGEONS) { calm(); t.place(id, DUNGEONS[id].start.clone(), Math.PI); out.push(...t.secrets.zones[id].list.map(s => [s.id, s.kind])); const last = t.secrets.zones[id].list.find(s => s.kind === 'prize'); if (!last.has() && t.secrets.zones[id].list.some(s => s !== last && !s.has()) && way(id, DUNGEONS[id].start, last.p)) window.early = [...(window.early || []), id]; } return out; });
   const bad = [], seen = new Set(), only = process.env.ONLY?.split(',');
   const ev = (fn, a) => p.evaluate(fn, a);
   for (const [id, kind] of sites) try {
     if (only && !only.includes(kind)) continue;
-    await ev(([id, kind]) => { const s = __game.task.secrets.by[id]; if (kind === 'chain') as('thomas'); else if (kind === 'vanes' || kind === 'mill') as('mikhail'); else as('shinkai'); go(s, kind === 'night' || s.o.night ? .0 : kind === 'dial' ? .75 : .42, kind === 'rain' ? 'rain' : 'fair'); }, [id, kind]);
+    await ev(([id, kind]) => { const s = __game.task.secrets.by[id]; if (kind === 'chain' || kind === 'tomb') as('thomas'); else if (kind === 'vanes' || kind === 'mill') as('mikhail'); else as('shinkai'); go(s, kind === 'night' || s.o.night ? .0 : kind === 'dial' ? .75 : .42, kind === 'rain' ? 'rain' : 'fair'); }, [id, kind]);
     await step(kind === 'rain' ? 400 : kind === 'night' || kind === 'dial' || kind === 'crow' ? 30 : 4);
-    if (process.env.OUT && !seen.has(kind)) { seen.add(kind); await ev(id => { calm(); const s = __game.task.secrets.by[id]; __game.task.place('land', V(s.p.x + 2, 0, s.p.z + 13), 3.3); }, id); await step(30); await shot(S + 'k_' + kind + '.png'); await ev(id => go(__game.task.secrets.by[id], __game.task.A.time, __game.task.sky), id); await step(3); }
+    if (process.env.OUT && !seen.has(kind)) { seen.add(kind); await ev(id => { calm(); const s = __game.task.secrets.by[id]; __game.task.place(s.Z.id, V(s.p.x + 2, 0, s.p.z + 13), 3.3); }, id); await step(30); await shot(S + 'k_' + kind + '.png'); await ev(id => go(__game.task.secrets.by[id], __game.task.A.time, __game.task.sky), id); await step(3); }
     const why = await ev(([id, kind]) => {
       const t = __game.task, G = __game, sec = t.secrets, s = sec.by[id], k = s.k, F = t.S.flags, q = (x, z) => V(s.p.x + x, 0, s.p.z + z); calm();
       if (kind === 'mill') thru('vento', s, q(0, 3), 4);
@@ -46,14 +48,26 @@ export default async function ({ p, step, shot, S }) {
       else if (kind === 'cairn') act('Desmontar', s.p);
       else if (kind === 'jar') thru('rifle', s, s.p, 3);
       else if (kind === 'crow') thru('rifle', s, s.p, s.o.h + .35);
+      else if (kind === 'tomb') act('Arrancar', s.p);
+      else if (kind === 'mouth') thru('picareta', s, s.p, 1.4);
+      else if (kind === 'liftpower') thru('raio', s, s.p, 1);
+      else if (kind === 'prize') act('Abrir o ba', s.p);
       return '';
     }, [id, kind]);
     if (kind === 'light') for (let i = 0; i < 6; i++) { await ev(([id, i]) => { calm(); const k = __game.task.secrets.by[id].k, q = k.path[Math.min(i, 4)]; __game.player.pos.set(q.x, 0, q.z); __game.arena.tr.was = null; }, [id, i]); await step(90); }
     if (kind === 'dial') await step(10);
     await step(3);
-    const state = await ev(([id, kind]) => { calm(); const s = __game.task.secrets.by[id]; if (kind === 'race') { if (!act('Abrir o ba', V(s.p.x, 0, s.p.z - 20))) return 'cage stayed shut'; return ''; } if (!s.has() && kind !== 'web') return 'not solved'; if (s.box && !s.has('c')) { if (kind === 'web') s.open(); else if (!act('Abrir o ba', s.box.p)) return 'chest not offered'; } return ''; }, [id, kind]);
+    const state = await ev(([id, kind]) => { calm(); const s = __game.task.secrets.by[id]; if (kind === 'race') { if (!act('Abrir o ba', V(s.p.x, 0, s.p.z - 20))) return 'cage stayed shut'; return ''; } if (kind === 'prize') return s.has('c') ? '' : 'chest not opened'; if (!s.has() && kind !== 'web') return 'not solved'; if (s.box && !s.has('c')) { if (kind === 'web') s.open(); else if (!act('Abrir o ba', s.box.p)) return 'chest not offered'; } return ''; }, [id, kind]);
     await step(130); if (why || state) bad.push([id, kind, why || state]);
   } catch (e) { bad.push([id, kind, e.message.split('\n').slice(0, 4).join(' | ')]); await ev(() => calm()); }
+  for (const id of await ev(() => window.early || [])) bad.push([id, 'zone', 'the last room is reached with the doors shut']);
+  /* with everything solved the doors are open, all of it can be walked, and every way down leads down and back */
+  if (!only) for (const id of await ev(() => Object.keys(D))) { const why = await ev(id => { calm(); const t = __game.task, sec = t.secrets; t.place(id, D[id].start.clone(), Math.PI); return sec.zones[id].list.filter(s => !way(id, D[id].start, s.p)).map(s => s.id).concat(way(id, D[id].start, D[id].out) ? [] : ['the way out']).join(' '); }, id); if (why) bad.push([id, 'zone', 'no way to ' + why]); }
+  if (!only) for (const [zone, hero, label, at] of [['d_cata', 'thomas', '^Descer$', 'e_tomb'], ['d_ice', 'shinkai', 'Entrar na gruta', 'e_ice'], ['d_engine', 'shinkai', '^Descer$', 'lift'], ['d_bunker', 'shinkai', 'P.r a m', 'cut'], ['d_well', 'mikhail', 'Descer pela corda', 'well']]) {
+    await ev(async ([hero, at]) => { calm(); as(hero); const t = __game.task, { SPOTS } = await import('/src/world/wild/regions.js'), { PLACE } = await import('/src/world/wild/land.js'); t.F_.cut = 1; const q = at === 'lift' ? SPOTS.lift : at === 'cut' ? SPOTS.cut : at === 'well' ? V(PLACE.farm.x + 9, 0, PLACE.farm.z - 1.4) : t.secrets.by[at].p; t.place('land', V(q.x, 0, q.z + 2), Math.PI); window.mark = V(q.x, 0, q.z); }, [hero, at]); await step(5);
+    const went = await ev(label => { calm(); return act(label, mark); }, label); await step(150); const inz = await ev(() => __game.arena.zone.id); if (!went || inz !== zone) { bad.push([zone, 'entrance', went ? 'ended in ' + inz : 'not offered']); continue; }
+    await ev(z => { calm(); __game.task.place(z, D[z].out.clone(), 0); }, zone); await step(5); await ev(() => { calm(); act('^Subir$'); }); await step(150); const back = await ev(() => __game.arena.zone.id); if (back !== 'land') bad.push([zone, 'entrance', 'no way back']);
+  }
   console.log(`${sites.length} places; ${bad.length} failed`); for (const b of bad) console.log(' ', b.join(' '));
   console.log(await ev(() => { const S = __game.task.S; return JSON.stringify({ crows: S.flags.x_crows, pieces: S.flags.x_pieces, pts: S.pts, flasks: S.flasks, notes: S.notes }); }));
 }
