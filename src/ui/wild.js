@@ -2,7 +2,7 @@
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
 import { effectOf } from '../combat/wild/relics.js'; import { weaponCard } from './stats.js'; import { found as secretsFound } from '../combat/wild/secrets.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
-import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, ZMAX, NAMES } from '../world/wild/land.js'; import { PLACES, PORTS, at as worldAt, outside, nationAt } from '../world/wild/globe.js'; import { NACOES } from '../story/atlas.js'; import { chart, around } from './chart.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
+import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows, MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, ZMAX, NAMES } from '../world/wild/land.js'; import { PLACES, PORTS, at as worldAt, outside, nationAt } from '../world/wild/globe.js'; import { NACOES } from '../story/atlas.js'; import { chart, around, points, dot, badge } from './chart.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
 const $ = q => document.querySelector(q), CELL = 36;
 const NIGHT = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
 const HOURS = [['morning', 'Manhã', 'Esperar a manhã', .32], ['dusk', 'Anoitecer', 'Esperar o anoitecer', .74], ['night', 'Noite', 'Esperar a noite', .92]];
@@ -30,10 +30,17 @@ function build() {
 const LEVELS = [['perto', 'Aqui perto', 'O chão em volta.'], ['nacao', 'A nação', 'A terra inteira onde estamos.'], ['mundo', 'O mundo', 'Todas as nações, como no mapa da campanha.']];
 function frameOf(level, p) {
   const old = !outside(p.x, p.z);
-  if (level === 'mundo') { const [x0, z0] = worldAt(-180, 84), [x1, z1] = worldAt(180, -90); return { key: 'mundo', W: 1200, H: 615, b: { x0, z0, x1, z1 }, o: { emblems: false, roads: false, gap: 12 } }; }
-  if (level === 'nacao') { const id = old ? 'natureza' : nationAt(p.x, p.z), list = PLACES.filter(q => q.nacao === id); if (list.length) return { key: 'nacao:' + id, W: 750, H: 1000, b: around(list, .75, .1, 1400), o: { gap: 15, size: 10 } }; }
-  if (old) return { key: 'velha', W: 720, H: 1286, b: { x0: -HALF, z0: -HALF, x1: HALF, z1: ZMAX }, o: { gap: 15, size: 13 } };
-  const cx = Math.round(p.x / 500) * 500, cz = Math.round(p.z / 500) * 500; return { key: `perto:${cx}:${cz}`, W: 750, H: 1000, b: { x0: cx - 750, z0: cz - 1000, x1: cx + 750, z1: cz + 1000 }, o: { gap: 17, size: 16 } };
+  if (level === 'mundo') { const [x0, z0] = worldAt(-180, 84), [x1, z1] = worldAt(180, -90); return { key: 'mundo', W: 1200, H: 615, b: { x0, z0, x1, z1 }, o: { marks: false, roads: false } }; }
+  if (level === 'nacao') { const id = old ? 'natureza' : nationAt(p.x, p.z), list = PLACES.filter(q => q.nacao === id); if (list.length) return { key: 'nacao:' + id, W: 750, H: 1000, b: around(list, .75, .1, 1400), o: { marks: false } }; }
+  if (old) return { key: 'velha', W: 720, H: 1286, b: { x0: -HALF, z0: -HALF, x1: HALF, z1: ZMAX }, o: { marks: false } };
+  const cx = Math.round(p.x / 500) * 500, cz = Math.round(p.z / 500) * 500; return { key: `perto:${cx}:${cz}`, W: 750, H: 1000, b: { x0: cx - 750, z0: cz - 1000, x1: cx + 750, z1: cz + 1000 }, o: { marks: false } };
+}
+/** the map opens the point under the mouse, or the one tapped */
+function hover(c, pts) {
+  const base = document.createElement('canvas'); base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0); let on = null;
+  const show = (p, u) => { if (p === on) return; on = p; const x = c.getContext('2d'); x.drawImage(base, 0, 0); if (p) badge(x, p.a, p.d, p.kind, p.name, u); };
+  c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(), u = 1 / Math.min(r.width / c.width, r.height / c.height), a = (e.clientX - r.left) * u, d = (e.clientY - r.top) * u; let best = null, bd = (e.pointerType === 'mouse' ? 12 : 22) * u; for (const p of pts) { const q = Math.hypot(p.a - a, p.d - d); if (q < bd) { bd = q; best = p; } } show(best, u); };
+  c.onpointerleave = e => { if (e.pointerType === 'mouse') show(null); };
 }
 /** the flask beside the hero's ribbons: of the open world, and of every other battle (combat/trio.js) */
 export function paintVial(flask, n, dev) {
@@ -168,10 +175,11 @@ export class Panel {
     const S = load(), F = S.flags, P = this.g.player, here = this.T.A.zone.id === 'land' ? P.pos : SPOTS.camps[S.camp].at, focus = lit ? SPOTS.camps[lit].at : here;
     const M = frameOf(level || (lit ? outside(focus.x, focus.z) ? 'nacao' : 'perto' : this.lv || 'perto'), focus), { W, H, b } = M, c = this.cv ||= document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d')), k = W / (b.x1 - b.x0), at = (wx, wz) => [(wx - b.x0) * k, (wz - b.z0) * k];
     // the whole sheet, faint: coasts and hills as anybody knows them; what was walked, in full
-    x.drawImage(chart('wild:bare:' + M.key, W, H, b, { bare: 1 }), 0, 0); x.fillStyle = 'rgba(206,190,156,.72)'; x.fillRect(0, 0, W, H);
+    x.drawImage(chart('wild:bare:' + M.key, W, H, b, { bare: 1 }), 0, 0); x.fillStyle = 'rgba(22,28,40,.66)'; x.fillRect(0, 0, W, H);
     if (M.key === 'mundo') x.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0);
     else {
-      const m = document.createElement('canvas'); m.width = W; m.height = H; const y = m.getContext('2d'); y.fillStyle = '#000'; y.filter = 'blur(10px)'; const cell = Math.max(3, CELL * k); for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, d] = at(i * CELL, j * CELL); if (a > -cell && d > -cell && a < W && d < H) y.fillRect(a - 3, d - 3, cell + 6, cell + 6); } y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0); x.drawImage(m, 0, 0);
+      // the walked cells are laid sharp and blurred once, all together
+      const m = document.createElement('canvas'), q0 = document.createElement('canvas'); m.width = q0.width = W; m.height = q0.height = H; const y = m.getContext('2d'), z = q0.getContext('2d'); z.fillStyle = '#000'; const cell = Math.max(3, CELL * k); for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, d] = at(i * CELL, j * CELL); if (a > -cell && d > -cell && a < W && d < H) z.fillRect(a - 3, d - 3, cell + 6, cell + 6); } y.filter = 'blur(10px)'; y.drawImage(q0, 0, 0); y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0); x.drawImage(m, 0, 0);
     }
     x.textAlign = 'center'; x.lineJoin = 'round'; const word = (t, wx, wz, s = 30) => { const [a, d] = at(wx, wz); if (a < 0 || d < 0 || a > W || d > H) return; x.font = `600 ${s}px 'Grenze Gotisch',serif`; x.lineWidth = s / 4; x.strokeStyle = 'rgba(243,233,218,.88)'; x.strokeText(t, a, d); x.fillStyle = '#22161f'; x.fillText(t, a, d); };
     // the tree is seen from everywhere
@@ -183,9 +191,13 @@ export class Panel {
       for (const p of PLACES) if (!p.old && F['r_g:' + p.cod]) word(p.nome, p.x, p.z + 26 / k, s - 4);
       for (const p of Object.values(PORTS)) if (F['r_p:' + p.id] || S.camps.includes('port_' + p.id)) word(NAMES['p:' + p.id], p.x, p.z + 30 / k, s - 4);
     }
-    for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id]?.at; if (!C) continue; const [a, d] = at(C.x, C.z), s = id === lit ? 17 : 11; x.beginPath(); x.moveTo(a, d - s); x.lineTo(a + s * .8, d + s * .7); x.lineTo(a - s * .8, d + s * .7); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = id === lit ? '#ff7a2a' : '#f3e9da'; x.fill(); }
-    if (S.drop) { const [a, d] = at(S.drop.x, S.drop.z); x.beginPath(); x.arc(a, d, 9, 0, 7); x.fillStyle = '#ffd27a'; x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fill(); }
-    if (this.T.A.zone.id === 'land') { const [a, d] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, d); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -19); x.lineTo(12, 13); x.lineTo(0, 6); x.lineTo(-12, 13); x.closePath(); x.lineWidth = 6; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); } c.className = 'map'; return c;
+    // the points are kept as small as can be seen; the one under the mouse or the finger opens (hover)
+    const pts = [], seen = p => F['r_' + p.id] || S.seen[Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL)], put = (p, fill, r) => { const [a, d] = at(p.x, p.z); if (a < 0 || d < 0 || a > W || d > H) return; dot(x, a, d, fill, r); pts.push({ a, d, kind: p.kind, name: p.name }); };
+    if (M.key !== 'mundo') for (const p of points()) if (seen(p)) put(p);
+    for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id]?.at; if (C) put({ x: C.x, z: C.z, kind: 'peak', name: SPOTS.camps[id].name }, id === lit ? '#ff7a2a' : '#8fe0a0', id === lit ? 7 : 3.5); }
+    if (S.drop) put({ x: S.drop.x, z: S.drop.z, kind: 'graves', name: 'Almas perdidas' }, '#ffd27a', 4);
+    if (this.T.A.zone.id === 'land') { const [a, d] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, d); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -12); x.lineTo(7.5, 8); x.lineTo(0, 4); x.lineTo(-7.5, 8); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#0e1016'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); }
+    hover(c, pts); c.className = 'map'; return c;
   }
   // ---- sounds ----
   ok() { const A = this.g.audio; A.tone(392, 392, .3, .12, 'sine', { wet: .5 }); A.tone(587, 587, .5, .12, 'sine', { at: .08, wet: .6 }); }

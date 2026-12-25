@@ -147,7 +147,7 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
 #wild[data-p=tree] #wm .node.f i{border:2px solid #e3c688!important;box-shadow:0 0 0 4px rgba(201,164,92,.3);color:#fff}
 
 /* the chart: beside its legend, or beside the column of fires */
-#wild canvas.map{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:left top}
+#wild canvas.map{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:left top;pointer-events:auto;touch-action:manipulation}
 #wild[data-p=map] .under{left:calc(var(--px) + var(--w) + 28px);top:3vh;bottom:3vh;right:3vw;top:calc(var(--top) + 36px);height:auto;bottom:3vh}
 #wild[data-p=map] .info{top:calc(var(--list) + var(--row)*3 + 40px);left:var(--px);width:var(--w);background:none;border:0;padding:0 16px}
 #wild[data-p=travel] .info{top:calc(var(--top) + 36px);bottom:3vh;max-height:none;width:auto;padding:0;background:none;border:0;overflow:hidden}

@@ -1,6 +1,6 @@
 // The world map of the story and the maps of the nations. The land is painted once, here, on canvas; the places are buttons over it.
 // The front shows the section (front.go('atlas')) and hands the menu actions to act(), which answers whether it used them.
-import { NACOES, LOCAIS, ROTAS, PAGINAS } from '../story/atlas.js'; import { LANDS } from '../story/geography.js'; import { chart, rose, around } from './chart.js'; import { PLACES, at, placeOf } from '../world/wild/globe.js'; import { load } from '../combat/wild/save.js'; import { CAPITULOS } from '../story/chapters.js'; import { cleared } from '../campaign.js'; import { setOut } from '../combat/wild/jump.js'; import './atlas.css';
+import { NACOES, LOCAIS, ROTAS, PAGINAS } from '../story/atlas.js'; import { LANDS } from '../story/geography.js'; import { chart, rose, around, emblem } from './chart.js'; import { PLACES, at, placeOf } from '../world/wild/globe.js'; import { load } from '../combat/wild/save.js'; import { CAPITULOS } from '../story/chapters.js'; import { cleared } from '../campaign.js'; import { setOut } from '../combat/wild/jump.js'; import './atlas.css';
 
 const NAT = Object.fromEntries(NACOES.map(n => [n.id, n])), LOC = Object.fromEntries(LOCAIS.map(l => [l.cod, l]));
 const chaptersAt = cod => CAPITULOS.filter(c => [].concat(c.local || []).includes(cod));
@@ -91,8 +91,9 @@ export class Atlas {
     this.q('.tabs').innerHTML = P ? P.map(([id, t]) => { const m = mood(LOCAIS.filter(l => l.sub === id).flatMap(l => chaptersAt(l.cod))); return `<button data-key="p:${id}" class="${id === this.page ? 'on' : ''} ${m}"${id === this.page ? ' aria-current="page"' : ''}>${t}</button>`; }).join('') : '';
     const sheet = this.paint[key] ||= w ? paintWorld() : paintNation(key); this.q('.sheet').replaceChildren(sheet, ...(w ? [routes()] : []));
     const pins = w ? NACOES.map(n => { const L = inNation(n.id), m = mood(L), count = L.filter(playable).length; return `<button data-key="${n.id}" class="nat ${m}${n.fechada ? ' shut' : ''}" style="left:${n.pos[0]}%;top:${n.pos[1]}%;--c:${n.cor}" aria-label="${n.nome}"><i>${n.fechada ? LOCK : glyph(n.id)}</i><b>${n.curto}</b>${count ? `<em>${count}</em>` : ''}</button>`; })
-      : this.places.map(l => { const m = mood(chaptersAt(l.cod)), [px, py] = percent(placeOf(l.cod), bounds(key)); return `<button data-key="${l.cod}" class="pin ${m}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${l.nome}"><i></i><b>${l.nome}</b></button>`; });
+      : this.places.map(l => { const m = mood(chaptersAt(l.cod)), [px, py] = percent(placeOf(l.cod), bounds(key)); return `<button data-key="${l.cod}" class="pin ${m}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${l.nome}"><i><canvas width="64" height="64" data-kind="${placeOf(l.cod).kind}"></canvas></i><b>${l.nome}</b></button>`; });
     this.q('.pins').innerHTML = pins.join('') + (walkable(this.view) ? '<button data-key="walk" class="walk">Explorar a pé</button>' : '') + `<button data-key="back" class="bk">${w ? 'Voltar' : 'Mapa-múndi'}</button>`;
+    for (const c of this.q('.pins').querySelectorAll('canvas[data-kind]')) emblem(c.getContext('2d'), c.dataset.kind, 32, 35, 21);
     const has = k => this.q(`[data-key="${k}"]`); if (!this.key || !has(this.key)) { const L = w ? NACOES.map(n => n.id) : this.places.map(l => l.cod), of = k => w ? inNation(k) : chaptersAt(k); this.sel[this.spot] = L.find(k => mood(of(k)) === 'ready') || L.find(k => of(k).length) || L[0]; }
     const B = this.q('.board'); B.classList.remove('in', 'out'); if (zoom) { B.style.transformOrigin = origin || '50% 50%'; void B.offsetWidth; B.classList.add(zoom); }
     this.mark(); this.info(); this.labels();
@@ -126,7 +127,7 @@ export class Atlas {
       const tries = [[d, -th / 2], [-d - tw, -th / 2], [-tw / 2, d], [-tw / 2, -d - th], [d - 4, d - 6], [-d - tw + 4, d - 6], [d - 4, -d - th + 6], [-d - tw + 4, -d - th + 6]].map(([dx, dy]) => ({ dx, dy, x: x + dx, y: y + dy, r: x + dx + tw, b: y + dy + th })), fits = q => q.x >= 2 && q.y >= 2 && q.r <= w - 2 && q.b <= h - 2;
       let q = tries.find(q => fits(q) && !taken.some(o => hit(q, o)));
       if (!q && !rank(p)) q = tries.find(fits) || tries[0];
-      t.classList.toggle('hide', !q); if (q) { taken.push(q); t.style.transform = `translate(${Math.round(q.dx + p.firstChild.offsetWidth / 2)}px,${Math.round(q.dy + p.firstChild.offsetHeight / 2)}px)`; }
+      t.classList.toggle('hide', !q); if (q) { taken.push(q); t.style.transform = `translate(${Math.round(q.dx)}px,${Math.round(q.dy)}px)`; }
     }
   }
 }
@@ -147,11 +148,11 @@ const bounds = key => { const [id, page] = key.split('/'); return around(PLACES.
 const percent = (p, b) => [(p.x - b.x0) / (b.x1 - b.x0) * 100, (p.z - b.z0) / (b.z1 - b.z0) * 100];
 function paintWorld() {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.drawImage(chart('atlas:world', W, H, GLOBE_BOUNDS, { emblems: false, roads: false, gap: 14 }), 0, 0); rose(x, 130, 590, 56); return c;
+  x.drawImage(chart('atlas:world', W, H, GLOBE_BOUNDS, { marks: false, roads: false }), 0, 0); rose(x, 130, 590, 56); return c;
 }
 function paintNation(key) {
   const c = document.createElement('canvas'); c.width = NW; c.height = NH; const x = c.getContext('2d');
-  x.drawImage(chart('atlas:' + key, NW, NH, bounds(key), { gap: 19, size: 13 }), 0, 0); rose(x, NW - 92, 100, 40); return c;
+  x.drawImage(chart('atlas:' + key, NW, NH, bounds(key), {}), 0, 0); rose(x, NW - 92, 100, 40); return c;
 }
 
 /** the routes lie over the paint, so that the ones of the nation in focus light up */

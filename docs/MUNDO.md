@@ -42,5 +42,5 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
 - Todo local do atlas tem um ponto no mundo, um marco para examinar e construções provisórias pelo tipo. Barreira, Fazenda isolada, Torre do Feiticeiro e Battoran são os lugares que já existiam.
 - Entre nações vai-se de navio, do porto. Fogo e Gelo têm terra, mas não têm porto. Mar aberto não se nada.
 - Saídas a pé da terra antiga: quatro estradas (`GATES`).
-- Todos os mapas são pintados do próprio terreno (`src/ui/chart.js`): estilos `pergaminho` (atual), `tinta` e `relevo` (`?mapa=`). **A escolha do estilo ainda é do autor.**
+- Todos os mapas são pintados do próprio terreno (`src/ui/chart.js`): estilo `relevo` (escolha do autor), realista, visto de cima. Os pontos ficam minúsculos e só abrem (marca e nome) sob o mouse ou o toque.
 - Falta: inimigos, segredos e enfeites fora da terra antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.
