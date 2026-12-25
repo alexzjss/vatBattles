@@ -16,6 +16,15 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
+## Ícones (pedido do autor: "imita esses de Dishonored 2, todos em preto/branco"; vale para tudo que vier)
+
+- **Todo item novo (arma, acessório, fabricável, skill, supremo) nasce com o seu ícone**, na mesma leva: um desenho só dele em `src/ui/items/`, sob a chave do item. Nunca reaproveitar o desenho de outro.
+- Estilo estêncil: só preto e branco, sem cor, sem degradê. Figura preta chapada num medalhão claro e gasto; os detalhes são recortados no claro (`K`, `W`, `c` em `src/ui/items/kit.js`). O selecionado inverte (CSS). Copie o método de Dishonored 2, nunca a arte deles.
+- Desenhe o que a coisa é no jogo: a arma segue o modelo em `characters/props.js` (lâmina, guarda, punho, pomo); a skill mostra o gesto ou o efeito dela, com corpo, mão ou figura em movimento.
+- **Skill: o ícone tem de mostrar o que ela faz** (pedido do autor): quem age, o golpe ou efeito e, se atinge alguém, o inimigo (`foe()`). Um símbolo solto do elemento (só um olho, só um raio) não basta.
+- A silhueta tem de distinguir sozinha, inclusive a 32 px; várias armas do mesmo tipo mudam de forma, não só de miudeza.
+- Confira antes de publicar: `npm run test:icones` (`node tools/icons.mjs folha.png` desenha a folha).
+
 ## Interações (botões em cena)
 
 - Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.

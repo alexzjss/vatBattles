@@ -7,18 +7,21 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 .gs em{display:flex;gap:3px;font-style:normal}.gs em:empty{display:none}.gs em kbd{height:22px;min-width:22px;font-size:13px;padding:0 4px}
 .gs.empty,.gs.shut{opacity:.62;border:2px dashed color-mix(in srgb,var(--k) 55%,transparent);box-shadow:none}.gs.empty.f,.gs.shut.f{opacity:1}
 
+/* the medals (ui/icons.js): the one under the cursor turns inside out, white figure on a dark disc */
+u.art svg.ic{border-radius:50%}#gs .gs.f u.art svg.ic,#gi .go.f u.art svg.ic{filter:invert(1);box-shadow:0 0 0 2px #fff,0 0 14px 2px rgba(235,245,240,.7)}
+
 /* the board: the outfit stands at the side, then weapon, skills, ultimate and tools, each with its own shape */
 .gboard{display:grid!important;grid-template-columns:minmax(108px,1.6fr) repeat(6,minmax(0,1fr));grid-template-rows:minmax(72px,1.25fr) minmax(86px,1.55fr) minmax(46px,.8fr) minmax(58px,1.05fr);gap:8px}
 .gboard .a-outfit{grid-area:1/1/5/2}.gboard .a-weapon{grid-area:1/2/2/8}.gboard .a-s0{grid-area:2/2/3/4}.gboard .a-s1{grid-area:2/4/3/6}.gboard .a-s2{grid-area:2/6/3/8}.gboard .a-ult{grid-area:3/2/4/8}.gboard .a-a0{grid-area:4/2/5/4}.gboard .a-a1{grid-area:4/4/5/6}.gboard .a-a2{grid-area:4/6/5/8}
 #gs .a-outfit{flex-direction:column;justify-content:flex-end;gap:0}.a-outfit u.art{position:absolute;inset:0}.a-outfit span{position:relative;width:100%;padding:16px 4px 8px;background:linear-gradient(transparent,#160e18 62%)}
 #gs .a-weapon{gap:18px}.a-weapon u.art{width:clamp(44px,8vh,64px);height:clamp(44px,8vh,64px);rotate:-8deg}.a-weapon span{font:600 clamp(22px,3.6vh,30px)/1 'Grenze Gotisch',serif;text-align:left}.a-weapon small{margin-bottom:3px}
-#gs .gs.k-skills{flex-direction:column;gap:4px;padding:4px}.gs.k-skills u.art{width:clamp(38px,6.6vh,52px);height:clamp(38px,6.6vh,52px);padding:9px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:var(--k);color:#10202e}.gs.k-skills em{position:absolute;right:5px;top:5px}.gs.k-skills small{display:none}
-#gs .a-ult{gap:14px;border-radius:99px;background:linear-gradient(90deg,#5a3d12,#24170f 45%,#5a3d12)}.a-ult u.art{width:34px;height:34px}.a-ult span{display:flex;align-items:baseline;gap:10px;text-align:left}.a-ult span small{margin:0}.a-ult em{position:absolute;right:16px}
-#gs .gs.k-acc{flex-direction:column;gap:2px;padding:3px}.gs.k-acc u.art{width:clamp(22px,4vh,30px);height:clamp(22px,4vh,30px)}.gs.k-acc small{display:none}.gs.k-acc span{font-size:14px}
+#gs .gs.k-skills{flex-direction:column;gap:4px;padding:4px}.gs.k-skills u.art{width:clamp(46px,8vh,64px);height:clamp(46px,8vh,64px)}.gs.k-skills em{position:absolute;right:5px;top:5px}.gs.k-skills small{display:none}
+#gs .a-ult{gap:14px;border-radius:99px;background:linear-gradient(90deg,#5a3d12,#24170f 45%,#5a3d12)}.a-ult u.art{width:42px;height:42px}.a-ult span{display:flex;align-items:baseline;gap:10px;text-align:left}.a-ult span small{margin:0}.a-ult em{position:absolute;right:16px}
+#gs .gs.k-acc{flex-direction:column;gap:2px;padding:3px}.gs.k-acc u.art{width:clamp(30px,5.2vh,40px);height:clamp(30px,5.2vh,40px)}.gs.k-acc small{display:none}.gs.k-acc span{font-size:14px}
 
 /* everything that fits the slot, all in sight */
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:minmax(96px,auto);gap:8px;align-content:start}
-#gi .go{flex-direction:column;gap:6px;padding:8px 4px}.go u.art{width:46px;height:46px}.go.on{box-shadow:inset 0 0 0 3px var(--k)}.go.on small{color:var(--bone)}
+#gi .go{flex-direction:column;gap:6px;padding:8px 4px}.go u.art{width:58px;height:58px}.go.on{box-shadow:inset 0 0 0 3px var(--k)}.go.on small{color:var(--bone)}
 .go.on:after{content:'✓';position:absolute;right:5px;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k);color:#160e18;font-size:14px}
 .ggrid.k-outfit{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,29vh,250px)}
 #gi .go.k-outfit{justify-content:flex-end;padding:0;gap:0}.go.k-outfit u.art{position:absolute;inset:0;width:100%;height:100%}.go.k-outfit span{position:relative;width:100%;padding:18px 4px 8px;background:linear-gradient(transparent,#160e18 55%)}
@@ -32,7 +35,7 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 #gs{min-height:0;max-height:470px}#gp{display:none;flex-direction:column;gap:8px;min-height:0}#gt{display:flex;align-items:center;gap:14px;font:600 26px/1 'Grenze Gotisch',serif;color:var(--k)}#gt button{font-size:17px;min-height:34px;padding:0 14px;border-radius:99px}#gi{overflow:hidden auto;min-height:0;padding:4px;scrollbar-width:thin;scrollbar-color:var(--k) transparent}
 .lo.open #gs{display:none!important}.lo.open #gp{display:flex}#gd{overflow:auto;min-height:0;max-height:470px}
 @media(max-height:760px){#equip #el{display:none}}
-@media(max-width:900px),(max-height:520px){.gdetail{font-size:14px}.gdetail h3{font-size:20px;margin-bottom:4px}.gboard{gap:5px;grid-template-rows:minmax(44px,1.2fr) minmax(52px,1.4fr) minmax(32px,.8fr) minmax(40px,1fr)}.gs u.art{width:26px!important;height:26px!important}.a-outfit u.art{width:100%!important;height:100%!important}.gs.k-skills u.art{padding:5px}#gs .gs{font-size:13px}.a-weapon span{font-size:18px}.gs.k-acc span{font-size:12px}.gs em{display:none}.ggrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-auto-rows:minmax(72px,auto);gap:5px}#gi .go{font-size:13px}.go u.art{width:28px;height:28px}.ggrid.k-outfit{grid-auto-rows:38vh}.lo{gap:10px}#equip h1{display:none}#equip .eq h2{font-size:24px}#equip .eq{padding-top:1.5vh;padding-bottom:44px}#equip .pri{min-height:36px;font-size:19px}}
+@media(max-width:900px),(max-height:520px){.gdetail{font-size:14px}.gdetail h3{font-size:20px;margin-bottom:4px}.gboard{gap:5px;grid-template-rows:minmax(44px,1.2fr) minmax(52px,1.4fr) minmax(32px,.8fr) minmax(40px,1fr)}.gs u.art{width:30px!important;height:30px!important}.a-outfit u.art{width:100%!important;height:100%!important}#gs .gs{font-size:13px}.a-weapon span{font-size:18px}.gs.k-acc span{font-size:12px}.gs em{display:none}.ggrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-auto-rows:minmax(72px,auto);gap:5px}#gi .go{font-size:13px}.go u.art{width:40px;height:40px}.ggrid.k-outfit{grid-auto-rows:38vh}.lo{gap:10px}#equip h1{display:none}#equip .eq h2{font-size:24px}#equip .eq{padding-top:1.5vh;padding-bottom:44px}#equip .pri{min-height:36px;font-size:19px}}
 @media(max-width:760px){#equip .eq{width:100%;padding-inline:4vw}.lo{grid-template-columns:1fr}#gd{max-height:22vh}}
 .gdetail .wst{max-width:340px}.gdetail .wst>div{grid-template-columns:80px minmax(30px,1fr) 24px 30px;gap:4px}.gdetail .wst b{color:inherit}
 /* the labels in Portuguese are longer ("Quebra de guarda") */

@@ -160,3 +160,5 @@ body.touch #pm{display:flex;width:min(760px,92vw)}
   #wild:is([data-p=rest],[data-p=time]) #wm{bottom:0}#wild:is([data-p=rest],[data-p=time]) .info{display:none}
   #wild[data-p=tree]{--w:calc(100vw - var(--px)*2)}#wild[data-p=tree] .board{bottom:48%}#wild[data-p=tree] #wm .node i{width:44px;height:44px}#wild[data-p=tree] #wm .out{bottom:-7vh}#wild[data-p=tree] .info{left:var(--px);right:auto;width:var(--w)}#wild[data-p=tree] #wm .hero{left:calc(var(--y)*33%)}#wild[data-p=tree] #wm .node b{font-size:12px}
   #wild[data-p=map] .under{left:var(--px);top:calc(var(--list) + 230px);bottom:3vh}#wild[data-p=travel] .info{left:var(--px);top:45%}}
+/* item medals carry their own rim: they fill the box; the chosen row turns them inside out */
+#wm button>i:has(svg.ic){border:0}#wm button>i svg.ic{width:100%;height:100%}#wm button.f>i svg.ic{filter:invert(1)}.chips svg.ic{width:26px;height:26px}
