@@ -38,6 +38,16 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - Falta refazer no mesmo estilo: campanha, cenários, equipamento, opções e controles.
 
+## Mundo aberto (segredos)
+
+- Referências: *Elden Ring* e, mais forte, *Zelda: Ocarina of Time*. Nenhum ponto caminhável a mais de 40 m de algo: `node tools/cover.mjs`.
+- O trio começa com as ferramentas de agora; as novas são achadas no mundo. Cada ferramenta é de um herói: trocar faz parte do enigma.
+- **O jogador entende o enigma só pelo cenário e pelos bilhetes**: texto de "Examinar" descreve, nunca diz a solução.
+- Ao resolver: um toque curto e a câmera mostra o que abriu. Coleção espalhada: corvos de ferro.
+- Onde fica cada coisa: `src/world/wild/sites.js` (dados). O que cada tipo faz: `KINDS` em `src/combat/wild/secrets.js`. Teste de todos: `node tools/play.mjs tools/secrets.mjs`.
+- Falta (pede referência dele): sineta, lampião azul, cargas, botas de ferro, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
+- Falta (já escolhido): masmorras (a Velha Árvore leva ao bunker antigo refeito, poço, casa das máquinas, gruta de gelo, catacumbas), correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
+
 ## Como propor mudanças visuais
 
 - Mostre antes e depois em imagem, tiradas do jogo.
