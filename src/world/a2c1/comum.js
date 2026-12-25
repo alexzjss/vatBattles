@@ -18,6 +18,8 @@ export class Ringue extends Stage {
     for (const [x, z, r] of this.stops || []) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), min = r + m * .6; if (d < min) { const k = d > .001 ? min / d : 0; p.x = x + (k ? dx * k : min); p.z = z + dz * k; } }
     return p;
   }
+  /** a IA pergunta junto com clampIn: o ponto está no ringue, a m metros da borda e fora do que há nele? */
+  inside(p, m = .5) { return Math.hypot(p.x, p.z) < this.R - m && !(this.stops || []).some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r + m * .6); }
   fit(A) { this.clampIn(A.pos); }
 }
 
