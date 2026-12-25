@@ -16,3 +16,5 @@ const P = {
 /** the worn disc every item sits on: two uneven rings of ink and a few dry brush marks */
 const MEDAL = `<circle cx="48" cy="48" r="46" fill="${PAPER}"/><path d="M14 30C24 14 46 8 62 14C46 14 26 22 14 30ZM82 62C76 76 60 88 40 86C58 82 72 74 82 62ZM10 58C16 70 24 76 34 80C22 80 12 70 10 58Z" fill="${INK}" opacity=".14"/><circle cx="48" cy="48" r="46" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="48" cy="48" r="42.6" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="40 5 70 9 22 4" opacity=".7"/>`;
 export const icon = k => ART[k] ? `<svg class="ic" viewBox="0 0 96 96" fill="none" aria-hidden="true">${MEDAL}<g transform="translate(48 48) scale(.8) translate(-48 -48)">${ART[k]}</g></svg>` : `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${P[k] || P.none}</svg>`;
+/** the figure alone, without its disc: a silhouette to stand on a pale ground (the loading page) */
+export const silhouette = k => ART[k] ? `<svg class="sil" viewBox="0 0 96 96" fill="none" aria-hidden="true">${ART[k]}</svg>` : '';

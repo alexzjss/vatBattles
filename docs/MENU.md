@@ -12,7 +12,7 @@ As páginas da fogueira ficam em `src/ui/wild.js`: cada uma devolve os botões, 
 
 ## Título e menu principal
 
-A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark`): título, menu e tela de carregamento. No título ela é deslocada 2,4% para a esquerda, para o peso dela (e não o recorte) cair no centro.
+A marca do jogo é a arte do autor, em `src/ui/art/logo.webp` (classe `.wordmark`): título e menu (no carregamento ela vai sem cor, no canto). No título ela é deslocada 2,4% para a esquerda, para o peso dela (e não o recorte) cair no centro.
 
 `src/ui/palco.js` é um palco próprio (cena e câmera), atrás do título, do menu principal, das opções e dos controles: um cume de dia sobre um vale, com Shinkai, Thomas e Mikhail de costas, um de cada vez. A troca é uma contraluz que cresce, cobre o lutador e revela o próximo (`STAY`, `RISE`, `FALL`). No título ele fica no centro, com o nome por cima; no menu, no terço direito. O menu é o mostrador de um relógio (`dialled` em `front.js`, estilo em `menus.css`), e o ponteiro aponta a opção em foco. Com o brilho desligado nas opções (`flash`), a contraluz fica fraca.
 
@@ -86,7 +86,7 @@ Em **Arma** e **Trajes**, "Trocar" abre a grade à esquerda; em **Técnicas** e 
 
 ## Carregamento
 
-`src/ui/loading.js` tem as duas telas. A cheia (`open`, `step`, `close`) aparece antes da luta e entre chefes; `Game.mount` a mostra, `needs` diz o que falta, `prepare` baixa e constrói, e `reveal` compila os shaders e desenha uma vez antes de abrir. Reinício com tudo pronto vai direto. A pequena (`sign`) avisa na tela de personagens, enquanto `Game.fetch` prepara o lutador e a arena antes de trocar.
+`src/ui/loading.js` tem as duas telas. A cheia é uma só para a abertura (`boot`) e para as batalhas (`open`, `step`, `close`), no desenho do carregamento de *Breath of the Wild*: claro em cima, preto embaixo, dica com título na divisa ("Próxima dica" no botão de confirmar), frascos, nível, pontos e almas no canto, as armas do trio em silhueta e a marca sem cor. Aparece antes da luta e entre chefes; `Game.mount` a mostra, `needs` diz o que falta, `prepare` baixa e constrói, e `reveal` compila os shaders e desenha uma vez antes de abrir. Reinício com tudo pronto vai direto. A pequena (`sign`) avisa na tela de personagens, enquanto `Game.fetch` prepara o lutador e a arena antes de trocar.
 
 - Uma batalha que passa por outras arenas lista elas em `legs`, em `bosses.js`, e as construções acontecem na tela de carregamento.
 - As dicas ficam em `TIPS` e recebem os nomes dos botões atuais.
