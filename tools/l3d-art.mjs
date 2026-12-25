@@ -4,6 +4,8 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, moves, camera distance, camera height, head crop in heads of a man]
 const CAST = {
+  maximillian: ['D. Maximillian Snape', 'boss', 'brawl', 6.4, 1.05], zack: ['Zack de Alighieri', 'ally', 'brawl', 6], vinganca: ['Cavaleiro da Vingança', 'boss', 'brawl', 6.4, 1.05],
+  michael: ['Michael Vance', 'ally', 'brawl', 6], cacadeuses: ['Velho caça-deuses', 'boss', 'brawl', 6],
   parker: ['Parker', 'ally', 'brawl', 4.2, .72],
   bibliotecario: ['Bibliotecário fantasma', 'ally', 'brawl', 6.2],
   policia: ['Policial do regime', 'boss', 'brawl', 6], policiab: ['Policial do regime', 'boss', 'brawl', 6], policiac: ['Sargento do regime', 'boss', 'brawl', 6.2],

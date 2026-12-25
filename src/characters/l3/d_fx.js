@@ -42,3 +42,19 @@ export function shield(fig) {
   const pc = piece(fig, geo), J = fig.D.J;
   return { step() { const r = fig.rig, at = r.carry('haL', V().copy(J.haL), V()), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), r.yaw + .25); at.add(V(.05, .06, .13).applyQuaternion(q)); pc.show(fig.group.visible); pc.set(new THREE.Matrix4().compose(at, q, V(r.scale, r.scale, r.scale))); }, dispose() { for (const m of pc.list) m.removeFromParent(); geo.dispose(); } };
 }
+
+/** the swords that hang in the air round the man of the wrong grave: straight old blades, points down, bobbing; `aim` turns them on a point */
+export function swords(fig, scene, n = 5) {
+  const u = charUniforms(), mat = celChar(u), ink = outlineChar({ ...u, uOut: { value: .004 } }), group = new THREE.Group(); scene.add(group);
+  const blade = new THREE.ExtrudeGeometry(new THREE.Shape([[-.028, 0], [.028, 0], [.022, .62], [0, .72], [-.022, .62]].map(p => new THREE.Vector2(...p))), { depth: .008, bevelEnabled: false }).translate(0, 0, -.004);
+  const geo = weld([[blade, '#9aa4b4', 4], [new THREE.BoxGeometry(.010, .56, .012), '#565c6c', 4, T(0, .30, 0)], [new THREE.BoxGeometry(.16, .024, .030), '#4a4038', 4], [new THREE.CylinderGeometry(.016, .016, .16, 8), '#241c18', 0, T(0, -.09, 0)], [new THREE.OctahedronGeometry(.028), '#4a4038', 4, T(0, -.19, 0)]]);
+  const list = Array.from({ length: n }, () => { const o = new THREE.Group(), a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, ink); a.layers.enable(2); o.add(a, b); group.add(o); return o; });
+  let t = 0; const up = V(0, 1, 0), d = V(), api = { aim: null, step(dt) {
+    t += dt; group.visible = fig.group.visible; const c = fig.rig.pos, s = fig.rig.scale, yaw = fig.rig.yaw;
+    list.forEach((o, i) => { const a = lerpA(i / (n - 1)), r = .72; o.position.set(Math.sin(a) * r, 1.62 + .30 * Math.cos((i / (n - 1) - .5) * 3) + .045 * Math.sin(t * 1.7 + i * 1.9), Math.cos(a) * r * .7).multiplyScalar(s).applyAxisAngle(up, yaw).add(c);
+      if (api.aim) o.quaternion.setFromUnitVectors(up, d.copy(api.aim).sub(o.position).normalize()); else o.rotation.set(Math.PI + .08 * Math.sin(t + i), yaw, (i / (n - 1) - .5) * -.5, 'YXZ'); o.scale.setScalar(s); });
+  }, dispose() { group.removeFromParent(); geo.dispose(); mat.dispose(); ink.dispose(); } };
+  // behind him, from one side to the other
+  const lerpA = k => Math.PI * (.55 + .90 * k);
+  return api;
+}

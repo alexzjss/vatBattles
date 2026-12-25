@@ -15,11 +15,11 @@ const V3 = {
 };
 export function police(k) {
   const o = V3[k];
-  const A = avatar({ ...ADULT, build: o.build, headK: .92, neckK: o.sarge ? 1.36 : 1.16, wide: o.sarge ? .062 : .044, jaw: [.008, o.young ? .98 : 1.08], browS: .15, browY: -.006, slant: .08, lid: .70, eye: [1.02, .88], nose: [.006, .008] }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
+  const A = avatar({ ...ADULT, build: o.build * .35, muscle: null, arm: prof([0, 1.10], [.24, 1.04], [.45, .94], [.57, 1.02], [.72, .98], [.88, .94], [1, .98]), X: prof([1.0, 1.0], [1.15, 1.02], [1.32, 1.16], [1.5, 1.08]), headK: .92, neckK: o.sarge ? 1.36 : 1.16, wide: o.sarge ? .062 : .044, jaw: [.008, o.young ? .98 : 1.08], browS: .15, browY: -.006, slant: .08, lid: .70, eye: [1.02, .88], nose: [.006, .008] }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
   const C = o.coat, C2 = o.coat2, brass = '#b89a56', leather = '#1b1618', red = '#a01c22', black = '#101016';
   skull(b, A, o.hair, o.skin, .086);
   b.mesh(body.clip((x, y) => min(y - .95, ny + .004 - y, wx - .075 - abs(x))).push(() => .006), { color: C2, mat: 0 });
-  b.mesh(body.clip((x, y) => min(y - .96, ny - .008 - y, wx - .060 - abs(x)))._relax(10).push((x, y) => .026 + .008 * smooth(sx - .02, sx + .1, abs(x))), { color: C, inner: C2, th: .008, mat: 0 });
+  b.mesh(body.clip((x, y) => min(y - .96, ny - .008 - y, wx - .060 - abs(x)))._relax(8).push((x, y) => .026 + .008 * smooth(sx - .02, sx + .1, abs(x))), { color: C, inner: C2, th: .008, mat: 0 });
   // the black vest with the mark
   b.mesh(body.clip((x, y, z) => min(y - 1.03, ny - .045 - y, sx - .020 - abs(x), .17 - abs(x), z > 0 ? 1 : 1))._relax(8).push(() => .042), { color: black, inner: black, th: .007, mat: 5 });
   { const y = 1.285, x = .066, z = surf(A, x, y) + .054; b.geo(new THREE.TorusGeometry(.034, .0075, 6, 24), 'chest', red, 0, T(x, y, z, 0, .22, 0)); b.geo(new THREE.BoxGeometry(.014, .092, .008), 'chest', red, 0, T(x, y, z + .006, 0, .22, 0)); }
@@ -34,7 +34,7 @@ export function police(k) {
   b.mesh(trousers(A, { top: .98, bot: .36, k: prof([.36, .008], [.6, .016], [1.0, .008]) }), { color: C2, th: .004 });
   boots(b, A, { color: leather, sole: '#08070a', top: .44, off: .014, cuff: '#282022' });
   if (o.sarge) {
-    b.mesh(body.clip((x, y) => min(y - 1.345, ny - .004 - y, sx + .15 - abs(x)))._relax(10).push((x, y) => .056 + .016 * smooth(1.42, 1.345, y)), { color: C2, inner: black, th: .008 });
+    b.mesh(body.clip((x, y) => min(y - 1.345, ny - .004 - y, sx + .15 - abs(x)))._relax(10).push((x, y) => .060 + .016 * smooth(1.42, 1.345, y)), { color: C2, inner: black, th: .008 });
     D.armband(red, { side: 'L', at: .72, h: .060, off: .046, trim: '#d8c8a8' });
     collar(b, 'neck', red, t => { const a = (180 - 180 * t) * DEG, S = Math.sin(a), Cc = Math.cos(a); return [[S * .072, ny - .006, Cc * .070 + .008], [S * .064, ny + .030, Cc * .062 + .006]]; }, 30, .012, 0);
     for (const s of [1, -1]) b.geo(new THREE.BoxGeometry(.11, .016, .060), 'chest', brass, 4, T(s * (sx - .01), J.upL.y + .098, -.004, 0, 0, -s * .30));
