@@ -95,6 +95,7 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 - Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
 - O piso da luta fica calmo (`src/render/cel.js`).
 - Confira antes de publicar: `npm run test:texturas`.
+- **Cenário de anime, nanquim** (pedido do autor: a melhoria dos personagens nos cenários, com texturas e modelos melhores, de base pro futuro; escolhida a opção B): todo cenário usa as fotos repintadas como fundo de anime (`world/tex/p`, `tools/textures_paint.py`), sol e sombra com divisa recortada, juntas em nanquim, pedra de obra lavrada com quina quebrada (`box()`) e pedregulho facetado (`rock()`), tudo sob `TUNE.look.scene: 2`. Cenário novo nasce assim: use essas peças e, no que for reboco ou concreto liso, `mt` 9. O piso da luta continua calmo.
 - Personagens não usam essas texturas (os três heróis têm mapas próprios; ver Personagens).
 
 ## Como propor mudanças visuais

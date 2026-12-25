@@ -18,6 +18,8 @@ import { WHITECHAPEL } from './ato2/whitechapel.js';
 import { VANAGARD } from './ato2/vanagard.js';
 import { SERRARIA } from './ato2/serraria.js';
 import { INFINITO } from './ato2/infinito.js';
+// Ato II, 2.2 (combat/ato2/venganza.js)
+import { VENGANZA } from './ato2/venganza.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -236,6 +238,8 @@ Object.assign(BOSSES, SERRARIA);
 
 // Ato II, capítulo 2.6: o Castelo Infinito (ato2/infinito.js)
 Object.assign(BOSSES, INFINITO);
+// Ato II, 2.2: San Venganza (ato2/venganza.js)
+Object.assign(BOSSES, VENGANZA);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {

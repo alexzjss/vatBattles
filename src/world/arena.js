@@ -1,12 +1,28 @@
 // Ruined cathedral courtyard: gate, cloister, round tower, rubble. Reacts to phase changes.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { TUNE } from '../combat/tuning.js'; import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { LIT_ADD, celEnv, prep, G, NOISE, lights } from '../render/cel.js';
 import { V, rng, lerp, clamp, damp, smooth, TAU } from '../core/math.js'; import { clockwork, flock } from './vista.js'; import { turn } from './kit.js';
 export const ARENA_R = 15;
 const STONE = '#a08f80', DARK = '#756a70', PALE = '#c4b197';
 export const M4 = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
-export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(new THREE.BoxGeometry(w, h, d).toNonIndexed().applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
+/** a dressed stone, not a box: every corner knocked off a little and no two alike. It never grows past w, h, d */
+export function hewn(w, h, d, seed = 1) {
+  const R = rng(seed), cut = Math.min(.065, Math.min(w, h, d) * .12), P = [];
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) { const c = cut * (.5 + R() * R() * 2.2), X = x * w / 2, Y = y * h / 2, Z = z * d / 2; P.push(V(X - x * c, Y, Z), V(X, Y - y * c, Z), V(X, Y, Z - z * c)); }
+  return new ConvexGeometry(P);
+}
+// Only masonry is hewn (mt 0, 1, 26): furniture, cars and planks stay true, and so does anything too thin or as big as a whole floor.
+// Six cuts of each size are kept and copied, so that a wall of thousands costs no more to build than one.
+const HEWN = new Map();
+const stone = (w, h, d, x, y, z, m) => {
+  if (!TUNE.look.scene || !(m < 2 || m === 26) || Math.min(w, h, d) < .18 || Math.max(w, h, d) > 9) return new THREE.BoxGeometry(w, h, d).toNonIndexed();
+  const v = (Math.abs(x * 131 + y * 57 + z * 17) * 10 | 0) % 6, k = `${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)},${v}`;
+  if (!HEWN.has(k)) HEWN.set(k, hewn(w, h, d, v * 977 + 13));
+  return HEWN.get(k).clone();
+};
+export const box = (w, h, d, x, y, z, c = STONE, m = 0, ry = 0, rz = 0, rx = 0) => prep(stone(w, h, d, x, y, z, m).applyMatrix4(M4(x, y, z, ry, rx, rz)), c, m);
 /** pointed (equilateral) arch outline as path */
 function archPath(P, w, spring, base = 0, cx = 0) { const h = w / 2; P.moveTo(cx - h, base); P.lineTo(cx - h, spring); P.absarc(cx + h * .55, spring, w * .775, Math.PI, Math.PI - Math.acos(.55 / 1.55), true); P.absarc(cx - h * .55, spring, w * .775, Math.acos(.55 / 1.55), 0, true); P.lineTo(cx + h, base); P.closePath(); return P; }
 const ex = (shape, d, c, m, mat = 0, o = {}) => { let g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10, ...o }); g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m); g.computeVertexNormals(); return prep(g, c, mat); };
@@ -31,7 +47,9 @@ export function bay(W = 5.2, H = 6.4) { const g = [], s = new THREE.Shape(); s.m
   { const t = archPath(new THREE.Shape(), 3.1, 2.7, .9); for (const x of [-.78, .78]) t.holes.push(archPath(new THREE.Path(), 1.32, 2.35, 1.05, x)); const r = new THREE.Path(); r.absarc(0, 3.92, .5, 0, TAU); t.holes.push(r); g.push(ex(t, .22, DARK, M4(0, 0, -.1))); }
   g.push(box(W, .35, 1.4, 0, H + .1, 0, PALE), box(W, .7, .9, 0, H + .6, 0, STONE), box(W, .22, 1.25, 0, H + 1.05, 0, PALE), box(W, .5, 1.5, 0, .25, 0, DARK), box(.9, H + .9, 1.0, -W / 2, H / 2 + .45, .55, DARK), box(1.1, 1.8, 1.6, -W / 2, .9, .75, STONE));
   g.push(prep(new THREE.ConeGeometry(.62, 1.6, 4).toNonIndexed().applyMatrix4(M4(-W / 2, H + 1.7, .55, Math.PI / 4)), PALE, 0)); return mergeGeometries(g); }
-export const rock = seed => { const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#a29183', 1); };
+/** a boulder broken along flat faces */
+function boulder(seed) { const R = rng(seed + 11), P = []; for (let i = 0; i < 15; i++) { const u = R() * 2 - 1, a = R() * TAU, q = Math.sqrt(1 - u * u), k = .78 + R() * .34; P.push(V(Math.cos(a) * q * .62 * k, u * .46 * k, Math.sin(a) * q * .52 * k)); } return prep(new ConvexGeometry(P), '#8f8076', 2); }
+export const rock = seed => { if (TUNE.look.scene) return boulder(seed); const R = rng(seed), g = new THREE.BoxGeometry(1, .72, .8, 1, 1, 1).toNonIndexed(), p = g.attributes.position, m = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); m[k] ||= [R() * .32 - .16, R() * .26 - .13, R() * .3 - .15]; p.setXYZ(i, p.getX(i) + m[k][0], p.getY(i) + m[k][1], p.getZ(i) + m[k][2]); } g.computeVertexNormals(); return prep(g, '#a29183', 1); };
 
 export class Arena {
   constructor(scene) { this.scene = scene; this.build(scene); }
@@ -45,7 +63,7 @@ export class Arena {
     const ib = new THREE.InstancedMesh(B, mat, bays.length); bays.forEach(([x, z, r], i) => ib.setMatrixAt(i, M4(x, 0, z, r, 0, 0, 1, .94 + R() * .12, 1))); add(ib);
     // round tower: real masonry blocks so it can really blow apart
     this.tw = []; const TX = 25.5, TZ = -21, TR = 8.6, cols = 30, rows = 26, bh = 1.12; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = (i + (j % 2) * .5) / cols * TAU; const face = Math.atan2(-TX, -TZ - 0), da = Math.abs(((a - face + Math.PI * 3) % TAU) - Math.PI); const y = j * bh; const hole = Math.hypot(da * TR * .9 - 1.2, y - 15.5) < 2.6 + R() * 1.3 || Math.hypot((((a - face + Math.PI * 3) % TAU) - Math.PI) * TR + 5, y - 9) < 1.4 + R(); if (hole || y > 22 + Math.sin(a * 3) * 3 + R() * 3) continue; this.tw.push({ p: V(TX + Math.sin(a) * TR, y + bh / 2, TZ + Math.cos(a) * TR), ry: a, s: 1 + R() * .06, v: null, da, y }); }
-    const bw = TAU * TR / cols; this.tower = add(new THREE.InstancedMesh(prep(new THREE.BoxGeometry(bw * 1.02, bh * 1.01, 1.3).toNonIndexed(), '#978678', 1), mat, this.tw.length)); this.tw.forEach((b, i) => this.tower.setMatrixAt(i, M4(b.p.x, b.p.y, b.p.z, b.ry, 0, 0, b.s, 1, b.s))); add(new THREE.Mesh(prep(new THREE.CylinderGeometry(TR - 1.2, TR - 1.2, 19, 20, 1).toNonIndexed().translate(TX, 9.5, TZ), '#1d171c', 2), mat));
+    const bw = TAU * TR / cols; this.tower = add(new THREE.InstancedMesh(prep(TUNE.look.scene ? hewn(bw * 1.02, bh * 1.01, 1.3, 5) : new THREE.BoxGeometry(bw * 1.02, bh * 1.01, 1.3).toNonIndexed(), '#978678', 1), mat, this.tw.length)); this.tw.forEach((b, i) => this.tower.setMatrixAt(i, M4(b.p.x, b.p.y, b.p.z, b.ry, 0, 0, b.s, 1, b.s))); add(new THREE.Mesh(prep(new THREE.CylinderGeometry(TR - 1.2, TR - 1.2, 19, 20, 1).toNonIndexed().translate(TX, 9.5, TZ), '#1d171c', 2), mat));
     // rubble banks
     const rocks = [rock(1), rock(2), rock(3)], sets = [[], [], []]; const put = (x, y, z, s) => sets[R() * 3 | 0].push({ x, y, z, s, e: [R() * 6, R() * 6, R() * 6], sx: .8 + R() * .7, r: Math.hypot(x, z) });
     for (let i = 0; i < 560; i++) { const a = R() * TAU, d = 16.4 + Math.pow(R(), .8) * 9; const gap = Math.abs(Math.sin(a) * d) < 3.4 && Math.cos(a) < 0; if (gap && R() < .75) continue; const mound = (.4 + .6 * Math.sin(a * 5 + 1) ** 2) * smooth(16, 22, d) * (1 - smooth(23, 26, d) * .5); put(Math.sin(a) * d, R() * mound * 2.0 + .1, Math.cos(a) * d, .35 + R() * R() * 1.5 * smooth(15.5, 20, d) + .1); }
