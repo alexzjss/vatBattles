@@ -18,7 +18,7 @@ function selo(r, z = 0) {
 }
 /** um quadro na parede (face +z): paisagem ou o vulto de alguém, sem rosto */
 function quadro(R, x, y, z, w, h) {
-  const g = [box(w + .18, h + .18, .07, x, y, z, OURO, 4), box(w + .04, h + .04, .085, x, y, z, ESCURA, 2), box(w, h, .09, x, y, z + .004, '#2e3230', 9)];
+  const g = [box(w + .18, h + .18, .07, x, y, z, OURO, 4), box(w + .04, h + .04, .085, x, y, z, ESCURA, 2), box(w, h, .09, x, y, z + .004, '#2e3230', 21)];
   if (h > w) g.push(bit(new THREE.CircleGeometry(w * .17, 14), '#8a7a6a', 2, x, y + h * .15, z + .056, 0, 0, 0, .85, 1.15, 1), bit(new THREE.CircleGeometry(w * .42, 3, Math.PI / 2), ['#1a1216', '#3a1c20', '#1c2430'][R() * 3 | 0], 2, x, y - h * .22, z + .057, 0, 0, 0, 1, h / w * .72, 1));
   else { g.push(box(w, h * .42, .01, x, y - h * .29, z + .055, '#1c241e', 2), bit(new THREE.CircleGeometry(h * .11, 12), '#9a9484', 2, x + w * (R() - .5) * .6, y + h * .22, z + .056)); for (let i = 0; i < 4; i++) g.push(bit(new THREE.ConeGeometry(w * .06, h * (.3 + R() * .25), 4), '#141c18', 2, x + (R() - .5) * w * .8, y - h * .05, z + .05, 0, 0, 0, 1, 1, .15)); }
   return g;
@@ -55,10 +55,13 @@ function portaSelada(A, pai, x, y, z, w = 2.2, h = 3.0) {
   // o selo: metade em cada folha, para abrir junto
   const s = selo(w * .29, .13), pos = s.attributes.position, tintas = [];
   for (const [p, e] of folhas) { const lado = []; for (let i = 0; i < pos.count; i += 3) { const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3; if ((cx < 0 ? -1 : 1) !== e) continue; for (let k = 0; k < 3; k++) lado.push(pos.getX(i + k) - e * w / 2, pos.getY(i + k) + h * .56, pos.getZ(i + k)); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lado, 3)); g.computeVertexNormals(); p.add(new THREE.Mesh(prep(g, '#b8aa90', 5), A.mat));
-    const [m, k] = halo(g.clone().translate(0, 0, .006), '#c07a28', 0); p.add(m); tintas.push(k); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lado, 3)); g.computeVertexNormals(); p.add(new THREE.Mesh(prep(g, '#94382c', 5), A.mat));
+    const [m, k] = halo(g.clone().translate(0, 0, .006), '#c07a28', 0); p.add(m); m.visible = false; tintas.push([m, k]); }
   return { folhas, tintas };
 }
+
+/** o brilho do selo; apagado, nem é desenhado */
+const acender = (porta, k = 0) => { for (const [m, u] of porta.tintas) { u.value = k; m.visible = k > 0; } };
 
 export class FunerariaSalao extends Room {
   get size() { return { x: 10, z: 10, h: 8.4 }; }
@@ -75,8 +78,8 @@ export class FunerariaSalao extends Room {
     // as paredes
     this.walls((lado, W) => {
       const g = [], lit = [];
-      g.push(box(W, H, .16, 0, H / 2, -.14, PAREDE, 9), box(W, 1.2, .1, 0, .6, -.02, MADEIRA, 1), box(W, .12, .18, 0, 1.24, .0, CLARA, 1), box(W, .24, .14, 0, .12, .02, ESCURA, 2), box(W, .34, .3, 0, H - .17, .02, ESCURA, 2), box(W, .16, .2, 0, M - .12, -.02, ESCURA, 2));
-      for (let x = -W / 2 + .9; x < W / 2; x += 1.6) g.push(box(.09, .95, .03, x, .64, .04, ESCURA, 2)); for (let x = -W / 2 + .5; x < W / 2; x += 1.1) g.push(box(.07, H - 1.6, .02, x, 1.3 + (H - 1.6) / 2, -.05, '#323a38', 9));
+      g.push(box(W, H, .16, 0, H / 2, -.14, PAREDE, 21), box(W, 1.2, .1, 0, .6, -.02, MADEIRA, 1), box(W, .12, .18, 0, 1.24, .0, CLARA, 1), box(W, .24, .14, 0, .12, .02, ESCURA, 2), box(W, .34, .3, 0, H - .17, .02, ESCURA, 2), box(W, .16, .2, 0, M - .12, -.02, ESCURA, 2));
+      for (let x = -W / 2 + .9; x < W / 2; x += 1.6) g.push(box(.09, .95, .03, x, .64, .04, ESCURA, 2)); for (let x = -W / 2 + .5; x < W / 2; x += 1.1) g.push(box(.07, H - 1.6, .02, x, 1.3 + (H - 1.6) / 2, -.05, '#323a38', 21));
       if (lado === 0) {
         for (const [x, y, w, h] of [[-8.3, 2.7, 1.0, 1.35], [8.2, 2.8, 1.5, 1.05], [-7.4, 6.2, 1.5, 1.05], [-4.6, 6.4, .95, 1.3], [4.6, 6.4, .95, 1.3], [7.4, 6.2, 1.5, 1.05]]) g.push(...quadro(R, x, y, .04, w, h));
       } else if (lado === 1) { // sul: a porta da rua e duas janelas altas
@@ -121,7 +124,7 @@ export class FunerariaSalao extends Room {
     scene.add(glow([[-8.4, .5, 3.2, [.20, .11, .03]], [8.4, .5, 3.2, [.20, .11, .03]], [-8.4, 6.4, 3.2, [.20, .11, .03]], [8.4, 6.4, 3.2, [.20, .11, .03]], [-8.4, -5.4, 3, [.20, .11, .03]], [0, .4, 5, [.09, .055, .02]], [-5, 5, 2.6, [.02, .05, .11]], [6, -3, 2.6, [.02, .05, .11]]], .008));
     motes(scene, { n: 130, box: [18, 6, 18], color: '#b09a7a', size: .02, vel: [.04, .05, .02], sway: .4, alpha: .4, seed: 17 });
     flicker(this, [0, 5.6, .4], [.34, .22, .11], 15);
-    this.movers.push(dt => { for (const k of this.porta.tintas) k.value = this.aceso || 0; for (const [p, e] of this.porta.folhas) p.rotation.y = e * (this.aberta || 0) * 1.4; });
+    this.movers.push(dt => { acender(this.porta, this.aceso); for (const [p, e] of this.porta.folhas) p.rotation.y = e * (this.aberta || 0) * 1.4; });
   }
   selo(k = 1) { this.aceso = clamp(k); }
   abrir(k = 1) { this.aberta = clamp(k); this.shadowDirty = true; }
@@ -140,8 +143,8 @@ export class FunerariaAndar extends Room {
       add([box(2.6, .012, 15, 0, .002, -1.2, TAPETE, 5), ...[-1, 1].map(e => box(.12, .014, 15, e * 1.12, .004, -1.2, '#7a5c34', 5))], false); }
     this.walls((lado, W) => {
       const g = [], lit = [];
-      g.push(box(W, H, .16, 0, H / 2, -.14, PAREDE2, 9), box(W, 1.15, .1, 0, .58, -.02, MADEIRA, 1), box(W, .12, .18, 0, 1.2, .0, CLARA, 1), box(W, .22, .14, 0, .11, .02, ESCURA, 2), box(W, .3, .3, 0, H - .15, .02, ESCURA, 2));
-      for (let x = -W / 2 + .5; x < W / 2; x += 1.0) g.push(box(.06, H - 1.6, .02, x, 1.3 + (H - 1.6) / 2, -.05, '#40323a', 9), box(.07, .9, .03, x + .4, .62, .04, ESCURA, 2));
+      g.push(box(W, H, .16, 0, H / 2, -.14, PAREDE2, 21), box(W, 1.15, .1, 0, .58, -.02, MADEIRA, 1), box(W, .12, .18, 0, 1.2, .0, CLARA, 1), box(W, .22, .14, 0, .11, .02, ESCURA, 2), box(W, .3, .3, 0, H - .15, .02, ESCURA, 2));
+      for (let x = -W / 2 + .5; x < W / 2; x += 1.0) g.push(box(.06, H - 1.6, .02, x, 1.3 + (H - 1.6) / 2, -.05, '#40323a', 21), box(.07, .9, .03, x + .4, .62, .04, ESCURA, 2));
       const arandela = x => { g.push(box(.14, .34, .05, x, 2.7, -.02, OURO, 4), bar(V(x, 2.62, .0), V(x, 2.68, .24), .025, .025, OURO, 4, 6), cyl(.08, .06, .04, x, 2.68, .25, OURO, 4, 8), cyl(.03, .03, .16, x, 2.72, .25, CERA, 2, 6)); lit.push(ball(.035, x, 2.96, .25, '#f0b860', 7, 6, 1, 1.8, 1)); };
       if (lado === 0) { // a parede da porta
         g.push(arch(2.9, 2.75, .34, 0, 0, .06, 0, ESCURA, 1, .34), box(2.9, 4.3, .03, 0, 2.15, -.04, '#0c0a0c', 2));
@@ -173,7 +176,7 @@ export class FunerariaAndar extends Room {
     scene.add(glow([[-2.6, -8.6, 3, [.26, .15, .04]], [2.6, -8.6, 3, [.26, .15, .04]], [-7.3, -2, 3, [.22, .12, .03]], [7.3, -2, 3, [.22, .12, .03]], [-7.3, 4, 3, [.22, .12, .03]], [7.3, 1.6, 3, [.22, .12, .03]], [-4, 8.5, 3, [.22, .12, .03]], [0, -1, 5, [.10, .06, .02]]], .012));
     motes(scene, { n: 110, box: [15, 4, 17], color: '#d0b080', size: .018, vel: [.03, .05, .02], sway: .4, alpha: .45, seed: 19 });
     flicker(this, [0, 3.6, -6], [.36, .23, .10], 14);
-    this.movers.push(() => { for (const k of this.porta.tintas) k.value = this.aceso || 0; for (const [p, e] of this.porta.folhas) p.rotation.y = e * (this.aberta || 0) * 1.4; });
+    this.movers.push(() => { acender(this.porta, this.aceso); for (const [p, e] of this.porta.folhas) p.rotation.y = e * (this.aberta || 0) * 1.4; });
   }
   selo(k = 1) { this.aceso = clamp(k); }
   abrir(k = 1) { this.aberta = clamp(k); this.shadowDirty = true; }

@@ -155,12 +155,12 @@ Object.assign(MOODS, {
   /** noite assombrada, a lua vermelha; o vermelho fica contido para o fogo dos golpes aparecer */
   luaDeSangue: { ...P, sat: .74, expo: .88, tint: [1.03, .96, .96], bloom: .35, gloss: .4, line: 1.2, dust: '#4a2a2c' },
   /** véspera de Natal: salão de madeira à luz de lanternas, a noite azul lá fora */
-  tatameNatal: { ...P, sat: .76, expo: .88, tint: [1.02, .99, .96], bloom: .45, gloss: .5, line: 1.1, dust: '#8a7a62' },
+  tatameNatal: { ...P, sat: .76, expo: 1.0, tint: [1.02, .99, .96], bloom: .45, gloss: .5, line: 1.1, dust: '#8a7a62' },
   /** anoitecer na neve, janelas quentes */
-  natalNoPatio: { ...P, sat: .70, expo: .82, tint: [.96, .98, 1.05], bloom: .42, gloss: .6, rim: .9, line: 1.15, dust: '#c6d0e0' },
+  natalNoPatio: { ...P, sat: .66, expo: .72, tint: [.96, .98, 1.05], bloom: .42, gloss: .6, rim: .9, line: 1.15, dust: '#c6d0e0' },
   /** casa velha à noite: velas e o luar frio das janelas */
-  casaFuneraria: { ...P, sat: .68, expo: 1.0, tint: [1.02, .98, .97], bloom: .48, gloss: .5, line: 1.12, dust: '#6e625a' },
+  casaFuneraria: { ...P, sat: .68, expo: 1.14, tint: [1.02, .98, .97], bloom: .48, gloss: .5, line: 1.12, dust: '#6e625a' },
   /** o andar aceso */
-  andarDasVelas: { ...P, sat: .74, expo: .96, tint: [1.04, .99, .93], bloom: .50, gloss: .55, line: 1.08, dust: '#8a745c' },
+  andarDasVelas: { ...P, sat: .74, expo: 1.02, tint: [1.04, .99, .93], bloom: .50, gloss: .55, line: 1.08, dust: '#8a745c' },
 });
 Object.assign(OF, { marMonstro: 'marDoMonstro', pocoAssombrado: 'neveNoPoco', florestaObscura: 'luaDeSangue', dojoTatame: 'tatameNatal', dojoPatio: 'natalNoPatio', funerariaSalao: 'casaFuneraria', funerariaAndar: 'andarDasVelas' });
