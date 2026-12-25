@@ -151,4 +151,8 @@ Object.assign(MOODS, {
   /** gruta sem dia: pedra azulada contra o fogo dos tronos */
   tronosEmChamas: { ...P, sat: .68, expo: .96, tint: [1.0, .98, 1.02], bloom: .45, gloss: .55, line: 1.15, dust: '#8a8c98' },
 });
-Object.assign(OF, { salaoTronos: 'tronosEmChamas' });
+Object.assign(MOODS, {
+  /** noite fechada sobre o lago: quase sem cor, só o azul do olho */
+  noiteDoOlho: { ...P, sat: .70, expo: .98, tint: [.96, .99, 1.04], bloom: .50, gloss: .6, rim: .95, line: 1.2, dust: '#8a94a4' },
+});
+Object.assign(OF, { salaoTronos: 'tronosEmChamas', torreOlho: 'noiteDoOlho' });
