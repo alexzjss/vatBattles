@@ -11,6 +11,12 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 ## Dificuldade
 
 - **Uma só, para todos** (pedido do autor: média-difícil, como um soulsborne): não há seletor nem níveis. Os números ficam em `DIFF` (`src/combat/tuning.js`).
+- **Nível soulslike** (pedido do autor), somado ao `DIFF`:
+  - Ninguém é levantado no meio da luta (o "Levante-se" individual, uma vez, continua). Entre adversários de uma sequência, quem caiu volta com 30%; no mundo aberto, só fora de combate.
+  - Frasco: 1 dose de base (as melhorias somam), cura 35% só de quem bebe, com animação lenta que um golpe interrompe e perde a dose; o chefe ataca quem bebe. Não enche entre adversários.
+  - Aliados: 20% do dano, quase sem barra de guarda, dano cheio recebido, um ataca por vez e o outro espera longe.
+  - Chefe: +60% de vida contra três, mira quem está quase caindo, troca de alvo no combo, explode após 4 golpes; pausas 35% menores, ataques 10% mais rápidos, mais atrasos e fintas. Aparo perfeito de 0,11 s reais (`parry.perfect` .128 × `DIFF.win` .86).
+  - Números em `TUNE.hard` (`src/combat/tuning.js`). Adiado pelo autor: golpes em área e giros contra o cerco.
 
 ## Golpes
 
