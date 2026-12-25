@@ -47,6 +47,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
 - **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
+- **Inventário da fogueira** (pedido do autor: copiar a interface de *Black Myth: Wukong* e unir inventário e criação; aguardando aprovação): Mochila, Fabricar e Forja são uma tela só, com abas em faixa de papel (Inventário, Armas, Relíquias, Diário), grade de quadros, detalhe no meio, o item grande à direita e o botão de papel que fabrica ou forja (`src/ui/bag.js`, `bag.css`). Material e relíquia têm ícone próprio em `src/ui/items/finds.js`.
 - Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Mundo aberto (segredos)

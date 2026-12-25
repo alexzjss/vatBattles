@@ -3,8 +3,10 @@
 import { createRequire } from 'module';
 globalThis.localStorage = { getItem: () => null, setItem() { } };
 const { ITEMS } = await import('../src/combat/gear.js'); const { icon } = await import('../src/ui/icons.js');
-const KINDS = [['weapon', 'Armas', '#ff7a5c'], ['acc', 'Acessórios', '#6fe0a0'], ['use', 'Fabricáveis', '#d9c58a'], ['skills', 'Skills', '#62bdff'], ['ult', 'Supremos', '#ffd27a']];
-const list = Object.entries(ITEMS).filter(([, I]) => I.kind !== 'outfit'), none = icon('none'), seen = new Map(), bad = [];
+const KINDS = [['weapon', 'Armas', '#ff7a5c'], ['acc', 'Acessórios', '#6fe0a0'], ['use', 'Fabricáveis', '#d9c58a'], ['skills', 'Skills', '#62bdff'], ['ult', 'Supremos', '#ffd27a'], ['mat', 'Materiais', '#d9c58a'], ['relic', 'Relíquias', '#d9c58a']];
+const { MATS } = await import('../src/combat/wild/progress.js'), { RELICS } = await import('../src/combat/wild/relics.js');
+const finds = [...Object.entries(MATS).map(([k, name]) => [k, { kind: 'mat', name, icon: 'm_' + k }]), ...Object.entries(RELICS).map(([k, [name]]) => [k, { kind: 'relic', name, icon: 'r_' + k }])];
+const list = [...Object.entries(ITEMS).filter(([, I]) => I.kind !== 'outfit'), ...finds], none = icon('none'), seen = new Map(), bad = [];
 for (const [k, I] of list) { const d = icon(I.icon); if (d === none) bad.push(`${k}: sem desenho`); else if (seen.has(d)) bad.push(`${k}: mesmo desenho de ${seen.get(d)}`); seen.set(d, k); }
 console.log(bad.length ? bad.join('\n') : `${list.length} itens, cada um com o seu desenho`);
 const out = process.argv[2];

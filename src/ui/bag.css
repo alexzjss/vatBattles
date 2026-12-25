@@ -1,0 +1,67 @@
+/* The bag (bag.js), a page of #wild. Laid out as Black Myth: Wukong's inventory: dark, quiet, and ink on paper for what is chosen. Sizes follow its 1920 x 1080. */
+#wild[data-p=bag]{background:radial-gradient(120% 90% at 72% 58%,rgba(46,38,30,.9),rgba(12,10,9,.95) 58%,rgba(6,5,5,.97));--c:clamp(44px,min(5.6vw,9.2vh),112px);--g:clamp(4px,1.1vh,14px);--hd:clamp(20px,4.4vh,44px);--gx:6.9vw;--gy:15vh;--tx:calc(var(--gx) + 4*var(--c) + 3*var(--g) + 4vw);font-family:'EB Garamond',serif;color:#e6dfd2}
+/* the stroke of paper: a torn band, dry at both ends */
+#wild{--paper-stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23ddd6c8' d='M6 5L22 3 60 4 104 2 150 4 188 3 199 6 193 10 198 14 195 22 200 27 191 31 196 36 170 37 120 36 74 38 32 36 9 38 1 33 8 29 2 23 5 17 0 12 7 9Z'/%3E%3Cpath fill='%23c3bbac' d='M14 8L70 7 40 10ZM120 32L184 30 150 34ZM6 20L18 19 9 23Z'/%3E%3C/svg%3E")}
+#wild[data-p=bag] .hd{left:.5vw;top:8vh;width:auto}
+#wild[data-p=bag] h1{writing-mode:vertical-rl;text-orientation:upright;font:600 clamp(32px,8.6vh,104px)/1 'Grenze Gotisch',serif;letter-spacing:-.18em;text-transform:uppercase;border:0;padding:0;color:#e6dfd2;opacity:.07;text-shadow:none;pointer-events:none}
+#wild[data-p=bag] .pur{top:3.4vh;right:3vw;font-size:clamp(16px,2.8vh,30px);border-bottom:1px solid rgba(230,223,210,.3);padding:0 0 4px 3vw}#wild[data-p=bag] .pur>span:nth-child(2){display:none}
+#wild[data-p=bag] .keys{left:auto;right:calc(3vw + 130px);bottom:3.2vh;opacity:.75;font-size:clamp(14px,2.2vh,22px);display:flex;align-items:center;gap:8px}
+#wild[data-p=bag] #wm{display:block;inset:0;width:auto;overflow:visible;pointer-events:none}#wild[data-p=bag] #wm button{position:absolute;pointer-events:auto;margin:0;min-width:0;min-height:0;clip-path:none;border:0;border-radius:2px;background:none;box-shadow:none;color:#e6dfd2;font-family:'EB Garamond',serif;text-shadow:none;transform:none;animation:none}
+
+/* tabs across the top */
+#wild[data-p=bag] #wm .tab{left:calc(var(--gx) + var(--x)*clamp(78px,12vw,230px));top:2.2vh;width:clamp(76px,11.4vw,220px);height:clamp(30px,6.2vh,66px);padding:0;justify-content:center;font-size:clamp(15px,3.2vh,34px)}
+#wild[data-p=bag] #wm .tab b{font-weight:400}#wild[data-p=bag] #wm .tab:hover b{text-decoration:underline;text-underline-offset:6px}
+#wild[data-p=bag] #wm .tab.on{background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f}
+#wild[data-p=bag] #wm .tab.f{outline:2px solid #e6dfd2;outline-offset:3px}
+#wild[data-p=bag] #wm .tab:not(:first-child):not(.on):before{content:'';position:absolute;left:-.3vw;top:30%;height:40%;width:1px;background:rgba(230,223,210,.25)}
+
+/* the grid, with a shelf's line over each section */
+#wild[data-p=bag] .under h3{position:absolute;left:var(--gx);top:calc(var(--gy) + var(--y)*(var(--c) + var(--g)) + var(--h)*var(--hd));width:calc(4*var(--c) + 3*var(--g));height:var(--hd);margin:0;display:flex;align-items:center;font:400 clamp(13px,2.3vh,23px)/1 'EB Garamond',serif;color:#b8ae9c;border-top:2px solid rgba(230,223,210,.16)}
+#wild[data-p=bag] .under h3 small{position:absolute;left:0;top:100%;font-size:.85em;opacity:.75;white-space:nowrap}
+#wild[data-p=bag] #wm .cell{left:calc(var(--gx) + var(--x)*(var(--c) + var(--g)));top:calc(var(--gy) + var(--y)*(var(--c) + var(--g)) + var(--h)*var(--hd));width:var(--c);height:var(--c);padding:0;background:linear-gradient(160deg,rgba(38,35,31,.92),rgba(20,18,16,.92));box-shadow:inset 0 0 0 1px rgba(230,223,210,.08),0 2px 6px rgba(0,0,0,.4);display:grid;place-items:center}
+#wild[data-p=bag] #wm .cell:hover{box-shadow:inset 0 0 0 1px rgba(230,223,210,.6)}
+#wild[data-p=bag] #wm .cell svg.ic{position:absolute;left:10%;top:10%;width:80%;height:80%;border-radius:50%}
+#wild[data-p=bag] #wm .cell>b{position:absolute;left:6px;top:3px;font-weight:400;font-size:calc(var(--c)*.2);line-height:1;text-shadow:0 1px 3px #000,0 0 4px #000}
+#wild[data-p=bag] #wm .cell img{position:absolute;right:3px;bottom:3px;width:30%;height:30%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c)}
+#wild[data-p=bag] #wm .cell.dim svg.ic{opacity:.34}
+/* something can be done with it now */
+#wild[data-p=bag] #wm .cell.dot:after{content:'';position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#c4542f}
+/* the chosen square turns to paper, its disc inside out */
+#wild[data-p=bag] #wm .cell.f{background:linear-gradient(165deg,#e9e3d6,#bcb4a5);box-shadow:0 0 0 2px #f2ecdf,0 6px 18px rgba(0,0,0,.6);scale:1.06}
+#wild[data-p=bag] #wm .cell.f svg.ic{filter:invert(1);opacity:1}#wild[data-p=bag] #wm .cell.f>b{color:#17130f;text-shadow:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* the diary: names in a column */
+#wild[data-p=bag] #wm .entry{left:var(--gx);top:calc(var(--gy) + var(--y)*var(--row) + var(--h)*var(--hd));width:calc(4*var(--c) + 3*var(--g));height:calc(var(--row) - 3px);padding:0 12px;text-align:left;justify-content:flex-start;font-size:clamp(13px,2.4vh,23px);white-space:nowrap;overflow:hidden}
+#wild[data-p=bag] #wm .entry b{font-weight:400}
+#wild[data-p=bag] #wm .entry.f{background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f}
+#wild[data-p=bag][data-tab=diary]{--row:clamp(20px,3.3vh,40px);--hd:clamp(20px,3.6vh,40px);--gy:13vh}
+#wild[data-p=bag][data-tab=diary] .under h3{top:calc(var(--gy) + var(--y)*var(--row) + var(--h)*var(--hd))}
+
+/* the words in the middle, the thing large at the right, the price and the paper button under the words */
+#wild[data-p=bag] .info{inset:0;width:auto;max-height:none;padding:0;background:none;border:0;overflow:visible;pointer-events:none;font-size:clamp(14px,2.4vh,25px);line-height:1.45}
+#wild[data-p=bag] .bd{position:absolute;left:var(--tx);top:var(--gy);width:min(30vw,560px);max-height:calc(100% - var(--gy) - 31vh);overflow:hidden auto;scrollbar-width:thin;pointer-events:auto}
+#wild[data-p=bag] .info h2{font:400 clamp(21px,4vh,44px)/1.15 'EB Garamond',serif;margin:0;padding-bottom:6px;border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(230,223,210,.55),transparent) 1}
+#wild[data-p=bag] .info .over{margin:0 0 4px;font-size:.85em;color:#b89ad8}#wild[data-p=bag] .info .kind{margin:8px 0;color:#cfc7b7}#wild[data-p=bag] .info .held{color:#8d8577}#wild[data-p=bag] .info .held b{color:#e6dfd2;font-weight:400;margin-left:10px}
+#wild[data-p=bag] .info .soft{font-size:.88em;color:#9d9586}#wild[data-p=bag] .info .nt{font-size:1.15em;font-style:italic}
+#wild[data-p=bag] .bd .wst{margin-top:10px;font-family:'Barlow Condensed',sans-serif}
+#wild[data-p=bag] figure{position:absolute;right:6vw;top:50%;translate:0 -46%;width:min(24vw,46vh);height:min(24vw,46vh);margin:0}
+#wild[data-p=bag] figure:after{content:'';position:absolute;left:4%;right:4%;bottom:-13%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(210,190,160,.22),rgba(0,0,0,0))}
+#wild[data-p=bag] figure svg{width:100%;height:100%;filter:drop-shadow(0 18px 22px rgba(0,0,0,.7))}
+#wild[data-p=bag] .bf{position:absolute;left:var(--tx);bottom:9vh;width:min(30vw,560px);pointer-events:auto}
+#wild[data-p=bag] .cost{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%}
+#wild[data-p=bag] .cost li{display:flex;align-items:center;gap:10px;padding:2px 10px;background:rgba(230,223,210,.07);font-size:.9em}#wild[data-p=bag] .cost li{width:100%;justify-content:flex-start;border:0}#wild[data-p=bag] .cost svg{width:1.3em;height:1.3em;flex:none}#wild[data-p=bag] .cost b{margin-left:auto;font-weight:400}#wild[data-p=bag] .cost .short b{color:#e0745a}
+#wild[data-p=bag] .why{margin:0 0 8px;color:#e0745a;font-size:.9em}
+#wild[data-p=bag] .act{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:clamp(34px,6.4vh,66px);height:auto;margin:0;border:0;clip-path:none;background:var(--paper-stroke) center/100% 100% no-repeat;box-shadow:none;color:#17130f;font:400 clamp(17px,3vh,32px)/1 'EB Garamond',serif;text-shadow:none;cursor:pointer}
+#wild[data-p=bag] .act:hover{filter:brightness(1.12)}#wild[data-p=bag] .act.off{filter:brightness(.45) saturate(.4)}
+
+/* leaving, at the foot */
+#wild[data-p=bag] #wm .out{right:3vw;bottom:2.4vh;padding:2px 14px;font-size:clamp(14px,2.2vh,22px);opacity:.8}#wild[data-p=bag] #wm .out b{font-weight:400}#wild[data-p=bag] #wm .out.f{opacity:1;background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f}
+
+/* the fire's own column takes the same stroke of paper */
+#wild:is([data-p=rest],[data-p=time]) #wm .row.f{background:var(--paper-stroke) left center/78% 100% no-repeat;color:#17130f;border-color:transparent;box-shadow:none;text-shadow:none}
+
+@media(max-height:560px){#wild[data-p=bag]{--gy:17vh;--hd:17px;--c:clamp(34px,min(5.6vw,10.4vh),60px)}#wild[data-p=bag] .info{font-size:13px}#wild[data-p=bag] .info .soft,#wild[data-p=bag] .info .over{display:none}#wild[data-p=bag] .bd{max-height:calc(100% - var(--gy) - 40vh)}#wild[data-p=bag] .cost{flex-direction:row;flex-wrap:wrap}#wild[data-p=bag] .cost span{display:none}#wild[data-p=bag] .keys{display:none}#wild[data-p=bag] .bf{bottom:8vh}}
+@media(max-aspect-ratio:4/5){#wild[data-p=bag]{--c:clamp(40px,14vw,84px);--gx:calc(50% - 2*var(--c) - 1.5*var(--g));--gy:15vh;--hd:3.4vh;--tx:6vw}#wild[data-p=bag] figure,#wild[data-p=bag] .keys,#wild[data-p=bag] .hd{display:none}#wild[data-p=bag] #wm .tab{left:calc(2vw + var(--x)*24vw);top:8vh;width:23.5vw;font-size:clamp(13px,4.2vw,26px)}#wild[data-p=bag] .info{font-size:clamp(13px,3.8vw,22px)}#wild[data-p=bag] .info .soft,#wild[data-p=bag] .info .over{display:none}#wild[data-p=bag] .bd{top:56vh;width:88vw;max-height:23vh}#wild[data-p=bag] .bf{width:88vw;bottom:7vh}#wild[data-p=bag] .cost{flex-direction:row;flex-wrap:wrap}#wild[data-p=bag] .cost li{width:auto}}
+/* the keeper of the tower shows the same pictures of the materials */
+#wild .mats svg.ic{width:1.5em;height:1.5em;flex:none}
