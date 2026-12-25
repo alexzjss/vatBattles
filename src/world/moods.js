@@ -40,3 +40,17 @@ Object.assign(MOODS, {
   alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
 });
 Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
+// Ato II, 2.2 e 2.3 (world/a2c2/): hora e clima de cada cenário
+Object.assign(MOODS, {
+  /** fim de tarde encoberto diante do muro */
+  muroSeco: { ...P, sat: .66, expo: .82, tint: [1.02, .98, .95], bloom: .35, gloss: .45, rim: .9, line: 1.1, dust: '#8a7c62' },
+  /** dia sem sol, cinza e fumaça */
+  cinzas: { ...P, sat: .50, expo: .80, tint: [.99, .98, .99], bloom: .28, gloss: .35, rim: .8, line: 1.2, dust: '#9a948c' },
+  /** sala de pedra com a luz das janelas */
+  templo: { ...P, sat: .74, expo: .86, tint: [1.02, .98, .93], bloom: .42, gloss: .5, line: 1.1 },
+  /** noite na mata, luz branca e fria */
+  mataFria: { ...P, sat: .58, expo: .86, tint: [.93, .98, 1.07], bloom: .40, gloss: .4, line: 1.15 },
+  /** salão quente de lampiões */
+  abrigo: { ...P, sat: .80, expo: .84, tint: [1.04, .98, .91], bloom: .42, gloss: .55 },
+});
+Object.assign(OF, { sanVenganza: 'muroSeco', cemiterioVenganza: 'cinzas', temploEnigmas: 'templo', florestaGunnyrld: 'mataFria', refugio: 'abrigo' });
