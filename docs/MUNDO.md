@@ -79,5 +79,6 @@ Os prólogos e os capítulos até o 2.3 acontecem na Nação da Natureza, com o 
 - `src/combat/wild/life.js`: rebanhos que pastam e fogem, bandos que levantam voo, morcegos e corujas à noite, patos na água, borboletas, e o canto de cada hora. Quem vive em cada terra: `WHO`. Nada disso luta nem fica salvo.
 - Fumaça sai das chaminés (`plume` em `outer.js`); moinhos e roda d'água giram.
 - **Gente na estrada:** `src/combat/wild/road.js`: viajantes, caravanas e moradores da Cidade do Norte, só de dia. Onis no Distrito até o 1.5 ser vencido (`HELD` em `task.js`).
+- **A campanha toda no mundo:** todo capítulo com batalha tem um ponto de partida (`src/world/wild/chapterspots.js`): o lugar construído, ou a pedra do lugar no atlas; os de outros reinos ganharam um lugar em `ELSEWHERE` (escolha provisória). Vencer pela primeira vez é a pé; o menu repete. Escolher um capítulo na História marca o lugar dele no mapa (`S.aim`). Falta o cenário próprio de cada um no terreno.
 - **Começar um capítulo:** no lugar dele, "Começar 1.2: …". Tudo aberto desde o começo. No fim, "Seguir a pé pelo mundo" volta ao mesmo ponto (`S.trail`).
 - **Falta:** a serraria e a estrada de ladrilhos como lugares próprios.
