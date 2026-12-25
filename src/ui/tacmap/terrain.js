@@ -1,7 +1,7 @@
 // The relief of the whole world as a quadtree of squares: coarse everywhere, finer where the eye comes near. Each square is made by a worker (worker.js).
 import * as THREE from 'three'; import { WORLD } from '../../world/wild/globe.js'; import { WATER } from '../../world/wild/land.js'; import TileWorker from './worker.js?worker&inline';
 
-const COLS = 8, ROWS = 4, DEPTH = 3, SW = (WORLD.x1 - WORLD.x0) / COLS, SH = (WORLD.z1 - WORLD.z0) / ROWS, KEEP = 110;
+const COLS = 8, ROWS = 4, DEPTH = 4, SW = (WORLD.x1 - WORLD.x0) / COLS, SH = (WORLD.z1 - WORLD.z0) / ROWS, KEEP = 110;
 /** the sea as the worker paints it far from any coast */
 export const SEA_COLOR = 0x1f2830;
 

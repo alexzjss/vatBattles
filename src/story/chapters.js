@@ -10,19 +10,19 @@ const hunt = (cod, id, key, nome, texto, local) => ({ id, ato: 8, cod, nome, tex
 export const CAPITULOS = [
   // before the Prologues: the tutorial. `tutorial` keeps it out of what the end of the story asks for
   { id: 'tutorial', ato: 0, cod: '0', nome: 'Treino ao luar', texto: 'Antes de tudo: num campo de flores brancas, Kaizer e Orion cruzam as lâminas.', foe: 'orion', heroes: ['kaizerluz'], tutorial: 1 },
-  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', heroes: ['shinkai'], art: 'campaign/prologo.webp', local: 'A-01' },
+  { id: 'pro-shinkai', ato: 0, cod: 'A', nome: 'A floresta sob a cúpula', texto: 'Shinkai ouve o Sino de Sete Além numa cidade no fundo do mar.', foe: 'nightslasher', heroes: ['shinkai'], art: 'campaign/prologo.webp', local: 'N-27' },
   { id: 'pro-mikhail', ato: 0, cod: 'B', nome: 'A cidade sem cor', texto: 'O sino leva Mikhail de Saint Mundus para a floresta.', local: 'N-23' },
   { id: 'pro-thomas', ato: 0, cod: 'C', nome: 'O descendente', texto: 'Na cidade subterrânea de Battoran, o elevador despenca com o sino.', local: 'N-24' },
 
-  { id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'A porta do bunker ficou aberta. Segurem o bunker.', foe: 'omega', local: 'V-N05' },
-  { id: 'norte', ato: 1, cod: '1.2', nome: 'Cidade do Norte', texto: 'Quatro gangues de cores e um bar com uma academia escondida.', foe: 'norte', local: 'V-N04' },
+  { id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'A porta do bunker ficou aberta. Segurem o bunker.', foe: 'omega', local: 'N-35' },
+  { id: 'norte', ato: 1, cod: '1.2', nome: 'Cidade do Norte', texto: 'Quatro gangues de cores e um bar com uma academia escondida.', foe: 'norte', local: 'N-28' },
   { id: 'sol', ato: 1, cod: '1.3', nome: 'Castelo do Sol Primordial', texto: 'No topo do castelo, um mestre de cabelos brancos.', foe: 'sol', art: 'campaign/sol.webp', local: 'N-25' },
   { id: 'vale', ato: 1, cod: '1.4', nome: 'Vale do Amanhecer', texto: 'Um cemitério falso e uma noite para atravessar até a meia-noite.', foe: 'vale', art: 'campaign/vale.webp', local: 'N-26' },
-  { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', foe: 'pecado', heroes: ['thomas', 'shinkai'], local: 'V-N03' },
+  { id: 'pecado', ato: 1, cod: '1.5', nome: 'Distrito do Pecado', texto: 'Uma cidade cheia de Onis recém-nascidos e uma mansão na neve.', foe: 'pecado', heroes: ['thomas', 'shinkai'], local: 'N-29' },
 
-  { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', foe: 'serraria', art: 'fighters/renegado/splash.webp', local: 'V-N02' },
-  { id: 'venganza', ato: 2, cod: '2.2', nome: 'San Venganza', texto: 'Uma cidade murada, um templo de enigmas e um contrato de seis milhões de almas.', foe: 'venganza', local: 'V-N01' },
-  { id: 'ouroboros', ato: 2, cod: '2.3', nome: 'O Ritual de Ouroboros', texto: 'Uma torre à deriva no céu da noite, e o Ômega chama alguma coisa.', foe: 'ritual', art: 'campaign/ouroboros.webp' },
+  { id: 'serraria', ato: 2, cod: '2.1', nome: 'Vila Fantasma e Serraria', texto: 'Uma vila abandonada e uma serraria parada.', foe: 'serraria', art: 'fighters/renegado/splash.webp', local: 'N-30' },
+  { id: 'venganza', ato: 2, cod: '2.2', nome: 'San Venganza', texto: 'Uma cidade murada, um templo de enigmas e um contrato de seis milhões de almas.', foe: 'venganza', local: 'N-32' },
+  { id: 'ouroboros', ato: 2, cod: '2.3', nome: 'O Ritual de Ouroboros', texto: 'Uma torre à deriva no céu da noite, e o Ômega chama alguma coisa.', foe: 'ritual', art: 'campaign/ouroboros.webp', local: 'N-35' },
   { id: 'vanagard', ato: 2, cod: '2.4', nome: 'Vanagard', texto: 'Uma pista do livro de Salazar leva a Midgard.', foe: 'garras' },
   { id: 'whitechapel', ato: 2, cod: '2.5', nome: 'Whitechapel', texto: 'Becos, névoa e um assassino chamado Jack.', foe: 'jack', local: ['T-01', 'T-02'] },
   { id: 'infinito', ato: 2, cod: '2.6', nome: 'Castelo Infinito', texto: 'O reino dos Onis e um sanatório abandonado.', foe: 'infinito', local: ['T-03', 'T-04'] },

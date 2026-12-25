@@ -55,3 +55,14 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
   - São montados aos poucos quando o herói chega a 1150 m: gerador novo deve ter `yield` entre as partes pesadas.
   - Material 26: pedra lavrada de qualquer cor (a pedra comum vira tábua quando a cor é quente). Areia: quarto valor de `skin(x, z)`.
 - Falta: segredos nos grandes lugares; inimigos, segredos e enfeites no resto das terras fora da antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.
+
+## A história no mundo (pedido do autor)
+
+Os prólogos e os capítulos até o 2.3 acontecem na Nação da Natureza, com o cemitério e a Árvore de Luz no centro. Os lugares são construídos no próprio terreno e se entra neles a pé, sem corte.
+
+- **Lugares:** `src/world/wild/story.js` (posição, terreno, estágios, acampamento, onde o capítulo começa). `relive.js` tira a geometria da arena do capítulo e a assenta no chão do mundo; mudar a arena muda o lugar. `{ trees: 0 }` deixa de fora as árvores que só fechavam o palco.
+- **Estradas:** `CHAIN` em `story.js`; `WAYS` em `globe.js`. Uma pousada no meio de cada uma (fogueira que vira ponto de viagem) e uma placa em cada encruzilhada (`wayside.js`). O próximo lugar só é marcado no mapa.
+- **Doze terras:** `lands.js` (`TERRAS`): relevo, cor, capim, árvores, o que está espalhado, o que se acha, quem se esconde e o ar de cada uma. Modelos em `nature.js`; o que se acha e as emboscadas em `src/combat/wild/finds.js` (só dá materiais, almas e cura: item novo pediria ícone).
+- **Gente na estrada:** `src/combat/wild/road.js`: viajantes, caravanas e moradores da Cidade do Norte, só de dia. Onis no Distrito até o 1.5 ser vencido (`HELD` em `task.js`).
+- **Começar um capítulo:** no lugar dele, "Começar 1.2: …". Tudo aberto desde o começo. No fim, "Seguir a pé pelo mundo" volta ao mesmo ponto (`S.trail`).
+- **Falta:** túnel de vidro e cúpula de Domino City (só a entrada existe), interiores por porta (bar, academia, templo, mansão), só os heróis do capítulo na viagem, serraria e estrada de ladrilhos, enigmas e corvos nas estradas, estado de cada lugar depois do capítulo, menu só para repetir.

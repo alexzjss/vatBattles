@@ -14,3 +14,5 @@ export const rate = (id, r) => { try { const all = ranks(); if (!(all[id] >= r))
 export const playable = c => !!(c?.foe || c?.abre);
 /** the nearest playable chapter before (-1) or after (1) this one; -1 if there is none */
 export const near = (i, d) => { do i += d; while (CAPITULOS[i] && !playable(CAPITULOS[i])); return CAPITULOS[i] ? i : -1; };
+/** the chapter that comes next in the story, among those that can be played: the open world marks it on the map */
+export const nextChapter = () => { const won = cleared(); return CAPITULOS.find(c => c.foe && !c.tutorial && !won.includes(c.id)); };

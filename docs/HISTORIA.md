@@ -107,7 +107,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 ## Capítulo
 
 ```js
-{ id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'Uma frase.', foe: 'omega', art: 'campaign/x.webp', local: 'V-N05' }
+{ id: 'door', ato: 1, cod: '1.1', nome: 'O Bunker', texto: 'Uma frase.', foe: 'omega', art: 'campaign/x.webp', local: 'N-35' }
 ```
 
 - `id` nunca muda: é o que fica salvo no navegador.

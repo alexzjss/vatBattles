@@ -1,9 +1,9 @@
 // The rest of the world, past the edges of the old land (globe.js says what is where). Only what is round the hero exists: the ground in square pieces, its woods
 // and stones, the sea, what stands at each place of the atlas, and a window of grass. Far pieces are coarse; nothing is made that cannot be seen.
-import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { celWild, celSee, celTree, prep } from '../../render/cel.js'; import { V, rng, clamp, smooth, TAU } from '../../core/math.js';
-import { STEP, HALF, ZMAX, CHUNK, WATER, ground, piece, road, cold } from './land.js'; import { fbm, vn } from './noise.js'; import * as GLOBE from './globe.js'; import { SPOTS } from './regions.js';
-import { pineS, broadS, bareS, rockS } from './trees.js'; import { Site, M4, box, cyl, ball, cone, arch, home, tower, column, grave, hearth, tent, well, PALE, STONE, WOOD, DK } from './parts.js';
-import { Work } from './works.js'; import { academy, thicket } from './academy.js'; import { forgemount } from './forgemount.js'; import { giza } from './giza.js'; import { enrich } from '../../render/skyfx.js';
+import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { celWild, celSee, celTree, prep } from '../../render/cel.js'; import { V, rng, clamp, lerp, smooth, TAU } from '../../core/math.js';
+import { STEP, HALF, ZMAX, CHUNK, WATER, ground, piece, road, cold } from './land.js'; import { fbm, vn } from './noise.js'; import * as GLOBE from './globe.js'; import { SPOTS, fires } from './regions.js';
+import { pineS, broadS, bareS, rockS } from './trees.js'; import { Site, M4, box, bit, turn, cart, cyl, ball, cone, arch, home, tower, column, grave, hearth, tent, well, PALE, STONE, WOOD, DK } from './parts.js';
+import { Work } from './works.js'; import { academy, thicket } from './academy.js'; import { forgemount } from './forgemount.js'; import { giza } from './giza.js'; import { relive, STAGES } from './relive.js'; import { waymarks, signs } from './wayside.js'; import { TERRAS } from './lands.js'; import { THINGS, TREES, leaves, made } from './nature.js'; import { enrich } from '../../render/skyfx.js';
 
 const SPAN = CHUNK * STEP, NEAR = 300, FAR = 1050, C = h => new THREE.Color(h);
 /** what the earth of each nation looks like: [ground, the other ground, density of grass, what grows] */
@@ -11,9 +11,11 @@ const SKIN = { vento: ['#8a8346', '#a8925c', .8, 'pine'], metal: ['#5c6c42', '#7
 const SKINC = Object.fromEntries(Object.entries(SKIN).map(([k, [a, b, d, t]]) => [k, [C(a), C(b), d, t]])), TINT = {}, BED = C('#4a5a50'), SAND = C('#b4a476'), PAVED = C('#746a5e');
 /** colour of the earth; returns the density of the grass */
 function earth(x, z, h, o) {
-  const [a, b, dens] = SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza, n = fbm(x * .02 + 3, z * .02); o.copy(a).lerp(b, smooth(.42, .62, n)); const g = GLOBE.greatAt(x, z), own = g && g.great.skin(x - g.x, z - g.z), rim = own ? smooth(1, .88, Math.hypot(x - g.x, z - g.z) / g.great.R) : 0; if (own) o.lerp(TINT[own[1]] ||= C(own[1]), own[2] * rim); o.lerp(SAND, smooth(WATER + 2.6, WATER + .6, h)); o.lerp(BED, smooth(WATER, WATER - 1.5, h));
+  const land = GLOBE.landOf(x, z), T = land && TERRAS[land].skin, [a, b, dens] = T ? [TINT[T[0]] ||= C(T[0]), TINT[T[1]] ||= C(T[1]), T[2]] : SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza, n = fbm(x * .02 + 3, z * .02); o.copy(a).lerp(b, smooth(.42, .62, n)); const g = GLOBE.greatAt(x, z), own = g && g.great.skin(x - g.x, z - g.z), rim = own ? smooth(1, .88, Math.hypot(x - g.x, z - g.z) / g.great.R) : 0; if (own) o.lerp(TINT[own[1]] ||= C(own[1]), own[2] * rim); o.lerp(SAND, smooth(WATER + 2.6, WATER + .6, h)); o.lerp(BED, smooth(WATER, WATER - 1.5, h));
+  if (T) { const L = GLOBE.landNext(); if (L) { const U = TERRAS[L.b].skin; o.lerp(TINT[U[0]] ||= C(U[0]), L.k); } }
   const p = GLOBE.spotAt(x, z, 70); let k = dens * (.35 + .65 * smooth(.34, .55, n * .7 + vn(x * .09, z * .09) * .3)) * smooth(WATER + .8, WATER + 2.5, h); if (own) k += (own[0] * smooth(WATER + .4, WATER + 1.6, h) - k) * rim;
   if (p && !p.great && (p.kind === 'town' || p.kind === 'castle' || p.kind === 'arena' || p.kind === 'port')) { const f = smooth(62, 36, Math.hypot(x - p.x, z - p.z)); o.lerp(PAVED, f); k *= 1 - f; }
+  if (p?.story?.skin) { const [g, col, r1] = p.story.skin, f = smooth(r1 + 12, r1 - 8, Math.hypot(x - p.x, z - p.z) + (n - .5) * 26); o.lerp(TINT[col] ||= C(col), f * .9); k = lerp(k, g, f); }
   o.sand = own?.[3] ? own[3] * rim : 0; return k;
 }
 /** the ground of one square piece. step: how many cells to a side of a triangle */
@@ -37,8 +39,21 @@ function ground_(a, b, step, mat) {
 }
 // ---- what stands at each place ----
 const ROOFS = { vento: '#6a4636', metal: '#4c4458', agua: '#2e4a66', terra: '#7a5434', natureza: '#46543a', fogo: '#5c2c24', gelo: '#5a6a7c' };
+/** a fire to rest at, with a tent and logs by it. x, z: where one stands; the fire is three metres ahead */
+function stop(S, x, z, yaw) { const y = (a, b) => ground(S.x + a, S.z + b) - S.h, fx = x + Math.sin(yaw) * 3, fz = z + Math.cos(yaw) * 3; S.put(hearth(), fx, fz, 0, [.9, .9, 1], y(fx, fz)); const u = yaw - Math.PI, at = (r, f) => [fx - Math.cos(yaw) * r + Math.sin(yaw) * f, fz + Math.sin(yaw) * r + Math.cos(yaw) * f], [tx, tz] = at(4.6, 1), [gx, gz] = at(-2.4, 0); /* the tent to the right of whoever arrives, the log to the left */ S.put(tent(), tx, tz, u - .9, [1.6, 1.8, 2], y(tx, tz)); S.put([bit(new THREE.CylinderGeometry(.26, .3, 2.2, 8), '#4a3a32', 22, 0, .24, 0, 0, 0, Math.PI / 2)], gx, gz, u + 1.4, [.3, 1.1, .5], y(gx, gz)); fires.push({ x: S.x + fx, z: S.z + fz, y: S.h + y(fx, fz) + .15, s: .9, c: 'fire', near: 330 }); }
+/** the way down to Domino City: a hall of concrete and green glass at the end of the road, its mouth to the land, sinking towards the sea */
+function descentGate(S) {
+  const C1 = '#8b8f92', C2 = '#5d6468', GL = '#4d9a9c', g = [];
+  for (let i = 0; i < 9; i++) { const z = -5 - i * 3.1, y = -i * .55, w = 9.4; for (const s of [-1, 1]) g.push(box(.7, 6.4, 1, s * w / 2, y + 3.2, z, C1, 9), box(.36, 5.4, 2.4, s * w / 2, y + 3, z - 1.55, i % 2 ? GL : '#3f8488', 2)); g.push(box(w + 1.4, .8, 1.1, 0, y + 6.6, z, C1, 9), box(w, .3, 2.6, 0, y + 6.5, z - 1.55, GL, 2)); }
+  g.push(box(15, 9.4, 1.8, 0, 9.5, -4.2, C2, 9), box(2.6, 11, 2.4, -6.6, 5.5, -4.2, C1, 9), box(2.6, 11, 2.4, 6.6, 5.5, -4.2, C1, 9), box(11, 6.2, .3, 0, 3, -11.5, '#0c1a20', 2), box(.2, 6.2, .4, 0, 3, -11.4, C2, 4), box(8, .5, .3, 0, 8.6, -3.2, '#7fe0dc', 7), box(1.5, 1.5, .3, 0, 10.8, -3.2, '#7fe0dc', 7, 0, .785));
+  for (const s of [-1, 1]) { g.push(box(1, 1.1, 15, s * 6.6, .5, 6, C1, 9)); for (let i = 0; i < 4; i++) g.push(cyl(.12, .1, 4.4, s * 6.6, 0, i * 4, C2, 4, 7), box(.7, .16, .4, s * 6.3, 4.4, i * 4, '#bfeee6', 7)); }
+  S.put(g, 0, 0); for (const s of [-1, 1]) S.wall(s * 5.4, -16, .9, 13, 0, 9), S.wall(s * 6.6, 6, .6, 7.6, 0, 1.4), S.wall(s * 6.6, -4.2, 1.4, 1.3, 0, 14); S.wall(0, -11.6, 5, .5, 0, 9);
+}
+/** a tall stone at the way in: where the place is read */
+function mark(S, x, z) { S.put([box(1.1, 2.4, .5, 0, 1.2, 0, STONE, 0), box(1.5, .3, .9, 0, .15, 0, PALE, 0), box(.5, .5, .56, 0, 1.6, 0, '#8a7448', 2, 0, .78)], x, z, 0, [.7, .4, 3], ground(S.x + x, S.z + z) - S.h); }
 /** the buildings of a place, to its kind. S: a Site at its middle */
 function build(S, p) {
+  if (p.cod === 'N-27') descentGate(S); if (p.story) return stop(S, ...p.story.camp), mark(S, p.story.camp[0] - 7, p.story.camp[1] + 3);
   const R = rng([...p.cod].reduce((n, q) => n * 31 + q.charCodeAt(0) | 0, 7)), roof = ROOFS[p.nacao], snow = GLOBE.cold(p.x, p.z) > .5, put = (list, x, z, ry, solid, s) => S.put(list, x, z, ry, solid, ground(S.x + x, S.z + z) - S.h, s);
   const round = (n, d, f) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + R() * .4, q = d * (.85 + R() * .3); f(Math.sin(a) * q, Math.cos(a) * q, a + Math.PI, i); } };
   // a tall stone at the way in: where the place is read
@@ -57,6 +72,14 @@ function build(S, p) {
   else if (p.kind === 'lake') put([box(2.4, .2, 9, 0, .5, 0, WOOD, 2), cyl(.14, .14, 2, -1.1, -1, 4, WOOD, 2, 6), cyl(.14, .14, 2, 1.1, -1, 4, WOOD, 2, 6)], 34, -18, 2.1);
   else if (p.kind === 'forest') round(5, 9, (x, z) => put([box(.5, 1.8, .4, 0, .8, 0, STONE, 0, R() * 3, (R() - .5) * .3)], x, z, 0, [.4, .4, 2]));
 }
+/** an inn by the road: a house with a lamp, a lean-to for the horse, the fire before it. The fire is where the road is */
+function inn(S, p) {
+  const y = (a, b) => ground(S.x + a, S.z + b) - S.h, f = p.yaw, at = (a, b) => [Math.sin(f) * b - Math.cos(f) * a, Math.cos(f) * b + Math.sin(f) * a], put = (list, a, b, ry, solid) => { const [x, z] = at(a, b); S.put(list, x, z, ry, solid, Math.min(y(x, z), y(x + 2, z), y(x - 2, z), y(x, z + 2), y(x, z - 2)) + .1); }, R = rng(Math.round(p.x)), snow = GLOBE.cold(p.x, p.z) > .5;
+  stop(S, 0, 0, f); put(home(8.4, 6.4, 5.6, 31 + (R() * 40 | 0), { roof: ['#46543a', '#5a4030', '#3f4456'][R() * 3 | 0], snow, lit: .8, stone: R() < .4 }), 13, 4, f + Math.PI / 2, [4.4, 3.4, 9]); put([box(3.6, .16, 3, 0, 2.5, 0, '#4a3a32', 2, 0, 0, .16), ...[[-1.6, 1.3], [1.6, 1.3], [-1.6, -1.3], [1.6, -1.3]].map(([a, b]) => box(.16, 2.5, .16, a, 1.25, b, WOOD, 2)), box(3, .5, .7, 0, .35, -.9, '#6a5442', 2), box(2.8, .14, .5, 0, .62, -.9, '#a08a4c', 2)], 12, -5, f + Math.PI / 2, [1.8, .6, 1]);
+  put([cyl(.12, .1, 3.4, 0, 0, 0, WOOD, 2, 7), box(1.2, .1, .1, .5, 3.1, 0, WOOD, 2), box(.34, .46, .34, .95, 2.75, 0, '#e09a48', 7), box(.4, .06, .4, .95, 3.02, 0, DK, 2)], 5.4, 7, f, [.2, .2, 3.4]); if (R() < .7) put(cart(), 8, -9, f + 2.4, [1, 1.6, 1.2]); put(well(), 7, 11, 0, [1.4, 1.4, 2]);
+}
+/** a post where roads part: a board for each way, cut with its name (ui/wild.js reads it out) */
+function post_(S, p) { S.put([cyl(.13, .1, 3, 0, 0, 0, WOOD, 2, 7), cone(.17, .3, 0, 3, 0, WOOD, 2, 7), ...p.arms.flatMap((a, i) => turn([box(.1, .34, 1.5, 0, 0, .8, i % 2 ? '#75604c' : '#6a5644', 2), box(.1, .24, .24, 0, 0, 1.56, i % 2 ? '#75604c' : '#6a5644', 2, 0, 0, .785), box(.12, .04, 1.1, 0, .05, .78, '#2a221c', 2), box(.12, .04, .8, 0, -.06, .7, '#2a221c', 2)], 0, 0, a.yaw, 2.6 - i * .42))], 0, 0, 0, [.2, .2, 3]); }
 /** a port: the pier, and the ship that waits at it */
 function wharf(S, P) {
   const put = (list, x, z, ry, solid) => S.put(list, x, z, ry, solid, ground(S.x + x, S.z + z) - S.h);
@@ -65,12 +88,14 @@ function wharf(S, P) {
   put(hearth(), -7, 6, 0, [.9, .9, 1]); put(tent(), -11, 3, .7, [1.6, 1.8, 2]);
 }
 // ---- the fires out here: one at each port and one for each sheet of the Wind ----
-export const HUBS = ['V-K02', 'V-Y01', 'V-N05', 'V-E01', 'V-F'];
+export const HUBS = ['V-K02', 'V-Y01', 'V-N06', 'V-E01', 'V-F'];
 for (const P of Object.values(GLOBE.PORTS)) SPOTS.camps['port_' + P.id] = { name: 'Porto da ' + GLOBE.NATION[P.id].nome, at: V(P.x - 7, 0, P.z + 9), yaw: Math.PI };
 for (const cod of HUBS) { const p = GLOBE.placeOf(cod); SPOTS.camps[cod] = { name: p.nome, at: V(p.x + 7, 0, p.z + 27), yaw: Math.PI }; }
 for (const p of GLOBE.PLACES) if (p.great?.camp) SPOTS.camps[p.cod] = { name: p.nome, at: V(p.x + p.great.camp[0], 0, p.z + p.great.camp[1]), yaw: p.great.camp[2] };
+for (const p of GLOBE.PLACES) if (p.story) { const [x, z, yaw] = p.story.camp; SPOTS.camps[p.cod] = { name: p.nome, at: V(p.x + x, 0, p.z + z), yaw }; }
+for (const w of waymarks()) SPOTS.camps[w.id] = { name: w.name, at: V(w.x, 0, w.z), yaw: w.yaw };
 // ---- the great places, each with its own builder ----
-const GREATS = GLOBE.PLACES.filter(p => p.great), BUILD = { 'M-04': academy, 'M-05': thicket, 'M-17': forgemount, 'T-07': giza }, SIGHT = 1150;
+const STORIES = GLOBE.PLACES.filter(p => p.story?.stages.length), GREATS = GLOBE.PLACES.filter(p => p.great), BUILD = { 'M-04': academy, 'M-05': thicket, 'M-17': forgemount, 'T-07': giza }, SIGHT = 1150;
 /** the stone where a great place is read */
 function stand(W) { const [x, z] = W.p.great.mark, y = ground(W.p.x + x, W.p.z + z); W.near(() => W.add([box(1.1, 2.4, .5, 0, 1.2, 0, STONE, 0), box(1.5, .3, .9, 0, .15, 0, PALE, 0), box(.5, .5, .56, 0, 1.6, 0, '#a8884c', 2, 0, .78)], x, y, z)).post(x, z, .7, y + 3); }
 // ---- the streaming ----
@@ -80,7 +105,9 @@ export class Outer {
     this.L = new THREE.Group(); L.add(this.L); this.track = track; this.mat = mat; this.wild = celWild(); this.live = new Map(); this.works = new Map(); this.stuff = new Map(); this.built = new Set(); this.grasses = grasses.map(m => ({ m, home: Object.fromEntries(['H', 'D', 'O', 'M'].map(k => [k, m.material.uniforms[k].value])) }));
     const leaf = celTree(), dead = celSee();
     this.kinds = { pine: [pineS(11, false), pineS(11, true), leaf], snow: [pineS(17, false, true), pineS(17, true, true), leaf], broad: [broadS(3, false), broadS(3, true), leaf], bare: [bareS(5, false), bareS(5, true), dead] };
-    this.dot = Object.fromEntries(Object.entries({ pine: '#33442c', snow: '#8a9ab0', broad: '#8a6a24', bare: '#4a423c' }).map(([k, c]) => [k, prep(k === 'broad' ? new THREE.IcosahedronGeometry(3, 0).translate(0, 5.6, 0) : new THREE.ConeGeometry(2.6, 9, 5).translate(0, 5, 0), c, 2)]));
+    for (const k in TREES) { const [from, c, s] = TREES[k]; if (k !== 'gold') { const [near, far, m] = this.kinds[from]; this.kinds[k] = [leaves(near, c, s), leaves(far, c, s), m]; } else this.kinds.gold = this.kinds.broad; }
+    this.things = {};
+    this.dot = Object.fromEntries(Object.entries({ ...Object.fromEntries(Object.entries(TREES).map(([k, t]) => [k, t[3]])), pine: '#33442c', snow: '#8a9ab0', broad: '#8a6a24', bare: '#4a423c' }).map(([k, c]) => [k, prep(k === 'broad' || TREES[k] ? new THREE.IcosahedronGeometry(3, 0).translate(0, 5.6, 0).scale(...(TREES[k]?.[2] || [1, 1, 1])) : new THREE.ConeGeometry(2.6, 9, 5).translate(0, 5, 0), c, 2)]));
     this.rock = rockS(33);
     this.sea = water; const data = new Float32Array((GRID + 1) * (GRID + 1)), tex = new Uint8Array((GRID + 1) * (GRID + 1) * 4);
     this.field = { H: new THREE.DataTexture(data, GRID + 1, GRID + 1, THREE.RedFormat, THREE.FloatType), D: new THREE.DataTexture(tex, GRID + 1, GRID + 1, THREE.RGBAFormat), O: new THREE.Vector2(), M: new THREE.Vector2(GRID, GRID), data, tex }; this.field.D.minFilter = this.field.D.magFilter = THREE.LinearFilter; this.gAt = null; this.wx = 1e9;
@@ -93,14 +120,15 @@ export class Outer {
   }
   /** trees and stones of one piece */
   grow(a, b, fine) {
-    const x0 = a * SPAN - HALF, z0 = b * SPAN - HALF, R = rng((a * 7919 + b * 104729) | 0), lists = {}, rocks = [], solids = !this.built.has(a + ',' + b);
+    const x0 = a * SPAN - HALF, z0 = b * SPAN - HALF, R = rng((a * 7919 + b * 104729) | 0), lists = {}, stuff = {}, rocks = [], solids = !this.built.has(a + ',' + b);
     for (let j = 0; j < SPAN; j += 9) for (let i = 0; i < SPAN; i += 9) {
-      const x = x0 + i + R() * 8, z = z0 + j + R() * 8, r = R(), q = R(), turn = R() * TAU; let s = .75 + turn * 7.7 % .5; if (!GLOBE.outside(x, z)) continue; const w = GLOBE.wood(x, z); if (!w && GLOBE.kept(x, z)) continue; if (r > w * .8 + (q < .012 ? .4 : 0)) { if (q > .992) { const h = ground(x, z); if (h > WATER && road(x, z).d > 6) rocks.push([x, z, h, .5 + R() * R() * 2.2, turn]); } continue; }
+      const x = x0 + i + R() * 8, z = z0 + j + R() * 8, r = R(), q = R(), turn = R() * TAU; let s = .75 + turn * 7.7 % .5; if (!GLOBE.outside(x, z)) continue; const land = GLOBE.landOf(x, z), w = GLOBE.wood(x, z); if (land) { let t = R() * 100, y = 0; for (const [k, m] of TERRAS[land].things) if ((t -= m) < 0) { const [, wide, s0, s1] = THINGS[k], u = x + 4 * Math.sin(turn), v = z + 4 * Math.cos(turn), z_ = s0 + (s1 - s0) * q; y = ground(u, v); if (y > WATER - (k === 'reed' ? .5 : -.4) && (k !== 'reed' || y < WATER + 1.6) && road(u, v).d > (wide ? 6 : 4.2) && (wide ? Math.hypot(ground(u + 2, v) - y, ground(u, v + 2) - y) < 1.5 : 1) && !GLOBE.spotAt(u, v, 58)) { (stuff[k] ||= []).push(M4(u, y - .08, v, turn, 0, 0, z_, z_, z_)); if (solids && wide) this.track.solid('land', { x: u, z: v, r: wide * z_, top: y + 2.2 * z_ }); } break; } } if (!w && GLOBE.kept(x, z)) continue; if (r > w * .8 + (q < .012 ? .4 : 0)) { if (q > .992) { const h = ground(x, z); if (h > WATER && road(x, z).d > 6) rocks.push([x, z, h, .5 + R() * R() * 2.2, turn]); } continue; }
       const h = ground(x, z); if (h < WATER + 1 || h > 95 || road(x, z).d < 5 || Math.hypot(ground(x + 2, z) - h, ground(x, z + 2) - h) > 1.9) continue;
-      const old = GLOBE.old(x, z), kind = cold(x, z) > .5 || h > 74 ? 'snow' : old && q < .8 ? 'pine' : (SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza)[3], at = GLOBE.spotAt(x, z, 40); if (old) s *= 1.3; (lists[kind] ||= []).push(M4(x, h - .2, z, turn, 0, 0, s, s, s)); if (solids && (!at || at.great)) this.track.solid('land', { x, z, r: .45 * s, top: h + 8 });
+      const old = GLOBE.old(x, z), kind = cold(x, z) > .5 || h > 74 ? 'snow' : old && q < .8 ? 'pine' : land ? TERRAS[land].tree[q * 1.013 % 1 < (TERRAS[land].tree[3] || 0) ? 2 : 0] : (SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza)[3], at = GLOBE.spotAt(x, z, 40); if (old) s *= 1.3; (lists[kind] ||= []).push(M4(x, h - .2, z, turn, 0, 0, s, s, s)); if (solids && (!at || at.great)) this.track.solid('land', { x, z, r: .45 * s * (kind === 'giant' ? 2.8 : 1), top: h + 8 });
     }
     const out = []; const many = (g, m, list) => { const o = new THREE.InstancedMesh(g, m, list.length); list.forEach((q, i) => o.setMatrixAt(i, q)); o.computeBoundingSphere(); this.L.add(o); out.push(o); return o; };
     for (const k in lists) { const [full, far, m] = this.kinds[k]; const o = many(fine === 2 ? this.dot[k] : fine ? full : far, fine === 2 ? this.mat : m, lists[k]); if (fine === 1) o.layers.enable(9); }
+    if (fine < 2) for (const k in stuff) { const wide = THINGS[k][1]; if (!fine && !wide) continue; many(this.things[k] ||= made(THINGS[k][0]), this.mat, stuff[k]).layers.enable(wide ? 1 : 0); }
     if (rocks.length) { many(this.rock, this.mat, rocks.map(([x, z, h, s, t]) => M4(x, h + s * .1, z, t, 0, 0, s, s * .8, s))); if (solids) for (const [x, z, h, s] of rocks) if (s > .85) this.track.solid('land', { x, z, r: s * .95, top: h + s * .8 }); }
     this.built.add(a + ',' + b); return out;
   }
@@ -116,6 +144,18 @@ export class Outer {
       if (d > SIGHT + 180) { for (const m of q.set) { this.L.remove(m); m.geometry.dispose(); } this.works.delete(p.cod); }
     }
   }
+  /** the same for the places of the story: the stages of the chapters themselves (relive.js) */
+  revive(x, z, all) {
+    for (const p of STORIES) {
+      const d = Math.hypot(p.x - x, p.z - z), q = this.works.get(p.cod);
+      if (!q) { if (d > 900) continue; const first = !this.built.has(p.cod); this.built.add(p.cod); const o = { run: relive(p, p.story.stages, this.track, first, STAGES.make), join: null, set: null }; this.works.set(p.cod, o); if (!all) return; }
+      const o = this.works.get(p.cod); let r;
+      if (o.run) { do r = o.run.next(); while (all && !r.done); if (r.done) { o.run = null; o.join = this.join({ W: r.value }); } if (!all) return; }
+      if (!o.set) { do r = o.join.next(); while (all && !r.done); if (r.done) { o.set = r.value; o.join = null; } if (!all) return; }
+      for (const m of o.set) if (m.userData.fine) m.visible = d < 210;
+      if (d > 1080) { for (const m of o.set) { this.L.remove(m); m.geometry.dispose(); } this.works.delete(p.cod); }
+    }
+  }
   /** what a great place was built of, joined and shown a piece at a time, so that no frame has to carry it all */
   *join(q) {
     const set = [];
@@ -129,7 +169,7 @@ export class Outer {
   drop(o) { for (const m of o.list) { this.L.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } }
   /** brings what stands round (x, z) up to date. all: everything near at once, as after a jump */
   update(x, z, all) {
-    this.raise(x, z, all); const away = GLOBE.outside(x, z); for (const G of this.grasses) { const u = G.m.material.uniforms, F = away ? this.field : G.home; u.H.value = F.H; u.D.value = F.D; u.O.value = F.O; u.M.value = F.M; }
+    this.raise(x, z, all); this.revive(x, z, all); const away = GLOBE.outside(x, z); for (const G of this.grasses) { const u = G.m.material.uniforms, F = away ? this.field : G.home; u.H.value = F.H; u.D.value = F.D; u.O.value = F.O; u.M.value = F.M; }
     if (away && (all || !this.gAt || Math.hypot(x - this.gAt[0], z - this.gAt[1]) > 64)) this.window(x, z);
     if (all || Math.hypot(x - this.wx, z - (this.wz || 0)) > 24 || this.pending) {
       this.wx = x; this.wz = z; const ci = Math.floor((x + HALF) / SPAN), cj = Math.floor((z + HALF) / SPAN), reach = Math.ceil(FAR / SPAN), want = [];
@@ -148,9 +188,9 @@ export class Outer {
         if (old) this.drop(old); this.live.set(w.k, { lod: w.lod, list });
       }
       // the places
-      for (const p of [...GLOBE.PLACES.filter(p => !p.old && !p.great), ...Object.values(GLOBE.PORTS)]) {
-        const key = p.cod || 'port:' + p.id, d = Math.hypot(p.x - x, p.z - z), here = this.stuff.get(key);
-        if (d < 600 && !here) { const S = new Site(this.built.has(key) ? { solid() { } } : this.track, { x: p.x, z: p.z, h: ground(p.x, p.z) }); if (p.cod) build(S, p); else wharf(S, p); this.built.add(key); const m = new THREE.Mesh(S.geo(), this.mat); m.layers.enable(1); this.L.add(m); this.stuff.set(key, m); }
+      for (const p of [...GLOBE.PLACES.filter(p => !p.old && !p.great), ...Object.values(GLOBE.PORTS), ...waymarks(), ...signs()]) {
+        const key = p.cod || (p.id ? 'port:' + p.id : p.key), d = Math.hypot(p.x - x, p.z - z), here = this.stuff.get(key);
+        if (d < 600 && !here) { const S = new Site(this.built.has(key) ? { solid() { } } : this.track, { x: p.x, z: p.z, h: ground(p.x, p.z) }); if (p.cod) build(S, p); else if (p.id && p.W) inn(S, p); else if (p.key) post_(S, p); else wharf(S, p); this.built.add(key); const m = new THREE.Mesh(S.geo(), this.mat); m.layers.enable(1); this.L.add(m); this.stuff.set(key, m); }
         else if (d > 760 && here) { this.L.remove(here); here.geometry.dispose(); this.stuff.delete(key); }
       }
     }
