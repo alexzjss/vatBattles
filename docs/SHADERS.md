@@ -96,6 +96,10 @@ Roupa solta se mexe no jogo: `soft.js` simula uma malha grossa de pontos, e o ve
 
 `TUNE.look.anime` (está em 3): 0 desligado, 1 limpo, 2 com o grão das fotos, 3 nanquim forte. Vale para os materiais de roupa (tecido, faixas e couro) de todos os lutadores. `TUNE.look.animeHead: 1` leva o mesmo traço ao rosto, à pele e ao cabelo (`lab.html?...&head=0` compara). Metal, olhos e a forma dos modelos não mudam. Luz e sombra em dois tons com divisa dura, um terceiro tom no lado de trás, e dobras desenhadas na pose de repouso (`garb()` em `cel.js`), só no corpo com esqueleto (os panos soltos e a arma não têm). Comparar com `lab.html?items=...&anime=1`.
 
+## Cenário de anime (em prova, desligado)
+
+`TUNE.look.scene` (`?scene=1` ou `2` na URL para comparar): 0 desligado, 1 pintado, 2 nanquim. Liga juntos: sol e sombra com divisa recortada (`uScene` em `cel.js`), o conjunto pintado de texturas (`world/tex/p`, `tools/textures_paint.py`; CC0 do ambientCG: Bricks075A, Rock051, Planks021, Bark007, mais grama, terra e telha repintadas) e peças novas nas funções de base (`box()` vira pedra lavrada com quinas quebradas, `rock()` vira pedregulho facetado, em `world/arena.js`), que os outros cenários também usam. Provado no pátio em ruínas; falta o autor escolher.
+
 ## Animação
 
 - `TUNE.anim.hold` segura cada pose de golpe como um quadro desenhado (0, o padrão, deixa tudo fluido). `snap` demora um pouco mais na preparação e no contato do golpe, sem mudar o instante do acerto.
