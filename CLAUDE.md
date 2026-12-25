@@ -36,6 +36,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
+- **Cabelo solto** (aprovado, intensidade média, nos três heróis): só as pontas das mechas balançam na tela, o modelo não muda (`src/characters/sway.js`, números em `TUNE.hair`). Outros lutadores só com pedido.
 - Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas só um pouco mais musculoso que o Mikhail, Shinkai o mais esguio. Os três perfis (e o afinamento dos braços do Thomas) ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
@@ -44,13 +45,15 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 ## Menus
 
-- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo. Menu principal: mostrador de relógio à esquerda. Os dois sobre o cume de `src/ui/palco.js`, trocando os três em contraluz. Desenho próprio, inspirado na composição do *Storm 4*.
+- Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo, sobre o cume de `src/ui/palco.js`, trocando os três em contraluz.
+- **Menu principal** (pedido do autor: copiar o estilo do menu de *Zelda: Breath of the Wild*): fundo ocre com arabescos que cai no escuro à direita, pinceladas brancas, a splash art dos três juntos (`fighters/menu.webp`), a marca no canto de cima e as opções em itálico à direita, com uma seta na escolhida (`src/ui/keyart.js`, `menus.css`). O mostrador de relógio saiu.
 - **Parado, o personagem fica em pé, com os braços soltos e esticados**, nunca com o cotovelo dobrado (`hang` na pose).
 - Seleção de personagens: coluna de nomes como no menu, um lutador grande à direita, na arena do adversário; contraluz curta e gesto de arma na troca.
 - A marca do jogo é a arte do autor (`src/ui/art/logo.webp`); no título é menor e centrada pelo peso visual, não pelo recorte.
 - **História** (aprovada): quadro por ato no jeito do *Storm 4*, caminho pintado a pincel, com a arte do capítulo quase apagada ao fundo (`src/ui/story.js`; detalhes em `docs/MENU.md`).
 - **Ficha do personagem** (pedido do autor: copiar a tela de personagem do Genshin Impact, com a nossa tinta): herói no centro, galáxia na cor dele, uma aba para cada coisa. Vale para toda tela em que o personagem é visto ou cuidado, inclusive o lado dos heróis na seleção; nível e árvore aparecem sempre e só se gasta na fogueira; há gesto por aba e gestos de espera (`src/ui/equip.js`, `src/ui/galaxia.js`).
 - **Carregamento** (pedido do autor: inspirado no de *Zelda: Breath of the Wild*; vale para todos os loadings): claro em cima, preto embaixo, dica com título na divisa, estado do grupo no canto, armas do trio em silhueta no horizonte, a marca sem cor e os pontos girando. Não volta a tela dividida com os dois lutadores. Uma só tela em `src/ui/loading.js` (abertura e batalhas); o registro da abertura só aparece quando algo dá errado.
+- **Fim de jogo** (pedido do autor: copiar a tela de *game over* de *Dishonored 2*): só na derrota; o herói caído pintado de perfil à esquerda, faixas em lâmina, título inclinado em vermelho, escolhas em manchas de tinta e a escolhida numa faixa clara (`src/ui/gameover.js`; retratos tirados dos modelos com `tools/ko.py`). Copie o método, nunca a arte deles. A vitória segue como era.
 - Falta refazer no mesmo estilo: cenários, opções e controles.
 
 ## Cenas e diálogos (pedido do autor, com imagem de referência)

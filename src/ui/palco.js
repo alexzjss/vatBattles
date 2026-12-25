@@ -1,4 +1,4 @@
-// The stage behind the title and the main menu: a summit by day over a valley, with one of the three seen from behind.
+// The stage behind the title, the options and the controls: a summit by day over a valley, with one of the three seen from behind.
 // Every few seconds a light grows behind him, takes him over and leaves the next one in his place.
 // A scene and camera of its own: the arenas and the fight are never touched.
 import { enrich } from '../render/skyfx.js';
@@ -79,8 +79,8 @@ export class Palco {
       if (!this.ready) { await this.g.compile(this.scene, this.scene, this.cam); this.ready = true; }
     }
   }
-  /** shown behind the main menu and what opens from it */
-  wanted() { const g = this.g; return g.state === 'title' && ['title', 'menu', 'options', 'controls'].includes(g.front.at) && !this.failed; }
+  /** shown behind the title and the options and controls opened from the menu */
+  wanted() { const g = this.g; return g.state === 'title' && ['title', 'options', 'controls'].includes(g.front.at) && !this.failed; }
   get hero() { return HEROES[this.i]; }
   /** whether the picture has to go on being redrawn where each one is costly */
   get busy() { return this.on && this.k >= 0; }

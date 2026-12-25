@@ -8,6 +8,7 @@ import { kbd, paintKbd } from './glyph.js';
 import { Ink } from './ink.js';
 import { underline } from '../story/voice.js';
 import { face, portrait, splash } from '../characters/roster.js'; import { ILL, SKILLS } from '../combat/skills.js'; import { ITEMS } from '../combat/gear.js'; import { icon } from './icons.js'; import { seals } from './seals.js'; import { mark } from './marks.js'; const $ = s => document.querySelector(s);
+import { gameOver } from './gameover.js';
 const clamp01 = v => Math.max(0, Math.min(1, v));
 /** a bar's energy, 0 to 1 */
 const fill = (e, v) => { const k = (clamp01(v) * 100).toFixed(1) + '%'; if (e._v !== k) { e._v = k; e.style.width = k; } };
@@ -93,5 +94,5 @@ export class Hud {
   act(d, ok) { const it = this.items?.[this.mi]; if (!it) return; if (it.change) { it.change(d); this.draw(); } else if (ok) it.go(); this.g.audio.ui(ok ? 1 : 0); }
   /** left and right change a setting, and walk along the medallions otherwise */
   nav(a) { if (!this.items) return; const side = a === 'left' || a === 'right'; if (side && this.items[this.mi]?.change) this.act(a === 'left' ? -1 : 1); else if (side || a === 'up' || a === 'down') { this.mi = (this.mi + (a === 'up' || a === 'left' ? -1 : 1) + this.items.length) % this.items.length; this.draw(); this.g.audio.ui(0); } else if (a === 'confirm') this.act(1, true); }
-  end(win, d) { $('#et').textContent = d.title; $('#es').textContent = d.line; $('#ed').innerHTML = d.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); }
+  end(win, d) { $('#et').textContent = d.title; $('#es').textContent = d.line; $('#ed').innerHTML = d.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); gameOver(win, d, this.g.player.id, this.g.boss.C.name); }
 }
