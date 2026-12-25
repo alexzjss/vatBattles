@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><base href="/"><title>Vínculos Além do Tempo</title>
+<link rel="icon" type="image/png" href="/icon.png" vite-ignore>
+<link rel="apple-touch-icon" href="/icon.png" vite-ignore>
+<link rel="manifest" href="/manifest.webmanifest" vite-ignore>
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Vínculos Além do Tempo: um jogo de luta anime em 3D no navegador. Jogue a história, duele com qualquer chefe em qualquer cenário ou treine num boneco. Visual cel com contorno de tinta, aparos perfeitos, combos aéreos e supremos. Pensado para controle, com suporte a teclado e mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"></head>
+<body>
+<canvas id="gl" aria-label="Cena do jogo"></canvas>
+<div id="ui">
+  <div id="dark"></div>
+  <section id="load" class="scr ld on"><p class="ld-title"></p><p class="ld-text"></p><div class="ld-stat"></div><div class="ld-arms"></div><button type="button" class="ld-next" tabindex="-1"></button><i class="ld-logo" role="img" aria-label="Vínculos Além do Tempo"></i><div class="ld-busy"><i class="dots"></i><p id="loadt" role="status">Esculpindo os lutadores</p></div><div class="bar"><i id="loadb"></i></div></section>
+  <section id="title" class="scr"><div class="tx"><h1 class="wordmark" aria-label="Vínculos Além do Tempo"></h1><p class="go"><kbd data-k="confirm"></kbd> Pressione para começar</p><p id="padmsg">Melhor com um controle.</p><p id="slow" lang="pt-BR" style="max-width:34em;color:#ffb36b"></p></div></section>
+  <section id="menu" class="scr"><h1 class="wordmark" aria-label="Vínculos Além do Tempo"></h1><nav id="mm"></nav><p class="ver">Ver. 1.0.0</p></section>
+  <section id="story" class="scr"><img id="sbg" alt=""><header><h1>História</h1><div id="sp"></div></header><div class="nav"><div class="seg" id="acts" role="group" aria-label="Atos"></div><div class="go2"><button data-go="atlas">Mapa-múndi</button><button data-go="wild">Explorar a Natureza</button></div></div><h2 id="an"></h2><div id="board"><canvas id="path" aria-hidden="true"></canvas><div id="pins"></div></div><div id="page" aria-live="polite"></div></section>
+  <section id="atlas" class="scr" aria-label="Mapa-múndi"></section>
+  <section id="chars" class="scr"><div class="col"><header><h1 id="ch"></h1><p id="cs"></p></header><div id="cards"></div><button id="next" class="pri" data-next="1">Continuar</button><div class="slots" id="tl"></div><div class="slots r" id="tr"></div><div class="side"><div id="pl"></div></div><div class="side r"><div id="pr"></div></div></div></section>
+  <section id="stage" class="scr"><h1>Escolha o cenário</h1><div id="stages"></div></section>
+  <section id="equip" class="scr"><div class="seg" id="who"></div><div id="gear"></div><button id="go" class="pri" data-fight="1">Lutar</button></section>
+  <section id="controls" class="scr veil"><h1>Controles</h1><div class="ct"><div class="seg" id="ctabs"></div><p id="cn" role="status"></p></div><div id="cl"></div></section>
+  <section id="options" class="scr veil"><h1>Opções</h1><div class="menu" id="om"></div></section>
+  <div id="say" role="status"></div><div id="tips"></div>
+  <div id="hud"><div id="boss"><div class="nm"><b id="bn">Cronos</b><span id="goal"></span><span id="pips"><i></i><i></i><i></i></span></div><div class="b hp"><u></u><i></i><s></s></div><div class="b po"><i></i></div><div id="task" hidden><b></b><div class="b"><i></i></div><span></span></div></div>
+    <div id="me"><div id="slots"></div><div id="wpn" aria-hidden="true"><i></i></div><span id="ass"></span><div class="bars"><div class="scroll"><b id="pn"></b><span id="ill"></span><span class="hpn" id="hpn"></span></div><div class="flow hp"><u class="hpg"></u><i class="hpr"></i></div><div class="flow en"><i></i><u></u><s></s><s></s><em></em></div><div class="flow sta"><i></i></div></div><div id="ult"></div></div>
+    <div id="aim"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M32 4v16M32 44v16M4 32h16M44 32h16"/><circle cx="32" cy="32" r="1.5" fill="currentColor"/></svg></div><div id="call"></div><div id="prompt"><kbd></kbd><span></span></div><div id="phase"><small></small><b></b></div></div>
+  <div id="talk"><b></b><p></p></div>
+  <div id="clue"><b></b><p></p><em></em></div><div id="walk"><span></span><span></span><i></i></div>
+  <div id="busy" role="status"><i class="dots"></i><span></span></div>
+  <section id="wait" class="ld" aria-label="Carregando"><p class="ld-title"></p><p class="ld-text"></p><div class="ld-stat"></div><div class="ld-arms"></div><button type="button" class="ld-next" tabindex="-1"></button><i class="ld-logo" role="img" aria-label="Vínculos Além do Tempo"></i><div class="ld-busy"><i class="dots"></i><p id="waitt" role="status"></p></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="waitb"></i></div></section>
+  <section id="pause" class="scr veil"><h1>Pausa</h1><div class="menu" id="pm"></div><div id="side"><div id="keys"></div><div id="notes" hidden></div></div></section>
+  <section id="end" class="scr veil"><h1 id="et"></h1><p id="es"></p><dl id="ed"></dl><div class="menu" id="em"></div></section>
+</div>
+<script>
+// Runs on its own, before the game: a log of the loading, on the screen, so that a photo of it is enough to find out why it stopped.
+(function () {
+  var box = document.createElement('pre'), t0 = performance.now(), step = '', since = t0, errors = 0;
+  box.id = 'boot'; box.setAttribute('aria-label', 'Registro do carregamento');
+  box.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;max-height:38%;overflow:hidden;margin:0;padding:10px 14px;background:#000d;color:#9f9;border:1px solid #9f96;font:14px/1.45 Consolas,monospace;white-space:pre-wrap;word-break:break-word;text-align:left;text-transform:none;letter-spacing:0';
+  box.hidden = true; /* kept out of sight until something goes wrong */
+  document.querySelector('#load').appendChild(box);
+  var log = window.__log = function (m) { if (/^(ERRO|FALHA|PARADO|O jogo ainda|WebGL 2: (NÃO|erro))/.test(m)) box.hidden = false; if (box.childNodes.length > 14) box.removeChild(box.childNodes[3]); /* the first three lines stay: who and what */ box.appendChild(document.createTextNode('[' + ((performance.now() - t0) / 1000).toFixed(1) + 's] ' + String(m).slice(0, 220) + '\n')); };
+  log('Tire uma foto desta caixa se o jogo não abrir.');
+  log((navigator.userAgent.match(/(Windows NT [\d.]+|Mac OS X [\d_]+|Linux|Android [\d.]+|(OPR|Edg|Firefox|Chrome|Version)\/\d+)/g) || []).join(' ') + ' | tela ' + innerWidth + 'x' + innerHeight);
+  try { var c = document.createElement('canvas').getContext('webgl2'); if (!c) log('WebGL 2: NÃO DISPONÍVEL'); else { var d = c.getExtension('WEBGL_debug_renderer_info'); log('WebGL 2: ok | ' + c.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : c.RENDERER)); var l = c.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } } catch (e) { log('WebGL 2: erro ' + e.message); }
+  Object.defineProperty(window, '__boot', { configurable: true, get: function () { return step; }, set: function (v) { step = v; since = performance.now(); log('etapa: ' + v); } });
+  addEventListener('error', function (e) { if (errors++ < 4) log('ERRO: ' + (e.message || ('não carregou ' + ((e.target && (e.target.src || e.target.href)) || '').slice(-60)))); }, true);
+  addEventListener('unhandledrejection', function (e) { if (errors++ < 4) log('ERRO: ' + ((e.reason && (e.reason.message || e.reason)) || e.reason)); });
+  var next = 10, timer = setInterval(function () {
+    if (window.ready) return clearInterval(timer);
+    var still = (performance.now() - since) / 1000; if (still < 10) { next = 10; return; }
+    if (still >= next) { next += 15; log(step ? 'PARADO há ' + Math.round(still) + 's em: ' + step : 'O jogo ainda está baixando ou não iniciou (' + Math.round(still) + 's). Se não sair daqui, tente Ctrl+F5 ou desligue extensões.'); }
+  }, 1000);
+})();
+</script>
+<script>
+// The first fight's files start coming down while the program below is still arriving (after the loading screen, so as not to hold it back); the game would only ask for them after all of it.
+// Same choice as Game.load(): the hero and the boss of the last visit, or the first of each.
+(function () {
+  var o = {}; try { o = JSON.parse(localStorage.getItem('cronos-opt') || '{}') || {}; } catch (e) { }
+  var pick = function (all, id) { return all.indexOf(id) < 0 ? all[0] : id; };
+  var pre = function (href, as, cors) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (cors) l.crossOrigin = 'anonymous'; l.href = href; document.head.appendChild(l); };
+  [pick(['shinkai', 'thomas', 'mikhail'], o.hero), pick(['cronos', 'omega', 'trovao'], o.boss)].forEach(function (id) { pre('fighters/' + id + '/model.glb', 'fetch', 1); pre('fighters/' + id + '/folds.webp', 'image', 1); });
+  pre('fighters/menu.webp', 'image');
+})();
+</script>
+<div id="meter" style="position:fixed;left:16px;top:12px;z-index:99;color:#fff;font:18px sans-serif;white-space:pre;text-shadow:0 0 4px #000,0 0 4px #000">carregando...</div>
+<script type="module" src="/godot/tools/bench.js"></script></body></html>
