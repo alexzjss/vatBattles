@@ -19,7 +19,7 @@ export default async function ({ p, step, shot, S }) {
   const ev = (fn, a) => p.evaluate(fn, a);
   for (const [id, kind] of sites) try {
     if (only && !only.includes(kind)) continue;
-    await ev(([id, kind]) => { const s = __game.task.secrets.by[id]; if (kind === 'chain' || kind === 'tomb') as('thomas'); else if (kind === 'vanes' || kind === 'mill') as('mikhail'); else as('shinkai'); go(s, kind === 'night' || s.o.night ? .0 : kind === 'dial' ? .75 : .42, kind === 'rain' ? 'rain' : 'fair'); }, [id, kind]);
+    await ev(([id, kind]) => { const s = __game.task.secrets.by[id]; if (kind === 'chain' || kind === 'tomb') as('thomas'); else if (kind === 'vanes' || kind === 'mill' || kind === 'sluice') as('mikhail'); else as('shinkai'); go(s, kind === 'night' || s.o.night ? .0 : kind === 'dial' ? .75 : .42, kind === 'rain' ? 'rain' : 'fair'); }, [id, kind]);
     await step(kind === 'rain' ? 400 : kind === 'night' || kind === 'dial' || kind === 'crow' ? 30 : 4);
     if (process.env.OUT && !seen.has(kind)) { seen.add(kind); await ev(id => { calm(); const s = __game.task.secrets.by[id]; __game.task.place(s.Z.id, V(s.p.x + 2, 0, s.p.z + 13), 3.3); }, id); await step(30); await shot(S + 'k_' + kind + '.png'); await ev(id => go(__game.task.secrets.by[id], __game.task.A.time, __game.task.sky), id); await step(3); }
     const why = await ev(([id, kind]) => {
@@ -30,6 +30,7 @@ export default async function ({ p, step, shot, S }) {
       else if (kind === 'stones') for (const v of s.o.song || [0, 3, 1, 4, 2]) k.voice(v);
       else if (kind === 'rock' || kind === 'pebble') thru('picareta', s, s.p, kind === 'rock' ? 1.4 : .6);
       else if (kind === 'chain') act('Corroer', s.p);
+      else if (kind === 'sluice') { if (!t.S.items.includes('botas')) t.S.items.push('botas'); const K = G.player.kit; if (!K.acc.includes('botas')) K.acc[2] = 'botas'; G.player.pos.set(s.p.x - 5, 0, -159.6); if (!F.iron) G.player.latch(); for (let i = 0; i < 3; i++) s.k.step(1 / 60); F.iron = 0; }
       else if (kind === 'mast') thru('raio', s, s.p, 1);
       else if (kind === 'eye') thru('rifle', s, q(-.55, 0), 4.8);
       else if (kind === 'salt') { thru('sal', s, s.p, 0); G.player.pos.set(s.p.x + 9, 0, s.p.z + 12); if (!act('Cavar', q(9, 12))) return 'no mound'; return F['x_' + id + '2'] ? '' : 'not dug'; }

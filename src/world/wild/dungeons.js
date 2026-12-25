@@ -1,7 +1,7 @@
 // The places under the land: rooms and ways between them, doors that open when the room's riddle gives way, and at the end what was kept there.
 // The data is here (DUNGEONS); the riddles in the rooms are the open world's own (combat/wild/secrets.js).
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { V, rng, TAU } from '../../core/math.js'; import { prep } from '../../render/cel.js'; import { PLACE } from './land.js'; import { M4, box, cyl, ball, bar, gear, crag, IRON, STONE, DK } from './parts.js'; import { hall, cage, shutter } from '../bunker.js';
+import { V, rng, TAU } from '../../core/math.js'; import { prep, LIT_ADD } from '../../render/cel.js'; import { PLACE } from './land.js'; import { M4, box, cyl, ball, bar, gear, crag, IRON, STONE, DK } from './parts.js'; import { hall, cage, shutter } from '../bunker.js';
 
 const pal = (sun, shade, deep, rim, fog, top, hor) => ({ sun, shade, deep, rim, fog, top, hor, ca: top, cb: hor, out: 1 });
 const rect = (x, z, hw, hd) => ({ x, z, pts: [[x - hw, z - hd], [x + hw, z - hd], [x + hw, z + hd], [x - hw, z + hd]] });
@@ -9,6 +9,10 @@ const R23 = 23.5, dodeca = { x: 0, z: 0, bare: true, pts: Array.from({ length: 1
 /* a straight run of rooms to the north, each shut off from the next by a door */
 const run = (ids, w = 3) => ({ rooms: [rect(0, 0, 8, 8), ...ids.flatMap((_, i) => [rect(0, -13 - i * 32, w, 7), rect(0, -30 - i * 32, 12, 12)]), rect(0, -13 - ids.length * 32, w, 7), rect(0, -26 - ids.length * 32, 8, 8)], doors: ids.map((id, i) => ({ x: 0, z: -45 - i * 32, hw: w, needs: [id] })), mid: i => -30 - i * 32, end: -26 - ids.length * 32 });
 const short = (riddles, prize, ids = riddles.map(r => r[1])) => { const R = run(ids); return { rooms: R.rooms, doors: R.doors, start: V(0, 0, 3), out: V(0, 0, 6.5), sites: [...riddles.map(([kind, id, o, dz = 0], i) => [kind, id, 0, R.mid(i) + dz, o]), ['prize', prize.id, 0, R.end, { give: prize.give }]] }; };
+
+/* past the Well's chest, where the boots lay: a room with deep water and a grate that reaches down to it. z from the south ledge (z1) to the north one (z0) */
+export const POOL = { x: 10, z0: -157, z1: -142, grate: -149.5, deep: 3.2, float: 1.15, ramp: 1.6 };
+const flooded = D => ({ ...D, pool: POOL, rooms: [...D.rooms, rect(0, -134, 3, 4), rect(0, -150, 10, 12)], doors: [...D.doors, { x: 0, z: -130, hw: 3, needs: ['p_prizec'] }], sites: [...D.sites, ['sluice', 'p_sluice', 0, -150, { give: { mats: { steel: 4, frost: 2 }, souls: 400 } }]] });
 
 export const DUNGEONS = {
   // the hunters' bunker as it stood before Ômega: the vault shut, the cages whole. Three locks open the vault
@@ -29,7 +33,7 @@ export const DUNGEONS = {
   // down the well of the farm: rust, a thing hung too high, a block to be set
   d_well: {
     name: 'O Fundo do Poço', sub: 'A água foi embora', H: 7, look: { wall: '#4e5a50', floor: '#38423c', trim: '#2a322e', flame: 'green', wet: 1 }, light: pal([.84, 1.12, .98], [.36, .50, .49], [.19, .28, .30], [.8, 1.3, 1.0], [.022, .040, .036], [.005, .012, .012], [.015, .03, .027]), fog: [9, 55, .96],
-    ...short([['chain', 'p_chain'], ['hang', 'p_hang'], ['blocks', 'p_blocks']], { id: 'p_prize', give: { piece: 1, pts: 1, mats: { steel: 4 }, souls: 500 } }),
+    ...flooded(short([['chain', 'p_chain'], ['hang', 'p_hang'], ['blocks', 'p_blocks']], { id: 'p_prize', give: { item: 'botas', piece: 1, pts: 1, mats: { steel: 4 }, souls: 500 } })),
     foes: [[0, -68, ['w_wraith', 'w_wraith']]],
   },
   // the engine house under Castle Salazar
@@ -69,8 +73,13 @@ export function dungeon(id, mat, track) {
   D.rooms.forEach((r, i) => {
     const xs = r.pts.map(p => p[0]), zs = r.pts.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), d = Math.max(...zs) - Math.min(...zs);
     if (r.bare) { parts.push(prep(new THREE.CircleGeometry(R23 / Math.cos(Math.PI / 12), 12, -Math.PI / 2 + Math.PI / 12).toNonIndexed().rotateX(-Math.PI / 2).translate(0, -.01, 0), L.floor, 8)); roof.push(prep(new THREE.CircleGeometry(R23 + 4, 12).toNonIndexed().rotateX(Math.PI / 2).translate(0, H + .6, 0), L.trim, 0)); return; }
-    parts.push(box(w, .4, d, r.x, -.2 - i * .004, r.z, L.floor, 0)); roof.push(box(w + .8, .4, d + .8, r.x, H + .2 + i * .004, r.z, L.trim, 0));
-    for (let k = 0; k < w * d / 14; k++) { const x = r.x + (R() - .5) * (w - 1), z = r.z + (R() - .5) * (d - 1); parts.push(box(.4 + R() * 1.4, .02, .4 + R() * 1.2, x, .02 - i * .004, z, L.trim, 0, R() * 3)); }
+    const P = D.pool, wet = P && Math.abs(r.z - (P.z0 + P.z1) / 2) < 4 && r.pts[0][0] === -P.x;
+    if (wet) { /* two ledges, the bed far down, and a slope off each ledge */ const zs_ = [Math.min(...zs), Math.max(...zs)], len = Math.hypot(P.ramp, P.deep), tilt = Math.atan2(P.deep, P.ramp);
+      parts.push(box(w, .4, P.z0 - zs_[0], r.x, -.2, (P.z0 + zs_[0]) / 2, L.floor, 0), box(w, .4, zs_[1] - P.z1, r.x, -.2, (P.z1 + zs_[1]) / 2, L.floor, 0), box(w, .4, P.z1 - P.z0, r.x, -P.deep - .2, (P.z0 + P.z1) / 2, L.trim, 0));
+      for (const [z, s] of [[P.z0, 1], [P.z1, -1]]) parts.push(box(w, .3, len, r.x, -P.deep / 2 - .1, z + s * P.ramp / 2, L.wall, 0, 0, 0).applyMatrix4(new THREE.Matrix4().makeTranslation(0, -P.deep / 2 - .1, z + s * P.ramp / 2).multiply(new THREE.Matrix4().makeRotationX(s * tilt)).multiply(new THREE.Matrix4().makeTranslation(0, P.deep / 2 + .1, -(z + s * P.ramp / 2)))), box(w, .12, .3, r.x, .02, z - s * .12, L.trim, 0));
+      for (const sx of [-1, 1]) parts.push(box(.8, P.deep, P.z1 - P.z0, r.x + sx * (w / 2 + .4), -P.deep / 2, (P.z0 + P.z1) / 2, L.wall, 0)); }
+    else parts.push(box(w, .4, d, r.x, -.2 - i * .004, r.z, L.floor, 0)); roof.push(box(w + .8, .4, d + .8, r.x, H + .2 + i * .004, r.z, L.trim, 0));
+    for (let k = 0; !wet && k < w * d / 14; k++) { const x = r.x + (R() - .5) * (w - 1), z = r.z + (R() - .5) * (d - 1); parts.push(box(.4 + R() * 1.4, .02, .4 + R() * 1.2, x, .02 - i * .004, z, L.trim, 0, R() * 3)); }
     if (w > 10) for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = r.x + sx * (w / 2 - 1.1), z = r.z + sz * (d / 2 - 1.1); parts.push(box(1.1, .5, 1.1, x, .25, z, L.trim, 0), cyl(.36, .4, H - .5, x, .4, z, L.wall, 0, L.ice ? 5 : 8), box(1.2, .4, 1.2, x, H - .2, z, L.trim, 0)); solid({ x, z, r: .7, top: H }); if (sz < 0 || d > 20) { parts.push(cyl(.1, .2, .5, x - sx * .7, 2.3, z - sz * .1, IRON, 4, 6)); fires.push({ x: x - sx * .7, z: z - sz * .1, y: 2.85, s: .5, c: L.flame }); } }
   });
   const bare = D.rooms.findIndex(r => r.bare);
@@ -99,5 +108,7 @@ export function dungeon(id, mat, track) {
   });
   /** the camera is not let out of the rooms */
   const keep = (p, m = .4) => { p.y = Math.min(p.y, H - .5); if (D.rooms.some(r => inside(r.pts, p.x, p.z, m))) return p; let best = null, bd = 1e9; for (const r of D.rooms) for (let t = .05; t <= 1; t += .05) { const x = p.x + (r.x - p.x) * t, z = p.z + (r.z - p.z) * t; if (inside(r.pts, x, z, m)) { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = [x, z]; } break; } } if (best) { p.x = best[0]; p.z = best[1]; } return p; };
-  return { group: g, height: () => 0, hold() { }, cam() { }, keep, roofH: H, fires, doors, pal: D.light, fogV: D.fog, inside: (x, z) => D.rooms.some(r => inside(r.pts, x, z)) };
+  /* the water: floating, it takes him to the chest; heavy, down to the bed (combat/wild/secrets.js moves sink) */
+  const P = D.pool; let water = null; if (P) { water = new THREE.Mesh(new THREE.PlaneGeometry(P.x * 2, P.z1 - P.z0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2f8f86', transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide, ...LIT_ADD })); water.position.set(0, -.06, (P.z0 + P.z1) / 2); g.add(water); }
+  const zone = { group: g, pool: P, water, sink: P?.float, height: P ? (x, z) => z > P.z0 && z < P.z1 && Math.abs(x) <= P.x + .5 ? -zone.sink * Math.min(1, Math.min(z - P.z0, P.z1 - z) / P.ramp) : 0 : () => 0, hold() { }, cam() { }, keep, roofH: H, fires, doors, pal: D.light, fogV: D.fog, inside: (x, z) => D.rooms.some(r => inside(r.pts, x, z)) }; return zone;
 }
