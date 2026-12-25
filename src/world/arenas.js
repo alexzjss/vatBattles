@@ -23,3 +23,6 @@ export const ARENAS = {
 /** Prólogo A */
 Object.assign(ARENAS, PROLOGO_ARENAS);
 Object.assign(ARENAS, NORTE_SOL_ARENAS, ATO1B_ARENAS);
+// Ato II, 2.7 (world/a2c5/): Yggdrasil e o Templo de Tyr
+import { A2C5_ARENAS } from './a2c5/index.js';
+Object.assign(ARENAS, A2C5_ARENAS);
