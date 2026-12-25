@@ -50,7 +50,7 @@ export function halos(scene, at, color = [.20, .11, .035]) {
 }
 
 /** água escura que corre (fluxo em m/s) ou fica parada, com o céu refletido e gelo nas beiras. geo já no lugar */
-export function agua(scene, geo, { fundo = [.006, .018, .030], ceu = [.09, .13, .22], brilho = [.40, .50, .66], luz = [0, -1], fluxo = [0, 0], beira = -1e4, longe = [30, 110] } = {}) {
+export function agua(scene, geo, { fundo = [.006, .018, .030], ceu = [.09, .13, .22], brilho = [.40, .50, .66], luz = [0, -1], fluxo = [0, 0], beira = 1e4, longe = [30, 110] } = {}) {
   const C = a => ({ value: new THREE.Color(...a) }), u = { uTime: G.uTime, uFogCol: G.uFogCol, lo: C(fundo), hi: C(ceu), gl: C(brilho), dir: { value: new THREE.Vector2(...luz).normalize() }, flow: { value: new THREE.Vector2(...fluxo) } };
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u,
     vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
