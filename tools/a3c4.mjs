@@ -4,6 +4,8 @@ import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from
 // VISTAS=1: só as vistas escolhidas de cada cenário [nome, câmera, para onde olha, campo de visão, onde fica o lutador, para onde ele olha]
 const VISTAS = {
   cemiterioVelas: [['chegada', [1.6, 2.3, 7], [-.3, 1.4, -10], 60, [1.2, 0, 1]], ['caixao', [3.4, 2.5, -5.6], [-.4, .4, -9.8], 56, [3.6, 0, -8], -2.3], ['portao', [-2.5, 2.2, 1.5], [.4, 2.2, 15], 62, [0, 0, 6], 0]],
+  cabanaNeve: [['chegada', [2.4, 2.1, 6.5], [-.5, 2.6, -13], 60, [1, 0, 0]], ['porta', [3.6, 1.8, -7.4], [-.6, 2.0, -13.6], 58, [1.6, 0, -9.4]], ['mata', [-5, 2.2, -1], [6, 2.6, 8], 62, [-2, 0, 1], .9]],
+  cabanaDentro: [['lareira', [3.4, 2.4, 3.2], [-5, 1.0, .2], 62, [-1, 0, 1.6], -1.6], ['porta', [-2.6, 2.3, -2.8], [.8, 1.3, 6], 62, [0, 0, 1], 0], ['pintura', [1.8, 2.0, 2.6], [-.6, 2.0, -6], 58, [1.2, 0, -.6]]],
 };
 const [out = './', ...names] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1120, height: 630 } });
