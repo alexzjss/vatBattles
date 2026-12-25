@@ -74,7 +74,7 @@ export const Kit = {
     let back = 0, bit = 0; const span = .85; // out and home again: it may cut him once on each way
     g.addHaz({ friendly: 1, step: dt => {
       t += dt; const B = g.boss, goal = back ? P.pos : B.pos, want = Math.atan2(goal.x - p.x, goal.z - p.z); if (back) yaw = turnTo(yaw, want, 9 * dt); else if (Math.abs(wrap(want - yaw)) < 1.3 && !bit) yaw = turnTo(yaw, want, 1.7 * dt); const d = yawDir(yaw); p.addScaledVector(d, W.speed * (back ? Math.min(1, .25 + (t - back) * 3) : 1) * dt); p.y = damp(p.y, 1.2 + (B.airborne ? B.alt : 0), 6, dt); m.set(p, yaw, tilt * (back ? -1 : 1), 2.1 * big * Math.min(1, .45 + t * 6), Math.min(1, t * 14));
-      if ((em += dt) > .022) { em = 0; f.speedLines(p, d, P.pal.a, 2); f.puff(p.clone().setY(.05), '#d9cbbd', 1, .7, 1.4, .3, .4); if (Math.random() < .5) P.seed(p, 1.5); }
+      g.task?.touch?.('vento', p, p); if ((em += dt) > .022) { em = 0; f.speedLines(p, d, P.pal.a, 2); f.puff(p.clone().setY(.05), '#d9cbbd', 1, .7, 1.4, .3, .4); if (Math.random() < .5) P.seed(p, 1.5); }
       if (!bit && B.hittable && Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < (B.mounted ? 2.2 : 1.25 + B.girth)) { bit = 1; const air = B.airborne, q = B.hitPoint(p); P.strike(W.dmg, W.post, { heavy: 1, range: 60, hs: .08 }); B.react(air ? 'pop' : 'light', d, { push: back ? 4 : 6 }); f.arc(P.pal, q, yaw + .6, 1.1, 2.4, .3); f.arc(P.pal, q, yaw - .6, -1.1, 2.4, .3, -1); g.impact(.3, P.pal.hot); if (!back) t = Math.max(t, span - .16); }
       if (!back && (t > span || Math.hypot(p.x, p.z) > g.arenaR + 1)) { back = t; bit = 0; yaw += Math.PI; f.ring(P.pal.a, p, .3, 2, .28, { up: true, face: d, w: .16 }); g.audio.swing(1); }
       return !back || t - back < 1.6 && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) > .9;
@@ -130,7 +130,7 @@ export const Kit = {
     if (hit) { const w = this.landHit(a, d, hit.d, from + .3); if (w !== null && w < hit.d - .5) return null; hit.p = a.clone().addScaledVector(d, hit.d); } return hit;
   },
   shoot() {
-    const g = this.g, f = g.fx, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, this.landHit(this.eye(), d, 45) ?? 32); if (h) this.found(h.B); const B = h?.B || g.boss; this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips.gunshot); if (!this.open && end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
+    const g = this.g, f = g.fx, V_ = SKILLS[this.aimAt.volt], G_ = V_ || I_[this.gun], h = this.sight(), d = this.aimDir(), m = this.tip(), end = h ? h.p : this.eye().addScaledVector(d, this.landHit(this.eye(), d, 45) ?? 32); g.task?.touch?.('rifle', this.eye(), end.clone().addScaledVector(d, .9)); if (h) this.found(h.B); const B = h?.B || g.boss; this.aimAt.shot = 1; this.t = 0; if (!V_) this.gunCool = G_.cool * this.H.attr.reload; else this.volt(m, end); this.an.play(this.clips.gunshot); if (!this.open && end.y < 0) end.lerp(m, clamp(-end.y / (m.y - end.y)));
     const r = f.ray({ a: '#ffd9a0', b: '#ff9a3a', hot: '#ffffff', style: 0 }); r.life(.16, k => r.set(m, end, .030 * (1 - k), 1 - k)); f.star(m, '#ffd9a0', 1.7, .09, 3); f.sparks(m, '#ffc27a', 12, 12, { dir: d, spread: .5, life: .25 }); f.puff(m, '#e9e0d8', 4, .38, 1.6, .6, .5); lights.flash(m, '#ffb65a', 10, .16, 1.6); g.audio.noise(.07, .9, 5200, 1400, { Q: .4 }); g.audio.tone(170, 38, .3, .8); g.audio.noise(.8, .3, 1400, 220, { type: 'lowpass', wet: .8, at: .02 }); g.audio.noise(.05, .28, 2200, 1100, { Q: 3, at: .34 }); g.shake(.34, d.clone().negate()); g.fov(5); g.input.rumble(1, .6, 150); this.vel.addScaledVector(d, -3).setY(0);
     if (!h) { f.sparks(end, '#ffcf8a', 10, 7); return; }
     const head = h.part === 'head', dmg = (head ? G_.head : G_.dmg) * g.combo.scale * (this.awake > 0 ? R.awake.dmg : 1) * (V_ ? 1 + this.aimAt.kept * SKILLS.absorve.store : 1) * this.H.attr.ranged, dir = this.toBoss(), was = B.airborne; g.combo.hit(dmg); B.damage(dmg, V_ ? V_.post : head ? 18 : 8, { heavy: 1 }); B.react(was ? 'pop' : V_ || head ? 'break' : 'light', dir, { push: V_ ? 9 : 5 }); if (V_) this.spread(); this.gain(TUNE.aura.shot);
@@ -150,7 +150,7 @@ export const Kit = {
     let t = d.y < -.03 ? e.y / -d.y : range; t = Math.min(t, range); const p = e.addScaledVector(d, t), r = Math.hypot(p.x, p.z), lim = this.g.arenaR - .7; if (r > lim) { p.x *= lim / r; p.z *= lim / r; } p.y = Math.max(0, p.y); return { p };
   },
   throwHook() {
-    const g = this.g, web = this.gun === 'teia', A = I_[this.gun], open = this.open, t = this.aimPoint(open ? A.range * 1.8 : A.range), B = t.boss || g.boss, to = t.p.clone().setY(0); if (t.boss) this.found(B);
+    const g = this.g, web = this.gun === 'teia', A = I_[this.gun], open = this.open, t = this.aimPoint(open ? A.range * 1.8 : A.range), B = t.boss || g.boss, to = t.p.clone().setY(0); if (t.boss) this.found(B); g.task?.touch?.(this.gun, this.eye(), t.p);
     if (t.boss) { const back = this.pos.clone().sub(B.pos).setY(0).normalize(); to.copy(B.pos).addScaledVector(back, 1.7 + B.girth).setY(0); }
     const r = Math.hypot(to.x, to.z), lim = g.arenaR - .7; if (r > lim) { to.x *= lim / r; to.z *= lim / r; }
     /* the web: a foe off his balance is the light end of the strand, and he is the one who moves */
@@ -175,7 +175,7 @@ export const Kit = {
   // ---- Pedra de Sal ----
   pourSalt() { this.set('cast', 'plant'); this.casting = 'sal'; this.trail.clear(); this.g.audio.noise(.5, .3, 2600, 5200, { Q: 1.5 }); },
   cast_sal() {
-    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); this.endSalt(); this.saltCool = S.cool;
+    const g = this.g, f = g.fx, S = I_.sal, p = this.pos.clone().setY(0); g.task?.touch?.('sal', p, p); this.endSalt(); this.saltCool = S.cool;
     const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', transparent: true, opacity: .92, depthWrite: false }), flat = (a, b) => new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2);
     for (const [a, b] of [[S.r - .14, S.r], [S.r * .62, S.r * .62 + .05]]) G.add(new THREE.Mesh(flat(a, b), mat));
     const grain = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055), mat, 150), M = new THREE.Matrix4(); for (let i = 0; i < 150; i++) { const a = rand(6.283), r = i < 110 ? S.r + rand(-.28, .14) : rand(S.r); grain.setMatrixAt(i, M.makeTranslation(Math.sin(a) * r, .03, Math.cos(a) * r)); } G.add(grain);
@@ -203,7 +203,8 @@ export const Kit = {
     const floor = open ? g.arena.y(X.p.x, X.p.z) : 0;
     if (X.mode === 'floor') { const far = Math.hypot(this.pos.x - X.p.x, this.pos.z - X.p.z); if (far < A.reach && Math.abs(this.alt + .2 - X.p.y) < 1.6 && this.st !== 'dead') { lights.flash(X.p, this.pal.a, 5, .2, .8); f.star(X.p.clone().setY(X.p.y + .4), this.pal.a, 1.1, .12); g.audio.ui(1); this.endAxe(); } else if (open && ((X.t += dt) > 7 || far > 28 && X.t > 2)) { g.hud.call('A picareta voltou', this.pal.a, 1); g.audio.ui(1); this.endAxe(); } else if ((X.gT -= dt) < 0) { X.gT = .9; f.glint(X.p.clone().setY(X.p.y + .25), this.pal.a, .6); } return; }
     const a = X.p.clone(); if (X.mode === 'drop') X.v.y -= 22 * dt; X.p.addScaledVector(X.v, dt); X.flew += X.v.length() * dt; X.spin += dt * (X.mode === 'fly' ? 22 : 12);
-    if (open && g.arena.tr.inside(X.p.x, X.p.z, X.p.y + g.arena.tr.h, .05)) { X.p.copy(a); X.v.x = X.v.z = 0; X.mode = 'drop'; }
+    if (X.mode !== 'floor' && g.task?.touch?.('picareta', a, X.p)) { X.v.multiplyScalar(-.2); X.v.y = 4; X.mode = 'drop'; }
+    if (open && g.arena.tr.inside(X.p.x, X.p.z, X.p.y + g.arena.tr.h, .05)) { g.task?.touch?.('picareta', a, X.p); X.p.copy(a); X.v.x = X.v.z = 0; X.mode = 'drop'; }
     if (X.mode === 'fly') {
       const h = this.struck(a, X.p);
       if (h) {
