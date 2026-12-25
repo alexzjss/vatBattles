@@ -40,3 +40,17 @@ Object.assign(MOODS, {
   alvura: { ...P, sat: .60, expo: .74, tint: [.96, .98, 1.04], bloom: .25, gloss: .4, dust: '#c2cada' },
 });
 Object.assign(OF, { valeAmanhecer: 'alvorada', pentagrama: 'ocaso', cemiterioFalso: 'luar', ferraria: 'brasa', forjaYae: 'brasa', bibliotecaYae: 'brasa', distritoPecado: 'nevada', mansaoYae: 'alvura' });
+// Ato II, 2.4 e 2.5 (world/a2c3): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** manhã clara de vento no porto */
+  manhaPorto: { ...MOODS.padrao, sat: .80, expo: .88, tint: [1.01, 1.0, .99], bloom: .40, gloss: .6, dust: '#a8a096' },
+  /** tempestade em alto-mar: quase sem cor, só o vermelho das velas resiste */
+  tempestadeMar: { ...MOODS.padrao, sat: .68, expo: .90, tint: [.94, .98, 1.05], bloom: .35, gloss: .7, line: 1.15, dust: '#8a98a8' },
+  /** anoitecer enevoado sob a lua rosada */
+  luaRosada: { ...MOODS.padrao, sat: .76, expo: .92, tint: [1.02, .96, 1.01], bloom: .45, gloss: .5, line: 1.1, dust: '#9a8a74' },
+  /** meia-noite de névoa e lampiões a gás */
+  nevoaGas: { ...MOODS.padrao, sat: .66, expo: 1.04, tint: [.99, .98, 1.01], bloom: .48, gloss: .55, line: 1.15, dust: '#6e6a66' },
+  /** dentro de casa, lampião e velas */
+  velasHarry: { ...MOODS.padrao, sat: .74, expo: 1.02, tint: [1.03, .99, .94], bloom: .5, gloss: .55, line: 1.05, dust: '#8a745c' },
+});
+Object.assign(OF, { vanagardPorto: 'manhaPorto', navioTempestade: 'tempestadeMar', praiaNaufragio: 'luaRosada', whitechapel: 'nevoaGas', casaHarry: 'velasHarry', poraoHarry: 'velasHarry' });

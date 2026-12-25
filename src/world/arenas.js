@@ -23,3 +23,6 @@ export const ARENAS = {
 /** Prólogo A */
 Object.assign(ARENAS, PROLOGO_ARENAS);
 Object.assign(ARENAS, NORTE_SOL_ARENAS, ATO1B_ARENAS);
+/** Ato II, 2.4 e 2.5 (world/a2c3/) */
+import { A2C3_ARENAS } from './a2c3/index.js';
+Object.assign(ARENAS, A2C3_ARENAS);
