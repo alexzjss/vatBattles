@@ -13,6 +13,7 @@ Todas em domínio público (CC0), de opengameart.org, cortadas e niveladas por `
 - https://opengameart.org/content/80-cc0-creature-sfx
 - https://opengameart.org/content/80-cc0-creture-sfx-2
 - https://opengameart.org/content/80-cc0-rpg-sfx
+- https://opengameart.org/content/catching-fire
 - https://opengameart.org/content/cc0-deep-monster-roar
 - https://opengameart.org/content/chunky-explosion
 - https://opengameart.org/content/electricity-game-sound-pack
@@ -27,4 +28,5 @@ Todas em domínio público (CC0), de opengameart.org, cortadas e niveladas por `
 - https://opengameart.org/content/rain-long-thunder
 - https://opengameart.org/content/rpg-sound-pack
 - https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- https://opengameart.org/content/wind
 - https://opengameart.org/content/wind1

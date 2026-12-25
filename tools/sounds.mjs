@@ -44,6 +44,12 @@ export const GROUPS = {
   heart: [['heartbeat-sounds', ['heartbeat_slow_0'], { len: .9 }]],
   page: [[T, ['book-page-01', 'book-page-02'], { len: .5 }]],
   tap: [[MW, ['wood_hit_04', 'wood_hit_09', 'wood_hit_01']]],
+  // one voice for each element (Audio.elem)
+  volt: [[T, ['paralyzer-discharge-01', 'paralyzer-discharge-02'], { len: .45 }], ['electricity-game-sound-pack', ['crackleelectricityloop', 'snaploop'], { len: .6 }]],
+  gust: [[BS, n('swosh-#', 28, 32, 41, 31)], ['wind', ['Wind3']]],
+  hiss: [[T, ['compressed-air-spray-01', 'compressed-air-spray-02'], { len: .9 }]],
+  bubble: [[WS, ['loop_bubbles_1', 'loop_bubbles_02'], { len: .9 }], [WS, n('bubble_#', 1, 3)]],
+  flame: [['catching-fire', ['flame_0']], ['fire-crackling', ['fire-1'], { len: .9 }]],
   wind: [['wind1', ['wind1'], { from: 8, len: 14, loop: 1 }]],
   crackle: [['fire-crackling', ['fire-1'], { loop: 1 }]],
 };
