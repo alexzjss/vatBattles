@@ -114,3 +114,9 @@ Object.assign(MOODS, {
   velasHarry: { ...MOODS.padrao, sat: .74, expo: 1.02, tint: [1.03, .99, .94], bloom: .5, gloss: .55, line: 1.05, dust: '#8a745c' },
 });
 Object.assign(OF, { vanagardPorto: 'manhaPorto', navioTempestade: 'tempestadeMar', praiaNaufragio: 'luaRosada', whitechapel: 'nevoaGas', casaHarry: 'velasHarry', poraoHarry: 'velasHarry' });
+// Ato III, C05 a C08 (world/a3c2/)
+Object.assign(MOODS, {
+  /** salão fechado do templo, à luz dos braseiros */
+  roletaTemplo: { ...P, sat: .78, expo: .94, tint: [1.02, .98, .95], bloom: .45, gloss: .55, line: 1.1, dust: '#8a8276' },
+});
+Object.assign(OF, { salaRoleta: 'roletaTemplo' });

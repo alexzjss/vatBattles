@@ -1,0 +1,7 @@
+// Os cenários do Ato III, C05 a C08. Registrados em world/arenas.js; nenhuma luta os usa ainda. Clima em moods.js, pela chave.
+// Fotos: npx vite --port 5199 && node tools/a3c2.mjs saida/ [nome ...]
+import { SalaRoleta } from './roleta.js';
+export { CORES } from './roleta.js';
+export const A3C2_ARENAS = {
+  salaRoleta: [SalaRoleta, 'A sala da roleta de cores'],
+};
