@@ -84,6 +84,9 @@ uniform vec4 uHead;
 #endif
 #ifdef CHAR
 attribute vec2 aArm;
+#ifdef PHOTO
+attribute vec3 aRest; varying vec3 vP; // on a hanging panel: metres on the cloth, and z = 1
+#endif
 uniform vec3 uSmear,uSmearL,uSmearR; varying vec2 vSm; uniform vec3 uElbK; uniform highp vec4 uElb; uniform highp float uElbZ;
 #endif
 uniform float uTime,uOut,uLineK,uEdgeK; uniform vec3 uSunDir,uKey;
@@ -99,6 +102,9 @@ void main(){
   #endif
   #ifdef CHAR
     vFo=vec4(aFold.x*16.,aFold.yzw);
+    #ifdef PHOTO
+      vP=aRest;
+    #endif
   #endif
   #if defined(MAP)||defined(CARD)
     vUv=uv;
@@ -198,6 +204,16 @@ vec3 blendW(vec3 n){ vec3 w=pow(abs(n),vec3(4.)); return w/(w.x+w.y+w.z); }
 float grain(vec2 q){ return vn(q*4.3)*.55+vn(q*11.7+3.1)*.30+vn(q*29.+7.7)*.15; }
 vec2 carve(vec2 q){ float h=grain(q); return vec2(h-grain(q+vec2(.035,0.)),h-grain(q+vec2(0.,.035)))*3.4; }
 float vein(vec2 q){ vec2 p=q+vec2(vn(q*2.7),vn(q*2.7+9.))*.55; float a=abs(vn(p*1.15+4.)-.5),w=.010+.016*vn(q*6.); return (1.-smoothstep(w*.4,w+fwidth(a)*1.2,a))*smoothstep(.50,.62,vn(q*.55+21.)); }
+#endif
+#ifdef PHOTO
+varying vec3 vP; uniform float uPhoto,uPSoft,uPWeap,uPOn; uniform sampler2D uPCloth,uPLeather,uPMetal,uPSkin,uPHair;
+// one flat look at a surface map: adds how the relief leans the surface (frame taken from the screen, so it follows the skinned body) and returns its grain
+float flat_(sampler2D t,vec2 q,vec3 n,float w,inout vec3 lean){
+  vec3 m=texture(t,q).xyz; vec2 a=dFdx(q),b=dFdy(q); vec3 r1=cross(dFdy(vW),n),r2=cross(n,dFdx(vW)); vec3 T=r1*a.x+r2*b.x,B=r1*a.y+r2*b.y; float l=max(dot(T,T),dot(B,B));
+  if(l>1e-20){ T*=inversesqrt(l); B*=inversesqrt(l); float s=sign(dot(dFdx(vW),r1)); lean+=(T*(m.x*2.-1.)+B*(m.y*2.-1.))*s*w; }
+  return (m.z-.5)*w; }
+// all three ways round the rest pose, so the grain is fixed to the body
+float wrap_(sampler2D t,vec3 p,vec3 w,float k,vec3 n,inout vec3 lean){ return flat_(t,p.zy*k,n,w.x,lean)+flat_(t,p.xz*k,n,w.y,lean)+flat_(t,p.xy*k,n,w.z,lean); }
 #endif
 float line(float x,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(x)*1.2+1e-4,abs(x));}
 #ifdef CHAR
@@ -431,6 +447,29 @@ void main(){
       else { base*=1.+big*.04+mid*.04+fine*.14; float fold=vn(vec2(q.x*26.+q.z*19.+big*2.,q.y*6.))-.5; base*=1.+fold*.11;
         float dirt=smoothstep(.55,.02,q.y)*smoothstep(.35,.75,vn(q.xz*13.+q.y*8.)); base=mix(base,base*vec3(.70,.60,.50)+vec3(.012,.008,.004),dirt*.8); } }
   #endif
+  #ifdef PHOTO
+    int pk=-1; // 0 cloth, 1 leather, 2 metal, 3 skin, 4 hair
+    if(uPOn>.5){
+      if(mt==1.||mt==2.)pk=3; else if(mt==3.)pk=4; else if(mt==4.)pk=2; else if(mt>16.5&&mt<20.5)pk=1;
+      else if(mt==0.||mt==5.||mt==6.||(mt>9.5&&mt<14.)||mt==16.){ pk=0; if(uPWeap>.5||(vC.r>vC.b*1.7&&vC.r>vC.g*1.2&&vC.r<.45))pk=1; } // what is brown is strapwork and belts
+    }
+    if(pk>=0){
+      vec3 pp=vP.z>.5?vec3(vP.xy,0.):vR,pw=pow(abs(vP.z>.5?vec3(0.,0.,1.):vRN),vec3(6.)); pw/=max(pw.x+pw.y+pw.z,1e-4);
+      vec3 lean=vec3(0.); float g=0.,worn=0.;
+      if(pk==0){ g=wrap_(uPCloth,pp,pw,5.,Ns,lean); worn=texture(uPLeather,(pp.xy+pp.z*.7)*1.1).z-.5; base*=1.+(g*1.7+worn*.8)*uPhoto; base+=vec3(.022,.021,.022)*(g*1.6+worn*.6)*uPhoto; Ns=normalize(Ns+lean*1.5*uPhoto); } // the added part is what shows on black
+      else if(pk==1){ g=wrap_(uPLeather,pp,pw,3.,Ns,lean); worn=texture(uPMetal,(pp.xy+pp.z*.6)*1.3).z-.5; base*=1.+(g*1.6+worn*1.2)*uPhoto; base+=vec3(.036,.028,.022)*max(worn+g*.8,0.)*uPhoto; Ns=normalize(Ns+lean*1.4*uPhoto); }
+      else if(pk==2){ g=wrap_(uPMetal,pp,pw,3.5,Ns,lean); base*=1.+g*1.9*uPhoto; Ns=normalize(Ns+lean*.7*uPhoto); }
+      else if(pk==3){
+        #ifdef FACE
+          if(mt==1.){ g=wrap_(uPSkin,pp,pw,7.,Ns,lean); base*=1.+g*.22*uPhoto; }
+        #else
+          g=wrap_(uPSkin,pp,pw,4.,Ns,lean); base*=1.+g*.75*uPhoto; base*=mix(vec3(1.),vec3(1.04,.94,.91),clamp(-g*4.,0.,1.)*uPhoto); Ns=normalize(Ns+lean*.55*uPhoto);
+        #endif
+      }
+      else { float a=atan(vR.x,vR.z+.004); vec2 q=vec2(a*.48,vR.y*1.4); g=flat_(uPHair,q,Ns,1.,lean); float pale=smoothstep(.22,.6,dot(base,vec3(.3,.55,.15))); base*=1.+g*mix(3.2,1.1,pale)*uPhoto; base+=vec3(.022,.028,.045)*max(g,0.)*(1.-pale)*uPhoto; Ns=normalize(Ns+lean*1.8*uPhoto); } // round the head and down: the strands of the finish, from the map
+      drawn*=1.-.7*uPSoft; line_*=1.-(pk==3?0.:.4)*uPSoft; hd_.z*=1.-.75*uPSoft; hd_.x*=1.-.5*uPSoft; // the drawing steps back where the material speaks
+    }
+  #endif
   #ifdef REAL
     base*=mix(1.,.82,smoothstep(.55,.92,dot(base,vec3(.3,.55,.15)))); // whites and pale skin held back, so they keep their shading
   #endif
@@ -486,6 +525,13 @@ void main(){
     #endif
     if(mt!=9.){ lit=mix(lit,smoothstep(-.10,.70,nd),.6); lit*=mix(1.,own,.92); }
     vec3 key=uSunCol/max(max(uSunCol.r,uSunCol.g),max(uSunCol.b,.001)),amb=uShade/max(max(uShade.r,uShade.g),max(uShade.b,.001));
+    #ifdef PHOTO
+      if(mt!=9.&&mt!=8.){ float fall=smoothstep(-.45,.95,nd)*(mt==3.||mt==1.||mt==2.?1.:.86);
+        #ifdef FACE
+          fall=max(fall,.35*lit);
+        #endif
+        lit=mix(lit,fall*mix(1.,own,.9),uPSoft*.9); shd=mix(shd,shd*(.62+.5*smoothstep(-1.,.1,nd)),uPSoft*.6); }
+    #endif
     sun=mix(vec3(1.),key,.6)*.99; shd*=mix(vec3(1.),amb,.55)*(.78+.30*clamp(Ns.y*.5+.5,0.,1.));
     shd+=base*uFogCol*.10*max(-Ns.y*.5+.5,0.);
     #ifdef FACE
@@ -517,6 +563,15 @@ void main(){
       vec3 T=normalize(vec3(0.,1.,0.)-Ns*Ns.y+1e-4),H=normalize(uKey+Vd); float th=dot(T,H)+n1*.34+n2*.22,ring=1.-smoothstep(.03,.17,abs(th-.06)); ring*=smoothstep(-.12,.10,n2+n1*.4);
       col=mix(col,col+(base*1.1+vec3(.085,.10,.15))*(1.-.75*pale),ring*(.20+.65*lit)*(1.-line_));
       col*=mix(.74,1.,smoothstep(1.52,1.76,vR.y)); }
+  #endif
+  #ifdef PHOTO
+    if(pk>=0&&uPSoft>0.){ // each stuff answers the light in its own way: cloth not at all, leather and skin with a soft gleam, steel sharply
+      vec3 H2=normalize(uKey+Vd); float h=max(dot(Ns,H2),0.); vec3 R=reflect(-Vd,Ns);
+      if(pk==1)col+=(pow(h,32.)*.14+pow(h,6.)*.012)*(.3+.7*lit)*uSunCol*uPSoft;
+      else if(pk==3)col+=pow(h,22.)*.09*lit*uSunCol*uPSoft;
+      else if(pk==2){ vec3 env=mix(vec3(.10,.085,.07),vec3(.62,.70,.85),smoothstep(-.35,.55,R.y)); col=mix(col,base*env*1.5+base*col*.4,.6*uPSoft)+pow(h,70.)*.9*uSunCol*uPSoft; }
+      else if(pk==0)col+=pow(1.-max(dot(Ns,Vd),0.),3.)*(base*.35+.012)*uPSoft; // the nap of cloth at the edge
+    }
   #endif
   // rim: hard-edged, biased to the light side and to the top
   float fr=1.-max(dot(Ns,Vd),0.); 
@@ -591,12 +646,12 @@ export function charUniforms(face) {
   return { uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color(1, 1, 1) }, uDissolve: { value: 0 }, uGhost: { value: 0 }, uFace: { value: 0 }, uRimAmt: { value: .4 }, uAura: { value: new THREE.Color(0, 0, 0) }, uAwake: { value: 0 }, uEye: { value: 0 }, uEyeDark: { value: 0 }, uEyeCol: { value: new THREE.Color(1, 1, 1) }, uVein: { value: 0 }, uAwakeCol: { value: new THREE.Color(1, 1, 1) }, uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uGeki: { value: 0 }, uGekiDir: { value: new THREE.Vector3(1, 0, 0) }, uEdge: { value: new THREE.Color(1, 1, 1) }, uEdgeK: { value: 0 }, uEn: { value: new THREE.Color(1, 1, 1) }, uEnK: { value: 0 },
     uSmear: { value: new THREE.Vector3() }, uSmearL: { value: new THREE.Vector3() }, uSmearR: { value: new THREE.Vector3() }, uHairY: { value: 9 }, uFaceTex: { value: face || null }, uMap: { value: null }, uFolds: { value: null }, uSoft: { value: null }, uHead: { value: new THREE.Vector4(0, 1.6, 0, 0) }, uLift: { value: 0 }, uElb: { value: new THREE.Vector4(9, 0, 0, 0) }, uElbZ: { value: 0 }, uElbK: { value: new THREE.Vector3(.017, .017, .008) }, uSho: { value: .2 }, uInkBody: { value: 0 }, uOut: { value: .0062 } };
 }
-export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
+export function celChar(u, side = THREE.FrontSide, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), ...(u.uPhoto && { PHOTO: 1 }), CHAR: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side }); }
 export function outlineChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, OUTLINE: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
 /** the burning outline of a powered fighter: drawn behind the ink, brighter than white can hold */
 export function glowChar(u, map = false, soft = false) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { CHAR: 1, OUTLINE: 1, GLOW: 1, ...(map && { MAP: 1 }), ...(soft && { SOFT: 1 }) }, side: THREE.BackSide }); }
 export function ghostChar(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GHOST_F, uniforms: { ...G, ...u }, defines: { CHAR: 1 }, transparent: true, depthWrite: false, ...LIT_ADD }); }
-export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
+export function celFace(u) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, defines: { ...(u.uReal && { REAL: 1 }), ...(u.uPhoto && { PHOTO: 1 }), CHAR: 1, FACE: 1 }, side: THREE.DoubleSide }); }
 export function celEnv() { const u = charUniforms(); return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, ...u }, side: THREE.FrontSide }); }
 
 /** the ground of the open world: earth, road, rock and snow chosen pixel by pixel from the attribute aLay */

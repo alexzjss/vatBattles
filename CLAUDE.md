@@ -30,6 +30,8 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
+- **Superfícies fotografadas nos três heróis** (pedido do autor, em teste, aguardando escolha): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). Desligado por padrão: `TUNE.look.photo` (textura) e `photoSoft` (luz contínua). Ver com `lab.html?items=...&photo=1&photoSoft=1`.
+
 ## Menus
 
 - Título: lutador de costas no centro, céu de dia, o nome por cima e "Pressione" embaixo. Menu principal: mostrador de relógio à esquerda. Os dois sobre o cume de `src/ui/palco.js`, trocando os três em contraluz. Desenho próprio, inspirado na composição do *Storm 4*.
@@ -69,7 +71,7 @@ Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só 
 - Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
 - O piso da luta fica calmo (`src/render/cel.js`).
 - Confira antes de publicar: `npm run test:texturas`.
-- Personagens não usam essas texturas.
+- Personagens não usam essas texturas (os três heróis têm mapas próprios, em teste; ver Personagens).
 
 ## Como propor mudanças visuais
 

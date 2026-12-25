@@ -1,3 +1,6 @@
 Textures made from the materials Ground037, Ground048, Rock030, Bark012, Foliage001, LeafSet026, LeafSet030,
 Planks037A, Bricks076C and RoofingTiles006
 of ambientCG (https://ambientcg.com), released under CC0 1.0 (public domain). Built by tools/textures.py.
+
+Os personagens (c_*.webp, tools/skins.py): Fabric077, Leather030, Metal009 e Metal038 do ambientCG, CC0 1.0.
+Pele e cabelo (c_skin, c_hair) são desenhados pelo próprio script.
