@@ -3,6 +3,7 @@
 import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from 'fs'; const { chromium } = createRequire(import.meta.url)('playwright');
 // VISTAS=1: só as vistas escolhidas de cada cenário [nome, câmera, para onde olha, campo de visão, onde fica o lutador, para onde ele olha]
 const VISTAS = {
+  prisaoMental: [['estrela', [1.5, 2.6, 9], [0, 2.5, 0], 62, [0, 0, 0], 0], ['alto', [0, 17, 13], [0, 1, -1], 55, [0, 0, 1], 0], ['lado', [8, 4.5, 6], [-1, 1.6, -2], 62, [0, 0, 0], 0]],
   espacoBranco: [['chegada', [2.5, 2, 6], [-1, 2.4, -20], 62, [0, 0, 1]], ['porta', [-2.8, 2, 7], [.6, 1.5, 13], 58, [0, 0, 9], 0], ['arvores', [3, 1.8, 0], [-20, 4, -10], 60, [-2, 0, -2], -1.6]],
   ruaRestaurante: [['rua', [2.5, 2.6, 9], [-1, 3, -12], 68, [0, 0, 4]], ['porta', [-2.5, 2.2, 8], [.5, 2.4, 17], 64, [0, 0, 11], 0]],
   restaurante: [['salao', [6, 3.2, 6.5], [-4, 1, -4], 70, [0, 0, 0]], ['balcao', [-2.5, 2.4, -1], [1, 1.5, -9], 62, [1, 0, -3]], ['mesas', [-3, 2.6, 1], [-9, .8, -1], 60, [-3, 0, 1], -1.6]],

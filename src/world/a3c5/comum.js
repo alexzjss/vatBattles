@@ -33,3 +33,11 @@ export function fogo(scene, list, { cor = [1.0, .36, .07], miolo = [1.25, .86, .
       vec3 col=mix(a,b,smoothstep(.45,.95,t*(1.-y)));gl_FragColor=vec4(col*k,t*.72);}` }));
   m.frustumCulled = false; m.renderOrder = 6; scene.add(m); return u;
 }
+
+/** uma claridade redonda e macia no chão (é luz, não é superfície). k.value: força */
+export function clarao(scene, x, z, r, cor, y = .014) {
+  const u = { k: { value: 1 }, c: { value: new THREE.Color(cor) } };
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2).translate(x, y, z), new THREE.ShaderMaterial({ userData: { effect: 1 }, transparent: true, depthWrite: false, ...LIT_ADD, uniforms: u,
+    vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform vec3 c;uniform float k;void main(){float r=length(v)*2.;gl_FragColor=vec4(c*k*pow(max(1.-r,0.),1.4),1.);}' }));
+  m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return u.k;
+}

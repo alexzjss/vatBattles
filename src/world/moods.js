@@ -170,3 +170,8 @@ Object.assign(MOODS, {
   semCor: { ...P, sat: 0, expo: .94, tint: [1, 1, 1], bloom: .12, gloss: .4, rim: .5, line: 1.25, dust: '#c8cacc' },
 });
 Object.assign(OF, { espacoBranco: 'semCor' });
+Object.assign(MOODS, {
+  /** o escuro esverdeado de dentro da cabeça */
+  prisaoDaMente: { ...P, sat: .62, expo: 1.3, tint: [.99, 1.02, .95], bloom: .40, gloss: .5, line: 1.2, dust: '#6a7058' },
+});
+Object.assign(OF, { prisaoMental: 'prisaoDaMente' });
