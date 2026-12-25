@@ -4,7 +4,7 @@ import { loadFighter, Fighter } from '../fighter.js'; import { BI } from '../rig
 import { L1_POSES } from '../../anim/l1Poses.js';
 /** id -> name, pose he stands in, and how he is put together when he is not just his model */
 export const L1_FIGHTERS = {
-  morpheus: {}, morpheusm: {}, ayato: {}, ivan: {}, ravina: {}, espectro: { pose: 'oni' }, benjamin: { pose: 'hunch' }, supremo: { pose: 'lofty' }, oni: { pose: 'oni' }, onifogo: { pose: 'oni' }, suna: {}, akashi: {},
+  morpheus: {}, morpheusm: {}, ayato: {}, ivan: {}, ravina: {}, espectro: { pose: 'oni' }, benjamin: { pose: 'hunch' }, supremo: { pose: 'lofty' }, oni: { pose: 'oni' }, onifogo: { pose: 'oni' }, suna: {}, akashi: {}, kaizer: {},
 };
 export const poseOf = id => L1_POSES[L1_FIGHTERS[id]?.pose || 'ease'];
 export async function l1Fighter(id) { return new Fighter(await loadFighter(id)); }
