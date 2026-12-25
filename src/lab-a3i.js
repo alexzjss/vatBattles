@@ -29,7 +29,7 @@ if (f) {
   else if (p.hold) p.segurar(f);
   else { f.steel(false); p.naPalma(f, q.get('mao') || 'L', { x: num('px'), y: num('py', .03), z: num('pz', .03), rx: num('prx'), ry: num('pry') }); }
 } else { p.group.position.set(0, num('h', 1), 0); p.group.rotation.set(num('pitch') * Math.PI / 180, num('turn') * Math.PI / 180, num('roll') * Math.PI / 180); }
-const start = () => { if (state === 'naBoca') p.naBoca(f); else if (state === 'apontar') p.apontar(V(num('ax', 3), num('az', 1.2), 0), sc); else if (state === 'disparar') for (const x of all) x.disparar?.(sc, V(num('ax', -1.6), num('az', 2.4), .6)); else if (state) for (const x of all) x[state]?.(sc, f); if (q.has('blood')) p.sangue(sc); };
+const start = () => { if (state === 'naBoca') p.naBoca(f); else if (state === 'apontar') p.apontar(V(num('ax', 3), num('az', 1.2), 0), sc); else if (state === 'disparar') for (const x of all) x.disparar?.(sc, V(num('ax', -1.6), num('az', 2.4), .6)); else if (state === 'tocar' || state === 'atirar' || state === 'gelar' || state === 'acordar') { p[state](sc, f); } else if (state) for (const x of all) x[state]?.(sc, f); if (item === 'nucleo' && !state) p.acordar(sc); if (q.has('blood')) p.sangue(sc); };
 for (let i = 0; i < Math.round(T * 60); i++) { G.uTime.value = i * DT; if (i === 1) start(); if (f) f.update(DT, pose); for (const x of all) x.update(DT); lights.update(DT); }
 sc.updateMatrixWorld();
 const D = num('d', 3), y = num('y', 1), cx = num('cx'); cam.position.set(cx, y + num('up', .15), D); cam.lookAt(cx, y, 0);

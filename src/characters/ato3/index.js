@@ -4,8 +4,11 @@ import { garra } from './garras.js';
 import { flauta, pedra } from './flauta.js';
 import { lancador } from './lancador.js';
 import { mapa, cubo } from './mapa.js';
-export { kazerehai, kazerehaiProp, garra, flauta, pedra, lancador, mapa, cubo };
+import { pistola, bala } from './pistola.js';
+import { amuleto } from './amuleto.js';
+import { nucleo } from './nucleo.js';
+export { kazerehai, kazerehaiProp, garra, flauta, pedra, lancador, mapa, cubo, pistola, bala, amuleto, nucleo };
 export { Chamas, Jorro, Poeira, Halo, Gelo, Fios, Esfera, aquecer } from './efeitos.js';
 export { Peca, Vestido, palm } from './kit.js';
 /** code of the reference -> builder */
-export const ATO3_ITENS = { I01: garra, I04: flauta, I05: lancador, I06: mapa, I10: kazerehai };
+export const ATO3_ITENS = { I01: garra, I04: flauta, I05: lancador, I06: mapa, I07: pistola, I08: amuleto, I09: nucleo, I10: kazerehai };
