@@ -1,0 +1,48 @@
+name: Instalador de desktop
+
+# O instalador só precisa ser refeito quando o programa em volta do jogo muda: o jogo em si se atualiza sozinho (desktop/main.cjs).
+on:
+  push:
+    branches: [main]
+    paths: [desktop/**, .github/workflows/desktop.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            out: VinculosAlemDoTempo-Setup.exe
+          - os: ubuntu-latest
+            target: --linux
+            out: VinculosAlemDoTempo.AppImage
+          - os: macos-latest
+            target: --mac
+            out: VinculosAlemDoTempo.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      # os arquivos têm de ser byte a byte os do site, senão o primeiro início baixa de novo
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm install
+        working-directory: desktop
+      - run: npm run dist -- ${{ matrix.target }}
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Publicar na página de downloads (Releases)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop >/dev/null 2>&1 || gh release create desktop --title "Baixar o jogo" --notes "Instale uma vez; o jogo se atualiza sozinho." || true
+          gh release upload desktop "desktop/dist/${{ matrix.out }}" --clobber

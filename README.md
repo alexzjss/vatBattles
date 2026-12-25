@@ -843,3 +843,10 @@ FOE=omega HERO=thomas SKILL=.04 npm run test:duel
 O corte do casaco dos três heróis tem como referência visual "Hunter Set | Bloodborne", de vishnevsky.yaroslav no Sketchfab (CC BY-NC 4.0). Nenhuma malha ou textura desse modelo está no jogo: as peças são cortadas em `forge/kit/hunter.js`.
 
 A anatomia, os rostos e o cabelo do Thomas partem dos avatares de exemplo do VRoid `HairSample_Male` e `Sakurada_Fumiriya` (CC0, conforme os metadados dos arquivos), do repositório `madjin/vrm-samples`. O arquivo compacto em `forge/base` é gerado por `forge/pack_base.py`. Os quatro kanji das correntes vêm da fonte Yuji Boku (OFL), convertidos em desenho em `src/world/seals.js`. Fontes: Grenze Gotisch e Barlow Condensed (OFL).
+
+## Baixar, instalar e atualizar
+
+- **Aplicativo** (`desktop/`): instalador com o jogo inteiro. Abre dos arquivos do computador; ao iniciar compara o `assets.json` do site e baixa só o que mudou. Sem internet, joga a versão que já tem. O instalador é gerado pelo GitHub Actions (`desktop.yml`) e fica em Releases, na entrada "Baixar o jogo". F11 alterna tela cheia. Para testar aqui: `npm run build && cd desktop && npm install && npm start`.
+- **Navegador**: o site guarda o jogo no aparelho (`sw.js`, `src/core/update.js`) e pode ser instalado como app.
+
+Atualizar os jogadores é só publicar na `main`, como sempre.

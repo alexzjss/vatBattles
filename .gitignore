@@ -5,3 +5,6 @@ dist
 forge/.work
 forge/art
 dist-sound
+desktop/node_modules
+desktop/dist
+desktop/package-lock.json
