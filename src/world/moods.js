@@ -182,3 +182,37 @@ Object.assign(MOODS, {
   andarDasVelas: { ...P, sat: .74, expo: 1.02, tint: [1.04, .99, .93], bloom: .50, gloss: .55, line: 1.08, dust: '#8a745c' },
 });
 Object.assign(OF, { marMonstro: 'marDoMonstro', pocoAssombrado: 'neveNoPoco', florestaObscura: 'luaDeSangue', dojoTatame: 'tatameNatal', dojoPatio: 'natalNoPatio', funerariaSalao: 'casaFuneraria', funerariaAndar: 'andarDasVelas' });
+// Ato III, C17 a C20 (world/a3c5/): a hora e o clima de cada cenário
+Object.assign(MOODS, {
+  /** gruta sem dia: pedra azulada contra o fogo dos tronos */
+  tronosEmChamas: { ...P, sat: .68, expo: .96, tint: [1.0, .98, 1.02], bloom: .45, gloss: .55, line: 1.15, dust: '#8a8c98' },
+});
+Object.assign(MOODS, {
+  /** noite fechada sobre o lago: quase sem cor, só o azul do olho */
+  noiteDoOlho: { ...P, sat: .70, expo: .88, tint: [.96, .99, 1.04], bloom: .50, gloss: .6, rim: .95, line: 1.2, dust: '#8a94a4' },
+});
+Object.assign(MOODS, {
+  /** salão baixo à luz de velas */
+  velasDoSalao: { ...P, sat: .74, expo: 1.14, tint: [1.03, .99, .94], bloom: .48, gloss: .55, line: 1.1, dust: '#9a8268' },
+});
+Object.assign(OF, { salaoTronos: 'tronosEmChamas', torreOlho: 'noiteDoOlho', restaurante: 'velasDoSalao' });
+Object.assign(MOODS, {
+  /** a rua do regime, da noite ao amanhecer */
+  ruaDoRegime: { ...P, sat: .66, expo: .98, tint: [1.0, .99, 1.01], bloom: .45, gloss: .6, line: 1.15, dust: '#8a8078' },
+});
+Object.assign(OF, { ruaRestaurante: 'ruaDoRegime' });
+Object.assign(MOODS, {
+  /** o nada branco: cenário sem cor nenhuma (os lutadores guardam a deles) e sem clarão */
+  semCor: { ...P, sat: 0, expo: .94, tint: [1, 1, 1], bloom: .12, gloss: .4, rim: .5, line: 1.25, dust: '#c8cacc' },
+});
+Object.assign(OF, { espacoBranco: 'semCor' });
+Object.assign(MOODS, {
+  /** o escuro esverdeado de dentro da cabeça */
+  prisaoDaMente: { ...P, sat: .62, expo: 1.3, tint: [.99, 1.02, .95], bloom: .40, gloss: .5, line: 1.2, dust: '#6a7058' },
+});
+Object.assign(OF, { prisaoMental: 'prisaoDaMente' });
+Object.assign(MOODS, {
+  /** fim de tarde no deserto, sem estourar a areia */
+  tardeDoCaixao: { ...P, sat: .64, expo: .88, tint: [1.02, .99, .96], bloom: .40, gloss: .45, line: 1.1, dust: '#c8a070' },
+});
+Object.assign(OF, { desertoCaixao: 'tardeDoCaixao' });
