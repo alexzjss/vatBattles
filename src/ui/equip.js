@@ -8,14 +8,12 @@ import { kbd } from './glyph.js';
 // Any <button> put inside el is reachable with stick, arrows and mouse; its click handler is the action, and it receives a
 // bubbling "focused" event when it is highlighted. Choices live in combat/gear.js, which remembers them. See docs/MENU.md.
 import { BOON, ITEMS, ROOM, choices, equip, loadout, lent } from '../combat/gear.js'; import { HEROES, ATTRS } from '../combat/tuning.js'; import { FORMS } from '../combat/skillset.js'; import { LABELS } from '../core/input.js';
-import { ATTR, raise, cost, level, TREE, tree, closed, learn, knows } from '../combat/wild/progress.js'; import { load } from '../combat/wild/save.js';
-import { slotCard, optionCard, detail } from './gearcards.js'; import { icon } from './icons.js'; import { mark } from './marks.js';
+import { ATTR, raise, cost, level, tree } from '../combat/wild/progress.js'; import { load } from '../combat/wild/save.js';
+import { slotCard, optionCard, detail } from './gearcards.js'; import * as arbor from './tree.js'; import { icon } from './icons.js'; import { mark } from './marks.js';
 
 const TABS = [['attr', 'Atributos'], ['weapon', 'Arma'], ['skills', 'Técnicas'], ['acc', 'Acessórios'], ['outfit', 'Trajes'], ['tree', 'Habilidades'], ['profile', 'Perfil']];
 const SLOTS = { weapon: [['weapon', 0, 'Arma']], outfit: [['outfit', 0, 'Traje']], skills: [...Array.from({ length: ROOM.skills }, (_, i) => ['skills', i, 'Técnica ' + (i + 1)]), ['ult', 0, 'Supremo']], acc: Array.from({ length: ROOM.acc }, (_, i) => ['acc', i, 'Acessório ' + (i + 1)]) };
 const ELEMENT = { Lightning: 'Raio', Corrosion: 'Corrosão', Wind: 'Vento' };
-/** the mark of each branch of the tree */
-const SIGN = { art2: 'gear', art3: 'gear', might: 'power', breaker: 'duel', grit: 'vigor', stand: 'ending', bond: 'heroes', entrance: 'play', thunder: 'flash', rot: 'souls', tail: 'agility' };
 
 let S = null;   // hero, element, game, tab, the slot whose list is open, the item looked at in it
 const worn = (id, [kind, i]) => { const v = loadout(id)[kind]; return Array.isArray(v) ? v[i] : v; };
@@ -29,16 +27,18 @@ const q = s => S.el.querySelector(s);
 
 export function panel(id, el, g, o = {}) {
   const f = g.front.f, same = S?.id === id && el.contains(f), kept = same ? Object.entries(f.dataset)[0] : null;
-  const tab = o.tab || S?.tab || 'attr'; delete o.tab; S = { id, el, g, o, tab, pick: same && S.tab === tab ? S.pick : null, sel: S?.sel, lit: S?.lit };
+  const tab = o.tab || S?.tab || 'attr', from = o.tab ? null : S?.from; delete o.tab; S = { id, el, g, o, tab, from, pick: same && S.tab === tab ? S.pick : null, sel: S?.sel, lit: S?.lit, node: same ? S.node : null };
   el.innerHTML = `<div class="fc"><h2 class="fhd"><small>${ELEMENT[HEROES[id].element] || HEROES[id].element}</small>${HEROES[id].name}</h2><p class="fpur"></p><button class="fx" data-click="back" aria-label="Voltar">✕</button><nav class="ftabs">${TABS.map(([k, n]) => `<button data-tab="${k}"><i></i>${n}</button>`).join('')}</nav><div class="fbody"></div></div>`;
   const E = el.firstChild;
   E.addEventListener('focused', e => {
     const d = e.target.dataset, was = S.lit; S.lit = e.target;
-    if (d.tab !== undefined) { if (d.tab === S.tab) return; /* the tabs change as they are walked; coming back from the words lands on the open one */ if (was?.dataset?.tab !== undefined && was.isConnected) return turn(d.tab); queueMicrotask(() => S.g.front.focus(q(`.ftabs [data-tab="${S.tab}"]`), 1)); }
+    if (d.tab !== undefined) { if (d.tab === S.tab || d.tab === 'tree') return; /* the tree takes the whole screen: it opens only when chosen */ /* the tabs change as they are walked; coming back from the words lands on the open one */ if (was?.dataset?.tab !== undefined && was.isConnected) return turn(d.tab); queueMicrotask(() => S.g.front.focus(q(`.ftabs [data-tab="${S.tab}"]`), 1)); }
     else if (d.s !== undefined) { const R = SLOTS[S.tab][+d.s]; tell(R, worn(S.id, R)); if (R[0] === 'skills' || R[0] === 'ult') { S.g.galaxia.cast(); } else if (R[0] === 'acc') S.g.galaxia.try('acc', R[1], worn(S.id, R)); }
     else if (d.o !== undefined) look(+d.o);
     else if (d.n !== undefined) node(d.n);
   });
+  /* the paper button of the tree, held with the finger or the mouse */
+  E.addEventListener('pointerdown', e => { const b = e.target.closest('[data-awake]'); if (!b || e.button) return; const p = { down: true }, up = () => { p.down = false; }; for (const t of ['pointerup', 'pointercancel']) addEventListener(t, up, { once: true }); awaken(b.dataset.awake, p); });
   E.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.tab !== undefined) { if (d.tab !== S.tab || S.pick) turn(d.tab); g.audio.ui(0); }
@@ -46,14 +46,22 @@ export function panel(id, el, g, o = {}) {
     else if (d.o !== undefined) { if (S.sel === +d.o) take(); else { look(+d.o); g.audio.ui(0); } }
     else if (d.eq) take();
     else if (d.up) spend(raise(id, d.up), `[data-up="${d.up}"]`);
-    else if (d.n !== undefined) { node(d.n); if (S.o.camp) spend(learn(id, d.n), `[data-n="${d.n}"]`); }
+    else if (d.n !== undefined) { node(d.n); awaken(d.n); }
+    else if (d.awake) awaken(d.awake);   /* a key or a pad button still down on the paper button */
   });
-  g.galaxia.show(id, tab); body(); if (kept) g.front.focus(el.querySelector(`[data-${kept[0]}="${kept[1]}"]`) || el.querySelector('.ftabs .on'), 1);
+  g.galaxia.show(id, tab); body(); if (tab === 'tree') focusNode(); else if (kept) g.front.focus(el.querySelector(`[data-${kept[0]}="${kept[1]}"]`) || el.querySelector('.ftabs .on'), 1);
 }
-export function inward() { if (!S?.pick || !S.el.querySelector('.fc')) return false; shut(); return true; }
+export function inward() {
+  if (!S?.el.querySelector('.fc')) return false; if (S.pick) { shut(); return true; }
+  /* out of the tree, back to the tab it was opened from; opened straight from the fire, it leaves with the sheet */
+  if (S.tab === 'tree' && S.from) { turn(S.from); return true; } return false;
+}
+const focusNode = () => S.g.front.focus(q(`[data-n="${S.node}"]`) || q('.tn'), 1);
+/** the point goes only after the button is held down to the end */
+function awaken(k, pointer) { arbor.hold(S.el, S, k, ok => { if (ok) spend(true, `[data-n="${k}"]`); }, pointer); }
 
 /** another tab */
-function turn(tab) { S.tab = tab; S.pick = null; S.g.galaxia.try(null); S.g.galaxia.show(S.id, tab); body(); S.g.front.tips(); if (!S.g.front.f?.isConnected) S.g.front.focus(q('.ftabs .on'), 1); }
+function turn(tab) { if (tab === 'tree' && S.tab !== 'tree') S.from = S.tab; S.tab = tab; S.pick = null; S.g.galaxia.try(null); S.g.galaxia.show(S.id, tab); body(); S.g.front.tips(); if (tab === 'tree') return focusNode(); if (!S.g.front.f?.isConnected) S.g.front.focus(q('.ftabs .on'), 1); }
 /** the list of everything that fits one slot */
 function open(R) {
   if (shutSlot(R)) { S.g.audio.ui(2); return tell(R, null); }
@@ -112,14 +120,8 @@ function attributes() {
   const grown = Object.keys(ATTR).map(k => o.camp ? `<button class="fup${poor ? ' dim' : ''}" data-up="${k}">${mark(k)}<b>${ATTR[k].name}<small>${ATTR[k].text}</small></b><em>${P.at[id][k]} → ${P.at[id][k] + 1}</em></button>` : `<div class="fup">${mark(k)}<b>${ATTR[k].name}</b><em>${P.at[id][k]}</em></div>`).join('');
   return `<h3>${H.name}</h3><div class="fst">${shape}</div><h4>Mundo aberto <span>Nível ${level(id)}</span></h4>${grown}<p class="fnote${o.camp && poor ? ' short' : ''}">${o.camp ? `${c} almas para o nível ${level(id) + 1}${poor ? `, faltam ${c - P.souls}` : ''}` : 'Sobe com almas, nas fogueiras.'}</p><p class="fline">${H.line}</p>`;
 }
-/** the tree as a list, each branch under the one it grows from */
+/** the tree (tree.js), over the whole screen */
 function skillTree() {
-  const { id } = S, N = tree(id), kids = k => N.filter(x => TREE[x].need?.[0] === k), rows = [];
-  const put = (k, d) => { rows.push([k, d]); kids(k).forEach(x => put(x, d + 1)); }; N.filter(k => !TREE[k].need).forEach(k => put(k, 0));
-  q('.fbody').innerHTML = `<div class="fside"><div class="flist ftree">${rows.map(([k, d]) => { const got = knows(id, k), wait = !got && TREE[k].need && !knows(id, TREE[k].need[0]); return `<button data-n="${k}" class="fn ${got ? 'got' : closed(id, k) ? 'shut' : 'can'}" style="--d:${d}"><u>${mark(wait ? 'lock' : SIGN[k])}</u><b>${TREE[k].name}</b><em>${got ? '✓' : TREE[k].cost}</em></button>`; }).join('')}</div><div class="fd gdetail"></div></div>`;
-  node(rows[0][0]);
+  const names = tree(S.id); arbor.draw(q('.fbody'), { ...S, heroes: S.g.front.roster(), names }); if (!names.includes(S.node)) S.node = names[0]; node(S.node);
 }
-function node(k) {
-  const D = q('.fd'); if (!D || !TREE[k]) return; const got = knows(S.id, k), shut = closed(S.id, k);
-  D.innerHTML = `<h3>${TREE[k].name}</h3><p>${TREE[k].text}</p><p class="fnote${shut && !got ? ' short' : ''}">${got ? 'Aprendido' : S.o.camp ? shut || `Custa ${TREE[k].cost}. Escolha de novo para aprender.` : `Custa ${TREE[k].cost}. Aprende-se nas fogueiras do mundo aberto.`}</p>`;
-}
+function node(k) { S.node = k; arbor.tell(S.el, S, k); }

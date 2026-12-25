@@ -23,7 +23,7 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 .fc .ftabs button.f{color:#fff;box-shadow:inset 4px 0 0 var(--paper)}
 .fc.pick .ftabs{display:none}.fhd{z-index:2;pointer-events:none}
 /* the menu's plain highlight turns words to ink: here the plate under them stays dark */
-#equip .fc button.fs.f,#equip .fc button.go.f,#equip .fc button.fn.f,#equip .fc button.fx.f,#equip .fc .ftabs button.f{color:var(--paper)}
+#equip .fc button.fs.f,#equip .fc button.go.f,#equip .fc button.fx.f,#equip .fc .ftabs button.f{color:var(--paper)}
 
 /* the words, at the right */
 .fside{position:absolute;right:3vw;top:11vh;bottom:17vh;width:clamp(270px,29vw,430px);display:flex;flex-direction:column;gap:6px;overflow:hidden auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--me) transparent;padding:4px 6px;text-shadow:0 1px 4px #05060c;font:400 18px/1.3 'Barlow Condensed',sans-serif;color:var(--paper)}
@@ -56,11 +56,6 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 .fc .fgrid .go.k-outfit{padding:0;gap:0}.go.k-outfit u.art{position:absolute;inset:0;width:100%;height:100%}.go.k-outfit span{position:relative;width:100%;padding:18px 3px 6px;background:linear-gradient(transparent,#14101a 58%)}
 .fdet{position:absolute;left:0;top:0;bottom:0;width:clamp(290px,34vw,500px);display:flex;flex-direction:column;justify-content:center;overflow:hidden auto;pointer-events:auto;padding:12vh 30px 9vh 104px;background:linear-gradient(90deg,rgba(10,10,20,.92) 78%,rgba(10,10,20,.72));box-shadow:2px 0 0 color-mix(in srgb,var(--me) 55%,transparent);font:400 19px/1.35 'Barlow Condensed',sans-serif;color:var(--paper)}
 .flist.fopt{position:absolute;right:3vw;top:11vh;bottom:17vh;width:clamp(240px,26vw,360px);overflow:hidden auto;pointer-events:auto;padding:4px;scrollbar-width:thin;scrollbar-color:var(--me) transparent}.fopt>*{flex:none}.fopt h3{text-align:right}
-
-/* the tree: each branch set in under the one it grows from */
-.fc .fn{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:calc(100% - var(--d)*22px);margin-left:calc(var(--d)*22px);padding:4px 12px 4px 4px;background:rgba(9,8,16,.5);box-shadow:none;border-radius:40px 4px 4px 40px;text-align:left;font:600 18px/1.1 'Barlow Condensed',sans-serif}
-.fn u{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink2);box-shadow:inset 0 0 0 2px rgba(239,231,216,.3);text-decoration:none}.fn u .mk{width:20px;height:20px}.fn em{font-style:normal}
-.fn.got u{background:var(--me);color:#14101a}.fn.can u{box-shadow:inset 0 0 0 2px var(--me)}.fn.shut{opacity:.62}.fc .fn.f{opacity:1;background:color-mix(in srgb,var(--me) 46%,rgba(9,8,16,.9));box-shadow:inset 4px 0 0 var(--paper)}
 
 /* the buttons at the foot: a stroke of paper with ink on it */
 .fact{position:absolute;right:3vw;bottom:9vh;display:flex;gap:12px}

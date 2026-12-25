@@ -1,7 +1,5 @@
 /* The bag (bag.js), a page of #wild. Laid out as Black Myth: Wukong's inventory: dark, quiet, and ink on paper for what is chosen. Sizes follow its 1920 x 1080. */
 #wild[data-p=bag]{background:radial-gradient(120% 90% at 72% 58%,rgba(46,38,30,.9),rgba(12,10,9,.95) 58%,rgba(6,5,5,.97));--c:clamp(44px,min(5.6vw,9.2vh),112px);--g:clamp(4px,1.1vh,14px);--hd:clamp(20px,4.4vh,44px);--gx:6.9vw;--gy:15vh;--tx:calc(var(--gx) + 4*var(--c) + 3*var(--g) + 4vw);font-family:'EB Garamond',serif;color:#e6dfd2}
-/* the stroke of paper: a torn band, dry at both ends */
-#wild{--paper-stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23ddd6c8' d='M6 5L22 3 60 4 104 2 150 4 188 3 199 6 193 10 198 14 195 22 200 27 191 31 196 36 170 37 120 36 74 38 32 36 9 38 1 33 8 29 2 23 5 17 0 12 7 9Z'/%3E%3Cpath fill='%23c3bbac' d='M14 8L70 7 40 10ZM120 32L184 30 150 34ZM6 20L18 19 9 23Z'/%3E%3C/svg%3E")}
 #wild[data-p=bag] .hd{left:.5vw;top:8vh;width:auto}
 #wild[data-p=bag] h1{writing-mode:vertical-rl;text-orientation:upright;font:600 clamp(32px,8.6vh,104px)/1 'Grenze Gotisch',serif;letter-spacing:-.18em;text-transform:uppercase;border:0;padding:0;color:#e6dfd2;opacity:.07;text-shadow:none;pointer-events:none}
 #wild[data-p=bag] .pur{top:3.4vh;right:3vw;font-size:clamp(16px,2.8vh,30px);border-bottom:1px solid rgba(230,223,210,.3);padding:0 0 4px 3vw}#wild[data-p=bag] .pur>span:nth-child(2){display:none}

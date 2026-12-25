@@ -1,0 +1,52 @@
+/* The skill tree (tree.js), over the whole character sheet. Laid out as Black Myth: Wukong's; sizes follow its 1920 x 1080. */
+#equip:has(.fc[data-tab=tree]) :is(#who,.fhd,.fpur,.fx,.ftabs),#equip:has(.fc[data-tab=tree]) #go{display:none}
+#ui:has(#equip .fc[data-tab=tree]) #tips{display:none}
+.tree{position:absolute;inset:0;overflow:hidden;pointer-events:auto;--d:clamp(30px,min(4.2vw,7.6vh),92px);background:radial-gradient(90% 80% at 34% 52%,rgba(52,38,27,.93),rgba(14,11,9,.97) 62%,rgba(5,4,4,.98));font-family:'EB Garamond',serif;color:#e6dfd2}
+.tree h1{position:absolute;left:.6vw;top:9vh;margin:0;writing-mode:vertical-rl;text-orientation:upright;font:600 clamp(32px,10vh,120px)/1 'Grenze Gotisch',serif;letter-spacing:-.16em;text-transform:uppercase;opacity:.07;pointer-events:none}
+.tree button{font-family:'EB Garamond',serif;font-weight:400;clip-path:none;min-width:0;min-height:0;margin:0;border:0;text-shadow:none;transition:none}
+
+/* the heroes across the top */
+.tree .ttabs{position:absolute;left:5.4vw;top:2.2vh;display:flex;gap:1vw}
+.tree .ttabs button{justify-content:center;width:clamp(96px,12.6vw,244px);height:clamp(30px,6.2vh,66px);padding:0;background:none;color:#e6dfd2;font-size:clamp(15px,3.2vh,34px)}
+.tree .ttabs button.on{background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f}
+.tree .ttabs button.f:not(.on){outline:2px solid #e6dfd2}
+.tree .tpts{position:absolute;right:3vw;top:3.2vh;margin:0;display:flex;align-items:center;gap:8px;padding:0 0 4px 3vw;border-bottom:1px solid rgba(230,223,210,.3);font-size:clamp(15px,2.8vh,30px)}.tree .tpts .mk{width:1em;height:1em;color:#c9a45c}.tree .tpts b{font-weight:400}
+
+.tree .tmap{position:absolute;inset:0;pointer-events:none}.tree .tmap button{pointer-events:auto}
+.tree h2{position:absolute;top:17vh;translate:-50% 0;margin:0;padding-bottom:6px;white-space:nowrap;font:400 clamp(16px,3.2vh,34px)/1.1 'EB Garamond',serif;color:#cfc7b7;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,rgba(230,223,210,.55),transparent) 1}
+.tree .threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}.tree .threads path{stroke:rgba(230,223,210,.17);stroke-width:2;vector-effect:non-scaling-stroke}.tree .threads path.lit{stroke:#c9a45c}
+
+/* a node: the white figure on a dark disc; chosen, it turns to pale with a ring round it */
+.tree .tn{position:absolute;translate:-50% -50%;width:var(--d);height:var(--d);padding:0;border-radius:50%;background:conic-gradient(#f2ecdf calc(var(--hold,0)*360deg),#1a1714 0);display:block;overflow:visible}
+.tree .tn:hover{background-color:#1a1714;color:#e6dfd2}
+.tree .tn svg.ic{position:absolute;left:5%;top:5%;width:90%;height:90%;border-radius:50%;filter:invert(1)}
+.tree .tn.got{box-shadow:0 0 0 2px #e9dfc4,0 0 14px 2px rgba(233,215,160,.35)}
+.tree .tn.can{box-shadow:0 0 0 2px rgba(233,223,196,.6)}.tree .tn.can svg.ic{opacity:.78}
+.tree .tn.poor{box-shadow:0 0 0 2px rgba(233,223,196,.25)}.tree .tn.poor svg.ic{opacity:.5}
+.tree .tn.shut svg.ic{opacity:.2}
+/* the ones that cost two points stand out: a second rim, scalloped */
+.tree .tn.key:before{content:'';position:absolute;inset:-11%;border-radius:50%;border:2px dotted rgba(230,223,210,.45)}
+.tree .tn.sel:after{content:'';position:absolute;inset:-22%;border-radius:50%;border:1px solid #f2ecdf;box-shadow:0 0 0 3px transparent}
+.tree .tn.sel svg.ic{filter:none;opacity:1}
+.tree .tn span{position:absolute;left:100%;bottom:-2%;display:flex;gap:3px}.tree .tn span i{width:clamp(5px,1vh,10px);height:clamp(5px,1vh,10px);border-radius:50%;background:#050404;box-shadow:0 0 0 1px rgba(230,223,210,.25)}.tree .tn.got span i{background:#f4dc8a}
+
+/* the panel at the right */
+.tree .tside{position:absolute;right:0;top:15.5vh;bottom:10vh;width:clamp(210px,27.4vw,560px);display:flex;flex-direction:column;gap:1.4vh;padding-right:4vw;font-size:clamp(13px,2.4vh,25px);line-height:1.4}
+.tree .tside h3{margin:0 -4vw 0 -2vw;padding:1vh 4vw .9vh 3.4vw;background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f;font:400 clamp(17px,3.4vh,36px)/1.15 'EB Garamond',serif}
+.tree .tside figure{flex:0 1 26vh;min-height:0;margin:0;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(210,190,160,.16),rgba(0,0,0,.35));box-shadow:inset 0 0 0 1px rgba(230,223,210,.14)}
+.tree .tside figure svg{height:88%;width:auto;max-width:100%;aspect-ratio:1}
+.tree .tside>p{margin:0;padding:0 4px;overflow:hidden auto;min-height:0}
+.tree .tb{margin-top:auto;display:flex;flex-direction:column;gap:6px}.tree .tb p{margin:0}
+.tree .tcost{display:flex;align-items:center;gap:8px;padding:2px 10px;background:rgba(230,223,210,.08)}.tree .tcost .mk{width:1em;height:1em;color:#c9a45c}.tree .tcost b{margin-left:auto;font-weight:400}.tree .tcost b.short{color:#e0745a}
+.tree .why{color:#e0745a;font-size:.9em}.tree .done{text-align:center;color:#f4dc8a}
+.tree .awake{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:clamp(34px,6.4vh,66px);padding:0 8px;background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f;font-size:clamp(14px,2.8vh,30px);white-space:nowrap;cursor:pointer;touch-action:none;user-select:none}
+.tree .awake b{font-weight:400;position:relative}.tree .awake kbd{position:relative}
+.tree .awake i{position:absolute;left:4%;top:16%;bottom:14%;width:calc(var(--hold,0)*92%);background:rgba(160,120,50,.45)}
+.tree .awake.f{outline:2px solid #e6dfd2;outline-offset:3px}.tree .awake.off{filter:brightness(.45) saturate(.4);cursor:default}
+
+.tree .tfoot{position:absolute;right:3vw;bottom:2.4vh;margin:0;display:flex;align-items:center;gap:30px;font-size:clamp(14px,2.2vh,22px)}.tree .tfoot span{display:flex;align-items:center;gap:8px;opacity:.75}
+.tree .tfoot button{padding:2px 14px;background:none;color:#e6dfd2;font-size:inherit}.tree .tfoot button.f,.tree .tfoot button:hover{background:var(--paper-stroke) center/100% 100% no-repeat;color:#17130f}
+
+@media(max-height:560px){.tree{--d:clamp(28px,min(5vw,10vh),52px)}.tree .tside{top:15vh;bottom:11vh;font-size:12px}.tree .tside figure{flex-basis:12vh}.tree h2{top:18vh}.tree .tfoot span{display:none}}
+/* upright phone: the tree above, the words below */
+@media(max-aspect-ratio:4/5){.tree{--d:clamp(34px,11vw,70px)}.tree h1,.tree .tfoot span{display:none}.tree .ttabs{left:2vw;right:2vw;top:8vh}.tree .ttabs button{flex:1;width:auto;font-size:4.4vw}.tree h2{top:16vh;font-size:3.8vw}.tree .tmap{left:-8%;width:150%;right:auto}.tree .tside{left:5vw;right:5vw;width:auto;top:64vh;bottom:8vh;padding:0;font-size:3.8vw}.tree .tside figure{display:none}.tree .tside h3{margin:0;padding:.6vh 5vw}}
