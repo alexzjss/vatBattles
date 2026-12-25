@@ -283,13 +283,13 @@ export const PROPS = {
     [new THREE.TorusGeometry(.028, .0042, 5, 14), K, 4, T(0, .050, .042, 0, Math.PI / 2)], ...[.040, .060].map(y => [box(.006, .008, .024), B, 4, T(0, y, .036, .3)]),
   ]) }; },
   // Pistola: a long blued slide, a grip laced in Shinkai's blue and yellow. Carried at the right thigh
-  pistola: () => { const S = '#3f4758', K = '#22252f', B = '#d8ac44', C = '#3f78c8', Y = '#ffd83a'; return { gun: 1, hip: 1, w: { y0: .08, y1: .215 }, hold: { lo: -.04, hi: .215, r: .018, handle: .016 }, geo: build([
+  pistola: () => { const S = '#3f4758', K = '#22252f', B = '#d8ac44', C = '#3f78c8', Y = '#ffd83a'; return { gun: 1, hip: 1, w: { y0: .09, y1: .235, z: -.082 }, hold: { lo: -.03, hi: .235, r: .018, handle: .016 }, geo: build([
     [box(.030, .250, .036), S, 4, T(0, .078, -.052)], [box(.022, .235, .010), K, 4, T(0, .080, -.074)], [box(.028, .175, .022), K, 4, T(0, .082, -.026)],
     ...[0, 1, 2, 3].map(i => [box(.032, .006, .030), K, 4, T(0, -.028 + i * .013, -.052)]), [cyl(.0095, .0095, .020, 10), B, 4, T(0, .212, -.052)], [cyl(.0058, .0058, .004, 8), '#08080a', 0, T(0, .223, -.052)],
     [box(.008, .012, .012), B, 4, T(0, .190, -.082)], [box(.018, .012, .012), K, 4, T(0, -.040, -.082)], [box(.032, .150, .004), B, 4, T(0, .110, -.036)],
     [box(.028, .048, .110), K, 4, T(0, -.012, .026, .28)], ...[-1, 1].map(s => [box(.004, .040, .090), C, 0, T(s * .0155, -.012, .030, .28)]), ...[0, 1, 2].map(i => [box(.036, .007, .010), Y, 0, T(0, -.004 - i * .0075, .004 + i * .026, .28)]), [box(.034, .058, .014), B, 4, T(0, -.028, .082, .28)],
     [new THREE.TorusGeometry(.026, .0040, 5, 14), K, 4, T(0, .040, .000, 0, Math.PI / 2)], [box(.006, .008, .022), B, 4, T(0, .033, .000, .35)],
-  ]) }; },
+  ].map(([g, c, m, x]) => [x ? g.applyMatrix4(x) : g, c, m, T(0, .016, -.030)])) }; },
   // ---- the relics of the story (not equipment: no gear.js entry) ----
   // the Key of Solomon (chapter 7.3): a grimoire of dark leather, three seals of metal and a clasp shaped as a sword. Origin at its centre, cover +z, spine -x, head +y
   salomao: () => {

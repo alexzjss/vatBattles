@@ -157,7 +157,7 @@ export class Player {
   onLimb(n, k, o = V()) { const s = /[LR]$/.test(n) ? n.slice(-1) : '', b = s ? n.slice(0, -1) : n, a = this.rig.world(BEFORE[b] + (b === 'up' ? '' : s), V()); return this.rig.world(n, o).lerp(a, -PAST[b]).lerp(a, 1 - k); }
   /** Lâmina de Indra needs a blade to replace */
   get storm() { return this.on('indra') && !this.fig.bare && !this.fig.worn; }
-  tip(o = V()) { const n = this.limb; return n ? this.onLimb(n, 1, o) : o.set(0, this.fig.w.y1 + (this.storm ? .3 : 0), 0).applyMatrix4(this.rig.weapon.m); }
+  tip(o = V()) { const n = this.limb; return n ? this.onLimb(n, 1, o) : o.set(0, this.fig.w.y1 + (this.storm ? .3 : 0), this.fig.w.z || 0).applyMatrix4(this.rig.weapon.m); }
   /** where a fist or a boot lands */
   punchFx(k) { const d = yawDir(this.yaw), p = this.tip(), f = this.g.fx; f.ring(this.pal.a, p, .06, .3 + k * .32, .18, { up: true, face: d, w: .24 }); if (k > 1.5) { f.ring('#ffffff', p.clone().addScaledVector(d, .25), .05, .2 + k * .22, .2, { up: true, face: d, w: .16 }); f.speedLines(p, d.clone().multiplyScalar(-1), this.pal.a, 5 * k); } if (k > 1) this.g.audio.punch(); }
   thrustFx(k) { const d = yawDir(this.yaw), p = this.at(1.25).addScaledVector(d, 1.6 + k * .5), f = this.g.fx; f.ring(this.pal.a, p, .1, .5 + k * .45, .2, { up: true, face: d, w: .22 }); f.ring(this.pal.a, p.clone().addScaledVector(d, .8), .1, .35 + k * .3, .24, { up: true, face: d, w: .22 }); f.speedLines(p.clone().addScaledVector(d, .6), d.clone().multiplyScalar(-1), this.pal.a, 8 * k); }
