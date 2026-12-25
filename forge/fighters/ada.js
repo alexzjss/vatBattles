@@ -6,7 +6,7 @@ import { bodice, hands, legsClose, blossom } from '../kit/l3c.js';
 // an under-collar of white and night blue, a broad plum obi with its knot at the back, white socks and lacquered sandals.
 // Original design: the reference gives the black hair, the pink eyes and the pink kimono; the petal pattern is our own.
 export default () => {
-  const A = avatar({ ...YOUNG, ...fem(prof), build: 0, headK: 1.04, neckK: .90, armL: 1.07, browH: 1.3, browS: .02, slant: .03, eye: [1.20, 1.36] }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
+  const A = avatar({ ...YOUNG, ...fem(prof), build: 0, headK: 1.04, neckK: .90, armL: 1.07, browS: -.16, browH: 1.2, slant: -.02, eye: [1.20, 1.40] }), { J, body, sx, wx, ny } = A, b = Object.assign(new Builder(), { on: A.body });
   const skin = '#f8ded0', hair = '#211820', tip = '#b25a32', pink = '#bf6e88', deep = '#86385a', white = '#e6e0de', night = '#232440', plum = '#4a2244', gold = '#b8934e';
   skull(b, A, hair, skin); hands(b, A, skin, wx - .09);
   // scattered five-petalled flowers
