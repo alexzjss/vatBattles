@@ -3,9 +3,12 @@
 import { SalaRoleta } from './roleta.js';
 import { Cela } from './cela.js';
 import { PrisaoGelo } from './gelo.js';
+import { TorreSino, TorreSinoAlto } from './torre.js';
 export { CORES } from './roleta.js';
 export const A3C2_ARENAS = {
   salaRoleta: [SalaRoleta, 'A sala da roleta de cores'],
   celaSetimo: [Cela, 'A cela do 7º subsolo'],
   prisaoGelo: [PrisaoGelo, 'A prisão de gelo'],
+  torreSino: [TorreSino, 'A torre do sino'],
+  torreSinoAlto: [TorreSinoAlto, 'O campanário'],
 };

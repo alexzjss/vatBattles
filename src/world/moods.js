@@ -127,4 +127,8 @@ Object.assign(MOODS, {
   /** caverna de gelo: azul frio, contida para o branco não estourar */
   geloFundo: { ...P, sat: .60, expo: .76, tint: [.95, .99, 1.05], bloom: .35, gloss: .8, rim: .85, line: 1.15, dust: '#b8c8d8' },
 });
-Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo' });
+Object.assign(MOODS, {
+  /** noite de chuva sobre a cidade do regime: quase sem cor */
+  sinoNaChuva: { ...P, sat: .52, expo: .92, tint: [.95, .98, 1.05], bloom: .38, gloss: .6, rim: .9, line: 1.2, dust: '#6a6c74' },
+});
+Object.assign(OF, { salaRoleta: 'roletaTemplo', celaSetimo: 'subsolo', prisaoGelo: 'geloFundo', torreSino: 'sinoNaChuva', torreSinoAlto: 'sinoNaChuva' });

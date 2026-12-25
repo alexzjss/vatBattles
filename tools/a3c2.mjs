@@ -3,6 +3,8 @@
 import { createRequire } from 'module'; import { writeFileSync, mkdirSync } from 'fs'; const { chromium } = createRequire(import.meta.url)('playwright');
 // VISTAS=1: só as vistas escolhidas de cada cenário [nome, câmera, para onde olha, campo de visão, onde fica o lutador, para onde ele olha]
 const VISTAS = {
+  torreSino: [['chegada', [3.5, 1.6, 10], [-.5, 9.5, -18], 70, [1, 0, 4]], ['vigas', [-7, 3, -5], [0, 14, -18.5], 66, [-3, 0, -9]], ['sino', [5, 16, -3], [0, 29, -18.5], 46]],
+  torreSinoAlto: [['sino', [3.6, 1.9, 6.4], [-.8, 4.6, -1.5], 68, [0, 0, 2]], ['cidade', [-3.5, 4.6, -1.5], [6, -8, -20], 68, [-.5, 0, -4.6], 2.6], ['mureta', [4.6, 2.2, -1], [-9, .6, 1], 62, [-1.5, 0, .5], -1.6]],
   prisaoGelo: [['selo', [2.5, 2.6, 4], [-.5, 3, -16], 64, [0, 0, -3]], ['estantes', [-1.5, 2.4, -3], [-9, 2.2, -13], 62, [-4, 0, -6], -2.5], ['estatua', [5, 2.4, 6], [14, 2.6, 1], 56, [7, 0, 2.5], 1.8], ['luz', [3, 7, 13], [-2, 1.5, -5], 64]],
   celaSetimo: [['porta', [2.6, 2.3, 4.6], [-.6, 1.3, -5], 66, [0, 0, -2.2]], ['grade', [-3.4, 2.4, -4.2], [1.5, 1.0, 5], 66, [1, 0, 0], .4], ['correntes', [3.8, 3.4, .8], [-1, .2, -3.6], 60, [-2.2, 0, -2.6], .3]],
   salaRoleta: [['disco', [3.5, 6.5, 11.5], [0, 0, -1.5], 58], ['combate', [1, 2.2, 6.5], [-.5, 1.4, -6], 58, [0, 0, 2.5]]],
