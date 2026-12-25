@@ -8,7 +8,7 @@ import { Squad } from '../squad.js'; import { TUNE, HEROES } from '../tuning.js'
 import { trovaoClips, TS, RIDE } from '../../anim/trovaoClips.js'; import { clawClips, CS_ } from '../../anim/clawClips.js'; import { clip } from '../../anim/pose.js'; import { K } from '../../anim/forms.js'; import { AT_EASE } from '../../anim/l1Poses.js';
 import { loadFighter, Fighter } from '../../characters/fighter.js'; import { dress } from '../../characters/roster.js'; import { ATO1_BODIES } from '../../characters/ato1/index.js'; import { Blaze } from '../../characters/john.js'; import { prop } from '../../characters/props.js';
 import { HorseFire, LanceAura } from '../../vfx/ato1Fx.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { celEnv } from '../../render/cel.js'; import { kbd } from '../../ui/glyph.js'; import { LABELS } from '../../core/input.js';
-import { clear } from '../../campaign.js'; import { RUA } from '../../world/ato1b/distrito.js';
+import { clear } from '../../campaign.js'; import { ITEMS } from '../gear.js'; import { RUA } from '../../world/ato1b/distrito.js';
 
 const PALE = '#c8f4ff', FIRE = { a: '#ffb42a', b: '#8a3a04', hot: '#fff2c4', style: 1 };
 Object.assign(PAL, { pecado: { a: '#ff4a3a', b: '#4a0a10', hot: '#ffd8c8', style: 2 }, possuido: { a: PALE, b: '#1c5a7a', hot: '#ffffff', style: 2 } });
@@ -218,8 +218,11 @@ export class Possuido {
   get idle() { return true; } get entering() { return this.entering_; } get staged() { return this.entering_ || this.g.over === 'exit'; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   resume() { this.entering_ = false; }
+  /** a Lança acabou de escolher Thomas: é com ela que ele luta aqui, mesmo antes de ela entrar no equipamento */
+  lend(P) { if (P.id !== 'thomas' || P.lend) return; const own = P.H.trait; P.lend = ITEMS[own]?.moves === 'lance' ? own : 'lancara'; this.lent = P; P.fig.arm(ITEMS[P.lend].prop, P.gun && ITEMS[P.gun].prop); P.fig.steel(true); P.trail.clear(); P.restyle(); }
+  unlend() { const P = this.lent; if (!P) return; this.lent = null; P.lend = null; dress(P.fig, P.id); P.trail.clear(); if (P === this.g.player) P.restyle(); }
   step(dt) {
-    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt;
+    const g = this.g, B = g.boss, P = g.player; if (g.over) return; this.t += dt; this.lend(P);
     if (this.entering_) {
       this.once('set', 0, () => { P.pos.set(0, 0, 3.6); P.yaw = Math.PI; B.seize('scene', 'intro'); B.pos.set(0, 0, -2.4); B.yaw = 0; g.cine = true; g.hud.cine(true); g.audio.music(-1); g.audio.roar(); });
       this.once('go', 1.6, () => { this.entering_ = false; g.cine = false; g.hud.cine(false); B.set('idle'); B.an.stop(.3); B.wait = .7; B.inv = false; g.lock = true; g.input.flush(); g.audio.music(1); g.hud.phaseCard(...B.C.phases[B.phase]); }); return;
@@ -240,7 +243,7 @@ export class Possuido {
   }
   next() { return leg('mansaoYae', partida, null); }
   render() { const B = this.g.boss; if (this.g.over !== 'exit' || this.et < 2) { B.fig.u.uEye.value = 1; B.fig.u.uEyeCol.value.set('#e8fbff'); } }
-  dispose() { const B = this.g.bossObj.possuido; if (B) B.fig.u.uEye.value = 0; this.g.hud.talk(); }
+  dispose() { this.unlend(); const B = this.g.bossObj.possuido; if (B) B.fig.u.uEye.value = 0; this.g.hud.talk(); }
   cam() {
     const g = this.g, B = g.boss, d = yawDir(B.yaw), s = V(d.z, 0, -d.x);
     if (g.over === 'exit') { const t = this.et; return { pos: B.pos.clone().addScaledVector(d, lerp(3.2, 2.2, smooth(0, 8, t))).addScaledVector(s, 1.1).setY(1.4), look: B.pos.clone().setY(1.0), fov: 46, kp: 3 }; }

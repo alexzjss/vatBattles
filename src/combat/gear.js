@@ -96,5 +96,5 @@ export function equip(id, kind, i, item) {
   if (BOON.gear) { BOON.gear[id] = L; BOON.save?.(); return L; }
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), [id]: L })); } catch { } saved = { ...stored(), [id]: L }; return L;
 }
-/** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js) */
-export function fightingAs(id, empty) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }
+/** the hero as he fights now: his own numbers under those of the weapon he carries. empty: it was taken from him, and only his hands are left (castle.js). lend: a weapon the story puts in his hand for one fight (ato1/pecado.js) */
+export function fightingAs(id, empty, lend) { const H = HEROES[id], trait = empty ? choices(id, 'weapon').find(k => ITEMS[k].prop === 'bare') : lend || loadout(id)?.weapon, W = ITEMS[trait], mv = W?.moves || H.moves; const F = { ...H, ...MOVES[mv], ...H.tune, ...W?.tune, moves: mv, trait }, A = BOON.attr ? BOON.attr(id, H.attr) : H.attr; return { ...F, attr: A, rate: F.rate * A.speed, range: F.range * A.reach, stop: F.stop * A.reach }; }
