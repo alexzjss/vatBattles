@@ -11,6 +11,8 @@ import { SOL } from './ato1/sol.js';
 import { PECADO } from './ato1/pecado.js';
 import { VALE } from './ato1/vale.js';
 import { NORTE } from './ato1/norte.js';
+// Ato II, 2.4
+import { VANAGARD } from './ato2/vanagard.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -220,6 +222,8 @@ Object.assign(BOSSES, PECADO);
 Object.assign(BOSSES, VALE);
 // Ato I, 1.2: a Cidade do Norte (ato1/norte.js)
 Object.assign(BOSSES, NORTE);
+// Ato II, 2.4
+Object.assign(BOSSES, VANAGARD);
 /** staggers, throws and falls are the same for every boss, but start and end in his own stance */
 // Appel-Kai. Its first part has no boss: the men the marksman's master has taken out of the crowd (parade.js, squad.js) share this entry.
 Object.assign(BOSSES, {
