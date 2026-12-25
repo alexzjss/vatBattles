@@ -4,7 +4,7 @@
 //                      g.arena.ilha  o pé da boca da caverna na ilha (V3)
 //   cavernaNucleo    a caverna grande e sombria, com o que parece uma tocha no centro, sobre um estrado de pedra, e que não é.
 //                      g.arena.pedestal          onde o Núcleo Grisório fica (V3, o alto do estrado)
-//                      g.arena.pousar(objeto)    põe o item ali (ex.: nucleo() de characters/ato3) e apaga a falsa tocha
+//                      g.arena.pousar(objeto)    põe o item ali (ex.: nucleo() de characters/ato3) e apaga a falsa tocha; null tira
 //                      g.arena.chama(k)          força da falsa tocha, 0 a 1
 //                      g.arena.tremer(k)         a caverna treme e solta poeira e lascas (para o desabamento), 0 a 1
 import { THREE, mergeGeometries, Stage, LOOK, motes, floor, darkSky, sky, ridge, snowfall, box, bit, cyl, ball, cone, bar, tube, boulder, mist, prep, lights, G, V, rng, clamp, TAU, pinheiros, espalhar, agua, chamas, halos } from './comum.js';
@@ -112,14 +112,17 @@ export class CavernaNucleo extends Stage {
     this.movers.push(dt => this.viver(dt));
   }
   viver(dt) {
-    G.uFog.value.set(16, 62, .92);
+    G.uFog.value.set(16, 62, .92); this.peca?.update(dt);
     const k = this.item ? 0 : this.forca, f = .9 + .1 * Math.sin(this.t * 8.3) * Math.sin(this.t * 3.7); this.fogo.n.value = k > .02 ? 2 : 0; this.fogo.k.value = k; this.clarao.k.value = k * f;
     const L = lights.pool[3]; L.life = L.max = 1; L.r = 12; L.pos.set(ESTRADO.x, 1.7, ESTRADO.z + .5); if (this.item) L.col.setRGB(.08, .36, .55); else L.col.setRGB(.62, .34, .11).multiplyScalar(k * f);
     const t = this.treme; this.po.k.value = t * .7; for (const m of this.lascas) { const u = m.userData, on = u.f < t; m.visible = on; if (!on) continue; const q = (this.t * u.v + u.f * 7) % 1.4; m.position.set(u.x, Math.max(.08, 11 - 12 * q * q), u.z); m.rotation.set(q * 5 + u.f * 6, q * 3, 0); }
     if (this.eye) this.teto.visible = this.eye.y < 10;
     this.scene.position.x = Math.sin(this.t * 47) * .03 * t; this.scene.position.y = Math.sin(this.t * 61) * .02 * t;
   }
-  pousar(obj) { const o = obj?.group || obj; if (this.item) this.scene.remove(this.item); this.item = o || null; if (o) { o.position.set(ESTRADO.x, ALTO, ESTRADO.z); this.scene.add(o); } this.luzFalsa.visible = !o; this.shadowDirty = true; }
+  pousar(obj) {
+    const o = obj?.group || obj || null; if (this.item) { this.scene.remove(this.item); this.peca?.dispose?.(); } this.item = o; this.peca = obj?.update ? obj : null;
+    if (o) { o.position.set(ESTRADO.x, ALTO, ESTRADO.z); this.scene.add(o); obj.acordar?.(this.scene); } this.luzFalsa.visible = !o; this.shadowDirty = true;
+  }
   chama(k) { this.forca = clamp(k); }
   tremer(k) { this.treme = clamp(k); }
   resetTower() { super.resetTower(); this.pousar(null); this.chama(1); this.tremer(0); this.scene.position.set(0, 0, 0); }
