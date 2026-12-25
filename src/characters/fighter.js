@@ -95,6 +95,15 @@ export class Fighter {
       /* the sole stays flat while the foot is down, and tips with it when it is lifted */ const d = toe.sub(ankle), ahead = d.clone().setY(0); if (ahead.lengthSq() < 1e-6) ahead.copy(fwd); const tip = Math.atan2(d.y, ahead.length()) + .5; ahead.normalize(); const f = ahead.clone().multiplyScalar(Math.cos(tip)).setY(Math.sin(tip)), u = V(0, 1, 0).addScaledVector(f, -f.y).normalize(); X.crossVectors(u, f); M.makeBasis(X, u, f).setPosition(ankle); for (const q of foot) { q.matrix.copy(M); q.matrixWorldNeedsUpdate = true; }
     }
   }
+  /** the copper spool on the left hip, with its stakes in a strap, or none */
+  spool(on) {
+    if (on && !this.sp) { this.sp = [new THREE.Mesh(prop('spool').geo, celChar(this.u)), new THREE.Mesh(prop('spool').geo, outlineChar({ ...this.u, uOut: { value: .0045 } }))]; for (const m of this.sp) { m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); } this.sp[0].layers.enable(2); }
+    this.spooled = !!on; if (this.sp) for (const m of this.sp) m.visible = !!on;
+  }
+  hang() {
+    const hip = this.rig.world('hips', V()), side = this.rig.world('thL', V()).sub(hip).setY(0).normalize(), fwd = V(Math.sin(this.rig.yaw), 0, Math.cos(this.rig.yaw)), up = V(0, 1, 0);
+    /* on the front of the left hip, clear of the hanging arm and in the open of a coat */ const X = side.multiplyScalar(.75).add(fwd).normalize(), Z = V().crossVectors(X, up), m = this.sp[0].matrix.makeBasis(X, up, Z).setPosition(hip.addScaledVector(X, .175).addScaledVector(up, -.01)); for (const q of this.sp) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; }
+  }
   /** it lies on the outside of the forearm, turned away from the body and towards the front. Put away while the second set is drawn */
   carry() {
     const show = this.wielding !== 1; for (const m of this.sd) m.visible = show; if (!show) return;
@@ -121,7 +130,7 @@ export class Fighter {
   update(dt, pose) {
     this.rig.dt = dt; const arm = this.kit?.[this.wielding]; if (arm?.gun && !arm.hip && this.rig.tw?.R > 0) this.rig.tw.R = -1.2; /* the trigger hand turns inwards, whatever sword grip it comes from */ if (pose) { const h = this.act ? this.hold : 0; let drew = true; if (h > 0 && this.held) { this.hT += dt; if (this.hT >= h) { this.hT %= h; copyPose(this.held, pose); } else drew = false; } else { this.held = copyPose({}, pose); this.hT = 0; } this.rig.solve(this.held); this.bend(); if (drew && dt > .004) this.streak(dt); } if (this.wm) { const held = this.kit?.[this.wielding]; if (held?.gun) held.hip ? this.sidearm(this.rig.weapon.m) : this.upright(this.rig.weapon.m); this.wm.matrix.copy(this.rig.weapon.m); this.wh.matrix.copy(this.rig.weapon.m); this.wm.matrixWorldNeedsUpdate = this.wh.matrixWorldNeedsUpdate = true; if (this.dm?.[0].visible) { this.turn = (this.turn + dt * (this.rev || 0)) % (Math.PI * 2); this.dq.makeRotationY(this.turn); for (const m of this.dm) { m.matrix.multiplyMatrices(this.wm.matrix, this.dq); m.matrixWorldNeedsUpdate = true; } } }
     if (this.sm) for (const m of this.sm) m.matrixWorldNeedsUpdate = true; if (this.bm && this.bm[0].visible) for (const m of this.bm) { m.matrix.multiplyMatrices(this.rig.bones[this.backBone].matrixWorld, this.back); m.matrixWorldNeedsUpdate = true; }
-    if (this.strapped) this.carry(); if (this.booted) this.shoe();
+    if (this.strapped) this.carry(); if (this.booted) this.shoe(); if (this.spooled) this.hang();
     this.face?.update(dt); this.u.uGeki.value = Math.max(0, this.u.uGeki.value - (this.rdt ?? dt) * 3.2); if (this.still) { this.u.uSmearL.value.set(0, 0, 0); this.u.uSmearR.value.set(0, 0, 0); }
     this.u.uFlash.value *= Math.exp(-this.flashK * dt); if (this.u.uFlash.value < .01) this.u.uFlash.value = 0;
     for (const g of this.ghosts) if (g.life > 0) { g.life -= dt; g.gu.uGhost.value = Math.max(0, g.life / g.max); if (g.life <= 0) g.s.visible = false; }

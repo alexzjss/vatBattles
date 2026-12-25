@@ -28,10 +28,12 @@ export const Kit = {
   /** the latch of the iron boots is shut: heavy. Kept in the save of the open world, the only place they exist */
   get iron() { return !!(this.g.task?.F_?.iron && this.kit?.acc.includes('botas')); },
   latch() { const g = this.g, F = g.task?.F_; if (!F) return; F.iron = F.iron ? 0 : 1; this.toolAt = 0; this.toMove(); this.an.land(F.iron ? .5 : .2); g.audio.noise(.12, .4, 900, 200, { Q: 4 }); g.audio.tone(F.iron ? 140 : 260, 60, .25, .25, 'square'); if (F.iron) g.fx.dustRing(this.pos, 1.2); g.task.tell(F.iron ? 'Trava fechada' : 'Trava solta', '#cfd6e4'); g.task.again(); },
+  /** the copper spool: a stake where he stands, or the stakes taken back when he stands on one (combat/wild/secrets.js keeps them) */
+  stake() { this.toolAt = 0; this.toMove(); this.an.land(.35); this.g.task?.secrets?.stake(this.pos); },
   /** 0 when the tool can be used; else how much of its rest is left (the pickaxe: 1 while it lies on the floor) */
   toolWait(k) { return k === 'picareta' ? this.axe ? 1 : 0 : (k === 'hook' || k === 'teia' ? this.hookCool : k === 'sal' ? this.saltCool : this.reloads[k] || 0) / (I_[k].cool * (k === 'sal' ? 1 : this.H.attr.reload)) || 0; },
   /** the barrier that stops bullets stops the thrown iron too; the rope goes through */
-  sealed(k) { const t = this.g.task; if (k === 'hook' || k === 'teia' || k === 'sal' || k === 'lampiao' || k === 'botas' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
+  sealed(k) { const t = this.g.task; if (k === 'carretel' || k === 'lampiao' || k === 'botas' || k === 'hook' || k === 'teia' || k === 'sal' || this.on('tsukuyomi') || !t?.seal?.('rifle')) return false; t.fizzle('rifle'); return true; },
 
   // ---- slots ----
   kitKeys(I, S) {
@@ -110,7 +112,7 @@ export const Kit = {
   aimKeys(I) {
     if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
-    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'botas') this.latch(); else if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'lampiao') this.setLamp(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
+    if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'botas') this.latch(); else if (this.gun === 'carretel') this.stake(); else if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'lampiao') this.setLamp(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
   aimStep(dt, t) { const a = this.aimAt, m = this.g.input.move, f = yawDir(a.y), r = V(-f.z, 0, f.x), w = this.g.cine ? 0 : I_[this.gun].walk, G_ = a.shot && I_[this.gun]; this.yaw = a.y; this.vel.lerp(f.multiplyScalar(m.y * w).addScaledVector(r, m.x * w), 1 - Math.exp(-(G_?.drag || 14) * dt)); /* while the recoil carries him his feet do not answer */ if (a.shot && t > (G_?.after || AIM.after)) this.toMove(); },
   /** once per frame: the stick or mouse turns the sight, which drags a little when it crosses him */

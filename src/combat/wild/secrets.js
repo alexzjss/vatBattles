@@ -117,7 +117,7 @@ const KINDS = {
   mast(s) {
     s.still([cyl(.3, .16, 6.5, 0, 0, 0, IRON, 4, 7), ...[2, 2.6, 3.2, 3.8].map(y => cyl(.7, .7, .18, 0, y, 0, '#8a5a34', 4, 12)), ball(.4, 0, 6.7, 0, '#5a6070', 4, 10), bar(V(.3, 0, 0), V(3.2, .15, 0), .08, .08, DK, 4)]); s.solid(s.p, { r: .8, top: 7 });
     const q = s.off(4, 0); s.chest(q, -1.57, s.o.give); const lid = s.mesh([box(2, 1.2, 2, 0, .6, 0, '#55505a', 0), box(2.1, .14, 2.1, 0, 1.25, 0, IRON, 4)], q), bar_ = s.solid(q, { r: 1.3, top: 1.4 }); if (s.has()) s.drop(lid, bar_);
-    const go = () => { if (s.has()) return; const g = s.g, y = s.y(); g.audio.zap(1.4); g.shake(.4); for (let i = 0; i < 3; i++) g.fx.bolt(V(s.p.x, y + 14, s.p.z), V(s.p.x, y + 6.7, s.p.z), '#8fd0ff', .14, .5, 1.4); g.fx.bolt(V(s.p.x, y + 6.7, s.p.z), V(q.x, y + 1.3, q.z), '#ffffff', .08, .5, 1); lights.flash(V(s.p.x, y + 5, s.p.z), '#8fd0ff', 16, .7, 2); s.drop(lid, bar_); g.fx.chunks(V(q.x, y + .6, q.z), 20, 6, '#55505a'); s.solve(q); };
+    const go = () => { s.S.current(s.p); if (s.has()) return; const g = s.g, y = s.y(); g.audio.zap(1.4); g.shake(.4); for (let i = 0; i < 3; i++) g.fx.bolt(V(s.p.x, y + 14, s.p.z), V(s.p.x, y + 6.7, s.p.z), '#8fd0ff', .14, .5, 1.4); g.fx.bolt(V(s.p.x, y + 6.7, s.p.z), V(q.x, y + 1.3, q.z), '#ffffff', .08, .5, 1); lights.flash(V(s.p.x, y + 5, s.p.z), '#8fd0ff', 16, .7, 2); s.drop(lid, bar_); g.fx.chunks(V(q.x, y + .6, q.z), 20, 6, '#55505a'); s.solve(q); };
     return { add: add => { if (!s.has()) s.by(add, 'shinkai', s.p, 'Dar uma descarga', 'Um mastro com bobinas de cobre. Um cabo corre até um bloco de pedra. Está morto.', go, 2.4); }, touch: (tool, a) => { if (tool === 'raio' && Math.hypot(a.x - s.p.x, a.z - s.p.z) < 8) go(); } };
   },
   // a stone eye on a pillar, and the cage it watches over
@@ -201,7 +201,7 @@ const KINDS = {
     const rods = [[-6, 3], [0, 5], [6, 3]].map(([x, z]) => { const p = s.off(x, z); s.still([box(.8, .3, .8, 0, .15, 0, STONE, 0)], p); const m = s.mesh([cyl(.12, .08, 3, 0, 0, 0, '#8a5a34', 4, 6), ball(.22, 0, 3.05, 0, IRON, 4, 8)], p, 0, .3); const up = s.has(); m.rotation.z = up ? 0 : 1.45; return { p, m, up }; });
     const q = s.off(0, -6); s.still([cyl(.4, .25, 2.4, 0, 0, 0, IRON, 4, 8), cyl(.6, .6, .18, 0, 1.4, 0, '#8a5a34', 4, 12), cyl(.6, .6, .18, 0, 1.9, 0, '#8a5a34', 4, 12)]); s.solid(s.p, { r: .7, top: 3 });
     s.chest(q, 0, s.o.give); const lid = s.mesh([box(2, 1.2, 2, 0, .6, 0, '#55505a', 0), box(2.1, .14, 2.1, 0, 1.25, 0, IRON, 4)], q), bar_ = s.solid(q, { r: 1.3, top: 1.4 }); if (s.has()) s.drop(lid, bar_); else s.box.bar.off = true;
-    const go = () => { if (s.has()) return; const g = s.g, y = s.y(); g.audio.zap(1.2); const down = rods.find(r => !r.up); g.fx.bolt(V(s.p.x, y + 7, s.p.z), V(s.p.x, y + 2.5, s.p.z), '#8fd0ff', .12, .4, 1.2); if (down) { g.fx.sparks(V(s.p.x, y + 2.5, s.p.z), '#8fd0ff', 16, 6); return; } let a = V(s.p.x, y + 2.5, s.p.z); for (const r of rods) { const b = V(r.p.x, s.y(r.p) + 3.3, r.p.z); g.fx.bolt(a, b, '#8fd0ff', .08, .6, 1.2); a = b; } s.drop(lid, bar_); s.box.bar.off = false; g.shake(.3); s.solve(q); };
+    const go = () => { s.S.current(s.p); if (s.has()) return; const g = s.g, y = s.y(); g.audio.zap(1.2); const down = rods.find(r => !r.up); g.fx.bolt(V(s.p.x, y + 7, s.p.z), V(s.p.x, y + 2.5, s.p.z), '#8fd0ff', .12, .4, 1.2); if (down) { g.fx.sparks(V(s.p.x, y + 2.5, s.p.z), '#8fd0ff', 16, 6); return; } let a = V(s.p.x, y + 2.5, s.p.z); for (const r of rods) { const b = V(r.p.x, s.y(r.p) + 3.3, r.p.z); g.fx.bolt(a, b, '#8fd0ff', .08, .6, 1.2); a = b; } s.drop(lid, bar_); s.box.bar.off = false; g.shake(.3); s.solve(q); };
     return { add: add => { if (s.has()) return; rods.forEach(r => { if (!r.up) add(r.p, 'Erguer a haste', () => { r.up = 1; s.g.audio.noise(.4, .5, 200, 500, { Q: 2 }); s.T.again(); }, { r: 1.8 }); }); s.by(add, 'shinkai', s.p, 'Dar uma descarga', 'Uma bobina no meio de três hastes de cobre.', go, 2); }, touch: (tool, a) => { if (tool === 'raio' && Math.hypot(a.x - s.p.x, a.z - s.p.z) < 8) go(); }, step: dt => { for (const r of rods) r.m.rotation.z = damp(r.m.rotation.z, r.up ? 0 : 1.45, 7, dt); }, rods, go };
   },
   // a chest hung high by a rope: the rifle cuts it
@@ -293,6 +293,24 @@ const KINDS = {
         if (!s.has() && heavy && Math.hypot(me.pos.x - plate.x, z - plate.z) < 1.1) { pad.position.y = s.floor(plate.x, plate.z) + .03; g.audio.boom(.6); g.shake(.25); s.drop(cage, bar_); s.solve(q); s.T.again(); }
       } };
   },
+  // beyond the Engine House's chest: a coil that still takes a charge, a mechanism on the far side of a wall, and copper to bring the one to the other
+  relay(s) {
+    const coil = V(-6, 0, -144.5), end = V(-6, 0, -155.5), q = V(3, 0, -158), bench = V(7.6, 0, -140), slab = V(-7.6, 0, -140);
+    s.still([box(14, 3.6, .8, 0, 1.8, 0, '#5a4e46', 0), box(14.2, .3, 1.0, 0, 3.7, 0, '#8a6a3a', 4)], V(-3, 0, -150)); s.solid(V(-3, 0, -150), { hw: 7, hd: .4, c: 1, s: 0, top: 9 });
+    s.still([cyl(.5, .4, .4, 0, 0, 0, IRON, 4, 10), cyl(.12, .12, 2, 0, .3, 0, IRON, 4, 8), ...[.7, 1.05, 1.4, 1.75].map(y => cyl(.46, .46, .14, 0, y, 0, '#9a5a30', 4, 14)), ball(.26, 0, 2.45, 0, '#8a90a0', 4, 10)], coil); s.solid(coil, { r: .8, top: 3 });
+    s.still([box(1.2, 1.3, .7, 0, .65, 0, '#57505a', 0), ...[-.3, .3].map(x => cyl(.08, .08, .5, x, 1.3, 0, '#9a5a30', 4, 8)), ...turn([...gear(.5, 9, '#8a6a3a', .14, 4)], 0, .4, 0, .75)], end); s.solid(end, { r: .8, top: 2 });
+    const lamp = s.mesh([ball(.2, 0, 0, 0, '#8fd4f4', 7, 10)], end, 0, 1.9); lamp.visible = s.has();
+    s.chest(q, 0, s.o.give); const cage = s.mesh([-.8, -.4, 0, .4, .8].flatMap(x => [box(.08, 1.5, .08, x, .75, .7, IRON, 4), box(.08, 1.5, .08, x, .75, -.7, IRON, 4), box(.08, .08, 1.5, x, 1.5, 0, IRON, 4)]), q), bar_ = s.solid(q, { r: 1.2, top: 1.6 }); if (s.has()) s.drop(cage, bar_);
+    s.still([box(1.8, .14, .8, 0, .9, 0, WOOD, 2), ...[-.75, .75].map(x => box(.14, .9, .7, x, .45, 0, WOOD, 2)), box(.5, .16, .3, -.3, 1.05, 0, IRON, 4)], bench); s.solid(bench, { r: .9, top: 1.2 });
+    s.still([box(1, 1.1, .16, 0, .55, 0, '#8a6a3a', 4)], slab); s.solid(slab, { r: .6, top: 2 });
+    const go = () => { const g = s.g, y = s.y(coil); g.audio.zap(1.2); g.fx.bolt(V(coil.x, y + 6, coil.z), V(coil.x, y + 2.45, coil.z), '#8fd0ff', .12, .4, 1.2); const live = s.S.current(coil); if (!live) { g.fx.sparks(V(coil.x, y + 2.4, coil.z), '#8fd0ff', 16, 6); return; } if (s.has() || !live.some(p => Math.hypot(p.x - end.x, p.z - end.z) < 2.4)) return; lamp.visible = true; s.drop(cage, bar_); g.shake(.3); s.solve(q); };
+    return { keep: true, go, coil, end,
+      add: add => {
+        add(bench, 'Mudar o equipamento', () => s.T.panel.open('bench'), { r: 2 }); add(slab, 'Ler', () => s.T.give({ note: 'wire' }), { r: 1.8 });
+        s.by(add, 'shinkai', coil, 'Dar uma descarga', 'Uma bobina de cobre. Ainda tem um zumbido fraco.', go, 2.2);
+        if (!s.has()) add(end, 'Examinar', s.look('Uma engrenagem parada, com dois pinos de cobre em cima. Nenhum fio chega aqui.'), { r: 2 }); else if (!s.has('c')) add(q, 'Abrir o baú', () => s.open(), { r: 2.2 });
+      } };
+  },
   // what was kept at the end of a place under the land
   prize(s) {
     s.chest(s.p, 0, s.o.give); s.still([box(2.6, .2, 2.0, 0, .02, 0, '#b89040', 4)]);
@@ -351,7 +369,7 @@ KINDS.ghostlever = s => {
 };
 export class Secrets {
   constructor(task) {
-    this.live = {}; this.T = task; this.g = task.g; this.A = task.A; this.t = 0; this.torch = 0; this.n = 0; this.zones = {}; this.by = {};
+    this.live = {}; this.T = task; this.g = task.g; this.A = task.A; this.wire = []; this.t = 0; this.torch = 0; this.n = 0; this.zones = {}; this.by = {};
     this.make('land', [...SITES, ...ENTRIES], { group: this.A.landG, floor: ground, fires });
   }
   make(id, sites, Z) {
@@ -373,7 +391,7 @@ export class Secrets {
   get F() { return this.T.S.flags; }
   has(k) { return !!this.F['x_' + k]; }
   set(k) { this.F['x_' + k] = 1; save(); }
-  dispose() { for (const Z of Object.values(this.zones)) for (const s of Z.list) { Z.group.remove(s.group); s.group.traverse(o => o.geometry?.dispose()); for (const w of s.walls) w.off = true; for (const f of s.flames) Z.fires.splice(Z.fires.indexOf(f), 1); } this.zones = {}; }
+  dispose() { this.unwire(); for (const Z of Object.values(this.zones)) for (const s of Z.list) { Z.group.remove(s.group); s.group.traverse(o => o.geometry?.dispose()); for (const w of s.walls) w.off = true; for (const f of s.flames) Z.fires.splice(Z.fires.indexOf(f), 1); } this.zones = {}; }
   /** the camera of a scene is not let through the walls of a place under the land */
   keep(p) { this.A.zone.keep?.(p); return p; }
 
@@ -383,6 +401,26 @@ export class Secrets {
     /* the two ways down that need nothing built: the well of the farm, the lift of the castle is in task.js */
     const P = PLACE.farm, q = V(P.x + 9, 0, P.z - 1.4), rope = () => ['mikhail', 'thomas'].includes(this.g.player.id);
     add(q, () => rope() ? 'Descer pela corda' : 'Examinar', () => rope() ? this.T.enter('d_well') : this.T.say('', 'O poço está seco e é fundo. Sem corda não se desce.', 3.6), { r: 2.2 });
+  }
+  // ---- the copper wire: up to three stakes, joined in the order they were driven ----
+  /** is there a clear run for the wire between two places? */
+  clear(a, b) { const A = this.A, n = Math.ceil(a.distanceTo(b) / .35); for (let i = 1; i < n; i++) { const x = lerp(a.x, b.x, i / n), z = lerp(a.z, b.z, i / n); if (A.tr.inside(x, z, A.zone.height(x, z) + .5, .1) || A.zone.inside && !A.zone.inside(x, z)) return false; } return true; }
+  stake(at) {
+    const g = this.g, T = this.T, A = this.A, p = V(at.x, 0, at.z), W = this.wire;
+    if (W.some(q => q.p.distanceTo(p) < 1.2)) { this.unwire(); g.audio.noise(.25, .35, 2400, 600, { Q: 3 }); return T.tell('Estacas recolhidas', '#e0a070'); }
+    if (W.length >= 3) return T.tell('Sem estacas. Recolha as que estão no chão', '#d9cfc4');
+    const last = W.at(-1); if (last && last.p.distanceTo(p) > 16) return T.tell('O fio não chega até aqui', '#d9cfc4'); if (last && !this.clear(last.p, p)) return T.tell('O fio não atravessa a parede', '#d9cfc4');
+    const Z = this.here; this.wireZone = A.zone.id; const y = Z.floor(p.x, p.z), put = (list, m4) => { const m = new THREE.Mesh(mergeGeometries(list), A.mat); if (m4) m.applyMatrix4(m4); m.layers.enable(1); Z.group.add(m); return m; };
+    const parts = [put([cyl(.06, .03, .6, 0, 0, 0, IRON, 4, 6), cyl(.11, .11, .05, 0, .6, 0, '#9a5a30', 4, 10), cyl(.035, .035, .12, 0, .65, 0, IRON, 4, 6)], new THREE.Matrix4().makeTranslation(p.x, y, p.z))];
+    if (last) parts.push(put([bar(V(last.p.x, Z.floor(last.p.x, last.p.z) + .66, last.p.z), V(p.x, y + .66, p.z), .022, .022, '#8a4a28', 4)]));
+    W.push({ p, parts }); A.shadowDirty = true; g.audio.tone(520, 180, .14, .2, 'square'); g.audio.boom(.2); g.fx.dustRing(V(p.x, A.y(p.x, p.z), p.z), .8);
+  }
+  unwire() { for (const q of this.wire) for (const m of q.parts) { m.parent?.remove(m); m.geometry.dispose(); } this.wire.length = 0; }
+  /** a charge at src runs down the wire, if a stake stands near enough: gives back the places it reached, and whatever answers to a charge there does */
+  current(src) {
+    const W = this.wire, g = this.g, A = this.A; if (!W.some(q => Math.hypot(q.p.x - src.x, q.p.z - src.z) < 2.6)) return null;
+    const top = p => V(p.x, A.y(p.x, p.z) + .7, p.z); for (let i = 1; i < W.length; i++) g.fx.bolt(top(W[i - 1].p), top(W[i].p), '#8fd0ff', .07, .7, 1.2); for (const q of W) { g.fx.sparks(top(q.p), '#8fd0ff', 12, 5); lights.flash(top(q.p), '#8fd0ff', 6, .5, 1); }
+    if (!this.running) { this.running = 1; for (const q of W) if (Math.hypot(q.p.x - src.x, q.p.z - src.z) >= 2.6) this.touch('raio', q.p, q.p); this.running = 0; } return W.map(q => q.p);
   }
   chime() { const A = this.g.audio; [[523, 0], [659, .12], [784, .24], [1046, .42]].forEach(([f, at]) => A.tone(f, f, .5, .12, 'triangle', { at, wet: .7 })); }
   /** what opened: the chime, and the camera on it for a moment */
@@ -405,7 +443,7 @@ export class Secrets {
     let stop = false; for (const s of this.here?.list || []) if (s.group.visible && s.k.touch && Math.hypot(s.p.x - a.x, s.p.z - a.z) < 60) stop = s.k.touch(tool, a, b) || stop; return stop;
   }
   step(dt) {
-    const g = this.g, A = this.A, Z = this.here; if (!Z) return; this.t += dt; const p = g.player.pos, land = Z.id === 'land';
+    const g = this.g, A = this.A, Z = this.here; if (this.wire.length && this.wireZone !== A.zone.id) this.unwire(); if (!Z) return; this.t += dt; const p = g.player.pos, land = Z.id === 'land';
     for (const s of Z.list) {
       const near = !land || Math.hypot(s.p.x - p.x, s.p.z - p.z) < 130; if (near !== s.group.visible) { s.group.visible = near; A.shadowDirty = true; } if (!near) continue;
       s.k.step?.(dt); const C = s.box; if (C?.opening) { C.lid.rotation.x = damp(C.lid.rotation.x, -1.9, 7, dt); if (C.lid.rotation.x < -1.88) C.opening = 0; }

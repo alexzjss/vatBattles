@@ -31,6 +31,7 @@ export default async function ({ p, step, shot, S }) {
       else if (kind === 'rock' || kind === 'pebble') thru('picareta', s, s.p, kind === 'rock' ? 1.4 : .6);
       else if (kind === 'chain') act('Corroer', s.p);
       else if (kind === 'sluice') { if (!t.S.items.includes('botas')) t.S.items.push('botas'); const K = G.player.kit; if (!K.acc.includes('botas')) K.acc[2] = 'botas'; G.player.pos.set(s.p.x - 5, 0, -159.6); if (!F.iron) G.player.latch(); for (let i = 0; i < 3; i++) s.k.step(1 / 60); F.iron = 0; }
+      else if (kind === 'relay') { for (const [x, z] of [[-6, -142.8], [7, -150], [-6, -153.8]]) sec.stake(V(x, 0, z)); if (sec.wire.length !== 3) return 'stakes ' + sec.wire.length; s.k.go(); sec.unwire(); }
       else if (kind === 'mast') thru('raio', s, s.p, 1);
       else if (kind === 'eye') thru('rifle', s, q(-.55, 0), 4.8);
       else if (kind === 'salt') { thru('sal', s, s.p, 0); G.player.pos.set(s.p.x + 9, 0, s.p.z + 12); if (!act('Cavar', q(9, 12))) return 'no mound'; return F['x_' + id + '2'] ? '' : 'not dug'; }
