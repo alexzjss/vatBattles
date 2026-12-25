@@ -341,22 +341,49 @@ const KINDS = {
   },
 };
 
+/* the place under the land that teaches the lantern: a floor long gone, and a lever that is only there in the light */
+const PIT = { z0: -163, z1: -150, x: 12, path: [[-7, -149.4], [-7, -154], [5, -155.5], [5, -160], [-3, -160.5], [-3, -163.6]], back: [-7, -147.5] };
+const nearPath = (x, z) => Math.min(...PIT.path.slice(1).map(([bx, bz], i) => { const [ax, az] = PIT.path[i], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - ax - dx * t, z - az - dz * t); }));
+KINDS.pit = s => {
+  const L = s.S.T.lamp, mid = (PIT.z0 + PIT.z1) / 2, d = PIT.z1 - PIT.z0, cells = [], boards = [];
+  const hole = s.mesh([box(PIT.x * 2, .02, d, 0, 0, 0, '#020203', 0)], V(0, 0, mid), 0, .06); hole.layers.disable(1);
+  for (const z of [PIT.z0, PIT.z1]) for (let x = -PIT.x + .4; x < PIT.x; x += .9) { if (nearPath(x, z) < 1.5) continue; s.still([box(.7 + Math.sin(x * 7) * .2, .18 + Math.abs(Math.sin(x * 3)) * .14, .55, 0, .09, 0, '#4a423a', 0, Math.sin(x * 5) * .4)], V(x, 0, z)); }
+  for (let x = -PIT.x + .5; x < PIT.x; x++) for (let z = PIT.z0 + .5; z < PIT.z1; z++) cells.push({ x, z, o: s.solid(V(x, 0, z), { hw: .5, hd: .5, c: 1, s: 0, top: 3 }), way: nearPath(x, z) < 1.5 });
+  PIT.path.slice(1).forEach(([bx, bz], i) => { const [ax, az] = PIT.path[i], l = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az), n = Math.ceil(l / .5); for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; boards.push([new THREE.BoxGeometry(2.3, .1, .44).rotateY(ry).translate(x, .1 + (k % 3) * .006, z), k % 2 ? '#8a7a66' : '#76685a']); } for (const side of [-1.2, 1.2]) for (let k = 0; k <= l; k += 1.5) { const x = ax + (bx - ax) * k / l + Math.cos(ry) * side, z = az + (bz - az) * k / l - Math.sin(ry) * side; if (nearPath(x, z) < 1.05) continue; boards.push([new THREE.BoxGeometry(.14, 1.0, .14).translate(x, .5, z), '#6a5c4c']); } });
+  const bridge = L.make(boards); s.group.add(bridge);
+  return { cells, step: () => {
+    for (const c of cells) c.o.off = c.way && L.lit(c.x, c.z);
+    const p = s.g.player.pos; if (p.z > PIT.z0 + .2 && p.z < PIT.z1 - .2 && !(nearPath(p.x, p.z) < 1.6 && L.lit(p.x, p.z))) { p.set(PIT.back[0], 0, PIT.back[1]); s.g.audio.boom(.5); s.g.shake(.25); s.g.hud.dark(true); s.T.later(.25, () => s.g.hud.dark(false)); }
+  } };
+};
+KINDS.ghostlever = s => {
+  const L = s.S.T.lamp, stick = L.make([[new THREE.BoxGeometry(.1, 1.1, .1).translate(0, .55, 0), '#6a5a48'], [new THREE.SphereGeometry(.13, 8, 6).translate(0, 1.15, 0), '#b09a68']]), foot = L.make([[new THREE.BoxGeometry(.8, .5, .8).translate(0, .25, 0), '#7a7468']]);
+  stick.position.set(s.p.x, .5, s.p.z); foot.position.set(s.p.x, 0, s.p.z); s.group.add(stick, foot); s.still([box(.9, .12, .9, 0, .06, 0, '#4a423a', 0, .3), box(.3, .2, .22, .5, .1, .3, '#3c342e', 0, 1.1)]);
+  let pulled = false; const lit = () => L.lit(s.p.x, s.p.z);
+  return { pull: () => { if (!lit()) return false; pulled = true; s.g.audio.noise(.5, .4, 200, 90, { Q: 2 }); return true; }, add: add => { if (s.has() || pulled) return; add(s.p, () => lit() ? 'Puxar' : 'Examinar', () => lit() ? s.k.pull() : s.look('Um toco de ferro no chão, partido rente.')(), { r: 2 }); },
+    step: dt => {
+      if (pulled && !lit()) { pulled = false; s.g.audio.noise(.4, .35, 160, 80, { Q: 2 }); }
+      stick.rotation.z = damp(stick.rotation.z, pulled ? .9 : -.5, 8, dt); s.S.live[s.id] = pulled;
+      if (pulled && s.g.player.pos.z < s.o.gate - 1.2) s.set(); /* once through, it stays open */
+    } };
+};
 export class Secrets {
   constructor(task) {
-    this.T = task; this.g = task.g; this.A = task.A; this.wire = []; this.t = 0; this.torch = 0; this.n = 0; this.zones = {}; this.by = {};
+    this.live = {}; this.T = task; this.g = task.g; this.A = task.A; this.wire = []; this.t = 0; this.torch = 0; this.n = 0; this.zones = {}; this.by = {};
     this.make('land', [...SITES, ...ENTRIES], { group: this.A.landG, floor: ground, fires });
   }
   make(id, sites, Z) {
-    const zone = { id, ...Z, list: null }; zone.list = sites.map((d, i) => { const s = new Spot(this, d, i, zone); s.o = { give: ['cache', 'crow', 'salt', 'dig', 'cairn', 'jar', 'pebble', 'mouth', 'tomb', 'prize'].includes(s.kind) ? undefined : LOOT[this.n++ % LOOT.length], ...s.o }; s.k = KINDS[s.kind](s); s.done(); s.group.visible = false; this.by[s.id] = s; return s; });
+    const zone = { id, ...Z, list: null }; zone.list = sites.map((d, i) => { const s = new Spot(this, d, i, zone); s.o = { give: ['cache', 'crow', 'salt', 'dig', 'cairn', 'jar', 'pebble', 'mouth', 'tomb', 'prize', 'pit', 'ghostlever'].includes(s.kind) ? undefined : LOOT[this.n++ % LOOT.length], ...s.o }; s.k = KINDS[s.kind](s); s.done(); s.group.visible = false; this.by[s.id] = s; return s; });
     return this.zones[id] = zone;
   }
   /** a place under the land is filled the first time it is gone into; its doors stand as they were left */
   enter(id) {
     const Z = this.A.need(id), D = DUNGEONS[id]; if (!this.zones[id]) this.make(id, D.sites, { group: Z.group, floor: () => 0, fires: Z.fires });
+    this.live = {}; if (id === 'd_cata' && this.has('c_prize') && !this.T.S.items.includes('lampiao')) this.T.give({ item: 'lampiao' }); if (id === 'd_well' && this.has('p_prize') && !this.T.S.items.includes('botas')) this.T.give({ item: 'botas' }); /* chests opened before these were in them */
     for (const d of Z.doors) { d.k = d.needs.every(n => this.has(n)) ? 1 : 0; this.door(d, 0); }
   }
   door(d, dt) {
-    const open = d.needs.every(n => this.has(n)); d.lamps.forEach((l, i) => { l.visible = this.has(d.needs[i]); }); d.bar.off = open; d.k = dt ? damp(d.k, open ? 1 : 0, open ? 2.2 : 9, dt) : open ? 1 : 0;
+    const got = n => this.has(n) || !!this.live[n], open = d.needs.every(got); d.lamps.forEach((l, i) => { l.visible = got(d.needs[i]); }); d.bar.off = open; d.k = dt ? damp(d.k, open ? 1 : 0, open ? 2.2 : 9, dt) : open ? 1 : 0;
     if (d.vault) { d.m.position.x = 3.7 + d.k * 8.6; d.m.rotation.z = -d.k * 2.2; } else d.m.position.y = -d.k * (this.A.zone.roofH + .1);
   }
   get here() { return this.zones[this.A.zone.id]; }
@@ -406,7 +433,7 @@ export class Secrets {
     if (o.tool) { F['x_' + o.tool] = 1; T.card(o.name, 'Achado'); T.say('', o.text, 3.4); }
     if (o.piece) { F.x_pieces = (F.x_pieces || 0) + 1; const n = F.x_pieces % PIECES; T.news('Pedaço de semente'); if (n) T.tell(`Pedaço de semente: ${n} de ${PIECES}`); else T.give({ seed: 1 }); }
     if (o.item && !T.S.items.includes(o.item)) T.card(ITEMS[o.item].name, 'Achado');
-    T.give({ item: o.item, mats: o.mats, souls: o.souls, pts: o.pts, seed: o.seed, note: o.note }); save();
+    T.give({ mats: o.mats, souls: o.souls, pts: o.pts, seed: o.seed, note: o.note, item: o.item }); save();
   }
   crow(s) {
     const F = this.F, g = this.g; F.x_crows = (F.x_crows || 0) + 1; g.audio.tone(1200, 700, .25, .2, 'square', { wet: .6 }); g.fx.sparks(V(s.p.x, s.y() + s.o.h + .3, s.p.z), '#ffb27a', 22, 8); this.T.news('Corvo de ferro'); this.T.tell(`Corvos de ferro: ${F.x_crows} de ${CROWS}`); if (TITHE[F.x_crows]) this.gain(TITHE[F.x_crows]); save(); this.T.again();
@@ -422,7 +449,7 @@ export class Secrets {
       s.k.step?.(dt); const C = s.box; if (C?.opening) { C.lid.rotation.x = damp(C.lid.rotation.x, -1.9, 7, dt); if (C.lid.rotation.x < -1.88) C.opening = 0; }
     }
     if (!land) for (const d of A.zone.doors) {
-      if (!d.bar.off && d.needs.every(n => this.has(n))) { g.audio.noise(2, .6, 110, 60, { Q: 2, wet: .5 }); g.audio.boom(.5); g.shake(.35); const q = V(d.x, 0, d.z); this.T.later(2.4, () => { if (this.A.zone.id === Z.id) this.solve(q); }); }
+      if (!d.bar.off && d.needs.every(n => this.has(n) || this.live[n])) { g.audio.noise(2, .6, 110, 60, { Q: 2, wet: .5 }); g.audio.boom(.5); g.shake(.35); const q = V(d.x, 0, d.z); if (!d.quiet) this.T.later(2.4, () => { if (this.A.zone.id === Z.id) this.solve(q); }); }
       this.door(d, dt);
     }
     if (this.torch > 0) { this.torch -= dt; if (land && A.rainK > .35) this.torch = 0; const h = g.player.rig.world('haL'); if (Math.random() < .5) g.fx.sparks(h, '#ff9a3a', 2, 1.5, { life: .3 }); if (this.torch <= 0) { this.torchOf?.(); this.T.again(); } }

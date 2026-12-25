@@ -45,6 +45,12 @@ export const PROPS = {
   ]) }; },
   // Espada Rubra: a hand shorter than the old long knife, wide, cut from one ruby
   // ---- open world (combat/wild) ----
+  // the blue lantern: six sides of blackened iron, thick blue glass, a cold flame that does not waver
+  lantern: () => { const I = '#23232b', G = '#24467e', F = '#cfe8ff'; return { w: { y0: -.1, y1: .2 }, hold: { lo: -.1, hi: .2, r: .012, handle: .012 }, geo: build([
+    [cyl(.085, .092, .024, 6), I, 4, T(0, -.095, 0)], [cyl(.052, .062, .016, 6), I, 4, T(0, -.114, 0)],
+    ...[0, 1, 2, 3, 4, 5].flatMap(i => { const a = i / 6 * Math.PI * 2; return [[cyl(.0075, .0075, .17, 5), I, 4, T(Math.sin(a) * .078, 0, Math.cos(a) * .078)], [box(.064, .15, .008), G, 4, T(Math.sin(a + Math.PI / 6) * .064, 0, Math.cos(a + Math.PI / 6) * .064, 0, a + Math.PI / 6)]]; }),
+    [new THREE.OctahedronGeometry(.030), F, 7, T(0, -.02, 0, 0, 0, 0, [.8, 1.7, .8])], [cyl(.092, .085, .022, 6), I, 4, T(0, .092, 0)], [new THREE.ConeGeometry(.088, .058, 6), I, 4, T(0, .13, 0)], [new THREE.TorusGeometry(.030, .0065, 5, 12), I, 4, T(0, .182, 0)],
+  ]) }; },
   // a spine for a blade: vertebrae that taper to a tooth, a jaw for a guard
   osso: () => ({ w: { y0: .13, y1: .96 }, hold: { lo: -.16, hi: .96, r: .018, handle: .0175 }, geo: build([
     [gem([[.09, .030, .020, .012], [.30, .036, .022, .014], [.55, .034, .018, .012, .010], [.78, .024, .012, .008, .028], [.96, .001, .001, .001, .062]]), '#e6dabb', 4],
