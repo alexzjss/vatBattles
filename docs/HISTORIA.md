@@ -115,7 +115,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 2.2 | `venganza` | em produção |
 | 2.3 | `ouroboros` | `ritual` |
 | 2.4 | `vanagard` | `garras` (o capítulo inteiro: `combat/ato2/vanagard.js`) |
-| 2.6 | `infinito` | em produção |
+| 2.6 | `infinito` | `infinito` (o capítulo inteiro: `combat/ato2/infinito.js`) |
 | 2.5 | `whitechapel` | `jack` (o capítulo inteiro: `combat/ato2/whitechapel.js`) |
 | 2.7 | `yggdrasil` | `yggdrasil` (o capítulo inteiro: `combat/ato2/yggdrasil.js`) |
 | 2.8 | `babel` | `trovao` |

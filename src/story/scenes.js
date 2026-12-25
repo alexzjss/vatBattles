@@ -117,6 +117,19 @@ export const CENAS = {
       f('mikhail', 'Um dia de cada vez. A gente chega lá.'),
     ],
   },
+  // Ato II, 2.6: o que se passa no meio (o catalisador, o Castelo, o sanatório, Brok) é em cena, na própria luta (combat/ato2/infinito.js)
+  infinito: {
+    antes: [
+      n('Em Whitechapel, depois da caçada a Jack, Harry leva o grupo até a casa dele.', 'shinkai thomas mikhail | harry andromeda'),
+      n('Dali, há um caminho para o Castelo Infinito, o reino dos Onis.'),
+      f('shinkai', 'Um reino inteiro de Onis. Então vamos.', 'shinkai thomas mikhail | harry andromeda'),
+    ],
+    depois: [
+      n('Brok tombou no Domínio de Arquimedes.', 'shinkai thomas mikhail | harry andromeda dean', 'casebre'),
+      n('O casebre fica para trás, coberto de cinzas.'),
+      n('O caminho agora leva às raízes da árvore do mundo, a Yggdrasil.'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.', 'shinkai thomas mikhail |'),
