@@ -11,7 +11,7 @@ const INK = '#0c0910', PAPER = '#efe7d8', TAU = Math.PI * 2;
 const noise = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (i, s) => { const n = Math.floor(i), f = i - n, u = f * f * (3 - 2 * f); return noise(n, s) * (1 - u) + noise(n + 1, s) * u; };
 /** a brush stroke along at(u) -> [x, y, nx, ny], u from a to b: many hairs, thinning where the brush lands and lifts */
-function brush(c, at, a, b, width, color, seed, alpha = 1, hairs = 16) {
+export function brush(c, at, a, b, width, color, seed, alpha = 1, hairs = 16) {
   if (b - a < .004) return; const steps = Math.max(8, Math.ceil((b - a) * 72)); c.strokeStyle = color; c.lineCap = 'round';
   for (let h = 0; h < hairs; h++) {
     const off = (h / (hairs - 1) - .5) + (noise(h, seed) - .5) * .12, edge = Math.abs(off) * 2, start = a + noise(h, seed + 1) * .03 * edge, end = b - noise(h, seed + 2) * .09 * edge; if (end <= start) continue;
