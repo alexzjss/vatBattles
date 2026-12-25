@@ -8,7 +8,7 @@ export class Vestido extends Peca {
   vestir(fig, s = 'R') { this.soltar(); this.hand = { fig, mode: 'arm', s }; return this; }
   update(dt) {
     const h = this.hand; if (!h || h.mode !== 'arm') return super.update(dt);
-    this.t += dt; this.tick?.(dt); const { rig } = h.fig, ha = rig.p[BI['ha' + h.s]], Y = V().subVectors(ha, rig.p[BI['fo' + h.s]]).normalize(), Z = V(0, 1, 0).applyQuaternion(rig.q[BI['ha' + h.s]]);
-    Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const m = this.group.matrix.makeBasis(V().crossVectors(Y, Z), Y, Z).setPosition(ha); m.premultiply(rig.root); this.group.matrixAutoUpdate = false; this.group.matrixWorldNeedsUpdate = true;
+    this.t += dt; const { rig } = h.fig, ha = rig.p[BI['ha' + h.s]], Y = V().subVectors(ha, rig.p[BI['fo' + h.s]]).normalize(), Z = V(0, 1, 0).applyQuaternion(rig.q[BI['ha' + h.s]]);
+    Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const m = this.group.matrix.makeBasis(V().crossVectors(Y, Z), Y, Z).setPosition(ha); m.premultiply(rig.root); this.group.matrixAutoUpdate = false; this.group.matrixWorldNeedsUpdate = true; this.tick?.(dt);
   }
 }
