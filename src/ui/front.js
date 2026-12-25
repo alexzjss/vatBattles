@@ -63,7 +63,7 @@ export class Front {
   /** the controls or the equipment, opened from the pause menu: a screen laid over it */
   get over() { return !!this.lent && this.g.state === 'pause'; }
   /** o: for the equipment (equip.js); o.done() takes the player back to where it was opened from, the pause menu if absent */
-  lend(at = 'controls', o = {}) { this.lent = o; this.at = at; if (at === 'controls') this.binds.open(); else { const L = this.roster(); this.who = Math.max(0, L.indexOf(this.g.player.id)); } this.g.hud.screen(at); if (at === 'equip') { this.f = null; this.drawEquip(); } this.tips(); }
+  lend(at = 'controls', o = {}) { this.lent = o; this.at = at; if (at === 'controls') this.binds.open(); else { const L = this.roster(); this.who = Math.max(0, L.indexOf(o.who || this.g.player.id)); } this.g.hud.screen(at); if (at === 'equip') { this.f = null; this.drawEquip(); } this.tips(); }
   giveBack() { const o = this.lent; this.lent = null; document.documentElement.style.setProperty('--me', PAL[this.g.player.id].a); if (o.done) o.done(); else this.g.hud.screen('pause'); }
   /** the heroes the equipment screen goes through */
   roster() { return (this.over && this.lent.team || this.g.setup.team).filter(id => GEAR[id]); }

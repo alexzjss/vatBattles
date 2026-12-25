@@ -1,0 +1,80 @@
+/* The camp's screen (camp.js): painted like the character sheet, ink under, a warm line over it, no glow */
+#wild.camp{--ink2:rgba(10,9,14,.86);--line:rgba(201,164,92,.42);--gold2:#e3c688;--paper:#efe7d8;--top:calc(3vh + clamp(30px,5.4vh,46px) + 12px);--body:calc(var(--top) + 52px);color:var(--paper);background:linear-gradient(90deg,rgba(6,5,8,.86),rgba(6,5,8,.62));font-family:'Barlow Condensed',sans-serif}
+#wild.camp :is(.hd,.info:empty){display:none}
+#wild.camp #wm{position:absolute;inset:0;width:auto;display:block;overflow:hidden}
+#wild.camp #wm button{display:flex;flex:none;align-items:center;gap:8px;height:auto;min-height:0;min-width:0;margin:0;padding:0;border:0;background:none;clip-path:none;color:var(--paper);font:400 clamp(16px,2.5vh,21px)/1.05 'Barlow Condensed',sans-serif;text-align:left;text-shadow:0 1px 3px #000;transition:none}
+#wild.camp #wm button b{flex:0 1 auto;font-weight:500}
+#wild.camp :is(svg.mk){width:22px;height:22px;flex:none}
+.cp-head{position:absolute;left:3vw;right:3vw;top:2.4vh;display:flex;justify-content:space-between;align-items:center}
+.cp-head h1{margin:0;font:400 clamp(26px,5vh,44px)/1 'Grenze Gotisch',serif;text-shadow:0 2px 8px #000}
+#wild.camp .cp-purse{display:flex;gap:12px;font-size:19px}.cp-purse span{display:flex;align-items:center;gap:7px;background:var(--ink2);padding:5px 16px;border-block:1px solid var(--line)}.cp-purse svg.ic{width:26px;height:26px}.cp-purse b{color:var(--gold2);font-size:23px}
+.cp-nav{position:absolute;left:3vw;top:var(--top);display:flex;gap:4px}
+#wild.camp #wm button.cp-sec{padding:6px 16px;background:var(--ink2);border-bottom:2px solid transparent;color:#a89f90}
+#wild.camp #wm button.cp-sec.on{color:#fff;border-bottom-color:var(--gold2);background:rgba(70,54,26,.88)}
+#wild.camp #wm button:is(.f){color:#fff;outline:2px solid var(--gold2);outline-offset:-2px;background-color:rgba(201,164,92,.26)}
+#wild.camp .keys{left:auto;right:3vw;bottom:2vh;font-size:16px}
+.cp-foot{position:absolute;left:3vw;bottom:2vh;display:flex;align-items:center;gap:18px;font-size:18px;color:#bfb5a4}
+#wild.camp #wm button:is(.cp-out){padding:6px 22px;background:var(--ink2);border-block:1px solid var(--line)}
+/* ---- the fire: the land stays in sight, the three along the foot ---- */
+#wild.camp[data-p=rest]{background:linear-gradient(rgba(6,5,8,.86),transparent 30%,transparent 46%,rgba(6,5,8,.9))}
+.cp-party{position:absolute;left:3vw;right:3vw;bottom:calc(2vh + 108px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#wild.camp #wm button.cp-hero{display:flex;flex-wrap:wrap;align-content:center;gap:6px 8px;padding:12px 14px;background:var(--ink2);border-top:2px solid var(--line);position:relative}
+.cp-hero>img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c)}
+.cp-hero>span{display:flex;flex-direction:column;flex:1;min-width:90px}.cp-hero strong{font:400 clamp(21px,3.4vh,28px)/1 'Grenze Gotisch',serif;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--c) 45%,transparent);align-self:flex-start}.cp-hero small{color:#bfb5a4;font-size:17px}
+.cp-hero u{position:relative;width:38px;height:38px;text-decoration:none}.cp-hero u svg{width:100%;height:100%}.cp-hero u small{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:13px;background:#000;padding:0 3px}
+.cp-hero em{position:absolute;right:10px;top:-11px;font-style:normal;font-size:14px;background:var(--gold2);color:#17110a;text-shadow:none;padding:1px 10px}
+.cp-hours{position:absolute;left:3vw;right:3vw;bottom:calc(2vh + 56px);display:flex;align-items:center;gap:8px;font-size:19px}.cp-hours>span{margin-right:8px;min-width:110px}
+#wild.camp #wm button.cp-hour{padding:6px 14px;background:var(--ink2)}
+#wild.camp #wm .cp-hours button.cp-out{margin-left:auto}
+.cp-stock{position:absolute;left:3vw;right:3vw;bottom:2vh;display:flex;align-items:center;gap:8px}.cp-stock span{display:flex;align-items:center;gap:6px;background:var(--ink2);padding:4px 12px 4px 6px;font-size:21px}.cp-stock svg.ic{width:32px;height:32px}.cp-stock .none{opacity:.4}.cp-stock p{margin:0 0 0 auto;font-size:18px;color:var(--gold2)}
+/* ---- the smithy: the hero in the left fifth, the list, what it asks for, what it gives ---- */
+#wild.camp[data-p=forge]{background:linear-gradient(90deg,transparent 14%,rgba(6,5,8,.72) 25%,rgba(6,5,8,.82))}
+.cp-list{position:absolute;left:25vw;width:34vw;top:var(--body);bottom:calc(2vh + 46px);display:flex;flex-direction:column;background:var(--ink2);border:1px solid var(--line);padding:10px 12px}
+.cp-list h2,.cp-camps h2{margin:0 0 8px;text-align:center;font:400 clamp(20px,3.3vh,28px)/1 'Grenze Gotisch',serif;color:var(--gold2)}
+.cp-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#wild.camp #wm button.cp-cat{justify-content:center;padding:5px 14px;background:rgba(255,255,255,.07);color:#a89f90}
+#wild.camp #wm button.cp-cat.on{color:#fff;background:rgba(130,100,44,.85);box-shadow:inset 0 -2px 0 var(--gold2)}
+#wild.camp #wm button.cp-cat.use.on{background:rgba(48,86,108,.9)}
+.cp-cols{display:flex;justify-content:space-between;margin:6px 4px;font-size:15px;color:#9b9284}
+.cp-scroll{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+.cp-row{display:flex;align-items:center;gap:4px;padding:3px 2px;border-bottom:1px solid rgba(201,164,92,.14)}
+.cp-row>b{flex:1;min-width:0;font:500 clamp(14px,2.3vh,19px)/1.05 'Barlow Condensed',sans-serif}.cp-row>b small{display:block;color:#9b9284}
+#wild.camp #wm button.cp-cell{position:relative;justify-content:center;width:min(3.9vw,6.6vh);aspect-ratio:1;padding:3px;border:1px solid rgba(201,164,92,.3);background:rgba(255,255,255,.04)}
+.cp-cell svg.ic{width:100%;height:100%}.cp-cell small{position:absolute;right:1px;bottom:0;font-style:normal;font-size:13px;line-height:1;background:rgba(0,0,0,.82);padding:0 2px}.cp-cell em{position:absolute;left:-2px;bottom:-3px;font-style:normal;font-weight:700;font-size:15px;color:#7fe08a}
+.cp-cell.far svg{opacity:.22}.cp-cell.next svg{opacity:.55}.cp-cell.none{color:#5d564b}
+#wild.camp #wm button.cp-cell.ready{border-color:var(--gold2);background:rgba(201,164,92,.2)}.cp-cell.ready svg{opacity:1}.cp-cell.ready::after{content:'';position:absolute;right:-3px;top:-3px;width:9px;height:9px;background:var(--gold2);transform:rotate(45deg)}
+#wild.camp #wm button.cp-cell.f{outline:2px solid #fff;outline-offset:1px}.cp-cell.f svg{opacity:1;filter:invert(1)}
+#wild.camp .info.cp-side{position:absolute;left:60vw;right:2vw;width:auto;top:var(--body);bottom:calc(2vh + 46px);max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;border:0;overflow:visible;font-size:clamp(15px,2.3vh,18px);line-height:1.25}
+.cp-make,.cp-sheet{min-height:0;overflow:auto;scrollbar-width:thin;background:var(--ink2);border:1px solid var(--line);padding:10px 12px}
+#wild.camp .info :is(h2,h3){margin:0 0 8px;text-align:center;font:400 clamp(18px,2.9vh,24px)/1.05 'Grenze Gotisch',serif}#wild.camp .info h3{margin-top:10px;color:var(--gold2)}
+.cp-big{display:grid;place-items:center;height:clamp(70px,18vh,150px)}.cp-big svg{width:auto;height:100%;aspect-ratio:1}.cp-big svg.mk{height:60%!important;width:auto!important;color:var(--gold2)}.cp-big.none{opacity:.4}
+.cp-needs{list-style:none;margin:0;padding:0;display:grid;gap:5px}.cp-needs li{display:grid;grid-template-columns:36px 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;background:rgba(255,255,255,.05);padding:4px 8px 4px 4px}.cp-needs svg{grid-row:span 2;width:36px;height:36px}.cp-needs b{grid-column:2/4;font-weight:500}.cp-needs em{font-style:normal}.cp-needs span{font-size:15px;color:#9b9284;text-align:right}.cp-needs .short span,.cp-needs .short em{color:#e07a70}
+.cp-fee{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.cp-fee svg{width:30px;height:30px}.cp-fee b{margin-left:auto;font-size:24px;color:var(--gold2)}.cp-fee.short b{color:#e07a70}
+#wild.camp .cp-say{text-align:center;margin:10px 0 0;padding:6px;border-block:1px solid var(--line);color:var(--gold2)}
+#wild.camp .cp-sheet .wst{font-size:15px}#wild.camp .cp-sheet dl{display:flex;justify-content:space-between;margin:8px 0}#wild.camp .cp-sheet dt{color:#bfb5a4;font-weight:400}#wild.camp .cp-sheet dd{font-weight:600}
+.cp-who{display:flex;justify-content:center;gap:10px;margin:6px 0;color:#9b9284}.cp-who img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c)}
+#wild.camp .cp-note{font:400 clamp(18px,2.8vh,23px)/1.3 'EB Garamond',serif}
+/* ---- the pack ---- */
+#wild.camp[data-p=pack] .cp-list{left:3vw;width:54vw}
+.cp-tiles{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:10px 4px}#wild.camp #wm .cp-tiles button.cp-cell{width:clamp(48px,11vh,86px)}.cp-tiles .cp-cell.far svg{opacity:.25}.cp-tiles svg.mk{width:60%!important;height:60%!important;color:var(--gold2)}
+.cp-lines{padding-top:6px}.cp-none{margin:20px;text-align:center;color:#9b9284;font-size:19px}
+#wild.camp #wm button.cp-camp{width:100%;padding:6px 10px;border-bottom:1px solid rgba(201,164,92,.14)}.cp-camp b{flex:1!important}.cp-camp em{font-style:normal;color:var(--gold2)}.cp-camp svg.ic{width:30px;height:30px}
+/* ---- the map ---- */
+.cp-zoom{position:absolute;left:3vw;top:var(--body);width:30vw;display:flex;gap:6px}#wild.camp #wm .cp-zoom button{flex:1}
+.cp-camps{position:absolute;left:3vw;width:30vw;top:calc(var(--body) + 42px);bottom:calc(2vh + 76px);display:flex;flex-direction:column;background:var(--ink2);border:1px solid var(--line);padding:10px}
+.cp-legend{position:absolute;left:3vw;bottom:calc(2vh + 46px);margin:0;padding:0;list-style:none;display:flex;gap:16px;font-size:16px}.cp-legend li{display:flex;gap:6px;align-items:center}.cp-legend i{width:12px;height:12px;border-radius:50%}.cp-legend .me{background:#7fc4ff}.cp-legend .camp{background:#8fe0a0}.cp-legend .drop{background:var(--gold)}
+/* the chart is the tactical map (ui/tacmap), over the whole screen and under the list */
+#wild.camp .info.cp-chart{display:none}
+#wild.camp[data-p=map] .under{pointer-events:auto}
+#wild.camp[data-p=map] .under:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(6,8,10,.75),transparent 24%),linear-gradient(90deg,rgba(6,8,10,.8),rgba(6,8,10,.45) 30%,transparent 46%)}
+#wild.camp[data-p=map] #wm{pointer-events:none}#wild.camp[data-p=map] #wm button,#wild.camp[data-p=map] :is(.cp-camps,.cp-head){pointer-events:auto}
+#wild.camp[data-p=map] .cp-head{pointer-events:none}
+/* a page opened by itself (from the pause, at an anvil) has no sections */
+#wild.camp:not(:has(.cp-nav)){--body:var(--top)}
+@media(max-height:560px){#wild.camp{--body:calc(var(--top) + 40px)}#wild.camp #wm button.cp-sec{padding:3px 10px}.cp-hero>img{width:34px;height:34px}.cp-hero u{width:26px;height:26px}#wild.camp #wm button.cp-hero{padding:6px 8px}.cp-party{bottom:calc(2vh + 74px)}.cp-hours{bottom:calc(2vh + 38px)}.cp-stock svg.ic{width:22px;height:22px}.cp-big{height:56px}.cp-needs svg{width:26px;height:26px}.cp-needs li{grid-template-columns:26px 1fr auto}}
+/* upright or narrow: one column, the words under the list */
+@media(max-width:760px){.cp-head h1{font-size:24px}.cp-purse span:last-child{display:none}.cp-nav{right:3vw;overflow:auto}#wild.camp #wm button.cp-sec{padding:6px 8px;font-size:15px}#wild.camp #wm button.cp-sec .mk{display:none}
+  .cp-list,#wild.camp[data-p=pack] .cp-list{left:3vw;width:94vw;bottom:44vh}#wild.camp #wm button.cp-cell{width:10.5vw}.cp-tiles button.cp-cell{width:16vw!important}
+  #wild.camp .info.cp-side{left:3vw;right:3vw;top:57vh;bottom:calc(2vh + 46px)}#wild.camp[data-p=forge]{background:rgba(6,5,8,.78)}
+  .cp-zoom,.cp-camps{width:94vw}.cp-camps{bottom:52vh}.cp-legend{display:none}
+  .cp-party{grid-template-columns:1fr;bottom:calc(2vh + 108px);gap:6px}.cp-hours{flex-wrap:wrap}.cp-hours>span{display:none}.cp-stock p{display:none}.cp-stock span{font-size:16px;padding:2px 6px 2px 2px;gap:3px}.cp-foot>span,#wild.camp .keys{display:none}}

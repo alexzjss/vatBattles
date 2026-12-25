@@ -116,7 +116,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 1.2 | `norte` | `norte` (o capítulo inteiro: `combat/ato1/norte.js`) |
 | 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1 | `serraria` | `serraria` (o capítulo inteiro: `combat/ato2/serraria.js`) |
-| 2.2 | `venganza` | em produção |
+| 2.2 | `venganza` | `venganza` (o capítulo inteiro: `combat/ato2/venganza.js`) |
 | 2.3 | `ouroboros` | `ritual`, com Salazar e o fim no bunker (`combat/ato2/ouroboros.js`) |
 | 2.4 | `vanagard` | `garras` (o capítulo inteiro: `combat/ato2/vanagard.js`) |
 | 2.6 | `infinito` | `infinito` (o capítulo inteiro: `combat/ato2/infinito.js`) |

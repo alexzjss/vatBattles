@@ -82,7 +82,8 @@
 
 /* inside the camp's pages the map is what lies behind the list of camps */
 .tacmap.behind :is(.tm-back,.tm-top,.tm-mission,.tm-card,.tm-hints){display:none}
-.tacmap.behind .tm-compass{top:auto;bottom:16vh}
+.tacmap.behind .tm-compass{top:auto;bottom:24vh}
+.tacmap.behind .tm-zoom{bottom:2vh}
 
 @media(max-width:900px),(max-height:560px){
   .tm-left{top:clamp(84px,19vh,130px);width:min(300px,42vw);bottom:54px}
@@ -92,3 +93,5 @@
 }
 @media(orientation:portrait){.tm-left{top:auto;bottom:100px;left:8px;right:8px;width:auto;max-height:36vh}.tm-br{top:56px;bottom:auto;width:44vw}.tm-mission{display:none}.tm-top{left:0;translate:none;max-width:100vw}}
 @media(prefers-reduced-motion:reduce){.tm-clouds,.tm-card{animation:none}}
+/* narrow camp pages keep only the land under the list */
+@media(max-width:760px){.tacmap.behind :is(.tm-br,.tm-compass,.tm-zoom){display:none}}
