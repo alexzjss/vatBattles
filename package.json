@@ -7,6 +7,7 @@
     "build": "vite build && node tools/finish.mjs",
     "preview": "vite preview",
     "test:duel": "node tools/play.mjs tools/bot.mjs",
+    "test:texturas": "node tools/play.mjs tools/textured.mjs",
     "forge": "bash forge/forge.sh",
     "gear": "node forge/gear/build.mjs"
   },

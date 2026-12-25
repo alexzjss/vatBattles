@@ -54,7 +54,20 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
 
-- **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. Falta levar às arenas de luta e às masmorras (aprovação dele primeiro).
+- **Cenário realista** (pedido do autor: "tudo muito mais realista"; feito no mundo aberto): superfícies fotografadas CC0 (`world/tex`, `tools/textures.py`, `src/render/tex.js`), luz contínua de sol e céu em vez das faixas de desenho, árvores de galhos e folhas recortados (`src/world/wild/trees.js`), capim de lâminas, água com reflexo. Os personagens não mudam. A pedido dele foi levado também às arenas, com o piso de luta mantido calmo (juntas desenhadas e só um grão por cima, em `src/render/cel.js`).
+- **Céu e montanhas** (pedido do autor: "tudo mais detalhado"): nuvens fotografadas pintadas com as cores de cada cenário, Via Láctea e lua com crateras (`src/render/skyfx.js`, `tools/skytex.py`), sol no mundo aberto, serras com cristas e neve (`ridges()` em `src/world/wild/sky.js`, `peaks()` em `src/world/vista.js`).
+
+## Padrão de cenário (pedido do autor: texturas em tudo, hoje e no futuro)
+
+Todo cenário novo ou refeito nasce com as fotos; não existe mais cenário só pintado.
+
+- Sólidos: use `celEnv()` (ou `celSee`, `celTree`, `celWild`) e `prep(geo, cor, mt)`. O material dá a textura pelo `mt`: 0 e 1 pedra lavrada (telha no telhado, tábua se a cor for de madeira), 2 pedra, 9 terra, 21 neve, 22 casca, 24 rocha, 25 serra distante.
+- Superfície com shader próprio (água, lava, mar de nuvem) e céu: termine em `gl_FragColor=vec4(cor,1.);` com `varying vec3 w` (superfície) ou `varying vec3 d` (céu); `enrich()` (`src/render/skyfx.js`) põe a foto. Cena montada fora de `game.build` chama `enrich(cena)`.
+- Domo que não é céu (interior): `userData.interior = 1`. Luz, fogo ou pintura que não é superfície: `userData.effect = 1`.
+- Textura nova: CC0, por `tools/textures.py`, em `world/tex`. O sombreador do cenário está no limite de texturas do aparelho: troque ou junte antes de somar.
+- O piso da luta fica calmo (`src/render/cel.js`).
+- Confira antes de publicar: `npm run test:texturas`.
+- Personagens não usam essas texturas.
 
 ## Como propor mudanças visuais
 

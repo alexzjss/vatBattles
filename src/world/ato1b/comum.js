@@ -1,4 +1,5 @@
 // O que os cenários do Ato I (1.4 e 1.5) têm em comum: céus, telhados, árvores, montanhas e a sala fechada.
+import { SKY } from '../../render/skyfx.js'; import { TEX } from '../../render/tex.js';
 import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Stage, LOOK, motes, floor } from '../prologo/stage.js';
 import { box, bit, cyl, ball, cone, bar, tube, pools, beam, rock } from '../kit.js';
@@ -9,17 +10,17 @@ export { THREE, mergeGeometries, Stage, LOOK, motes, floor, box, bit, cyl, ball,
 export function sky(scene, { top, low, cloud, shade, cover = .5, moon = null, stars = 0, speed = 1 }) {
   const c = v => ({ value: new THREE.Color(...v) });
   const m = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-    uniforms: { uTime: G.uTime, top: c(top), low: c(low), cloud: c(cloud), shade: c(shade), cover: { value: cover }, mdir: { value: V(...(moon?.dir || [0, 1, 0])).normalize() }, msize: { value: moon?.size || 0 }, mcol: c(moon?.col || [0, 0, 0]), halo: c(moon?.halo || [0, 0, 0]), stars: { value: stars }, speed: { value: speed } },
+    uniforms: { uTime: G.uTime, uCloudT: TEX.uCloudT, uStarsT: TEX.uStarsT, uMoonT: TEX.uMoonT, uTexOn: TEX.uTexOn, top: c(top), low: c(low), cloud: c(cloud), shade: c(shade), cover: { value: cover }, mdir: { value: V(...(moon?.dir || [0, 1, 0])).normalize() }, msize: { value: moon?.size || 0 }, mcol: c(moon?.col || [0, 0, 0]), halo: c(moon?.halo || [0, 0, 0]), stars: { value: stars }, speed: { value: speed } },
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.99999,1.);}',
-    fragmentShader: `varying vec3 d;uniform float uTime,cover,msize,stars,speed;uniform vec3 top,low,cloud,shade,mdir,mcol,halo;${NOISE}
+    fragmentShader: `varying vec3 d;uniform float uTime,cover,msize,stars,speed;uniform vec3 top,low,cloud,shade,mdir,mcol,halo;${NOISE}${SKY}
     void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 col=mix(low,top,smoothstep(0.,.55,y));
       vec2 q=n.xz/(y+.22);float t=uTime*.006*speed;float a=fbm(q*1.3+vec2(t,t*.4)),b=fbm(q*3.1-vec2(t*1.6,0.)+a*1.7);float k=a*.65+b*.35;
       float on=smoothstep(.66-cover*.4,.82-cover*.4,k)*smoothstep(.0,.12,y);
       if(stars>0.){vec2 s=vec2(atan(n.x,n.z)*120.,n.y*170.);vec2 i=floor(s),f=fract(s)-.5;col+=vec3(.8,.85,1.)*step(.985,h21(i))*smoothstep(.22,.08,length(f))*stars*(1.-on)*smoothstep(.04,.2,y);}
       if(msize>0.){float r=acos(clamp(dot(n,mdir),-1.,1.));vec3 u=normalize(cross(vec3(0,1,0),mdir)),v=cross(mdir,u);vec2 p=vec2(dot(n,u),dot(n,v))/msize;
         col+=halo*exp(-max(r-msize,0.)*7.);float disc=smoothstep(msize*1.01,msize*.99,r);float mar=smoothstep(.46,.62,fbm(p*2.4+3.))*.3+smoothstep(.55,.75,fbm(p*5.5))*.14;
-        col=mix(col,mcol*(1.-mar)*(1.-.18*smoothstep(.55,1.,length(p))),disc);on*=1.-.45*disc;}
-      col=mix(col,mix(shade,cloud,smoothstep(.48,.66,b)),on);gl_FragColor=vec4(col,1.);}` }));
+        col=mix(col,mcol*mix(1.,moonFace(n,mdir,msize),.8)*(1.-mar*.5)*(1.-.18*smoothstep(.55,1.,length(p))),disc);on*=1.-.45*disc;}
+      col=mix(col,mix(shade,cloud,smoothstep(.48,.66,b)),on);gl_FragColor=vec4(skyDetail(col,n,uTime),1.);}` }));
   m.frustumCulled = false; m.renderOrder = -10; scene.add(m); return m;
 }
 

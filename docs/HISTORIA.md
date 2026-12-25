@@ -63,6 +63,10 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - O lobo Fubuki adota Mikhail no 1.3 (decisão do autor; o 2.2 e o 3.7 da bíblia repetem o lobo e não devem refazer a adoção).
 
+- 1.4: não há adaga no peito de Andrômeda (cena tirada); Suna, Akashi e Kenny são achados na ferraria; Fūhaku é o elemento do vento, não um golpe novo; o resto da montagem (falas, "Lobo do Vale", captura no cristal, 5 ondas) foi aprovado.
+
+- 1.5: Thomas já luta com a Lança da Criação contra Mikhail possuído (emprestada só nessa luta; entra no equipamento ao vencer).
+
 - Cenários de 1.2 e 1.3: o salão do trono do Templo do Ar serve como foi feito; o Castelo do Sol Primordial não precisa de exterior (só a Câmara de Jade).
 
 ## Arquivos
@@ -92,7 +96,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | A | `pro-shinkai` | `nightslasher` (o capítulo inteiro: `combat/prologoA.js`) |
 | B, C | `pro-mikhail`, `pro-thomas` | em produção |
 | 1.1 | `door` | `omega` |
-| 1.2 a 1.5 | `norte`, `sol`, `vale`, `pecado` | em produção |
+| 1.2 | `norte` | em produção |
+| 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1, 2.2 | `serraria`, `venganza` | em produção |
 | 2.3 | `ouroboros` | `ritual` |
 | 2.4 a 2.7 | `vanagard`, `whitechapel`, `infinito`, `yggdrasil` | em produção |
