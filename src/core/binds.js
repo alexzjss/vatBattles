@@ -4,9 +4,9 @@ export const PLACES = { kb: 3, pad: 2 };
 const DEF = {
   kb: {
     goU: ['KeyW', 'ArrowUp'], goD: ['KeyS', 'ArrowDown'], goL: ['KeyA', 'ArrowLeft'], goR: ['KeyD', 'ArrowRight'], jump: ['Space'], sprint: ['ShiftLeft'], light: ['Mouse0', 'KeyJ'], heavy: ['KeyE', 'KeyK', 'Mouse1'], parry: ['Mouse2', 'KeyL'], dodge: ['KeyF'], skill: ['KeyQ', 'KeyI'], slot0: ['Digit1'], slot1: ['Digit2'], slot2: ['Digit3'],
-    aim: ['KeyZ'], grab: ['KeyG'], charge: ['KeyR'], ult: ['KeyV'], awaken: ['KeyT'], assist0: ['KeyC'], assist1: ['KeyX'], lock: ['Tab'], pause: ['KeyP'], flask: ['KeyH'], map: ['KeyM'],
+    aim: ['KeyZ'], cycle: ['KeyB', 'WheelDown'], cycleBack: ['WheelUp'], grab: ['KeyG'], charge: ['KeyR'], ult: ['KeyV'], awaken: ['KeyT'], assist0: ['KeyC'], assist1: ['KeyX'], lock: ['Tab'], pause: ['KeyP'], flask: ['KeyH'], map: ['KeyM'],
   },
-  pad: { jump: [10], sprint: [], light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
+  pad: { jump: [10], sprint: [], light: [2], heavy: [3], parry: [1, 4], dodge: [0], skill: [5], aim: [4], cycle: [], cycleBack: [], grab: [7], charge: [6], ult: [13], awaken: [12], assist0: [14], assist1: [15], lock: [11], pause: [9], flask: [8], map: [] },
 };
 /** menus always answer to these, whatever the fight uses. tab: difficulty, next hero */
 export const MENU_KEY = { Enter: ['confirm'], Space: ['confirm'], Escape: ['back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], KeyQ: ['tab'], Delete: ['clear'] };
@@ -19,7 +19,7 @@ export const BINDS = { kb: {}, pad: {}, kbOf: {} };
 /** actions on a gamepad button. Two only when the rifle's sight shares one, and only while a rifle is carried does the sight win */
 export const pads = i => Object.keys(BINDS.pad).filter(a => BINDS.pad[a].includes(i));
 
-const NAMES = { Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', ShiftLeft: 'Shift', ShiftRight: 'R Shift', ControlLeft: 'Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'AltGr', ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶', CapsLock: 'Caps', Backspace: 'Backsp', PageUp: 'PgUp', PageDown: 'PgDn' };
+const NAMES = { Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', WheelUp: 'Roda ▲', WheelDown: 'Roda ▼', ShiftLeft: 'Shift', ShiftRight: 'R Shift', ControlLeft: 'Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'AltGr', ArrowUp: '▲', ArrowDown: '▼', ArrowLeft: '◀', ArrowRight: '▶', CapsLock: 'Caps', Backspace: 'Backsp', PageUp: 'PgUp', PageDown: 'PgDn' };
 const PADS = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', '▲', '▼', '◀', '▶', 'Guide'], ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', '▲', '▼', '◀', '▶', 'PS', 'Touchpad'] };
 let layout = null;   // what is printed on this keyboard, where the browser tells
 export const keyName = c => NAMES[c] || (layout?.get(c)?.length === 1 ? layout.get(c).toUpperCase() : c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ').replace(/^Mouse(\d+)$/, (_, n) => 'Mouse ' + (+n + 1)));

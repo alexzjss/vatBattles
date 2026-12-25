@@ -78,3 +78,9 @@ u.art{display:grid;place-items:center;flex:none;text-decoration:none;color:var(-
 #ui .wst>div{grid-template-columns:104px minmax(30px,1fr) 24px 30px;gap:4px}
 @media(max-width:760px),(max-height:560px){#ui .wst>div{grid-template-columns:92px minmax(20px,1fr) 20px 27px}}
 /* the camp's shop on a phone: two-line names still leave room for the price */
+
+/* the item medals (ui/icons.js) carry their own rim: they fill their ring. Under the cursor one turns inside out, white figure on a dark disc */
+.fs u.art:has(svg.ic),.fopt u.art:has(svg.ic){padding:0;background:none;width:clamp(44px,7.4vh,60px);height:clamp(44px,7.4vh,60px)}.fopt .go.on u.art:has(svg.ic){background:none;box-shadow:0 0 0 3px var(--k)}
+.fgrid u.art:has(svg.ic){width:62px;height:62px}u.art svg.ic{border-radius:50%}
+.fc .fs.f u.art svg.ic,.fc .go.f u.art svg.ic{filter:invert(1);box-shadow:0 0 0 2px #fff,0 0 14px 2px rgba(235,245,240,.7)}
+@media(max-width:900px),(max-height:520px){.fgrid u.art:has(svg.ic){width:48px;height:48px}}

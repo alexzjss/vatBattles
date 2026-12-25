@@ -237,36 +237,36 @@ const punchBlast = (P, g, B, f) => {
 
 export const SIGNATURE = {
   // ---- Shinkai ----
-  raijin: { name: 'Raijin', icon: 'raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Raio dourado enche o corpo: tudo fica mais rápido por 10 s, e ele atravessa o inimigo num corte carregado. Aperte de novo para saltar de parede em parede e cortá-lo várias vezes',
+  raijin: { name: 'Raijin', cost: 35, time: 10, run: 1.35, haste: 1.2, tire: .6, note: 'Raio dourado enche o corpo: tudo fica mais rápido por 10 s, e ele atravessa o inimigo num corte carregado. Aperte de novo para saltar de parede em parede e cortá-lo várias vezes',
     art: { special: 1, clip: 'raijinDash', reach: 0, cancel: .62, inv: [.2, .46], ghost: 1, pal: RAI, step: raijinStep, real: 1, cena: { vai: .22, bate: .345, fim: .50, escuro: .5, far: 10 }, hits: [{ t: .34, dmg: 110, post: 14, react: 'break', heavy: 1, range: 4.5, hs: .14 }],
       ev: [[0, (P, g, B, f) => { P.run = null; P.gT = 0; P.buff.raijin = SIGNATURE.raijin.time; P.kicked = 0; const o = P.pos.clone().setY(.05); for (let i = 0; i < 2; i++) f.relampago(o.clone().add(V(rand(-1.5, 1.5), 8, rand(-1.5, 1.5))), o, .03, .4, i ? FAISCA.raio : {}); f.chao(o, FAISCA.ouro.halo, 4, .5, 1); f.clareia(P.chest(), FAISCA.ouro.core, 24, .35, 6); P.fig.flash(RAI.hot, .35, 9); g.audio.thunder(.6); }], [.341, raijinHit]] },
     walls: { name: 'Raijin: parede a parede', special: 1, clip: 'raijinWall', cena: { vai: 0, bate: 1.125, fim: 1.28, escuro: .5, far: 14, larga: 2.1 }, reach: 0, cancel: 1.3, inv: [.08, 1.2], ghost: 1, pal: RAI, step: wallStep, real: 1,
       hits: [{ t: .41, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .63, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: .85, dmg: 42, post: 4, react: 'light', range: 6, hs: .05 }, { t: 1.13, dmg: 96, post: 18, react: 'blast', heavy: 1, range: 6, hs: .17 }],
       ev: [[0, P => { P.run = null; }], [.40, zig(0)], [.62, zig(1)], [.84, zig(2)], [1.12, zig(3)]] } },
-  raijinS: { name: 'Raijin Superior', icon: 'raijins', cost: 60, cool: 9, note: 'Salta, faz a curva no ar e crava a arma carregada na nuca do inimigo. O raio explode no impacto',
+  raijinS: { name: 'Raijin Superior', cost: 60, cool: 9, note: 'Salta, faz a curva no ar e crava a arma carregada na nuca do inimigo. O raio explode no impacto',
     art: { special: 1, clip: 'raijinSup', cena: { vai: .22, bate: .925, fim: 1.22, escuro: .55, far: 14, larga: 1.25 }, reach: 0, cancel: 1.36, inv: [.2, 1.3], ghost: 1, pal: RAI, step: supStep, real: 1, hits: [{ t: .93, dmg: 265, post: 34, react: 'break', heavy: 1, range: 5, hs: .24 }],
       ev: [[0, (P, g) => { P.run = null; g.audio.tone(200, 1600, .6, .2, 'sawtooth', { a: .2 }); }], [.93, supBlast]] } },
 
   // ---- Mikhail ----
-  spin: { name: 'Spin', icon: 'spin', cost: 28, note: 'Salta girando com a lâmina no vento e corta o que vier. Direcional à frente: passa por cima da cabeça e cai nas costas; sem ele, fura o abdômen com uma adaga',
+  spin: { name: 'Spin', cost: 28, note: 'Salta girando com a lâmina no vento e corta o que vier. Direcional à frente: passa por cima da cabeça e cai nas costas; sem ele, fura o abdômen com uma adaga',
     pick: P => { const B = P.g.boss; P.run = null; return P.lean() === 'fwd' && !B.huge && !B.mounted ? SPIN_OVER : SPIN_BODY; } },
-  cinetico: { name: 'Tornado Cinético', icon: 'vortex', cost: 55, cool: 10, note: 'Uma massa de aura vira um tornado que caça o inimigo. Ele bebe outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do inimigo) e vira um tornado elemental',
+  cinetico: { name: 'Tornado Cinético', cost: 55, cool: 10, note: 'Uma massa de aura vira um tornado que caça o inimigo. Ele bebe outros elementos (raio de Shinkai, veneno de Thomas, fogo ou tempestade do inimigo) e vira um tornado elemental',
     art: { special: 1, clip: 'cinetico', cena: { vai: 0.6, bate: 0.675, fim: 1.0, escuro: .35, far: 16, solta: 1 }, reach: 0, cancel: 1.02, inv: [.45, .8], hits: [], tick: gather, real: 1, ev: [[0, (P, g) => { g.audio.noise(.8, .4, 200, 2400, { Q: 1.2, a: .6 }); g.audio.tone(120, 520, .65, .2, 'sawtooth', { a: .5 }); }], [.68, launch]] } },
-  genjutsu: { name: 'Genjutsu', icon: 'genjutsu', cost: 20, breath: 35, cool: 8, note: 'Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. Gasta estamina, o inimigo pode resistir e o esforço às vezes recai em Mikhail. Aperte de novo para empurrar o indefeso à equipe',
+  genjutsu: { name: 'Genjutsu', cost: 20, breath: 35, cool: 8, note: 'Um toque que paralisa, atordoa ou apaga, e deixa os parceiros prontos. Gasta estamina, o inimigo pode resistir e o esforço às vezes recai em Mikhail. Aperte de novo para empurrar o indefeso à equipe',
     art: { special: 1, clip: 'genjutsu', ink: 1, cena: { vai: 0.12, bate: 0.315, fim: 0.6, mundo: 'doente', far: 7 }, reach: 0, cancel: .66, hits: [], step: reachStep, ev: [[0, P => { P.stamina = Math.max(0, P.stamina - SIGNATURE.genjutsu.breath); P.rest = 1; }], [.32, touch]] },
     push: { named: 1, name: 'Empurrão', clip: 'shove', reach: 0, cancel: .44, hits: [], step: reachStep, ev: [[.3, shove]] } },
-  ventania: { name: 'Salto de Ventania', icon: 'leap', cost: 14, quick: 1, note: 'Fūhaku nos pés: um salto muito longo na direção escolhida, ou muito alto parado, por cima de ondas e vãos. Emende no Passo do Cão-de-Caça ou no Wakaze',
+  ventania: { name: 'Salto de Ventania', cost: 14, quick: 1, note: 'Fūhaku nos pés: um salto muito longo na direção escolhida, ou muito alto parado, por cima de ondas e vãos. Emende no Passo do Cão-de-Caça ou no Wakaze',
     art: { named: 1, clip: 'ventania', reach: 0, cancel: .36, inv: [.08, .66], ghost: 1, hits: [], step: leapStep, ev: [[0, P => { P.run = null; }]] } },
 
   // ---- Thomas ----
-  shukoudan: { name: 'Shukoudan', icon: 'finger', cost: 40, pal: AURA, note: 'A energia do corpo todo na ponta do dedo, a outra mão segurando o pulso. Segure para carregar e solte: um único disparo de aura pura',
+  shukoudan: { name: 'Shukoudan', cost: 40, pal: AURA, note: 'A energia do corpo todo na ponta do dedo, a outra mão segurando o pulso. Segure para carregar e solte: um único disparo de aura pura',
     ray: { clip: 'shukoudan', hold: .42, go: .50, keep: .66, bare: 1, finger: 1, recoil: 11, charge: .85, time: [.1, .18], w: [.2, .5], drag: .15, every: 1, dmg: 24, post: 6, more: .9, end: { dmg: 130, post: 26, react: 'blast' } } },
-  socoaura: { name: 'Soco de Aura', icon: 'aurafist', cost: 30, cool: 5, note: 'Aura no punho: o golpe explode através do inimigo e o lança',
+  socoaura: { name: 'Soco de Aura', cost: 30, cool: 5, note: 'Aura no punho: o golpe explode através do inimigo e o lança',
     art: { special: 1, clip: 'socoAura', ink: 1, cena: { vai: 0.34, bate: 0.475, fim: 0.74, mundo: 'alma', far: 9 }, reach: 0, cancel: .78, pal: AURA, step: punchStep, hits: [{ t: .50, dmg: 140, post: 30, react: 'blast', heavy: 1, range: 3.2, hs: .18 }], ev: [[0, (P, g) => { g.audio.tone(140, 700, .4, .2, 'sawtooth', { a: .25 }); }], [.48, punchBlast]] } },
-  rastro: { name: 'Rastro Venenoso', icon: 'mist', cost: 32, cool: 6, note: 'Um corte com névoa verde que atravessa o inimigo, envenena e desnorteia',
+  rastro: { name: 'Rastro Venenoso', cost: 32, cool: 6, note: 'Um corte com névoa verde que atravessa o inimigo, envenena e desnorteia',
     art: { special: 1, clip: 'rastro', ink: 1, cena: { vai: 0.22, bate: 0.34, fim: 0.62, mundo: 'veneno', far: 6 }, reach: 1.6, cancel: .7, pal: VENOM, hits: [{ t: .36, dmg: 46, post: 8, react: 'light', range: 3.2 }], ev: [[.05, (P, g, B, f) => { haze(f, P.rig.world('haR', V()), 12, .2, .3); g.audio.noise(.4, .25, 300, 900, { Q: 3 }); }], [.345, mist]] } },
-  veneno: { name: 'Veias Verdes', icon: 'veins', cost: 30, time: 16, clip: 'veins', at: .42, end: .72, dmg: 1.15, every: 4, note: 'As veias acendem em verde: todo golpe envenena e bate mais forte, mas a Doença sobe um estágio a cada quatro golpes' },
-  derreter: { name: 'Abraço Corrosivo', icon: 'melt', cost: 40, sick: 1, note: 'Agarra o inimigo e despeja energia pelas mãos até o metal derreter como cera. Soma 1 de Doença',
+  veneno: { name: 'Veias Verdes', cost: 30, time: 16, clip: 'veins', at: .42, end: .72, dmg: 1.15, every: 4, note: 'As veias acendem em verde: todo golpe envenena e bate mais forte, mas a Doença sobe um estágio a cada quatro golpes' },
+  derreter: { name: 'Abraço Corrosivo', cost: 40, sick: 1, note: 'Agarra o inimigo e despeja energia pelas mãos até o metal derreter como cera. Soma 1 de Doença',
     art: { special: 1, clip: 'grab', ink: 1, hits: [], cancel: .7, reach: 3.2, grab: 'melt', pal: VENOM } },
 };
 

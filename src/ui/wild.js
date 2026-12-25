@@ -1,9 +1,10 @@
 // The pages of the open world, over the paused game: the camp, the forge, the tree, equipment, the map that fills in as the land is walked, the pack. And the small things the HUD shows only here: souls, flask, what was just picked up.
 // Panel is the task's `panel` (game.js): act(a) takes the keys while the game is paused and answers whether it used them.
 // A page is { title, items, info, under }: items are the buttons (hud.menu), placed by class and style; under is what is painted behind them; info follows the focused one.
+import { flaskImg } from './flask.js';
 import { effectOf } from '../combat/wild/relics.js'; import { weaponCard } from './stats.js'; import { found as secretsFound } from '../combat/wild/secrets.js'; import { paintKbd } from './glyph.js'; import { LABELS } from '../core/input.js';
-import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { BREW, brew, closed as closedBrew, known, count, cap } from '../combat/wild/brew.js'; import { MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, NZ, ZMAX, ground, road, region, cold, wood, beyond, wet, WATER, NAMES } from '../world/wild/land.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
-const $ = q => document.querySelector(q), CELL = 36, SIZE = 280, TALL = NZ;
+import { HEROES } from '../combat/tuning.js'; import { PAL } from '../vfx/vfx.js'; import { ITEMS, loadout } from '../combat/gear.js'; import { TEAM, load, save, wipe } from '../combat/wild/save.js'; import { BREW, brew, closed as closedBrew, known, count, cap } from '../combat/wild/brew.js'; import { MATS, MAKE, make, temper, step, plus, price, afford, weaponName, PRICE, worth, buyMat, sellMat, STOCK, buyWeapon, sellWeapon, WARES, buyRelic, seedPrice, buySeed } from '../combat/wild/progress.js'; import { HALF, ZMAX, NAMES } from '../world/wild/land.js'; import { PLACES, PORTS, at as worldAt, outside, nationAt } from '../world/wild/globe.js'; import { NACOES } from '../story/atlas.js'; import { chart, around, points, dot, badge } from './chart.js'; import { SPOTS } from '../world/wild/regions.js'; import { NOTES } from '../combat/wild/data.js'; import { face } from '../characters/roster.js'; import { mark } from './marks.js'; import { icon } from './icons.js';
+const $ = q => document.querySelector(q), CELL = 36;
 const NIGHT = 'À noite há mais sombras à solta, e certas coisas só andam nessa hora.';
 const HOURS = [['morning', 'Manhã', 'Esperar a manhã', .32], ['dusk', 'Anoitecer', 'Esperar o anoitecer', .74], ['night', 'Noite', 'Esperar a noite', .92]];
 /** relics are saved by their English names (combat/wild): only what is shown changes */
@@ -15,28 +16,37 @@ const line = (name, end = '', sym = '') => `${sym ? `<i>${sym}</i>` : ''}<b>${na
 /** the mark of what was just picked up, from the words that announce it */
 const found = t => { const m = Object.keys(MATS).find(k => t === MATS[k]), it = Object.keys(ITEMS).find(k => t === ITEMS[k].name); return m ? mark(SIGN[m]) : it ? icon(ITEMS[it].icon) : mark(/^almas$/i.test(t) ? 'souls' : /ponto/i.test(t) ? 'tree' : /semente/i.test(t) ? 'vigor' : load().relics.includes(t) ? 'ending' : 'note'); };
 const at = (x, y, more = '') => `--x:${x};--y:${y};${more}`;
-/* the flask beside the hero's ribbons: a glass vial, the liquid stepped by the doses, one mark per dose */
-const VIAL = '<svg viewBox="0 0 40 112" aria-hidden="true"><clipPath id="vialc"><path d="M9 25l7-10h8l7 10v77l-5 6H14l-5-6Z"/></clipPath><path class="glass" d="M13 2h14v12l8 10v78l-6 8H11l-6-8V24l8-10Z"/><g clip-path="url(#vialc)"><g class="liq"><path class="body" d="M7 26c7-4 15 4 26 0v100H7Z"/><path class="top" d="M7 26c7-4 15 4 26 0"/></g></g><g class="marks"></g><path class="shine" d="M11 28v68"/><path class="cork" d="M12 2h16"/></svg><b></b><kbd></kbd>';
+/* the flask: its 3D portrait (ui/flask.js), the doses left and the key that drinks */
+const VIAL = '<img alt=""><b></b><kbd></kbd>';
 const coin = id => `<img src="${face(id)}" alt="" style="--c:${PAL[id].a}">`;
 const card = (title, body = '') => `<h2>${title}</h2>${body}`;
-let el, hud, vial, purse, chart;
+let el, hud, vial, purse;
 function build() {
   if (el) return; el = document.createElement('section'); el.id = 'wild'; el.className = 'scr'; el.innerHTML = '<div class="hd"><h1></h1><p class="pur"></p></div><div class="stage"><div class="board"><div class="under"></div><div id="wm"></div></div><div class="info"></div></div><p class="keys"></p>'; $('#pause').after(el);
   hud = document.createElement('div'); hud.id = 'purse'; hud.innerHTML = '<ul></ul>'; $('#hud').append(hud);
-  vial = document.createElement('div'); vial.id = 'vial'; vial.innerHTML = VIAL; purse = document.createElement('div'); purse.id = 'souls'; purse.innerHTML = '<i></i><b></b><span>almas</span>'; $('#me .bars').append(vial, purse);
+  vial = document.createElement('div'); vial.id = 'vial'; vial.innerHTML = VIAL; purse = document.createElement('div'); purse.id = 'souls'; purse.innerHTML = '<i></i><b></b><span>almas</span>'; $('#me').append(vial, purse);
 }
-/** the land from above, painted once: height, water of mist, woods, snow, roads */
-function chartOf() {
-  if (chart) return chart; const c = chart = document.createElement('canvas'); c.width = SIZE; c.height = TALL; const x = c.getContext('2d'), I = x.createImageData(SIZE, TALL), D = I.data, m = HALF * 2 / SIZE;
-  for (let j = 0; j < TALL; j++) for (let i = 0; i < SIZE; i++) { const wx = (i + .5) * m - HALF, wz = (j + .5) * m - HALF, h = ground(wx, wz), s = ground(wx - 5, wz - 5) - h, k = cold(wx, wz), w = wood(wx, wz), r = road(wx, wz); let v = [196, 178, 146]; const mix = (c, a) => { v = v.map((q, n) => q + (c[n] - q) * a); }; if (w > .25) mix([112, 122, 92], Math.min(.75, w)); mix([232, 234, 238], k * .85); if (h > 60) mix([226, 220, 214], Math.min(.6, (h - 60) / 80)); mix(s > 0 ? [60, 46, 50] : [250, 242, 226], Math.min(.55, Math.abs(s) * .11)); if (h % 12 < 1.0) mix([110, 88, 78], .35); if (h < 0) mix([70, 62, 84], Math.min(1, -h / 14)); if (wet(wx, wz) > 0 && h < WATER + .4) mix([92, 138, 170], .9); if (beyond(wx, wz) > -6) mix([128, 74, 190], beyond(wx, wz) < 8 ? .95 : .45); if (r.d < 3.4) mix([120, 74, 48], .8); const n = (j * SIZE + i) * 4; D[n] = v[0]; D[n + 1] = v[1]; D[n + 2] = v[2]; D[n + 3] = 255; }
-  x.putImageData(I, 0, 0); return c;
+/** how much of the world each of the three maps shows: round the hero, his nation, everything */
+const LEVELS = [['perto', 'Aqui perto', 'O chão em volta.'], ['nacao', 'A nação', 'A terra inteira onde estamos.'], ['mundo', 'O mundo', 'Todas as nações, como no mapa da campanha.']];
+function frameOf(level, p) {
+  const old = !outside(p.x, p.z);
+  if (level === 'mundo') { const [x0, z0] = worldAt(-180, 84), [x1, z1] = worldAt(180, -90); return { key: 'mundo', W: 1200, H: 615, b: { x0, z0, x1, z1 }, o: { marks: false, roads: false } }; }
+  if (level === 'nacao') { const id = old ? 'natureza' : nationAt(p.x, p.z), list = PLACES.filter(q => q.nacao === id); if (list.length) return { key: 'nacao:' + id, W: 750, H: 1000, b: around(list, .75, .1, 1400), o: { marks: false } }; }
+  if (old) return { key: 'velha', W: 720, H: 1286, b: { x0: -HALF, z0: -HALF, x1: HALF, z1: ZMAX }, o: { marks: false } };
+  const cx = Math.round(p.x / 500) * 500, cz = Math.round(p.z / 500) * 500; return { key: `perto:${cx}:${cz}`, W: 750, H: 1000, b: { x0: cx - 750, z0: cz - 1000, x1: cx + 750, z1: cz + 1000 }, o: { marks: false } };
+}
+/** the map opens the point under the mouse, or the one tapped */
+function hover(c, pts) {
+  const base = document.createElement('canvas'); base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0); let on = null;
+  const show = (p, u) => { if (p === on) return; on = p; const x = c.getContext('2d'); x.drawImage(base, 0, 0); if (p) badge(x, p.a, p.d, p.kind, p.name, u); };
+  c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(), u = 1 / Math.min(r.width / c.width, r.height / c.height), a = (e.clientX - r.left) * u, d = (e.clientY - r.top) * u; let best = null, bd = (e.pointerType === 'mouse' ? 12 : 22) * u; for (const p of pts) { const q = Math.hypot(p.a - a, p.d - d); if (q < bd) { bd = q; best = p; } } show(best, u); };
+  c.onpointerleave = e => { if (e.pointerType === 'mouse') show(null); };
 }
 /** the flask beside the hero's ribbons: of the open world, and of every other battle (combat/trio.js) */
 export function paintVial(flask, n, dev) {
   build(); const k = [flask, n, dev].join(); if (vial.dataset.shown === k) return; vial.dataset.shown = k;
   const q = c => vial.querySelector(c); vial.classList.toggle('empty', !flask); vial.setAttribute('aria-label', `Frasco: ${flask} de ${n}`); q('b').textContent = flask;
-  q('.liq').style.transform = `translateY(${(flask ? (1 - flask / n) * 80 : 90).toFixed(1)}px)`;
-  q('.marks').innerHTML = Array.from({ length: n - 1 }, (_, i) => { const y = (106 - (i + 1) * 80 / n).toFixed(1); return `<path d="M5 ${y}h9M26 ${y}h9"/>`; }).join('');
+  q('img').src = flaskImg(flask, n);
   paintKbd(q('kbd'), LABELS[dev].flask, dev);
 }
 export class Panel {
@@ -138,7 +148,7 @@ export class Panel {
     const S = load();
     return { title: 'Viajar', info: () => this.map(), items: Object.keys(SPOTS.camps).filter(k => S.camps.includes(k)).map(k => ({ cls: 'row', html: line(SPOTS.camps[k].name, k === S.camp ? 'Aqui' : ''), info: () => this.map(k), go: () => { if (k === S.camp && this.T.A.zone.id === 'land') return this.no(); this.at = null; this.g.pause(false); this.T.jump(k); } })) };
   }
-  p_map() { return { title: 'Mapa', under: () => this.map(), info: `<ul class="legend"><li><i class="me"></i>Você</li><li><i class="camp"></i>Acampamento</li><li><i class="drop"></i>Almas perdidas</li><li><i class="treeL"></i>A árvore de luz</li></ul>`, items: [] }; }
+  p_map() { return { title: 'Mapa', under: () => this.map(), info: `<ul class="legend"><li><i class="me"></i>Você</li><li><i class="camp"></i>Acampamento</li><li><i class="drop"></i>Almas perdidas</li><li><i class="treeL"></i>A árvore de luz</li></ul>`, items: LEVELS.map(([k, n, text]) => ({ cls: 'row' + ((this.lv || 'perto') === k ? ' on' : ''), html: line(n), info: `<p>${text}</p>`, go: () => { this.lv = k; this.redo(); } })) }; }
   p_pack() {
     const S = load(), list = (t, v, none) => `<h3>${t}</h3>${v.length ? `<ul class="chips">${v.join('')}</ul>` : `<p>${none}</p>`}`;
     const carried = this.mats() + list('Relíquias', S.relics.map(r => `<li>${mark('ending')}<span>${relic(r)}<br><small>${effectOf(r)}</small></span></li>`), 'Nenhuma ainda. Cada uma faz uma coisa diferente.') + list('Segredos', secretsFound(S.flags).map(t => `<li>${mark('note')}${t}</li>`), '') + list('Armas achadas', S.items.map(k => `<li>${icon(ITEMS[k].icon)}${ITEMS[k].name}</li>`), 'Nenhuma ainda.');
@@ -146,16 +156,33 @@ export class Panel {
   }
   p_again() { return { title: 'Recomeçar', info: card('Do alto da montanha', '<p>Almas, níveis, armas, relíquias e tudo o que foi achado serão perdidos. Não dá para desfazer.</p>'), items: [{ cls: 'row danger', html: line('Perder tudo'), go: async () => { const g = this.g, lead = load().lead; this.at = null; g.pause(false); wipe(); await g.toSelect('wild'); const { setOut } = await import('../combat/wild/jump.js'); setOut(g, lead); } }] }; }
   // ---- the map ----
-  map(lit, pins) {
-    const S = load(), c = this.cv ||= document.createElement('canvas'), n = SIZE * 3, t = TALL * 3; c.width = n; c.height = t; const x = c.getContext('2d'), k = n / (HALF * 2), at = (wx, wz) => [(wx + HALF) * k, (wz + HALF) * k], F = S.flags; x.fillStyle = '#c9b594'; x.fillRect(0, 0, n, t);
-    const m = document.createElement('canvas'); m.width = n; m.height = t; const y = m.getContext('2d'); y.fillStyle = '#000'; y.filter = 'blur(14px)'; for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, b] = at(i * CELL, j * CELL); y.fillRect(a - 4, b - 4, CELL * k + 8, CELL * k + 8); } y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.imageSmoothingEnabled = true; y.drawImage(chartOf(), 0, 0, n, t); x.drawImage(m, 0, 0);
-    x.textAlign = 'center'; x.lineJoin = 'round'; const word = (t, wx, wz, s = 30) => { const [a, b] = at(wx, wz); x.font = `600 ${s}px 'Grenze Gotisch',serif`; x.lineWidth = 7; x.strokeStyle = 'rgba(243,233,218,.85)'; x.strokeText(t, a, b); x.fillStyle = '#22161f'; x.fillText(t, a, b); };
+  map(lit, pins, level) {
+    const S = load(), F = S.flags, P = this.g.player, here = this.T.A.zone.id === 'land' ? P.pos : SPOTS.camps[S.camp].at, focus = lit ? SPOTS.camps[lit].at : here;
+    const M = frameOf(level || (lit ? outside(focus.x, focus.z) ? 'nacao' : 'perto' : this.lv || 'perto'), focus), { W, H, b } = M, c = this.cv ||= document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d')), k = W / (b.x1 - b.x0), at = (wx, wz) => [(wx - b.x0) * k, (wz - b.z0) * k];
+    // the whole sheet, faint: coasts and hills as anybody knows them; what was walked, in full
+    x.drawImage(chart('wild:bare:' + M.key, W, H, b, { bare: 1 }), 0, 0); x.fillStyle = 'rgba(22,28,40,.66)'; x.fillRect(0, 0, W, H);
+    if (M.key === 'mundo') x.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0);
+    else {
+      // the walked cells are laid sharp and blurred once, all together
+      const m = document.createElement('canvas'), q0 = document.createElement('canvas'); m.width = q0.width = W; m.height = q0.height = H; const y = m.getContext('2d'), z = q0.getContext('2d'); z.fillStyle = '#000'; const cell = Math.max(3, CELL * k); for (const q in S.seen) { const [i, j] = q.split(',').map(Number), [a, d] = at(i * CELL, j * CELL); if (a > -cell && d > -cell && a < W && d < H) z.fillRect(a - 3, d - 3, cell + 6, cell + 6); } y.filter = 'blur(10px)'; y.drawImage(q0, 0, 0); y.filter = 'none'; y.globalCompositeOperation = 'source-in'; y.drawImage(chart('wild:' + M.key, W, H, b, M.o), 0, 0); x.drawImage(m, 0, 0);
+    }
+    x.textAlign = 'center'; x.lineJoin = 'round'; const word = (t, wx, wz, s = 30) => { const [a, d] = at(wx, wz); if (a < 0 || d < 0 || a > W || d > H) return; x.font = `600 ${s}px 'Grenze Gotisch',serif`; x.lineWidth = s / 4; x.strokeStyle = 'rgba(243,233,218,.88)'; x.strokeText(t, a, d); x.fillStyle = '#22161f'; x.fillText(t, a, d); };
     // the tree is seen from everywhere
-    { const [a, b] = at(0, -140), g = x.createRadialGradient(a, b, 0, a, b, 70); g.addColorStop(0, 'rgba(255,214,110,.95)'); g.addColorStop(.4, 'rgba(255,190,70,.5)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(a - 70, b - 70, 140, 140); }
-    for (const [r, px, pz] of [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292], ['tower', -165, 668], ['oak', 80, 648], ['shrine', -30, 935], ['hunt', -20, 590], ['ravines', 250, 590], ['rift', -210, 1200], ['meadow', 140, 1120]]) if (F['r_' + r]) word(NAMES[r], px, pz);
-    for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id].at, [a, b] = at(C.x, C.z), s = id === lit ? 17 : 11; x.beginPath(); x.moveTo(a, b - s); x.lineTo(a + s * .8, b + s * .7); x.lineTo(a - s * .8, b + s * .7); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = id === lit ? '#ff7a2a' : '#f3e9da'; x.fill(); }
-    if (S.drop) { const [a, b] = at(S.drop.x, S.drop.z); x.beginPath(); x.arc(a, b, 9, 0, 7); x.fillStyle = '#ffd27a'; x.lineWidth = 4; x.strokeStyle = '#22161f'; x.stroke(); x.fill(); }
-    const z = this.T.A.zone.id, P = this.g.player; if (z === 'land') { const [a, b] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, b); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -19); x.lineTo(12, 13); x.lineTo(0, 6); x.lineTo(-12, 13); x.closePath(); x.lineWidth = 6; x.strokeStyle = '#22161f'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); } c.className = 'map'; void region; return c;
+    if (M.key === 'velha') { const [a, d] = at(0, -140), g = x.createRadialGradient(a, d, 0, a, d, 70); g.addColorStop(0, 'rgba(255,214,110,.95)'); g.addColorStop(.4, 'rgba(255,190,70,.5)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(a - 70, d - 70, 140, 140); }
+    if (M.key === 'mundo') for (const n of NACOES) { const [wx, wz] = worldAt(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74); word(n.curto, wx, wz, 42); }
+    else {
+      const s = M.key === 'velha' ? 30 : 26;
+      for (const [r, px, pz] of [['farm', -260, 262], ['castle', -330, -262], ['snow', 300, 206], ['city', 250, -318], ['ruins', 0, -292], ['tower', -165, 668], ['oak', 80, 648], ['shrine', -30, 935], ['hunt', -20, 590], ['ravines', 250, 590], ['rift', -210, 1200], ['meadow', 140, 1120]]) if (F['r_' + r] && M.key !== 'nacao:natureza') word(NAMES[r], px, pz, s);
+      for (const p of PLACES) if (!p.old && F['r_g:' + p.cod]) word(p.nome, p.x, p.z + 26 / k, s - 4);
+      for (const p of Object.values(PORTS)) if (F['r_p:' + p.id] || S.camps.includes('port_' + p.id)) word(NAMES['p:' + p.id], p.x, p.z + 30 / k, s - 4);
+    }
+    // the points are kept as small as can be seen; the one under the mouse or the finger opens (hover)
+    const pts = [], seen = p => F['r_' + p.id] || S.seen[Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL)], put = (p, fill, r) => { const [a, d] = at(p.x, p.z); if (a < 0 || d < 0 || a > W || d > H) return; dot(x, a, d, fill, r); pts.push({ a, d, kind: p.kind, name: p.name }); };
+    if (M.key !== 'mundo') for (const p of points()) if (seen(p)) put(p);
+    for (const id of pins ? [] : S.camps) { const C = SPOTS.camps[id]?.at; if (C) put({ x: C.x, z: C.z, kind: 'peak', name: SPOTS.camps[id].name }, id === lit ? '#ff7a2a' : '#8fe0a0', id === lit ? 7 : 3.5); }
+    if (S.drop) put({ x: S.drop.x, z: S.drop.z, kind: 'graves', name: 'Almas perdidas' }, '#ffd27a', 4);
+    if (this.T.A.zone.id === 'land') { const [a, d] = at(P.pos.x, P.pos.z), q = P.yaw; x.save(); x.translate(a, d); x.rotate(Math.PI - q); x.beginPath(); x.moveTo(0, -12); x.lineTo(7.5, 8); x.lineTo(0, 4); x.lineTo(-7.5, 8); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#0e1016'; x.stroke(); x.fillStyle = PAL[P.id].a; x.fill(); x.restore(); }
+    hover(c, pts); c.className = 'map'; return c;
   }
   // ---- sounds ----
   ok() { const A = this.g.audio; A.tone(392, 392, .3, .12, 'sine', { wet: .5 }); A.tone(587, 587, .5, .12, 'sine', { at: .08, wet: .6 }); }

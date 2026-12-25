@@ -37,3 +37,12 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
 - A represa, na Cidade Soterrada: três alturas de água; comportas, Botas, Frasco de Geada.
 - A casa lembrada, na fazenda: o Lampião mostra como estava; arrumar o presente igual (carregar).
 - O castelo acorda, no Castelo Salazar: levar a força por pátios em etapas; Carretel, esperar aqui, os três.
+
+## O mundo inteiro (espaço reservado; o conteúdo vem depois)
+
+- O terreno cobre os continentes do mapa da campanha (`src/story/geography.js`), a 70 m por grau. A terra antiga continua igual, dentro da Nação da Natureza; além das bordas, quem manda é `src/world/wild/globe.js` e o chão é montado em pedaços em volta do herói (`outer.js`).
+- Todo local do atlas tem um ponto no mundo, um marco para examinar e construções provisórias pelo tipo. Barreira, Fazenda isolada, Torre do Feiticeiro e Battoran são os lugares que já existiam.
+- Entre nações vai-se de navio, do porto. Fogo e Gelo têm terra, mas não têm porto. Mar aberto não se nada.
+- Saídas a pé da terra antiga: quatro estradas (`GATES`).
+- Todos os mapas são pintados do próprio terreno (`src/ui/chart.js`): estilo `relevo` (escolha do autor), realista, visto de cima. Os pontos ficam minúsculos e só abrem (marca e nome) sob o mouse ou o toque.
+- Falta: inimigos, segredos e enfeites fora da terra antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.

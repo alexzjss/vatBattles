@@ -4,7 +4,7 @@
 //   guard()             wakes and puts away the enemies near the heroes      dusk(), sky()   night and weather
 // Story, in no fixed order: the farm (graves, tunnel, barn, fire, the Hollow, Satã), the castle (three works, a lift with no power), the buried town (four fires), the walled city (one is taken, two are thrown away, Mamon). The gate of the tree stays shut.
 import { carries } from './progress.js'; import { effectOf } from './relics.js'; import { CITY_LOCKED } from '../../world/wild/walled.js';
-import { V, clamp, lerp, rand, pick, smooth, yawDir, TAU } from '../../core/math.js'; import { INFINITY } from '../../world/wild/infinity.js'; import { HEROES, TUNE } from '../tuning.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { SPOTS, CRYPT, PLAIN, HOLLOW_AT } from '../../world/wild/wild.js'; import { region, NAMES, PLACE } from '../../world/wild/land.js'; import { Field, near, GOLD, PALE } from './field.js'; import { Pack, KINDS } from './foes.js'; import { Horses } from './horses.js'; import { Secrets } from './secrets.js'; import { Lamp } from './lamp.js'; import { Brew, BREW } from './brew.js'; import { DUNGEONS } from '../../world/wild/dungeons.js'; import { LOOT, GROUPS, NOTES, REGION } from './data.js'; import { save, TEAM } from './save.js'; import { MATS } from './progress.js'; import { ITEMS, loadout, equip } from '../gear.js'; import { BOSSES } from '../bosses.js';
+import { V, clamp, lerp, rand, pick, smooth, yawDir, TAU } from '../../core/math.js'; import { INFINITY } from '../../world/wild/infinity.js'; import { HEROES, TUNE } from '../tuning.js'; import { PAL, lights } from '../../vfx/vfx.js'; import { SPOTS, CRYPT, PLAIN, HOLLOW_AT } from '../../world/wild/wild.js'; import { region, NAMES, PLACE } from '../../world/wild/land.js'; import { PLACES, PORTS, SAIL, NATION, nationAt } from '../../world/wild/globe.js'; import { Field, near, GOLD, PALE } from './field.js'; import { Pack, KINDS } from './foes.js'; import { Horses } from './horses.js'; import { Secrets } from './secrets.js'; import { Lamp } from './lamp.js'; import { Brew, BREW } from './brew.js'; import { DUNGEONS } from '../../world/wild/dungeons.js'; import { LOOT, GROUPS, NOTES, REGION } from './data.js'; import { save, TEAM } from './save.js'; import { MATS } from './progress.js'; import { ITEMS, loadout, equip } from '../gear.js'; import { BOSSES } from '../bosses.js';
 const TINT = { note: [.75, .85, 1.1], relic: [1.2, .8, 1.3], item: [1.3, 1.2, .9], seed: [1.3, 1, .3], pts: [.6, 1.2, .9] }, PLAIN_C = [1, .82, .45], WORKS = ['a Engrenagem Afogada', 'o Olho de Latão', 'o Sino Mudo'], ORDER = [2, 0, 1], CELL = 36;
 /* who waits: on the land and in the places outside it, and down under */
 const FOES = [...GROUPS, ...Object.entries(DUNGEONS).flatMap(([zone, D]) => D.foes.map(([x, z, kinds], i) => ({ id: zone + i, zone, at: V(x, 0, z), kinds, tight: 1 })))];
@@ -16,10 +16,12 @@ export class Land extends Field {
   get targets() { return this.pack.live; } get foes() { return this.pack.live; }
   get fighting() { return !!this.battle; }
   get F_() { return this.S.flags; }
+  /** skills and tools answer on a walk as in a fight, so they stay on screen (ui/hud.js) */
+  get kit() { return true; }
   /** walking: other keys on the screen */
   get keys() {
     const P = this.g.player; if (P.st === 'swim') return [['move', 'Nadar'], ['sprint', 'Braçada forte, segure'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']]; if (P.st === 'ride') return [['move', 'Guiar'], ['sprint', 'Galopar, segure'], ['jump', 'Pular'], ['light', 'Desmontar'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']]; if (P.st === 'glide') return [['move', 'Guiar, para a frente mergulha'], ['jump', 'Soltar']];
-    const tool = P.gun ? [['aim', 'Mirar: ' + ITEMS[P.gun].name]] : [];
+    const tool = [...(P.kit ? [['slots', 'Skills']] : []), ...(P.gun ? [['aim', 'Mirar: ' + ITEMS[P.gun].name]] : []), ...(P.tools.length > 1 ? [['cycle', 'Trocar ferramenta']] : [])];
     return this.battle ? null : [['move', 'Andar'], ['light', 'Atacar, usar'], ['jump', 'Pular'], ['sprint', 'Correr, segure'], ['dodge', 'Esquiva'], ...tool, ['assist0', 'Trocar de herói'], ['flask', 'Beber'], ['map', 'Mapa'], ['pause', 'Pausa, mochila']];
   }
   /** lock on: there is somebody to lock on to */
@@ -61,6 +63,9 @@ export class Land extends Field {
       add(SPOTS.shop, 'Negociar com o guardião da torre', () => this.panel.open('shop'), { r: 3.6 }); add(SPOTS.door, 'Bater na torre', () => this.say('', 'Uma voz no balcão: "O andar de cima não está à venda."', 3.6), { r: 2.6 }); add(SPOTS.stone, 'Tocar a luz azul', () => this.endless(), { r: 5 }); add(SPOTS.cut, F.cut ? 'Pôr a mão no corte' : 'Olhar o corte', () => F.cut ? this.enter('d_bunker') : this.cutMark(), { r: 3.4 }); add(SPOTS.wall, 'Estender a mão no ar violeta', () => this.shove(), { r: 7 });
       SPOTS.frost.forEach((p, i) => { if (!F.frost?.[i]) add(p, 'Acender o braseiro', () => this.brazier(i), { r: 2.6 }); }); add(SPOTS.shut, 'Empurrar o portão da Árvore', () => this.shutGate(), { r: 4.5 });
       this.secrets.add(add);
+      // out in the rest of the world: the stone at each place, and the ships
+      for (const p of PLACES) if (!p.old) add(V(p.x, 0, p.z + 17), 'Examinar o marco', () => this.say(p.nome, p.frase, 5), { r: 2.8 });
+      for (const { id, to } of SAIL) { const P = PORTS[id]; if (P) to.forEach((k, i) => add(V(P.x + 2 + i * 3.4, 0, P.z + 3), 'Embarcar: ' + NATION[k].nome, () => this.sail(k), { r: 1.7 })); }
       if (CITY_LOCKED) add(SPOTS.gate.clone().add(V(0, 0, 1.6)), 'Tentar o portão', () => this.say('', 'Acorrentado pelo outro lado. Tem alguém parado naquela rua, e não vem abrir.', 4.2), { r: 4.5 }); if (F.caged && !F.open) add(SPOTS.gate.clone().add(V(0, 0, 1.6)), () => F.met ? 'Erguer juntos' : F.thrown ? 'Forçar o portão' : 'Forçar o portão', () => this.force(), { r: 4 }); if (F.open && !F.free) add(SPOTS.cage, 'Quebrar a jaula', () => this.free(), { r: 3.6 }); if (F.free && !F.mamon) add(SPOTS.plaza, 'Entrar no círculo', () => this.ring(), { r: 5 });
       if (this.S.drop) add(V(this.S.drop.x, 0, this.S.drop.z), 'Recuperar o que foi perdido', () => this.regain(), { r: 2.4, glint: [1.5, 1.2, .3], size: 2.4 });
     } else if (z === 'infinity') { add(INFINITY.out, 'Voltar pela luz', () => this.travel('land', SPOTS.stone.clone().add(V(0, 0, 8)), 0), { r: 2.8 }); add(INFINITY.rest, 'Tomar fôlego', () => this.breathe('breath2'), { r: 3 });
@@ -99,6 +104,8 @@ export class Land extends Field {
   rest(k) {
     const g = this.g, S = this.S, P = g.player; if (!S.camps.includes(k)) { S.camps.push(k); this.card(SPOTS.camps[k].name, 'Acampamento encontrado'); g.audio.bell(); this.give({ souls: 40 }); } S.camp = k; this.heal(); this.pack.clear(); this.battle = 0; this.done_.clear(); delete this.F_.breath; delete this.F_.breath2; for (const a of this.party) { if (!a.up) a.rise(1); a.hp = a.maxHp; a.energy = Math.max(a.energy, 50); } g.fx.ring(GOLD, P.pos, .3, 4, .7); S.time = this.A.time; this.again(); this.panel.open('rest');
   }
+  /** by ship from one port to another */
+  sail(id) { if (this.battle) return; const P = PORTS[id], C = SPOTS.camps['port_' + id]; if (!this.S.camps.includes('port_' + id)) this.S.camps.push('port_' + id); this.travel('land', C.at, C.yaw, () => this.card('Depois de dias de mar', 'Porto da ' + NATION[P.id].nome)); }
   /** from one camp to another */
   jump(k) { const C = SPOTS.camps[k]; this.S.camp = k; this.travel('land', C.at, C.yaw, () => this.tell(C.name)); }
   /** the hours go by at the fire */
@@ -188,7 +195,7 @@ export class Land extends Field {
     if (this.fl === undefined || this.fl > 6) return; const t = this.fl += dt, p = this.flP, d = near(p, this.g.player.pos), y0 = this.A.y(p.x, p.z), y = y0 + Math.min(90, t * 60), s = Math.max(2, d * .022); if ((this.flE = (this.flE || 0) - dt) > 0) return; this.flE = .03; const e = (x, h, z, k) => this.g.fx.add.emit({ p: V(p.x + x, h, p.z + z), v: V(0, -.6, 0), life: .5, s: s * k, s1: s * k * .4, c: this.flC, pow: 2.4 }); if (t < 1.5) e(0, y, 0, 1); else e(rand(-1, 1), y0 + 90 - (t - 1.5) * 3, rand(-1, 1), 1.5 + .5 * Math.sin(t * 20));
   }
   /** the ground that has been seen, for the map */
-  seen(dt) { if ((this.seeT = (this.seeT || 0) - dt) > 0 || this.A.zone.id !== 'land') return; this.seeT = .6; const p = this.g.player.pos, i = Math.floor(p.x / CELL), j = Math.floor(p.z / CELL), M = this.S.seen, r = this.A.tr.h > 60 ? 2 : 1; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) M[(i + a) + ',' + (j + b)] = 1; const R = region(p.x, p.z); if (R !== this.reg) { this.reg = R; if (!this.g.cine && !this.battle && this.t > 3) { if (!this.F_['r_' + R]) { this.F_['r_' + R] = 1; this.card(REGION[R], NAMES[R]); this.give({ souls: 30 }); } else this.tell(NAMES[R], '#e8dcc8'); } } }
+  seen(dt) { if ((this.seeT = (this.seeT || 0) - dt) > 0 || this.A.zone.id !== 'land') return; this.seeT = .6; const p = this.g.player.pos, i = Math.floor(p.x / CELL), j = Math.floor(p.z / CELL), M = this.S.seen, r = this.A.tr.h > 60 ? 2 : 1; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) M[(i + a) + ',' + (j + b)] = 1; const R = region(p.x, p.z); if (R !== this.reg) { this.reg = R; if (!this.g.cine && !this.battle && this.t > 3) { if (!this.F_['r_' + R] && R !== 'sea') { this.F_['r_' + R] = 1; this.card(REGION[R] || NATION[nationAt(p.x, p.z)].nome, NAMES[R]); if (REGION[R]) this.give({ souls: 30 }); } else this.tell(NAMES[R], '#e8dcc8'); } } }
   // ---- the loop ----
   step(dt) {
     const g = this.g; if (this.fresh) this.begin(); if (!this.tick(dt)) return; const P = g.player, A = this.A, z = A.zone.id, F = this.F_, S = this.pack; if (!g.cine || this.shotT > 0) { this.weather(dt); this.S.time = A.time; } this.zoneT += dt; S.quiet = g.cine; S.step(dt); this.guard(dt); this.lamp.step(dt); this.brew.step(dt); this.secrets.step(dt);

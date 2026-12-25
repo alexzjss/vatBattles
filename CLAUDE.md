@@ -16,6 +16,15 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - **Nada de distorção na imagem** (ar ondulando, bolha, anel que entorta): deixa os personagens ondulados. `src/vfx/lens.js` não faz nada de propósito.
 - **Não anunciar ataques** (como um soulsborne, o jogador aprende observando). `TUNE.tells` fica `false`: sem anel fechando, brilho dourado, som de alerta ou anel vermelho em volta do chefe. Textos de lição não devem citar esses avisos. Marcas no chão que são o próprio perigo ficam.
 
+## Ícones (pedido do autor: "imita esses de Dishonored 2, todos em preto/branco"; vale para tudo que vier)
+
+- **Todo item novo (arma, acessório, fabricável, skill, supremo) nasce com o seu ícone**, na mesma leva: um desenho só dele em `src/ui/items/`, sob a chave do item. Nunca reaproveitar o desenho de outro.
+- Estilo estêncil: só preto e branco, sem cor, sem degradê. Figura preta chapada num medalhão claro e gasto; os detalhes são recortados no claro (`K`, `W`, `c` em `src/ui/items/kit.js`). O selecionado inverte (CSS). Copie o método de Dishonored 2, nunca a arte deles.
+- Desenhe o que a coisa é no jogo: a arma segue o modelo em `characters/props.js` (lâmina, guarda, punho, pomo); a skill mostra o gesto ou o efeito dela, com corpo, mão ou figura em movimento.
+- **Skill: o ícone tem de mostrar o que ela faz** (pedido do autor): quem age, o golpe ou efeito e, se atinge alguém, o inimigo (`foe()`). Um símbolo solto do elemento (só um olho, só um raio) não basta.
+- A silhueta tem de distinguir sozinha, inclusive a 32 px; várias armas do mesmo tipo mudam de forma, não só de miudeza.
+- Confira antes de publicar: `npm run test:icones` (`node tools/icons.mjs folha.png` desenha a folha).
+
 ## Interações (botões em cena)
 
 - Estilo **tinta** (aprovado): anéis e barras pintados em `src/ui/ink.js`, sem brilho; a cor é a de quem domina.
@@ -27,7 +36,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
-- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
+- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas só um pouco mais musculoso que o Mikhail, Shinkai o mais esguio. Os três perfis (e o afinamento dos braços do Thomas) ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
 - **Superfícies fotografadas nos três heróis** (pedido do autor; escolhida a opção B, textura com luz realista): tecido, couro, metal, pele e cabelo (`tools/skins.py`, `world/tex/c_*.webp`; pele e cabelo são desenhados pelo script). `TUNE.look.photo` (textura) e `photoSoft` (luz contínua); comparar com `lab.html?items=...&photo=0`. Espalhar para outros lutadores só com pedido.
@@ -54,6 +63,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, cargas, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
+- **Mundo inteiro** (pedido do autor): o terreno cobre todas as nações do mapa da campanha, para no futuro juntar tudo numa área só; a regra dos 40 m vale só na terra antiga. Mapas pintados do próprio terreno (`src/ui/chart.js`). Detalhes em `docs/MUNDO.md`.
 - **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida por fases, sem pé deslizando (`natural` em `src/anim/pose.js`), foi aprovada e vale para os três; o jeito de cada um fica em `RUNS`.
 - **Andar e correr soltos** (aprovado, os três; `loose` em `src/anim/pose.js`, quem usa em `TUNE.gait`): pés perto da linha do meio e joelhos à frente; andando, braços quase esticados; correndo, cotovelos dobrados junto às costelas. Quem escrever nos braços por cima (nado, sela, mira) zera `am`.
 - Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
