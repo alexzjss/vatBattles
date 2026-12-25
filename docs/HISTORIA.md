@@ -71,6 +71,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - Ato II (2.1 a 2.7): neblina e serras girando; o Renegado some nas sombras e a luz expõe a nuca; a viagem a San Venganza é cena de texto; o Guardião luta sobre as pedras, emergindo; o Cavaleiro das Chamas só se move como peça de xadrez; Fubuki só aparece junto (sem nova adoção); o 2.3 ganha o Salazar, com barra de ritual; a volta de Azrael fica sem explicação; o Samurai alterna espada e garras, com aparo; Jack tem investigação e perseguição na névoa; as salas do Castelo Infinito giram entre as etapas; Brok em duas fases (chão e capacete); a fuga pela Jörmungandr é jogável; as armas forjadas por Sindri melhoram DE VERDADE no equipamento; Mephisto só em narração; o livro de Thomas e o de Salazar são o mesmo objeto. Referências: ato inteiro recebido, encomendas em docs/trechos/a2-*.md.
 
+- 2.1: Akashi e Kamui são mortos por Azazel na serraria, sem o nome ser dito (o 2.3 é que o revela).
+
 - 2.6: o amuleto de Atlas é dado a Andrômeda (como na bíblia, não como no chat).
 
 - O refúgio do 2.3 (C08) é o bunker dos caçadores (decisão do autor): o salão novo de `src/world/a2c2/bunker.js` toma o lugar do antigo na luta com o Ômega, no fim do ritual e nos duelos; o corredor de chegada e a masmorra do mundo aberto passam a usar o mesmo azulejo.
