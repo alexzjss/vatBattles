@@ -1,28 +1,29 @@
 // The rest of the world, past the edges of the old land (globe.js says what is where). Only what is round the hero exists: the ground in square pieces, its woods
 // and stones, the sea, what stands at each place of the atlas, and a window of grass. Far pieces are coarse; nothing is made that cannot be seen.
-import * as THREE from 'three'; import { celWild, celSee, celTree, prep } from '../../render/cel.js'; import { V, rng, clamp, smooth, TAU } from '../../core/math.js';
+import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { celWild, celSee, celTree, prep } from '../../render/cel.js'; import { V, rng, clamp, smooth, TAU } from '../../core/math.js';
 import { STEP, HALF, ZMAX, CHUNK, WATER, ground, piece, road, cold } from './land.js'; import { fbm, vn } from './noise.js'; import * as GLOBE from './globe.js'; import { SPOTS } from './regions.js';
 import { pineS, broadS, bareS, rockS } from './trees.js'; import { Site, M4, box, cyl, ball, cone, arch, home, tower, column, grave, hearth, tent, well, PALE, STONE, WOOD, DK } from './parts.js';
+import { Work } from './works.js'; import { academy, thicket } from './academy.js'; import { forgemount } from './forgemount.js'; import { giza } from './giza.js'; import { enrich } from '../../render/skyfx.js';
 
 const SPAN = CHUNK * STEP, NEAR = 300, FAR = 1050, C = h => new THREE.Color(h);
 /** what the earth of each nation looks like: [ground, the other ground, density of grass, what grows] */
 const SKIN = { vento: ['#8a8346', '#a8925c', .8, 'pine'], metal: ['#5c6c42', '#7a7a50', .9, 'broad'], agua: ['#4c6a46', '#62784e', 1, 'pine'], terra: ['#a2804c', '#8a6440', .3, 'bare'], natureza: ['#63753f', '#7d8a3a', 1, 'broad'], fogo: ['#54382e', '#6e4434', .1, 'bare'], gelo: ['#aeb8c4', '#c8d0da', 0, 'pine'] };
-const SKINC = Object.fromEntries(Object.entries(SKIN).map(([k, [a, b, d, t]]) => [k, [C(a), C(b), d, t]])), BED = C('#4a5a50'), SAND = C('#b4a476'), PAVED = C('#746a5e');
+const SKINC = Object.fromEntries(Object.entries(SKIN).map(([k, [a, b, d, t]]) => [k, [C(a), C(b), d, t]])), TINT = {}, BED = C('#4a5a50'), SAND = C('#b4a476'), PAVED = C('#746a5e');
 /** colour of the earth; returns the density of the grass */
 function earth(x, z, h, o) {
-  const [a, b, dens] = SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza, n = fbm(x * .02 + 3, z * .02); o.copy(a).lerp(b, smooth(.42, .62, n)); o.lerp(SAND, smooth(WATER + 2.6, WATER + .6, h)); o.lerp(BED, smooth(WATER, WATER - 1.5, h));
-  const p = GLOBE.spotAt(x, z, 70); let k = dens * (.35 + .65 * smooth(.34, .55, n * .7 + vn(x * .09, z * .09) * .3)) * smooth(WATER + .8, WATER + 2.5, h);
-  if (p && (p.kind === 'town' || p.kind === 'castle' || p.kind === 'arena' || p.kind === 'port')) { const f = smooth(62, 36, Math.hypot(x - p.x, z - p.z)); o.lerp(PAVED, f); k *= 1 - f; }
-  return k;
+  const [a, b, dens] = SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza, n = fbm(x * .02 + 3, z * .02); o.copy(a).lerp(b, smooth(.42, .62, n)); const g = GLOBE.greatAt(x, z), own = g && g.great.skin(x - g.x, z - g.z), rim = own ? smooth(1, .88, Math.hypot(x - g.x, z - g.z) / g.great.R) : 0; if (own) o.lerp(TINT[own[1]] ||= C(own[1]), own[2] * rim); o.lerp(SAND, smooth(WATER + 2.6, WATER + .6, h)); o.lerp(BED, smooth(WATER, WATER - 1.5, h));
+  const p = GLOBE.spotAt(x, z, 70); let k = dens * (.35 + .65 * smooth(.34, .55, n * .7 + vn(x * .09, z * .09) * .3)) * smooth(WATER + .8, WATER + 2.5, h); if (own) k += (own[0] * smooth(WATER + .4, WATER + 1.6, h) - k) * rim;
+  if (p && !p.great && (p.kind === 'town' || p.kind === 'castle' || p.kind === 'arena' || p.kind === 'port')) { const f = smooth(62, 36, Math.hypot(x - p.x, z - p.z)); o.lerp(PAVED, f); k *= 1 - f; }
+  o.sand = own?.[3] ? own[3] * rim : 0; return k;
 }
 /** the ground of one square piece. step: how many cells to a side of a triangle */
 function ground_(a, b, step, mat) {
   const H = piece(a, b), w = CHUNK + 1, n = CHUNK / step + 1, P = new Float32Array(n * n * 3), Q = new Float32Array(n * n * 3), K = new Float32Array(n * n * 3), L = new Float32Array(n * n * 4), M = new Float32Array(n * n).fill(9), I = [], c = new THREE.Color();
   const at = (i, j) => i >= 0 && j >= 0 && i < w && j < w ? H[j * w + i] : ground((a * CHUNK + i) * STEP - HALF, (b * CHUNK + j) * STEP - HALF), x0 = a * SPAN - HALF, z0 = b * SPAN - HALF;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const u = i * step, v = j * step, x = x0 + u * STEP, z = z0 + v * STEP, y = H[v * w + u], t = j * n + i, R = road(x, z), snow = Math.max(cold(x, z), smooth(70, 100, y));
+    const u = i * step, v = j * step, x = x0 + u * STEP, z = z0 + v * STEP, y = H[v * w + u], t = j * n + i, R = road(x, z), snow = Math.max(cold(x, z), smooth(70, 100, y) * (1 - GLOBE.heat(x, z)));
     P.set([x, y, z], t * 3); const dx = at(u - step, v) - at(u + step, v), dz = at(u, v - step) - at(u, v + step), l = Math.hypot(dx, 2 * step * STEP, dz); Q.set([dx / l, 2 * step * STEP / l, dz / l], t * 3);
-    earth(x, z, y, c); K.set([c.r, c.g, c.b], t * 3); L.set([clamp(R.d - R.w, -4, 40), y < WATER ? 0 : snow, 1, 1], t * 4);
+    earth(x, z, y, c); K.set([c.r, c.g, c.b], t * 3); L.set([clamp(R.d - R.w, -4, 40), y < WATER ? 0 : snow, 1 + c.sand, 1], t * 4);
   }
   // cells of the old land are left to it
   const mine = (i, j) => { const x = x0 + (i + .5) * step * STEP, z = z0 + (j + .5) * step * STEP; return GLOBE.outside(x, z); };
@@ -67,11 +68,16 @@ function wharf(S, P) {
 export const HUBS = ['V-K02', 'V-Y01', 'V-N05', 'V-E01', 'V-F'];
 for (const P of Object.values(GLOBE.PORTS)) SPOTS.camps['port_' + P.id] = { name: 'Porto da ' + GLOBE.NATION[P.id].nome, at: V(P.x - 7, 0, P.z + 9), yaw: Math.PI };
 for (const cod of HUBS) { const p = GLOBE.placeOf(cod); SPOTS.camps[cod] = { name: p.nome, at: V(p.x + 7, 0, p.z + 27), yaw: Math.PI }; }
+for (const p of GLOBE.PLACES) if (p.great?.camp) SPOTS.camps[p.cod] = { name: p.nome, at: V(p.x + p.great.camp[0], 0, p.z + p.great.camp[1]), yaw: p.great.camp[2] };
+// ---- the great places, each with its own builder ----
+const GREATS = GLOBE.PLACES.filter(p => p.great), BUILD = { 'M-04': academy, 'M-05': thicket, 'M-17': forgemount, 'T-07': giza }, SIGHT = 1150;
+/** the stone where a great place is read */
+function stand(W) { const [x, z] = W.p.great.mark, y = ground(W.p.x + x, W.p.z + z); W.near(() => W.add([box(1.1, 2.4, .5, 0, 1.2, 0, STONE, 0), box(1.5, .3, .9, 0, .15, 0, PALE, 0), box(.5, .5, .56, 0, 1.6, 0, '#a8884c', 2, 0, .78)], x, y, z)).post(x, z, .7, y + 3); }
 // ---- the streaming ----
 const GRID = 96;
 export class Outer {
   constructor(L, track, mat, grasses, water) {
-    this.L = new THREE.Group(); L.add(this.L); this.track = track; this.mat = mat; this.wild = celWild(); this.live = new Map(); this.stuff = new Map(); this.built = new Set(); this.grasses = grasses.map(m => ({ m, home: Object.fromEntries(['H', 'D', 'O', 'M'].map(k => [k, m.material.uniforms[k].value])) }));
+    this.L = new THREE.Group(); L.add(this.L); this.track = track; this.mat = mat; this.wild = celWild(); this.live = new Map(); this.works = new Map(); this.stuff = new Map(); this.built = new Set(); this.grasses = grasses.map(m => ({ m, home: Object.fromEntries(['H', 'D', 'O', 'M'].map(k => [k, m.material.uniforms[k].value])) }));
     const leaf = celTree(), dead = celSee();
     this.kinds = { pine: [pineS(11, false), pineS(11, true), leaf], snow: [pineS(17, false, true), pineS(17, true, true), leaf], broad: [broadS(3, false), broadS(3, true), leaf], bare: [bareS(5, false), bareS(5, true), dead] };
     this.dot = Object.fromEntries(Object.entries({ pine: '#33442c', snow: '#8a9ab0', broad: '#8a6a24', bare: '#4a423c' }).map(([k, c]) => [k, prep(k === 'broad' ? new THREE.IcosahedronGeometry(3, 0).translate(0, 5.6, 0) : new THREE.ConeGeometry(2.6, 9, 5).translate(0, 5, 0), c, 2)]));
@@ -89,19 +95,41 @@ export class Outer {
   grow(a, b, fine) {
     const x0 = a * SPAN - HALF, z0 = b * SPAN - HALF, R = rng((a * 7919 + b * 104729) | 0), lists = {}, rocks = [], solids = !this.built.has(a + ',' + b);
     for (let j = 0; j < SPAN; j += 9) for (let i = 0; i < SPAN; i += 9) {
-      const x = x0 + i + R() * 8, z = z0 + j + R() * 8, r = R(), q = R(), s = .75 + R() * .5, turn = R() * TAU; if (!GLOBE.outside(x, z)) continue; const w = GLOBE.wood(x, z); if (r > w * .8 + (q < .012 ? .4 : 0)) { if (q > .992) { const h = ground(x, z); if (h > WATER && road(x, z).d > 6) rocks.push([x, z, h, .5 + R() * R() * 2.2, turn]); } continue; }
+      const x = x0 + i + R() * 8, z = z0 + j + R() * 8, r = R(), q = R(), turn = R() * TAU; let s = .75 + turn * 7.7 % .5; if (!GLOBE.outside(x, z)) continue; const w = GLOBE.wood(x, z); if (!w && GLOBE.kept(x, z)) continue; if (r > w * .8 + (q < .012 ? .4 : 0)) { if (q > .992) { const h = ground(x, z); if (h > WATER && road(x, z).d > 6) rocks.push([x, z, h, .5 + R() * R() * 2.2, turn]); } continue; }
       const h = ground(x, z); if (h < WATER + 1 || h > 95 || road(x, z).d < 5 || Math.hypot(ground(x + 2, z) - h, ground(x, z + 2) - h) > 1.9) continue;
-      const kind = cold(x, z) > .5 || h > 74 ? 'snow' : (SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza)[3]; (lists[kind] ||= []).push(M4(x, h - .2, z, turn, 0, 0, s, s, s)); if (solids && !GLOBE.spotAt(x, z, 40)) this.track.solid('land', { x, z, r: .45 * s, top: h + 8 });
+      const old = GLOBE.old(x, z), kind = cold(x, z) > .5 || h > 74 ? 'snow' : old && q < .8 ? 'pine' : (SKINC[GLOBE.nationAt(x, z)] || SKINC.natureza)[3], at = GLOBE.spotAt(x, z, 40); if (old) s *= 1.3; (lists[kind] ||= []).push(M4(x, h - .2, z, turn, 0, 0, s, s, s)); if (solids && (!at || at.great)) this.track.solid('land', { x, z, r: .45 * s, top: h + 8 });
     }
     const out = []; const many = (g, m, list) => { const o = new THREE.InstancedMesh(g, m, list.length); list.forEach((q, i) => o.setMatrixAt(i, q)); o.computeBoundingSphere(); this.L.add(o); out.push(o); return o; };
     for (const k in lists) { const [full, far, m] = this.kinds[k]; const o = many(fine === 2 ? this.dot[k] : fine ? full : far, fine === 2 ? this.mat : m, lists[k]); if (fine === 1) o.layers.enable(9); }
     if (rocks.length) { many(this.rock, this.mat, rocks.map(([x, z, h, s, t]) => M4(x, h + s * .1, z, t, 0, 0, s, s * .8, s))); if (solids) for (const [x, z, h, s] of rocks) if (s > .85) this.track.solid('land', { x, z, r: s * .95, top: h + s * .8 }); }
     this.built.add(a + ',' + b); return out;
   }
+  /** the great places (great.js) are built a part at a time while the hero is still far, and taken down when he has gone. What is only seen from near by has its own mesh */
+  raise(x, z, all) {
+    for (const p of GREATS) {
+      const d = Math.hypot(p.x - x, p.z - z), o = this.works.get(p.cod);
+      if (!o) { if (d > SIGHT) continue; const W = new Work(p, this.track, !this.built.has(p.cod)); this.built.add(p.cod); this.works.set(p.cod, { W, run: BUILD[p.cod](W), set: null }); if (!all) return; }
+      const q = this.works.get(p.cod);
+      if (q.run) { do { if (q.run.next().done) { q.run = null; stand(q.W); } } while (all && q.run); if (!all) return; }
+      if (!q.set) { q.join ||= this.join(q); let r; do r = q.join.next(); while (all && !r.done); if (r.done) { q.set = r.value; q.join = null; } if (!all) return; }
+      for (const m of q.set) if (m.userData.fine) m.visible = d < p.great.R + 120;
+      if (d > SIGHT + 180) { for (const m of q.set) { this.L.remove(m); m.geometry.dispose(); } this.works.delete(p.cod); }
+    }
+  }
+  /** what a great place was built of, joined and shown a piece at a time, so that no frame has to carry it all */
+  *join(q) {
+    const set = [];
+    for (const list of [q.W.main, q.W.fine]) {
+      for (let i = 0; i < list.length;) { let n = 0, j = i; while (j < list.length && n < 60000) n += list[j++].attributes.position.count; const part = list.slice(i, j), m = new THREE.Mesh(mergeGeometries(part), this.mat); part.forEach(g => g.dispose()); m.layers.enable(1); if (list === q.W.fine) { m.userData.fine = 1; m.visible = false; } this.L.add(m); set.push(m); i = j; yield; }
+      list.length = 0;
+    }
+    for (const m of q.W.extra) { this.L.add(m); enrich(m); set.push(m); }
+    return set;
+  }
   drop(o) { for (const m of o.list) { this.L.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } }
   /** brings what stands round (x, z) up to date. all: everything near at once, as after a jump */
   update(x, z, all) {
-    const away = GLOBE.outside(x, z); for (const G of this.grasses) { const u = G.m.material.uniforms, F = away ? this.field : G.home; u.H.value = F.H; u.D.value = F.D; u.O.value = F.O; u.M.value = F.M; }
+    this.raise(x, z, all); const away = GLOBE.outside(x, z); for (const G of this.grasses) { const u = G.m.material.uniforms, F = away ? this.field : G.home; u.H.value = F.H; u.D.value = F.D; u.O.value = F.O; u.M.value = F.M; }
     if (away && (all || !this.gAt || Math.hypot(x - this.gAt[0], z - this.gAt[1]) > 64)) this.window(x, z);
     if (all || Math.hypot(x - this.wx, z - (this.wz || 0)) > 24 || this.pending) {
       this.wx = x; this.wz = z; const ci = Math.floor((x + HALF) / SPAN), cj = Math.floor((z + HALF) / SPAN), reach = Math.ceil(FAR / SPAN), want = [];
@@ -120,7 +148,7 @@ export class Outer {
         if (old) this.drop(old); this.live.set(w.k, { lod: w.lod, list });
       }
       // the places
-      for (const p of [...GLOBE.PLACES.filter(p => !p.old), ...Object.values(GLOBE.PORTS)]) {
+      for (const p of [...GLOBE.PLACES.filter(p => !p.old && !p.great), ...Object.values(GLOBE.PORTS)]) {
         const key = p.cod || 'port:' + p.id, d = Math.hypot(p.x - x, p.z - z), here = this.stuff.get(key);
         if (d < 600 && !here) { const S = new Site(this.built.has(key) ? { solid() { } } : this.track, { x: p.x, z: p.z, h: ground(p.x, p.z) }); if (p.cod) build(S, p); else wharf(S, p); this.built.add(key); const m = new THREE.Mesh(S.geo(), this.mat); m.layers.enable(1); this.L.add(m); this.stuff.set(key, m); }
         else if (d > 760 && here) { this.L.remove(here); here.geometry.dispose(); this.stuff.delete(key); }

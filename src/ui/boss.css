@@ -29,8 +29,6 @@
 /* what is missing lights up */
 #me .flow.lack{animation:lackbar .75s ease-out}@keyframes lackbar{0%,30%,60%{background-color:#ff3b2f;filter:brightness(1.7)}45%{filter:none}}
 #slots.lack>div,#slots>div.lack,#ass>span.lack,#touch .lack{animation:lack .75s ease-out;border-radius:50%}@keyframes lack{0%,30%,60%{filter:drop-shadow(0 0 7px #ff3b2f) drop-shadow(0 0 3px #ff3b2f) brightness(1.5)}}
-/* speech and subtitles */
-#talk b{font:500 22px/1 'EB Garamond',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#bfae86}#talk p{font:500 clamp(21px,2.4vw,30px)/1.3 'EB Garamond',Georgia,serif;color:#f1eadd}
 /* the boss comes in */
 #intro,#fate{position:absolute;inset:0;overflow:hidden;visibility:hidden}
 #intro:before,#intro:after{content:'';position:absolute;left:0;right:0;height:10vh;background:#000}#intro:before{top:0}#intro:after{bottom:0}

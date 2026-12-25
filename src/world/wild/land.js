@@ -152,6 +152,8 @@ export function ground(x, z) {
   const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * w + i, q = g[k + 1], r = g[k + w];
   return a + b <= 1 ? g[k] + (q - g[k]) * a + (r - g[k]) * b : g[k + w + 1] + (r - g[k + w + 1]) * (1 - a) + (q - g[k + w + 1]) * (1 - b);
 }
+/** what is stood on: the ground, or what was built over it (great.js) */
+export function floor(x, z) { const g = ground(x, z); return outside(x, z) ? Math.max(g, GLOBE.deck(x, z)) : g; }
 export function normal(x, z, o, e = 3) { return o.set(ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)).normalize(); }
 /** the region a point belongs to, for the name on the screen, the light and the music */
 export function region(x, z) {

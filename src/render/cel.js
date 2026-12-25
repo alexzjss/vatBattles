@@ -355,13 +355,14 @@ void main(){
     { vec2 q=vW.xz; float n=fbm(q*.09),m=vn(q*1.3),k=vn(q*.45+7.),up=N.y+(m-.5)*.07; float rock=1.-smoothstep(.71,.75,up),sn=step(.5,vLay.y+(n-.5)*.55+(m-.5)*.10-rock*.45),rd=1.-smoothstep(-.35,.35,vLay.x+(k-.5)*2.6+(m-.5)*.7);
       // grass, trodden earth, rock and snow, each from its photograph; they meet along the grain of the pictures
       vec3 pw=vec3(vW.x,vW.y-uShift,vW.z),bw=blendW(N); vec2 ug=q*.34,ug2=mat2(.8,.6,-.6,.8)*q*.071;
-      vec3 gr=rel(uTGrass,ug),gr2=rel(uTGrass,ug2),dt=rel(uTDirt,q*.29),rk=tri(uTRock,pw*.16,bw)*mix(vec3(1.),tri(uTRock,pw*.033,bw),.75);
+      float far_=smoothstep(50.,230.,length(vW-cameraPosition))*.85; vec3 gr=mix(rel(uTGrass,ug),vec3(1.),far_),gr2=rel(uTGrass,ug2),dt=rel(uTDirt,q*.29),rk=tri(uTRock,pw*.16,bw)*mix(vec3(1.),tri(uTRock,pw*.033,bw),.75);
       float gl=dot(gr,vec3(.33)),dl=dot(dt,vec3(.33)),rl=dot(rk,vec3(.33));
       rock=1.-smoothstep(.66,.80,up+(rl-1.)*.10); rd=1.-smoothstep(-.8,.8,vLay.x+(k-.5)*2.6+(m-.5)*.7+(gl-dl)*1.1);
       float bare=max(rd,smoothstep(.58,.74,vn(q*.11+31.)+(dl-gl)*.25)*.75); // the road, and patches where the grass gave up
       vec3 green=base*mix(vec3(gl),gr,.75)*mix(vec3(1.),gr2,.55)*(.80+.40*n);
       vec3 soil=mix(vec3(.175,.130,.092),base*.8,.25)*dt*mix(vec3(1.),gr2,.35);
-      vec3 stone=vec3(.175,.165,.170)*rk*(.82+.36*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.55+n*3.)));
+      float sd=clamp(vLay.z-1.,0.,1.); green=mix(green,base*mix(vec3(dl),dt,.45)*(.86+.28*n),sd); soil=mix(soil,base*.74*dt,sd); bare=mix(bare,rd,sd); // sand and ash: no grass in it
+      vec3 stone=mix(vec3(.175,.165,.170),base*.8,sd*.7)*rk*(.82+.36*vn(vec2(dot(q,vec2(.11,.09)),(vW.y-uShift)*.55+n*3.)));
       stone=mix(stone,green*.8,smoothstep(.55,.80,up+(gl-1.)*.3)*rock*.8); // moss creeps up the gentler faces
       base=mix(mix(green,soil,bare),stone,rock); mt=30.;
       vec2 ng=mix(bump2(uNGrass,ug),bump2(uNDirt,q*.29),bare); Ns=normalize(N+mix(vec3(ng.x,0.,ng.y)*.9,triN(uNRock,pw*.16,bw)*1.3+triN(uNRock,pw*.033,bw),rock));
@@ -374,12 +375,12 @@ void main(){
       else if(mt==21.){ base*=mix(1.,dot(tri(uTDirt,sp*.22,sw),vec3(.33)),.14); Ns=normalize(Ns+triN(uNDirt,sp*.22,sw)*.3); } // snow: its own grain, faintly
       else if(mt==25.){ vec3 st=tri(uTRock,sp*.055,sw)*mix(vec3(1.),tri(uTRock,sp*.013,sw),.8); base*=mix(vec3(1.),vec3(dot(st,vec3(.33))),.8); Ns=normalize(Ns+triN(uNRock,sp*.055,sw)*.9+triN(uNRock,sp*.013,sw)*1.1); } // the mountains far off
       else if(mt==9.){ base*=mix(vec3(1.),tri(uTDirt,sp*.3,sw),.75); Ns=normalize(Ns+triN(uNDirt,sp*.3,sw)*.8); } // bare earth
-      else if(mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
-        bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
-        if(N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
-        else if(vC.r>vC.b*1.22){ bq*=.55; pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
-        else { bq*=.36; pic=rel(uTBlocks,bq); bn=bump2(uNBlocks,bq); k=.65; }
-        base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(uTRock,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); }
+      else if(mt==26.||mt<2.5&&(mt<1.5||(uWild>.5&&N.y<.93))&&!(mt==2.&&N.y<.35&&vC.g>vC.r*1.12)){ // what was built: tiles on the slopes, boards where the colour is that of wood, cut stone elsewhere
+        bool side=abs(N.x)>abs(N.z),flat_=abs(N.y)>.93; vec2 bq=flat_?sp.xz:side?sp.zy:sp.xy; /* 26: cut stone whatever its colour, for sandstone and limestone that would pass for boards */ vec3 T=side&&!flat_?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 pic; vec2 bn; float k=.8;
+        if(mt!=26.&&N.y>.35&&!flat_){ bq*=vec2(.42,.55); pic=rel(uTTiles,bq); bn=bump2(uNTiles,bq); }
+        else if(mt!=26.&&vC.r>vC.b*1.22){ bq*=.55; pic=rel(uTWood,bq); bn=bump2(uNWood,bq); }
+        else { bool big=mt==26.; bq*=big?.15:.36; pic=rel(uTBlocks,bq); bn=bump2(uNBlocks,bq)*(big?.7:1.); k=big?.5:.65; }
+        base*=mix(vec3(1.),mix(vec3(dot(pic,vec3(.33))),pic,.4),k)*mix(1.,dot(rel(uTRock,sp.xz*.07+sp.y*.05),vec3(.33)),.35); Ns=normalize(Ns+(T*bn.x+(flat_?vec3(0.,0.,bn.y):vec3(0.,bn.y,0.)))*1.1); if(mt==26.)mt=0.; }
       else { vec3 st=tri(uTRock,sp*.42,sw)*mix(vec3(1.),tri(uTRock,sp*.09,sw),.6)*mix(vec3(1.),tri(uTRock,sp*.024,sw),.75);
         if(mt==24.){ base=mix(vec3(.19,.18,.175),vC*1.6,.5)*st; base=mix(base,vec3(.075,.105,.035)*tri(uTGrass,sp*.6,sw),smoothstep(.45,.75,N.y+(st.g-1.)*.5)*.85); }
         else base*=mix(vec3(1.),st,.75);

@@ -11,7 +11,7 @@ const HEROES = ['shinkai', 'thomas', 'mikhail'];
 /** seconds each one stays; the change: rise of the light, the swap at its height, the fall */
 const STAY = 9, RISE = .75, FALL = 1.05;
 /** standing at ease, both arms long: each his own way of holding his weight and his head */
-const CALM = {
+export const CALM = {
   shinkai: { h: [0, .93, 0], hr: [0, -6, 0], s: [1, 4, 0], hd: [3, 12, 0], RF: [-.12, 0, -.02, -10, 0], LF: [.13, 0, .03, 12, 0] },
   thomas: { h: [0, .935, 0], hr: [0, 5, 0], s: [-1, -3, 0], hd: [-2, -11, 0], RF: [-.11, 0, .01, -8, 0], LF: [.12, 0, -.01, 10, 0] },
   mikhail: { h: [0, .925, 0], hr: [0, -4, 1], s: [2, 3, -1], hd: [-3, 8, 0], RF: [-.15, 0, -.02, -13, 0], LF: [.15, 0, .03, 12, 0] },
