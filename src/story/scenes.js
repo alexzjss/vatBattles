@@ -28,6 +28,20 @@ export const CENAS = {
       n('Montados nos dragões de fogo e de gelo, os caçadores partem para uma cidade a nordeste.'),
     ],
   },
+  // Ato I, 1.5
+  pecado: {
+    antes: [
+      n('Akira leva o grupo até o Distrito do Pecado.'),
+      n('Um descendente de Salazar, o Antigo, fez um ritual, e o povo invocou a besta da morte, Fukutha.'),
+      n('A cidade encheu de Onis recém-nascidos.'),
+      f('thomas', 'Então é por aqui que a gente começa. Abram caminho.'),
+    ],
+    depois: [
+      n('Na forja, o Trovão Branco solta Mikhail. A Lança da Criação agora é de Thomas.'),
+      f('shinkai', 'Mikhail está de volta. Agora, o Kenny.'),
+      n('O rastro de Kenny leva o grupo até uma estátua que abre com "abre-te sésamo".'),
+    ],
+  },
   ouroboros: {
     antes: [
       n('Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.'),
