@@ -5,6 +5,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 // id: [name, role, moves, camera distance, camera height, head crop in heads of a man]
 const CAST = {
   parker: ['Parker', 'ally', 'brawl', 4.2, .72],
+  bibliotecario: ['Bibliotecário fantasma', 'ally', 'brawl', 6.2],
+  policia: ['Policial do regime', 'boss', 'brawl', 6], policiab: ['Policial do regime', 'boss', 'brawl', 6], policiac: ['Sargento do regime', 'boss', 'brawl', 6.2],
 };
 const W = 900, H = 1350, ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CAST);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -12,7 +14,7 @@ const shot = async (p, bg) => { await p.evaluate(c => window.paint(c), bg); cons
 for (const id of ids) {
   const [name, role, moves, d = 5.6, y = .98, crop = 1, who = id] = CAST[id];
   const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => { console.log(id, e.message); process.exit(1); });
-  await p.goto(`http://localhost:5199/lab-l3d.html?items=${who}:idle:22&d=${d}&y=${y}&bg=%23000000`); await p.waitForFunction('window.ready', null, { timeout: 120000 });
+  await p.goto(`http://localhost:5199/lab-l3d.html?items=${who}:idle:22&d=${d}&y=${y}&bg=%23000000&fx=0`); await p.waitForFunction('window.ready', null, { timeout: 120000 });
   const A = await shot(p, '#000000'), B = await shot(p, '#808080'), [hx, hy, hh] = await p.evaluate(() => window.where(0)); await p.close();
   // two backgrounds, one instant: what changes between them is what shows through
   const out = new Uint8ClampedArray(W * H * 4); let x0 = W, x1 = 0, y0 = H, y1 = 0;
