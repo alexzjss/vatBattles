@@ -20,6 +20,8 @@ export class Input {
     });
     addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.mouse.clear(); this.onBlur?.(); });
     el.addEventListener('mousedown', e => { if (performance.now() - this.touchT < 800) return; this.setDevice('kb'); this.mouse.add(e.button); const a = BINDS.kbOf['Mouse' + e.button]; if (a) this.fire(a); this.grab(); }); addEventListener('contextmenu', e => e.preventDefault());
+    // the wheel walks along the items, one notch at a time (a trackpad sends a stream: one step per burst)
+    el.addEventListener('wheel', e => { if (this.inMenu || !e.deltaY) return; e.preventDefault(); this.setDevice('kb'); const now = performance.now(), fresh = now - (this.wheelT || 0) > 110; this.wheelT = now; if (fresh) this.fire(e.deltaY > 0 ? 'tool' : 'toolPrev'); }, { passive: false });
     // the mouse belongs to the fight and to nothing else. The browser takes it back on Esc without telling the page about the key: that is a pause
     this.el = el; document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; if (on && this.inMenu) return document.exitPointerLock?.(); const lost = this.locked && !on; this.locked = on; if (lost && !this.inMenu) { this.lostT = performance.now(); this.onUnlock?.(); } });
     addEventListener('mousemove', e => { if (document.pointerLockElement) { this.mdx += e.movementX; this.mdy += e.movementY; } });

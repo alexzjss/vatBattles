@@ -32,6 +32,8 @@ export const Kit = {
 
   // ---- slots ----
   kitKeys(I, S) {
+    // the next item, or the one before: the wheel and its key, aiming or not
+    for (const [k, d] of [['tool', 1], ['toolPrev', -1]]) if (I.buffered(k)) { I.consume(k); this.cycleTool(d); }
     if (this.st === 'aim') return this.aimKeys(I); if (this.st === 'beam') return this.rayKeys(I); const i = [0, 1, 2].findIndex(n => I.buffered('slot' + n)), g = this.g;
     if (i >= 0) {
       const id = this.slot(i), A = I_[id], tax = !S.busy || !S.spent || this.awake > 0 ? 0 : R.cost.cancel; if (!A) { I.consume('slot' + i); g.hud.lack('#slots'); g.audio.ui(2); return false; }
@@ -39,7 +41,7 @@ export const Kit = {
       const no = this.refuse(id); if (no) { I.consume('slot' + i); g.task?.fizzle?.(id); g.hud.lack(`[data-s="${id}"]`); g.audio.ui(2); return false; }
       if (A.quick ? S.defOk || S.spent || this.st === 'attack' : !S.busy || this.st === 'attack' && this.fired || S.spent) { I.consume('slot' + i); if (this.energy < A.cost + tax) { g.hud.deny(); g.audio.ui(2); return false; } if (tax) this.cancel(); this.energy -= A.cost; this.cast(id, S.lean); return true; }
     }
-    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const T = this.tools; if (!T.length) return false; const n = T.map((_, j) => (this.toolAt + j) % T.length).find(j => !this.toolWait(T[j])); if (n === undefined) { g.hud.lack(`[data-s="${this.gun}"]`); g.audio.ui(2); return false; } this.toolAt = n; if (this.sealed(this.gun)) return false; if (this.gun === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
+    if (I.buffered('aim') && !S.busy && this.st !== 'charge') { I.consume('aim'); const k = this.gun; if (!k) return false; if (this.toolWait(k)) { g.hud.lack(`[data-s="${k}"]`); g.audio.ui(2); return false; } if (this.sealed(k)) return false; if (k === 'sal') { this.pourSalt(); return true; } this.startAim(); return true; } return false;
   },
   cast(id, lean) { this.trail.clear(); if (id === 'hound') { this.houndHit = 0; this.away = lean === 'back'; } if (SKILLS[id]) this.castSkill(id); else if (I_[id].way) this.startSpecial(I_[id].way); else this.startArt(id); },
 
@@ -102,10 +104,18 @@ export const Kit = {
   get aimClip() { return { hook: 'aimHook', teia: 'aimHook', picareta: 'aimThrow' }[this.gun] || I_[this.gun]?.aim || 'aim'; },
   /** Disparo Elétrico: the rifle comes to the shoulder and stays there until Light, a dodge, or the aim button */
   startVolt(id) { const k = this.stored; this.stored = 0; this.toolAt = this.tools.indexOf(SKILLS[id].gun); this.startAim(); Object.assign(this.aimAt, { stay: 1, volt: id, kept: k }); this.g.hud.call(SKILLS[id].name, this.pal.a); this.g.audio.zap(1); },
-  /** heavy, while aiming: the next tool that is ready */
-  swapTool() { const T = this.tools, g = this.g; for (let j = 1; j < T.length; j++) { const n = (this.toolAt + j) % T.length; if (this.toolWait(T[n])) continue; this.toolAt = n; const k = this.gun; this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; g.hud.call(I_[k].name, this.pal.a, 1); g.audio.ui(0); return true; } return false; },
+  /** the item in place i of the belt is now the chosen one. Aiming, it comes to his hand at once, unless it is still resting */
+  pickTool(i) {
+    const k = this.kit.acc[i], g = this.g, a = this.st === 'aim' && this.aimAt; if (a && (a.shot || a.volt)) return false;
+    if (!this.tools.includes(k) || a && this.toolWait(k)) { g.hud.lack(k && this.tools.includes(k) ? `[data-s="${k}"]` : `#belt [data-i="${i}"]`); g.audio.ui(2); return false; }
+    if (k === this.gun) return true; this.toolAt = this.tools.indexOf(k); g.audio.ui(0); if (a) { this.fig.tool(I_[k].prop); this.an.play(this.clips[this.aimClip]); this.t = 0; } return true;
+  },
+  /** one step along the belt (d: 1 or -1). While aiming, what is resting is passed over */
+  cycleTool(d) { const T = this.tools; for (let j = 1; j < T.length; j++) { const k = T[((this.toolAt + d * j) % T.length + T.length) % T.length]; if (this.st === 'aim' && this.toolWait(k)) continue; return this.pickTool(this.kit.acc.indexOf(k)); } return false; },
   aimKeys(I) {
-    if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.swapTool(); return true; }
+    if (I.buffered('heavy') && !this.aimAt.shot && !this.aimAt.volt) { I.consume('heavy'); this.cycleTool(1); return true; }
+    // aiming, the number of a skill takes the item in that place
+    const n = [0, 1, 2].findIndex(n => I.buffered('slot' + n)); if (n >= 0) { I.consume('slot' + n); this.pickTool(n); return true; }
     const a = this.aimAt; for (const [k, go] of [['dodge', 'startDodge'], ['parry', 'startParry']]) if (I.buffered(k, .1)) { I.consume(k); if (k === 'dodge' && !this.tire(this.dodgeCost)) return false; this[go](); return true; }
     if (a.shot) return false; if (this.t > AIM.time && (I.buffered('light') || I.buffered('grab'))) { I.consume('light'); I.consume('grab'); if (this.gun === 'sal') this.pourSalt(); else if (this.gun === 'hook' || this.gun === 'teia') this.throwHook(); else if (this.sealed(this.gun)) this.toMove(); else if (this.gun === 'picareta') this.throwPick(); else this.shoot(); return true; } if (a.stay ? I.buffered('aim') : !I.held('aim')) { I.consume('aim'); if (!a.stay && this.t < .25) a.stay = 1; else { this.toMove(); return true; } } return false;
   },
