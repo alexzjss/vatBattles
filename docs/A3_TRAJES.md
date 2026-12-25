@@ -1,8 +1,8 @@
 # Ato III: armaduras (I02 e I03)
 
-Modelos prontos para o autor aprovar; **nada registrado no jogo** (o registro é do trecho do capítulo).
+Distribuição das celestes aprovada pelo autor (Umbra no Mikhail, Águia no Shinkai, Yeti no Thomas; Peixes ainda sem dono). **Nada registrado no jogo** (o registro é do trecho do capítulo).
 
-| Chave (item e `wear`) | Nome proposto | Arquivo | Quem (proposta) |
+| Chave (item e `wear`) | Nome proposto | Arquivo | Quem |
 |---|---|---|---|
 | `primeva` | Armadura de Pedra Primeva | `fighters/<id>/gear/primeva.glb` | os três, um desenho para cada |
 | `umbra` | Armadura Celeste de Umbra | `.../mikhail/gear/umbra.glb` | Mikhail |
