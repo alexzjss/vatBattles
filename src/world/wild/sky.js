@@ -1,5 +1,5 @@
 // The sky of the open world, the hour and the weather, what falls from the clouds, the far mountains, and the golden tree that stands in the middle of it all.
-import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, clamp, smooth, TAU } from '../../core/math.js'; import { tube } from '../kit.js'; import { PLACE, vn } from './land.js';
+import * as THREE from 'three'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, clamp, smooth, TAU } from '../../core/math.js'; import { tube } from '../kit.js'; import { PLACE, vn } from './land.js'; import { SKY } from '../../render/skyfx.js'; import { TEX } from '../../render/tex.js';
 const FAR_V = 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww*vec4(1.,1.,.999999,1.);}';
 /** light and sky by the hour. [sun, shade, deep, rim, fog, top, horizon, dark of the clouds, light of the clouds, stars] */
 const K = ['sun', 'shade', 'deep', 'rim', 'fog', 'top', 'hor', 'ca', 'cb'];
@@ -24,26 +24,46 @@ export const PRAIRIE = L_([.40, .46, .66], [.155, .170, .300], [.070, .078, .160
 export const TUNNEL = L_([.16, .145, .19], [.125, .115, .165], [.055, .050, .085], [1.3, .8, .45], [.016, .014, .026], [.004, .004, .010], [.01, .01, .02], [.004, .004, .01], [.01, .01, .02]);
 
 export function dome() {
-  const U = { uTime: G.uTime, uFlashS: { value: 0 }, uStars: { value: 0 }, uCover: { value: .5 }, uGold: { value: new THREE.Vector4(0, .3, -1, 1) }, uOdd: { value: 0 }, uMoon: { value: new THREE.Vector3(.5, .55, -.66).normalize() } }; for (const n of ['top', 'hor', 'ca', 'cb']) U['c_' + n] = { value: new THREE.Color() };
-  const m = new THREE.Mesh(new THREE.SphereGeometry(50, 40, 26), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: FAR_V, fragmentShader: `varying vec3 d;uniform float uTime,uFlashS,uStars,uCover,uOdd;uniform vec3 c_top,c_hor,c_ca,c_cb,uMoon;uniform vec4 uGold;${NOISE}
+  const U = { uTime: G.uTime, uCloudT: TEX.uCloudT, uStarsT: TEX.uStarsT, uMoonT: TEX.uMoonT, uTexOn: TEX.uTexOn, uSun: { value: new THREE.Vector3(-.6, .4, .6).normalize() }, uSunK: { value: 1 }, uFlashS: { value: 0 }, uStars: { value: 0 }, uCover: { value: .5 }, uGold: { value: new THREE.Vector4(0, .3, -1, 1) }, uOdd: { value: 0 }, uMoon: { value: new THREE.Vector3(.5, .55, -.66).normalize() } }; for (const n of ['top', 'hor', 'ca', 'cb']) U['c_' + n] = { value: new THREE.Color() };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(50, 40, 26), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: FAR_V, fragmentShader: `varying vec3 d;uniform float uTime,uFlashS,uStars,uCover,uOdd;uniform vec3 c_top,c_hor,c_ca,c_cb,uMoon;uniform vec4 uGold;uniform vec3 uSun;uniform float uSunK;${NOISE}${SKY}
   void main(){ vec3 n=normalize(d); float y=n.y; vec2 q=n.xz/(max(y,0.)+.24); float t=uTime*.010; vec3 gd=normalize(uGold.xyz);
-    vec2 wp=vec2(fbm(q*.55+vec2(t,0.)),fbm(q*.55+vec2(7.3,-t)))-.5; vec2 cq=q*.82+wp*1.5+vec2(t*1.3,t*.5); float c=fbm(cq),c2=fbm(q*2.3-vec2(t*1.6,0.)+c*2.3),m=c*.66+c2*.34;
-    vec3 sky=mix(c_hor,c_top,smoothstep(-.02,.52,y));
-    if(uStars>.01){ vec3 s=n*90.; vec3 i=floor(s); float h=fract(sin(dot(i,vec3(12.9,78.2,37.7)))*43758.5); vec3 f=fract(s)-.5; sky+=step(.9935,h)*smoothstep(.34,.05,length(f))*(.5+.5*sin(uTime*2.+h*90.))*uStars*smoothstep(.05,.3,y)*vec3(.9,.95,1.2);
-      float r=acos(clamp(dot(n,uMoon),-1.,1.)); sky=mix(sky,vec3(1.15,1.2,1.35)*(.82+.18*step(.5,vn(n.xy*34.))),smoothstep(.056,.053,r)*uStars*(1.-uOdd)); sky+=exp(-r*9.)*vec3(.20,.26,.42)*uStars*(1.-uOdd); }
-    float wisp=fbm(vec2(q.x*.7+t*2.,q.y*4.2)+wp*3.); sky=mix(sky,mix(c_hor,c_ca,.55),smoothstep(.52,.78,wisp)*.55*smoothstep(.02,.3,y)*(1.-uOdd)); // thin high streaks
-    float e=.60-uCover*.34, a=smoothstep(e,e+.035,m), b=smoothstep(e+.09,e+.125,m), g=smoothstep(e+.18,e+.22,m); vec3 cl=mix(c_cb,mix(c_cb,c_ca,.6),b); cl=mix(cl,c_ca,g);
-    vec2 toSun=normalize(gd.xz/(max(gd.y,0.)+.24)-q+1e-4); float lit=clamp((c-fbm(cq+toSun*.16))*7.,0.,1.); cl+=c_ca*lit*.45; // the edge that faces the light
-    float under=smoothstep(.10,.0,m-e)*a; cl=mix(cl,c_cb*.72,under*(1.-lit)*.5);
-    cl=mix(cl,cl*.55+c_hor*.55,exp(-max(y,0.)*7.)*.8); float hz=smoothstep(-.02,.10,y); vec3 col=mix(sky,cl,a*hz); col+=smoothstep(.022,0.,abs(m-e-.012))*hz*c_cb*.30;
-    float gl=max(dot(n,gd),0.); float sh=vn(vec2(atan(n.x-gd.x,n.y-gd.y)*7.,uTime*.05)); col+=vec3(1.0,.72,.30)*uGold.w*.8*(pow(gl,26.)*(.55+.5*a)+pow(gl,5.)*.22*(.6+.7*b)+pow(gl,9.)*.16*step(.55,sh)+lit*a*pow(gl,3.)*.7); // the clouds over the tree catch its light
+    vec3 sky=mix(c_hor,c_top,smoothstep(-.02,.52,y)); vec3 sd=normalize(uSun); float sg=max(dot(n,sd),0.),warm=1.-smoothstep(.0,.35,sd.y);
+    vec4 cv=cloudAt(n,uTime*.0012); float over=smoothstep(.6,1.05,uCover), k=smoothstep(max(.95-uCover,0.),1.22,cv.r)*cv.a;
+    float st=smoothstep(.02,.25,uStars);
+    if(uStars>.01){ sky+=starsAt(n,uTime*.00012)*uStars*1.2;
+      vec3 mr=normalize(cross(uMoon,vec3(0.,1.,0.))),mu=cross(mr,uMoon); vec2 muv=vec2(dot(n,mr),dot(n,mu))/.072; float r=acos(clamp(dot(n,uMoon),-1.,1.));
+      if(dot(n,uMoon)>0.&&max(abs(muv.x),abs(muv.y))<1.){ vec4 mt=textureLod(uMoonT,muv*.5+.5,0.); sky=mix(sky,mt.rgb*vec3(1.5,1.56,1.75),mt.a*st*(1.-uOdd)); }
+      sky+=(exp(-r*14.)*vec3(.16,.20,.34)+exp(-r*3.5)*vec3(.035,.05,.10))*uStars*(1.-uOdd); }
+    float sun=uSunK*(1.-uOdd)*(1.-over); vec3 sc=mix(vec3(1.25,1.16,.98),vec3(1.5,.72,.30),warm);
+    sky+=sc*sun*(smoothstep(.99955,.99975,dot(n,sd))*3.+pow(sg,900.)*.9+pow(sg,60.)*.22+pow(sg,6.)*.10*(1.+warm*1.6)); // the disc, its glare and the wide glow
+    sky+=sc*sun*warm*pow(sg,3.)*(1.-smoothstep(0.,.3,y))*.28; // the horizon burns where the sun is low
+    // clouds from the photograph, lit in the colours of the hour; their edges near the sun shine through
+    vec3 cl=mix(mix(c_cb,c_hor,.45)*.80,mix(c_cb,c_ca,.6)*.92,smoothstep(.25,.72,cv.g)); cl=mix(cl,c_ca*.94,smoothstep(.68,1.,cv.g));
+    cl+=sc*sun*pow(sg,8.)*(1.-smoothstep(.25,.85,k))*.55; cl=mix(cl,cl*.6+c_hor*.45,exp(-max(y,0.)*6.)*.7);
+    k*=1.-.9*smoothstep(.20,.07,acos(clamp(dot(n,uMoon),-1.,1.)))*st; // the moon shows through
+    vec3 col=mix(sky,cl,k*.93);
+    vec4 cw=cloudAt(n,.41-uTime*.0007); col=mix(col,mix(c_hor,c_ca,.6),cw.b*cw.a*.45*(1.-k)*(1.-uOdd)); // thin high streaks
+    if(over>0.){ float o2=vn(q*1.3+vec2(t*4.,0.))*.6+vn(q*3.7-vec2(t*6.,0.))*.4; vec3 lid=mix(c_cb*.8,mix(c_cb,c_ca,.55),o2*.6+cv.g*.4*cv.r); col=mix(col,lid,over*smoothstep(-.02,.16,y)); }
+    float a=k,b=cv.g,lit=cv.g*cv.r;
+    float gl=max(dot(n,gd),0.); float sh=vn(vec2(atan(n.x-gd.x,n.y-gd.y)*7.,uTime*.05)); col+=vec3(1.0,.72,.30)*uGold.w*.55*(pow(gl,26.)*(.55+.5*a)+pow(gl,5.)*.22*(.6+.7*b)+pow(gl,9.)*.16*step(.55,sh)+lit*a*pow(gl,3.)*.7); // the clouds over the tree catch its light
     if(uOdd>.5){ float an=atan(n.x,n.z)*1.6+y*3.-uTime*.02,v=fbm(vec2(an*1.7,y*5.+uTime*.03)); col+=mix(vec3(.40,.07,.70),vec3(.10,.04,.4),v)*smoothstep(.56,.60,v)*.45; vec3 e2=normalize(vec3(.1,.5,-1.)); float r=acos(clamp(dot(n,e2),-1.,1.)); col+=exp(-max(r-.19,0.)*7.)*vec3(.24,.05,.46); col=mix(col,vec3(.004,0.,.012),smoothstep(.192,.186,r)); col+=smoothstep(.013,0.,abs(r-.192))*vec3(2.0,.8,3.2); }
     col+=uFlashS*vec3(.55,.6,.85)*(.25+a); gl_FragColor=vec4(col,1.); }` })); m.frustumCulled = false; m.renderOrder = 100; /* after everything solid: only the sky that is seen is worked out */ return m;
 }
-/** ridges behind the edge of the world, in two flat tones of the fog */
+/** ranges behind the edge of the world: crests and gullies, snow on the heads, the sun on one side, all sinking into the haze */
 export function ridges() {
-  const P = [], K_ = []; for (const [r, h0, h1, k] of [[1010, 60, 300, .84], [760, 20, 190, .58]]) { const n = 150; for (let i = 0; i < n; i++) { const q = j => { const a = (j % n) / n * TAU, e = Math.abs(Math.sin(a * 2.5 + r)) * .4 + vn(j % n * .31 + r, 2) * .75 + (j % 2 ? .10 : 0), s = Math.cos(a) > .2 ? .42 : 1; return [Math.sin(a) * r, lerp(h0, h1, e) * s, Math.cos(a) * r - 60]; }, a = q(i), b = q(i + 1); P.push(a[0], -140, a[2], b[0], -140, b[2], ...b, a[0], -140, a[2], ...b, ...a); const t = (i * 7 % 5) / 5; for (let z = 0; z < 6; z++) K_.push(k + (t - .5) * .05); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(K_, 1)); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uFogCol: G.uFogCol, uShade: G.uShade }, vertexShader: 'attribute float k;varying float v,y;void main(){v=k;y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float v,y;uniform vec3 uFogCol,uShade;void main(){vec3 c=mix(uShade*.42,uFogCol,clamp(v+.35*smoothstep(90.,-40.,y),0.,1.));gl_FragColor=vec4(c,1.);}' })); m.frustumCulled = false; return m;
+  const P = [], K_ = [], I = [], n = 720, rows = 16; let base = 0;
+  for (const [r, h0, h1, k] of [[1060, 90, 360, .80], [860, 40, 270, .62], [700, 10, 150, .42]]) {
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) { const a = (i % n) / n * TAU, t = j / rows, s = Math.cos(a) > .2 ? .45 : 1, ridge = (f, o) => 1 - Math.abs(vn(Math.sin(a) * f + o, Math.cos(a) * f + t * f * .35) * 2 - 1);
+      const crest = lerp(h0, h1, Math.pow(ridge(5, r * .01), 2) * .62 + ridge(13, 3) * .26 + ridge(37, 9) * .12) * s, gully = (ridge(22, t * 3 + r) - .5) * 46 * Math.sin(t * Math.PI * .9) + (ridge(61, t * 7) - .5) * 16;
+      const R_ = r - Math.pow(1 - t, 1.3) * 130 - gully, y = lerp(-140, crest, Math.pow(t, 1.25)) + (ridge(48, t * 9) - .5) * 14 * t; P.push(Math.sin(a) * R_, y, Math.cos(a) * R_ - 60); K_.push(k); }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = base + j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } base += (rows + 1) * (n + 1);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(K_, 1)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uFogCol: G.uFogCol, uShade: G.uShade, uSunCol: G.uSunCol, uSunDir: G.uSunDir }, vertexShader: 'attribute float k;varying float v;varying vec3 p,nn;void main(){v=k;p=position;nn=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying float v;varying vec3 p,nn;uniform vec3 uFogCol,uShade,uSunCol,uSunDir;${NOISE}
+  void main(){ vec3 N=normalize(nn); if(!gl_FrontFacing)N=-N; if(N.y<0.)N=-N; float d=fbm(p.xy*.035+p.z*.021), e=fbm(p.zy*.11+p.x*.07); N=normalize(N+vec3(d-.5,(e-.5)*.6,fbm(p.xz*.06)-.5)*.9);
+    float snow=smoothstep(.34,.52,N.y+(e-.5)*.8)*smoothstep(95.,165.,p.y+(d-.5)*110.); vec3 alb=mix(vec3(.11,.105,.115)*(.7+.6*e)*(1.+.35*step(.55,vn(vec2(p.y*.09+d*3.,.5)))),vec3(.78,.82,.92),snow);
+    alb=mix(alb,vec3(.045,.075,.045)*(.6+.8*e),(1.-smoothstep(30.,95.,p.y+(d-.5)*60.))*smoothstep(.3,.6,N.y)); // woods on the lower slopes
+    vec3 c=alb*(uShade*1.15+uSunCol*max(dot(N,uSunDir),0.)*1.15); c=mix(c,uFogCol,clamp(v+.30*smoothstep(150.,-30.,p.y),0.,.94)); gl_FragColor=vec4(c,1.); }` })); m.frustumCulled = false; return m;
 }
 /** the sea of mist under the southern cliffs */
 export function mist() {
