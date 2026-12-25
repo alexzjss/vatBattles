@@ -142,3 +142,6 @@ CENAS.door = { antes: [{ texto: 'Narração.' }, { quem: 'mikhail', texto: 'Fala
 - `index.html` e `assets.json` da raiz são gerados pelo build. Quem produz um trecho não os inclui no commit; a integração os refaz.
 - Um trecho só vai para a `main` com `npm run build` sem erro e a batalha ou tela percorrida em `tools/play.mjs`.
 - Um texto traduzido pode também ser uma chave (comparação, `split`, nome de ícone, nome de pista). Procure os usos antes de trocar.
+
+## Lança da Criação
+Decisão do autor: fica travada até o capítulo 1.5 (`found: 1` em `lancara` e `lancaserp`, `src/combat/gear.js`). Quando o 1.5 for montado, liberar as duas formas ali.
