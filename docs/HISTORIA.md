@@ -73,6 +73,10 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 
 - 2.1: Akashi e Kamui são mortos por Azazel na serraria, sem o nome ser dito (o 2.3 é que o revela).
 
+- 2.6 (respostas do autor): lobos espectrais translúcidos de energia verde no Waverly; a Aura é anulada no Domínio de Arquimedes; o Kenny está junto; o amuleto e o Dean ficam como estão.
+
+- 2.3, depois da entrega: falas aprovadas; Salazar sai da torre sem explicação. Kaizer (o Yaksha das Chamas) tem a aparência de base em `fighters/kaizer` (opção A, escolhida pelo autor: desenho original, a referência deu só o clima e a silhueta); o Prólogo A também usa essa aparência. A armadura de `fighters/yaksha` não é a aparência de base dele e hoje não aparece em cena.
+
 - 2.6: o amuleto de Atlas é dado a Andrômeda (como na bíblia, não como no chat).
 
 - O refúgio do 2.3 (C08) é o bunker dos caçadores (decisão do autor): o salão novo de `src/world/a2c2/bunker.js` toma o lugar do antigo na luta com o Ômega, no fim do ritual e nos duelos; o corredor de chegada e a masmorra do mundo aberto passam a usar o mesmo azulejo.
@@ -113,9 +117,9 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 1.3 a 1.5 | `sol`, `vale`, `pecado` | `combat/ato1/` |
 | 2.1 | `serraria` | `serraria` (o capítulo inteiro: `combat/ato2/serraria.js`) |
 | 2.2 | `venganza` | em produção |
-| 2.3 | `ouroboros` | `ritual` |
+| 2.3 | `ouroboros` | `ritual`, com Salazar e o fim no bunker (`combat/ato2/ouroboros.js`) |
 | 2.4 | `vanagard` | `garras` (o capítulo inteiro: `combat/ato2/vanagard.js`) |
-| 2.6 | `infinito` | em produção |
+| 2.6 | `infinito` | `infinito` (o capítulo inteiro: `combat/ato2/infinito.js`) |
 | 2.5 | `whitechapel` | `jack` (o capítulo inteiro: `combat/ato2/whitechapel.js`) |
 | 2.7 | `yggdrasil` | `yggdrasil` (o capítulo inteiro: `combat/ato2/yggdrasil.js`) |
 | 2.8 | `babel` | `trovao` |
