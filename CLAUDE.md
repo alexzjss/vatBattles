@@ -50,6 +50,9 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 - Falta (pede referência dele): sineta, lampião azul, cargas, botas de ferro, fantasmas, toco falante, rancho, templo submerso, espírito das fontes, chefes escondidos.
 - Falta (já escolhido): correntes de vento pra planar, luneta, pesca, corrida de cavalo, galeria de tiro, corrente de trocas, trajes e cavalo próprio.
 
+- **Exploração** (pedido do autor): trote de 5,5 m/s e corrida de 9 (`TUNE.roam`; o combate não mudou), desfoque de longe a 40% só no mundo aberto. A corrida nova, por fases e sem pé deslizando (`natural` em `src/anim/pose.js`), está **em teste só no Shinkai**: espere aprovação antes de levar aos outros.
+- Nado em água funda: `src/combat/travel.js` (`SWIM`, `swimPose`). Na água não se ataca nem se é atingido, e o cavalo não entra.
+
 ## Como propor mudanças visuais
 
 - Mostre antes e depois em imagem, tiradas do jogo.
