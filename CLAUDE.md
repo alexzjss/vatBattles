@@ -27,7 +27,7 @@ Responda em português. Estas são decisões do autor do jogo; siga-as a menos q
 
 - Luz, sombra própria, sombra de contato, materiais pintados e contorno fino valem para todos os lutadores (`realLook` em `src/render/cel.js`; detalhes em `docs/SHADERS.md`).
 - **Cabelo: não mude a forma do modelo.** Mikhail, Shinkai e Thomas estão no modelo certo; acabamento é só pintura. No Mikhail, o cabelo é o antigo.
-- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas é mais cheio na cintura e nas costelas (nada de ampulheta): `src/characters/trunk.js`, aplicado na carga sobre o modelo e todos os trajes.
+- Rosto e proporções: não mexer sem pedido. A pedido do autor, o tronco de Mikhail, Shinkai e Thomas não faz ampulheta e cada um tem a sua massa, sem extremos: Thomas o mais forte e bruto, Mikhail o meio-termo, Shinkai o mais esguio. Os três perfis ficam em `src/characters/trunk.js`, aplicados na carga sobre o modelo e todos os trajes.
 - Figurino é desenhado por personagem (`forge/fighters/<id>.js`), nunca o mesmo kit em todos. Todos os humanoides com receita têm o seu; as peças que se ajustam ao corpo estão em `forge/kit/dress.js`.
 
 ## Menus
