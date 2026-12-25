@@ -20,12 +20,16 @@ export const DUNGEONS = {
     sites: [['levers', 'b_levers', -46, -2], ['statues', 'b_statues', 46, 1.5], ['bells', 'b_bells', 0, 0, { give: { mats: { amber: 2 }, souls: 200 } }], ['prize', 'b_prize', 0, -48, { give: { seed: 1, pts: 3, mats: { amber: 3, steel: 6 }, souls: 1500 } }]],
     foes: [[-46, 6, ['w_hollow', 'w_hollow']], [46, 7, ['w_wraith', 'w_hollow']]],
   },
-  // under the Golden Cemetery: the graves first, then the voices, then the watchers
-  d_cata: {
-    name: 'As Catacumbas', sub: 'Sob o cemitério dourado', H: 7, look: { wall: '#6e6458', floor: '#544a42', trim: '#3c342e', flame: 'fire', bones: 1 }, light: pal([1.05, .82, .56], [.40, .31, .30], [.20, .15, .17], [1.3, .9, .5], [.045, .032, .024], [.012, .008, .006], [.03, .02, .014]), fog: [10, 60, .96],
-    ...short([['tombs', 'c_tombs'], ['stones', 'c_stones', { song: [2, 4, 0, 3, 1] }], ['statues', 'c_statues', {}, 1.5]], { id: 'c_prize', give: { seed: 1, pts: 2, mats: { bone: 6 }, souls: 900 } }),
-    foes: [[0, -36, ['w_hollow', 'w_hollow']], [0, -98, ['w_hollow', 'w_wraith', 'w_wraith']]],
-  },
+  // under the Golden Cemetery: the graves first, then the voices, then the watchers. Where the lantern was laid, and past it a room that asks for it
+  d_cata: (() => {
+    const D = short([['tombs', 'c_tombs'], ['stones', 'c_stones', { song: [2, 4, 0, 3, 1] }], ['statues', 'c_statues', {}, 1.5]], { id: 'c_prize', give: { item: 'lampiao', seed: 1, pts: 2, mats: { bone: 6 }, souls: 900 } });
+    return { name: 'As Catacumbas', sub: 'Sob o cemitério dourado', H: 7, look: { wall: '#6e6458', floor: '#544a42', trim: '#3c342e', flame: 'fire', bones: 1 }, light: pal([1.05, .82, .56], [.40, .31, .30], [.20, .15, .17], [1.3, .9, .5], [.045, .032, .024], [.012, .008, .006], [.03, .02, .014]), fog: [10, 60, .96], ...D,
+      rooms: [...D.rooms, rect(0, -137, 3, 7), rect(0, -158, 12, 14), rect(0, -175, 3, 3), rect(0, -184, 8, 6)],
+      doors: [...D.doors, { x: 0, z: -130.2, hw: 3, needs: ['c_prize'] }, { x: 0, z: -173, hw: 3, needs: ['c_lever'] }],
+      sites: [...D.sites, ['pit', 'c_pit', 0, -156.5], ['ghostlever', 'c_lever', -9, -168, { gate: -173 }], ['prize', 'c_deep', 0, -186, { give: { pts: 2, mats: { bone: 5, amber: 2 }, souls: 600 } }]],
+      foes: [[0, -36, ['w_hollow', 'w_hollow']], [0, -98, ['w_hollow', 'w_wraith', 'w_wraith']]],
+    };
+  })(),
   // down the well of the farm: rust, a thing hung too high, a block to be set
   d_well: {
     name: 'O Fundo do Poço', sub: 'A água foi embora', H: 7, look: { wall: '#4e5a50', floor: '#38423c', trim: '#2a322e', flame: 'green', wet: 1 }, light: pal([.84, 1.12, .98], [.36, .50, .49], [.19, .28, .30], [.8, 1.3, 1.0], [.022, .040, .036], [.005, .012, .012], [.015, .03, .027]), fog: [9, 55, .96],
