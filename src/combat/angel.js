@@ -6,7 +6,7 @@ import { V, clamp, damp, lerp, rand, smooth, turnTo, yawDir, TAU } from '../core
 const T = () => TUNE.azrael, SOOT = '#0d0a12', BUSY = new Set(['phase', 'kneel', 'yield', 'dying', 'exec', 'execDown', 'scene', 'clash', 'rush', 'held', 'burst']);
 
 export class Actor {
-  constructor(g, id, stance, style) { this.g = g; this.fig = g.figs[id]; this.rig = this.fig.rig; this.an = new Animator(stance, style); this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.on = false; g.scene.add(this.fig.group); this.fig.group.visible = false; }
+  constructor(g, id, stance, style) { this.g = g; this.fig = g.figs[id]; this.rig = this.fig.rig; this.an = new Animator(stance, style); this.an.size = this.rig.scale; this.pos = V(); this.vel = V(); this.yaw = 0; this.alt = 0; this.on = false; g.scene.add(this.fig.group); this.fig.group.visible = false; }
   put(at, yaw) { this.pos.copy(at); this.yaw = yaw; this.alt = 0; this.vel.set(0, 0, 0); this.on = true; this.fig.u.uDissolve.value = 0; this.fig.steel(true); this.an.stop(.01); for (const c of this.fig.cloths) c.ready = false; }
   face(p, dt = 1) { this.yaw = turnTo(this.yaw, Math.atan2(p.x - this.pos.x, p.z - this.pos.z), 12 * dt); }
   hide() { this.on = false; this.fig.group.visible = false; }

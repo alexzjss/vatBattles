@@ -10,7 +10,7 @@ const BARE = { karate: 1, brawl: 1, sambo: 1 };
 /** feet. lead: left foot forward, right behind */
 const lead = (z, d = .58) => ({ LF: [.13, 0, z, 4, 0], RF: [-.19, 0, z - d, -52, 16] }), pass = (z, d = .6) => ({ RF: [-.13, 0, z, -6, 0], LF: [.17, 0, z - d, 44, 34] });
 /** where the weapon waits while the legs or the other hand work: [hand, point] */
-const AWAY = { lance: [[-.44, 1.00, .00], [-.16, .97, .18]], katana: [[-.40, .96, -.14], [-.30, -.40, -.87]], sword: [[-.40, .96, -.14], [-.30, -.40, -.87]], rapier: [[-.42, .98, -.10], [-.30, -.40, -.87]], hatchet: [[-.42, 1.00, -.08], [-.34, .60, -.72]], maul: [[-.34, 1.16, .12], [-.16, .80, -.58]], drill: [[-.40, 1.08, .06], [-.30, .14, .94]] };
+const AWAY = { lance: [[-.44, 1.00, .00], [-.16, .97, .18]], katana: [[-.40, .96, -.06], [-.40, -.55, .73]], sword: [[-.40, .96, -.06], [-.40, -.55, .73]], rapier: [[-.42, .98, -.04], [-.40, -.55, .73]], hatchet: [[-.42, 1.00, -.04], [-.34, -.40, .85]], maul: [[-.34, 1.16, .12], [-.16, .80, -.58]], drill: [[-.40, 1.08, .06], [-.30, .14, .94]] };
 /** the hands of a kick or a leap: what he carries held out of the way, the free arm thrown for balance */
 const hands = (mv, L = [.34, 1.24, .26], R = [-.40, 1.06, -.06]) => BARE[mv] ? { two: 0, R, L, fR: 1, fL: .4 } : { two: 0, R: AWAY[mv][0], w: AWAY[mv][1], L, fL: .4 };
 
@@ -75,7 +75,7 @@ const DEEP = { LF: [.14, 0, -.30, 20, 36], RF: [-.14, 0, .86, -6, 0] };
 const mikhail = {
   stance(mv, S) {
     const base = { ...S, two: 0, h: [0, .70, .02], hr: [12, -28, 0], s: [18, -8, 0], hd: [-20, 30, 0], L: [.14, 1.14, .50], Lg: [-.3, .95, 0], fL: .15, LF: [.17, 0, .38, 6, 0], RF: [-.26, 0, -.42, -58, 18] };
-    return BARE[mv] ? { ...base, R: [-.36, .94, -.20], fR: .4 } : mv === 'maul' || mv === 'drill' ? { ...base, R: AWAY[mv][0], w: AWAY[mv][1] } : { ...base, R: [-.40, .96, -.16], w: [-.55, -.10, -.83], Rp: [-.8, -.4, -.5] };
+    return BARE[mv] ? { ...base, R: [-.36, .94, -.20], fR: .4 } : mv === 'maul' || mv === 'drill' ? { ...base, R: AWAY[mv][0], w: AWAY[mv][1] } : { ...base, R: [-.40, .96, -.16], w: [-.42, -.52, .74], Rp: [-.8, -.4, -.5] };
   },
   loco: { freq: 2.15, stride: .46, lean: 24, gait: 'shinobi' },
   strikes(mv) {
@@ -122,8 +122,8 @@ const SEAL = { L: [.02, 1.30, .32], Lg: [-.1, 1, 0], Lp: [1, -.5, 0], fL: .1 };
 const shinkai = {
   stance(mv, S) {
     const base = { ...S, two: 0, h: [0, .85, 0], hr: [2, -38, 0], s: [2, -10, 0], hd: [6, 40, 0], L: [.24, .96, .10], Lg: [-.5, .85, 0], fL: .5, RF: [-.17, 0, -.28, -54, 0], LF: [.12, 0, .26, 0, 0] };
-    // the blade turned down and back along the forearm, the hand in front of him
-    return BARE[mv] ? { ...base, ...SEAL, R: [-.30, .96, -.04], fR: .5 } : mv === 'maul' || mv === 'drill' ? { ...base, R: AWAY[mv][0], w: AWAY[mv][1] } : { ...base, R: [-.28, 1.06, .28], w: [-.50, -.46, -.73], Rp: [-1, -.4, -.2], e: [0, -.6, .8] };
+    // the blade held low and forward, the wrist straight, the hand by his front hip
+    return BARE[mv] ? { ...base, ...SEAL, R: [-.30, .96, -.04], fR: .5 } : mv === 'maul' || mv === 'drill' ? { ...base, R: AWAY[mv][0], w: AWAY[mv][1] } : { ...base, R: [-.30, 1.00, .22], w: [-.34, -.40, .85], Rp: [-1, -.4, -.4], e: [0, -.8, -.4] };
   },
   loco: { freq: 2.3, stride: .42, lean: 20, gait: 'dart' },
   strikes(mv) {
