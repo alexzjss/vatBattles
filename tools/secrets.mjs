@@ -19,7 +19,7 @@ export default async function ({ p, step, shot, S }) {
     if (only && !only.includes(kind)) continue;
     await ev(([id, kind]) => { const s = __game.task.secrets.by[id]; if (kind === 'chain') as('thomas'); else if (kind === 'vanes' || kind === 'mill') as('mikhail'); else as('shinkai'); go(s, kind === 'night' || s.o.night ? .0 : kind === 'dial' ? .75 : .42, kind === 'rain' ? 'rain' : 'fair'); }, [id, kind]);
     await step(kind === 'rain' ? 400 : kind === 'night' || kind === 'dial' || kind === 'crow' ? 30 : 4);
-    if (S && !seen.has(kind)) { seen.add(kind); await ev(id => { calm(); const s = __game.task.secrets.by[id]; __game.task.place('land', V(s.p.x + 2, 0, s.p.z + 13), 3.3); }, id); await step(30); await shot(S + 'k_' + kind + '.png'); await ev(id => go(__game.task.secrets.by[id], __game.task.A.time, __game.task.sky), id); await step(3); }
+    if (process.env.OUT && !seen.has(kind)) { seen.add(kind); await ev(id => { calm(); const s = __game.task.secrets.by[id]; __game.task.place('land', V(s.p.x + 2, 0, s.p.z + 13), 3.3); }, id); await step(30); await shot(S + 'k_' + kind + '.png'); await ev(id => go(__game.task.secrets.by[id], __game.task.A.time, __game.task.sky), id); await step(3); }
     const why = await ev(([id, kind]) => {
       const t = __game.task, G = __game, sec = t.secrets, s = sec.by[id], k = s.k, F = t.S.flags, q = (x, z) => V(s.p.x + x, 0, s.p.z + z); calm();
       if (kind === 'mill') thru('vento', s, q(0, 3), 4);
