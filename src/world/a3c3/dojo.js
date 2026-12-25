@@ -88,9 +88,9 @@ export class DojoTatame extends Room {
     // o banco do mestre, com o bule
     add([box(.7, .4, 2.6, 9.0, .2, 7.2, MADEIRA, 0), box(.82, .07, 2.75, 9.0, .42, 7.2, CLARA, 0), ball(.17, 9.0, .6, 6.6, '#2c2a2e', 4, 10, 1, .8, 1), cyl(.02, .02, .2, 9.0, .66, 6.45, '#2c2a2e', 4, 5), cyl(.07, .08, .09, 9.0, .45, 7.1, '#b8b0a4', 2, 8), cyl(.07, .08, .09, 9.0, .45, 7.45, '#b8b0a4', 2, 8)]);
     // lá fora: o pátio nevado, o muro, pinheiros e lanternas de pedra
-    this.janela = V(X + .8, 1.6, 1.6);
-    { const g = [box(5.6, .9, 6.4, 13.2, .36, 1.6, ESCURA, 0)]; for (let i = 0; i < 3; i++) for (let k = 0; k < 6; k++) g.push(box(1.7, .05, .94, 11.4 + i * 1.78, .83, -.92 + k * 1.01, (i + k) % 2 ? '#5c5a44' : '#55533e', 2));
-      for (const z of [-1.7, 4.9]) g.push(box(.22, 3.4, .22, 15.9, 1.7, z, ESCURA, 2)); g.push(box(.26, .26, 7, 15.9, 3.4, 1.6, MADEIRA, 0), box(.16, 2.6, 6.6, 16.2, 1.5, 1.6, REBOCO, 9), ...turn([...shoji(-2, .86, 0, 1.8, 2.2, 1), ...shoji(2, .86, 0, 1.8, 2.2, 1)], 16.05, 1.6, -Math.PI / 2));
+    this.janela = V(X + .8, 1.9, -1.6);
+    { const g = [box(5.6, .9, 6.4, 13.2, .36, -1.6, ESCURA, 0)]; for (let i = 0; i < 3; i++) for (let k = 0; k < 6; k++) g.push(box(1.7, .05, .94, 11.4 + i * 1.78, .83, -4.12 + k * 1.01, (i + k) % 2 ? '#5c5a44' : '#55533e', 2));
+      for (const z of [-4.9, 1.7]) g.push(box(.22, 3.4, .22, 15.9, 1.7, z, ESCURA, 2)); g.push(box(.26, .26, 7, 15.9, 3.4, -1.6, MADEIRA, 0), box(.16, 2.6, 6.6, 16.2, 1.5, -1.6, REBOCO, 9), ...turn([...shoji(-2, .86, 0, 1.8, 2.2, 1), ...shoji(2, .86, 0, 1.8, 2.2, 1)], 16.05, -1.6, -Math.PI / 2));
       add(g); }
     { const g = [ground(90, NEVE, 21, -.09, 56)];
       for (const [x, z, l, ry] of [[0, -26, 44, 0], [24, -2, 52, Math.PI / 2], [-24, -2, 52, Math.PI / 2]]) g.push(box(l, 2.6, .5, x, 1.3, z, REBOCO, 9, ry), box(l + .2, .2, .9, x, 2.7, z, '#2b303c', 2, ry), box(l + .1, .14, .8, x, 2.86, z, NEVE, 21, ry));
@@ -101,7 +101,7 @@ export class DojoTatame extends Room {
     add([ridge({ r: 70, w: 26, base: -4, h: 20, seed: 9, color: (y, ny) => y > .55 && ny > .5 ? '#8c98ac' : '#2c3446', mat: 25 })], false);
     scene.add(glow([[-4, -14, 3, [.34, .20, .06]], [4.4, -15.5, 3, [.34, .20, .06]], [14.5, 2.5, 3.2, [.34, .20, .06]]], -.06));
     motes(scene, { n: 260, box: [18, 7, 9], color: '#dfe6f4', size: .045, vel: [.15, -.7, .1], sway: .5, add: false, alpha: .7, at: [0, -15] });
-    motes(scene, { n: 140, box: [6, 7, 14], color: '#dfe6f4', size: .045, vel: [.1, -.7, .1], sway: .4, add: false, alpha: .7, at: [13.4, 1.6] });
+    motes(scene, { n: 140, box: [6, 7, 14], color: '#dfe6f4', size: .045, vel: [.1, -.7, .1], sway: .4, add: false, alpha: .7, at: [13.4, -1.6] });
     scene.add(glow([[-4.8, -9, 3, [.10, .060, .02]], [4.8, -9, 3, [.10, .060, .02]], [-9, 4.8, 3, [.10, .060, .02]], [-8.6, -8.6, 2.4, [.14, .08, .02]]], .006));
     flames(scene, fogo).k.value = .7;
     // as velas e lanternas: não há neve dentro, a que cai fica do lado de fora
