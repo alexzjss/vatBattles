@@ -1,0 +1,30 @@
+@font-face{font-family:'Josefin Sans';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/josefin-sans/files/josefin-sans-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Josefin Sans';font-style:normal;font-display:swap;font-weight:700;src:url('@fontsource/josefin-sans/files/josefin-sans-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Zilla Slab';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/zilla-slab/files/zilla-slab-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Nothing You Could Do';font-style:normal;font-display:swap;font-weight:400;src:url('@fontsource/nothing-you-could-do/files/nothing-you-could-do-latin-400-normal.woff2') format('woff2')}
+/* one unit is one pixel of the 1920×1080 sheet */
+#end.over{--u:min(.0520833vw,.0925926vh);display:block;padding:0;overflow:hidden;background:radial-gradient(ellipse 75% 80% at 55% 48%,rgba(30,22,26,.45) 30%,rgba(52,10,18,.9) 100%),rgba(34,14,20,.5);backdrop-filter:blur(7px) grayscale(1) brightness(.75);color:#f1ece6}
+#end:not(.over)>.kart,#end:not(.over)>#kface,#end:not(.over)>#khead,#end:not(.over)>#ktip,#end.over>#ed{display:none}
+#end.over>*{position:absolute;margin:0}
+#end.over .kart{inset:0;pointer-events:none}#end.over .kart svg{width:100%;height:100%;overflow:visible}
+/* a point of the sheet */
+#end.over #kface{left:calc(50% - 860*var(--u));top:calc(50% - 360*var(--u));width:calc(690*var(--u));pointer-events:none;animation:kin .7s ease-out both}
+#end.over #khead{left:calc(50% - 840*var(--u));top:calc(50% - 460*var(--u));transform:rotate(-8deg);color:#b9b0ac;font-family:'Zilla Slab',serif;line-height:1.15;white-space:nowrap}
+#end.over #khead b{display:block;font-weight:400;font-size:calc(40*var(--u))}#end.over #khead span{font-size:calc(29*var(--u))}
+#end.over #et{left:calc(50% - 350*var(--u));top:calc(50% - 270*var(--u));width:calc(630*var(--u));transform:rotate(-10deg);text-align:center;white-space:nowrap;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:calc(94*var(--u));line-height:1;letter-spacing:.01em;color:#a81c25;
+  text-shadow:calc(4*var(--u)) calc(4*var(--u)) 0 #4c0a10,calc(9*var(--u)) calc(8*var(--u)) 0 #200508,calc(15*var(--u)) calc(14*var(--u)) 0 rgba(10,4,6,.65)}
+#end.over #es{left:calc(50% - 250*var(--u));top:calc(50% - 165*var(--u));width:calc(730*var(--u));max-width:none;transform:rotate(-10deg);text-align:center;font-family:'Nothing You Could Do',cursive;font-size:calc(48*var(--u));line-height:1.1;color:#c23039;text-shadow:0 2px 4px #12060a}
+#end.over #ktip{left:calc(50% - 900*var(--u));top:calc(50% + 440*var(--u));max-width:calc(760*var(--u));font-size:max(12px,calc(25*var(--u)));line-height:1.3;color:#d3cbc6;text-shadow:0 1px 3px #000}
+#end.over #em{left:calc(50% - 70*var(--u));top:calc(50% - 32*var(--u));width:calc(720*var(--u));transform:rotate(-4deg);display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:calc(5*var(--u))}
+#end.over #em:before{display:none}
+#end.over #em button,#end.over #em button.f:not(.set),#end.over #em button:not(.set):hover{position:relative;isolation:isolate;display:block;flex:none;width:auto;height:auto;min-height:0;padding:calc(7*var(--u)) calc(34*var(--u)) calc(4*var(--u));border:0;border-radius:0;background:none;box-shadow:none;transform:none;
+  font-family:'Josefin Sans',sans-serif;font-weight:400;font-size:max(12px,calc(34*var(--u)));line-height:1.15;color:#eee8e2;text-shadow:none;white-space:nowrap;cursor:pointer}
+#end.over #em button i{display:none}#end.over #em button b{font-weight:400}
+#end.over #em button:nth-child(3n+2){font-family:'Zilla Slab',serif;letter-spacing:.14em;font-variant:small-caps}
+#end.over #em button:last-child{font-family:'Nothing You Could Do',cursive}
+/* a torn stroke of black ink under each choice */
+#end.over #em button:before{content:'';position:absolute;z-index:-1;inset:6% 0;background:rgba(14,8,10,.9);clip-path:polygon(0 38%,4% 12%,9% 18%,13% 0,52% 9%,88% 2%,90% 20%,100% 26%,95% 48%,98% 72%,91% 76%,93% 100%,60% 90%,22% 98%,3% 92%,7% 66%,1% 60%)}
+/* the chosen one: a pale blade torn across, the words in black */
+#end.over #em button.f:not(.set),#end.over #em button:not(.set):hover{color:#140c0e;font-size:max(14px,calc(43*var(--u)));margin:calc(4*var(--u)) 0}
+#end.over #em button.f:before{inset:-2% -12% 0 -7%;background:#e9e5df;clip-path:polygon(0 62%,5% 48%,2% 34%,9% 36%,8% 16%,37% 20%,40% 8%,70% 14%,72% 4%,86% 16%,100% 24%,89% 46%,91% 58%,84% 62%,86% 84%,58% 82%,56% 96%,30% 86%,7% 98%,10% 80%,3% 78%)}
+@keyframes kin{from{opacity:0;translate:-3% 0}}
