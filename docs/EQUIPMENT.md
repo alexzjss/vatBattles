@@ -20,7 +20,7 @@ Um chapéu esconde o cabelo acima da aba: a receita devolve `extras.hat = [altur
 
 ## Tronco
 
-`src/characters/trunk.js` alarga a cintura e as costelas dos três (e estreita de leve o quadril) na hora em que as malhas são carregadas: modelo, tecido e todos os trajes. Os arquivos ficam como a forja os escreveu.
+`src/characters/trunk.js` alarga a cintura e as costelas dos três (e estreita de leve o quadril, e afina os braços do Thomas) na hora em que as malhas são carregadas: modelo, tecido e todos os trajes. Os arquivos ficam como a forja os escreveu.
 
 ## Gerar
 
