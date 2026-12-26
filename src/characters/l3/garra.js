@@ -47,7 +47,7 @@ export class GarraHades extends Creature {
     this.smoke.puffs.forEach((m, i) => m.s = bag[Math.floor(i / this.smoke.n * bag.length)]);
     this.smoke.mesh.onBeforeRender = (r, sc, cam) => { this.smoke.mat.uniforms.uRight.value.setFromMatrixColumn(cam.matrixWorld, 0); this.smoke.mat.uniforms.uUp.value.setFromMatrixColumn(cam.matrixWorld, 1); };
     this.flecks = new Aura(this.group, { n: 26, color: '#a85cff', seed: 3, radius: .95 }).on({ group: this.group, rig: { pos: V(), scale: 1.9 * size } });
-    this.still = { matrixWorld: this.group.matrixWorld }; this.P = { lean: 0, twist: 0, flex: 0, curl: .25, rise: 0 };
+    this.base_ = { matrixWorld: this.group.matrixWorld }; /* not `still`: a Boss writes that name on whatever it wears */ this.P = { lean: 0, twist: 0, flex: 0, curl: .25, rise: 0 };
   }
   animate(dt, B) {
     const t = this.t, st = this.state ?? B?.st ?? 'idle', A = this.act ?? attacking(B), dead = st === 'dying' || st === 'die' || st === 'yield'; if (st !== this.was) { this.was = st; this.since = 0; } this.since += dt;
@@ -65,7 +65,7 @@ export class GarraHades extends Creature {
     for (const f of this.fingers) { const w = Math.sin(t * 1.7 + f.phase) * .09, c = P.curl + w + gone * .9; f.chain.forEach((j, i) => { j.rotation.x = c * (i ? .75 : .45) - (i === 0 && c < .1 ? .1 : 0); }); if (f.thumb) f.chain[0].rotation.set(c * .7, 0, -c * .25); }
     this.group.updateMatrixWorld(true);
     this.cap('body', [0, 0, 0], [0, 2.6 * this.size, P.lean * this.size], .6 * this.size);
-    this.smoke.k = 1 - gone * gone; this.smoke.step(dt, this.still); this.flecks.k = 1 - gone; this.flecks.step(dt);
+    this.smoke.k = 1 - gone * gone; this.smoke.step(dt, this.base_); this.flecks.k = 1 - gone; this.flecks.step(dt);
   }
   dispose() { this.smoke.dispose(); this.flecks.dispose(); this.group.removeFromParent(); this.body.traverse(o => o.geometry?.dispose()); this.mat.dispose(); this.ink.dispose(); }
 }

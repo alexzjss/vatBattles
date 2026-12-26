@@ -21,6 +21,8 @@ import { SERRARIA } from './ato2/serraria.js';
 import { INFINITO } from './ato2/infinito.js';
 // Ato II, 2.2 (combat/ato2/venganza.js)
 import { VENGANZA } from './ato2/venganza.js';
+// Ato III, 3.4 (combat/ato3/estrela.js)
+import { ESTRELA } from './ato3/estrela.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -258,6 +260,8 @@ Object.assign(BOSSES, {
 });
 // Ato II, 2.7: Yggdrasil e o Templo de Týr (ato2/yggdrasil.js)
 Object.assign(BOSSES, YGGDRASIL);
+// Ato III, 3.4: a Cidade da Estrela Cadente (ato3/estrela.js)
+Object.assign(BOSSES, ESTRELA);
 // Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

@@ -32,7 +32,7 @@ export const CAPITULOS = [
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'guardian', art: 'campaign/mamon.webp' },
   { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.' },
   { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.' },
-  { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Cronos espera numa cidade em chamas.', foe: 'guardian', from: { boss: 'crono', arena: 'starfall' } },
+  { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Seis torres sob um céu rachado, as Garras de Hades e Cronos à espera.', foe: 'estrela' },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', local: ['A-04', 'A-05'] },
   { id: 'visitantes', ato: 3, cod: '3.6', nome: 'Os visitantes e a floresta Obscura', texto: 'Velhos aliados chegam na virada do ano.', local: ['A-07', 'A-08', 'A-09', 'A-10', 'A-11'] },
   { id: 'sabedoria', ato: 3, cod: '3.7', nome: 'Monte da Sabedoria', texto: 'Frio extremo, onde a Aura e os selos falham.', local: ['A-12', 'A-13'] },

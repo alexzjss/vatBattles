@@ -132,7 +132,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 2.8 | `babel` | `trovao` |
 | 3.1 | `hades` | `guardian` |
 | 3.2, 3.3 | `cinzeiro`, `deuses` | em produção |
-| 3.4 | `estrela` | a batalha de Hades a partir de Cronos |
+| 3.4 | `estrela` | `estrela` (`combat/ato3/estrela.js`): a criatura das Garras nas seis torres e no centro, depois Cronos e Mamon |
 | 3.5 a 3.7 | `regime`, `visitantes`, `sabedoria` | em produção |
 | 3.8 | `one` | `square` |
 | 4.1 a 4.6 | `alameda`, `loucura`, `purgatorio`, `narkaria`, `montanha`, `relogio` | em produção |
