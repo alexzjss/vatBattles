@@ -26,9 +26,9 @@ function sobrado(R, x, w, c, { porta = true, toldo = null } = {}) {
 }
 /** um lampião de ferro na calçada */
 const lampiao = (x, z) => [cyl(.2, .14, .4, x, 0, z, FERRO, 4, 8), cyl(.07, .055, 3.3, x, .4, z, FERRO, 4, 7), box(.6, .05, .05, x, 3.45, z, FERRO, 4), box(.3, .42, .3, x, 3.95, z, '#c89048', 7), cone(.3, .26, x, 4.17, z, FERRO, 4, 4), box(.36, .05, .36, x, 3.72, z, FERRO, 4)];
-const caixote = (x, z, s, ry = 0) => turn([box(s, s, s, 0, s / 2, 0, '#5c4632', 0), box(s + .04, .07, s + .04, 0, s * .18, 0, MADEIRA, 0), box(s + .04, .07, s + .04, 0, s * .82, 0, MADEIRA, 0)], x, z, ry);
+export const caixote = (x, z, s, ry = 0) => turn([box(s, s, s, 0, s / 2, 0, '#5c4632', 0), box(s + .04, .07, s + .04, 0, s * .18, 0, MADEIRA, 0), box(s + .04, .07, s + .04, 0, s * .82, 0, MADEIRA, 0)], x, z, ry);
 /** a carroça de mão parada */
-const carroca = () => { const g = [box(1.3, .12, 2.2, 0, .75, 0, '#5a4432', 0)]; for (const e of [-1, 1]) { g.push(box(.08, .45, 2.2, e * .62, 1.0, 0, MADEIRA, 0), bit(new THREE.TorusGeometry(.55, .06, 5, 18), MADEIRA, 0, e * .78, .6, -.2, Math.PI / 2)); for (let i = 0; i < 4; i++) g.push(box(.06, 1.05, .06, e * .78, .6, -.2, MADEIRA, 0, 0, 0, i * Math.PI / 4)); g.push(box(.08, .08, 1.3, e * .5, .66, 1.7, MADEIRA, 0, 0, 0, .28)); } return g; };
+export const carroca = () => { const g = [box(1.3, .12, 2.2, 0, .75, 0, '#5a4432', 0)]; for (const e of [-1, 1]) { g.push(box(.08, .45, 2.2, e * .62, 1.0, 0, MADEIRA, 0), bit(new THREE.TorusGeometry(.55, .06, 5, 18), MADEIRA, 0, e * .78, .6, -.2, Math.PI / 2)); for (let i = 0; i < 4; i++) g.push(box(.06, 1.05, .06, e * .78, .6, -.2, MADEIRA, 0, 0, 0, i * Math.PI / 4)); g.push(box(.08, .08, 1.3, e * .5, .66, 1.7, MADEIRA, 0, 0, 0, .28)); } return g; };
 
 export class RuaRestaurante extends Room {
   get looks() { return [LOOK([.80, .82, .98], [.32, .36, .54], [.17, .19, .34], [1.35, 1.0, .65], [.085, .10, .17]), LOOK([1.18, .88, .66], [.46, .40, .54], [.24, .21, .36], [1.5, 1.05, .7], [.42, .30, .30])]; }

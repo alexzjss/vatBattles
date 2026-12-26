@@ -267,6 +267,17 @@ export const CENAS = {
       n('O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.'),
     ],
   },
+  regime: {
+    antes: [
+      n('O navio foi abatido. O grupo acorda na Nação da Água, num país onde um homem chamado The One manda em tudo.', 'shinkai thomas mikhail |'),
+      n('Aqui ninguém anda armado. Até os preços da praça foram “melhorados pelo The One”.'),
+      f('thomas', 'Três espadas num lugar desses. Vai chamar atenção.'),
+    ],
+    depois: [
+      n('O selo da praça leva a uma sala alagada.', 'shinkai thomas mikhail |'),
+      n('E Alice puxa o grupo por ele.', 'shinkai thomas mikhail | alice'),
+    ],
+  },
   cinzeiro: {
     antes: [
       n('O Styx desemboca num lugar coberto de cinzas. Tudo começou pela fênix.', 'shinkai thomas mikhail |'),
