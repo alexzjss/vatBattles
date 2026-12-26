@@ -267,6 +267,21 @@ export const CENAS = {
       n('O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.'),
     ],
   },
+  // Ato III, 3.7
+  sabedoria: {
+    antes: [
+      n('Depois da luta no cemitério, Sakura propõe treinar longe da cidade.', 'mikhail thomas | sakura', 'cabanaNeve'),
+      n('Com Tom, Tsukasa e Michael Vance, o caminho sobe até o Monte da Sabedoria.', 'mikhail thomas kaiser | tom tsukasa michael'),
+      f('tom', 'Vou ensinar a Cólera. A força vem do músculo ferido.'),
+      f('thomas', 'Então quanto pior eu estiver, mais forte eu bato?'),
+      f('tom', 'Se continuar em pé para bater.'),
+      n('Perto dali, uma cabana sem nenhuma luz. Dentro, cheiro de enxofre e ferro.', 'mikhail thomas |'),
+    ],
+    depois: [
+      n('O frio ficou no monte. O olho da torre, não se sabe.', 'mikhail thomas |', 'lagoSentinela'),
+      f('mikhail', 'Voltamos para a cidade. Temos contas com o The One.'),
+    ],
+  },
   regime: {
     antes: [
       n('O navio foi abatido. O grupo acorda na Nação da Água, num país onde um homem chamado The One manda em tudo.', 'shinkai thomas mikhail |'),
