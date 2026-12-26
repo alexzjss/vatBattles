@@ -75,7 +75,7 @@ export class Olhos {
   get all() { return [this.B]; }
   /** a barra de baixo: onde estão os olhos de quem o herói encara */
   get label() { return 'Olhos'; }
-  get reached() { const B = this.B; return `Ventarok${B.phase ? ', já com um olho só' : ''}`; }
+  get reached() { const B = this.B; return `${B.C.name}${B.phase ? ', já com um olho só' : ''}`; }
   get k() { return this.g.boss.fig.low || 0; }
   get state() { return this.k > .6 ? 'free' : 'held'; }
   get text() { return this.k > .6 ? 'Ao alcance' : 'No alto'; }
@@ -97,7 +97,7 @@ export class Olhos {
   intro(k) {
     const g = this.g;
     this.once('a', .5 * k, () => g.hud.talk('', 'O vento dentro do templo começa a girar, todo para o mesmo lugar.'));
-    this.once('b', 3.8 * k, () => g.hud.talk('', 'Um gigante de nuvem se ergue do redemoinho: Ventarok, o elemental do vento.'));
+    this.once('b', 3.8 * k, () => g.hud.talk('', this.B.id === 'ventarok' ? 'Um gigante de nuvem se ergue do redemoinho: Ventarok, o elemental do vento.' : `Um gigante de nuvem escura se ergue do redemoinho: o ${this.B.C.name}.`));
     this.once('c', 7.2 * k, () => g.hud.talk(HEROES[g.player.id].name, 'Ele é feito de vento. Os olhos, não.'));
     this.once('go', 10 * k, () => this.go());
   }
@@ -114,7 +114,7 @@ export class Olhos {
   }
   aparado(B) { if (B.st !== 'attack') return; const g = this.g; B.atk = null; B.fig.gesto = null; B.set('idle'); B.an.stop(.2); g.audio.glass(.8); g.shake(.25); this.abre(B, EYES_TUNE.janela[B.phase] * .8); }
   ferir(B, d, o) {
-    const g = this.g; if (B.undone || !B.hittable || g.over || B.st === 'scene') return; const hex = g.player.hex; d *= (hex?.hurt || 1) / (1 + TUNE.hard.team * g.helpers);
+    const g = this.g; if (B.undone || !B.hittable || g.over || this.in_) return; const hex = g.player.hex; d *= (hex?.hurt || 1) / (1 + TUNE.hard.team * g.helpers);
     const aberto = B.fig.low > .6 || ['ult', 'exec'].includes(g.player.st) || g.cine;
     if (!aberto) { d *= PELO_VENTO; const p = B.hitPoint(g.player.pos); if (!o.quiet) { g.fx.puff(p, PUXA[B.id], 4, .8, 2.4, .3); this.vao = (this.vao || 0) + 1; if (this.vao === 6) g.hud.hint('Os golpes passam pelo vento. Espere os olhos descerem.'); } }
     else if (!o.quiet) { const p = B.hitPoint(g.player.pos); g.fx.sparks(p, B.pal.hot, o.heavy ? 22 : 10, 9); g.fx.star(p, B.pal.a, o.heavy ? 1.6 : .9, .14); }
@@ -201,10 +201,10 @@ export class Olhos {
     const g = this.g, E = this.end; E.t += dt; g.player.vel.set(0, 0, 0); for (const B of this.all) { B.fig.low = Math.max(0, B.fig.low - dt); if (E.t > 2.6) { B.fig.state = 'gone'; B.gone = true; } }
     this.once('e1', 1.2, () => g.hud.talk('', this.fim), E.t); this.once('dark', 4.2, () => { g.hud.talk(); g.hud.dark(true); }, E.t);
   }
-  get fim() { return 'O redemoinho perde a força, e o Ventarok se desfaz no ar.'; }
+  get fim() { return `O redemoinho perde a força, e o ${this.B.C.name} se desfaz no ar.`; }
   frame() { return !!this.end && this.end.t > 4.9; }
   next() { return AKIRA(); }
-  card() { return { title: 'O vento parou', line: 'O Ventarok se desfez no Templo dos Deuses.', rank: 1 }; }
+  card() { return { title: 'O vento parou', line: `O ${this.B.C.name} se desfez no Templo dos Deuses.`, rank: 1 }; }
   cam() {
     const g = this.g, t = this.t; if (this.end) return { pos: V(6, 3.2, 11), look: V(0, 3.4, -3), fov: 56, kp: 2 };
     if (!this.in_) return null;
@@ -355,17 +355,27 @@ const AKIRA = () => ({ boss: 'deusesCena', arena: 'temploDeuses', task: Quadro, 
 const DUPLA = () => ({ boss: 'elementaltrevas', arena: 'temploDeuses', task: Tempestades, retry: 'Tentar de novo a partir dos dois elementais' });
 const AZRAEL = () => ({ boss: 'deusesCena', arena: 'temploDeuses', task: Quadro, beats: azrael, last: 1, card: { title: 'A Cidade da Estrela Cadente', line: 'O Templo dos Deuses ficou para trás, em ruínas. O caminho agora é a Cidade da Estrela Cadente.', rank: 1 } });
 const VENTO = () => ({ boss: 'ventarok', arena: 'temploDeuses', task: Olhos, retry: 'Tentar de novo a partir do Ventarok' });
-/** a primeira passagem é a própria entrada do capítulo: não vem de um shift */
-class Entrada extends Quadro { constructor(g, leg) { super(g, leg || { beats: roleta, to: VENTO() }); } }
+const ROLETA = () => ({ boss: 'deusesCena', arena: 'salaRoleta', task: Quadro, beats: roleta, to: VENTO(), last: 1 });
+/** a entrada do capítulo: quem escolhe vê o Ventarok no templo, e a batalha passa na hora para a sala da roleta */
+class Passagem {
+  constructor(g) { this.g = g; this.solo = this.hush = this.unarmed = this.staged = true; this.label = ''; this.k = 0; this.state = 'held'; this.text = ''; }
+  get entering() { return true; }
+  step() { const g = this.g; if (g.over) return; g.boss.gone = g.boss.inv = true; g.cine = true; g.hud.dark(true); g.over = 'exit'; g.endT = 0; }
+  frame() { return true; } next() { return ROLETA(); } cam() { return null; } render() { } hit() { } won() { }
+  dispose() { const g = this.g; g.boss.gone = false; g.cine = false; g.hud.dark(false); }
+}
 
 // ================================================================================================================ as entradas
 /** quem segura o lugar do chefe nas cenas: não aparece */
 const stands = (arena, o = {}) => ({ battle: 1, part: 1, cold: 1, name: 'Templo dos Deuses', fig: 'gadreelaliado', attacks: {}, clips: bossClips, stance: NEUTRAL, style: { freq: 1, stride: .3, lean: 2 }, tune: { hp: 100, gap: [[1, 1]], rate: [1], steps: [] }, opener: [[]], aura: [0, 0, 0], warm: '#fff', eye: 1.7, arena, title: 'Templo dos Deuses', vs: '#3a2a14', phases: [['', '']], win: ['', ''], lose: ['O templo segue de pé', ['']], ...o });
 const elemental = (kind, name, o) => ({
-  battle: 1, part: 1, cold: 1, name, figure: gigante(kind), own: CORPO, still: 1, big: 2.4, back: 4.2, girth: 1.1, wide: 3.4, attacks: ATTACKS, clips: CLIPS, stance: NEUTRAL, style: { freq: 1, stride: .3, lean: 2 }, opener: [[]], fallback: 'punch', aura: [0, 0, 0], warm: '#e8f0ff', eye: 5.5, arena: 'temploDeuses', goal: 'Os olhos', title: 'O Templo dos Deuses', win: ['', ''], ...o,
+  battle: 1, part: 1, cold: 1, name, figure: gigante(kind), own: CORPO, still: 1, big: 2.4, back: 6, girth: 1.1, wide: 3.4, attacks: ATTACKS, clips: CLIPS, stance: NEUTRAL, style: { freq: 1, stride: .3, lean: 2 }, opener: [[]], fallback: 'punch', aura: [0, 0, 0], warm: '#e8f0ff', eye: 5.5, arena: 'temploDeuses', goal: 'Os olhos', title: 'O Templo dos Deuses', win: ['', ''], ...o,
 });
 export const DEUSES = {
-  deuses: stands('salaRoleta', { task: Entrada, then: ['deusesCena', 'ventarok', 'elementaltrevas', 'elementaltempestade', 'shinkai', 'thomas', 'mikhail', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], legs: ['temploDeuses'] }),
+  deuses: elemental('ventarok', 'Ventarok', {
+    fig: 'ventarok', task: Passagem, then: ['deusesCena', 'ventarok', 'elementaltrevas', 'elementaltempestade', 'shinkai', 'thomas', 'mikhail', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], legs: ['salaRoleta'],
+    tune: { hp: 100, steps: [], gap: [[1, 1]], rate: [1] }, vs: '#3a2a14', phases: [['Templo dos Deuses', 'A roleta de cores']], lose: ['O templo segue de pé', ['']],
+  }),
   deusesCena: stands('temploDeuses'),
   ventarok: elemental('ventarok', 'Ventarok', {
     task: Olhos, then: ['deusesCena', 'elementaltrevas', 'elementaltempestade', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], tune: { hp: 3400, steps: [.5], gap: [[.5, .9], [.3, .6]], rate: [1, 1.1] }, vs: '#16384e',
@@ -375,7 +385,9 @@ export const DEUSES = {
     task: Tempestades, then: ['deusesCena', 'elementaltempestade', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], tune: { hp: 2000, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#1c0a34',
     phases: [['Trevas e tempestade', 'Os dois elementais']], lose: ['O templo escurece', ['Os olhos de quem estiver com a cabeça embaixo são o alvo. O chão que faísca leva um raio: saia dali.']],
   }),
+  /* sozinho (no Duelo) ele luta como o Ventarok; no capítulo entra junto do das Trevas */
   elementaltempestade: elemental('tempestade', 'Elemental da Tempestade', {
+    task: Olhos, then: ['deusesCena', 'elementaltrevas', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'],
     tune: { hp: 2000, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#26304a', phases: [['Trevas e tempestade', 'Elemental da Tempestade']], lose: ['O templo escurece', ['O chão que faísca leva um raio: saia dali.']],
   }),
 };
