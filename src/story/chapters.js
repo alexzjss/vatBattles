@@ -31,7 +31,7 @@ export const CAPITULOS = [
 
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'ira', art: 'fighters/guardian/splash.webp' },
   { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.', foe: 'cinzeiro', heroes: ['thomas'] },
-  { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.' },
+  { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.', foe: 'deuses' },
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Seis torres sob um céu rachado, as Garras de Hades e Cronos à espera.', foe: 'estrela' },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', local: ['A-04', 'A-05'] },
   { id: 'visitantes', ato: 3, cod: '3.6', nome: 'Os visitantes e a floresta Obscura', texto: 'Velhos aliados chegam na virada do ano.', local: ['A-07', 'A-08', 'A-09', 'A-10', 'A-11'] },

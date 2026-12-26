@@ -166,6 +166,18 @@ export const CENAS = {
       f('thomas', 'Então é para lá que a gente vai.'),
     ],
   },
+  // Ato III, 3.3. A roleta, o Akira e o Azrael acontecem dentro da própria batalha (combat/ato3/deuses.js)
+  deuses: {
+    antes: [
+      n('No Cinzeiro dos Arautos, as pedras primevas viraram armaduras, e cada um assumiu uma cor.', 'shinkai thomas mikhail |', 'cinzeiroArautos'),
+      n('Agora o navio de Jack Ward voa até o Templo dos Deuses.', 'shinkai thomas mikhail | jackward', 'navioVoador'),
+      n('Lá dentro, seis estátuas de dragão em volta de um salão.', 'shinkai thomas mikhail |', 'temploDeuses'),
+    ],
+    depois: [
+      n('O Templo dos Deuses ficou para trás, em ruínas.', 'shinkai thomas mikhail | azrael', 'navioVoador'),
+      n('O navio segue para onde os dragões apontaram: a Cidade da Estrela Cadente.'),
+    ],
+  },
   // Ato II, 2.7
   yggdrasil: {
     antes: [

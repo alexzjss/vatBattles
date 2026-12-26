@@ -14,6 +14,7 @@ import { PECADO } from './ato1/pecado.js';
 import { VALE } from './ato1/vale.js';
 import { NORTE } from './ato1/norte.js';
 import { YGGDRASIL } from './ato2/yggdrasil.js';
+import { DEUSES } from './ato3/deuses.js';
 import { WHITECHAPEL } from './ato2/whitechapel.js';
 // Ato II, 2.4
 import { VANAGARD } from './ato2/vanagard.js';
@@ -263,6 +264,8 @@ Object.assign(BOSSES, {
 });
 // Ato II, 2.7: Yggdrasil e o Templo de Týr (ato2/yggdrasil.js)
 Object.assign(BOSSES, YGGDRASIL);
+// Ato III, 3.3: o Templo dos Deuses, com o Ventarok e os dois elementais (ato3/deuses.js)
+Object.assign(BOSSES, DEUSES);
 Object.assign(BOSSES, CINZEIRO);
 // Ato III, 3.4: a Cidade da Estrela Cadente (ato3/estrela.js)
 Object.assign(BOSSES, ESTRELA);
