@@ -29,7 +29,7 @@ export const CAPITULOS = [
   { id: 'yggdrasil', ato: 2, cod: '2.7', nome: 'Yggdrasil e o Templo de Týr', texto: 'As raízes da árvore do mundo como estradas.', foe: 'yggdrasil' },
   { id: 'babel', ato: 2, cod: '2.8', nome: 'Torre de Babel', texto: 'O Trovão Branco espera no alto da Torre de Babel.', foe: 'trovao' },
 
-  { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'guardian', art: 'campaign/mamon.webp' },
+  { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'ira', art: 'fighters/guardian/splash.webp' },
   { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.' },
   { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.' },
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Cronos espera numa cidade em chamas.', foe: 'guardian', from: { boss: 'crono', arena: 'starfall' } },

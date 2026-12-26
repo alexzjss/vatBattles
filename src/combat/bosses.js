@@ -17,6 +17,7 @@ import { YGGDRASIL } from './ato2/yggdrasil.js';
 import { WHITECHAPEL } from './ato2/whitechapel.js';
 // Ato II, 2.4
 import { VANAGARD } from './ato2/vanagard.js';
+import { HADES } from './ato3/hades.js';
 import { SERRARIA } from './ato2/serraria.js';
 import { INFINITO } from './ato2/infinito.js';
 // Ato II, 2.2 (combat/ato2/venganza.js)
@@ -261,3 +262,5 @@ Object.assign(BOSSES, YGGDRASIL);
 // Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }
+// Ato III, capítulo 3.1: o Pecado da Ira, antes do gigante preso
+Object.assign(BOSSES, HADES);
