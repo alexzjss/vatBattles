@@ -31,13 +31,18 @@ export const CAPITULOS = [
 
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'ira', art: 'fighters/guardian/splash.webp' },
   { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.', foe: 'cinzeiro', heroes: ['thomas'] },
+  { id: 'nuvem', ato: 3, cod: '3.2a', nome: 'Nuvem', texto: 'Num espaço sem cor, Mikhail enfrenta um Kenjiro em preto e branco.', foe: 'kenjiropb', heroes: ['mikhail'], local: 'N-06' },
+  { id: 'uniao', ato: 3, cod: '3.2b', nome: 'Uma só entidade', texto: 'No cinzeiro, o Trovão Branco que se separou de Mikhail faz a mesma proposta.', foe: 'uniao', heroes: ['mikhail'], local: 'N-16' },
   { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.', foe: 'deuses' },
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Seis torres sob um céu rachado, as Garras de Hades e Cronos à espera.', foe: 'estrela' },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', foe: 'regime', heroes: ['mikhail'], local: ['A-04', 'A-05'] },
   { id: 'visitantes', ato: 3, cod: '3.6', nome: 'Os visitantes e a floresta Obscura', texto: 'Velhos aliados chegam na virada do ano, e o mar se levanta.', foe: 'visitantes', local: ['A-07', 'A-10', 'A-11'] },
   { id: 'visitantes2', ato: 3, cod: '3.6 II', nome: 'A funerária da Freya', texto: 'Caixões, um túmulo errado e alguém que ninguém consegue tocar.', foe: 'visitantes2', heroes: ['mikhail', 'thomas'], local: ['A-08', 'A-09'] },
+  { id: 'sexto', ato: 3, cod: '3.6a', nome: 'O sexto maculado', texto: 'Enterrado no deserto, Shinkai acorda e encontra Marik.', foe: 'sexto', heroes: ['shinkai'], local: 'T-07' },
   { id: 'sabedoria', ato: 3, cod: '3.7', nome: 'Monte da Sabedoria', texto: 'Frio extremo, onde a Aura e os selos falham.', foe: 'sabedoria', heroes: ['mikhail', 'thomas'], art: 'fighters/lobomonte/splash.webp', local: ['A-12', 'A-13'] },
+  { id: 'dourado', ato: 3, cod: '3.7a', nome: 'Trovão dourado', texto: 'Na cratera do meteoro, Thomas enfrenta a espada vermelha.', foe: 'dourado', heroes: ['thomas'], local: 'A-12' },
   { id: 'one', ato: 3, cod: '3.8', nome: 'The One', texto: 'Uma cidade sob um só dono e o herói de capa azul que o guarda.', foe: 'square', art: 'campaign/one.webp', local: 'A-04' },
+  { id: 'hayasaka', ato: 3, cod: '3.8a', nome: 'Hayasaka', texto: 'Uma voz mostra um futuro, e a antiga noiva de Shinkai espera na torre do olho.', foe: 'hayasaka', heroes: ['shinkai'], local: 'A-04' },
 
   { id: 'alameda', ato: 4, cod: '4.1', nome: 'Continente do Vento', texto: 'Na Alameda dos Condenados, só se entra morto e só se sai vivo.', local: 'V-N18' },
   { id: 'loucura', ato: 4, cod: '4.2', nome: 'A Grande Loucura', texto: 'Um olho no céu e uma ilha de gelo com dois sóis.' },

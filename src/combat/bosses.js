@@ -32,6 +32,12 @@ import { REGIME } from './ato3/regime.js';
 import { VISITANTES } from './ato3/visitantes.js';
 // Ato III, 3.7 (combat/ato3/sabedoria.js)
 import { SABEDORIA } from './ato3/sabedoria.js';
+// Ato III, interlúdios solo (ato3/)
+import { NUVEM } from './ato3/nuvem.js';
+import { UNIAO } from './ato3/uniao.js';
+import { SEXTO } from './ato3/sexto.js';
+import { DOURADO } from './ato3/dourado.js';
+import { HAYASAKA } from './ato3/hayasaka.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -284,4 +290,14 @@ Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 Object.assign(BOSSES, HADES);
 // Ato III, capítulo 3.7: o Monte da Sabedoria (combat/ato3/sabedoria.js)
 Object.assign(BOSSES, SABEDORIA);
+// Ato III, 3.2a: Nuvem, Mikhail contra o Kenjiro em preto e branco (ato3/nuvem.js)
+Object.assign(BOSSES, NUVEM);
+// Ato III, 3.2b: Uma só entidade, Mikhail contra o Trovão Branco (ato3/uniao.js)
+Object.assign(BOSSES, UNIAO);
+// Ato III, 3.6a: O sexto maculado, Shinkai contra Marik no deserto (ato3/sexto.js)
+Object.assign(BOSSES, SEXTO);
+// Ato III, 3.7a: Trovão dourado, Thomas contra o Espadachim da espada vermelha (ato3/dourado.js)
+Object.assign(BOSSES, DOURADO);
+// Ato III, 3.8a: Hayasaka, Shinkai contra a princesa demônio na torre do olho (ato3/hayasaka.js)
+Object.assign(BOSSES, HAYASAKA);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

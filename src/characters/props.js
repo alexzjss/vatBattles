@@ -35,7 +35,9 @@ export const plate = (pts, h, rim = .006) => { const g = new THREE.ExtrudeGeomet
 export const bar = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 5);
 export const lathe = (pts, n = 18) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
 /** w: glowing part for trails. hold: the solid the arms must respect (null: nothing in the hand; arm: worn on the forearm, which then points it). spin: the part that turns. bare: nothing to draw. */
+import { kazerehaiProp } from './ato3/kazerehai.js'; // Ato III, I10: the Retalhadora gone black-green (its colours are changed there)
 export const PROPS = {
+  kazerehai: () => kazerehaiProp(),
   // riot shield of the city guards: a curved blue plate with a slit to look through. Outer face +z, up +y
   shield: () => { const R = .62, A = .92, H = .98, face = (r, h, a, y = 0) => new THREE.CylinderGeometry(r, r, h, 18, 1, true, -a / 2, a).translate(0, y, -R), Z = r => r - R; return { w: { y0: -H / 2, y1: H / 2 }, hold: { lo: 0, hi: 0, r: .02, handle: .02 }, geo: build([
     [face(R, H, A), '#2f6fe0', 5], [new THREE.CylinderGeometry(R - .014, R - .014, H, 18, 1, true, -A / 2, A).scale(-1, 1, 1).translate(0, 0, -R), '#1b2f5c', 5],

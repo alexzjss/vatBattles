@@ -636,4 +636,64 @@ export const CENAS = {
       f('thomas', 'Primeiro eu vejo o que sobrou da minha casa.', 'thomas |'),
     ],
   },
+  // Ato III, 3.2a: o interlúdio solo "Nuvem" (combat/ato3/nuvem.js). Só narração: a bíblia não traz falas
+  nuvem: {
+    antes: [
+      n('Um espaço branco, sem horizonte. Há poucas árvores ao longe, e nenhuma sombra.', 'mikhail |', 'espacoBranco'),
+      n('Um homem de preto e branco, sem cor nenhuma, avança com a lâmina.', 'mikhail | kenjiropb'),
+      n('Ele quer a cabeça de Mikhail. Não há tempo para pensar.', 'mikhail | kenjiropb'),
+    ],
+    depois: [
+      n('O homem cai no branco e se desfaz como fumaça.', 'mikhail |'),
+      n('A espada de Mikhail ficou preto-esverdeada, com uma linha de luz na borda.', 'mikhail |'),
+      n('A técnica que a levou até ali se chama Kumoze: a Marca da Nuvem.', 'mikhail |'),
+    ],
+  },
+  // Ato III, 3.2b: o interlúdio solo "Uma só entidade" (combat/ato3/uniao.js). Só narração
+  uniao: {
+    antes: [
+      n('No cinzeiro, entre as cinzas, o Trovão Branco espera de pé. Ele se separou de Mikhail.', 'mikhail | trovao2', 'cinzeiroArautos'),
+      n('A proposta é a mesma de sempre: ser um só, em vez de dois.', 'mikhail | trovao2'),
+    ],
+    depois: [
+      n('Mikhail decide. O Trovão Branco se junta a ele, e as cinzas param de subir.', 'mikhail |'),
+    ],
+  },
+  // Ato III, 3.6a: o interlúdio solo "O sexto maculado" (combat/ato3/sexto.js). Só narração
+  sexto: {
+    antes: [
+      n('Shinkai acorda, coberto de terra, dentro de uma caixa de madeira enterrada no deserto.', 'shinkai |', 'desertoCaixao'),
+      n('Ele força as tábuas. A areia entra pelas frestas, e ele sai para a luz.', 'shinkai |'),
+      n('Há um homem de pele morena e cabelo branco espetado, de olhos âmbar, esperando por ele.', 'shinkai | marik'),
+      n('Marik não o chama de Shinkai. Chama de Six.', 'shinkai | marik'),
+    ],
+    depois: [
+      n('Marik cai na areia. Shinkai fica de pé, com as correntes ainda nos braços.', 'shinkai |'),
+      n('Além da areia, o caminho leva a um domínio de Ômega.', 'shinkai |'),
+    ],
+  },
+  // Ato III, 3.7a: o interlúdio solo "Trovão dourado" (combat/ato3/dourado.js). Só narração
+  dourado: {
+    antes: [
+      n('Na cratera do meteoro, o trovão de Thomas abre uma fila de gente que ele sente conhecer.', 'thomas |', 'crateraMeteoro'),
+      n('Uma das figuras diz: "Seja a luz". Um espadachim de espada vermelha, como sangue, aparece.', 'thomas | espadachim'),
+      n('Ele encosta a lâmina no próprio peito. Thomas não tem tempo de pensar.', 'thomas | espadachim'),
+    ],
+    depois: [
+      n('O espadachim se desfaz, e a lança de Thomas se enche de chamas douradas.', 'thomas |'),
+      n('A Lança da Criação se despedaça, e se funde a ele. Raios dourados correm pelo seu corpo.', 'thomas |'),
+    ],
+  },
+  // Ato III, 3.8a: o interlúdio solo "Hayasaka" (combat/ato3/hayasaka.js). Só narração
+  hayasaka: {
+    antes: [
+      n('Uma voz que não é de ninguém mostra um futuro: Shinkai como Rei dos Demônios, com o sangue de Mikhail nas mãos.', 'shinkai |', 'torreOlho'),
+      n('Hayasaka, a antiga noiva de Shinkai, está diante dele. É uma princesa demônio, criada por Lilith.', 'shinkai | hayasaka'),
+      n('A torre gira em volta deles, com o olho no alto. "Eu estou te vendo", diz a voz.', 'shinkai | hayasaka'),
+    ],
+    depois: [
+      n('Hayasaka se desfaz em fumaça, e a voz se cala.', 'shinkai |'),
+      n('Shinkai fica sozinho na torre, com o futuro ainda na cabeça.', 'shinkai |'),
+    ],
+  },
 };
