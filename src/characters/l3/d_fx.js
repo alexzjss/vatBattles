@@ -104,9 +104,9 @@ export function blackLightning(fig, scene, n = 5) {
 }
 
 /** the blue chains that hold him to the wall behind: two from the wrists, two from the chest. `anchor(list)` moves the rings; k 0 lets them go */
-export function blueChains(fig, scene) {
+export function blueChains(fig, scene, color = '#4aa8ff') {
   const u = charUniforms(), mat = celChar(u), ink = outlineChar({ ...u, uOut: { value: .004 } }), group = new THREE.Group(); scene.add(group);
-  const link = new THREE.TorusGeometry(.038, .0095, 6, 12).toNonIndexed(); link.scale(.72, 1.25, 1); prep(link, '#4aa8ff', 7);
+  const link = new THREE.TorusGeometry(.038, .0095, 6, 12).toNonIndexed(); link.scale(.72, 1.25, 1); prep(link, color, 7);
   const N = 34, ENDS = [['haL', [1.15, 2.05, -.75]], ['haR', [-1.15, 2.05, -.75]], ['chest', [1.0, .25, -.80]], ['chest', [-1.0, .25, -.80]]];
   const lines = ENDS.map(([bone, at]) => ({ bone, at: V(...at), links: Array.from({ length: N }, () => { const o = new THREE.Group(), a = new THREE.Mesh(link, mat), b = new THREE.Mesh(link, ink); o.add(a, b); group.add(o); return o; }) }));
   const a = V(), b = V(), d = V(), tw = new THREE.Quaternion(); let fixed = null;
