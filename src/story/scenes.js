@@ -563,4 +563,14 @@ export const CENAS = {
       n('A técnica que a levou até ali se chama Kumoze: a Marca da Nuvem.', 'mikhail |'),
     ],
   },
+  // Ato III, 3.2b: o interlúdio solo "Uma só entidade" (combat/ato3/uniao.js). Só narração
+  uniao: {
+    antes: [
+      n('No cinzeiro, entre as cinzas, o Trovão Branco espera de pé. Ele se separou de Mikhail.', 'mikhail | trovao2', 'cinzeiroArautos'),
+      n('A proposta é a mesma de sempre: ser um só, em vez de dois.', 'mikhail | trovao2'),
+    ],
+    depois: [
+      n('Mikhail decide. O Trovão Branco se junta a ele, e as cinzas param de subir.', 'mikhail |'),
+    ],
+  },
 };

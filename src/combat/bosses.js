@@ -23,6 +23,7 @@ import { INFINITO } from './ato2/infinito.js';
 import { VENGANZA } from './ato2/venganza.js';
 // Ato III, interlúdios solo (ato3/)
 import { NUVEM } from './ato3/nuvem.js';
+import { UNIAO } from './ato3/uniao.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -264,4 +265,6 @@ Object.assign(BOSSES, YGGDRASIL);
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 // Ato III, 3.2a: Nuvem, Mikhail contra o Kenjiro em preto e branco (ato3/nuvem.js)
 Object.assign(BOSSES, NUVEM);
+// Ato III, 3.2b: Uma só entidade, Mikhail contra o Trovão Branco (ato3/uniao.js)
+Object.assign(BOSSES, UNIAO);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }
