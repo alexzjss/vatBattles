@@ -26,6 +26,7 @@ import { NUVEM } from './ato3/nuvem.js';
 import { UNIAO } from './ato3/uniao.js';
 import { SEXTO } from './ato3/sexto.js';
 import { DOURADO } from './ato3/dourado.js';
+import { HAYASAKA } from './ato3/hayasaka.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -273,4 +274,6 @@ Object.assign(BOSSES, UNIAO);
 Object.assign(BOSSES, SEXTO);
 // Ato III, 3.7a: Trovão dourado, Thomas contra o Espadachim da espada vermelha (ato3/dourado.js)
 Object.assign(BOSSES, DOURADO);
+// Ato III, 3.8a: Hayasaka, Shinkai contra a princesa demônio na torre do olho (ato3/hayasaka.js)
+Object.assign(BOSSES, HAYASAKA);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

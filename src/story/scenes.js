@@ -598,4 +598,16 @@ export const CENAS = {
       n('A Lança da Criação se despedaça, e se funde a ele. Raios dourados correm pelo seu corpo.', 'thomas |'),
     ],
   },
+  // Ato III, 3.8a: o interlúdio solo "Hayasaka" (combat/ato3/hayasaka.js). Só narração
+  hayasaka: {
+    antes: [
+      n('Uma voz que não é de ninguém mostra um futuro: Shinkai como Rei dos Demônios, com o sangue de Mikhail nas mãos.', 'shinkai |', 'torreOlho'),
+      n('Hayasaka, a antiga noiva de Shinkai, está diante dele. É uma princesa demônio, criada por Lilith.', 'shinkai | hayasaka'),
+      n('A torre gira em volta deles, com o olho no alto. "Eu estou te vendo", diz a voz.', 'shinkai | hayasaka'),
+    ],
+    depois: [
+      n('Hayasaka se desfaz em fumaça, e a voz se cala.', 'shinkai |'),
+      n('Shinkai fica sozinho na torre, com o futuro ainda na cabeça.', 'shinkai |'),
+    ],
+  },
 };

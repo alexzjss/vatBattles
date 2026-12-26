@@ -44,6 +44,8 @@ export const CAPITULOS = [
   // Ato III, interlúdio solo (combat/ato3/): um herói, depois do capítulo a que pertence
   { id: 'dourado', ato: 3, cod: '3.7a', nome: 'Trovão dourado', texto: 'Na cratera do meteoro, Thomas enfrenta a espada vermelha.', foe: 'dourado', heroes: ['thomas'], local: 'A-12' },
   { id: 'one', ato: 3, cod: '3.8', nome: 'The One', texto: 'Uma cidade sob um só dono e o herói de capa azul que o guarda.', foe: 'square', art: 'campaign/one.webp', local: 'A-04' },
+  // Ato III, interlúdio solo (combat/ato3/): um herói, depois do capítulo a que pertence
+  { id: 'hayasaka', ato: 3, cod: '3.8a', nome: 'Hayasaka', texto: 'Uma voz mostra um futuro, e a antiga noiva de Shinkai espera na torre do olho.', foe: 'hayasaka', heroes: ['shinkai'], local: 'A-04' },
 
   { id: 'alameda', ato: 4, cod: '4.1', nome: 'Continente do Vento', texto: 'Na Alameda dos Condenados, só se entra morto e só se sai vivo.', local: 'V-N18' },
   { id: 'loucura', ato: 4, cod: '4.2', nome: 'A Grande Loucura', texto: 'Um olho no céu e uma ilha de gelo com dois sóis.' },
