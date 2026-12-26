@@ -12,7 +12,7 @@ export const RODA = { x: 0, z: -22, r: 8.6 };
 /** pedestal de dois degraus com a pedra de cor na frente */
 const pedestal = (c, h = 1.5) => [cyl(1.45, 1.35, .3, 0, 0, 0, DARK, 0, 8), cyl(1.18, 1.05, h - .5, 0, .3, 0, STONE, 0, 8), cyl(1.28, 1.34, .2, 0, h - .2, 0, PALE, 0, 8), box(.34, .34, .08, 0, h * .55, 1.08, c, 2, 0, Math.PI / 4)];
 
-const BESTAS = {
+export const BESTAS = {
   leao() { const c = STONE, g = [oval(0, .62, -.45, .62, .6, .72, c), oval(0, 1.15, .05, .56, .82, .55, c, 2, .45)];
     for (const s of [-1, 1]) g.push(...membro([[s * .3, 1.2, .25, .22], [s * .34, .6, .55, .16], [s * .34, .1, .66, .15]], c), oval(s * .34, .1, .8, .19, .12, .26, c), ...membro([[s * .45, .7, -.5, .34], [s * .62, .35, -.15, .2], [s * .55, .1, .2, .15]], c), cone(.09, .2, s * .24, 2.38, .28, DARK, 2, 5));
     g.push(oval(0, 1.98, .36, .34, .36, .34, c), oval(0, 1.86, .66, .2, .17, .2, PALE), box(.14, .09, .1, 0, 1.94, .86, DARK, 2));
