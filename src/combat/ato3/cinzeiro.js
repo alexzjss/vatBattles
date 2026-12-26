@@ -22,6 +22,8 @@ Object.assign(PAL, {
 const COR = { mikhail: ['#9a50e0'], shinkai: ['#ff8a20'], thomas: ['#9a50e0', '#ff8a20'] };
 /** o único ponto por onde a armadura entra no capítulo (o item é 'primeva' em combat/gear.js): veste, por cima do que ele tiver escolhido */
 export const veste = (fig, id) => ITEMS.primeva && dress(fig, id, { ...loadout(id), outfit: 'primeva' });
+/** os modelos são os mesmos do resto do jogo: ao sair de um trecho, cada um volta à roupa escolhida (o trecho seguinte veste de novo) */
+const despe = g => { for (const id of ['shinkai', 'thomas', 'mikhail']) if (g.figs[id]) dress(g.figs[id], id); };
 
 // ================================================================================================================ as etapas
 const CONVES = () => ({ boss: 'cinzeiro', arena: 'navioVoador', task: Conves, script: conves, to: DUELO(), last: 1 });
@@ -59,6 +61,7 @@ function cinzas(c) {
 }
 export class Cinzas extends Cena {
   constructor(g, leg) { super(g, leg?.script ? leg : { script: cinzas, to: CONVES() }); }
+  dispose() { super.dispose(); despe(this.g); }
 }
 
 /** o convés: o capitão, Alice e a guardiã do Codex */
@@ -74,7 +77,9 @@ function conves(c) {
     told('Mais tarde, o grupo cai numa caverna, e a água amortece a queda.', shot(-4.8, 3.0, 2.0, 1.0, 1.0, 10, 56), { dur: 4.5 }),
   ];
 }
-export class Conves extends Cena { }
+export class Conves extends Cena {
+  dispose() { super.dispose(); despe(this.g); }
+}
 
 // ================================================================================================================ a flauta
 /** as duas mãos sobem para o rosto: a flauta fica atravessada na boca do elmo */
@@ -110,7 +115,7 @@ const ATTACKS = {
 };
 
 /** ele só toca a flauta de novo quando a besta já voltou para o fundo */
-const PLAYER_2 = { start(id) { if (id === 'flauta' && !this.g.task?.ready) id = 'arrows'; return Object.getPrototypeOf(this).start.call(this, id); } };
+const PLAYER_2 = { start(id) { if (id === 'flauta' && !this.g.task?.quiet) id = 'arrows'; return Object.getPrototypeOf(this).start.call(this, id); } };
 
 /** a besta: quanto dura cada tempo e o que o raio faz */
 const BEAST = { emerge: 3.6, beam: 4.9, sink: 2.4, dmg: 14, every: .55, r: 1.7, track: 6.5, hold: 3.4, choke: 130, from: BESTA[1], deep: -30 };
@@ -121,14 +126,14 @@ export class Duelo {
   get staged() { return this.in_ || !!this.end || this.reveal > 0; }
   get hush() { return this.in_ || !!this.end; }
   get idle() { return this.in_ || !!this.end || this.B.phase < 1; }
-  get ready() { return this.stage_ === 'off'; }
+  get quiet() { return this.stage_ === 'off'; }
   get text() { return { off: 'Calada', emerge: 'Tocando', beam: 'A besta responde', sink: 'Calando' }[this.stage_]; }
   once(k, at, fn, t = this.t) { if (t >= at && !this.done[k]) { this.done[k] = 1; fn(); } }
   key() { }
   build() {
     const g = this.g, P = g.player; this.built = 1; veste(P.fig, P.id);
     this.beast = L3_GRANDES.bestaflauta(); const c = this.beast; c.rig.pos.set(BESTA[0], BEAST.deep, BESTA[2]); c.rig.yaw = 0; c.state = 'buried'; c.update(1); g.scene.add(c.group); g.compile(c.group); c.group.visible = false;
-    this.flute = flauta(); g.scene.add(this.flute.group); this.flute.group.visible = false; this.aim = V(0, 0, -8); g.arena.acender?.(-1);
+    this.flute = flauta(); g.scene.add(this.flute.group); this.flute.group.visible = false; this.beamAt = V(0, 0, -8); g.arena.acender?.(-1);
   }
   /** a flauta toca: a água se agita e a besta começa a subir */
   summon() {
@@ -162,11 +167,11 @@ export class Duelo {
     const g = this.g, c = this.beast, P = g.player; if (!c || this.stage_ === 'off') return; this.bt += dt;
     if (this.stage_ === 'emerge') {
       c.act.t = this.bt; this.k = clamp(this.bt / BEAST.emerge) * .4;
-      if (this.bt >= BEAST.emerge) { this.stage_ = 'beam'; this.bt = 0; c.act = { id: 'beam', t: 0 }; c.aim = this.aim.set(P.pos.x, 0, P.pos.z - 7); g.audio.roar(); g.shake(.5); }
+      if (this.bt >= BEAST.emerge) { this.stage_ = 'beam'; this.bt = 0; c.act = { id: 'beam', t: 0 }; c.aim = this.beamAt.set(P.pos.x, 0, P.pos.z - 7); g.audio.roar(); g.shake(.5); }
     } else if (this.stage_ === 'beam') {
       c.act.t = this.bt; this.k = .4 + clamp(this.bt / BEAST.hold) * .6;
       // o raio anda atrás de Thomas, mais devagar que a corrida dele
-      const to = V(P.pos.x - this.aim.x, 0, P.pos.z - this.aim.z), L = to.length(), v = (c.beamK > .1 ? BEAST.track : 16) * dt; if (L > .01) this.aim.addScaledVector(to, Math.min(1, v / L));
+      const to = V(P.pos.x - this.beamAt.x, 0, P.pos.z - this.beamAt.z), L = to.length(), v = (c.beamK > .1 ? BEAST.track : 16) * dt; if (L > .01) this.beamAt.addScaledVector(to, Math.min(1, v / L));
       if (c.beamK > .4) {
         g.clarao(null, .15); g.shake(dt * 1.2); const h = c.hitPoint;
         if ((this.burn_ = (this.burn_ || 0) - dt) <= 0) { this.burn_ = .12; g.fx.crack(V(h.x, .02, h.z), 1.1, 1.6, AZUL); g.fx.sparks(V(h.x, .25, h.z), '#9fe4ff', 14, 9, { dir: V(0, 1, 0) }); g.fx.puff(V(h.x, .2, h.z), '#9aa8c4', 4, 1.2, 2.4, .5); lights.flash(V(h.x, .6, h.z), AZUL, 10, .2, 1.4); g.audio.noise(.16, .3, 900, 200, { Q: 1 }); }
@@ -220,7 +225,7 @@ export class Duelo {
     this.flute?.update(dt); this.stone?.update(dt);
   }
   dispose() {
-    const g = this.g; this.beast?.group.removeFromParent(); this.beast?.dispose(); this.flute?.dispose(); this.stone?.dispose(); this.beast = this.flute = this.stone = null; this.built = 0; this.flutePlays = false;
+    const g = this.g; this.beast?.group.removeFromParent(); this.beast?.dispose(); this.flute?.dispose(); this.stone?.dispose(); this.beast = this.flute = this.stone = null; this.built = 0; this.flutePlays = false; despe(g);
     g.arena.acender?.(-1); if (g.arena.agua) g.arena.agua.agita.value = 0; g.hud.talk(); g.hud.cine(false); g.hud.dark(false); g.cine = false; this.B.gone = false;
   }
 }
@@ -232,7 +237,7 @@ export const CINZEIRO = {
   cinzeiro: stand('cinzeiroArautos', { task: Cinzas, cold: 1, solo: 1, then: ['trovao', 'trovao2', 'jackward', 'mona', 'alice', 'shinkai', 'mikhail'], legs: ['navioVoador', 'cavernaMemorias'] }),
   trovao2: {
     battle: 1, solo: 1, task: Duelo, own: PLAYER_2, attacks: ATTACKS, clips: { ...bossClips, arrows: bossClips.volley, flauta: flautaClip, yield: yieldClip }, stance: BS, spared: 1, style: { freq: 1.4, stride: .38, lean: 9 },
-    tune: { phaseHp: [2500, 2700], postureDecay: 2.4, strikePosture: .44, rate: [1.02, 1.1], gap: [[.6, 1.0], [.45, .8]], tell: .46, brokenFor: 3.6 },
+    tune: { phaseHp: [3100, 3300], postureDecay: 2.4, strikePosture: .44, rate: [1.02, 1.1], gap: [[.6, 1.0], [.45, .8]], tell: .46, brokenFor: 3.6 },
     opener: [['arrows'], ['flauta']], special: 'flauta', fallback: 'lunge', counter: ['kick2', 'flurry'], aura: [.5, .6, .9], warm: '#dfe8ff', eye: 1.75, arena: 'cavernaMemorias',
     title: 'O segundo Trovão Branco', vs: '#1c2a4a', phases: [['Caverna das memórias', 'Flechas e golpes'], ['Ele tira a flauta', 'Oceano Cinza']], win: ['', ''],
     lose: ['As memórias ficam na caverna', ['As flechas podem ser aparadas: elas voltam para quem atirou. De perto, ele bate em sequência; o último golpe aparado o deixa aberto.', 'Enquanto ele sopra a flauta, um golpe pesado o cala. Se a besta já subiu, corra de lado: o raio vem atrás, mas é mais lento que você.']],
