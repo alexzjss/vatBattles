@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'fs'; import { createRequire } from 'module';
 const { createCanvas, loadImage } = createRequire(import.meta.url)('@napi-rs/canvas');
 /** who the chapter is really about, where its first opponent is not the one */
-const MAIN = { estrela: 'crono', infinito: 'brok', serraria: 'renegado', one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul', cinzeiro: 'trovao2' };
+const MAIN = { estrela: 'crono', infinito: 'brok', serraria: 'renegado', one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul', cinzeiro: 'trovao2', regime: 'policiac' };
 /** framings by hand: how much closer than the measure says */
 const NEAR = { beast: .6, snow: .45, cell: .85 }, SIDE = { beast: .42 };
 export default async ({ p }) => {
@@ -13,7 +13,7 @@ export default async ({ p }) => {
   for (const id of all.filter(i => !only || only.includes(i))) {
     const who = await p.evaluate(async ([id, MAIN, NEAR, SIDE]) => {
       const g = __game, { Stage } = await import('/src/story/stage.js'), { CAPITULOS } = await import('/src/story/chapters.js'), { rivalOf } = await import('/src/ui/front.js'), { BOSSES } = await import('/src/combat/bosses.js'), { arenaOf } = await import('/src/story/scene.js');
-      const c = CAPITULOS.find(c => c.id === id), boss = MAIN[id] || rivalOf(c), arena = c.abre ? arenaOf(c) : BOSSES[boss].arena || arenaOf(c);
+      const c = CAPITULOS.find(c => c.id === id), boss = MAIN[id] || rivalOf(c), arena = c.abre ? arenaOf(c) : BOSSES[boss]?.arena || arenaOf(c);
       document.querySelector('#ui').style.opacity = 0;
       const s = new Stage(g); g.telling = { stage: s, act: () => { } }; await s.prepare(arena, [boss]); s.ready = true; s.poster(boss, NEAR[id], SIDE[id]); g.draw(.016); await new Promise(r => setTimeout(r, 1200)); g.draw(.016); g.__stage = s;
       return boss + ' @ ' + arena;
