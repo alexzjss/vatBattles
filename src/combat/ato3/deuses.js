@@ -245,7 +245,8 @@ export class Tempestades extends Olhos {
     const best = L.reduce((a, b) => cost(b) < cost(a) ? b : a); this.troca(best);
   }
   ritmo(dt) {
-    const g = this.g, L = this.all.filter(B => !B.undone); if (g.cine || L.some(B => B.st === 'attack')) return;
+    const g = this.g, L = this.all.filter(B => !B.undone);
+    /* com uma cabeça no chão o outro espera: é a hora de revidar */ if (g.cine || L.some(B => B.st === 'attack' || B.bow && B.bow.t < B.bow.dur)) return;
     this.next_ -= dt * (g.player.st === 'drink' ? 4 : 1); if (this.next_ > 0) return;
     const free = L.filter(B => !B.bow); if (!free.length) return; const B = free[++this.turno % free.length]; this.next_ = rand(...EYES_TUNE.pausa[this.solteiro ? 1 : 0]); this.ataca(B, this.escolhe(B));
   }
@@ -382,12 +383,12 @@ export const DEUSES = {
     phases: [['O vento tem olhos', 'Ventarok'], ['Resta um olho', 'Ventarok']], lose: ['O vento não se corta', ['O corpo é vento: espere a cabeça descer e acerte os olhos. O sopro se atravessa na esquiva.', 'Com um olho só ele emenda os socos. Apare um deles para trazer a cabeça ao chão.']],
   }),
   elementaltrevas: elemental('trevas', 'Elemental das Trevas', {
-    task: Tempestades, then: ['deusesCena', 'elementaltempestade', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], tune: { hp: 2000, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#1c0a34',
+    task: Tempestades, then: ['deusesCena', 'elementaltempestade', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'], tune: { hp: 1600, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#1c0a34',
     phases: [['Trevas e tempestade', 'Os dois elementais']], lose: ['O templo escurece', ['Os olhos de quem estiver com a cabeça embaixo são o alvo. O chão que faísca leva um raio: saia dali.']],
   }),
   /* sozinho (no Duelo) ele luta como o Ventarok; no capítulo entra junto do das Trevas */
   elementaltempestade: elemental('tempestade', 'Elemental da Tempestade', {
     task: Olhos, then: ['deusesCena', 'elementaltrevas', 'kenny', 'andromeda', 'kaiser', 'gadreelaliado', 'akira', 'azrael'],
-    tune: { hp: 2000, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#26304a', phases: [['Trevas e tempestade', 'Elemental da Tempestade']], lose: ['O templo escurece', ['O chão que faísca leva um raio: saia dali.']],
+    tune: { hp: 1600, steps: [], gap: [[.5, .9]], rate: [1] }, vs: '#26304a', phases: [['Trevas e tempestade', 'Elemental da Tempestade']], lose: ['O templo escurece', ['O chão que faísca leva um raio: saia dali.']],
   }),
 };
