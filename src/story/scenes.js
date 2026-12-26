@@ -252,6 +252,19 @@ export const CENAS = {
       n('O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.'),
     ],
   },
+  cinzeiro: {
+    antes: [
+      n('O Styx desemboca num lugar coberto de cinzas. Tudo começou pela fênix.', 'shinkai thomas mikhail |'),
+      n('Há marcas no chão, uma cachoeira entre dois cavaleiros dourados e estátuas das bestas.'),
+      f('shinkai', 'Que lugar é esse?'),
+      f('thomas', 'Um cinzeiro. Grande demais.'),
+    ],
+    depois: [
+      n('A pedra verde continua vibrando na mão de Thomas.', 'shinkai thomas mikhail |', 'navioVoador'),
+      n('O navio do Jack Ward levanta voo das cinzas.', 'shinkai thomas mikhail | jackward mona alice'),
+      n('O próximo destino é o Templo dos Deuses.'),
+    ],
+  },
   one: {
     antes: [
       n('Na Nação da Água, a polícia confiscou as espadas. O grupo passou pela prisão e recuperou as armas.', 'shinkai thomas mikhail |'),

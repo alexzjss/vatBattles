@@ -30,7 +30,7 @@ export const CAPITULOS = [
   { id: 'babel', ato: 2, cod: '2.8', nome: 'Torre de Babel', texto: 'O Trovão Branco espera no alto da Torre de Babel.', foe: 'trovao' },
 
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'guardian', art: 'campaign/mamon.webp' },
-  { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.' },
+  { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.', foe: 'cinzeiro', heroes: ['thomas'] },
   { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.' },
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Seis torres sob um céu rachado, as Garras de Hades e Cronos à espera.', foe: 'estrela' },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', local: ['A-04', 'A-05'] },

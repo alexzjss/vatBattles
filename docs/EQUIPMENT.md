@@ -11,6 +11,7 @@ Os três heróis (Shinkai, Thomas, Mikhail) podem trocar de roupa na tela de equ
 | `natal` | `fighters/<id>/gear/xmas.glb` | roupa de Natal, uma por herói: Mikhail de Papai Noel, Thomas de duende, Shinkai de suéter com galhada |
 | `vestes` | `fighters/<id>/gear/hunter.glb` | casaco longo, capa nos ombros, tricórnio e máscara, iguais para os três |
 | `corpo` | `fighters/<id>/gear/base.glb` | corpo base com short de compressão |
+| `primeva` | `fighters/<id>/gear/primeva.glb` | Armadura de Pedra Primeva, ganha no capítulo 3.2 (`combat/ato3/cinzeiro.js`) |
 
 ## Como funciona
 
