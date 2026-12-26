@@ -238,14 +238,16 @@ export const CENAS = {
   },
   estrela: {
     antes: [
-      n('No Cinzeiro, o grupo ganhou armaduras de Pedra Primeva e um navio pirata voador.', 'shinkai thomas mikhail |'),
-      n('No Templo dos Deuses, cada um recebeu uma cor, e Azrael, que todos choraram, voltou.', 'shinkai thomas mikhail | azrael'),
-      n('O templo apontou para a Cidade da Estrela Cadente: seis torres coloridas sob um céu rachado.', 'shinkai thomas mikhail |'),
-      n('Com as Garras de Hades e as torres, há uma chance de sair deste reino. Cronos está no caminho.', 'shinkai thomas mikhail | cronos'),
+      n('No Cinzeiro, o grupo ganhou armaduras e um navio pirata voador. No Templo dos Deuses, Azrael, que todos choraram, voltou.', 'shinkai thomas mikhail | azrael'),
+      n('O templo apontou para a Cidade da Estrela Cadente: seis torres apagadas sob um céu rachado, e o palácio das Armaduras Celestes no alto.', 'shinkai thomas mikhail |'),
+      f('azrael', 'As duas Garras de Hades acendem as torres. Uma fica comigo, a outra com o Gadreel.', 'shinkai thomas mikhail | azrael gadreelaliado'),
+      f('gadreelaliado', 'Segurem o que aparecer. A gente precisa de tempo para erguer.', 'shinkai thomas mikhail | azrael gadreelaliado'),
+      f('mikhail', 'Então uma torre de cada vez.', 'shinkai thomas mikhail | azrael gadreelaliado'),
     ],
     depois: [
-      n('Ninguém saiu vencedor desta noite. Kenny foi lançado no Tártaro.', 'shinkai thomas mikhail |'),
-      f('mikhail', 'A gente volta por ele.'),
+      n('Com as Armaduras Celestes, o grupo alcança a ruptura no céu. Ninguém saiu vencedor desta noite.', 'shinkai thomas mikhail |'),
+      n('Kenny não sai com eles: é lançado no Tártaro.', 'shinkai thomas mikhail | kenny'),
+      f('mikhail', 'A gente volta por ele.', 'shinkai thomas mikhail |'),
       n('Na fuga, o navio é abatido.'),
       n('O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.'),
     ],
