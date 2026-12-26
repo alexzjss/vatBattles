@@ -586,4 +586,16 @@ export const CENAS = {
       n('Além da areia, o caminho leva a um domínio de Ômega.', 'shinkai |'),
     ],
   },
+  // Ato III, 3.7a: o interlúdio solo "Trovão dourado" (combat/ato3/dourado.js). Só narração
+  dourado: {
+    antes: [
+      n('Na cratera do meteoro, o trovão de Thomas abre uma fila de gente que ele sente conhecer.', 'thomas |', 'crateraMeteoro'),
+      n('Uma das figuras diz: "Seja a luz". Um espadachim de espada vermelha, como sangue, aparece.', 'thomas | espadachim'),
+      n('Ele encosta a lâmina no próprio peito. Thomas não tem tempo de pensar.', 'thomas | espadachim'),
+    ],
+    depois: [
+      n('O espadachim se desfaz, e a lança de Thomas se enche de chamas douradas.', 'thomas |'),
+      n('A Lança da Criação se despedaça, e se funde a ele. Raios dourados correm pelo seu corpo.', 'thomas |'),
+    ],
+  },
 };

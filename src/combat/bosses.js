@@ -25,6 +25,7 @@ import { VENGANZA } from './ato2/venganza.js';
 import { NUVEM } from './ato3/nuvem.js';
 import { UNIAO } from './ato3/uniao.js';
 import { SEXTO } from './ato3/sexto.js';
+import { DOURADO } from './ato3/dourado.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -270,4 +271,6 @@ Object.assign(BOSSES, NUVEM);
 Object.assign(BOSSES, UNIAO);
 // Ato III, 3.6a: O sexto maculado, Shinkai contra Marik no deserto (ato3/sexto.js)
 Object.assign(BOSSES, SEXTO);
+// Ato III, 3.7a: Trovão dourado, Thomas contra o Espadachim da espada vermelha (ato3/dourado.js)
+Object.assign(BOSSES, DOURADO);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }
