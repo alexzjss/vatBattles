@@ -1,8 +1,8 @@
 // The pictures of the equipment. Every item of combat/gear.js has a drawing of its own, under its own key, in ui/items (rules in CLAUDE.md, "Ícones"; check: npm run test:icones).
 // Black and white stencils on a worn disc; ui/style.css turns the chosen one inside out. Outfits are shown by their photograph; their flat marks here (48 x 48, currentColor) only fill in for it.
 import { INK, PAPER } from './items/kit.js';
-import weapons from './items/weapons.js'; import tools from './items/tools.js'; import shinkai from './items/shinkai.js'; import thomas from './items/thomas.js'; import mikhail from './items/mikhail.js'; import shared from './items/shared.js'; import mats from './items/mats.js'; import kaizer from './items/kaizer.js';
-const ART = { ...weapons, ...tools, ...shinkai, ...thomas, ...mikhail, ...shared, ...mats, ...kaizer };
+import weapons from './items/weapons.js'; import tools from './items/tools.js'; import shinkai from './items/shinkai.js'; import thomas from './items/thomas.js'; import mikhail from './items/mikhail.js'; import shared from './items/shared.js'; import mats from './items/mats.js'; import kaizer from './items/kaizer.js'; import armaduras from './items/armaduras.js';
+const ART = { ...weapons, ...tools, ...shinkai, ...thomas, ...mikhail, ...shared, ...mats, ...kaizer, primeva: armaduras.primeva };
 const P = {
   mantle: '<path d="M17 6h14l4 6 6 30-9-4-8 5-8-5-9 4 6-30z"/><path d="m27 14-9 13h6l-3 11 10-14h-6z" fill="var(--ink)"/>',
   kimono: '<path d="M16 6h6l2 12 2-12h6l12 9-4 11-5-2v18H13V24l-5 2-4-11z"/><path d="M19 8l5 16 5-16-5 6z" fill="var(--ink)"/><path d="M13 31h22v4H13z" fill="var(--ink)"/>',

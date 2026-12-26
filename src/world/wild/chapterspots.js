@@ -2,7 +2,7 @@
 // beside the stone of their place in the atlas. Those told in other realms, or with no place of their own, are given one here.
 import { PLACES, placeOf } from './globe.js';
 import { CAPITULOS, playable } from '../../campaign.js';
-export const ELSEWHERE = { vanagard: 'N-13', yggdrasil: 'N-06', babel: 'T-07', hades: 'M-10', estrela: 'V-N13', dragons: 'N-22', eclipse: 'M-06', cell: 'A-15', gadreel: 'A-11', giant: 'M-17', shadow: 'N-02' };
+export const ELSEWHERE = { vanagard: 'N-13', yggdrasil: 'N-06', babel: 'T-07', hades: 'M-10', cinzeiro: 'M-10', estrela: 'V-N13', dragons: 'N-22', eclipse: 'M-06', cell: 'A-15', gadreel: 'A-11', giant: 'M-17', shadow: 'N-02' };
 /** the two that are begun at the bunker, under the old land (combat/wild/task.js puts them there) */
 const BUNKER = ['door', 'ouroboros'];
 /** { id: { x, z, built } } for every chapter that can be fought */
