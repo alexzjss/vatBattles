@@ -38,6 +38,8 @@ export const CAPITULOS = [
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Cronos espera numa cidade em chamas.', foe: 'guardian', from: { boss: 'crono', arena: 'starfall' } },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', local: ['A-04', 'A-05'] },
   { id: 'visitantes', ato: 3, cod: '3.6', nome: 'Os visitantes e a floresta Obscura', texto: 'Velhos aliados chegam na virada do ano.', local: ['A-07', 'A-08', 'A-09', 'A-10', 'A-11'] },
+  // Ato III, interlúdio solo (combat/ato3/): um herói, depois do capítulo a que pertence
+  { id: 'sexto', ato: 3, cod: '3.6a', nome: 'O sexto maculado', texto: 'Enterrado no deserto, Shinkai acorda e encontra Marik.', foe: 'sexto', heroes: ['shinkai'], local: 'T-07' },
   { id: 'sabedoria', ato: 3, cod: '3.7', nome: 'Monte da Sabedoria', texto: 'Frio extremo, onde a Aura e os selos falham.', local: ['A-12', 'A-13'] },
   { id: 'one', ato: 3, cod: '3.8', nome: 'The One', texto: 'Uma cidade sob um só dono e o herói de capa azul que o guarda.', foe: 'square', art: 'campaign/one.webp', local: 'A-04' },
 

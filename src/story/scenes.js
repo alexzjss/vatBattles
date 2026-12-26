@@ -573,4 +573,17 @@ export const CENAS = {
       n('Mikhail decide. O Trovão Branco se junta a ele, e as cinzas param de subir.', 'mikhail |'),
     ],
   },
+  // Ato III, 3.6a: o interlúdio solo "O sexto maculado" (combat/ato3/sexto.js). Só narração
+  sexto: {
+    antes: [
+      n('Shinkai acorda, coberto de terra, dentro de uma caixa de madeira enterrada no deserto.', 'shinkai |', 'desertoCaixao'),
+      n('Ele força as tábuas. A areia entra pelas frestas, e ele sai para a luz.', 'shinkai |'),
+      n('Há um homem de pele morena e cabelo branco espetado, de olhos âmbar, esperando por ele.', 'shinkai | marik'),
+      n('Marik não o chama de Shinkai. Chama de Six.', 'shinkai | marik'),
+    ],
+    depois: [
+      n('Marik cai na areia. Shinkai fica de pé, com as correntes ainda nos braços.', 'shinkai |'),
+      n('Além da areia, o caminho leva a um domínio de Ômega.', 'shinkai |'),
+    ],
+  },
 };
