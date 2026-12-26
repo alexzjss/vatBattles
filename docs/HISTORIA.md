@@ -135,7 +135,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 3.3 | `deuses` | `deuses` (o capítulo inteiro: `combat/ato3/deuses.js`): a roleta, o Ventarok, os dois elementais e as cenas do Akira e do Azrael |
 | 3.4 | `estrela` | `estrela` (`combat/ato3/estrela.js`): a criatura das Garras nas seis torres e no centro, depois Cronos e Mamon |
 | 3.5 | `regime` | `regime` (o capítulo inteiro, a pé: `combat/ato3/regime.js`) |
-| 3.6, 3.7 | `visitantes`, `sabedoria` | em produção |
+| 3.6 | `visitantes`, `visitantes2` | duas partes (`combat/ato3/visitantes.js`): torre do sino, Monstro do Oceano, Cavaleiro da Vingança, dojo; funerária, Maximillian, Shinkai possuído, The One em cena, Azazel |
+| 3.7 | `sabedoria` | `sabedoria` (o capítulo inteiro: `combat/ato3/sabedoria.js`): os dois encontros do Lobisomem, o Cérbero e os soldados do The One |
 | 3.8 | `one` | `square`, depois `one`; o olho (Miguel), os aliados, o despertar e o Cataclismo em `combat/ato3/one.js` |
 | 4.1 a 4.6 | `alameda`, `loucura`, `purgatorio`, `narkaria`, `montanha`, `relogio` | em produção |
 | 4.7 | `dragons` | `trent` |

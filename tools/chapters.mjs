@@ -3,9 +3,9 @@
 import { writeFileSync, mkdirSync } from 'fs'; import { createRequire } from 'module';
 const { createCanvas, loadImage } = createRequire(import.meta.url)('@napi-rs/canvas');
 /** who the chapter is really about, where its first opponent is not the one */
-const MAIN = { hades: 'guardian', estrela: 'crono', infinito: 'brok', serraria: 'renegado', one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul', cinzeiro: 'trovao2', regime: 'policiac' };
+const MAIN = { hades: 'guardian', estrela: 'crono', infinito: 'brok', serraria: 'renegado', one: 'one', prison: 'x09', castle: 'agouro', eclipse: 'hooded', hour: 'headmaster', appelkai: 'marksman', shadow: 'blackring', kansas: 'reaper', frontier: 'sirius', natureza: 'azazel', yggdrasil: 'cavazul', cinzeiro: 'trovao2', regime: 'policiac', visitantes: 'vinganca', visitantes2: 'azazelcova', sabedoria: 'lobomonte' };
 /** framings by hand: how much closer than the measure says */
-const NEAR = { beast: .6, snow: .45, cell: .85 }, SIDE = { beast: .42 };
+const NEAR = { beast: .6, snow: .45, cell: .85, sabedoria: 1.3 }, SIDE = { beast: .42 };
 /** a body too tall for its closed room: made smaller for the picture, so the camera stays inside */
 const SIZE = { deuses: .5 };
 export default async ({ p }) => {

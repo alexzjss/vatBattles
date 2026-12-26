@@ -267,6 +267,21 @@ export const CENAS = {
       n('O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.'),
     ],
   },
+  // Ato III, 3.7
+  sabedoria: {
+    antes: [
+      n('Depois da luta no cemitério, Sakura propõe treinar longe da cidade.', 'mikhail thomas | sakura', 'cabanaNeve'),
+      n('Com Tom, Tsukasa e Michael Vance, o caminho sobe até o Monte da Sabedoria.', 'mikhail thomas kaiser | tom tsukasa michael'),
+      f('tom', 'Vou ensinar a Cólera. A força vem do músculo ferido.'),
+      f('thomas', 'Então quanto pior eu estiver, mais forte eu bato?'),
+      f('tom', 'Se continuar em pé para bater.'),
+      n('Perto dali, uma cabana sem nenhuma luz. Dentro, cheiro de enxofre e ferro.', 'mikhail thomas |'),
+    ],
+    depois: [
+      n('O frio ficou no monte. O olho da torre, não se sabe.', 'mikhail thomas |', 'lagoSentinela'),
+      f('mikhail', 'Voltamos para a cidade. Temos contas com o The One.'),
+    ],
+  },
   regime: {
     antes: [
       n('O navio foi abatido. O grupo acorda na Nação da Água, num país onde um homem chamado The One manda em tudo.', 'shinkai thomas mikhail |'),
@@ -289,6 +304,32 @@ export const CENAS = {
       n('A pedra verde continua vibrando na mão de Thomas.', 'shinkai thomas mikhail |', 'navioVoador'),
       n('O navio do Jack Ward levanta voo das cinzas.', 'shinkai thomas mikhail | jackward mona alice'),
       n('O próximo destino é o Templo dos Deuses.'),
+    ],
+  },
+  // Ato III, 3.6 (combat/ato3/visitantes.js)
+  visitantes: {
+    antes: [
+      n('Um selo no chão levou a uma sala alagada, e Alice puxou o grupo por ele.', 'shinkai thomas mikhail | alice', 'torreSino'),
+      n('Na cidade do regime, a torre do sino continua de pé sobre a praça.', 'shinkai thomas mikhail |'),
+      f('thomas', 'Mal saímos de uma cela e a cidade já parece outra.'),
+      f('mikhail', 'Outra, não. Só está esperando alguma coisa.'),
+    ],
+    depois: [
+      n('No dojo, o grupo aprende o Punho do Dragão com o velho Yamaji.', 'shinkai thomas mikhail | yamaji', 'dojoTatame'),
+      n('Dali o caminho segue para a funerária da Freya.', 'shinkai thomas mikhail |'),
+      f('shinkai', 'Funerária. Só falta nos mandarem varrer caixão.'),
+    ],
+  },
+  visitantes2: {
+    antes: [
+      n('Na funerária da Freya há quatro corvos que falam e um fantasma que não gosta de visitas.', 'mikhail thomas | freya', 'funerariaSalao'),
+      n('Freya ofereceu abrigo e treino em troca de serviço.', 'mikhail thomas shinkai | freya'),
+      n('Desta vez Shinkai não sai com os outros dois: tem algo errado com ele.', 'mikhail thomas | shinkai'),
+    ],
+    depois: [
+      n('Harry e Dean se foram, e Alice sumiu. Gadreel caiu na funerária.', 'mikhail thomas |', 'cemiterioVelas'),
+      n('Sakura propõe treinar longe dali.', 'mikhail thomas | sakura'),
+      n('O grupo parte com Tom, Tsukasa e Michael Vance para o Monte da Sabedoria.', 'mikhail thomas | tom tsukasa michael'),
     ],
   },
   one: {
