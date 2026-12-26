@@ -1,5 +1,5 @@
-// The armours of Ato III, one drawing each (rules in CLAUDE.md, "Ícones"). Not registered yet: the chapter that hands them out
-// adds them to ui/icons.js under these keys, which are also the names of fighters/<id>/gear/<key>.glb.
+// The armours of Ato III, one drawing each (rules in CLAUDE.md, "Ícones"). The chapter that hands each one out registers it
+// in ui/icons.js (primeva: chapter 3.2) under these keys, which are also the names of fighters/<id>/gear/<key>.glb.
 import { PAPER, K, W, k, c, hole, G, mirror, star } from './kit.js';
 /** both halves of a thing drawn on the right of the middle */
 const both = d => d + mirror(d);

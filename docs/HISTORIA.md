@@ -131,7 +131,8 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 2.7 | `yggdrasil` | `yggdrasil` (o capítulo inteiro: `combat/ato2/yggdrasil.js`) |
 | 2.8 | `babel` | `trovao` |
 | 3.1 | `hades` | `guardian` |
-| 3.2, 3.3 | `cinzeiro`, `deuses` | em produção |
+| 3.2 | `cinzeiro` | `cinzeiro` (o capítulo inteiro: `combat/ato3/cinzeiro.js`) |
+| 3.3 | `deuses` | em produção |
 | 3.4 | `estrela` | a batalha de Hades a partir de Cronos |
 | 3.5 a 3.7 | `regime`, `visitantes`, `sabedoria` | em produção |
 | 3.8 | `one` | `square` |
