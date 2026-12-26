@@ -265,6 +265,32 @@ export const CENAS = {
       n('O próximo destino é o Templo dos Deuses.'),
     ],
   },
+  // Ato III, 3.6 (combat/ato3/visitantes.js)
+  visitantes: {
+    antes: [
+      n('Um selo no chão levou a uma sala alagada, e Alice puxou o grupo por ele.', 'shinkai thomas mikhail | alice', 'torreSino'),
+      n('Na cidade do regime, a torre do sino continua de pé sobre a praça.', 'shinkai thomas mikhail |'),
+      f('thomas', 'Mal saímos de uma cela e a cidade já parece outra.'),
+      f('mikhail', 'Outra, não. Só está esperando alguma coisa.'),
+    ],
+    depois: [
+      n('No dojo, o grupo aprende o Punho do Dragão com o velho Yamaji.', 'shinkai thomas mikhail | yamaji', 'dojoTatame'),
+      n('Dali o caminho segue para a funerária da Freya.', 'shinkai thomas mikhail |'),
+      f('shinkai', 'Funerária. Só falta nos mandarem varrer caixão.'),
+    ],
+  },
+  visitantes2: {
+    antes: [
+      n('Na funerária da Freya há quatro corvos que falam e um fantasma que não gosta de visitas.', 'mikhail thomas | freya', 'funerariaSalao'),
+      n('Freya ofereceu abrigo e treino em troca de serviço.', 'mikhail thomas shinkai | freya'),
+      n('Desta vez Shinkai não sai com os outros dois: tem algo errado com ele.', 'mikhail thomas | shinkai'),
+    ],
+    depois: [
+      n('Harry e Dean se foram, e Alice sumiu. Gadreel caiu na funerária.', 'mikhail thomas |', 'cemiterioVelas'),
+      n('Sakura propõe treinar longe dali.', 'mikhail thomas | sakura'),
+      n('O grupo parte com Tom, Tsukasa e Michael Vance para o Monte da Sabedoria.', 'mikhail thomas | tom tsukasa michael'),
+    ],
+  },
   one: {
     antes: [
       n('Na Nação da Água, a polícia confiscou as espadas. O grupo passou pela prisão e recuperou as armas.', 'shinkai thomas mikhail |'),

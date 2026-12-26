@@ -25,6 +25,8 @@ import { VENGANZA } from './ato2/venganza.js';
 import { CINZEIRO } from './ato3/cinzeiro.js';
 // Ato III, 3.4 (combat/ato3/estrela.js)
 import { ESTRELA } from './ato3/estrela.js';
+// Ato III, 3.6 (combat/ato3/visitantes.js)
+import { VISITANTES } from './ato3/visitantes.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -265,6 +267,8 @@ Object.assign(BOSSES, YGGDRASIL);
 Object.assign(BOSSES, CINZEIRO);
 // Ato III, 3.4: a Cidade da Estrela Cadente (ato3/estrela.js)
 Object.assign(BOSSES, ESTRELA);
+// Ato III, 3.6: Os visitantes, em duas partes (ato3/visitantes.js)
+Object.assign(BOSSES, VISITANTES);
 // Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }
