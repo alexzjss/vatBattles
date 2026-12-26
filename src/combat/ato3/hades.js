@@ -5,7 +5,7 @@
 // Cada uma é um Game.shift(): perder no gigante retoma no gigante.
 import { V, yawDir, smooth } from '../../core/math.js';
 import { Player } from '../player.js'; import { Binding } from '../guardian.js'; import { Cena } from '../ato1/pecado.js'; import { HEROES } from '../tuning.js';
-import { clawClips, CS_ } from '../../anim/clawClips.js'; import { AT_EASE } from '../../anim/l1Poses.js'; import { L3A_POSES } from '../../anim/l3aPoses.js';
+import { bossClips } from '../../anim/bossClips.js'; import { clawClips, CS_ } from '../../anim/clawClips.js'; import { AT_EASE } from '../../anim/l1Poses.js'; import { L3A_POSES } from '../../anim/l3aPoses.js';
 import { garra } from '../../characters/ato3/index.js'; import { Barco } from '../../characters/l3/barco.js';
 import { PAL, lights } from '../../vfx/vfx.js';
 
@@ -22,7 +22,7 @@ const IRA_ATTACKS = {
   pounce: { hits: [{ t: 1.12, kind: 'r', dmg: 17, s: { type: 'circle', r: 2.6 }, heavy: 1 }], leap: [.60, 1.12], range: [3.5, 30], w: [2, 2] },
   furia: { hits: [{ t: 1.0, kind: 'r', dmg: 20, s: { type: 'circle', r: 4.8 }, heavy: 1 }], range: [0, 30], w: [0, 0] },
 };
-const IRA_CLIPS = { ...clawClips, furia: clawClips.slam };
+const IRA_CLIPS = { ...bossClips, ...clawClips, furia: clawClips.slam };
 const FULL = 8, CALM = 3.2;
 /** o que passa por cima de Boss: a ira enche com golpe leve, e a força e o passo dele sobem com ela */
 const IRA = {
@@ -68,7 +68,8 @@ export class Furia {
     this.once('say', 2.2, () => g.hud.talk('', 'A Ira cai. No fundo da caverna, as correntes se mexem.')); this.once('dark', 5.0, () => { g.hud.talk(); g.hud.dark(true); }); return this.et > 6;
   }
   next() { return GIGANTE(); }
-  cam() { const B = this.g.boss, d = yawDir(B.yaw), s = V(d.z, 0, -d.x); return { pos: B.pos.clone().addScaledVector(d, 3.6).addScaledVector(s, 1.4).setY(1.5), look: B.pos.clone().setY(.8), fov: 46, kp: 2 }; }
+  /* da Ira caída para o fundo da caverna, onde as correntes estão */
+  cam() { const B = this.g.boss, k = smooth(1.6, 4.2, this.et), d = yawDir(B.yaw), s = V(d.z, 0, -d.x), near = B.pos.clone().addScaledVector(d, 3.6).addScaledVector(s, 1.4).setY(1.5); return { pos: near.lerp(V(1.5, 2.2, 6), k), look: B.pos.clone().setY(.8).lerp(V(0, 4.2, -12), k), fov: 46 + k * 8, kp: 4 }; }
   render() { }
   dispose() { this.g.hud.talk(); }
 }
@@ -107,17 +108,17 @@ function margem(c) {
   const wear = () => { if (worn) return; worn = true; claws[0].vestir(az.fig, 'R'); claws[1].vestir(ga.fig, 'L'); for (const a of [az, ga]) { const q = a.pos.clone().setY(1.2); f.sparks(q, '#b76aff', 20, 6); f.ring('#9a3cff', q, .2, 1.8, .4, { w: .16 }); } g.audio.glass(.8); };
   const sky = () => { az.pose = RAISE_R; ga.pose = RAISE_L; for (const k of claws) k.jogar(g.scene); g.audio.boom(1); g.audio.roar(); g.shake(.5); g.clarao?.(null, .5); };
   /* o barco, na água, ao longo da margem */
-  const boat = new Barco(); boat.rig.pos.set(0, WATER + .06, 15.4); boat.rig.yaw = Math.PI / 2; boat.group.visible = false; g.scene.add(boat.group);
-  const fer = c.put('barqueiro', .5, 15.4, Math.PI, { calm: 0, y: WATER + .06 + boat.deck, pose: L3A_POSES.ferry, hidden: 1 });
+  const boat = new Barco(); boat.rig.pos.set(0, WATER + .06, 16.5); boat.rig.yaw = Math.PI / 2; boat.group.visible = false; g.scene.add(boat.group);
+  const fer = c.put('barqueiro', .5, 16.5, Math.PI, { calm: 0, y: WATER + .06 + boat.deck, pose: L3A_POSES.ferry, hidden: 1 });
   c.add({ update: dt => { boat.update(dt); fer.pos.y = boat.rig.pos.y + boat.deck + boat.body.position.y; }, dispose: () => boat.dispose() });
-  const toShore = () => { boat.group.visible = true; fer.hidden = false; const at = [[-2.0, 11.0], [-.4, 10.6], [1.3, 11.1]]; TRIO.forEach((id, i) => c.put(id, ...at[i], face(...at[i], .4, 15.4), { calm: 1 })); c.put('azrael', -3.4, 9.6, face(-3.4, 9.6, .4, 15.4)); c.put('gadreelaliado', 2.9, 9.8, face(2.9, 9.8, .4, 15.4)); az.pose = ga.pose = AT_EASE; for (const k of claws) k.apagar(); };
+  const toShore = () => { boat.group.visible = true; fer.hidden = false; const at = [[-2.0, 11.0], [-.4, 10.6], [1.3, 11.1]]; TRIO.forEach((id, i) => c.put(id, ...at[i], face(...at[i], .4, 16.5), { calm: 1 })); c.put('azrael', -3.4, 9.6, face(-3.4, 9.6, .4, 16.5)); c.put('gadreelaliado', 2.9, 9.8, face(2.9, 9.8, .4, 16.5)); az.pose = ga.pose = AT_EASE; for (const k of claws) k.apagar(); };
   return [
-    told('Os braços do gigante caíram. Na pedra ficam as duas Garras de Hades, ainda em chamas roxas.', shot(1.7, 1.5, 2.6, 0, .25, .4, 44), { dur: 4.6 }),
+    told('Os braços do gigante caíram. Na pedra ficam as duas Garras de Hades, ainda em chamas roxas.', shot(1.9, 2.3, 3.6, 0, 0, -.2, 50), { dur: 4.6 }),
     told('Cada garra pede um receptáculo. Azrael toma uma, Gadreel a outra.', shot(.2, 1.7, 2.4, 0, 1.15, -1.4, 46), { on: wear, dur: 4.4 }),
-    told('Os dois as erguem, e uma energia roxa sobe ao céu.', shot(3.2, .7, 3.6, 0, 3.4, -1.4, 58), { on: sky, dur: 4.6 }),
-    told('Um barco encosta na margem. Quem toca a água do Styx, morre.', shot(5.6, 3.0, 6.0, -.4, .3, 14.6, 46), { on: toShore, dur: 4.2 }),
-    say('O Barqueiro', 'A travessia custa um lampião da vila dos ferreiros.', shot(-1.2, 1.5, 11.6, .5, .1, 15.4, 40)),
-    say('O Barqueiro', 'Fica anotada a dívida. Ela vence em 28.105 dias. E quero o sim de sete.', shot(1.6, .9, 13.0, .4, .2, 15.4, 36)),
+    told('Os dois as erguem, e uma energia roxa sobe ao céu.', shot(.3, .8, 2.2, 0, 2.5, -1.4, 62), { on: sky, dur: 4.6 }),
+    told('Um barco encosta na margem. Quem toca a água do Styx, morre.', shot(8.0, 3.2, 21.5, -.8, -.1, 13.2, 46), { on: toShore, dur: 4.2 }),
+    say('O Barqueiro', 'A travessia custa um lampião da vila dos ferreiros.', shot(-2.6, 1.0, 20.2, .4, 0, 16.0, 40)),
+    say('O Barqueiro', 'Fica anotada a dívida. Ela vence em 28.105 dias. E quero o sim de sete.', shot(1.9, .5, 19.4, .4, .2, 16.5, 36)),
     say(HEROES.mikhail.name, 'Então anota. A gente paga.', shot(1.2, 1.7, 13.2, -.4, 1.35, 10.6, 40)),
   ];
 }
