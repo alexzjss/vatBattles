@@ -238,13 +238,16 @@ export const CENAS = {
   hades: {
     antes: [
       n('Depois da Torre de Babel, a estrada desceu até um rio negro. Quem toca a água do Styx, morre.', 'shinkai thomas mikhail |'),
-      n('O barqueiro cobrou um lampião pela travessia e anotou uma dívida que vence em 28.105 dias.'),
-      n('A caverna cheira a sangue e enxofre. No fundo, um gigante está preso por quatro correntes.', 'shinkai thomas mikhail | guardian'),
-      n('Nos braços dele estão as Garras de Hades. Para levá-las, é preciso puxar as correntes.'),
+      n('Na descida, uma armadura negra de olhos vermelhos espera. É Satan.', 'shinkai thomas mikhail | satan'),
+      f('mikhail', 'Satan. Se veio lutar, então venha.'),
+      n('Satan não ergue a mão. Por enquanto, só observa.'),
+      n('A caverna cheira a sangue e enxofre. Do escuro vem uma voz.', 'shinkai thomas mikhail |'),
+      f('ira', 'Vocês vieram pelas minhas garras.', 'shinkai thomas mikhail | ira'),
+      n('É o Pecado da Ira, o mais forte dos pecados. Cada golpe que leva o deixa mais furioso.'),
     ],
     depois: [
-      n('As correntes arrancam os braços do gigante, e a alma dele passa para as Garras.', 'shinkai thomas mikhail | guardian'),
-      f('thomas', 'Funcionou. Só não sei se gostei de como funcionou.', 'shinkai thomas mikhail |'),
+      n('A alma do gigante passou para as Garras, e a dívida com o barqueiro ficou anotada.', 'shinkai thomas mikhail |'),
+      f('thomas', 'Funcionou. Só não sei se gostei de como funcionou.'),
       n('O rio segue e desemboca no Cinzeiro dos Arautos, um campo de cinzas sob a lua vermelha.'),
     ],
   },
