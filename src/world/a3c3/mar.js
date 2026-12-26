@@ -27,14 +27,17 @@ function tabuas(R, dir, cores, quem) {
 export class MarMonstro extends Stage {
   get looks() { return [LOOK([.82, .98, .90], [.30, .46, .46], [.12, .26, .26], [.9, 1.4, 1.25], [.07, .17, .15])]; }
   get dust() { return '#6a8288'; }
-  clampIn(p, m = .6) { const r = Math.hypot(p.x, p.z), l = beira(Math.atan2(p.x, p.z)) - m; if (r > l) { p.x *= l / r; p.z *= l / r; } return p; }
-  inside(p, m = .5) { return dentro(p.x, p.z, m); }
+  /** a luta passa para o dorso do monstro (combat/ato3/visitantes.js): o navio some e o limite é o dele; null volta */
+  montar(limite) { this.dorso = limite; for (const o of this.navio) o.visible = !limite; this.shadowDirty = true; }
+  clampIn(p, m = .6) { if (this.dorso) return this.dorso(p, m); const r = Math.hypot(p.x, p.z), l = beira(Math.atan2(p.x, p.z)) - m; if (r > l) { p.x *= l / r; p.z *= l / r; } return p; }
+  inside(p, m = .5) { if (this.dorso) { const q = this.dorso(p.clone(), m); return q.x === p.x && q.z === p.z; } return dentro(p.x, p.z, m); }
   fit(A) { const p = A.pos, w = A.vel; if (A.st === 'blown' && p.x * w.x + p.z * w.z > 0 && !dentro(p.x, p.z, .6)) { this.clampIn(p); A.crash?.(); } this.clampIn(p); }
   build(scene) {
     const mat = this.begin(scene, 11); this.camR = 16; this.far = 30; const add = this.add, R = rng(311);
     this.skyM = encoberto(sky(scene, { top: [.014, .044, .046], low: [.10, .23, .20], cloud: [.18, .31, .27], shade: [.022, .072, .068], cover: .9, speed: 2.4 }));
     this.mar = sea(scene, { y: AGUA, amp: .78, deep: [.003, .026, .024], shallow: [.016, .112, .090], horizon: [.09, .22, .19], foam: .34, calm: [0, 0, 10, 10] });
     this.monstro = V(0, AGUA, -25);
+    const antes = scene.children.length;
     // o casco por baixo da plataforma: a silhueta da beira descendo para dentro d'água
     { const P = [], n = 160; for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 1) / n * TAU, p = (a, k, y) => [Math.sin(a) * beira(a) * k, y, Math.cos(a) * beira(a) * k];
         const A = p(a0, 1.005, -.02), B = p(a1, 1.005, -.02), C = p(a0, .86, -2.2), D = p(a1, .86, -2.2); P.push(...A, ...C, ...B, ...B, ...C, ...D, 0, -.16, 0, ...p(a0, 1.0, -.16), ...p(a1, 1.0, -.16)); }
@@ -68,6 +71,7 @@ export class MarMonstro extends Stage {
       for (const a of [.75, -1.15, 1.85]) { const [x, z] = em(a, .35); g.push(...coil(x, 0, z, .38)); }
       for (let i = 0; i < 46; i++) { const a = R() * TAU, [x, z] = em(a, .15 + R() * .7); g.push(box(.08 + R() * .1, .03, .4 + R() * .9, x, .02, z, TABUA[i % 3], 1, R() * 6)); }
       add(g); }
+    this.navio = scene.children.slice(antes);
     // pedaços à deriva: sobem e descem com o mar
     { const sorte = rng(313), soltos = [];
       const jangada = () => { const g = []; for (let k = 0; k < 7; k++) g.push(box(.5, .14, 2.4 + sorte() * 2.2, -1.6 + k * .54, 0, (sorte() - .5) * .9, TABUA[k % 3], 1, (sorte() - .5) * .12)); g.push(box(3.9, .1, .22, 0, -.12, -.8, VIGA, 22), box(3.9, .1, .22, 0, -.12, .8, VIGA, 22)); return g; };
@@ -84,5 +88,5 @@ export class MarMonstro extends Stage {
     this.movers.push(dt => { const f = this.furia = Math.max(0, (this.furia || 0) - dt * .35); this.mar.amp.value = .78 + f * .55; this.mar.foam.value = .34 + f * .3; this.espuma.k.value = .5 + f * .5; });
   }
   rugir(f = 1) { this.furia = clamp(f); }
-  resetTower() { super.resetTower(); this.furia = 0; }
+  resetTower() { super.resetTower(); this.furia = 0; this.montar(null); }
 }
