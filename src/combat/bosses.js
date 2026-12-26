@@ -17,6 +17,7 @@ import { YGGDRASIL } from './ato2/yggdrasil.js';
 import { WHITECHAPEL } from './ato2/whitechapel.js';
 // Ato II, 2.4
 import { VANAGARD } from './ato2/vanagard.js';
+import { HADES } from './ato3/hades.js';
 import { SERRARIA } from './ato2/serraria.js';
 import { INFINITO } from './ato2/infinito.js';
 // Ato II, 2.2 (combat/ato2/venganza.js)
@@ -58,7 +59,7 @@ export const BOSSES = {
   },
   guardian: {
     battle: 1, name: 'Guardião', focus: [.46, .38], own: GUARDIAN, big: 1.7, girth: 1.1, then: ['crono', 'mamon'], legs: ['starfall'], task: Binding, goal: 'Puxe as quatro correntes', attacks: GUARDIAN_ATTACKS, clips: guardianClips, stance: GUS, style: { freq: .74, stride: .46, lean: 6 }, tune: TUNE.guardian, opener: [[], ['storm'], ['tide', 'swipe'], ['gale', 'whip']], special: 'wrath', fallback: 'fissure', aura: [1.0, .16, .05], glow: .16, warm: '#ff9a6a', eye: 3.3, wide: 2.8, arena: 'styx',
-    title: 'Preso no Estige', vs: '#5c1010', phases: [['Quatro correntes o prendem', 'O Guardião do Estige'], ['Ele aprendeu o trovão', 'Três Correntes'], ['O rio responde a ele', 'Duas Correntes'], ['O vento é dele', 'A Última Corrente']], win: ['', ''], lose: ['O rio leva você', ['Apare os brilhos dourados. Quando a postura dele quebrar, agarre uma corrente e puxe.', 'O raio cai onde você está. Não pare, e role para fora do último círculo.', 'Não fuja da onda. Esquive para dentro dela quando chegar.', 'Quando ele inspirar, corra para longe e guarde uma esquiva para o sopro.']],
+    title: 'Preso no Estige', vs: '#5c1010', phases: [['Quatro correntes o prendem', 'O Guardião do Estige'], ['Ele aprendeu o trovão', 'Três Correntes'], ['O rio responde a ele', 'Duas Correntes'], ['O vento é dele', 'A Última Corrente']], win: ['', ''], lose: ['O rio leva você', ['Apare os golpes dele. Quando a postura quebrar, agarre uma corrente e puxe.', 'O raio cai onde você está. Não pare, e role para fora do último círculo.', 'Não fuja da onda. Esquive para dentro dela quando chegar.', 'Quando ele inspirar, corra para longe e guarde uma esquiva para o sopro.']],
   },
   crono: {
     battle: 1, fig: 'cronos', task: Stardust, goal: 'Faça-o recuar', attacks: CRONO_ATTACKS, clips: cronoClips, stance: BS, style: { freq: 1.25, stride: .4, lean: 9 }, tune: TUNE.crono, opener: [[], ['flame', 'folds'], ['six', 'siege']], special: 'six', fallback: 'fold', counter: ['away', 'glare', 'folds', 'away'], aura: [1.5, .18, .75], warm: '#ffb08a', eye: 1.75, arena: 'starfall',
@@ -267,4 +268,6 @@ Object.assign(BOSSES, CINZEIRO);
 Object.assign(BOSSES, ESTRELA);
 // Ato II, 2.3: Salazar junto do Ômega no ritual, com o fim do capítulo (ato2/ouroboros.js)
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
+// Ato III, capítulo 3.1: o Pecado da Ira, antes do gigante preso
+Object.assign(BOSSES, HADES);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

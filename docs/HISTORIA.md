@@ -130,7 +130,7 @@ Decidido pelo mestre. Os finais que mudam são refeitos depois das traduções, 
 | 2.5 | `whitechapel` | `jack` (o capítulo inteiro: `combat/ato2/whitechapel.js`) |
 | 2.7 | `yggdrasil` | `yggdrasil` (o capítulo inteiro: `combat/ato2/yggdrasil.js`) |
 | 2.8 | `babel` | `trovao` |
-| 3.1 | `hades` | `guardian` |
+| 3.1 | `hades` | `ira` (o capítulo inteiro: `combat/ato3/hades.js`) |
 | 3.2 | `cinzeiro` | `cinzeiro` (o capítulo inteiro: `combat/ato3/cinzeiro.js`) |
 | 3.3 | `deuses` | em produção |
 | 3.4 | `estrela` | `estrela` (`combat/ato3/estrela.js`): a criatura das Garras nas seis torres e no centro, depois Cronos e Mamon |
