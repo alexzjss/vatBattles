@@ -28,6 +28,8 @@ import { CINZEIRO } from './ato3/cinzeiro.js';
 // Ato III, 3.4 (combat/ato3/estrela.js)
 import { ESTRELA } from './ato3/estrela.js';
 import { REGIME } from './ato3/regime.js';
+// Ato III, 3.7 (combat/ato3/sabedoria.js)
+import { SABEDORIA } from './ato3/sabedoria.js';
 /** the dummy stands upright, arms a little away from the body */
 const DS = { ...NEUTRAL, hr: [0, 0, 0], s: [0, 0, 0] };
 export const BOSSES = {
@@ -276,4 +278,6 @@ Object.assign(BOSSES, REGIME);
 Object.assign(BOSSES, OUROBOROS(BOSSES.ritual));
 // Ato III, capítulo 3.1: o Pecado da Ira, antes do gigante preso
 Object.assign(BOSSES, HADES);
+// Ato III, capítulo 3.7: o Monte da Sabedoria (combat/ato3/sabedoria.js)
+Object.assign(BOSSES, SABEDORIA);
 for (const k in BOSSES) { const B = BOSSES[k]; B.clips = { ...B.clips, ...reactClips(B.stance, !!B.stance.arm) }; }

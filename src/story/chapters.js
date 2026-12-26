@@ -35,7 +35,7 @@ export const CAPITULOS = [
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Seis torres sob um céu rachado, as Garras de Hades e Cronos à espera.', foe: 'estrela' },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', foe: 'regime', heroes: ['mikhail'], local: ['A-04', 'A-05'] },
   { id: 'visitantes', ato: 3, cod: '3.6', nome: 'Os visitantes e a floresta Obscura', texto: 'Velhos aliados chegam na virada do ano.', local: ['A-07', 'A-08', 'A-09', 'A-10', 'A-11'] },
-  { id: 'sabedoria', ato: 3, cod: '3.7', nome: 'Monte da Sabedoria', texto: 'Frio extremo, onde a Aura e os selos falham.', local: ['A-12', 'A-13'] },
+  { id: 'sabedoria', ato: 3, cod: '3.7', nome: 'Monte da Sabedoria', texto: 'Frio extremo, onde a Aura e os selos falham.', foe: 'sabedoria', heroes: ['mikhail', 'thomas'], art: 'fighters/lobomonte/splash.webp', local: ['A-12', 'A-13'] },
   { id: 'one', ato: 3, cod: '3.8', nome: 'The One', texto: 'Uma cidade sob um só dono e o herói de capa azul que o guarda.', foe: 'square', art: 'campaign/one.webp', local: 'A-04' },
 
   { id: 'alameda', ato: 4, cod: '4.1', nome: 'Continente do Vento', texto: 'Na Alameda dos Condenados, só se entra morto e só se sai vivo.', local: 'V-N18' },
