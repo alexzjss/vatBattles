@@ -55,3 +55,31 @@ Esperar aqui (um herói fica segurando placa ou alavanca), carregar objetos (sem
   - São montados aos poucos quando o herói chega a 1150 m: gerador novo deve ter `yield` entre as partes pesadas.
   - Material 26: pedra lavrada de qualquer cor (a pedra comum vira tábua quando a cor é quente). Areia: quarto valor de `skin(x, z)`.
 - Falta: segredos nos grandes lugares; inimigos, segredos e enfeites no resto das terras fora da antiga; começar capítulos a partir do local; capítulos sem local no atlas continuam fora do mapa.
+
+## A história no mundo (pedido do autor)
+
+Os prólogos e os capítulos até o 2.3 acontecem na Nação da Natureza, com o cemitério e a Árvore de Luz no centro. Os lugares são construídos no próprio terreno e se entra neles a pé, sem corte.
+
+- **Lugares:** `src/world/wild/story.js` (posição, terreno, estágios, acampamento, onde o capítulo começa). `relive.js` tira a geometria da arena do capítulo e a assenta no chão do mundo; mudar a arena muda o lugar. `{ trees: 0 }` deixa de fora as árvores que só fechavam o palco.
+- **Estradas:** `CHAIN` em `story.js`; `WAYS` em `globe.js`. Uma pousada no meio de cada uma (fogueira que vira ponto de viagem) e uma placa em cada encruzilhada (`wayside.js`). O próximo lugar só é marcado no mapa.
+- **Dezoito terras:** `lands.js` (`TERRAS`): relevo, cor, capim, árvores, o que está espalhado, o que se acha, quem se esconde e o ar de cada uma. A divisa é uma faixa larga em que as duas se misturam (`blend`: relevo, cor; `lot`: o que nasce). Modelos em `nature.js`; o que se acha e as emboscadas em `src/combat/wild/finds.js` (só dá materiais, almas e cura: item novo pediria ícone).
+- **Marcos:** dezesseis lugares vistos de longe, um no meio de cada caminho (`SIGHTS` em `story.js`, construídos em `sights.js`), com uma pedra que se lê (almas na primeira vez, um ponto a cada quatro) e o mapa em volta revelado. Peça que gira: devolver `spin`. Pontes onde a estrada cruza rio (`BRIDGES` em `globe.js`).
+- **Domino City:** `seacity.js`, uma zona: túnel de vidro de 520 m, a cidade sob a cúpula, moradores, pousada e o poço em que o Prólogo A começa. O chão fica acima de y = 4 de propósito: abaixo disso a névoa do abismo (`cel.js`) apaga os heróis.
+- **Interiores:** `rooms.js`: o próprio estágio do capítulo, vazio, como zona. Bar (e a academia, atrás da estante), biblioteca da mansão e templo de San Venganza. Interior novo é uma linha em `ROOMS`.
+- **Segredos nas estradas:** o fim de `sites.js`, posto por script sobre o chão pronto: por quilômetro, um enigma, um corvo e três coisas pequenas, e mais em volta de cada marco. São 155 corvos ao todo. Quem mudar estrada ou relevo confere com `tools/secrets.mjs`.
+- **Barreira roxa** (pedido do autor): no mar, ao longo de toda a costa leste (`BARRIER` em `land.js`); o atracadouro N-01 fica na praia diante dela. No canto sudoeste da terra antiga, onde ela ficava, há uma serra de rocha (`SCAR`).
+- **Contorno da terra antiga:** as serras da borda sobem e descem (`jag`) e soltam contrafortes para fora (`beyondEdge`), para não aparecer um retângulo no mapa.
+- **Vídeo do alto:** `npm run voo` (ao vivo no navegador, com placa de vídeo; grava um `.webm`) ou `tools/flight.mjs` (quadro a quadro, sem placa); `VIEW` (`outer.js`) só é aumentado para filmar.
+- **Quem viaja:** só os heróis do próximo capítulo, quando ele tem `heroes` (Prólogo A: Shinkai; 1.5: Thomas e Shinkai); `absent()` em `jump.js`. Vale para jornadas começadas do zero (`F.road`); quem já tinha um jogo salvo continua com os três.
+
+### Ambiente vivo (pedido do autor: "ambientação, shaders e estética mudando dependendo da hora do dia e da região")
+
+- `ambience.js` (`CLIMES`): cada terra tem distância que se enxerga, saturação, traço, neblina, cor do ar, partículas e nuvens, em quatro horas (aurora, dia, fim de tarde, noite); nas divisas, tudo se mistura. `climate()` dá os números, `Wild.air_()` os leva aos shaders e `task.js` à cor final (`game.mood`, só no cenário, nunca nos personagens).
+- Nos shaders (`cel.js`): `uMist` neblina no chão baixo, `uCloudS` sombra de nuvem que atravessa o campo, `uWet` chão molhado e poça depois da chuva, `uLamp` janelas que acendem à noite; no céu, `uAur` aurora boreal nos fiordes e na serra. O tempo de cada terra: `weathers()`.
+- `src/combat/wild/life.js`: rebanhos que pastam e fogem, bandos que levantam voo, morcegos e corujas à noite, patos na água, borboletas, e o canto de cada hora. Quem vive em cada terra: `WHO`. Nada disso luta nem fica salvo.
+- Fumaça sai das chaminés (`plume` em `outer.js`); moinhos e roda d'água giram.
+- **Gente na estrada:** `src/combat/wild/road.js`: viajantes, caravanas e moradores da Cidade do Norte, só de dia. Onis no Distrito até o 1.5 ser vencido (`HELD` em `task.js`).
+- **A campanha toda no mundo:** todo capítulo com batalha tem um ponto de partida (`src/world/wild/chapterspots.js`): o lugar construído, ou a pedra do lugar no atlas; os de outros reinos ganharam um lugar em `ELSEWHERE` (escolha provisória). Vencer pela primeira vez é a pé; o menu repete. Escolher um capítulo na História marca o lugar dele no mapa (`S.aim`). Falta o cenário próprio de cada um no terreno.
+- **A campanha toda no mundo:** todo capítulo com batalha tem um ponto de partida (`src/world/wild/chapterspots.js`): o lugar construído, ou a pedra do lugar no atlas; os de outros reinos ganharam um lugar em `ELSEWHERE` (escolha provisória). Vencer pela primeira vez é a pé; o menu repete. Escolher um capítulo na História marca o lugar dele no mapa (`S.aim`). Falta o cenário próprio de cada um no terreno.
+- **Começar um capítulo:** no lugar dele, "Começar 1.2: …". Tudo aberto desde o começo. No fim, "Seguir a pé pelo mundo" volta ao mesmo ponto (`S.trail`).
+- **Falta:** a serraria e a estrada de ladrilhos como lugares próprios.

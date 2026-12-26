@@ -1,4 +1,4 @@
-import { NEUTRAL, clip } from './pose.js'; import { ULT_CLIPS } from './ultClips.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js'; import { LANCE, lance } from './lanceClips.js';
+import { NEUTRAL, clip } from './pose.js'; import { wireClips } from './wireClips.js'; import { ULT_CLIPS } from './ultClips.js'; import { artClips, restOf } from './artClips.js'; import { HATCHET, RAPIER, DRILL, MAUL, hatchet, rapier, drill, maul } from './weaponClips.js'; import { KARATE, BRAWL, SAMBO, karate, brawl, sambo } from './fistClips.js'; import { HERO_STYLE, heroStrikes } from './heroStyle.js'; import { LANCE, lance } from './lanceClips.js';
 const st = (o) => ({ ...NEUTRAL, arm: 1, ...o });
 export const STANCES = {
   // chudan-no-kamae: right foot leads, left fist a hand's breadth from the navel, tip at the throat
@@ -76,6 +76,7 @@ function messer(S) {
     parryHit: c([K(0, { two: 0, R: [-.17, 1.24, .50], w: [.32, .92, .22], L: [.01, 1.52, .53], fL: .15 }), K(.06, { R: [-.40, 1.36, .40], w: [-.52, .80, .3], hr: [-2, -26, 0], s: [-4, -18, 3], h: [0, .81, -.08], L: [.24, 1.24, .34], fL: 1, ...left(.22) }, 'snap'), K(.18, { R: [-.40, 1.42, .28], w: [-.4, .9, -.1] }), K(.36, { ...S })], { blend: .02, trail: [0, .1] }),
   };
 }
+let wires; const teia = () => { const W = wires ||= wireClips(); return { teiaAim: W.aim.R, teiaCast: W.shot.R, teiaZip: W.zip.R, teiaPull: W.pull.R, teiaLand: W.land.R }; };
 /** every clip of a style (mv, his weapon) plus the ones that belong to the hero (who) */
 export function playerClips(mv, who) {
   // the drill is worn, so the arm that carries it keeps it level through everything it does not strike with
@@ -111,6 +112,7 @@ export function playerClips(mv, who) {
     die: c([K(0, { two: 0, h: [0, .8, -.05], hr: [-10, 0, 0], s: [-14, 0, 0], hd: [-14, 0, 0], R: [-.4, 1, .2], L: [.4, 1, .2], w: [-.4, .4, .8] }), K(.5, { h: [0, .46, -.05], hr: [4, 0, 0], s: [22, 0, 0], hd: [22, 0, 0], R: [-.34, .5, .26], w: [-.4, -.1, .9], L: [.2, .56, .22], RF: [-.16, 0, -.4, -8, 60], LF: [.16, 0, -.34, 8, 60] }), K(1.3, { h: [0, .42, -.05], s: [34, 0, 0], hd: [34, 0, 0] })], { blend: .1 }),
     intro: c([K(0, { two: 0, h: [0, .93, 0], hr: [0, 0, 0], s: [0, 0, 0], hd: [10, 0, 0], R: [-.3, .86, .05], w: [-.2, -.75, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(1.1, { hd: [0, 0, 0] }), K(1.45, { R: [-.46, 1.4, .1], w: [-.5, .85, .1], s: [-4, -14, 0] }), K(1.62, { R: [-.4, .95, .3], w: [-.5, -.2, .85], s: [6, 6, 0] }, 'snap'), K(2.2, { ...S })], { blend: .01, trail: [1.42, 1.72], rest: true }),
     pick: pickClip(c, S, who),
+    ...teia(), // the strand of the Teia de Aura (anim/wireClips.js)
     win: c([K(0, { two: 0 }), K(.6, { h: [0, .93, 0], hr: [0, 0, 0], s: [-2, 0, 0], hd: [4, 0, 0], R: [-.34, .9, .06], w: [-.35, -.72, .6], L: [.27, .84, .02], RF: [-.1, 0, 0, -12, 0], LF: [.1, 0, .02, 12, 0] }), K(3, {})], { blend: .2, rest: true }),
   };
   // gestures that are no blow, wherever they were drawn: the lance stands in the hand there too

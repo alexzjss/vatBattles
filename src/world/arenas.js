@@ -55,3 +55,6 @@ Object.assign(ARENAS, A3C3_ARENAS);
 // Ato III, C17 a C20 (world/a3c5/)
 import { A3C5_ARENAS } from './a3c5/index.js';
 Object.assign(ARENAS, A3C5_ARENAS);
+// the open world sets the stages of the story down on its own ground (world/wild/relive.js)
+import { STAGES } from './wild/relive.js';
+STAGES.make = (id, scene) => new ARENAS[id][0](scene);

@@ -65,7 +65,7 @@ export const GREAT = {
     wood(x, z) { const e = hypot(x / 1.12, z); if (e < 122) return 0; if (hypot((x - 152) / 48, (z + 46) / 55) < 1 || hypot((x + 238) / 100, (z + 10) / 108) < 1) return 0; if (e < 188) return .22 * smooth(122, 140, e); if (e < 222) return 0; const glade = smooth(26, 62, hypot(x, (z - 268) * .8)); return .92 * smooth(222, 246, e) * glade; },
   },
   'M-05': {
-    at: [27.8, 53.6], R: 230, near: 150, core: 0, h: 18, kind: 'forest', gate: [0, 60], mark: [-8, 20], decks: [], rooms: [], floor: 18, roads: [[[-24, 0, 18], [0, 8, 18], [0, 60, 18]], [[0, 8, 18], [34, -24, 18], [58, -66, 19]]],
+    at: [23.72, 53.24], R: 230, near: 150, core: 0, h: 18, kind: 'forest', gate: [0, 60], mark: [-8, 20], decks: [], rooms: [], floor: 18, roads: [[[-24, 0, 18], [0, 8, 18], [0, 60, 18]], [[0, 8, 18], [34, -24, 18], [58, -66, 19]]],
     shape: (x, z, h) => lerp(18 + (fbm(x * .03, z * .03) - .5) * 3.5 * smooth(20, 50, hypot(x, z)), h, smooth(150, 230, hypot(x, z))), skin: (x, z) => [.75, '#3c4a2a', .7],
     wood: (x, z) => .95 * smooth(21, 32, hypot(x, z)) * smooth(17, 28, hypot(x - 58, z + 70)),
   },

@@ -2,9 +2,9 @@
 // they only say which marks and names it carries and what is written round it.
 import * as THREE from 'three'; import { WORLD, PLACES, height as worldHeight, outside } from '../../world/wild/globe.js'; import { ground, beyondEdge, WATER, BARRIER } from '../../world/wild/land.js'; import { ROTAS } from '../../story/atlas.js'; import { at } from '../../world/wild/globe.js'; import { Terrain, SEA_COLOR } from './terrain.js'; import './tacmap.css';
 
-const FOV = 34, MIN = 320, MAX = 30000, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const FOV = 34, MIN = 320, MAX = 75000, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** how much the heights are stretched: little up close, more from far, so that the ranges still read */
-const stretch = d => .95 + 2.3 * clamp(Math.log(d / 900) / Math.log(18000 / 900), 0, 1);
+const stretch = d => .95 + 2.3 * clamp(Math.log(d / 900) / Math.log(45000 / 900), 0, 1);
 const heightAt = (x, z) => Math.max(WATER, outside(x, z) ? beyondEdge(x, z) : ground(x, z)) - WATER;
 
 // ---- the marks: ours, drawn after the way of the reference ----
@@ -32,8 +32,8 @@ class TacMap {
   constructor() {
     const el = this.el = document.createElement('div'); el.className = 'tacmap'; el.innerHTML = SKELETON; this.q = s => el.querySelector(s);
     this.lite = matchMedia('(pointer:coarse)').matches;
-    this.cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 10, 60000); this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(SEA_COLOR);
-    this.v = { x: 2000, z: 0, d: 20000, yaw: 0, pitch: .96 }; this.to = { ...this.v }; this.lift = 0; this.items = []; this.names = []; this.hide = false; this.geo = true; this.me = null; this.sel = null;
+    this.cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 20, 150000); this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(SEA_COLOR);
+    this.v = { x: 2000, z: 0, d: 50000, yaw: 0, pitch: .96 }; this.to = { ...this.v }; this.lift = 0; this.items = []; this.names = []; this.hide = false; this.geo = true; this.me = null; this.sel = null;
     this.ptr = new Map(); this.events();
   }
   /** the renderer and the land are only made when the map is first opened */
@@ -72,7 +72,7 @@ class TacMap {
   waters() {
     const c = document.createElement('canvas'); c.width = 1400; c.height = 140; const x = c.getContext('2d'), draw = () => { x.clearRect(0, 0, 1400, 140); x.font = "600 104px 'Barlow Condensed',sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(196,208,214,.34)'; x.letterSpacing = '52px'; x.fillText('MAR ABERTO', 726, 76); tex.needsUpdate = true; };
     const tex = new THREE.CanvasTexture(c); draw(); document.fonts?.ready.then(draw);
-    for (const [lon, lat, turn, w] of [[-140, -12, -1.25, 3400], [-30, 30, -1.1, 2000], [-18, -38, .5, 2600], [80, -30, -.2, 3000], [165, 25, 1.35, 2600]]) { const [px, pz] = at(lon, lat), m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 10), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.rotation.set(-Math.PI / 2, 0, turn); m.position.set(px, 2, pz); this.scene.add(m); }
+    for (const [lon, lat, turn, w] of [[-140, -12, -1.25, 8500], [-30, 30, -1.1, 5000], [-18, -38, .5, 6500], [80, -30, -.2, 7500], [165, 25, 1.35, 6500]]) { const [px, pz] = at(lon, lat), m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 10), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.rotation.set(-Math.PI / 2, 0, turn); m.position.set(px, 2, pz); this.scene.add(m); }
   }
 
   // ---- what the callers hand over ----
@@ -128,7 +128,7 @@ class TacMap {
     for (const i of this.items) { if (i === cur || this.hide) continue; const q = this.project(i.x, i.y, i.z); if (!q || i.rank > this.rank() && !L.includes(i)) continue; const d = (side ? q[0] - x : q[1] - y) * s, c = Math.abs(side ? q[1] - y : q[0] - x); if (d < 3 || c > d * 2.2) continue; if (d + c * 1.8 < bd) { bd = d + c * 1.8; best = i; } }
     if (best) this.select(best.id, { keep: 1 }); return best;
   }
-  rank() { return this.to.d > 9000 ? 0 : this.to.d > 3600 ? 1 : 2; }
+  rank() { return this.to.d > 22000 ? 0 : this.to.d > 8000 ? 1 : 2; }
   zoom(f, sx, sy) {
     const T = this.to, d = clamp(T.d * f, MIN, MAX), k = 1 - d / T.d;
     if (sx != null) { const h = this.ground(sx, sy); if (h) { T.x += (h.x - T.x) * k; T.z += (h.z - T.z) * k; } }
@@ -183,14 +183,14 @@ class TacMap {
     if (W !== this.W || H !== this.H) { this.W = W; this.H = H; this.r.setSize(W, H); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); }
     this.pad(dt);
     const v = this.v, T = this.to, k = 1 - Math.exp(-dt * 9); v.x += (T.x - v.x) * k; v.z += (T.z - v.z) * k; v.d *= Math.pow(T.d / v.d, k); v.yaw += (T.yaw - v.yaw) * k; v.pitch += (T.pitch - v.pitch) * k;
-    this.scale = stretch(v.d); this.lift += (heightAt(v.x, v.z) * this.scale * clamp(1 - v.d / 9000, 0, 1) - this.lift) * k;
+    this.scale = stretch(v.d); this.lift += (heightAt(v.x, v.z) * this.scale * clamp(1 - v.d / 20000, 0, 1) - this.lift) * k;
     const c = Math.cos(v.pitch) * v.d; this.cam.position.set(v.x + Math.sin(v.yaw) * c, this.lift + Math.sin(v.pitch) * v.d, v.z + Math.cos(v.yaw) * c); this.cam.lookAt(v.x, this.lift, v.z); this.cam.near = Math.max(5, v.d * .06); this.cam.far = v.d * 5 + 6000; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
     this.land.update(this.cam.position, this.scale); this.lines.scale.y = this.towns.scale.y = this.scale;
     this.r.render(this.scene, this.cam);
     const wait = this.q('.tm-wait'); wait.hidden = this.land.ready; if (!this.land.ready) wait.lastChild.textContent = Math.round(this.land.progress * 100) + '%';
     this.place();
     this.q('.tm-compass g').setAttribute('transform', `rotate(${v.yaw * 180 / Math.PI})`);
-    const z = clamp(Math.log(MAX / v.d) / Math.log(MAX / MIN), 0, 1); this.q('.tm-zoom i').style.width = z * 100 + '%'; const x = Math.max(1, 20000 / v.d); this.q('.tm-zoom span').textContent = (x < 10 ? x.toFixed(1).replace('.0', '') : Math.round(x)) + 'x';
+    const z = clamp(Math.log(MAX / v.d) / Math.log(MAX / MIN), 0, 1); this.q('.tm-zoom i').style.width = z * 100 + '%'; const x = Math.max(1, 50000 / v.d); this.q('.tm-zoom span').textContent = (x < 10 ? x.toFixed(1).replace('.0', '') : Math.round(x)) + 'x';
   }
   /** marks and names over the relief; a name is written only where it fits */
   place() {

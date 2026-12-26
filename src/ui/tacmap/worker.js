@@ -1,8 +1,11 @@
 // One square of the tactical map, made off the main thread: the heights of its mesh and the satellite picture laid over it, both read from the ground that is walked (world/wild).
-import { ground, beyondEdge, cold, wood, wet, road, WATER, vn, fbm } from '../../world/wild/land.js'; import * as G from '../../world/wild/globe.js';
+import { ground, beyondEdge, cold, wood, wet, road, WATER, vn, fbm } from '../../world/wild/land.js'; import * as G from '../../world/wild/globe.js'; import { TERRAS } from '../../world/wild/lands.js';
 
 /** muted, as land photographed from very high: [open ground, what patches it, high ground] */
 const LAND = { vento: [[86, 88, 58], [112, 102, 70], [96, 84, 66]], metal: [[66, 78, 54], [90, 90, 66], [80, 74, 62]], agua: [[54, 80, 58], [74, 90, 62], [76, 80, 66]], terra: [[122, 100, 70], [104, 76, 54], [102, 76, 58]], natureza: [[60, 80, 46], [86, 92, 52], [86, 80, 58]], fogo: [[78, 58, 48], [56, 46, 44], [72, 48, 42]], gelo: [[160, 170, 176], [190, 196, 202], [120, 124, 132]] };
+/** the lands of the Nation of Nature, in the colours of their own earth, put out as the rest is */
+const dull = (c, k) => { const v = parseInt(c.slice(1), 16), r = v >> 16, g = v >> 8 & 255, b = v & 255, m = r * .3 + g * .55 + b * .15; return [r, g, b].map(q => (m + (q - m) * .72) * k); }, OWN = Object.fromEntries(Object.entries(TERRAS).map(([k, l]) => [k, [dull(l.skin[0], .66), dull(l.skin[1], .66), dull(l.skin[1], .8)]]));
+const MIXT = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], own = (x, z) => { for (let i = 0; i < 3; i++) for (let c = 0; c < 3; c++) MIXT[i][c] = G.blend(x, z, (T, id) => OWN[id][i][c]); return MIXT; };
 const DEEP = [31, 40, 48], SHELF = [52, 70, 78], COAST = [150, 164, 160], ROCK = [96, 90, 82], CRAG = [128, 121, 110], SNOW = [208, 214, 220], WOOD = [30, 48, 32], PINE = [62, 78, 74], ROAD = [178, 162, 128], SAND = [134, 122, 94], LAKE = [40, 62, 74];
 const smooth = (a, c, v) => { const t = v <= a ? 0 : v >= c ? 1 : (v - a) / (c - a); return t * t * (3 - 2 * t); };
 const hash = (i, j) => { let t = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; t = Math.imul(t ^ t >>> 13, 1274126177); return ((t ^ t >>> 16) >>> 0) / 4294967296; };
@@ -58,7 +61,7 @@ function make(t) {
       } else { [r, g, b] = LAKE; }
       const swell = vn(x / (m * 14) + vn(x / 700, z / 700) * 3, z / (m * 7)) - .5; r += swell * 4 + grain * 3; g += swell * 4 + grain * 3; b += swell * 5 + grain * 3;
     } else {
-      const out = G.outside(x, z), nation = out ? G.nationAt(x, z) : 'natureza', [open, patch, high] = LAND[nation] || LAND.natureza, y = E[n];
+      const out = G.outside(x, z), nation = out ? G.nationAt(x, z) : 'natureza', [open, patch, high] = G.landOf(x, z) ? own(x, z) : LAND[nation] || LAND.natureza, y = E[n];
       const l = E[n - 1], rt = E[n + 1], up = E[n - R], dn = E[n + R], nx = (l - rt) * exag / (2 * px), ny = (up - dn) * exag / (2 * pz), len = Math.hypot(nx, ny, 1), slope = 1 - 1 / len;
       [r, g, b] = open; mix(patch, smooth(.4, .66, fbm(x * .006, z * .006))); mix(patch.map(c => c * .7), smooth(.54, .74, fbm(x * .021 + 7, z * .021)) * .6); mix(open.map(c => c * 1.28), smooth(.6, .8, fbm(x * .013 + 31, z * .013 + 5)) * .4);
       mix(high, smooth(20, 46, y)); mix(CRAG, smooth(52, 90, y));

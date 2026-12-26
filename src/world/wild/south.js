@@ -1,5 +1,5 @@
 // The south of the open world, down the other side of the mountain: the sorcerer's tower, the hunters' wood and its old tree, the blue stone, the torn ground with its one bridge, the water, and the wall of violet air. The lie of it is in land.js.
-import * as THREE from 'three'; import { G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, TAU } from '../../core/math.js'; import { PLACE, ground, road, along, RAVINES, BRIDGE, RIVER, LAKES, WATER, BARRIER, beyond, ravine } from './land.js';
+import * as THREE from 'three'; import { G, NOISE } from '../../render/cel.js'; import { V, rng, lerp, TAU } from '../../core/math.js'; import { PLACE, ground, road, along, RAVINES, BRIDGE, RIVER, LAKES, WATER, BARRIER, SCAR, beyond, ravine } from './land.js';
 import { Site, M4, box, bit, cyl, ball, cone, bar, tube, turn, arch, dial, home, hearth, tent, banner, crag, column, grave, cart, well, scarecrow, IRON, PALE, WOOD } from './parts.js';
 const around = (P, ry, a, b) => [P.x + Math.cos(ry) * a + Math.sin(ry) * b, P.z - Math.sin(ry) * a + Math.cos(ry) * b];
 /** which way the doors of the tower and the cut of the tree look */
@@ -89,20 +89,21 @@ export function wilds(T) {
   at([cyl(1, .8, 7, 0, 0, 0, '#6e6a70', 0, 6), cone(.9, 2, 0, 7, 0, '#57545f', 0, 6)], 246, 1132); S.post(246, 1132, 1.2, ground(246, 1132) + 9);
   // what else the plain keeps
   for (const [x, z, k] of [[150, 850, 0], [-70, 920, 1], [60, 1070, 0], [-150, 1000, 1], [300, 970, 1], [350, 1180, 0], [-10, 1220, 1], [180, 960, 0]]) { if (k) { at([arch(3.4, 4.2, 1.3, 0, 0, 0, 0, '#8d877c', 0, 1), box(1, 3, 1.3, 4, 1.2, .3, '#7b7670', 0, .1, .3)], x, z, R() * 6); } else for (let i = 0; i < 4; i++) { const u = x + (R() - .5) * 9, v = z + (R() - .5) * 9, n = 1.4 + R() * 3; at(column(n), u, v); S.post(u, v, .8, ground(u, v) + n); } }
-  // past the barrier: black teeth and crystals, to be looked at only
-  for (let i = 0; i < 520; i++) { const x = -470 + R() * 540, z = 880 + R() * 500, b = beyond(x, z); if (b < 8 || b > 130) continue; if (i % 3) { const h = 4 + R() * 16 * Math.min(1, b / 40), r = 1.4 + R() * 3; at([crag(i, R() < .5 ? '#2e2240' : '#241a34').applyMatrix4(M4(0, -1, 0, R() * 6, (R() - .5) * .25, (R() - .5) * .25, r, h, r))], x, z); } else for (let q = 0; q < 3; q++) { const h = 2 + R() * 5; at([bar(V(0, -.3, 0), V((R() - .5) * 3, h, (R() - .5) * 3), .4, .03, q ? '#7a2cc8' : '#b060ff', q ? 2 : 7, 5)], x + R(), z + R()); } }
+  // past the scar: crags of grey rock, to be looked at only
+  for (let i = 0; i < 520; i++) { const x = -470 + R() * 540, z = 880 + R() * 500, b = beyond(x, z); if (b < 12 || b > 130) continue; if (i % 3) { const h = 4 + R() * 16 * Math.min(1, b / 40), r = 1.4 + R() * 3; at([crag(i, R() < .5 ? '#66625e' : '#4f4c4b').applyMatrix4(M4(0, -1, 0, R() * 6, (R() - .5) * .25, (R() - .5) * .25, r, h, r))], x, z); } }
   return S;
 }
 
-/** the wall of violet air: a curtain that moves, and a solid line nobody crosses */
+/** the wall of violet air: a curtain that moves over the sea, and a solid line nobody crosses; the scar of the south west is closed by a line that is not seen */
 export function barrier(T, L) {
+  for (let i = 1; i < SCAR.length; i++) { const [ax, az] = SCAR[i - 1], [bx, bz] = SCAR[i], l = Math.hypot(bx - ax, bz - az); T.solid('land', { x: (ax + bx) / 2, z: (az + bz) / 2, hw: l / 2 + .5, hd: 1.4, c: (bx - ax) / l, s: -(bz - az) / l, top: 500 }); }
   const P = [], U = [], I = [], n = 12; let run = 0, k = 0;
-  for (let i = 1; i < BARRIER.length; i++) { const [ax, az] = BARRIER[i - 1], [bx, bz] = BARRIER[i], l = Math.hypot(bx - ax, bz - az); for (let j = i > 1 ? 1 : 0; j <= n; j++) { const t = j / n, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = Math.min(ground(x, z), 40); P.push(x, y - 4, z, x, y + 74, z); U.push(run + l * t, 0, run + l * t, 1); if (k) I.push(k - 2, k, k - 1, k - 1, k, k + 1); k += 2; } run += l; T.solid('land', { x: (ax + bx) / 2, z: (az + bz) / 2, hw: l / 2 + .5, hd: 1.4, c: (bx - ax) / l, s: -(bz - az) / l, top: 500 }); }
+  for (let i = 1; i < BARRIER.length; i++) { const [ax, az] = BARRIER[i - 1], [bx, bz] = BARRIER[i], l = Math.hypot(bx - ax, bz - az); for (let j = i > 1 ? 1 : 0; j <= n; j++) { const t = j / n, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = WATER; P.push(x, y - 4, z, x, y + 120, z); U.push(run + l * t, 0, run + l * t, 1); if (k) I.push(k - 2, k, k - 1, k - 1, k, k + 1); k += 2; } run += l; T.solid('land', { x: (ax + bx) / 2, z: (az + bz) / 2, hw: l / 2 + .5, hd: 1.4, c: (bx - ax) / l, s: -(bz - az) / l, top: 500 }); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uTime: G.uTime }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 v;uniform float uTime;${NOISE}
   void main(){vec2 q=vec2(v.x*.06,v.y*3.);float n=fbm(q-vec2(0.,uTime*.22)),m=fbm(q*2.3+vec2(uTime*.13,n*2.));float body=(.16+.30*smoothstep(.45,.75,m))*smoothstep(1.,.25,v.y);
   float bolt=0.;for(int i=0;i<3;i++){float f=float(i),y=.10+f*.17+(fbm(vec2(v.x*.045+f*9.,uTime*.55+f))-.5)*.34+(vn(vec2(v.x*.5+f*3.,uTime*4.))-.5)*.035;bolt+=smoothstep(.014,0.,abs(v.y-y))*(.55+.45*step(.4,vn(vec2(v.x*.03-uTime*.8,f))));}
-  float foot=smoothstep(.09,.04,v.y);vec3 c=vec3(.36,.07,.80)*(body+foot*.5)+vec3(1.3,.75,1.9)*bolt*smoothstep(.9,.3,v.y);gl_FragColor=vec4(c,0.);}` })); m.frustumCulled = false; m.renderOrder = 4; L.add(m); return m;
+  float foot=smoothstep(.09,.04,v.y);vec3 c=vec3(.30,.06,.66)*(body+foot*.5)*.85+vec3(.62,.34,.95)*bolt*smoothstep(.9,.3,v.y)*.6;gl_FragColor=vec4(c,0.);}` })); m.frustumCulled = false; m.renderOrder = 4; L.add(m); return m;
 }
 
 /** river, lakes and the pool: one flat sheet each; the ground is carved under them (land.js) */

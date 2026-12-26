@@ -15,7 +15,7 @@ const TONES = [392, 440, 523, 587, 659], ICE = '#a8d4ee', RED = '#9a2f2a';
 const LOOT = [{ souls: 120 }, { mats: { steel: 3 } }, { mats: { bone: 2 } }, { souls: 200 }, { mats: { amber: 1 } }, { piece: 1 }, { mats: { frost: 2 } }, { souls: 160 }, { mats: { horn: 2 } }, { souls: 100, mats: { steel: 1 } },
   { pts: 1, souls: 80 }, { mats: { steel: 3 } }, { mats: { bone: 2 } }, { souls: 220 }, { mats: { amber: 1 } }, { souls: 140 }, { mats: { frost: 2 } }, { souls: 180 }, { mats: { horn: 2 } }, { mats: { steel: 2, bone: 1 } }];
 /* what the crows are worth, every tenth */
-const TITHE = { 10: { pts: 1 }, 20: { mats: { steel: 4 } }, 30: { piece: 1 }, 40: { pts: 1 }, 50: { seed: 1 }, 60: { mats: { amber: 2 } }, 70: { piece: 1 }, 80: { pts: 2 }, 90: { mats: { horn: 4, frost: 4 } }, 100: { seed: 1, pts: 3, souls: 1000 } };
+const TITHE = { 10: { pts: 1 }, 20: { mats: { steel: 4 } }, 30: { piece: 1 }, 40: { pts: 1 }, 50: { seed: 1 }, 60: { mats: { amber: 2 } }, 70: { piece: 1 }, 80: { pts: 2 }, 90: { mats: { horn: 4, frost: 4 } }, 100: { seed: 1, pts: 3, souls: 1000 }, 110: { mats: { horn: 4 } }, 120: { pts: 1 }, 130: { mats: { amber: 3 } }, 140: { pts: 2 }, 150: { seed: 1, pts: 2, souls: 1500 } };
 NOTES.cache = { name: 'Riscado no verso de um mapa', text: '"Não levei para casa. Onde a estrada da neve passa perto de uma pedra em pé, sozinha, cave do lado que o sol bate."' };
 /* the other buried caches: the note that shows the way names the region the red stone stands in */
 for (const [, id, x, z, o] of SITES.filter(s => s[0] === 'cache')) NOTES[o?.note || id] = o?.note ? { name: 'Riscado no verso de um mapa', text: `"Não levei para casa. Em ${NAMES[region(x, z)]} há uma pedra em pé, sozinha, com uma faixa vermelha. Cave ao pé dela."` } : NOTES[id];

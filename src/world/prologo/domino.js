@@ -8,10 +8,10 @@ const WALLS = ['#cfc3ad', '#b9c4c2', '#c7ab98', '#a9b7c4', '#d8cdb8'], ROOFS = [
 const LOOKS = [LOOK([.96, .88, .76], [.42, .40, .46], [.22, .20, .26], [1.0, .98, .92], [.20, .28, .34]), LOOK([.78, .78, .80], [.40, .40, .42], [.20, .20, .22], [1.0, 1.0, 1.05], [.22, .23, .25])];
 
 /** uma casa de w por d e h, a porta para +z. lit: as janelas acesas vão para esta lista */
-function house(g, lit, R, w, h, d) {
+export function house(g, lit, R, w, h, d) {
   const L = [], c = WALLS[R() * WALLS.length | 0], roof = ROOFS[R() * ROOFS.length | 0], B = (...a) => L.push(box(...a));
-  B(w, h, d, 0, h / 2, 0, c, 0); B(w + .24, .22, d + .24, 0, h, 0, TRIM, 2); B(w + .12, .4, d + .12, 0, .2, 0, STONE, 2);
-  const top = R(); if (top < .4) L.push(ball(Math.min(w, d) * .46, 0, h, 0, roof, 2, 14, 1, .8, 1), cyl(.05, .02, .9, 0, h + Math.min(w, d) * .34, 0, TRIM, 2, 5), ball(.12, 0, h + Math.min(w, d) * .34 + 1, 0, TRIM, 2, 6)); else if (top < .7) { for (const s of [-1, 1]) B(w + .5, .16, d * .62, 0, h + d * .17, s * d * .25, roof, 2, 0, 0, s * .55); B(w - .1, d * .3, d * .5, 0, h + d * .12, 0, c, 2); } else { B(w * .5, h * .25, d * .6, -w * .18, h + h * .12, 0, c, 0); B(w * .56, .18, d * .66, -w * .18, h * 1.25, 0, roof, 2); }
+  B(w, h, d, 0, h / 2, 0, c, 27); for (const s of [-1, 1]) for (let y = .7, i = 0; y < h - .3; y += .5, i++) B(i % 2 ? .5 : .32, .44, .1, s * (w / 2 - .2), y, d / 2 + .02, TRIM, 0); B(w + .24, .22, d + .24, 0, h, 0, TRIM, 2); B(w + .16, .55, d + .16, 0, .27, 0, STONE, 29);
+  const top = R(); if (top < .4) L.push(ball(Math.min(w, d) * .46, 0, h, 0, roof, 2, 14, 1, .8, 1), cyl(.05, .02, .9, 0, h + Math.min(w, d) * .34, 0, TRIM, 2, 5), ball(.12, 0, h + Math.min(w, d) * .34 + 1, 0, TRIM, 2, 6)); else if (top < .7) { for (const s of [-1, 1]) B(w + .5, .16, d * .62, 0, h + d * .17, s * d * .25, roof, 2, 0, 0, s * .55); B(w - .1, d * .3, d * .5, 0, h + d * .12, 0, c, 27); } else { B(w * .5, h * .25, d * .6, -w * .18, h + h * .12, 0, c, 27); B(w * .56, .18, d * .66, -w * .18, h * 1.25, 0, roof, 2); }
   B(.85, 1.6, .1, -w * .22, .8, d / 2 + .02, WOOD, 2); L.push(arch(.85, 1.6, .16, -w * .22, 0, d / 2 + .04, 0, TRIM, 2, .14));
   if (R() < .55) { B(w * .5, .08, .9, w * .2, 1.95, d / 2 + .4, roof, 2, 0, 0, .35); B(w * .46, 1.0, .06, w * .2, 1.0, d / 2 + .02, GLASS, 2); }
   for (let y = 2.75; y < h - .5; y += 1.45) for (let x = -w / 2 + .8; x < w / 2 - .5; x += 1.35) { L.push(box(.72, .95, .08, x, y, d / 2 + .01, TRIM, 2)); if (R() < .35) lit.push(box(.56, .78, .06, x, y, d / 2 + .06, LIT, 7)); else L.push(box(.56, .78, .06, x, y, d / 2 + .06, GLASS, 2)); }
@@ -28,7 +28,7 @@ export function well(x, z) {
 /** um arco da armação de vidro por cima da cidade */
 const rib = (r, ry, x = 0, z = 0, c = '#8fc3c9') => prep(new THREE.TorusGeometry(r, .22, 5, 64, Math.PI).toNonIndexed().rotateY(ry).translate(x, -4, z), c, 2);
 /** gente de passagem: silhuetas, sem ninguém da história entre elas */
-function crowd(R, spots) { const C = ['#8b6f7c', '#5f7e93', '#a0886a', '#6d8a72', '#786a9c']; return spots.flatMap(([x, z, ry]) => person(x, 0, z, ry, { c: C[R() * 5 | 0], skin: '#c9a48e', coat: C[R() * 5 | 0], run: R() < .5 ? .35 : 0, s: .88 + R() * .14 })); }
+export function crowd(R, spots) { const C = ['#8b6f7c', '#5f7e93', '#a0886a', '#6d8a72', '#786a9c']; return spots.flatMap(([x, z, ry]) => person(x, 0, z, ry, { c: C[R() * 5 | 0], skin: '#c9a48e', coat: C[R() * 5 | 0], run: R() < .5 ? .35 : 0, s: .88 + R() * .14 })); }
 
 /** o que a rua e a praça têm em comum. people, lit: malhas que somem no silêncio */
 const City = Base => class extends Base {

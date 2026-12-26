@@ -43,8 +43,8 @@ export class Atlas {
     const mid = list => ({ x: list.reduce((a, p) => a + p.x, 0) / list.length, z: list.reduce((a, p) => a + p.z, 0) / list.length });
     T.regions([
       ...NACOES.map(n => { const L = PLACES.filter(p => p.nacao === n.id), c = L.length ? mid(L) : spot({ x: at(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74)[0], z: at(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74)[1] }), count = inNation(n.id).filter(playable).length;
-        return { id: n.id, ...c, text: n.nome, big: true, near: 5200, num: main.some(k => LOC[k]?.nacao === n.id) ? count || 1 : count, tone: main.some(k => LOC[k]?.nacao === n.id) ? 'yellow' : n.fechada ? 'grey' : 'blue' }; }),
-      ...PAGINAS.vento.map(([sub, t]) => ({ ...mid(LOCAIS.filter(l => l.sub === sub).map(l => placeOf(l.cod))), text: t, near: 1900, far: 9000, geo: 1 })),
+        return { id: n.id, ...c, text: n.nome, big: true, near: 13000, num: main.some(k => LOC[k]?.nacao === n.id) ? count || 1 : count, tone: main.some(k => LOC[k]?.nacao === n.id) ? 'yellow' : n.fechada ? 'grey' : 'blue' }; }),
+      ...PAGINAS.vento.map(([sub, t]) => ({ ...mid(LOCAIS.filter(l => l.sub === sub).map(l => placeOf(l.cod))), text: t, near: 4700, far: 22000, geo: 1 })),
     ]);
     this.tabs(); this.mission(next);
     const here = this.sel && (T.byId[this.sel] ? this.sel : null); if (here) T.select(here); this.where();
@@ -67,7 +67,7 @@ export class Atlas {
   frame(id, now) {
     this.nation = id; this.ch = null; this.tabs(); this.T.lightRoutes(id);
     const L = id === 'world' ? null : PLACES.filter(p => p.nacao === id);
-    if (!L) this.T.world(now); else if (L.length) this.T.frame(L, now, 2200); else { const n = NAT[id], [x, z] = at(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74); this.T.look({ x, z, d: 9000, yaw: 0 }, now); }
+    if (!L) this.T.world(now); else if (L.length) this.T.frame(L, now, 2200); else { const n = NAT[id], [x, z] = at(n.pos[0] * 3.6 - 180, 84 - n.pos[1] * 1.74); this.T.look({ x, z, d: 22000, yaw: 0 }, now); }
     this.where(); if (NAT[id]) { this.sel = id; this.T.select(null); } else if (NAT[this.sel]) this.sel = null; this.info();
   }
   go(k) { const l = LOC[k]; if (!l) return; if (this.nation !== l.nacao) { this.nation = l.nacao; this.tabs(); this.where(); } this.sel = k; this.ch = null; this.T.select(k, { go: 1 }); this.info(); }
