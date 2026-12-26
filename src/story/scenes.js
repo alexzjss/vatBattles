@@ -550,4 +550,17 @@ export const CENAS = {
       f('thomas', 'Primeiro eu vejo o que sobrou da minha casa.', 'thomas |'),
     ],
   },
+  // Ato III, 3.2a: o interlúdio solo "Nuvem" (combat/ato3/nuvem.js). Só narração: a bíblia não traz falas
+  nuvem: {
+    antes: [
+      n('Um espaço branco, sem horizonte. Há poucas árvores ao longe, e nenhuma sombra.', 'mikhail |', 'espacoBranco'),
+      n('Um homem de preto e branco, sem cor nenhuma, avança com a lâmina.', 'mikhail | kenjiropb'),
+      n('Ele quer a cabeça de Mikhail. Não há tempo para pensar.', 'mikhail | kenjiropb'),
+    ],
+    depois: [
+      n('O homem cai no branco e se desfaz como fumaça.', 'mikhail |'),
+      n('A espada de Mikhail ficou preto-esverdeada, com uma linha de luz na borda.', 'mikhail |'),
+      n('A técnica que a levou até ali se chama Kumoze: a Marca da Nuvem.', 'mikhail |'),
+    ],
+  },
 };

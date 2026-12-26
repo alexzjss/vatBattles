@@ -31,6 +31,8 @@ export const CAPITULOS = [
 
   { id: 'hades', ato: 3, cod: '3.1', nome: 'O Rio Styx', texto: 'Um gigante preso por quatro correntes à beira do rio.', foe: 'guardian', art: 'campaign/mamon.webp' },
   { id: 'cinzeiro', ato: 3, cod: '3.2', nome: 'Cinzeiro dos Arautos', texto: 'Um campo de cinzas e um navio pirata que voa.' },
+  // Ato III, interlúdio solo (combat/ato3/): um herói, depois do capítulo a que pertence
+  { id: 'nuvem', ato: 3, cod: '3.2a', nome: 'Nuvem', texto: 'Num espaço sem cor, Mikhail enfrenta um Kenjiro em preto e branco.', foe: 'kenjiropb', heroes: ['mikhail'], local: 'N-06' },
   { id: 'deuses', ato: 3, cod: '3.3', nome: 'Templo dos Deuses', texto: 'Seis estátuas de dragão e uma roleta de cores.' },
   { id: 'estrela', ato: 3, cod: '3.4', nome: 'Cidade da Estrela Cadente', texto: 'Cronos espera numa cidade em chamas.', foe: 'guardian', from: { boss: 'crono', arena: 'starfall' } },
   { id: 'regime', ato: 3, cod: '3.5', nome: 'A cidade do The One', texto: 'Na Nação da Água, a polícia confisca as espadas.', local: ['A-04', 'A-05'] },
