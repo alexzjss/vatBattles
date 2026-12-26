@@ -1,5 +1,6 @@
 // Ato III, capítulo 3.7, "Monte da Sabedoria": o capítulo inteiro. As entradas de BOSSES (bosses.js pega SABEDORIA) e as tarefas:
-//   Passagem    em cena: a cabana, o rio, a cratera, os tronos, a caverna do Núcleo, a torre do olho e o fim, com o lobo branco
+//   Passagem    em cena: a cabana, o rio, a cratera, os tronos, a caverna do Núcleo, a torre do olho e o fim. O lobo branco é de
+//               Joseph e fica com ele: a adoção é a do Fubuki, no 1.3 (decisão do autor)
 //   Cabana      o primeiro encontro do Lobisomem: Mikhail sozinho, dentro da cabana. Acaba na bala de prata
 //   Rio         o segundo: a criatura sai do cadáver sob a lua cheia. Thomas sozinho, no frio; a bala explode por dentro
 //   Tronos      o Cérbero, com o trio e o Templário Miguel. Cada fase acende um trono e a sua frase
@@ -261,7 +262,7 @@ Object.assign(Soldados.prototype, semSelo);
 // ================================================================================================================ as cenas
 /** uma passagem: leg.script(cena) põe quem está em cena e devolve as falas */
 export class Passagem extends Cena {
-  card() { return { title: 'O lobo branco', line: 'O Monte da Sabedoria ficou para trás, e o lobo de Joseph seguiu Mikhail.', rank: 1 }; }
+  card() { return { title: 'Longe do frio', line: 'O Lobisomem, o Cérbero e os soldados ficaram no Monte da Sabedoria. O olho da torre continua olhando.', rank: 1 }; }
 }
 export class Chegada extends Passagem {
   constructor(g, leg) { super(g, leg?.script ? leg : { script: cabana, to: CABANA() }); }
@@ -349,8 +350,8 @@ function fim(c) {
   return [
     told('Thomas fica com um amuleto crisólido, que transforma água em gelo.', shot(2.2, 1.7, .4, .8, 1.3, 2.6, 36), { on: () => am.gelar?.(g.scene), dur: 4.8 }),
     told('O fogo de Kaiser agora arde preto e branco, e o vento de Mikhail sai em chamas.', shot(-4.4, 2.2, -2.2, .4, 1.2, 3, 50), { on: () => { am.group.visible = false; if (am.halo) am.halo.sprite && (am.halo.sprite.visible = false); }, dur: 4.8 }),
-    told('O lobo branco de Joseph encosta em Mikhail, e não volta para o dono.', shot(.4, 1.4, -.8, -1.0, .8, 2.3, 46), { on: () => { lobo.state = 'walk'; }, tick: (dt, t) => { const p = lobo.rig.pos; if (p.x < -1.35) p.x += dt * .6; else lobo.state = t > 3 ? 'lie' : 'sniff'; }, dur: 5 }),
-    say('Joseph Michael', 'Ele escolheu. Cuida bem dele.', shot(-.6, 1.65, 2.4, -2.6, 1.5, .6, 36)),
+    told('O lobo branco de Joseph encosta mais uma vez em Mikhail, antes de voltar para o dono.', shot(.4, 1.4, -.8, -1.0, .8, 2.3, 46), { on: () => { lobo.state = 'walk'; }, tick: (dt, t) => { const p = lobo.rig.pos; if (p.x < -1.35) p.x += dt * .6; else lobo.state = t > 3 ? 'lie' : 'sniff'; }, dur: 5 }),
+    say('Joseph Michael', 'Ele gostou de você. Isso é raro.', shot(-.6, 1.65, 2.4, -2.6, 1.5, .6, 36)),
   ];
 }
 
